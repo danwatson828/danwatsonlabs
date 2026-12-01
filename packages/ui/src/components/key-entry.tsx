@@ -68,8 +68,8 @@ export function KeyEntry({ onChange }: { onChange?: (hasKey: boolean) => void })
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Stored in this browser tab only (sessionStorage). Sent with each request and never logged
-        or saved on the server.
+        Stored in this browser tab only (sessionStorage). Sent with each request and never logged or
+        saved on the server.
       </p>
     </form>
   );

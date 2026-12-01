@@ -33,8 +33,8 @@ export default async function BuildPage({ params }: PageProps<"/builds/[slug]">)
       <p className="text-sm text-muted-foreground">How this was built</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">{builds[slug]}</h1>
       <p className="mt-6 text-muted-foreground">
-        Case study coming soon: problem framing, PRD, architecture decisions, evals, and what I would
-        do next.
+        Case study coming soon: problem framing, PRD, architecture decisions, evals, and what I
+        would do next.
       </p>
     </article>
   );
