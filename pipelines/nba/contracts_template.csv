@@ -1,0 +1,6 @@
+team,player,season,salary,guarantee_status,option_type
+EXA,Example Player One,2026-27,32500000,guaranteed,none
+EXA,Example Player One,2027-28,34125000,guaranteed,none
+EXA,Example Player One,2028-29,35750000,partial,player
+EXB,Example Player Two,2026-27,2100000,non_guaranteed,none
+EXB,Example Player Two,2027-28,2300000,non_guaranteed,team
