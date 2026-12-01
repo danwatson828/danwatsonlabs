@@ -1,0 +1,12 @@
+# services/api: api.danwatsonlabs.com
+
+FastAPI on Cloud Run. Hosts the AI provider layer (ADR-002) and any data endpoints the apps need.
+
+- Python 3.13 via uv. `uv run fastapi dev app/main.py`, `uv run pytest`, `uv run ruff check . && uv run ruff format .`
+- Config comes only from env vars through `app/config.py` (`.env.example` lists them). `AI_MODE` defaults to `replay`.
+- **BYOK key rules:** read from the `X-User-Anthropic-Key` header, used inside `ByokProvider` for one request,
+  never logged, stored, cached, put on `app.state`, or echoed back. `tests/test_byok_redaction.py` enforces this.
+  Don't weaken or skip it. Extend it when adding a new code path that touches the key.
+- Log redaction is installed at LogRecord creation (`app/logging.py`). Wrap any new secret use in `register_secret()`.
+- Replays live in `app/ai/replays/<run_id>.json`. Record new ones from real runs, and don't hand-write outputs as if they were real.
+- Default model `claude-opus-5-5` (override with `ANTHROPIC_MODEL`).

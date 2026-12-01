@@ -1,0 +1,7 @@
+{
+  "id": "demo",
+  "recorded_at": "2026-12-01",
+  "model": "claude-opus-5-5",
+  "prompt": "Say hello to visitors of danwatsonlabs.com in one sentence.",
+  "output": "Hello! This response was recorded earlier and replayed, so it cost nothing to show you."
+}
