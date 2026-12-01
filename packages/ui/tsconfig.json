@@ -1,0 +1,4 @@
+{
+  "extends": "@dwl/config/tsconfig/library.json",
+  "include": ["src", "vitest.config.ts"]
+}
