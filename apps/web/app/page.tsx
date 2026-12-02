@@ -1,45 +1,36 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@dwl/ui/components/card";
-import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
-import { projects } from "@/lib/projects";
+import Link from "next/link";
+import { Button } from "@dwl/ui/components/button";
+import { LinkRow } from "@dwl/ui/components/link-row";
+import { ProjectGrid } from "@/components/project-grid";
+import { home } from "@/content/home";
+import { projects } from "@/content/projects";
+
+const featured = home.featured.flatMap((slug) => projects.filter((p) => p.slug === slug));
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-20">
-      <header className="max-w-2xl">
-        <p className="text-sm font-medium text-muted-foreground">Dan Watson</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-          Product, AI, and analytics for health and sports.
+    <>
+      <section className="page-container flex flex-col gap-6.5 pt-10 pb-14">
+        <p className="font-serif text-hello text-accent">{home.hello}</p>
+        <h1 className="max-w-[980px] font-serif text-display text-ink">
+          {home.headline.lead}
+          <em className="text-accent">{home.headline.emphasis}</em>
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          Working demos built end to end: the data pipeline, the rules, the AI layer, and the
-          interface. Each one comes with a write-up of how it was built.
-        </p>
-      </header>
-
-      <section className="mt-14 grid gap-6 sm:grid-cols-2">
-        {projects.map((p) => (
-          <Card key={p.slug} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>
-                <a href={p.href} className="hover:underline underline-offset-4">
-                  {p.name}
-                </a>
-              </CardTitle>
-              <CardDescription>{p.summary}</CardDescription>
-            </CardHeader>
-            <CardContent className="mt-auto flex items-center justify-between gap-4">
-              <ul className="flex flex-wrap gap-1.5">
-                {p.tags.map((t) => (
-                  <li key={t} className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <CaseStudyLink slug={p.slug} className="shrink-0" />
-            </CardContent>
-          </Card>
-        ))}
+        <p className="max-w-[660px] text-lead text-muted-foreground">{home.intro}</p>
+        <div className="flex flex-wrap gap-3.5">
+          <Button asChild>
+            <Link href={home.primaryCta.href}>{home.primaryCta.label}</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href={home.secondaryCta.href}>{home.secondaryCta.label}</Link>
+          </Button>
+        </div>
       </section>
-    </div>
+      <section className="page-container pb-16">
+        <h2 className="mb-7 font-serif text-heading font-medium text-ink">{home.workHeading}</h2>
+        <ProjectGrid projects={featured} headingLevel="h3" />
+        <LinkRow links={[home.allProjects]} className="mt-8" />
+      </section>
+    </>
   );
 }
