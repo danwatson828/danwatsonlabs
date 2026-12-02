@@ -1,15 +1,15 @@
 import { cn } from "../lib/utils";
 
-export type CaseStudySlug = "site" | "aco" | "trades";
+export type CaseStudySlug = "aco" | "trades";
 
 // Override with NEXT_PUBLIC_SITE_URL (e.g. http://localhost:3000) for local dev.
 const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://danwatsonlabs.com";
 
 export function caseStudyHref(slug: CaseStudySlug): string {
-  return `${SITE_ORIGIN}/builds/${slug}`;
+  return `${SITE_ORIGIN}/projects/${slug}`;
 }
 
-/** Required in every app's footer: links to the "How this was built" case study. */
+/** Required in each demo app's footer (not the site's): links to the "How this was built" case study. */
 export function CaseStudyLink({ slug, className }: { slug: CaseStudySlug; className?: string }) {
   return (
     <a
