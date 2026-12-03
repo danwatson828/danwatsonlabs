@@ -71,7 +71,7 @@ Answers plain-language questions by calling typed, read-only tools over the clea
 
 ### How we'll evaluate it
 
-About 60 questions in `docs/evals/aco-qa/`, with gold answers computed in code, not by a model: lookup, compare, trend across a definition break, scenario, definitional, and must-refuse.
+[75 questions](../evals/aco-qa/README.md), with gold answers computed in code, not by a model: lookup, compare, trend across a definition break, ranking, summary, scenario, definitional, and must-refuse. The tools, key and grader are built; the agent loop, its page and the recordings are not. How the agent reaches the data and the engine: [ADR-004](../adr/004-aco-agent-access.md).
 
 | Check                                          | Proposed gate |
 | ---------------------------------------------- | ------------- |

@@ -6,6 +6,7 @@ requires-python = ">=3.13"
 dependencies = [
     "anthropic>=2.16.0",
     "fastapi>=0.165.0",
+    "httpx2>=2.17.0",
     "pydantic-settings>=2.16.3",
     "uvicorn[standard]>=0.55.0",
 ]
@@ -26,6 +27,9 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "S"]
 ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"app/aco/fields.py" = ["E501"]  # one field per line reads as a table
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

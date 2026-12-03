@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     hosted_monthly_spend_cap_usd: float = 25.0
     hosted_requests_per_minute: int = 10
+    # Where the ACO agent's scenario tool finds the payment engine (ADR-004).
+    aco_app_url: str = "https://aco.danwatsonlabs.com"
     cors_origins: list[str] = [
         "https://danwatsonlabs.com",
         "https://aco.danwatsonlabs.com",
