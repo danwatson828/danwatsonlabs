@@ -15,7 +15,7 @@ Built so far: source list, hash-checked downloads, a catalog check, typed parsin
 
 Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `value_status` (why a value is missing), per-period JSON for the app, and `manifest.json` (hashes, row counts). `quality_measure` (long form, PY2022–25) keeps each collection type apart; `quality.py` holds the measure names and directions and the quality-utilization tests. `analyze` also writes `case_mix.json`: each ACO's composition, its 30 most similar ACOs, sampling noise, and expected rates only where a model passed (`casemix.py` fits, `casemix_proof.py` judges, rules in `docs/methods/aco-case-mix.md`). It takes about three minutes; `pytest -m live` reruns it.
 
-`aco_market` (one row per ACO, PY2022–24) is Medicare use in the counties each ACO's people live in (`market.py`). Context, never an adjustment. A county whose name doesn't match fails the build; exceptions are listed by name.
+`aco_market` (one row per ACO, PY2022–24) is Medicare use in the counties each ACO's people live in (`market.py`). Context, never an adjustment. Which measures may be shown is decided by `market_proof.py`, rules and results in `docs/methods/aco-market.md`. A county whose name doesn't match fails the build; exceptions are listed by name.
 
 `uv run pytest` uses no raw data; it checks the committed dataset's row counts, CMS totals, and absence of contact details. `uv run pytest -m live` checks all 14 downloaded results files. `headers.json` records each file's full header, so renamed columns fail and new ones are reported.
 
