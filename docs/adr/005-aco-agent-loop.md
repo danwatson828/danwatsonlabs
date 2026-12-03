@@ -1,6 +1,6 @@
 # ADR-005: The ACO agent's loop, and what code checks
 
-**Status:** Proposed · **Date:** 2026-12-03
+**Status:** Accepted · **Date:** 2026-12-03
 
 ## Context
 
