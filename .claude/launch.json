@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aco",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@dwl/aco", "start"],
+      "port": 3001
+    }
+  ]
+}
