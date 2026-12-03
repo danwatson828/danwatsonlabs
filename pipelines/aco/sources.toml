@@ -1,0 +1,218 @@
+# CMS files used by the ACO pipeline. Hashes live in sources.lock.json.
+# PY2024: CMS revised the data in July 2026; this dictionary predates that revision.
+
+[[source]]
+id = "results_2013"
+kind = "results"
+period = "2013"
+filename = "results_2013.csv"
+url = "https://data.cms.gov/sites/default/files/2023-11/be0e6c7a-e293-47b3-a0b3-9fe152322257/Performance_Year_Financial_and_Quality_Results_2013_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2014"
+kind = "results"
+period = "2014"
+filename = "results_2014.csv"
+url = "https://data.cms.gov/sites/default/files/2023-11/7b5e54e6-ad6d-4430-9add-3a27130bf9b2/Performance_Year_Financial_and_Quality_Results_2014_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2015"
+kind = "results"
+period = "2015"
+filename = "results_2015.csv"
+url = "https://data.cms.gov/sites/default/files/2023-11/07e4a013-6008-49a9-a508-63fe5e9bbb8d/Performance_Year_Financial_and_Quality_Results_2015_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2016"
+kind = "results"
+period = "2016"
+filename = "results_2016.csv"
+url = "https://data.cms.gov/sites/default/files/2023-12/f1fb77bd-d02b-45ce-ad08-7b4fc084e793/Performance_Year_Financial_and_Quality_Results_2016_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2017"
+kind = "results"
+period = "2017"
+filename = "results_2017.csv"
+url = "https://data.cms.gov/sites/default/files/2023-11/b357b3c3-7074-4906-9487-d182c9377f09/Performance_Year_Financial_and_Quality_Results_2017_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2018"
+kind = "results"
+period = "2018"
+filename = "results_2018.csv"
+url = "https://data.cms.gov/sites/default/files/2023-11/2e08956f-6d2c-4fa6-a44d-fbb24aee710f/Performance_Year_Financial_and_Quality_Results_2018_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2019"
+kind = "results"
+period = "2019"
+filename = "results_2019.csv"
+url = "https://data.cms.gov/sites/default/files/2023-11/a77da7e5-e0dd-41a5-a2be-b50b9624ef14/Performance_Year_Financial_and_Quality_Results_2019_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2019a"
+kind = "results"
+period = "2019A"
+filename = "results_2019a.csv"
+url = "https://data.cms.gov/sites/default/files/2024-08/ef28112c-550f-47d8-b672-b1d926eef4a3/Performance_Year_Financial_and_Quality_Results_2019A_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2020"
+kind = "results"
+period = "2020"
+filename = "results_2020.csv"
+url = "https://data.cms.gov/sites/default/files/2023-10/316a5425-951f-4314-84dd-36f59499bae7/Performance_Year_Financial_and_Quality_Results_2020_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/72be49bd-3fb0-4d02-9f27-1f6b8b09c694/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2013-2020.pdf"
+
+[[source]]
+id = "results_2021"
+kind = "results"
+period = "2021"
+filename = "results_2021.csv"
+url = "https://data.cms.gov/sites/default/files/2023-09/e93c0c3b-9402-406f-ab49-61ec820ba0bf/Performance_Year_Financial_and_Quality_Results_2021_suppress.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/6715138f-a3d5-4156-9055-9249ab6d2136/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2021.pdf"
+
+[[source]]
+id = "results_2022"
+kind = "results"
+period = "2022"
+filename = "results_2022.csv"
+url = "https://data.cms.gov/sites/default/files/2024-03/2489bcc5-3a6e-446a-bdd1-11a4cce17137/Performance_Year_Financial_and_Quality_Results_PUF_2022_01_01.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-03/6c5e9d1f-a4d6-42df-857f-8f8d5d46d933/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results_2022.pdf"
+
+[[source]]
+id = "results_2023"
+kind = "results"
+period = "2023"
+filename = "results_2023.csv"
+url = "https://data.cms.gov/sites/default/files/2024-10/7d0067f6-55c1-4121-bcad-a4b7b45defb1/PY%202023%20ACO%20Results%20PUF.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2024-10/6b7b2f57-b564-411c-84e0-11c1e1de3d2c/Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results.pdf"
+
+[[source]]
+id = "results_2024"
+kind = "results"
+period = "2024"
+filename = "results_2024.csv"
+url = "https://data.cms.gov/sites/default/files/2026-07/fb6ba14b-3450-47c2-8ff5-d1f2a5bdb3e3/PY_Financial_and_Quality_Results_2024_revised%202026_07_17.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-09/239940c3-90de-4717-bfe2-2755e2147ef1/UPDATE-DD-Medicare_SSP-PY_Financial_and_Quality_Results_2024_Rerun_20250925.pdf"
+
+[[source]]
+id = "results_2025"
+kind = "results"
+period = "2025"
+filename = "results_2025.csv"
+url = "https://data.cms.gov/sites/default/files/2026-11/8e11a398-9cca-4159-8da1-47c8cfe2912d/PY_2025_PUF_suppressed_20261119.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2026-10/5ff4d792-3353-4ac4-b713-a4a8242aafbf/PY%202025%20Data_Dictionary-Medicare_Shared_Savings_Program-Performance_Year_Financial_and_Quality_Results.pdf"
+
+[[source]]
+id = "roster_2014"
+kind = "roster"
+period = "2014"
+filename = "roster_2014.csv"
+url = "https://data.cms.gov/sites/default/files/2021-12/11dec6a7-c9fb-4cc9-aae7-aa1194e7639c/SSP_ACOs_2014_12_31.csv"
+
+[[source]]
+id = "roster_2015"
+kind = "roster"
+period = "2015"
+filename = "roster_2015.csv"
+url = "https://data.cms.gov/sites/default/files/2022-01/219ca4d1-14e5-4a10-b343-c721b13f3759/SSP_ACOs_2015_12_31.csv"
+
+[[source]]
+id = "roster_2016"
+kind = "roster"
+period = "2016"
+filename = "roster_2016.csv"
+url = "https://data.cms.gov/sites/default/files/2022-03/283f0f28-b317-4ccb-9ea8-b17fb9706376/SSP_ACOs_2016_12_31.csv"
+
+[[source]]
+id = "roster_2017"
+kind = "roster"
+period = "2017"
+filename = "roster_2017.csv"
+url = "https://data.cms.gov/sites/default/files/2022-03/8a2000c2-2fb1-4287-a3a3-0b815610488a/SSP_ACOs_2017_01_01.csv"
+
+[[source]]
+id = "roster_2018"
+kind = "roster"
+period = "2018"
+filename = "roster_2018.csv"
+url = "https://data.cms.gov/sites/default/files/2022-03/b880777c-f2ea-4078-b73d-ab1c78b18827/SSP_ACOs_2018_01_01.csv"
+
+[[source]]
+id = "roster_2019"
+kind = "roster"
+period = "2019"
+filename = "roster_2019.csv"
+url = "https://data.cms.gov/sites/default/files/2022-03/f3907545-2a66-4670-ba24-e7da1dff1c30/SSP_ACOs_2019_01_01.csv"
+
+[[source]]
+id = "roster_2019a"
+kind = "roster"
+period = "2019A"
+filename = "roster_2019a.csv"
+url = "https://data.cms.gov/sites/default/files/2022-01/689a83dc-777a-4d49-8a61-96cd5fbd4962/SSP_ACOs_2019_07_31.csv"
+
+[[source]]
+id = "roster_2020"
+kind = "roster"
+period = "2020"
+filename = "roster_2020.csv"
+url = "https://data.cms.gov/sites/default/files/2022-01/89c51763-b263-4e85-bf5a-f8766b003821/SSP_ACOs_2020_01_07.csv"
+
+[[source]]
+id = "roster_2021"
+kind = "roster"
+period = "2021"
+filename = "roster_2021.csv"
+url = "https://data.cms.gov/sites/default/files/2021-12/6cc12953-b350-4f7e-900d-bc12a233f965/SSP_ACOs_2021_01_01.csv"
+
+[[source]]
+id = "roster_2022"
+kind = "roster"
+period = "2022"
+filename = "roster_2022.csv"
+url = "https://data.cms.gov/sites/default/files/2022-01/fde5bb56-71d9-4022-b78c-c1ebe12e8c65/SSP_ACOs_2022_01_01.csv"
+
+[[source]]
+id = "roster_2023"
+kind = "roster"
+period = "2023"
+filename = "roster_2023.csv"
+url = "https://data.cms.gov/sites/default/files/2023-01/8b758697-8deb-4019-8a56-8871e990e3b2/SSP_ACOs_2023_01_01.csv"
+
+[[source]]
+id = "roster_2024"
+kind = "roster"
+period = "2024"
+filename = "roster_2024.csv"
+url = "https://data.cms.gov/sites/default/files/2024-01/27e459f5-4828-4cea-8a4f-a1d37381fcf6/PY2024_Medicare_Shared_Savings_Program_Organizations.csv"
+
+[[source]]
+id = "roster_2025"
+kind = "roster"
+period = "2025"
+filename = "roster_2025.csv"
+url = "https://data.cms.gov/sites/default/files/2025-05/25733506-81c6-41f7-8ca0-e0b55d91a339/py2025_medicare_shared_savings_program_organizations.csv"
+
+[[source]]
+id = "roster_2026"
+kind = "roster"
+period = "2026"
+filename = "roster_2026.csv"
+url = "https://data.cms.gov/sites/default/files/2026-04/358ddf60-c203-41ef-a0c6-a62a79f466ee/PY2026_Medicare_Shared_Savings_Program_Organizations.csv"
+
+[[source]]
+id = "id_crosswalk"
+kind = "crosswalk"
+filename = "ssp-aco-id-crosswalk.xlsx"
+url = "https://www.cms.gov/files/document/ssp-aco-id-crosswalk.xlsx"

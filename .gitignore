@@ -27,3 +27,6 @@ __pycache__/
 *.log
 coverage/
 .vercel
+
+# CMS source files (re-download with pipelines/aco/download.py)
+pipelines/aco/data/raw/
