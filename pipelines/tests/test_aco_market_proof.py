@@ -1,10 +1,14 @@
 """The rules in docs/methods/aco-market.md, on synthetic ACOs where the truth is known."""
 
+import json
+import math
+
 import numpy as np
 import polars as pl
 import pytest
 
 from aco import market_proof as mp
+from aco.build import OUT
 from aco.casemix import COMPOSITION
 
 YEARS = (2022, 2023, 2024)
@@ -149,3 +153,118 @@ def test_every_number_is_json_safe():
     import json
 
     json.dumps(verdict(), allow_nan=False)
+
+
+# --- what the app may show ---
+
+SHOWN = {
+    "admissions": {"shown": True, "may_lag": True},
+    "snf_discharges": {"shown": False, "may_lag": False},
+}
+
+
+def acos(year, rates, **extra):
+    n = len(rates)
+    base = {
+        "aco_id": [f"A{i}" for i in range(n)],
+        "performance_year": [year] * n,
+        "y_admissions": [float(r) for r in rates],
+        "y_snf_discharges": [50.0] * n,
+    }
+    return pl.DataFrame(base | extra)
+
+
+def markets(year, values, covered=0.97, own=0.1):
+    n = len(values)
+    return pl.DataFrame(
+        {
+            "aco_id": [f"A{i}" for i in range(n)],
+            "performance_year": [year] * n,
+            "market_admissions": [float(v) for v in values],
+            "covered_admissions": [covered] * n if isinstance(covered, float) else covered,
+            "market_snf_discharges": [50.0] * n,
+            "covered_snf_discharges": [0.97] * n,
+            "own_share": [own] * n,
+        }
+    )
+
+
+def test_each_ratio_is_to_the_typical_aco_and_the_typical_acos_counties():
+    out = mp.tables(acos(2024, [200, 800]), markets(2024, [100, 400]), SHOWN, {2024: ["A0", "A1"]})
+    t = out["2024"]
+    assert t["market_year"] == 2024
+    assert t["aco_id"] == ["A0", "A1"]
+    # Typical is the geometric mean, as in the test: 400 and 200.
+    assert t["measures"]["admissions"]["aco"] == [0.5, 2.0]
+    assert t["measures"]["admissions"]["market"] == [0.5, 2.0]
+
+
+def test_a_measure_that_failed_is_not_written_at_all():
+    out = mp.tables(acos(2024, [200, 800]), markets(2024, [100, 400]), SHOWN, {2024: ["A0", "A1"]})
+    assert list(out["2024"]["measures"]) == ["admissions"]
+
+
+def test_2025_uses_last_years_market_and_says_so():
+    out = mp.tables(acos(2025, [200, 800]), markets(2024, [100, 400]), SHOWN, {2025: ["A0", "A1"]})
+    assert out["2025"]["market_year"] == 2024
+    assert out["2025"]["measures"]["admissions"]["market"] == [0.5, 2.0]
+
+
+def test_a_measure_that_may_not_be_a_year_old_is_left_out_of_2025():
+    verdicts = {"admissions": {"shown": True, "may_lag": False}}
+    out = mp.tables(
+        acos(2025, [200, 800]), markets(2024, [100, 400]), verdicts, {2025: ["A0", "A1"]}
+    )
+    assert out["2025"]["measures"] == {}
+
+
+def test_every_aco_without_a_figure_has_a_reason():
+    out = mp.tables(
+        acos(2025, [200, 800, 400]),
+        markets(2024, [100, 400], covered=[0.97, 0.5]),
+        SHOWN,
+        {2025: ["A0", "A1", "A2", "A3"]},
+    )
+    assert out["2025"]["missing"] == {
+        "A1": "hidden_counties",  # under 90% of its person-years in counties with a rate
+        "A2": "no_market_year",  # not in last year's county file
+        "A3": "not_tested",  # left mid-year, small, or a nursing-home ACO
+    }
+    assert out["2025"]["aco_id"] == ["A0"]
+
+
+def test_own_share_travels_with_the_figure():
+    out = mp.tables(
+        acos(2024, [200, 800]), markets(2024, [100, 400], own=0.25), SHOWN, {2024: ["A0", "A1"]}
+    )
+    assert out["2024"]["own_share"] == [0.25, 0.25]
+
+
+# docs/methods/aco-market.md, "What the app may show".
+COUNTS = {
+    "2022": (458, 22, 0, 2),
+    "2023": (422, 29, 0, 2),
+    "2024": (447, 27, 0, 2),
+    "2025": (390, 30, 49, 3),
+}
+
+
+def test_the_committed_file_accounts_for_every_aco():
+    df = pl.read_parquet(OUT / "aco_year.parquet")
+    for year, t in json.loads((OUT / "market.json").read_text()).items():
+        ids = df.filter(pl.col("performance_year") == int(year))["aco_id"].to_list()
+        assert sorted(t["aco_id"] + list(t["missing"])) == sorted(ids)
+        why = list(t["missing"].values())
+        reasons = ("not_tested", "no_market_year", "hidden_counties")
+        assert (len(t["aco_id"]), *(why.count(r) for r in reasons)) == COUNTS[year]
+
+
+def test_committed_ratios_by_another_route():
+    df = pl.read_parquet(OUT / "aco_year.parquet")
+    t = json.loads((OUT / "market.json").read_text())["2024"]
+    rate = dict(
+        df.filter(pl.col("performance_year") == 2024).select("aco_id", "admissions").iter_rows()
+    )
+    typical = math.exp(sum(math.log(rate[i]) for i in t["aco_id"]) / len(t["aco_id"]))
+    for i, r in zip(t["aco_id"], t["measures"]["admissions"]["aco"], strict=True):
+        assert r == pytest.approx(rate[i] / typical, rel=1e-3)

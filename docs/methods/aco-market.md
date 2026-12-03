@@ -102,7 +102,16 @@ Both failures are close, and both passed everything set in advance. They stay fa
 | SNF length of stay | The market's ratio | Nothing                         |
 | ED visits, spend   | Nothing            | Nothing                         |
 
-Two ratios side by side: this ACO against the typical ACO, its counties against the country. Length of stay may be split under rule 7, but only for years before the current one, and its within-state slope without itself runs as low as 0.66. So the app should attribute nothing.
+Two ratios side by side: this ACO against the typical ACO, its counties against the typical ACO's counties. The plan said "against the country". The test was run against the typical ACO's counties, so that is what's shown: a ratio to the country would be a figure no rule looked at. Length of stay may be split under rule 7, but only for years before the current one, and its within-state slope without itself runs as low as 0.66. So the app should attribute nothing.
+
+`market_proof.export` writes `data/aco/market.json` with only the measures that passed. Typical is the geometric mean that year, over the ACOs shown. PY2025 uses those ACOs' 2024 counties. Every other ACO has one of three reasons, and gets no figure:
+
+| Reason            | PY2022 | PY2023 | PY2024 | PY2025 | Meaning                                                                                                                |
+| ----------------- | ------ | ------ | ------ | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `not_tested`      | 22     | 29     | 27     | 30     | Left mid-year, under 5,000 person-years, 10% or more institutionalized, or composition hidden: outside what was tested |
+| `no_market_year`  | 0      | 0      | 0      | 49     | Not in the 2024 county file                                                                                            |
+| `hidden_counties` | 2      | 2      | 2      | 3      | Rule 1                                                                                                                 |
+| Shown             | 458    | 422    | 447    | 390    |                                                                                                                        |
 
 Rerun: `uv run python -m aco.build`, then `uv run python -m aco.analyze`. CI refits this part from the committed data.
 
