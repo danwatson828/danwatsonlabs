@@ -27,7 +27,7 @@ export function KeyEntry({ onChange }: { onChange?: (hasKey: boolean) => void })
       <div className="flex items-center gap-3 text-sm">
         <span className="text-muted-foreground">Using your Anthropic key for this tab.</span>
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => {
             clearUserKey();
@@ -63,7 +63,7 @@ export function KeyEntry({ onChange }: { onChange?: (hasKey: boolean) => void })
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <Button type="submit" disabled={!draft.trim()}>
+        <Button type="submit" size="sm" disabled={!draft.trim()}>
           Use key
         </Button>
       </div>

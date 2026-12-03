@@ -1,23 +1,41 @@
 import type { Metadata } from "next";
-import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
+import { Inter, Newsreader } from "next/font/google";
+import { Footer } from "@dwl/ui/components/footer";
+import { SiteNav } from "@dwl/ui/components/site-nav";
+import { footerLinks, nav, site, siteUrl } from "@/content/site";
 import "./globals.css";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-newsreader",
+});
+
 export const metadata: Metadata = {
-  title: "Dan Watson Labs",
-  description: "Product, AI, and analytics work by Dan Watson.",
+  metadataBase: new URL(siteUrl),
+  title: { default: site.name, template: `%s | ${site.name}` },
+  description: site.description,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${newsreader.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <main className="flex-1">{children}</main>
-        <footer className="border-t">
-          <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4 text-sm text-muted-foreground">
-            <span>danwatsonlabs.com</span>
-            <CaseStudyLink slug="site" />
-          </div>
-        </footer>
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:p-4 focus:text-link focus:font-semibold focus:text-accent"
+        >
+          {site.skipLink}
+        </a>
+        <header>
+          <SiteNav items={nav} label={site.navLabel} />
+        </header>
+        <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
+          {children}
+        </main>
+        <Footer name={site.name} links={footerLinks} />
       </body>
     </html>
   );

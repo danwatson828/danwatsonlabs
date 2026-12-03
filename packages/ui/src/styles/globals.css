@@ -3,52 +3,94 @@
 /* Scan shared components so apps get their classes. */
 @source "../components";
 
-@custom-variant dark (&:is(.dark *));
-
+/* Design tokens (docs/design-brief.md). The only place raw values live. Light mode only for v1. */
 :root {
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.15 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --border: oklch(0.91 0 0);
-  --input: oklch(0.91 0 0);
-  --ring: oklch(0.65 0 0);
-  --primary: oklch(0.2 0 0);
-  --primary-foreground: oklch(0.98 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0 0);
-  --radius: 0.5rem;
-}
-
-.dark {
-  --background: oklch(0.15 0 0);
-  --foreground: oklch(0.97 0 0);
-  --muted: oklch(0.24 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --border: oklch(0.28 0 0);
-  --input: oklch(0.28 0 0);
-  --ring: oklch(0.55 0 0);
-  --primary: oklch(0.95 0 0);
-  --primary-foreground: oklch(0.2 0 0);
-  --card: oklch(0.19 0 0);
-  --card-foreground: oklch(0.97 0 0);
+  --bg: #ffffff;
+  --line: #e5e7eb;
+  --ink: #111827;
+  --body: #374151;
+  --muted-text: #4b5563;
+  --subtle: #6b7280; /* AA on white only: 4.83:1. Use muted-foreground on slot fills. */
+  --slot: #f3f4f6;
+  --slot-stripe: #e9ebee;
+  --slot-border: #c4c8cf;
+  --accent: #2f4bff;
+  --accent-text: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-subtle: var(--subtle);
+  --color-slot: var(--slot);
+  --color-slot-stripe: var(--slot-stripe);
+  --color-slot-border: var(--slot-border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-text);
+
+  /* shadcn names, as aliases of the tokens above */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-muted: var(--slot);
+  --color-muted-foreground: var(--muted-text);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--accent);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-text);
+  --color-card: var(--bg);
+  --color-card-foreground: var(--ink);
+
+  /* Apps set --font-inter / --font-newsreader with next/font. Others get system fonts. */
+  --font-sans: var(--font-inter, ui-sans-serif), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader, ui-serif), Georgia, serif;
+}
+
+/* Custom text sizes must also be listed in lib/utils.ts so cn() merges them correctly. */
+@theme {
+  --text-display: clamp(2.5rem, 1.5rem + 4vw, 3.875rem); /* H1: 62 at desktop */
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.01em;
+  --text-title: clamp(2.125rem, 1.5rem + 2.5vw, 3rem); /* inner-page H1: 48 */
+  --text-title--line-height: 1.1;
+  --text-hello: clamp(1.75rem, 1.5rem + 1vw, 2.125rem); /* 34 */
+  --text-hello--line-height: 1.2;
+  --text-heading: 2rem; /* H2: 32 */
+  --text-heading--line-height: 1.2;
+  --text-card-title: 1.875rem; /* 30 */
+  --text-card-title--line-height: 1.1;
+  --text-stat: 2.75rem; /* 44 */
+  --text-stat--line-height: 1;
+  --text-lead: 1.1875rem; /* 19 */
+  --text-lead--line-height: 1.65;
+  --text-prose: 1.125rem; /* 18 */
+  --text-prose--line-height: 1.7;
+  --text-blurb: 1rem; /* 16 */
+  --text-blurb--line-height: 1.6;
+  --text-link: 0.9375rem; /* 15/20 */
+  --text-link--line-height: 1.25rem;
+  --text-footer: 0.875rem; /* 14 */
+  --text-footer--line-height: 1.5;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-card: 1rem;
+  --radius-photo: 1.5rem;
+
+  --container-page: 77.5rem; /* 1160 content + 40 padding each side */
+}
+
+@utility page-container {
+  @apply mx-auto w-full max-w-page px-6 md:px-10;
+}
+
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--slot) 0 12px,
+    var(--slot-stripe) 12px 24px
+  );
 }
 
 @layer base {
@@ -56,6 +98,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-body antialiased;
   }
 }

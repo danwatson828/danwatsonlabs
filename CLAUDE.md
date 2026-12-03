@@ -5,17 +5,17 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 
 ## Layout
 
-| Path                                 | What                                                                 | Deploys to                       |
-| ------------------------------------ | -------------------------------------------------------------------- | -------------------------------- |
-| `apps/web`                           | Personal site + "How this was built" case studies (`/builds/<slug>`) | Vercel: danwatsonlabs.com        |
-| `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                      | Vercel: aco.danwatsonlabs.com    |
-| `apps/trades`                        | NBA trade machine (CBA rules + player value)                         | Vercel: trades.danwatsonlabs.com |
-| `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`        | n/a                              |
-| `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                               | n/a                              |
-| `packages/config`                    | Shared tsconfig + ESLint configs                                     | n/a                              |
-| `services/api`                       | FastAPI: AI provider layer + data endpoints                          | Cloud Run: api.danwatsonlabs.com |
-| `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)                 | run locally / scheduled          |
-| `docs/prd`, `docs/adr`, `docs/evals` | Product specs, architecture decisions, AI eval notes                 | n/a                              |
+| Path                                 | What                                                               | Deploys to                       |
+| ------------------------------------ | ------------------------------------------------------------------ | -------------------------------- |
+| `apps/web`                           | Personal site + "How I built it" case studies (`/projects/<slug>`) | Vercel: danwatsonlabs.com        |
+| `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com    |
+| `apps/trades`                        | NBA trade machine (CBA rules + player value)                       | Vercel: trades.danwatsonlabs.com |
+| `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                              |
+| `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                              |
+| `packages/config`                    | Shared tsconfig + ESLint configs                                   | n/a                              |
+| `services/api`                       | FastAPI: AI provider layer + data endpoints                        | Cloud Run: api.danwatsonlabs.com |
+| `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)               | run locally / scheduled          |
+| `docs/prd`, `docs/adr`, `docs/evals` | Product specs, architecture decisions, AI eval notes               | n/a                              |
 
 Stack: pnpm workspaces + Turborepo · Next.js (App Router) + TypeScript + Tailwind v4 + shadcn/ui · FastAPI + uv · Neon Postgres (trades only).
 Why this split: `docs/adr/001-hosting-split.md`. AI modes: `docs/adr/002-ai-modes.md`.
@@ -45,7 +45,8 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every PR and push to `m
 - **BYOK keys are request-scoped.** Browser: `sessionStorage` only, via `@dwl/ui/lib/user-key`. API: header
   `X-User-Anthropic-Key`, used for one request, never logged or persisted (`services/api/tests/test_byok_redaction.py`).
 - **AI mode defaults to `replay`.** Demos must work with no key and cost nothing.
-- **Every app links to its case study.** Each app's footer renders `<CaseStudyLink slug="…" />` pointing to `danwatsonlabs.com/builds/<slug>`.
+- **Every demo app links to its case study.** The aco and trades footers render `<CaseStudyLink slug="…" />` pointing to `danwatsonlabs.com/projects/<slug>`. The site itself has no such link.
+- **Design tokens live once**, in `packages/ui/src/styles/globals.css` (spec: `docs/design-brief.md`). No hard-coded hex in components.
 - **Decisions get an ADR.** Anything hard to reverse (hosting, data store, AI provider behavior) goes in `docs/adr/NNN-*.md`.
 - **Data honesty.** ACO: CMS public, aggregate files only, no PHI. NBA: example data is fictional, and real data comes from a named source.
 - Shared UI goes in `packages/ui`. Import as `@dwl/ui/components/<name>`.

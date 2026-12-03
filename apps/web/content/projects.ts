@@ -1,0 +1,57 @@
+/**
+ * Every project on the site. To add one: add an entry here and a case study at
+ * content/projects/<slug>.mdx.
+ */
+export type Project = {
+  slug: string;
+  title: string;
+  blurb: string;
+  githubUrl: string;
+  /** Set once the app is deployed. */
+  liveUrl?: string;
+  status: keyof typeof statusLabels;
+  tags: string[];
+  screenshotCaption: string[];
+  /** File in /public. Replaces the placeholder. */
+  screenshot?: { src: string; alt: string };
+};
+
+export const statusLabels = { "in-progress": "In progress", live: "Live" } as const;
+
+export const projectsPage = {
+  title: "Example projects",
+  eyebrow: "How I built it",
+  caseStudyLabel: "How I built it",
+  githubLabel: "Code on GitHub",
+  liveLabel: "Open the app",
+  backLink: { label: "See all example projects", href: "/projects", arrow: "→" },
+};
+
+export const projects: Project[] = [
+  {
+    slug: "aco",
+    title: "MSSP ACO Explorer",
+    blurb:
+      "Every organization in the program wants to know what its value could be and where its opportunity is. Most of the answer is already in public CMS data, buried under hours of repetitive work. I'm building this tool, plus an agent, to do that work and show what matters and what doesn't.",
+    githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/aco",
+    status: "in-progress",
+    tags: ["Health tech", "CMS public data", "Analytics"],
+    screenshotCaption: [
+      "Screenshot: MSSP ACO Explorer",
+      "(benchmark vs. actual chart, from real CMS data)",
+    ],
+  },
+  {
+    slug: "trades",
+    title: "NBA Trade Machine",
+    blurb:
+      "A trade is where the rules, the money, and player value all meet. I'm building a CBA rules engine, a player-value layer, and an agent that searches for trades, so you can see what's legal, why, and who comes out ahead.",
+    githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades",
+    status: "in-progress",
+    tags: ["Sports tech", "Rules engine", "AI"],
+    screenshotCaption: [
+      "Screenshot: NBA Trade Machine",
+      "(a legal / illegal trade with the explanation)",
+    ],
+  },
+];
