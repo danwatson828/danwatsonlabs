@@ -6,7 +6,7 @@ import { Stat } from "@dwl/ui/components/stat";
 import { Bars, type Bar } from "@/components/bars";
 import { ScenarioPanel } from "@/components/scenario-panel";
 import { Section } from "@/components/section";
-import { engineMatches, scenarioBaseline } from "@/lib/baseline";
+import { engineMatches, grossModel, scenarioBaseline } from "@/lib/baseline";
 import { acosIn, findAco, history, models } from "@/lib/data";
 import { compactDollars, count, dollars, percent, signed, trackName } from "@/lib/format";
 import { gaps, peersOf, sizeBand, trackFamily } from "@/lib/peers";
@@ -195,7 +195,10 @@ export default async function AcoPage(props: Params) {
             published={aco.earned_savings_loss}
             matches={matches}
             ed={models.changes.spend.coefficients.ed_not_admitted}
-            observed={models.changes.gross.coefficients}
+            observed={[
+              grossModel(models.changes.gross),
+              grossModel(models.sensitivity.gross.without_outliers),
+            ]}
           />
         )}
       </Section>

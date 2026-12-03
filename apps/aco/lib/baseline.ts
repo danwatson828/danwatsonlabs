@@ -2,6 +2,7 @@ import {
   calculatePayment,
   ENROLLMENT_TYPES,
   type ByType,
+  type GrossModel,
   type PaymentInput,
   type RiskProfile,
   type ScenarioBaseline,
@@ -72,4 +73,16 @@ export function scenarioBaseline(r: AcoYear): ScenarioBaseline {
 /** Within 0.5% or $100, the tolerance the engine's own tests use. */
 export function engineMatches(published: number, engine: number): boolean {
   return Math.abs(engine - published) <= Math.max(100, 0.005 * Math.abs(published));
+}
+
+/** Keeps the three drivers the scenario levers cover; the model also has primary care visits last. */
+export function grossModel(fit: {
+  coefficients: Record<"admissions" | "snf_discharges" | "ed_not_admitted", { estimate: number }>;
+  covariance: number[][];
+}): GrossModel {
+  const c = fit.coefficients;
+  return {
+    coefficients: [c.admissions.estimate, c.snf_discharges.estimate, c.ed_not_admitted.estimate],
+    covariance: fit.covariance.slice(0, 3).map((row) => row.slice(0, 3)),
+  };
 }

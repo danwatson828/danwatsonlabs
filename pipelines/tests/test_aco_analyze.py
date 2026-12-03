@@ -154,3 +154,12 @@ def test_results_state_their_limits():
 
 def test_savings_findings_are_stress_tested():
     assert len(RESULTS["sensitivity"]["gross"]) >= 4
+
+
+def test_covariance_agrees_with_the_standard_errors():
+    fit = RESULTS["changes"]["gross"]
+    assert len(fit["covariance"]) == len(analyze.DRIVERS)
+    for i, name in enumerate(analyze.DRIVERS):
+        se = fit["coefficients"][name]["se"]
+        assert fit["covariance"][i][i] == pytest.approx(se**2, rel=1e-3)
+        assert fit["covariance"][i] == [row[i] for row in fit["covariance"]]

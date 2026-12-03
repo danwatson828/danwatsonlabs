@@ -30,12 +30,31 @@ export interface Levers {
   programCost?: number;
 }
 
+/**
+ * How gross savings per person-year moved with +1 per 1,000 in each of admissions, SNF stays and ED
+ * visits not admitted, across ACOs. From data/aco/model_results.json. An association, not a cause.
+ */
+export interface GrossModel {
+  coefficients: [number, number, number];
+  covariance: number[][];
+}
+
+export interface ObservedResult {
+  /** From the first model. */
+  net: number;
+  /** Widest 10th–90th percentiles across the models: error in the average link, not ACO-to-ACO spread. */
+  low: number;
+  high: number;
+}
+
 export interface ScenarioOptions {
   /** Spend per person-year for +1 ED visit per 1,000, from data/aco/model_results.json. */
   ed: { estimate: number; se: number };
   /** Share of avoided inpatient and SNF spend that returns as other care. No source: an assumption. */
   offset?: { low: number; base: number; high: number };
   draws?: number;
+  /** First is the headline; the rest are stress tests that widen the range. */
+  observed?: GrossModel[];
 }
 
 export const DEFAULT_OFFSET = { low: 0.1, base: 0.25, high: 0.5 };
@@ -60,6 +79,8 @@ export interface ScenarioResult {
   low: number;
   high: number;
   steps: ScenarioStep[];
+  /** Net savings if gross moved as it did across ACOs. Null when no lever it covers changed. */
+  observed: ObservedResult | null;
 }
 
 interface Draw {
@@ -133,6 +154,44 @@ export function runScenario(
     low,
     high,
     steps,
+    observed: observedResponse(base, levers, full, cost, options.observed ?? []),
+  };
+}
+
+const P10_TO_P90 = 1.2815515655446004;
+
+function observedResponse(
+  base: ScenarioBaseline,
+  levers: Levers,
+  full: PaymentInput,
+  cost: number,
+  models: GrossModel[],
+): ObservedResult | null {
+  const x = [
+    (levers.admissions ?? 0) * base.admissions,
+    (levers.snfStays ?? 0) * base.snfStays,
+    (levers.edVisits ?? 0) * base.edNotAdmitted,
+  ];
+  if (models.length === 0 || x.every((v) => v === 0)) return null;
+  // Net savings never fall as gross rises, so percentiles of gross map straight to net.
+  const net = (perPersonYear: number) =>
+    calculatePayment({
+      ...full,
+      expenditure: base.payment.expenditure - perPersonYear * base.personYears,
+    }).netSavings - cost;
+  const results = models.map((m) => {
+    const mean = x.reduce((t, v, i) => t + v * m.coefficients[i]!, 0);
+    const variance = x.reduce(
+      (t, v, i) => t + x.reduce((u, w, j) => u + v * w * m.covariance[i]![j]!, 0),
+      0,
+    );
+    const spread = P10_TO_P90 * Math.sqrt(Math.max(0, variance));
+    return { net: net(mean), low: net(mean - spread), high: net(mean + spread) };
+  });
+  return {
+    net: results[0]!.net,
+    low: Math.min(...results.map((r) => r.low)),
+    high: Math.max(...results.map((r) => r.high)),
   };
 }
 

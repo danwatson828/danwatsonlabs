@@ -96,10 +96,13 @@ def fit_changes(
     w = d["person_years"].to_numpy() if weighted else None
     fit = _ols(d[outcome].to_numpy(), x, _codes(d), w)
     ci = fit.conf_int()
+    k = len(drivers) + 1
+    cov = np.asarray(fit.cov_params())[1:k, 1:k]
     return {
         "n": d.height,
         "clusters": d["aco_id"].n_unique(),
         "r2": _r(fit.rsquared),
+        "covariance": [[_r(v) for v in row] for row in (cov + cov.T) / 2],
         "coefficients": {
             name: {
                 "estimate": _r(fit.params[i]),

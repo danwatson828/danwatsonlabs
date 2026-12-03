@@ -5,6 +5,7 @@ import {
   applyRiskCap,
   DEFAULT_OFFSET,
   runScenario,
+  type GrossModel,
   type Levers,
   type PaymentResult,
   type QualityStandard,
@@ -26,7 +27,7 @@ interface Props {
   published: number;
   matches: boolean;
   ed: Coefficient;
-  observed: { admissions: Coefficient; snf_discharges: Coefficient };
+  observed: GrossModel[];
 }
 
 const RULES: Record<PaymentResult["rule"], string> = {
@@ -108,21 +109,16 @@ export function ScenarioPanel({ baseline, published, matches, ed, observed }: Pr
     const base = offset / 100;
     return runScenario(baseline, input, {
       ed,
+      observed,
       offset: {
         base,
         low: Math.min(DEFAULT_OFFSET.low, base),
         high: Math.max(DEFAULT_OFFSET.high, base),
       },
     });
-  }, [baseline, levers, quality, qualityChanged, programCost, offset, ed]);
+  }, [baseline, levers, quality, qualityChanged, programCost, offset, ed, observed]);
 
   const cap = baseline.risk && applyRiskCap(baseline.risk);
-  const perYear = (rate: number, change: number) => rate * change * baseline.personYears;
-  const admissionsChange = levers.admissions * baseline.admissions;
-  const snfChange = levers.snfStays * baseline.snfStays;
-  const observedChange =
-    perYear(observed.admissions.estimate, admissionsChange) +
-    perYear(observed.snf_discharges.estimate, snfChange);
   const changed = qualityChanged || programCost > 0 || Object.values(levers).some((v) => v !== 0);
 
   return (
@@ -317,14 +313,18 @@ export function ScenarioPanel({ baseline, published, matches, ed, observed }: Pr
           </div>
         </dl>
 
-        {(admissionsChange !== 0 || snfChange !== 0) && (
-          <p className="mt-4 rounded-md bg-muted p-3 text-footer text-muted-foreground">
-            Reality check: across ACOs, changes in admissions and SNF stays this size went with{" "}
-            {signed(compactDollars(observedChange), observedChange)} in gross savings, against{" "}
-            {signed(compactDollars(-result.spendChange), -result.spendChange)} in the calculation
-            above (all utilization levers). Benchmarks tend to move with admissions, and the SNF
-            link is sensitive to outliers. An association, not a cause.
-          </p>
+        {result.observed && (
+          <div className="mt-4 rounded-md bg-muted p-3 text-footer text-muted-foreground">
+            <p className="font-semibold text-ink">
+              If gross savings moved as they did across ACOs: {compactDollars(result.observed.net)}
+            </p>
+            <p className="mt-1">
+              Range {compactDollars(result.observed.low)} to {compactDollars(result.observed.high)},
+              with and without outliers. Benchmarks tended to move with admissions, which the main
+              figure holds fixed. An association, not a cause, and about the average link: one ACO
+              can differ far more. Leaves out SNF length of stay.
+            </p>
+          </div>
         )}
         {result.riskCapped && (
           <p className="mt-3 text-footer text-muted-foreground">
@@ -349,7 +349,7 @@ export function ScenarioPanel({ baseline, published, matches, ed, observed }: Pr
           </p>
         )}
         <p className="mt-4 text-footer text-subtle">
-          The range covers the returning-care assumption and the ED estimate only.
+          The main range covers the returning-care assumption and the ED estimate only.
         </p>
         <Button
           variant="secondary"
