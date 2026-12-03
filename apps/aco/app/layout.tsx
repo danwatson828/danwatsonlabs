@@ -21,6 +21,8 @@ const nav = [
   { label: "ACOs", href: "/" },
   { label: "What matters", href: "/drivers" },
   { label: "Case mix proof", href: "/case-mix" },
+  // The Ask page needs the API, and isn't there without it.
+  ...(process.env.NEXT_PUBLIC_API_URL ? [{ label: "Ask", href: "/ask" }] : []),
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
