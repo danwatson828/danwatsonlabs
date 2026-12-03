@@ -11,7 +11,9 @@ export { applyRiskCap, ENROLLMENT_TYPES } from "./risk";
 export type { ByType, RiskProfile, RiskResult } from "./risk";
 export { DEFAULT_OFFSET, runScenario } from "./scenario";
 export type {
+  GrossModel,
   Levers,
+  ObservedResult,
   ScenarioBaseline,
   ScenarioOptions,
   ScenarioResult,

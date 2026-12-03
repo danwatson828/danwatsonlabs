@@ -1,7 +1,7 @@
 // Plan: docs/prd/aco-pipeline-plan.md, levers 1–3. Risk cap: spec v14 section 3.2.4, steps 1–7.
 import { describe, expect, it } from "vitest";
 import { applyRiskCap, type RiskProfile } from "./risk";
-import { runScenario, type Levers, type ScenarioBaseline } from "./scenario";
+import { runScenario, type GrossModel, type Levers, type ScenarioBaseline } from "./scenario";
 
 const M = 1_000_000;
 
@@ -79,6 +79,70 @@ describe("utilization", () => {
     const r = run({ admissions: -0.1 }, near);
     expect(r.baseline.netSavings).toBe(0);
     expect(r.net).toBeCloseTo(r.scenario.gross * 0.75 * 0.98, 4);
+  });
+});
+
+describe("observed response", () => {
+  const model = (admissions: number, sd = 0): GrossModel => ({
+    coefficients: [admissions, 0, 0],
+    covariance: [
+      [sd * sd, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ],
+  });
+  const observe = (models: GrossModel[], levers: Levers = { admissions: -0.1 }) =>
+    runScenario(base, levers, { ed, observed: models }).observed;
+
+  it("puts the associated gross change through every payment rule", () => {
+    // 25 fewer per 1,000 × $4 × 15,000 person-years = $1.5M gross, shared at 75% less 2%.
+    expect(observe([model(-4)])!.net).toBeCloseTo(11.5 * M * 0.75 * 0.98, 2);
+  });
+
+  it("has no range when the model has no error, and a wider one with more error", () => {
+    const none = observe([model(-4)])!;
+    expect(none.low).toBeCloseTo(none.high, 4);
+    const some = observe([model(-4, 1)])!;
+    const more = observe([model(-4, 2)])!;
+    expect(more.high - more.low).toBeGreaterThan(some.high - some.low);
+    expect(some.low).toBeLessThan(some.net);
+    expect(some.high).toBeGreaterThan(some.net);
+  });
+
+  it("spans the models given, so disagreement between them widens the range", () => {
+    const r = observe([model(-4), model(-1)])!;
+    expect(r.net).toBeCloseTo(observe([model(-4)])!.net, 4);
+    expect(r.low).toBeCloseTo(observe([model(-1)])!.net, 2);
+    expect(r.high).toBeCloseTo(observe([model(-4)])!.net, 2);
+  });
+
+  it("uses the covariance: offsetting errors cancel", () => {
+    const tied = (c: number): GrossModel => ({
+      coefficients: [-4, -4, 0],
+      covariance: [
+        [1, c, 0],
+        [c, 1, 0],
+        [0, 0, 0],
+      ],
+    });
+    // Equal changes per 1,000 in both, so perfectly opposed errors leave no spread.
+    const levers = { admissions: -0.04, snfStays: -0.25 };
+    const spread = (c: number) => {
+      const r = observe([tied(c)], levers)!;
+      return r.high - r.low;
+    };
+    expect(spread(-1)).toBeLessThan(1);
+    expect(spread(1)).toBeGreaterThan(spread(0));
+  });
+
+  it("keeps quality, risk and program cost in the observed figure", () => {
+    const quality = { standard: "not_met", score: 80 } as const;
+    expect(observe([model(-4)], { admissions: -0.1, quality, programCost: 5 })!.net).toBe(-5);
+  });
+
+  it("is absent when no lever it covers changed", () => {
+    expect(observe([model(-4)], { snfLengthOfStay: -0.1 })).toBeNull();
+    expect(run({ admissions: -0.1 }).observed).toBeNull();
   });
 });
 

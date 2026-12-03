@@ -4,7 +4,8 @@ import y2022 from "../../../data/aco/json/2022.json";
 import y2023 from "../../../data/aco/json/2023.json";
 import y2024 from "../../../data/aco/json/2024.json";
 import y2025 from "../../../data/aco/json/2025.json";
-import { engineMatches, paymentInput, riskProfile } from "./baseline";
+import models from "../../../data/aco/model_results.json";
+import { engineMatches, grossModel, paymentInput, riskProfile } from "./baseline";
 import { compactDollars, dollars, percent } from "./format";
 import { gaps, median, peersOf } from "./peers";
 import { rowsOf } from "./rows";
@@ -83,5 +84,18 @@ describe("format", () => {
     expect(compactDollars(999_999)).toBe("$1.0M");
     expect(dollars(-5)).toBe("−$5");
     expect(percent(0.0485)).toBe("4.9%");
+  });
+});
+
+describe("gross model", () => {
+  it("matches the covariance order the pipeline writes", () => {
+    const fit = models.changes.gross;
+    const m = grossModel(fit);
+    expect(Object.keys(fit.coefficients).slice(0, 3)).toEqual([
+      "admissions",
+      "snf_discharges",
+      "ed_not_admitted",
+    ]);
+    expect(Math.sqrt(m.covariance[1]![1]!)).toBeCloseTo(fit.coefficients.snf_discharges.se, 2);
   });
 });
