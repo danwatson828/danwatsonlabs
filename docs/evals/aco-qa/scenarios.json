@@ -1,0 +1,1027 @@
+{
+  "aco=A1001&admissions=-0.1&year=2025": {
+    "aco_id": "A1001",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 2031155060,
+      "expenditure_total": 1932602725,
+      "earned_savings_loss": 72435966
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "admissions": -0.1
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 2031155060,
+      "gross": 98552335,
+      "rate": 0.75,
+      "net_savings": 72435966.22,
+      "medicare_net": 26116368.78,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 2031155060,
+      "gross": 134815756,
+      "rate": 0.75,
+      "net_savings": 99089580.66,
+      "medicare_net": 35726175.34,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -36263421,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 99089580.66,
+    "change": 26653614.44,
+    "low": 93845780.89,
+    "high": 101468622.93,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 26653614.44
+      }
+    ],
+    "observed": {
+      "net": 83948581.56,
+      "low": 79389693.23,
+      "high": 95587037.43
+    }
+  },
+  "aco=A1001&quality_score=95&year=2025": {
+    "aco_id": "A1001",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 2031155060,
+      "expenditure_total": 1932602725,
+      "earned_savings_loss": 72435966
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "quality_score": 95
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 2031155060,
+      "gross": 98552335,
+      "rate": 0.75,
+      "net_savings": 72435966.22,
+      "medicare_net": 26116368.78,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 2031155060,
+      "gross": 98552335,
+      "rate": 0.75,
+      "net_savings": 72435966.22,
+      "medicare_net": 26116368.78,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": 0,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 72435966.22,
+    "change": 0,
+    "low": 72435966.22,
+    "high": 72435966.22,
+    "steps": [
+      {
+        "lever": "quality",
+        "change": 0
+      }
+    ],
+    "observed": null
+  },
+  "aco=A1001&quality_standard=not_met&year=2025": {
+    "aco_id": "A1001",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 2031155060,
+      "expenditure_total": 1932602725,
+      "earned_savings_loss": 72435966
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "quality_standard": "not_met"
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 2031155060,
+      "gross": 98552335,
+      "rate": 0.75,
+      "net_savings": 72435966.22,
+      "medicare_net": 26116368.78,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 2031155060,
+      "gross": 98552335,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": 98552335,
+      "outcome": "none",
+      "rule": "quality_not_met",
+      "loss_limit_basis": null
+    },
+    "spend_change": 0,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 0,
+    "change": -72435966.22,
+    "low": 0,
+    "high": 0,
+    "steps": [
+      {
+        "lever": "quality",
+        "change": -72435966.22
+      }
+    ],
+    "observed": null
+  },
+  "aco=A1063&snf_stays=-0.05&year=2025": {
+    "aco_id": "A1063",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 90692168,
+      "expenditure_total": 92423358,
+      "earned_savings_loss": -691899
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "snf_stays": -0.05
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 90692168,
+      "gross": -1731190,
+      "rate": 0.4,
+      "net_savings": -691899,
+      "medicare_net": -1039291,
+      "outcome": "owed",
+      "rule": "loss_rate",
+      "loss_limit_basis": "complete"
+    },
+    "scenario": {
+      "benchmark": 90692168,
+      "gross": -1552654.83,
+      "rate": 0.4,
+      "net_savings": -620544.44,
+      "medicare_net": -932110.39,
+      "outcome": "owed",
+      "rule": "loss_rate",
+      "loss_limit_basis": "complete"
+    },
+    "spend_change": -178535.18,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": -620544.44,
+    "change": 71354.56,
+    "low": -634582.65,
+    "high": -614175.49,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 71354.56
+      }
+    ],
+    "observed": {
+      "net": -574765.23,
+      "low": -677228.55,
+      "high": -549090.71
+    }
+  },
+  "aco=A1225&program_cost=2000000&year=2025": {
+    "aco_id": "A1225",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 139392351,
+      "expenditure_total": 128311637,
+      "earned_savings_loss": 5429550
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "program_cost": 2000000
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 139392351,
+      "gross": 11080714,
+      "rate": 0.5,
+      "net_savings": 5429549.86,
+      "medicare_net": 5651164.14,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 139392351,
+      "gross": 11080714,
+      "rate": 0.5,
+      "net_savings": 5429549.86,
+      "medicare_net": 5651164.14,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": 0,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 3429549.86,
+    "change": -2000000,
+    "low": 3429549.86,
+    "high": 3429549.86,
+    "steps": [
+      {
+        "lever": "program_cost",
+        "change": -2000000
+      }
+    ],
+    "observed": null
+  },
+  "aco=A1225&snf_stays=-0.2&year=2025": {
+    "aco_id": "A1225",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 139392351,
+      "expenditure_total": 128311637,
+      "earned_savings_loss": 5429550
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "snf_stays": -0.2
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 139392351,
+      "gross": 11080714,
+      "rate": 0.5,
+      "net_savings": 5429549.86,
+      "medicare_net": 5651164.14,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 139392351,
+      "gross": 12441664,
+      "rate": 0.5,
+      "net_savings": 6096415.36,
+      "medicare_net": 6345248.64,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -1360950,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 6096415.36,
+    "change": 666865.5,
+    "low": 5965217.05,
+    "high": 6155938.29,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 666865.5
+      }
+    ],
+    "observed": {
+      "net": 6336927.69,
+      "low": 5543194.6,
+      "high": 6535815.57
+    }
+  },
+  "aco=A1241&ed_visits=-0.1&year=2025": {
+    "aco_id": "A1241",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 93853087,
+      "expenditure_total": 85943555,
+      "earned_savings_loss": 3875671
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "ed_visits": -0.1
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 93853087,
+      "gross": 7909532,
+      "rate": 0.5,
+      "net_savings": 3875670.68,
+      "medicare_net": 4033861.32,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 93853087,
+      "gross": 8794708.33,
+      "rate": 0.5,
+      "net_savings": 4309407.08,
+      "medicare_net": 4485301.25,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -885176.33,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 4309407.08,
+    "change": 433736.4,
+    "low": 4035400.05,
+    "high": 4579752.37,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 433736.4
+      }
+    ],
+    "observed": {
+      "net": 3827612.77,
+      "low": 3616395.66,
+      "high": 4038829.89
+    }
+  },
+  "aco=A1241&risk_score=0.01&year=2025": {
+    "aco_id": "A1241",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 93853087,
+      "expenditure_total": 85943555,
+      "earned_savings_loss": 3875671
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "risk_score": 0.01
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 93853087,
+      "gross": 7909532,
+      "rate": 0.5,
+      "net_savings": 3875670.68,
+      "medicare_net": 4033861.32,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 94791617.87,
+      "gross": 8848062.87,
+      "rate": 0.5,
+      "net_savings": 4335550.81,
+      "medicare_net": 4512512.06,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": 0,
+    "benchmark_change": 938530.87,
+    "risk_capped": false,
+    "net": 4335550.81,
+    "change": 459880.13,
+    "low": 4335550.81,
+    "high": 4335550.81,
+    "steps": [
+      {
+        "lever": "risk",
+        "change": 459880.13
+      }
+    ],
+    "observed": null
+  },
+  "aco=A1522&admissions=-0.05&year=2025": {
+    "aco_id": "A1522",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 313362886,
+      "expenditure_total": 309406182,
+      "earned_savings_loss": 0
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "admissions": -0.05
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 313362886,
+      "gross": 3956704,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": 3956704,
+      "outcome": "none",
+      "rule": "below_minimum_savings_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 313362886,
+      "gross": 7338881.5,
+      "rate": 0.75,
+      "net_savings": 5394077.9,
+      "medicare_net": 1944803.6,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -3382177.5,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 5394077.9,
+    "change": 5394077.9,
+    "low": 4905004.86,
+    "high": 5615963.84,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 5394077.9
+      }
+    ],
+    "observed": {
+      "net": 3850464.86,
+      "low": 3477327.83,
+      "high": 4803052.1
+    }
+  },
+  "aco=A2083&admissions=-0.02&year=2025": {
+    "aco_id": "A2083",
+    "period": "2025",
+    "track": "BASIC_A",
+    "inputs": {
+      "benchmark_total": 63369040,
+      "expenditure_total": 61249131,
+      "earned_savings_loss": 0
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "admissions": -0.02
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 63369040,
+      "gross": 2119909,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": 2119909,
+      "outcome": "none",
+      "rule": "below_minimum_savings_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 63369040,
+      "gross": 2376811.72,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": 2376811.72,
+      "outcome": "none",
+      "rule": "below_minimum_savings_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -256902.72,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 0,
+    "change": 0,
+    "low": 0,
+    "high": 0,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 0
+      }
+    ],
+    "observed": {
+      "net": 0,
+      "low": 0,
+      "high": 0
+    }
+  },
+  "aco=A2366&admissions=0.05&year=2025": {
+    "aco_id": "A2366",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 90614285,
+      "expenditure_total": 83177461,
+      "earned_savings_loss": 3644044
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "admissions": 0.05
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 90614285,
+      "gross": 7436824,
+      "rate": 0.5,
+      "net_savings": 3644043.76,
+      "medicare_net": 3792780.24,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 90614285,
+      "gross": 6124754.5,
+      "rate": 0.5,
+      "net_savings": 3001129.71,
+      "medicare_net": 3123624.8,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": 1312069.5,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 3001129.71,
+    "change": -642914.05,
+    "low": 3001129.71,
+    "high": 3001129.71,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": -642914.05
+      }
+    ],
+    "observed": {
+      "net": 3491543.09,
+      "low": 3337375.48,
+      "high": 3551931.93
+    }
+  },
+  "aco=A2366&snf_length_of_stay=-0.05&snf_stays=-0.1&year=2025": {
+    "aco_id": "A2366",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 90614285,
+      "expenditure_total": 83177461,
+      "earned_savings_loss": 3644044
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "snf_stays": -0.1,
+      "snf_length_of_stay": -0.05
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 90614285,
+      "gross": 7436824,
+      "rate": 0.5,
+      "net_savings": 3644043.76,
+      "medicare_net": 3792780.24,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 90614285,
+      "gross": 7979213.97,
+      "rate": 0.5,
+      "net_savings": 3909814.85,
+      "medicare_net": 4069399.13,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -542389.97,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 3909814.85,
+    "change": 265771.09,
+    "low": 3857527.37,
+    "high": 3933536.98,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 265771.09
+      }
+    ],
+    "observed": {
+      "net": 3798146.11,
+      "low": 3663344.34,
+      "high": 3831923.75
+    }
+  },
+  "aco=A2620&admissions=-0.1&year=2025": {
+    "aco_id": "A2620",
+    "period": "2025",
+    "track": "BASIC_B",
+    "inputs": {
+      "benchmark_total": 631152241,
+      "expenditure_total": 688380279,
+      "earned_savings_loss": 0
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "admissions": -0.1
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 631152241,
+      "gross": -57228038,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": -57228038,
+      "outcome": "none",
+      "rule": "one_sided_no_losses",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 631152241,
+      "gross": -44449303.62,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": -44449303.62,
+      "outcome": "none",
+      "rule": "one_sided_no_losses",
+      "loss_limit_basis": null
+    },
+    "spend_change": -12778734.37,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 0,
+    "change": 0,
+    "low": 0,
+    "high": 0,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 0
+      }
+    ],
+    "observed": {
+      "net": 0,
+      "low": 0,
+      "high": 0
+    }
+  },
+  "aco=A2973&admissions=-0.1&year=2025": {
+    "aco_id": "A2973",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 631360613,
+      "expenditure_total": 460775014,
+      "earned_savings_loss": 125380415
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "admissions": -0.1
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 631360613,
+      "gross": 170585599,
+      "rate": 0.75,
+      "net_savings": 125380415.27,
+      "medicare_net": 45205183.74,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 631360613,
+      "gross": 177882131.8,
+      "rate": 0.75,
+      "net_savings": 126272122.6,
+      "medicare_net": 51610009.2,
+      "outcome": "earned",
+      "rule": "payment_limit",
+      "loss_limit_basis": null
+    },
+    "spend_change": -7296532.8,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 126272122.6,
+    "change": 891707.34,
+    "low": 126272122.6,
+    "high": 126272122.6,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 891707.34
+      }
+    ],
+    "observed": {
+      "net": 126272122.6,
+      "low": 126272122.6,
+      "high": 126272122.6
+    }
+  },
+  "aco=A3318&quality_standard=met&year=2025": {
+    "aco_id": "A3318",
+    "period": "2025",
+    "track": "ENHANCED",
+    "inputs": {
+      "benchmark_total": 196869930,
+      "expenditure_total": 179018948,
+      "earned_savings_loss": 9677660
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "quality_standard": "met"
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 196869930,
+      "gross": 17850982,
+      "rate": 0.5532,
+      "net_savings": 9677659.98,
+      "medicare_net": 8173322.02,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 196869930,
+      "gross": 17850982,
+      "rate": 0.75,
+      "net_savings": 13120471.77,
+      "medicare_net": 4730510.23,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": 0,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 13120471.77,
+    "change": 3442811.79,
+    "low": 13120471.77,
+    "high": 13120471.77,
+    "steps": [
+      {
+        "lever": "quality",
+        "change": 3442811.79
+      }
+    ],
+    "observed": null
+  },
+  "aco=A3531&snf_stays=-0.05&year=2025": {
+    "aco_id": "A3531",
+    "period": "2025",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 423571336,
+      "expenditure_total": 434977918,
+      "earned_savings_loss": -3418789
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "snf_stays": -0.05
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 423571336,
+      "gross": -11406582,
+      "rate": 0.3,
+      "net_savings": -3418788.6,
+      "medicare_net": -7987793.4,
+      "outcome": "owed",
+      "rule": "loss_rate",
+      "loss_limit_basis": "benchmark_only"
+    },
+    "scenario": {
+      "benchmark": 423571336,
+      "gross": -10380849.19,
+      "rate": 0.3,
+      "net_savings": -3111355.26,
+      "medicare_net": -7269493.93,
+      "outcome": "owed",
+      "rule": "loss_rate",
+      "loss_limit_basis": "benchmark_only"
+    },
+    "spend_change": -1025732.81,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": -3111355.26,
+    "change": 307433.34,
+    "low": -3171839.32,
+    "high": -3083914.44,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 307433.34
+      }
+    ],
+    "observed": {
+      "net": -2993960.55,
+      "low": -3365580.91,
+      "high": -2900842.62
+    }
+  },
+  "aco=A4795&snf_stays=-0.1&year=2023": {
+    "aco_id": "A4795",
+    "period": "2023",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 185940024,
+      "expenditure_total": 152004806,
+      "earned_savings_loss": 16628257
+    },
+    "engine_matches_cms": true,
+    "guardrail": false,
+    "levers": {
+      "snf_stays": -0.1
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 185940024,
+      "gross": 33935218,
+      "rate": 0.5,
+      "net_savings": 16628256.82,
+      "medicare_net": 17306961.18,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 185940024,
+      "gross": 35064097.3,
+      "rate": 0.5,
+      "net_savings": 17181407.68,
+      "medicare_net": 17882689.62,
+      "outcome": "earned",
+      "rule": "sharing_rate",
+      "loss_limit_basis": null
+    },
+    "spend_change": -1128879.3,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 17181407.68,
+    "change": 553150.86,
+    "low": 17072581.45,
+    "high": 17230780.69,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 553150.86
+      }
+    ],
+    "observed": {
+      "net": 17621184.54,
+      "low": 16752616.28,
+      "high": 17838824.07
+    }
+  },
+  "aco=A5321&admissions=-0.05&year=2024": {
+    "aco_id": "A5321",
+    "period": "2024",
+    "track": "BASIC_E",
+    "inputs": {
+      "benchmark_total": 65932871,
+      "expenditure_total": 65861910,
+      "earned_savings_loss": 0
+    },
+    "engine_matches_cms": true,
+    "guardrail": true,
+    "levers": {
+      "admissions": -0.05
+    },
+    "returning_care": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "baseline": {
+      "benchmark": 65932871,
+      "gross": 70961,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": 70961,
+      "outcome": "none",
+      "rule": "guardrail_no_savings",
+      "loss_limit_basis": null
+    },
+    "scenario": {
+      "benchmark": 65932871,
+      "gross": 717900.31,
+      "rate": 0,
+      "net_savings": 0,
+      "medicare_net": 717900.31,
+      "outcome": "none",
+      "rule": "guardrail_no_savings",
+      "loss_limit_basis": null
+    },
+    "spend_change": -646939.31,
+    "benchmark_change": 0,
+    "risk_capped": false,
+    "net": 0,
+    "change": 0,
+    "low": 0,
+    "high": 0,
+    "steps": [
+      {
+        "lever": "utilization",
+        "change": 0
+      }
+    ],
+    "observed": {
+      "net": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

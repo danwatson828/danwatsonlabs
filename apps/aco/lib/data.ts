@@ -69,8 +69,14 @@ export const acosIn = (year: Year): AcoYear[] => load(String(year));
 export const findAco = (id: string, year: Year): AcoYear | undefined =>
   acosIn(year).find((r) => r.aco_id === id);
 
-const ed = models.changes.spend.coefficients.ed_not_admitted;
-const observed = [grossModel(models.changes.gross)];
+/** What the scenario engine needs from the fitted models: one place, so every figure agrees. */
+export const ED_COST = models.changes.spend.coefficients.ed_not_admitted;
+export const GROSS_MODELS = [
+  grossModel(models.changes.gross),
+  grossModel(models.sensitivity.gross.without_outliers),
+];
+/** For pages that show one figure and no range. */
+export const HEADLINE_MODEL = GROSS_MODELS.slice(0, 1);
 
 /** The list's upside figure: the smaller of two bases. Null where there is no fair match. */
 export function upsideOf(r: AcoYear, year: Year): Reach | null {
@@ -81,7 +87,13 @@ export function upsideOf(r: AcoYear, year: Year): Reach | null {
   const baseline = scenarioBaseline(r);
   const mine = caseMixOf(r.aco_id, year);
   const against = (basis: Basis) =>
-    reachTopQuarter(me, peersOn(basis, me, all, DEFAULT_CRITERIA, mine), baseline, ed, observed);
+    reachTopQuarter(
+      me,
+      peersOn(basis, me, all, DEFAULT_CRITERIA, mine),
+      baseline,
+      ED_COST,
+      HEADLINE_MODEL,
+    );
   return fairReach(against("contract"), against("patients"));
 }
 

@@ -8,11 +8,13 @@ import { PercentileStrip } from "@/components/percentile-strip";
 import { Performance } from "@/components/performance";
 import { Section } from "@/components/section";
 import { Trend, type TrendPoint } from "@/components/trend";
-import { engineMatches, grossModel, scenarioBaseline } from "@/lib/baseline";
+import { engineMatches, scenarioBaseline } from "@/lib/baseline";
 import { proofs } from "@/lib/case-mix";
 import {
   caseMixOf,
+  ED_COST,
   findAco,
+  GROSS_MODELS,
   history,
   models,
   performanceRows,
@@ -204,11 +206,8 @@ export default async function AcoPage(props: Params) {
           matches,
           ended: aco.mid_year_termination,
           listed: upsideOf(aco, year)?.net ?? null,
-          ed: models.changes.spend.coefficients.ed_not_admitted,
-          observed: [
-            grossModel(models.changes.gross),
-            grossModel(models.sensitivity.gross.without_outliers),
-          ],
+          ed: ED_COST,
+          observed: GROSS_MODELS,
           yearly: models.yearly_change,
         }}
       />

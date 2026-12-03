@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PercentileStrip } from "@/components/percentile-strip";
 import { Section } from "@/components/section";
-import { grossModel, scenarioBaseline } from "@/lib/baseline";
-import { caseMixOf, findAco, models, performanceRows } from "@/lib/data";
+import { scenarioBaseline } from "@/lib/baseline";
+import { caseMixOf, ED_COST, findAco, HEADLINE_MODEL, performanceRows } from "@/lib/data";
 import { compactDollars, percent, signed, trackName } from "@/lib/format";
 import { matchBest } from "@/lib/match";
 import {
@@ -130,11 +130,9 @@ export default async function Compare({
         ? "No: none of these are among each other's 30 closest ACOs on these shares."
         : `${near === pairs.length ? "Yes" : "Some do"}: ${near} of ${pairs.length} pairs are among each other's 30 closest ACOs on these shares.`;
 
-  const ed = models.changes.spend.coefficients.ed_not_admitted;
-  const observed = [grossModel(models.changes.gross)];
   const matches = full.map((c) => ({
     ...c,
-    match: matchBest(c.me, rows, scenarioBaseline(c.aco), ed, observed),
+    match: matchBest(c.me, rows, scenarioBaseline(c.aco), ED_COST, HEADLINE_MODEL),
   }));
   const href = (key: string) =>
     `/compare?year=${year}&ids=${acos.map((a) => a.aco_id).join(",")}&against=${key}`;
