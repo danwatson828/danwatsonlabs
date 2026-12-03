@@ -20,7 +20,8 @@ def recorded_engine(monkeypatch):
     def fetch(query: str) -> tuple[int, object]:
         if query not in recorded:
             raise httpx2.ConnectError(f"not recorded: {query}")
-        return 200, recorded[query]
+        reply = recorded[query]
+        return (422 if "error" in reply else 200), reply
 
     monkeypatch.setattr(engine, "fetch", fetch)
 
