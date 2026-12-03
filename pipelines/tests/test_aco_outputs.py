@@ -71,3 +71,39 @@ def test_json_matches_parquet():
         df = YEARS.filter(pl.col("period") == path.stem)
         for name in ("aco_id", "benchmark_minus_expenditure", "earned_savings_loss"):
             assert data[name] == df[name].to_list(), (path.stem, name)
+
+
+# --- citations and missing reasons, for readers of the JSON ---
+
+
+def test_every_number_can_be_traced_to_the_column_cms_published():
+    fields = json.loads((OUT / "json" / "fields.json").read_text())
+    # Names and years checked against the CMS dictionaries (docs/data/aco-sources.md).
+    assert fields["2025"]["savings_rate"] == "Sav_rate"
+    assert fields["2014"]["person_years"] == "N_AB_Year"
+    assert fields["2015"]["person_years"] == "N_AB_Year_PY"
+    assert fields["2023"]["regional_adjustment"] == "PosRegAdj"
+    assert fields["2024"]["regional_adjustment"] == "RegAdj"
+    assert fields["2013"]["earned_savings_loss"] == "EarnShrSavings, OweLosses"
+    for period, names in fields.items():
+        data = json.loads((OUT / "json" / f"{period}.json").read_text())
+        numeric = {
+            k
+            for k, v in data.items()
+            if k not in ("performance_year", "months")
+            and any(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+        }
+        assert numeric <= names.keys(), period
+
+
+def test_a_missing_value_keeps_its_reason_in_json():
+    missing = json.loads((OUT / "json" / "missing.json").read_text())
+    status = pl.read_parquet(OUT / "value_status.parquet")
+    rebuilt = {
+        (p, a, f, why)
+        for p, by_field in missing.items()
+        for f, by_reason in by_field.items()
+        for why, ids in by_reason.items()
+        for a in ids
+    }
+    assert rebuilt == set(status.select("period", "aco_id", "field", "reason").rows())

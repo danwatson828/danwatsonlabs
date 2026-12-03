@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# Build from the repo root (ADR-004): docker build -f services/api/Dockerfile .
 FROM python:3.13-slim AS base
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /uvx /bin/
 
@@ -10,10 +11,12 @@ ENV UV_COMPILE_BYTECODE=1 \
 WORKDIR /app
 
 # Dependencies first for layer caching.
-COPY pyproject.toml uv.lock .python-version ./
+COPY services/api/pyproject.toml services/api/uv.lock services/api/.python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 
-COPY app ./app
+# The committed CMS data, at the same commit as the code.
+COPY data/aco/json ./data/aco/json
+COPY services/api/app ./app
 
 RUN useradd --system --uid 10001 api
 USER api
