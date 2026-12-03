@@ -1,6 +1,6 @@
 # @dwl/mssp-rules
 
-Pure TypeScript payment engine for the Medicare Shared Savings Program, PY2022–25: `calculatePayment(input)` returns the ACO's net savings (or loss owed), Medicare's side, and the rule that decided it.
+Pure TypeScript payment engine for the Medicare Shared Savings Program, PY2022–25: `runScenario` applies the utilization, quality and risk-coding levers, and `calculatePayment(input)` returns the ACO's net savings (or loss owed), Medicare's side, and the rule that decided it.
 
 Rules: CMS methodology spec v14 section 4.3 (a PY2026 edition; the order of steps is checked against PY2022–25 results below) and 42 CFR 425.605, 425.610, 425.652(b)(5), 414.1415(c)(3)(i). Worked examples from the spec are tests.
 
