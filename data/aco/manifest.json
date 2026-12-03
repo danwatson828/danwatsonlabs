@@ -23,12 +23,12 @@
   "rows": {
     "aco_year": 5948,
     "aco": 1092,
-    "value_status": 10803,
+    "value_status": 11245,
     "quality_measure": 51792
   },
   "outputs": {
     "aco.parquet": "75bc2b421cf60479b050604607a1dccf7c8e615359a893d86e427ea614645d6c",
-    "aco_year.parquet": "d5065560832982f3c6dfb3a34b8a7c2049ee0946120b85aa53c2e7c963446839",
+    "aco_year.parquet": "2b01746f223c76c010bfa02f45d159c7dff9a3d6b1ceed38fa7c5b6bfa41f825",
     "json/2013.json": "3709a4b816410789e79e22979b0a6711a84fb59f868fa67e5f794a364b047073",
     "json/2014.json": "bce21d6bab08115095e22667a2e7ab5181ae13907b599ca186eaa20e08674a7a",
     "json/2015.json": "be8254e7e36e1f04f1f7f333eab7c7e06e47db9bc50507a57c992e5eefe4b60d",
@@ -39,10 +39,10 @@
     "json/2019A.json": "d5a559943cccde28d85e7de1f9830f314a32bb2dc7dac3c8d61ede7dea1b3efc",
     "json/2020.json": "5872b48ada43101983a887afad4a65ee6b8aff6afa1b1df8a41dcdf02d04bd4f",
     "json/2021.json": "4c25bcdffc26a5c9fabcfca366c1480f563dbbacd61ca68fedaf39d8d3c33554",
-    "json/2022.json": "62b58f3a132c0a04deee3e82c7afd7f746448301b6ca51c78c7ef0200197a397",
-    "json/2023.json": "253ef7066579199d8d140272b0f6a97e3ded7af63776294887fb022bf70b0752",
-    "json/2024.json": "8bfb584f8f0f2478228fd90084196c1461736f9e71643ad016ba77b617d6a6ac",
-    "json/2025.json": "8eeab88f13325a8a22ab182d1c6664be913c2b9d0d4ac0c865e3a2522e4dc353",
+    "json/2022.json": "66834c1058cf7bc86393b66dc47dca01a3e2056bf9e3f239890c9664446bb25e",
+    "json/2023.json": "107fe19426b5bd8fcc454f98efe68b38f45d0b9c821a645fca01638ac720a0c3",
+    "json/2024.json": "2b1d48459ad2c06ac883ae64f6da51ed633f2740dd1fcd2184b61c59af482758",
+    "json/2025.json": "222f1adc34c47dabd62f7105b0c384fd403cd1bc0a63f1f40753665d17d81ca0",
     "json/acos.json": "70a4ca493d6846b9deffd3ebb241931765c47f8e6c1843b8f615028e3158628b",
     "json/quality/2022.json": "2356508659f9b810a2fe68ab2da85d19829720911348a02720495ea51032ec17",
     "json/quality/2023.json": "896862514a5e8917d63bd3743b6d2f08e1beeedd8fc77c1863c50497ee2dac36",
@@ -50,6 +50,6 @@
     "json/quality/2025.json": "92e0998bd4af90699bb0f28162430e008bde7aca7a42da3bf0d71a955e8c71a2",
     "json/quality/measures.json": "540d792fd468e4ce8d5f499cb4881175dbf98aa5c5758269845aceb7ec1de4ed",
     "quality_measure.parquet": "b662e2057806ecd1a4713f4e1a716dca49488356fe3d7a373209e038d38c7172",
-    "value_status.parquet": "385cc2a1656a658f84ada44871f1a1c0c33ca9156a1bbe91a89592321f1a34d6"
+    "value_status.parquet": "8e693bef2402a273d3037fb590676e0ca004d9d8b7678ee214b982957ff9acd6"
   }
 }
