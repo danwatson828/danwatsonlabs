@@ -86,7 +86,7 @@ def test_missing_column_and_bad_id_fail(tmp_path):
 # --- analysis ---
 
 
-def panel(slope=-10.0, n=250, seed=3, collection="", flip=False):
+def panel(slope=-10.0, n=250, seed=3, collection="", flip=False, extreme=0):
     """Better quality goes with `slope` fewer admissions per SD; age of data irrelevant."""
     rng = np.random.default_rng(seed)
     years, measures = [], []
@@ -94,6 +94,9 @@ def panel(slope=-10.0, n=250, seed=3, collection="", flip=False):
         base = rng.normal()
         for y in (2022, 2023, 2024, 2025):
             z = base + rng.normal()
+            far = i < extreme
+            if far:  # a few ACOs with terrible scores and huge admissions, both swinging together
+                z = -2.0 - 22.0 * (y % 2)
             years.append(
                 {
                     "aco_id": f"A{i:04d}",
@@ -101,7 +104,7 @@ def panel(slope=-10.0, n=250, seed=3, collection="", flip=False):
                     "track": "BASIC_E",
                     "percent_dual": rng.uniform(0, 0.3),
                     "hcc_agnd_py": rng.normal(1, 0.1),
-                    "admissions": 250 + slope * z + rng.normal(0, 10),
+                    "admissions": 250 + (-40 if far else slope) * z + rng.normal(0, 10),
                     "snf_discharges": rng.normal(45, 5),
                     "ed_visits": rng.normal(600, 40),
                     "ed_visits_admitted": 180.0,
@@ -139,12 +142,20 @@ def test_recovers_a_known_association_in_levels_and_changes(flip):
     # z has SD sqrt(2), so one SD better is 10 * sqrt(2) fewer admissions.
     assert r["estimate"] == pytest.approx(-14.1, abs=1.5)
     assert r["detectable"] and r["change_detectable"] and r["holds_up"]
+    assert r["trimmed_detectable"] and r["change_trimmed_detectable"]
 
 
 def test_nulls_are_listed_and_not_flagged():
     r = result(slope=0.0)
     assert len(r) == len(quality.OUTCOMES) * 2
     assert not any(x["holds_up"] for x in r.values())
+
+
+def test_a_link_made_by_a_few_extreme_acos_does_not_hold_up():
+    r = result(slope=0.0, extreme=3)[("admissions", "2024-2025")]
+    assert r["detectable"] and r["change_detectable"]
+    assert not r["trimmed_detectable"]
+    assert not r["holds_up"]
 
 
 def test_thin_cells_are_listed_as_untested():

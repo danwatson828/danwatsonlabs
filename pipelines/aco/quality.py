@@ -112,9 +112,23 @@ def associations(years: pl.DataFrame, measures: pl.DataFrame) -> dict:
     Levels compare ACOs, controlling for year, track, share dual, size and risk score. Changes
     compare an ACO with itself a year earlier, which removes fixed traits. Each measure is
     standardized within year and turned so that higher is better. Both families of tests are
-    corrected for multiple testing; a result holds up only if both find it, with the same sign.
+    corrected for multiple testing. Each is also refit without the top and bottom 1% of measure and
+    outcome, because a few extreme ACOs can make or hide a link. A result holds up only if all four
+    find it, with the same sign.
     """
-    from aco.analyze import _codes, _design, _ols, _r, benjamini_hochberg, prepare
+    from aco.analyze import _codes, _design, _ols, _r, benjamini_hochberg, prepare, trim
+
+    def fit(d: pl.DataFrame, y: str, columns: list[str], dummies: list[str], prefix: str) -> dict:
+        # Changes have one row per ACO, so clustering gives heteroskedasticity-robust errors.
+        out = _ols(d[y].to_numpy(), _design(d, ["quality", *columns], dummies), _codes(d))
+        ci = out.conf_int()
+        return {
+            f"{prefix}n": d.height,
+            f"{prefix}estimate": _r(out.params[1]),
+            f"{prefix}low": _r(ci[1, 0]),
+            f"{prefix}high": _r(ci[1, 1]),
+            f"{prefix}p_value": _r(out.pvalues[1]),
+        }
 
     base = prepare(years).with_columns(
         (pl.col("gross") / pl.col("benchmark") * 100).alias("savings_pct"),
@@ -152,25 +166,19 @@ def associations(years: pl.DataFrame, measures: pl.DataFrame) -> dict:
             a, b = (d.filter(pl.col("performance_year") == y) for y in (first, last))
             diff = b.join(a, on="aco_id", suffix="_prev")
             for outcome in OUTCOMES:
-                fit = _ols(
-                    d[outcome].to_numpy(),
-                    _design(d, ["quality", *controls], ["performance_year", "track"]),
-                    _codes(d),
-                )
-                ci = fit.conf_int()
+                args = (controls, ["performance_year", "track"])
+                trimmed = trim(d, ["quality", outcome])
                 row = {
                     **ident,
                     "outcome": outcome,
-                    "n": d.height,
-                    "estimate": _r(fit.params[1]),
-                    "low": _r(ci[1, 0]),
-                    "high": _r(ci[1, 1]),
-                    "p_value": _r(fit.pvalues[1]),
+                    **fit(d, outcome, *args, ""),
+                    **fit(trimmed, outcome, *args, "trimmed_"),
+                    **{
+                        f"{prefix}{k}": None
+                        for prefix in ("change_", "change_trimmed_")
+                        for k in ("estimate", "low", "high", "p_value")
+                    },
                     "change_n": diff.height,
-                    "change_estimate": None,
-                    "change_low": None,
-                    "change_high": None,
-                    "change_p_value": None,
                 }
                 if diff.height >= MIN_N:
                     delta = diff.select(
@@ -178,19 +186,11 @@ def associations(years: pl.DataFrame, measures: pl.DataFrame) -> dict:
                         (pl.col("quality") - pl.col("quality_prev")).alias("quality"),
                         (pl.col(outcome) - pl.col(f"{outcome}_prev")).alias("y"),
                     )
-                    # One row per ACO here, so clustering gives heteroskedasticity-robust errors.
-                    change = _ols(
-                        delta["y"].to_numpy(), _design(delta, ["quality"], []), _codes(delta)
-                    )
-                    cci = change.conf_int()
-                    row |= {
-                        "change_estimate": _r(change.params[1]),
-                        "change_low": _r(cci[1, 0]),
-                        "change_high": _r(cci[1, 1]),
-                        "change_p_value": _r(change.pvalues[1]),
-                    }
+                    row |= fit(delta, "y", [], [], "change_")
+                    row |= fit(trim(delta, ["quality", "y"]), "y", [], [], "change_trimmed_")
                 tests.append(row)
-    for prefix in ("", "change_"):
+    families = ("", "trimmed_", "change_", "change_trimmed_")
+    for prefix in families:
         have = [t for t in tests if t[f"{prefix}p_value"] is not None]
         for t in tests:
             t[f"{prefix}q_value"], t[f"{prefix}detectable"] = None, False
@@ -198,8 +198,8 @@ def associations(years: pl.DataFrame, measures: pl.DataFrame) -> dict:
         for t, q in zip(have, qs, strict=True):
             t[f"{prefix}q_value"], t[f"{prefix}detectable"] = _r(q), bool(q < 0.05)
     for t in tests:
-        t["holds_up"] = (
-            t["detectable"] and t["change_detectable"] and t["estimate"] * t["change_estimate"] > 0
+        t["holds_up"] = all(t[f"{p}detectable"] for p in families) and (
+            len({t[f"{p}estimate"] > 0 for p in families}) == 1
         )
     return {
         "n_tests": len(tests),
