@@ -1,6 +1,6 @@
 # Is it the ACO, or where it is?
 
-**Status:** Run. Three of five measures passed. Nothing is on the site yet.
+**Status:** Run. Three of five measures passed, and those are on each ACO's page.
 
 Code: `pipelines/aco/market.py` (the data), `pipelines/aco/market_proof.py` (the rules). Results: `data/aco/model_results.json` under `market`. Data: `data/aco/aco_market.parquet`.
 
@@ -112,6 +112,8 @@ Two ratios side by side: this ACO against the typical ACO, its counties against 
 | `no_market_year`  | 0      | 0      | 0      | 49     | Not in the 2024 county file                                                                                            |
 | `hidden_counties` | 2      | 2      | 2      | 3      | Rule 1                                                                                                                 |
 | Shown             | 458    | 422    | 447    | 390    |                                                                                                                        |
+
+The page never says one ratio made the other. Within 2% reads "about typical". An axis holds 98% of ACOs and the one being read; the rest are drawn at the edge, which the page says.
 
 Rerun: `uv run python -m aco.build`, then `uv run python -m aco.analyze`. CI refits this part from the committed data.
 

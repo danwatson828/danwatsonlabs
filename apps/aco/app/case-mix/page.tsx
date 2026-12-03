@@ -5,10 +5,13 @@ import {
   caseMix,
   closest,
   failures,
+  marketProof,
   MODEL_NAMES,
   type ModelKey,
   type Outcome,
 } from "@/lib/case-mix";
+import { inSentence } from "@/lib/format";
+import { marketWhy } from "@/lib/market";
 import { COMPOSITION, METRICS, type Metric } from "@/lib/performance";
 
 export const metadata: Metadata = {
@@ -32,6 +35,7 @@ const spend = all.filter((t) => t.metric.group !== "Use");
 const tested = [...use, ...spend];
 const MODELS = Object.keys(MODEL_NAMES).filter((k) => k !== "mean") as ModelKey[];
 const usesCost = (k: ModelKey | null) => k === "cost_score" || k === "composition_cost";
+const marketShown = marketProof.measures.filter((m) => m.result.shown);
 const admissions = caseMix.outcomes.admissions!;
 const outside = admissions.outside!;
 
@@ -376,6 +380,111 @@ export default function CaseMixPage() {
         </p>
       </Section>
 
+      <Section
+        id="market"
+        title="Is it the ACO, or where it is?"
+        intro={`The two can't be told apart with this data. What can be tested is whether the rate for everyone in Original Medicare in an ACO's counties says anything about the ACO's own, beyond who it serves. For ${marketShown.length} of ${marketProof.measures.length} measures it passed every rule, so both are shown side by side. Nothing is adjusted, and no share of a gap is put down to the area.`}
+        source={`CMS PY2022–24 results files, Number of ACO Assigned Beneficiaries by County 2022–24, and Medicare Geographic Variation by county 2022–24. ${marketProof.rows.toLocaleString("en-US")} ACO-years, ${marketProof.acos} ACOs. Rules and method: docs/methods/aco-market.md.`}
+      >
+        <DotRows
+          label="Percent change in an ACO's rate for a 1% higher rate in its counties"
+          rows={marketProof.measures.map(({ label, result }) => ({
+            label,
+            note: result.shown ? "Shown" : "Not shown",
+            marks: (
+              [
+                ["Every ACO", "slope", "hollow"],
+                ["Under 10%", "slope_small_part", "muted"],
+                ["Its own people out", "slope_without_itself", "solid"],
+              ] as const
+            ).map(([name, key, kind]) => {
+              const c = result[key];
+              return { name, kind, value: c.estimate, low: c.low, high: c.high };
+            }),
+          }))}
+          min={0}
+          max={1.2}
+          format={two}
+          lines={[
+            { value: 0, label: "No link" },
+            { value: 1, label: "One for one" },
+          ]}
+          legend={[
+            { kind: "hollow", label: "Every ACO" },
+            { kind: "muted", label: "ACOs with under 10% of their counties' people" },
+            { kind: "solid", label: "With the ACO's own people taken out of its counties" },
+          ]}
+        />
+        <p className="mt-4 max-w-3xl text-footer text-subtle">
+          Percent change in an ACO&apos;s rate for a 1% higher rate in its counties, composition
+          held equal, errors clustered by ACO, 95% intervals. An ACO&apos;s own people are a median{" "}
+          {signedPct(marketProof.ownShare)} of its counties&apos;, so part of the link is the ACO
+          seeing itself. The solid dot takes them out, and assumes its rate is the same in every
+          county.
+        </p>
+        <div className="relative mt-8 overflow-x-auto">
+          <table className="w-full min-w-[46rem] text-sm tabular-nums">
+            <thead>
+              <tr className="border-b text-left text-footer text-muted-foreground">
+                <th scope="col" className="py-2">
+                  Measure
+                </th>
+                <th scope="col" className="pr-4 whitespace-nowrap">
+                  PY2022–24
+                </th>
+                <th scope="col">PY2025, with 2024 counties</th>
+                <th scope="col">Why</th>
+                <th scope="col" className="text-right">
+                  Spread explained, PY2024
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {marketProof.measures.map(({ key, label, result }) => (
+                <tr key={key} className="border-b align-top">
+                  <th scope="row" className="py-3 pr-4 text-left font-medium text-ink">
+                    {label}
+                  </th>
+                  {[result.shown, result.may_lag].map((ok, i) => (
+                    <td key={i} className="py-3 pr-4 font-semibold whitespace-nowrap">
+                      <span className={ok ? "text-accent" : "text-ink"}>
+                        {ok ? "Shown" : "Nothing"}
+                      </span>
+                    </td>
+                  ))}
+                  <td className="py-3 pr-4">{marketWhy(result)}</td>
+                  <td className="py-3 text-right whitespace-nowrap">
+                    {signedPct(result.by_year["2024"]!.composition)} →{" "}
+                    {signedPct(result.by_year["2024"]!.with_market)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="mt-6 max-w-3xl list-disc space-y-2 pl-5">
+          <li>
+            <strong className="text-ink">Three rules came after the first run,</strong> when every
+            measure had passed the first set. They can only take a pass away, and they took{" "}
+            {marketProof.measures
+              .filter((m) => !m.result.shown)
+              .map((m) => inSentence(m.label))
+              .join(" and ")}
+            , both narrowly.
+          </li>
+          <li>
+            <strong className="text-ink">It runs both ways.</strong> A high-use area may be why an
+            ACO is high, or high-use ACOs may be why the area is. A hard area excuses nothing, and
+            benchmarks already carry a regional part.
+          </li>
+          <li>
+            <strong className="text-ink">The two rates count different people.</strong> Assigned
+            people saw a primary care clinician, and a county&apos;s rate leaves out Medicare
+            Advantage. So levels are never compared, only each one&apos;s ratio to its own typical.
+          </li>
+        </ul>
+      </Section>
+
       <Section title="What to keep in mind">
         <ul className="max-w-3xl list-disc space-y-2 pl-5">
           <li>
@@ -397,7 +506,8 @@ export default function CaseMixPage() {
           </li>
           <li>
             <strong className="text-ink">Race and geography aren&apos;t inputs.</strong> Local
-            practice is part of what is being compared.
+            practice is part of what is being compared. An ACO&apos;s counties are shown beside some
+            rates, never inside them.
           </li>
           <li>
             <strong className="text-ink">

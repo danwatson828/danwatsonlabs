@@ -1,6 +1,7 @@
 import "server-only";
 import models from "../../../data/aco/model_results.json";
 import type { Proof } from "@/components/performance";
+import { MARKET_LABELS, type MarketKey, type MarketResult } from "./market";
 import { METRICS, type MetricKey } from "./performance";
 
 export interface Interval {
@@ -56,6 +57,18 @@ export interface CaseMix {
 }
 
 export const caseMix = models.case_mix as unknown as CaseMix;
+
+const marketResults = models.market.measures as unknown as Record<MarketKey, MarketResult>;
+export const marketProof = {
+  rows: models.market.rows,
+  acos: models.market.acos,
+  ownShare: models.market.own_share.median,
+  measures: (Object.keys(MARKET_LABELS) as MarketKey[]).map((key) => ({
+    key,
+    label: MARKET_LABELS[key],
+    result: marketResults[key],
+  })),
+};
 
 export const MODEL_NAMES: Record<ModelKey, string> = {
   mean: "No adjustment",

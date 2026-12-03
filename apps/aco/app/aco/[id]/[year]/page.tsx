@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { calculatePayment, type PaymentResult } from "@dwl/mssp-rules";
 import { Stat } from "@dwl/ui/components/stat";
 import { Bars, type Bar } from "@/components/bars";
+import { MarketPanels } from "@/components/market";
 import { PercentileStrip } from "@/components/percentile-strip";
 import { Performance } from "@/components/performance";
 import { Section } from "@/components/section";
@@ -16,12 +17,22 @@ import {
   findAco,
   GROSS_MODELS,
   history,
+  marketOf,
   models,
   performanceRows,
   qualityOf,
   upsideOf,
 } from "@/lib/data";
-import { compactDollars, count, dollars, percent, signed, trackName } from "@/lib/format";
+import {
+  compactDollars,
+  count,
+  dollars,
+  inSentence,
+  percent,
+  signed,
+  trackName,
+} from "@/lib/format";
+import { MARKET_FIELDS, NO_FIGURE, notShown } from "@/lib/market";
 import { choosePeers, DEFAULT_CRITERIA, metricOf, standing } from "@/lib/performance";
 import { YEARS, type AcoYear } from "@/lib/types";
 
@@ -129,6 +140,8 @@ export default async function AcoPage(props: Params) {
         standing: standing(me, choosePeers(me, all, DEFAULT_CRITERIA), metricOf("savings_rate")),
       };
     });
+  const market = marketOf(aco.aco_id, year);
+  const left = notShown(models.market.measures, market.marketYear < year);
   const src = (fields: string) => `CMS ${aco.source_file}, PY${year} (${fields}).`;
   const perYear = (n: number) => dollars(n / aco.person_years);
   const flex = aco.earned_savings_loss_flex;
@@ -211,6 +224,57 @@ export default async function AcoPage(props: Params) {
           yearly: models.yearly_change,
         }}
       />
+
+      <Section
+        title="The area it serves"
+        intro={
+          market.reason
+            ? "Is it the ACO, or where it is? The data can't say, but for most ACOs it can put the two side by side."
+            : "Is it the ACO, or where it is? The data can't say, but it can put the two side by side. Each dot is an ACO: up is its own rate, right is the rate for everyone in Original Medicare in the counties its people live in. Both are against the typical ACO's. Percentiles, peers and dollars on this page don't change."
+        }
+        source={`${src(market.keys.map((k) => MARKET_FIELDS[k]).join(", "))} CMS Number of ACO Assigned Beneficiaries by County, ${market.marketYear}. CMS Medicare Geographic Variation by county, ${market.marketYear}.`}
+      >
+        {market.reason ? (
+          <p className="max-w-3xl rounded-card border p-4">{NO_FIGURE[market.reason]}</p>
+        ) : (
+          <>
+            {market.marketYear < year && (
+              <p className="mb-8 max-w-3xl rounded-card bg-slot px-4 py-3">
+                <strong className="text-ink">The county figures are a year old.</strong> CMS
+                hasn&apos;t published {year} yet, so they are {market.marketYear}.
+              </p>
+            )}
+            <MarketPanels
+              key={`${aco.aco_id}-${year}`}
+              keys={market.keys}
+              ids={market.ids}
+              names={market.names}
+              rates={market.rates}
+              id={aco.aco_id}
+              year={year}
+              marketYear={market.marketYear}
+            />
+          </>
+        )}
+        <p className="mt-6 max-w-3xl text-footer text-subtle">
+          {market.ownShare !== null && (
+            <>
+              {percent(market.ownShare, 0)} of the Original Medicare people in its counties are its
+              own, so each county figure is partly the ACO itself. An ACO beyond the ends of a scale
+              is drawn at the edge.{" "}
+            </>
+          )}
+          Not shown in any year: {left.failed.map(inSentence).join(" and ")}, which failed a test.{" "}
+          {left.stale.length > 0 &&
+            `Not shown for PY${year}: ${left.stale.map(inSentence).join(" and ")}, where a year-old county figure isn't close enough. `}
+          <Link
+            href="/case-mix#market"
+            className="font-semibold text-accent underline-offset-4 hover:underline"
+          >
+            The tests, passed and failed
+          </Link>
+        </p>
+      </Section>
 
       <Section
         title="From gross savings to what the ACO keeps"

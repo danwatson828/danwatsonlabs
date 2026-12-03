@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { calculatePayment } from "@dwl/mssp-rules";
 import { describe, expect, it, vi } from "vitest";
 import { engineMatches, paymentInput } from "./baseline";
+import { marketProof } from "./case-mix";
 import { acosIn, caseMixOf, listRows, models } from "./data";
 import { compactDollars, count, percent } from "./format";
 import { median } from "./peers";
@@ -58,5 +59,17 @@ describe("the case study's numbers", () => {
     says(
       `the ten explain ${percent(in_range.r2, 0)} of the differences between ACOs in the usual range in PY2025, and ${percent(every_aco.r2, 0)} across all of them`,
     );
+  });
+  it("says which local market measures passed, and how narrowly two failed", () => {
+    const { measures, ownShare } = marketProof;
+    expect(measures).toHaveLength(5);
+    expect(measures.every((m) => Object.values(m.result.rules).every(Boolean))).toBe(true);
+    expect(measures.filter((m) => m.result.shown)).toHaveLength(3);
+    const kept = (k: string) => {
+      const r = measures.find((m) => m.key === k)!.result;
+      return (r.slope_without_itself.estimate / r.slope.estimate).toFixed(3);
+    };
+    says(`a median ${percent(ownShare, 0)} of its counties`);
+    says(`ED visits at ${kept("ed_visits")} and total spend at ${kept("spend_total")}`);
   });
 });

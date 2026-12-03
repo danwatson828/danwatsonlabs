@@ -18,8 +18,10 @@ import q2023 from "../../../data/aco/json/quality/2023.json";
 import q2024 from "../../../data/aco/json/quality/2024.json";
 import q2025 from "../../../data/aco/json/quality/2025.json";
 import caseMixFile from "../../../data/aco/case_mix.json";
+import marketFile from "../../../data/aco/market.json";
 import measures from "../../../data/aco/json/quality/measures.json";
 import { grossModel, scenarioBaseline } from "./baseline";
+import { localMarket, type LocalMarket, type MarketYear } from "./market";
 import { fairReach, reachTopQuarter, type Reach } from "./match";
 import {
   COMPOSITION,
@@ -168,6 +170,13 @@ export function caseMixOf(id: string, year: Year): Mine {
     modeledNoise: at(t.se, i),
   };
 }
+
+const MARKET = marketFile as unknown as Record<string, MarketYear>;
+
+export const marketOf = (id: string, year: Year): LocalMarket => {
+  const names = new Map(acosIn(year).map((r) => [r.aco_id, r.aco_name]));
+  return localMarket(MARKET[String(year)]!, id, (x) => names.get(x)!);
+};
 
 const rowCache = new Map<Year, Row[]>();
 
