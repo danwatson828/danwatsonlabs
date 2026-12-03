@@ -40,6 +40,10 @@ export const projects: Project[] = [
       "Screenshot: MSSP ACO Explorer",
       "(benchmark vs. actual chart, from real CMS data)",
     ],
+    screenshot: {
+      src: "/aco-explorer.png",
+      alt: "Chart of 472 dots, one per ACO, spread by PY2025 savings rate from below −5% to above 15%. Most sit between 0% and 8%.",
+    },
   },
   {
     slug: "trades",
