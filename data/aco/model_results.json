@@ -1,0 +1,644 @@
+{
+  "not_causal": true,
+  "dataset_sha256": "d5065560832982f3c6dfb3a34b8a7c2049ee0946120b85aa53c2e7c963446839",
+  "years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "units": "Dollars per person-year for +1 per 1,000 person-years",
+  "changes": {
+    "spend": {
+      "n": 1239,
+      "clusters": 514,
+      "r2": 0.6596,
+      "coefficients": {
+        "admissions": {
+          "estimate": 25.3357,
+          "se": 1.8894,
+          "low": 21.6325,
+          "high": 29.0388
+        },
+        "snf_discharges": {
+          "estimate": 8.46749,
+          "se": 2.94732,
+          "low": 2.69084,
+          "high": 14.2441
+        },
+        "ed_not_admitted": {
+          "estimate": 2.59616,
+          "se": 1.26921,
+          "low": 0.108554,
+          "high": 5.08377
+        },
+        "primary_care_visits": {
+          "estimate": 0.18417,
+          "se": 0.0657485,
+          "low": 0.0553056,
+          "high": 0.313035
+        }
+      }
+    },
+    "benchmark": {
+      "n": 1239,
+      "clusters": 514,
+      "r2": 0.379673,
+      "coefficients": {
+        "admissions": {
+          "estimate": 20.8428,
+          "se": 2.5064,
+          "low": 15.9303,
+          "high": 25.7552
+        },
+        "snf_discharges": {
+          "estimate": -10.2054,
+          "se": 4.56599,
+          "low": -19.1546,
+          "high": -1.25622
+        },
+        "ed_not_admitted": {
+          "estimate": 2.88382,
+          "se": 1.72457,
+          "low": -0.496274,
+          "high": 6.26391
+        },
+        "primary_care_visits": {
+          "estimate": 0.166622,
+          "se": 0.0783232,
+          "low": 0.0131119,
+          "high": 0.320133
+        }
+      }
+    },
+    "gross": {
+      "n": 1239,
+      "clusters": 514,
+      "r2": 0.332608,
+      "coefficients": {
+        "admissions": {
+          "estimate": -4.49289,
+          "se": 1.38827,
+          "low": -7.21386,
+          "high": -1.77193
+        },
+        "snf_discharges": {
+          "estimate": -18.6729,
+          "se": 3.19371,
+          "low": -24.9324,
+          "high": -12.4133
+        },
+        "ed_not_admitted": {
+          "estimate": 0.287654,
+          "se": 0.986503,
+          "low": -1.64586,
+          "high": 2.22117
+        },
+        "primary_care_visits": {
+          "estimate": -0.0175479,
+          "se": 0.0324684,
+          "low": -0.0811849,
+          "high": 0.0460891
+        }
+      }
+    }
+  },
+  "holdout_2025": {
+    "spend": {
+      "train_n": 821,
+      "test_n": 418,
+      "coefficients": {
+        "admissions": {
+          "estimate": 25.3543,
+          "se": 1.65684,
+          "low": 22.107,
+          "high": 28.6017
+        },
+        "snf_discharges": {
+          "estimate": 9.74106,
+          "se": 3.01538,
+          "low": 3.83102,
+          "high": 15.6511
+        },
+        "ed_not_admitted": {
+          "estimate": 2.42809,
+          "se": 1.12092,
+          "low": 0.231127,
+          "high": 4.62505
+        },
+        "primary_care_visits": {
+          "estimate": 0.219188,
+          "se": 0.0840176,
+          "low": 0.0545168,
+          "high": 0.38386
+        }
+      },
+      "r2_out_of_sample": 0.613172,
+      "rmse": 572.051,
+      "rmse_no_model": 919.763
+    },
+    "benchmark": {
+      "train_n": 821,
+      "test_n": 418,
+      "coefficients": {
+        "admissions": {
+          "estimate": 21.6266,
+          "se": 2.79789,
+          "low": 16.1428,
+          "high": 27.1103
+        },
+        "snf_discharges": {
+          "estimate": -9.16997,
+          "se": 4.3329,
+          "low": -17.6623,
+          "high": -0.677639
+        },
+        "ed_not_admitted": {
+          "estimate": 1.08964,
+          "se": 1.35336,
+          "low": -1.5629,
+          "high": 3.74218
+        },
+        "primary_care_visits": {
+          "estimate": 0.24765,
+          "se": 0.106257,
+          "low": 0.0393895,
+          "high": 0.455911
+        }
+      },
+      "r2_out_of_sample": 0.255445,
+      "rmse": 771.026,
+      "rmse_no_model": 893.554
+    },
+    "gross": {
+      "train_n": 821,
+      "test_n": 418,
+      "coefficients": {
+        "admissions": {
+          "estimate": -3.72776,
+          "se": 1.96207,
+          "low": -7.57334,
+          "high": 0.117815
+        },
+        "snf_discharges": {
+          "estimate": -18.911,
+          "se": 2.96952,
+          "low": -24.7312,
+          "high": -13.0909
+        },
+        "ed_not_admitted": {
+          "estimate": -1.33845,
+          "se": 0.823299,
+          "low": -2.95209,
+          "high": 0.275187
+        },
+        "primary_care_visits": {
+          "estimate": 0.0284621,
+          "se": 0.0542583,
+          "low": -0.0778823,
+          "high": 0.134806
+        }
+      },
+      "r2_out_of_sample": 0.186981,
+      "rmse": 607.035,
+      "rmse_no_model": 673.23
+    }
+  },
+  "sensitivity": {
+    "spend": {
+      "weighted_by_person_years": {
+        "n": 1239,
+        "clusters": 514,
+        "r2": 0.575613,
+        "coefficients": {
+          "admissions": {
+            "estimate": 22.5334,
+            "se": 3.19341,
+            "low": 16.2745,
+            "high": 28.7924
+          },
+          "snf_discharges": {
+            "estimate": 8.55827,
+            "se": 3.10178,
+            "low": 2.47889,
+            "high": 14.6377
+          },
+          "ed_not_admitted": {
+            "estimate": 3.88163,
+            "se": 1.58948,
+            "low": 0.766315,
+            "high": 6.99695
+          },
+          "primary_care_visits": {
+            "estimate": 0.173814,
+            "se": 0.0641752,
+            "low": 0.048033,
+            "high": 0.299595
+          }
+        }
+      },
+      "without_outliers": {
+        "n": 1170,
+        "clusters": 495,
+        "r2": 0.552218,
+        "coefficients": {
+          "admissions": {
+            "estimate": 20.0071,
+            "se": 1.54726,
+            "low": 16.9745,
+            "high": 23.0397
+          },
+          "snf_discharges": {
+            "estimate": 15.8429,
+            "se": 4.05088,
+            "low": 7.90335,
+            "high": 23.7825
+          },
+          "ed_not_admitted": {
+            "estimate": 3.77092,
+            "se": 0.664603,
+            "low": 2.46832,
+            "high": 5.07352
+          },
+          "primary_care_visits": {
+            "estimate": 0.0560449,
+            "se": 0.0386277,
+            "low": -0.019664,
+            "high": 0.131754
+          }
+        }
+      },
+      "only_2024_to_2025": {
+        "n": 418,
+        "clusters": 418,
+        "r2": 0.623379,
+        "coefficients": {
+          "admissions": {
+            "estimate": 26.6574,
+            "se": 3.95984,
+            "low": 18.8963,
+            "high": 34.4186
+          },
+          "snf_discharges": {
+            "estimate": 2.85122,
+            "se": 5.46011,
+            "low": -7.85041,
+            "high": 13.5528
+          },
+          "ed_not_admitted": {
+            "estimate": 2.7998,
+            "se": 1.97564,
+            "low": -1.07239,
+            "high": 6.67199
+          },
+          "primary_care_visits": {
+            "estimate": 0.15788,
+            "se": 0.0653816,
+            "low": 0.029734,
+            "high": 0.286025
+          }
+        }
+      },
+      "at_least_10000_person_years": {
+        "n": 841,
+        "clusters": 353,
+        "r2": 0.62414,
+        "coefficients": {
+          "admissions": {
+            "estimate": 24.7707,
+            "se": 2.7731,
+            "low": 19.3355,
+            "high": 30.2058
+          },
+          "snf_discharges": {
+            "estimate": 6.09121,
+            "se": 2.45643,
+            "low": 1.27668,
+            "high": 10.9057
+          },
+          "ed_not_admitted": {
+            "estimate": 2.19388,
+            "se": 1.99444,
+            "low": -1.71515,
+            "high": 6.10291
+          },
+          "primary_care_visits": {
+            "estimate": 0.22191,
+            "se": 0.0836104,
+            "low": 0.058037,
+            "high": 0.385784
+          }
+        }
+      },
+      "excluding_inpatient": {
+        "n": 1239,
+        "clusters": 514,
+        "r2": 0.509171,
+        "coefficients": {
+          "admissions": {
+            "estimate": 11.215,
+            "se": 1.55498,
+            "low": 8.1673,
+            "high": 14.2627
+          },
+          "snf_discharges": {
+            "estimate": 10.5426,
+            "se": 2.77811,
+            "low": 5.09756,
+            "high": 15.9875
+          },
+          "ed_not_admitted": {
+            "estimate": 2.93113,
+            "se": 1.05367,
+            "low": 0.865968,
+            "high": 4.99628
+          },
+          "primary_care_visits": {
+            "estimate": 0.176593,
+            "se": 0.0563972,
+            "low": 0.0660566,
+            "high": 0.28713
+          }
+        }
+      }
+    },
+    "gross": {
+      "weighted_by_person_years": {
+        "n": 1239,
+        "clusters": 514,
+        "r2": 0.271284,
+        "coefficients": {
+          "admissions": {
+            "estimate": -4.28444,
+            "se": 1.12781,
+            "low": -6.49491,
+            "high": -2.07396
+          },
+          "snf_discharges": {
+            "estimate": -16.88,
+            "se": 3.03247,
+            "low": -22.8235,
+            "high": -10.9364
+          },
+          "ed_not_admitted": {
+            "estimate": 0.722827,
+            "se": 0.918089,
+            "low": -1.0766,
+            "high": 2.52225
+          },
+          "primary_care_visits": {
+            "estimate": 0.00660013,
+            "se": 0.0267559,
+            "low": -0.0458404,
+            "high": 0.0590407
+          }
+        }
+      },
+      "without_outliers": {
+        "n": 1168,
+        "clusters": 497,
+        "r2": 0.154165,
+        "coefficients": {
+          "admissions": {
+            "estimate": -7.78296,
+            "se": 0.976887,
+            "low": -9.69762,
+            "high": -5.8683
+          },
+          "snf_discharges": {
+            "estimate": -4.94552,
+            "se": 2.03412,
+            "low": -8.93232,
+            "high": -0.958723
+          },
+          "ed_not_admitted": {
+            "estimate": -0.314958,
+            "se": 0.4797,
+            "low": -1.25515,
+            "high": 0.625237
+          },
+          "primary_care_visits": {
+            "estimate": 0.0101283,
+            "se": 0.024196,
+            "low": -0.037295,
+            "high": 0.0575517
+          }
+        }
+      },
+      "only_2024_to_2025": {
+        "n": 418,
+        "clusters": 418,
+        "r2": 0.241886,
+        "coefficients": {
+          "admissions": {
+            "estimate": -6.53335,
+            "se": 3.45281,
+            "low": -13.3007,
+            "high": 0.23403
+          },
+          "snf_discharges": {
+            "estimate": -17.5651,
+            "se": 8.77122,
+            "low": -34.7564,
+            "high": -0.373808
+          },
+          "ed_not_admitted": {
+            "estimate": 2.4642,
+            "se": 1.63407,
+            "low": -0.738524,
+            "high": 5.66692
+          },
+          "primary_care_visits": {
+            "estimate": -0.0489202,
+            "se": 0.0397611,
+            "low": -0.12685,
+            "high": 0.0290101
+          }
+        }
+      },
+      "at_least_10000_person_years": {
+        "n": 841,
+        "clusters": 353,
+        "r2": 0.378009,
+        "coefficients": {
+          "admissions": {
+            "estimate": -4.63436,
+            "se": 1.87204,
+            "low": -8.3035,
+            "high": -0.965222
+          },
+          "snf_discharges": {
+            "estimate": -20.4533,
+            "se": 4.36829,
+            "low": -29.015,
+            "high": -11.8916
+          },
+          "ed_not_admitted": {
+            "estimate": 1.5882,
+            "se": 1.48952,
+            "low": -1.33119,
+            "high": 4.5076
+          },
+          "primary_care_visits": {
+            "estimate": 0.0117884,
+            "se": 0.036596,
+            "low": -0.0599384,
+            "high": 0.0835151
+          }
+        }
+      }
+    }
+  },
+  "collinearity_vif": {
+    "admissions": 1.61276,
+    "snf_discharges": 1.34086,
+    "ed_not_admitted": 1.325,
+    "primary_care_visits": 1.04607
+  },
+  "savings_rate_drivers": [
+    {
+      "driver": "low_revenue",
+      "controllable": false,
+      "n": 1880,
+      "sd": 0.495691,
+      "points_per_sd": 1.13505,
+      "low": 0.876192,
+      "high": 1.3939,
+      "p_value": 8.38111e-18,
+      "q_value": 1.00573e-16,
+      "detectable": true
+    },
+    {
+      "driver": "primary_care_visits",
+      "controllable": true,
+      "n": 1880,
+      "sd": 1943.08,
+      "points_per_sd": 0.796001,
+      "low": 0.421361,
+      "high": 1.17064,
+      "p_value": 3.12237e-05,
+      "q_value": 0.000187342,
+      "detectable": true
+    },
+    {
+      "driver": "risk_ratio_aged_nondual",
+      "controllable": false,
+      "n": 1880,
+      "sd": 0.0406713,
+      "points_per_sd": 0.704587,
+      "low": 0.360631,
+      "high": 1.04854,
+      "p_value": 5.94588e-05,
+      "q_value": 0.000237835,
+      "detectable": true
+    },
+    {
+      "driver": "percent_dual",
+      "controllable": false,
+      "n": 1880,
+      "sd": 0.125601,
+      "points_per_sd": 0.656254,
+      "low": 0.239117,
+      "high": 1.07339,
+      "p_value": 0.00204595,
+      "q_value": 0.00613785,
+      "detectable": true
+    },
+    {
+      "driver": "snf_length_of_stay",
+      "controllable": true,
+      "n": 1880,
+      "sd": 3.82613,
+      "points_per_sd": 0.407303,
+      "low": 0.0770422,
+      "high": 0.737564,
+      "p_value": 0.0156413,
+      "q_value": 0.0268137,
+      "detectable": true
+    },
+    {
+      "driver": "quality_2024_2025",
+      "controllable": true,
+      "n": 947,
+      "sd": 10.993,
+      "points_per_sd": 0.383185,
+      "low": 0.119367,
+      "high": 0.647002,
+      "p_value": 0.00441653,
+      "q_value": 0.0105997,
+      "detectable": true
+    },
+    {
+      "driver": "quality_2022_2023",
+      "controllable": true,
+      "n": 933,
+      "sd": 6.51375,
+      "points_per_sd": 0.36949,
+      "low": 0.0133347,
+      "high": 0.725645,
+      "p_value": 0.0420175,
+      "q_value": 0.0630263,
+      "detectable": false
+    },
+    {
+      "driver": "log_person_years",
+      "controllable": false,
+      "n": 1880,
+      "sd": 0.804826,
+      "points_per_sd": -0.330672,
+      "low": -0.590275,
+      "high": -0.0710682,
+      "p_value": 0.0125419,
+      "q_value": 0.0250838,
+      "detectable": true
+    },
+    {
+      "driver": "snf_payment_per_stay",
+      "controllable": true,
+      "n": 1880,
+      "sd": 4140.82,
+      "points_per_sd": 0.256515,
+      "low": -0.0544628,
+      "high": 0.567492,
+      "p_value": 0.105942,
+      "q_value": 0.141256,
+      "detectable": false
+    },
+    {
+      "driver": "ed_not_admitted",
+      "controllable": true,
+      "n": 1880,
+      "sd": 108.243,
+      "points_per_sd": -0.185604,
+      "low": -0.635012,
+      "high": 0.263805,
+      "p_value": 0.418253,
+      "q_value": 0.501904,
+      "detectable": false
+    },
+    {
+      "driver": "snf_discharges",
+      "controllable": true,
+      "n": 1880,
+      "sd": 50.7922,
+      "points_per_sd": 0.117176,
+      "low": -0.371896,
+      "high": 0.606247,
+      "p_value": 0.638652,
+      "q_value": 0.696711,
+      "detectable": false
+    },
+    {
+      "driver": "admissions",
+      "controllable": true,
+      "n": 1880,
+      "sd": 83.2046,
+      "points_per_sd": -0.00674093,
+      "low": -0.551214,
+      "high": 0.537732,
+      "p_value": 0.980641,
+      "q_value": 0.980641,
+      "detectable": false
+    }
+  ]
+}

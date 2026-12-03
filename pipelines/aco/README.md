@@ -11,6 +11,7 @@ Built so far: source list, hash-checked downloads, a catalog check, typed parsin
 | `uv run python -m aco.download --accept-update` | Re-pin on purpose. The old hash is kept in the lock file's `history`             |
 | `uv run python -m aco.check`                   | Compare the CMS catalog with `sources.toml`. Exits 1 on new or replaced files     |
 | `uv run python -m aco.build`                   | Verify input hashes, normalize, write the dataset to `data/aco/`. Deterministic   |
+| `uv run python -m aco.analyze`                 | Fit the models on the clean dataset, write `data/aco/model_results.json`. Not causal |
 
 Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `value_status` (why a value is missing), per-period JSON for the app, and `manifest.json` (hashes, row counts). Quality measures are not included yet.
 
