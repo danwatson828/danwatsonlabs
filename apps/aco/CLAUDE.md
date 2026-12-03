@@ -1,6 +1,6 @@
 # apps/aco: aco.danwatsonlabs.com
 
-MSSP ACO performance explorer. See `docs/prd/aco.md`.
+MSSP ACO performance explorer. See `docs/prd/aco-explorer.md`.
 
 - Data: CMS public use files only (MSSP ACO PUFs), prepared by `pipelines/`. No PHI, no beneficiary-level data.
 - Every metric shown must name its source file and performance year. Show the caveats CMS publishes.

@@ -1,0 +1,100 @@
+# PRD: MSSP ACO Explorer
+
+**Status:** Draft · **Owner:** Dan Watson · **App:** `apps/aco` → aco.danwatsonlabs.com
+**Data:** [aco-sources](../data/aco-sources.md) · **Build plan:** [aco-pipeline-plan](aco-pipeline-plan.md)
+
+## Problem
+
+Medicare Shared Savings Program results are public, but CMS releases them as wide yearly CSVs whose units, IDs and definitions change. An ACO can see what it earned. It is much harder to see what it could earn, and which lever would get it there.
+
+## Who it's for
+
+- **Primary:** ACO strategy, finance and analytics leads, and the payer or provider-enablement teams who work with them.
+- **Secondary:** health-policy readers and hiring managers evaluating this work.
+
+## Questions it answers
+
+**If this ACO changes utilization, quality, or risk coding, what happens to its net savings?** That is the headline question. It breaks into three:
+
+1. **What could this ACO's value be?** Gross savings and earned payment, in total and per person-year, where that sits among peers, and scenario results with ranges.
+2. **Where is the opportunity?** Spend and utilization by category against peers (inpatient, SNF, ED, outpatient, Part B), each sized in dollars.
+3. **What matters and what doesn't?** Effect size and uncertainty for each driver, including weak and null results. Controllable levers (admissions, SNF use, ED visits) are kept apart from structural ones (region, risk mix, agreement start, revenue category).
+
+"Net savings" means the ACO's earned payment, or loss owed, after every sharing rule, less an optional program cost the user enters. Medicare's net is shown beside it.
+
+## v1 scope
+
+### ACO list
+
+Filter by performance year, track, risk model, revenue category, size, state, earned or owed, and quality standard met.
+
+### ACO detail
+
+- Benchmark vs. actual spend, in total and per person-year.
+- Savings/losses waterfall: gross, against the minimum savings or loss rate, then earned or owed.
+- Quality score and whether the standard was met.
+- Trend by performance year, with a visible break wherever a definition changed.
+- Source file and performance year on every metric.
+
+### Scenario panel (on the detail page)
+
+Three levers, used singly or together. Each result shows baseline → new net savings, a range, and the rule that limited it.
+
+| Lever       | User changes                                        | What the rules do                                                                                                                                            |
+| ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Utilization | Admissions, SNF stays and length of stay, ED visits | Changes spend, so savings, then MSR and sharing rules                                                                                                        |
+| Quality     | Total quality score                                 | A threshold: above the standard, a higher score adds nothing to the sharing rate. Below it, the rate scales down or goes to zero. ENHANCED losses also scale |
+| Risk coding | Documented risk by enrollment type                  | Raises the benchmark up to CMS's growth cap. Does not change spend, and diagnoses affect the next year's score                                               |
+
+Scenarios hold everything else fixed. They are not forecasts. The risk lever is about accurate, complete documentation, and says so.
+
+### Drivers
+
+The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause.
+
+### Compare
+
+Two to four ACOs plus a peer median. Warns when years or methodology differ.
+
+## The agent (later, not in v1)
+
+Answers plain-language questions by calling typed, read-only tools over the clean dataset and the same scenario engine. It never does arithmetic itself.
+
+- Cites CMS file, performance year and field, and shows the numbers it used.
+- Adds the caveat when a question crosses a definition break.
+- Declines forecasts, causal claims beyond the documented model, advice on upcoding, and beneficiary-level questions.
+- Calls `services/api` only. Replay is the default mode ([ADR-002](../adr/002-ai-modes.md)).
+
+### How we'll evaluate it
+
+About 60 questions in `docs/evals/aco-qa/`, with gold answers computed in code, not by a model: lookup, compare, trend across a definition break, scenario, definitional, and must-refuse.
+
+| Check                                          | Proposed gate |
+| ---------------------------------------------- | ------------- |
+| Number matches gold after rounding             | ≥ 95%         |
+| Correct file, year and field cited             | 100%          |
+| Refuses what it should, answers what it should | ≥ 95%         |
+| Numbers not returned by a tool                 | 0             |
+| Required caveat present                        | ≥ 95%         |
+
+A rubric judge grades prose only, with hand spot-checks. Replay recordings double as regression fixtures.
+
+## Out of scope
+
+- PHI, beneficiary-level and provider-level restricted files.
+- ACO REACH, Next Generation and Pioneer.
+- Rebuilding historical benchmarks from claims, or forecasting future benchmarks.
+- Replacing CMS financial reconciliation.
+- Individual quality-measure scenarios (v1 takes the total score).
+- Provider or patient-level recommendations.
+- Accounts, saved views, live refresh.
+
+## Success measures
+
+- Payment engine reproduces CMS earned payments within 0.5% for at least 99% of PY2022–25 savers, with every exception explained.
+- A reader can find an ACO's largest lever, its dollar range and its limiting rule in under two minutes. _(Needs a usability check.)_
+- Every number on screen traces to a file, year and field.
+
+## Open questions
+
+Definitions are accepted and listed in the [pipeline plan](aco-pipeline-plan.md#definitions). Utilization offsets still need a source.
