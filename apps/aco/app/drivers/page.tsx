@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/section";
-import { models } from "@/lib/data";
+import { MEASURES, models } from "@/lib/data";
+import { splitColumn } from "@/lib/quality";
 
 export const metadata: Metadata = { title: "What matters and what doesn't" };
 
@@ -19,6 +20,18 @@ const NAMES: Record<string, string> = {
   risk_ratio_aged_nondual: "Risk score growth, aged non-dual",
 };
 
+const OUTCOMES: [string, string][] = [
+  ["admissions", "Admissions"],
+  ["snf_discharges", "SNF stays"],
+  ["ed_not_admitted", "ED visits, not admitted"],
+  ["savings_pct", "Savings rate, points"],
+];
+
+const measureName = (column: string) => {
+  const { measure, collection } = splitColumn(column);
+  return MEASURES[measure]!.name + (collection ? `, ${collection}` : "");
+};
+
 const num = (n: number, d: number) => `${n < 0 ? "−" : "+"}${Math.abs(n).toFixed(d)}`;
 type Coefs = Record<string, { estimate: number; low: number; high: number }>;
 
@@ -35,6 +48,13 @@ export default function Drivers() {
     ["2024 to 2025 only", models.sensitivity.gross.only_2024_to_2025.coefficients],
     ["10,000+ person-years", models.sensitivity.gross.at_least_10000_person_years.coefficients],
   ];
+  const quality = models.quality_measures;
+  const between = quality.tests.filter((t) => t.detectable);
+  const changeTested = quality.tests.filter((t) => t.change_p_value !== null);
+  const held = quality.tests.filter((t) => t.holds_up);
+  const heldSavings = held.filter((t) => t.outcome === "savings_pct");
+  const qualityRows = [...new Set(quality.tests.map((t) => `${t.column}|${t.years}`))];
+  const yearsLabel = (y: string) => y.replace("-20", "–");
   const hold = models.holdout_2025;
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   const cell = (c: { estimate: number; low: number; high: number }, d: number) => (
@@ -174,6 +194,120 @@ export default function Drivers() {
             </tbody>
           </table>
         </div>
+      </Section>
+
+      <Section
+        title="Does better quality go with less use?"
+        intro={`Each individual measure against admissions, SNF stays, ED visits and savings rate: ${quality.n_tests} tests. Better-scoring ACOs differ from others in ${between.length} of them, controlling for year, track, share dual, size and risk score. But in the ${changeTested.length} that could be repeated with each ACO compared with itself a year earlier, ${held.length} hold up, and ${heldSavings.length === 0 ? "none of those is" : `${heldSavings.length} of those are`} about savings.`}
+        source="CMS results files, PY2022–25 (CAHPS, Measure and QualityID fields; ADM, P_SNF_ADM, P_EDV_Vis, BnchmkMinExp). Both families of tests are corrected for multiple testing at 5%."
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-sm tabular-nums">
+            <caption className="pb-2 text-left font-semibold text-ink">
+              Links that hold up both ways: use per 1,000 person-years, per one standard deviation
+              better
+            </caption>
+            <thead>
+              <tr className="border-b text-left text-footer text-muted-foreground">
+                <th scope="col" className="py-2">
+                  Measure
+                </th>
+                <th scope="col">Goes with</th>
+                <th scope="col">Between ACOs</th>
+                <th scope="col">Same ACO, year to year</th>
+              </tr>
+            </thead>
+            <tbody>
+              {held.map((t) => (
+                <tr key={`${t.column}${t.years}${t.outcome}`} className="border-b align-top">
+                  <th scope="row" className="py-3 text-left font-medium text-ink">
+                    {measureName(t.column)}
+                    <span className="block text-footer font-normal text-subtle">
+                      {yearsLabel(t.years)}
+                    </span>
+                  </th>
+                  <td className="py-3">{OUTCOMES.find(([k]) => k === t.outcome)![1]}</td>
+                  <td className="py-3">
+                    {cell({ estimate: t.estimate, low: t.low, high: t.high }, 1)}
+                  </td>
+                  <td className="py-3">
+                    {cell(
+                      {
+                        estimate: t.change_estimate!,
+                        low: t.change_low!,
+                        high: t.change_high!,
+                      },
+                      1,
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 max-w-3xl">
+          The unplanned admissions measure counts some of the same admissions, so its link to
+          admissions is partly arithmetic. Health and functional status describes patients as well
+          as care. ACOs may also differ in ways the controls miss, which is why most links between
+          ACOs shouldn&apos;t be read as payoffs from improving.
+        </p>
+        <details className="mt-4">
+          <summary className="cursor-pointer font-semibold text-accent">
+            All {quality.n_tests} tests, including nothing detected
+          </summary>
+          <p className="mt-3 max-w-3xl text-footer text-subtle">
+            Per 1,000 person-years, or points of savings rate, per one standard deviation better
+            (lower-is-better measures are turned around). * detected between ACOs. ** also holds up
+            year to year. The 2022–23 and 2024–25 files are never pooled, because CMS redefined
+            measures for 2024. Not tested, under {quality.minimum_aco_years} ACO-years:{" "}
+            {quality.untested
+              .map((u) => `${measureName(u.column)} ${yearsLabel(u.years)} (${u.n})`)
+              .join("; ")}
+            .
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[52rem] text-sm tabular-nums">
+              <thead>
+                <tr className="border-b text-left text-footer text-muted-foreground">
+                  <th scope="col" className="py-2">
+                    Measure
+                  </th>
+                  {OUTCOMES.map(([k, name]) => (
+                    <th scope="col" key={k}>
+                      {name}
+                    </th>
+                  ))}
+                  <th scope="col">ACO-years</th>
+                </tr>
+              </thead>
+              <tbody>
+                {qualityRows.map((key) => {
+                  const tests = quality.tests.filter((t) => `${t.column}|${t.years}` === key);
+                  return (
+                    <tr key={key} className="border-b align-top">
+                      <th scope="row" className="py-2 text-left font-medium text-ink">
+                        {measureName(tests[0]!.column)}
+                        <span className="block text-footer font-normal text-subtle">
+                          {yearsLabel(tests[0]!.years)}
+                        </span>
+                      </th>
+                      {OUTCOMES.map(([k]) => {
+                        const t = tests.find((x) => x.outcome === k)!;
+                        return (
+                          <td key={k} className="py-2">
+                            {num(t.estimate, k === "savings_pct" ? 2 : 1)}
+                            {t.holds_up ? "**" : t.detectable ? "*" : ""}
+                          </td>
+                        );
+                      })}
+                      <td className="py-2">{tests[0]!.n.toLocaleString("en-US")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </Section>
     </div>
   );

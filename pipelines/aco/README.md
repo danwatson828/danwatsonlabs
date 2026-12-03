@@ -13,7 +13,7 @@ Built so far: source list, hash-checked downloads, a catalog check, typed parsin
 | `uv run python -m aco.build`                   | Verify input hashes, normalize, write the dataset to `data/aco/`. Deterministic   |
 | `uv run python -m aco.analyze`                 | Fit the models on the clean dataset, write `data/aco/model_results.json`. Not causal |
 
-Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `value_status` (why a value is missing), per-period JSON for the app, and `manifest.json` (hashes, row counts). Quality measures are not included yet.
+Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `value_status` (why a value is missing), per-period JSON for the app, and `manifest.json` (hashes, row counts). `quality_measure` (long form, PY2022–25) keeps each collection type apart; `quality.py` holds the measure names and directions and the quality-utilization tests.
 
 `uv run pytest` uses no raw data; it checks the committed dataset's row counts, CMS totals, and absence of contact details. `uv run pytest -m live` checks all 14 downloaded results files. `headers.json` records each file's full header, so renamed columns fail and new ones are reported.
 

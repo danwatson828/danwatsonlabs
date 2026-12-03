@@ -13,6 +13,8 @@ import polars as pl
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
+from aco import quality
+
 OUT = Path(__file__).resolve().parents[2] / "data" / "aco"
 YEARS = [2022, 2023, 2024, 2025]
 TEST_YEAR = 2025
@@ -241,6 +243,9 @@ def run() -> dict:
         },
         "collinearity_vif": collinearity(d),
         "savings_rate_drivers": savings_rate_drivers(df),
+        "quality_measures": quality.associations(
+            df, pl.read_parquet(OUT / "quality_measure.parquet")
+        ),
     }
 
 

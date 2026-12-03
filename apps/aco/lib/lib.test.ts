@@ -8,6 +8,7 @@ import models from "../../../data/aco/model_results.json";
 import { engineMatches, grossModel, paymentInput, riskProfile } from "./baseline";
 import { compactDollars, dollars, percent } from "./format";
 import { gaps, median, peersOf } from "./peers";
+import { qualityTable, splitColumn } from "./quality";
 import { rowsOf } from "./rows";
 import type { AcoYear } from "./types";
 
@@ -97,5 +98,39 @@ describe("gross model", () => {
       "ed_not_admitted",
     ]);
     expect(Math.sqrt(m.covariance[1]![1]!)).toBeCloseTo(fit.coefficients.snf_discharges.se, 2);
+  });
+});
+
+describe("quality measures", () => {
+  const info = {
+    QualityID_001: { name: "A1c", lower_is_better: true, unit: "percent_or_score" as const },
+    CAHPS_1: { name: "Timely", lower_is_better: false, unit: "percent_or_score" as const },
+  };
+  const file = {
+    aco_id: ["A1", "A2", "A3"],
+    CAHPS_1: [90, 80, 70],
+    QualityID_001_eCQM: [30, 20, null],
+    QualityID_001_MedicareCQM: [null, 5, 9],
+  };
+
+  it("splits the collection type from the measure", () => {
+    expect(splitColumn("QualityID_001_MedicareCQM")).toEqual({
+      measure: "QualityID_001",
+      collection: "Medicare CQM",
+    });
+    expect(splitColumn("CAHPS_11")).toEqual({ measure: "CAHPS_11", collection: null });
+  });
+
+  it("compares only with ACOs reporting the same way, and knows which direction is better", () => {
+    const rows = qualityTable(file, "A1", info);
+    expect(rows.map((r) => [r.column, r.median, r.reporting, r.better])).toEqual([
+      ["CAHPS_1", 80, 3, true],
+      ["QualityID_001_eCQM", 25, 2, false],
+    ]);
+  });
+
+  it("calls a tie neither better nor worse, and has nothing for an unknown ACO", () => {
+    expect(qualityTable(file, "A2", info)[0]!.better).toBeNull();
+    expect(qualityTable(file, "nope", info)).toEqual([]);
   });
 });

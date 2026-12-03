@@ -12,7 +12,7 @@ from pathlib import Path
 
 import polars as pl
 
-from aco import normalize, schemas
+from aco import normalize, quality, schemas
 from aco.download import LOCK, RAW, PinError
 from aco.results import read_results
 from aco.sources import load_sources
@@ -121,7 +121,49 @@ def _json(path: Path, value: object) -> None:
     path.write_text(text + "\n")
 
 
-def write(rows: list[dict], missing: Missing, out: Path, inputs: dict[str, str]) -> None:
+def load_quality(raw: Path) -> list[dict]:
+    return [
+        row
+        for s in load_sources()
+        if s.kind == "results" and s.period in quality.PERIODS
+        for row in quality.read_quality(raw / s.filename, s.period)
+    ]
+
+
+def write_quality(measures: list[dict], out: Path) -> pl.DataFrame:
+    strings = ("period", "aco_id", "column", "measure", "collection_type", "reason")
+    table = pl.DataFrame(
+        measures, schema_overrides={n: pl.String for n in strings} | {"value": pl.Float64}
+    ).sort("period", "column", "aco_id")
+    table.write_parquet(out / "quality_measure.parquet")
+    for period in quality.PERIODS:
+        d = table.filter(pl.col("period") == period)
+        ids = sorted(d["aco_id"].unique())
+        data: dict[str, list] = {"aco_id": ids}
+        for column in quality.columns(period):
+            values = d.filter(pl.col("column") == column)
+            by_id = dict(zip(values["aco_id"], values["value"], strict=True))
+            data[column] = [by_id[i] for i in ids]
+        _json(out / "json" / "quality" / f"{period}.json", data)
+    names = {
+        m: {
+            "name": d.name,
+            "lower_is_better": d.lower_is_better,
+            "unit": "rate" if d.kind == "number" else "percent_or_score",
+        }
+        for m, d in quality.MEASURES.items()
+    }
+    _json(out / "json" / "quality" / "measures.json", names)
+    return table
+
+
+def write(
+    rows: list[dict],
+    missing: Missing,
+    out: Path,
+    inputs: dict[str, str],
+    measures: list[dict] | None = None,
+) -> None:
     check_unique(rows)
     rows = sorted(rows, key=lambda r: (r["period"], r["aco_id"]))
     acos = aco_table(rows)
@@ -138,6 +180,9 @@ def write(rows: list[dict], missing: Missing, out: Path, inputs: dict[str, str])
     }
     for name, table in tables.items():
         table.write_parquet(out / f"{name}.parquet")
+
+    if measures:
+        tables["quality_measure"] = write_quality(measures, out)
 
     # App files: one per period, columnar, plus the ACO index.
     _json(out / "json" / "acos.json", acos)
@@ -164,7 +209,7 @@ def main() -> int:
     try:
         inputs = verify_inputs(RAW)
         rows, missing = load(RAW)
-        write(rows, missing, OUT, inputs)
+        write(rows, missing, OUT, inputs, load_quality(RAW))
     except (PinError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
