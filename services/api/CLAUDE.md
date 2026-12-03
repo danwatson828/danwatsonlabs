@@ -11,4 +11,5 @@ FastAPI on Cloud Run. Hosts the AI provider layer (ADR-002) and any data endpoin
 - Replays live in `app/ai/replays/<run_id>.json`. Record new ones from real runs, and don't hand-write outputs as if they were real.
 - Default model `claude-opus-5-5` (override with `ANTHROPIC_MODEL`).
 - `app/aco`: read-only query tools over `data/aco/json`, and the eval grader. Arithmetic and caveats live here, not in prompts. Payment rules don't: `app/aco/engine.py` asks the route in `apps/aco` (`ACO_APP_URL`, ADR-004). `agent.py` is the loop, `answer.py` decides whether an answer can be shown, `routes.py` is `/v1/aco` (ADR-005).
+- Changing the agent's prompt, tools or answer schema makes every recording out of date. `app/aco/record.py` makes them, spends money, and is never run by CI or an assistant without the owner's say-so.
 - Image: built from the repo root, `docker build -f services/api/Dockerfile .`, so it can include `data/aco/json`.

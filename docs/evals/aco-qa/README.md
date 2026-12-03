@@ -37,7 +37,7 @@ Both sides share the cleaned dataset. An error in cleaning would be in both, whi
 | citations | File, performance year and column match for every number                                                                                               | 100% |
 | refusal   | Refuses what it should, for the right reason, and answers the rest                                                                                     | 95%  |
 | invented  | Every number in the prose is one a tool returned, rounded as written                                                                                   | 100% |
-| caveats   | Every required caveat is there                                                                                                                         | 95%  |
+| caveats   | Every required caveat is there. Code attaches them, so this tests code                                                                                 | 95%  |
 | tools     | Replaying each tool call gives the recorded result                                                                                                     | 100% |
 
 A question with no run fails everything, so a partial run can't pass.
@@ -49,6 +49,14 @@ Known gaps:
 - Small whole numbers can match by chance, such as a count in a tool's result.
 - Prose quality isn't graded. The PRD plans a rubric judge for that, with hand spot-checks.
 
+## Recording
+
+`services/api/app/aco/record.py` runs the real agent and grades it. It needs `ANTHROPIC_API_KEY` and spends money, so a person runs it and CI never does. It writes each run to `services/api/app/ai/replays/aco`, engine replies to `scenarios.json`, and scores to `results.json`.
+
+- Each question gets one try. Wrong answers are kept and withheld ones listed under `errors`, so scores aren't the best of several. `--again` replaces a try, and shows in git.
+- An outage or rate limit isn't counted. Run it again.
+- A recording made under another prompt or other tools is out of date, and a test says so.
+
 ## Running it
 
 ```bash
@@ -56,4 +64,9 @@ Known gaps:
 cd pipelines && uv run python -m aco.eval_gold    # rewrite the key
 pnpm --filter @dwl/aco exec vitest run -u          # check the engine, rewrite scenarios.json
 cd services/api && uv run pytest tests/test_aco_grade.py
+
+# record: spends money, uses ANTHROPIC_API_KEY
+cd services/api && uv run python -m app.aco.record lookup-01   # one question
+cd services/api && uv run python -m app.aco.record --all       # whatever has no run yet
+pnpm --filter @dwl/aco exec vitest run -u                      # then check its engine replies
 ```
