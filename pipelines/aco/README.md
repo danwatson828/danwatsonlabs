@@ -3,13 +3,18 @@
 Ingests CMS Medicare Shared Savings Program ACO public use files for `apps/aco`. Public, aggregate data only, no PHI.
 Plan: `docs/prd/aco-pipeline-plan.md`. Sources and definition changes: `docs/data/aco-sources.md`.
 
-Built so far: source list, hash-checked downloads, and a catalog check. Run from `pipelines/`:
+Built so far: source list, hash-checked downloads, a catalog check, typed parsing of every results file (`results.py`, with per-period columns and units in `schemas.py`), and the clean dataset (`normalize.py`, `build.py`). Run from `pipelines/`:
 
 | Command                                        | What it does                                                                      |
 | ---------------------------------------------- | --------------------------------------------------------------------------------- |
 | `uv run python -m aco.download`                | Fetch to `aco/data/raw/` (gitignored). Fails if a file differs from its pin       |
 | `uv run python -m aco.download --accept-update` | Re-pin on purpose. The old hash is kept in the lock file's `history`             |
 | `uv run python -m aco.check`                   | Compare the CMS catalog with `sources.toml`. Exits 1 on new or replaced files     |
+| `uv run python -m aco.build`                   | Verify input hashes, normalize, write the dataset to `data/aco/`. Deterministic   |
+
+Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `value_status` (why a value is missing), per-period JSON for the app, and `manifest.json` (hashes, row counts). Quality measures are not included yet.
+
+`uv run pytest` uses no raw data; it checks the committed dataset's row counts, CMS totals, and absence of contact details. `uv run pytest -m live` checks all 14 downloaded results files. `headers.json` records each file's full header, so renamed columns fail and new ones are reported.
 
 The crosswalk isn't in the catalog, so `check` can't see it change. `download` can, but only when it refetches (delete
 the local copy first).
