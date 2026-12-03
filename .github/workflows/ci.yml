@@ -59,11 +59,14 @@ jobs:
       - uses: docker/setup-buildx-action@v4
       - uses: docker/build-push-action@v7
         with:
-          context: services/api
+          context: .
+          file: services/api/Dockerfile
           load: true
           tags: dwl-api:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Data is in the image
+        run: docker run --rm dwl-api:ci test -s data/aco/json/2025.json
       - name: Smoke test
         run: |
           docker run -d --name api -p 8080:8080 dwl-api:ci

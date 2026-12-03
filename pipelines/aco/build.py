@@ -158,6 +158,15 @@ def write_quality(measures: list[dict], out: Path) -> pl.DataFrame:
     return table
 
 
+def citations(period: str) -> dict[str, str]:
+    """The CMS column or columns behind each clean field in one results file."""
+    found = {f: column for f, (column, _) in schemas.columns(period).items()}
+    if period == "2013":
+        parts = [found["earned_savings_2013"], found["owed_losses_2013"]]
+        found["earned_savings_loss"] = ", ".join(parts)
+    return {f: c for f, c in found.items() if f in normalize.OUTPUT_FIELDS}
+
+
 def write(
     rows: list[dict],
     missing: Missing,
@@ -192,6 +201,13 @@ def write(
         columns = {f: [r[f] for r in group] for f in normalize.OUTPUT_FIELDS}
         columns = {f: v for f, v in columns.items() if any(x is not None for x in v)}
         _json(out / "json" / f"{period}.json", columns)
+
+    _json(out / "json" / "fields.json", {p: citations(p) for p in schemas.PERIODS})
+    reasons: dict = {}
+    for r in status:
+        by_reason = reasons.setdefault(r["period"], {}).setdefault(r["field"], {})
+        by_reason.setdefault(r["reason"], []).append(r["aco_id"])
+    _json(out / "json" / "missing.json", reasons)
 
     manifest = {
         "inputs": dict(sorted(inputs.items())),

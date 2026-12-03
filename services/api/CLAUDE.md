@@ -10,3 +10,4 @@ FastAPI on Cloud Run. Hosts the AI provider layer (ADR-002) and any data endpoin
 - Log redaction is installed at LogRecord creation (`app/logging.py`). Wrap any new secret use in `register_secret()`.
 - Replays live in `app/ai/replays/<run_id>.json`. Record new ones from real runs, and don't hand-write outputs as if they were real.
 - Default model `claude-opus-5-5` (override with `ANTHROPIC_MODEL`).
+- Image: built from the repo root, `docker build -f services/api/Dockerfile .`, so it can include `data/aco/json`.

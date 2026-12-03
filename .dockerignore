@@ -1,0 +1,9 @@
+# Only the API image is built from the repo root (ADR-004). Nothing else is sent to the builder.
+*
+!services/api/.python-version
+!services/api/app
+!services/api/pyproject.toml
+!services/api/uv.lock
+!data/aco/json
+**/.env*
+**/__pycache__
