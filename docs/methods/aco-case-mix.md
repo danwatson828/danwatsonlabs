@@ -44,10 +44,11 @@ Reported but not a gate: agreement with CMS's own risk-standardized measures, ye
 
 ## What changed after the first run
 
-Disclosed because each was decided with results in view. All but the first two can only remove an adjustment.
+Disclosed because each was decided with results in view. The numbered rules can only remove an adjustment.
 
 - Model settings had been tuned on all the data. They are now tuned inside each training fold.
 - The sampling-noise estimate dropped the largest 1% of changes, which a synthetic test showed biased it low. It is now weighted by its own variance with a 4-standard-deviation cutoff. Reliability fell slightly; no verdict changed.
+- Expected rates come from fits that never saw that ACO in any year, averaged over 10 splits. In-sample ones lean toward the ACO's own rate and would excuse part of any outlier.
 - **Rule 7, every split.** A model must pass rules 1 (R² only) to 4 on at least 9 of 10 ways of splitting the ACOs. SNF length of stay had passed, barely, on the first split.
 - **Rule 8, stable membership.** The cost score must keep half its between-ACO effect, with a 95% interval above zero, among ACOs whose person-years moved under 5%. There, who is assigned barely changes, so growth in the score is closest to coding.
 - **Rule 9, outside check.** Where CMS publishes its own risk-adjusted version of an outcome, the adjusted rate must agree with it better than the published rate does, with a 95% interval above zero. Only admissions has one (Measure_484).

@@ -101,6 +101,14 @@ def held_out(model: str, d: Data, seed: int) -> tuple[np.ndarray, np.ndarray]:
     return pred, later
 
 
+def unseen(model: str, d: Data, splits: int = SPLITS) -> np.ndarray:
+    """Each ACO's prediction from fits that never saw it in any year, averaged over splits.
+
+    In-sample predictions lean toward the ACO's own rate, which would excuse part of any outlier.
+    """
+    return np.mean([held_out(model, d, 100 + s)[0] for s in range(splits)], axis=0)
+
+
 def _ratios(resid: np.ndarray, cut: np.ndarray, n: int) -> list[float]:
     e = np.exp(resid)
     return [float(e[cut == q].mean() / e.mean()) for q in range(n)]
@@ -344,7 +352,7 @@ def apply(
             out[str(year)]["noise"][o][row[(aco, year)]] = _r(np.sqrt(phi[o]["mean"] / n))
         if not model:
             continue
-        pred = fit(model, v).relative(v)
+        pred = unseen(model, v)
         ids, rng = np.unique(v.group), np.random.default_rng(23)
         members = {g: np.flatnonzero(v.group == g) for g in ids}
         draws = [
@@ -370,7 +378,7 @@ def movement(d: pl.DataFrame, outcome: str, chosen: str | None) -> dict:
     n = last.sum() - 1
 
     def percentiles(model: str) -> np.ndarray:
-        resid = centered(v) - fit(model, v).relative(v)
+        resid = centered(v) - unseen(model, v)
         return resid[last].argsort().argsort() / n * 100
 
     def moved(a: str, b: str) -> dict:
