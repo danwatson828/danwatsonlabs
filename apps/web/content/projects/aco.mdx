@@ -36,15 +36,15 @@ The risk score earned a place in none of the five use measures. ED visits can be
 
 ## How the agent is evaluated
 
-The agent isn't built yet. The plan is in the [product spec](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/prd/aco-explorer.md): it answers through read-only queries over the clean data, cites the file, year and field behind each number, runs scenarios only through the payment engine, and declines forecasts, causal claims, upcoding advice and questions about individuals.
+The agent is built but hasn't been run with a model yet, so there are no scores. The [product spec](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/prd/aco-explorer.md) says what it does: it answers through read-only queries over the clean data, cites the file, year and field behind each number, runs scenarios only through the payment engine, and declines forecasts, causal claims, upcoding advice and questions about individuals. Code withholds any answer with a figure no tool returned.
 
-About 60 questions with answers computed outside the model will grade it on exact numbers, citations, caveats and refusals. A rubric judges the writing, and only the writing.
+75 questions with answers computed outside the model grade it on exact numbers, citations, caveats and refusals. Nothing grades the writing yet.
 
 What is tested today is everything underneath. The engine replays CMS's own results, and the statistics run against synthetic data with known answers, including cases built to fool them. The findings written on this page and on the app's are checked against the data too, so a refresh that changes one fails the build.
 
 ## What I'd do next
 
-- Build the agent and its evals.
+- Record the agent's answers and publish its scores.
 - Add county files, so peers can account for the local market. That needs care: local practice patterns are part of what is being measured.
 - Read PY2026 rules before adding that year.
 - Replace ACO-level associations with something closer to cause. These files can't do it alone.
