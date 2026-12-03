@@ -10,7 +10,15 @@ import { Section } from "@/components/section";
 import { Trend, type TrendPoint } from "@/components/trend";
 import { engineMatches, grossModel, scenarioBaseline } from "@/lib/baseline";
 import { proofs } from "@/lib/case-mix";
-import { caseMixOf, findAco, history, models, performanceRows, qualityOf } from "@/lib/data";
+import {
+  caseMixOf,
+  findAco,
+  history,
+  models,
+  performanceRows,
+  qualityOf,
+  upsideOf,
+} from "@/lib/data";
 import { compactDollars, count, dollars, percent, signed, trackName } from "@/lib/format";
 import { choosePeers, DEFAULT_CRITERIA, metricOf, standing } from "@/lib/performance";
 import { YEARS, type AcoYear } from "@/lib/types";
@@ -29,7 +37,17 @@ export const generateStaticParams = () => [];
 
 export async function generateMetadata(props: Params): Promise<Metadata> {
   const found = await read(props);
-  return { title: found ? `${found.aco.aco_name}, PY${found.year}` : "ACO not found" };
+  if (!found) return { title: "ACO not found" };
+  const { aco, year } = found;
+  const paid = aco.earned_savings_loss;
+  const result =
+    paid === 0
+      ? "nothing earned or owed"
+      : `${compactDollars(Math.abs(paid))} ${paid < 0 ? "owed" : "earned"}`;
+  return {
+    title: `${aco.aco_name}, PY${year}`,
+    description: `${percent(aco.savings_rate)} savings rate and ${result} in PY${year}. Where ${aco.aco_name} stands against peers, and what closing the gaps would be worth. CMS public data.`,
+  };
 }
 
 const RULE_TEXT: Record<PaymentResult["rule"], string> = {
@@ -185,6 +203,7 @@ export default async function AcoPage(props: Params) {
           published: aco.earned_savings_loss,
           matches,
           ended: aco.mid_year_termination,
+          listed: upsideOf(aco, year)?.net ?? null,
           ed: models.changes.spend.coefficients.ed_not_admitted,
           observed: [
             grossModel(models.changes.gross),
@@ -226,7 +245,7 @@ export default async function AcoPage(props: Params) {
         {measures.length === 0 ? (
           <p>CMS publishes no individual measures for this ACO this year.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[46rem] text-sm tabular-nums">
               <thead>
                 <tr className="border-b text-right text-footer text-muted-foreground">

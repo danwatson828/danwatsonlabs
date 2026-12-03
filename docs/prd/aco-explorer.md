@@ -50,11 +50,15 @@ Scenarios hold everything else fixed. They are not forecasts. The risk lever is 
 
 ### Drivers
 
-The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause.
+The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause. Each driver is fit four ways, because a few extreme ACOs can make or hide a link (`docs/methods/aco-drivers.md`).
 
 ### Compare
 
-Two to four ACOs plus a peer median. Warns when years or methodology differ.
+Two to four ACOs, each ranked against peers the reader picks (country, similar contracts, similar patients), whether they serve similar people, and what matching the best of the group would be worth. Warns when years or methodology differ.
+
+### List: upside
+
+Each ACO's change in net savings if it reached its peers' top quarter on use: the smaller of the figure against similar contracts and against similar patients, blank where there is no fair match, beside a reality check that doesn't hold the benchmark fixed.
 
 ## The agent (later, not in v1)
 

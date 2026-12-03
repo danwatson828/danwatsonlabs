@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { compactDollars, signed } from "@/lib/format";
 import {
   BAND_TEXT,
@@ -26,9 +26,11 @@ import {
   type Standing,
 } from "@/lib/performance";
 import type { Year } from "@/lib/types";
+import { parseView, viewPatch, type View } from "@/lib/view";
 import { Opportunity, type OpportunityProps } from "./opportunity";
 import { PercentileStrip } from "./percentile-strip";
 import { Swarm } from "./swarm";
+import { useQuery } from "./use-query";
 
 interface Props {
   id: string;
@@ -84,9 +86,21 @@ function Chip({
 
 export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
   const me = rows.find((r) => r.id === id)!;
-  const [criteria, setCriteria] = useState<Criterion[]>(DEFAULT_CRITERIA);
-  const [basis, setBasis] = useState<Basis>("contract");
-  const [selected, setSelected] = useState<MetricKey | null>(null);
+  const [query, update] = useQuery();
+  const available = useMemo<Record<Basis, boolean>>(
+    () => ({
+      contract: true,
+      patients: mine.similar !== null,
+      modeled: Object.values(me.expected).some((v) => v !== null),
+    }),
+    [me, mine],
+  );
+  const {
+    basis,
+    criteria,
+    metric: selected,
+  } = useMemo(() => parseView(query, available), [query, available]);
+  const change = (view: Partial<View>) => update(viewPatch(view));
 
   const peers = useMemo(
     () => peersOn(basis, me, rows, criteria, mine),
@@ -107,9 +121,13 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
     [me, rows, criteria, mine],
   );
   const toggle = (c: Criterion) =>
-    setCriteria((now) => (now.includes(c) ? now.filter((x) => x !== c) : [...now, c]));
+    change({
+      criteria: criteria.includes(c) ? criteria.filter((x) => x !== c) : [...criteria, c],
+    });
 
-  const href = (other: string) => `/aco/${other}/${year}`;
+  // Opening a peer keeps the way of comparing.
+  const kept = query.toString();
+  const href = (other: string) => `/aco/${other}/${year}${kept && `?${kept}`}`;
   const savings = standings.savings_rate;
   const judged = METRICS.filter((m) => m.better && m.group === "Use")
     .flatMap((m) => standings[m.key] ?? [])
@@ -120,12 +138,6 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
   const shown = selected ?? worst?.metric.key ?? "savings_rate";
   const open = standings[shown];
   const national = criteria.length === 0;
-  const modelable = Object.values(me.expected).some((v) => v !== null);
-  const available: Record<Basis, boolean> = {
-    contract: true,
-    patients: mine.similar !== null,
-    modeled: modelable,
-  };
   const described =
     basis === "patients"
       ? `the PY${year} ACOs closest to its own people on age, sex, dual, disabled, ESRD and institutionalized shares`
@@ -145,7 +157,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
               type="button"
               aria-pressed={basis === b.key}
               disabled={!available[b.key]}
-              onClick={() => setBasis(b.key)}
+              onClick={() => change({ basis: b.key })}
               className="rounded-card border p-4 text-left transition-colors hover:bg-slot focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 disabled:hover:bg-transparent aria-pressed:border-accent aria-pressed:bg-accent-soft"
             >
               <span className="block font-serif text-2xl text-ink">{b.label}</span>
@@ -165,7 +177,10 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                 {c.label}
               </Chip>
             ))}
-            <Chip on={national} onClick={() => setCriteria(national ? DEFAULT_CRITERIA : [])}>
+            <Chip
+              on={national}
+              onClick={() => change({ criteria: national ? DEFAULT_CRITERIA : [] })}
+            >
               Whole country
             </Chip>
           </div>
@@ -248,6 +263,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                   {
                     value: savings.median,
                     label: `Median ${show(savings.metric, savings.median)}`,
+                    main: true,
                   },
                   { value: savings.p90, label: `90th ${show(savings.metric, savings.p90)}` },
                 ]}
@@ -286,7 +302,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                           type="button"
                           aria-pressed={shown === m.key}
                           disabled={!s}
-                          onClick={() => setSelected(m.key)}
+                          onClick={() => change({ metric: m.key })}
                           className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 rounded-md px-3 py-3 text-left text-sm transition-colors hover:bg-slot focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:ring-2 aria-pressed:ring-accent sm:grid-cols-[9.5rem_4.5rem_1fr]"
                         >
                           <span className="font-medium text-ink">{m.label}</span>
@@ -500,7 +516,7 @@ function Balance({ me, peers, rows }: { me: Row; peers: Row[]; rows: Row[] }) {
   return (
     <details className="mt-2 text-sm">
       <summary className="cursor-pointer font-semibold text-accent">How similar are they?</summary>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="mt-3 w-full max-w-2xl tabular-nums">
           <thead>
             <tr className="border-b text-right text-footer text-muted-foreground">

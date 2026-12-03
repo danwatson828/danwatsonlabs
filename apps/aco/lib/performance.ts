@@ -380,6 +380,16 @@ export const atPercentile = (s: Standing, percentile: number) =>
     s.metric.better ?? "higher",
   );
 
+/**
+ * The rate a preset asks for. Percentiles interpolate between peers, so the one just above an ACO
+ * can land on a rate worse than its own; a preset then asks for no change.
+ */
+export function presetRate(s: Standing, percentile: number): number {
+  if (percentile <= s.percentile) return s.value;
+  const rate = atPercentile(s, percentile);
+  return s.metric.better === "higher" ? Math.max(s.value, rate) : Math.min(s.value, rate);
+}
+
 export type Band = "top" | "upper" | "lower" | "bottom";
 export const bandOf = (percentile: number): Band =>
   percentile >= 75 ? "top" : percentile >= 50 ? "upper" : percentile >= 25 ? "lower" : "bottom";

@@ -30,8 +30,8 @@ export function DotRows({ rows, min, max, format, lines = [], legend, label }: P
   const at = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))}%`;
   const named = rows.some((r) => r.marks.length > 1);
   const grid = named
-    ? "grid grid-cols-[7.5rem_1fr_3rem] items-center gap-x-3 sm:grid-cols-[10rem_1fr_9rem]"
-    : "grid grid-cols-[1fr_3rem] items-center gap-x-3 sm:grid-cols-[1fr_9rem]";
+    ? "grid grid-cols-[7.5rem_1fr_3rem] items-center gap-x-3 sm:grid-cols-[9.5rem_1fr_10rem]"
+    : "grid grid-cols-[1fr_3rem] items-center gap-x-3 sm:grid-cols-[1fr_10rem]";
   return (
     <figure aria-label={label}>
       <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-1 text-footer text-muted-foreground">
@@ -59,7 +59,7 @@ export function DotRows({ rows, min, max, format, lines = [], legend, label }: P
       </div>
       {rows.map((r) => (
         <div key={r.label} className="border-t py-2 sm:grid sm:grid-cols-[11rem_1fr]">
-          <p className="text-sm font-medium text-ink">
+          <p className="text-sm font-medium text-ink sm:pr-5">
             {r.label}
             {r.note && <span className="block text-footer font-normal text-subtle">{r.note}</span>}
           </p>

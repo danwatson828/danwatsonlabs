@@ -5,23 +5,30 @@ import y2023 from "../../../data/aco/json/2023.json";
 import y2024 from "../../../data/aco/json/2024.json";
 import y2025 from "../../../data/aco/json/2025.json";
 import models from "../../../data/aco/model_results.json";
-import { engineMatches, grossModel, paymentInput, riskProfile } from "./baseline";
+import { engineMatches, grossModel, paymentInput, riskProfile, scenarioBaseline } from "./baseline";
+import { fairReach, matchBest, reachTopQuarter } from "./match";
+import { line, tenths, times, typicalMove } from "./drivers";
 import { compactDollars, dollars, percent } from "./format";
-import { median, peersOf } from "./peers";
+import { median } from "./peers";
 import {
+  atPercentile,
   choosePeers,
   compareAll,
+  DEFAULT_CRITERIA,
   metricOf,
   METRICS,
   ordinal,
   peersOn,
+  presetRate,
   spread,
   standing,
+  toRow,
   type Comparison,
   type Row,
 } from "./performance";
 import { qualityTable, splitColumn } from "./quality";
 import { rowsOf } from "./rows";
+import { parseView, viewPatch } from "./view";
 import type { AcoYear } from "./types";
 
 const files = { 2022: y2022, 2023: y2023, 2024: y2024, 2025: y2025 };
@@ -73,15 +80,139 @@ describe("baseline", () => {
 });
 
 describe("peers", () => {
-  const aco = all["2025"]![0]!;
-  it("never includes the ACO itself and shares its group", () => {
-    const peers = peersOf(aco, all["2025"]!);
-    expect(peers.length).toBeGreaterThan(10);
-    expect(peers.some((p) => p.aco_id === aco.aco_id)).toBe(false);
-    expect(new Set(peers.map((p) => p.revenue_category))).toEqual(new Set([aco.revenue_category]));
-  });
   it("median handles even, odd and empty", () => {
     expect([median([3, 1]), median([3, 1, 9]), median([])]).toEqual([2, 3, null]);
+  });
+});
+
+describe("shared links", () => {
+  const every = { contract: true, patients: true, modeled: true };
+  const read = (q: string, available = every) => parseView(new URLSearchParams(q), available);
+  const write = (change: Parameters<typeof viewPatch>[0]) => viewPatch(change);
+
+  it("reads back what it wrote, and leaves defaults out", () => {
+    for (const criteria of [["state"], ["family", "era"], [], DEFAULT_CRITERIA] as const) {
+      const peers = write({ criteria: [...criteria] }).peers;
+      expect(read(peers === null ? "" : `peers=${peers}`).criteria.toSorted()).toEqual(
+        [...criteria].toSorted(),
+      );
+    }
+    expect(write({ basis: "contract", criteria: DEFAULT_CRITERIA })).toEqual({
+      basis: null,
+      peers: null,
+    });
+    expect(read("basis=patients&metric=admissions")).toMatchObject({
+      basis: "patients",
+      metric: "admissions",
+    });
+  });
+  it("ignores what it doesn't know and bases this ACO can't use", () => {
+    expect(read("basis=zip&peers=nope&metric=x")).toEqual({
+      basis: "contract",
+      criteria: DEFAULT_CRITERIA,
+      metric: null,
+    });
+    expect(read("basis=patients", { ...every, patients: false }).basis).toBe("contract");
+  });
+});
+
+describe("drivers", () => {
+  it("takes a typical year's move from the middle of the changes, not the extremes", () => {
+    const quantiles = Array.from({ length: 101 }, (_, i) => (i - 50) / 100);
+    quantiles[100] = 99;
+    expect(typicalMove(quantiles, 200)).toBeCloseTo(68);
+    expect(times({ estimate: -2, low: -3, high: -1 }, 10)).toEqual({
+      estimate: -20,
+      low: -30,
+      high: -10,
+    });
+  });
+  it("shows a falling pattern in tenths even where extreme points flatten the line", () => {
+    const usual = Array.from({ length: 100 }, (_, i) => ({ x: i, y: -i }));
+    const extreme = Array.from({ length: 5 }, () => ({ x: 1000, y: 50 }));
+    expect(line(usual).slope).toBeCloseTo(-1);
+    expect(line([...usual, ...extreme]).slope).toBeGreaterThan(0);
+    const t = tenths([...usual, ...extreme]);
+    expect(t).toHaveLength(10);
+    expect(t.slice(0, 9).every((p, i) => i === 0 || p.y < t[i - 1]!.y)).toBe(true);
+  });
+  it("gives every driver four answers and one verdict", () => {
+    for (const d of models.savings_rate_drivers) {
+      const fits = [d, ...Object.values(d.checks)];
+      const found = fits.map((f) => f.detectable);
+      const signs = new Set(fits.map((f) => f.points_per_sd > 0));
+      expect(d.verdict).toBe(
+        found.every(Boolean) && signs.size === 1
+          ? "holds"
+          : found.some(Boolean)
+            ? "outliers"
+            : "none",
+      );
+    }
+  });
+});
+
+// Findings typed out on /drivers. A data refresh that contradicts one should fail here, not ship.
+describe("what the drivers page says in words", () => {
+  const driver = (key: string) => models.savings_rate_drivers.find((d) => d.driver === key)!;
+  const joint = (key: string) => models.joint_drivers.drivers.find((d) => d.driver === key)!;
+  const gross = models.sensitivity.gross;
+  const clear = (c: { low: number; high: number }) => c.low > 0 || c.high < 0;
+
+  it("admissions, SNF stays and ED visits depend on the extremes, and are negative without them", () => {
+    for (const key of ["admissions", "snf_discharges", "ed_not_admitted"]) {
+      expect(driver(key).verdict).toBe("outliers");
+      expect(driver(key).checks.without_outliers.points_per_sd).toBeLessThan(0);
+      expect(driver(key).checks.without_outliers.detectable).toBe(true);
+      // "Nursing-home ACOs are part of that, not all of it."
+      const without = driver(key).checks.without_nursing_homes;
+      expect(without.points_per_sd).toBeLessThan(driver(key).points_per_sd);
+      expect(without.detectable).toBe(false);
+    }
+  });
+  it("longer SNF stays go with saving more alone, and not once everything is in", () => {
+    expect(driver("snf_length_of_stay").verdict).toBe("holds");
+    expect(driver("snf_length_of_stay").points_per_sd).toBeGreaterThan(0);
+    expect(joint("snf_length_of_stay").verdict).toBe("none");
+  });
+  it("dual share goes with saving more, and more so in the joint model", () => {
+    const alone = driver("percent_dual").checks.without_outliers.points_per_sd;
+    expect(alone).toBeGreaterThan(0);
+    expect(joint("percent_dual").verdict).toBe("holds");
+    expect(joint("percent_dual").checks.without_outliers.points_per_sd).toBeGreaterThan(alone);
+  });
+  it("primary care links to savings between ACOs but not within one", () => {
+    expect(joint("primary_care_visits").verdict).toBe("holds");
+    expect(clear(models.changes.gross.coefficients.primary_care_visits)).toBe(false);
+  });
+  it("most of the spend that goes with admissions shows up in the benchmark", () => {
+    const { spend, benchmark } = models.changes;
+    const share =
+      benchmark.coefficients.admissions.estimate / spend.coefficients.admissions.estimate;
+    expect(share).toBeGreaterThan(0.5);
+    expect(models.changes.gross.coefficients.admissions.estimate).toBeLessThan(0);
+  });
+  it("admissions and SNF keep their direction in every refit; SNF loses about three quarters", () => {
+    const all = models.changes.gross.coefficients;
+    for (const fit of Object.values(gross)) {
+      expect(fit.coefficients.admissions.estimate).toBeLessThan(0);
+      expect(fit.coefficients.snf_discharges.estimate).toBeLessThan(0);
+    }
+    const left =
+      gross.without_outliers.coefficients.snf_discharges.estimate / all.snf_discharges.estimate;
+    expect(left).toBeGreaterThan(0.2);
+    expect(left).toBeLessThan(0.3);
+  });
+  it("a savings model explains little of a year it never saw; a spend model explains much", () => {
+    expect(models.holdout_2025.gross.r2_out_of_sample).toBeLessThan(0.25);
+    expect(models.holdout_2025.spend.r2_out_of_sample).toBeGreaterThan(0.5);
+    const { in_range, every_aco } = models.joint_drivers.holdout_2025;
+    expect(in_range.r2).toBeLessThan(0.25);
+    expect(every_aco.r2).toBeLessThan(in_range.r2);
+  });
+  it("the link that held is the one that counts some of the same admissions", () => {
+    const held = models.quality_measures.tests.filter((t) => t.holds_up);
+    expect(held.map((t) => [t.column, t.outcome])).toEqual([["Measure_484", "admissions"]]);
   });
 });
 
@@ -179,6 +310,23 @@ describe("peer performance", () => {
     expect(standing(me, peers.slice(0, 9), metricOf("admissions"))).toBeNull();
   });
 
+  it("never sets a preset target worse than the ACO already does", () => {
+    // Its 99.5 sits between peers at 99 and 101, so the interpolated 75th percentile is past it.
+    const near = Array.from({ length: 11 }, (_, i) =>
+      make(i, { value: { ...me.value, admissions: i < 3 ? 99 : 101 } }),
+    );
+    const s = standing(
+      { ...me, value: { ...me.value, admissions: 99.5 } },
+      near,
+      metricOf("admissions"),
+    )!;
+    expect(s.percentile).toBeLessThan(75);
+    expect(atPercentile(s, 75)).toBeGreaterThan(s.value);
+    expect(presetRate(s, 75)).toBe(s.value);
+    expect(presetRate(s, 90)).toBe(99);
+    expect(presetRate(s, 50)).toBe(s.value);
+  });
+
   it("restates peers at this ACO's case mix", () => {
     // Every peer runs exactly at expected, and this ACO's own expected rate is 200.
     const sick = { ...me, expected: { admissions: 200 } };
@@ -193,6 +341,64 @@ describe("peer performance", () => {
     const s = standing(me, peers, metricOf("admissions"), true)!;
     expect(s.adjusted).toBe(false);
     expect(s.median).toBe(110.5);
+  });
+
+  it("prices reaching the peers' top quarter, and never asks an ACO to get worse", () => {
+    const ed = models.changes.spend.coefficients.ed_not_admitted;
+    const observed = [grossModel(models.changes.gross)];
+    const priced = all["2025"]!.filter((r) => !r.mid_year_termination)
+      .slice(0, 40)
+      .map((aco) => {
+        const baseline = scenarioBaseline(aco);
+        const own = toRow(aco, null, {}, null);
+        // Peers run from 60% to 140% of its own rates, so the 75th percentile is better than it.
+        const peers = Array.from({ length: 21 }, (_, i) => ({
+          ...own,
+          id: `P${i}`,
+          value: Object.fromEntries(
+            METRICS.map((m) => [m.key, (own.value[m.key] ?? 0) * (0.6 + 0.04 * i)]),
+          ) as Row["value"],
+        }));
+        const worse = peers.filter((p) => p.value.admissions! > own.value.admissions!);
+        return {
+          reach: reachTopQuarter(own, peers, baseline, ed, observed)!,
+          none: reachTopQuarter(own, worse, baseline, ed, observed)!,
+          few: reachTopQuarter(own, peers.slice(0, 9), baseline, ed, observed),
+        };
+      });
+    for (const p of priced) {
+      expect(p.reach.net).toBeGreaterThanOrEqual(0);
+      expect(p.reach.gaps.map((g) => g.change).every((c) => Math.abs(c + 0.2) < 0.02)).toBe(true);
+      expect(p.none).toEqual({ net: 0, observed: null, gaps: [] });
+      // The observed model is fit on admissions, SNF stays and ED visits, which all have gaps here.
+      expect(p.reach.observed).not.toBeNull();
+      expect(p.few).toBeNull();
+    }
+    expect(priced.some((p) => p.reach.net > 0)).toBe(true);
+  });
+
+  it("takes the smaller upside, and none without a fair match on patients", () => {
+    const big = { net: 9, observed: null, gaps: [] };
+    const small = { net: 4, observed: null, gaps: [] };
+    expect(fairReach(big, small)).toBe(small);
+    expect(fairReach(small, big)).toBe(small);
+    expect(fairReach(big, null)).toBeNull();
+    expect(fairReach(null, small)).toBeNull();
+  });
+
+  it("prices matching the best of a group, and nothing for whoever already is", () => {
+    const aco = all["2025"]!.find((r) => r.aco_id === "A1001")!;
+    const mine = make(1, { id: "A1001" });
+    mine.value = { ...mine.value, admissions: aco.admissions, snf_discharges: aco.snf_discharges };
+    const leader = make(2, { id: "L" });
+    leader.value = { ...mine.value, admissions: aco.admissions * 0.9 };
+    const ed = models.changes.spend.coefficients.ed_not_admitted;
+    const price = (me: Row) => matchBest(me, [mine, leader], scenarioBaseline(aco), ed, []);
+    expect(price(mine).gaps.map((g) => [g.metric, g.best.id])).toEqual([["admissions", "L"]]);
+    expect(price(mine).gaps[0]!.change).toBeCloseTo(-0.1);
+    expect(price(mine).gaps[0]!.gross).toBeGreaterThan(0);
+    expect(price(mine).net).toBeGreaterThan(0);
+    expect(price(leader)).toEqual({ net: 0, gaps: [] });
   });
 
   const none = { similar: null, noise: {}, modeledNoise: {} };

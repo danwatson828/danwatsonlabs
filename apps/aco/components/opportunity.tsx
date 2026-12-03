@@ -16,7 +16,14 @@ import {
 import { Button } from "@dwl/ui/components/button";
 import { Input } from "@dwl/ui/components/input";
 import { compactDollars, count, dollars, percent, signed } from "@/lib/format";
-import { atPercentile, ordinal, show, type MetricKey, type Standing } from "@/lib/performance";
+import {
+  atPercentile,
+  ordinal,
+  presetRate,
+  show,
+  type MetricKey,
+  type Standing,
+} from "@/lib/performance";
 
 export interface OpportunityProps {
   standings: Record<MetricKey, Standing | null>;
@@ -25,6 +32,8 @@ export interface OpportunityProps {
   published: number;
   matches: boolean;
   ended: boolean;
+  /** What the ACO list shows: the smaller of two bases at the top quarter. Null if no fair match. */
+  listed: number | null;
   ed: { estimate: number; se: number };
   observed: GrossModel[];
   yearly: Record<string, { n: number; quantiles: number[] }>;
@@ -81,7 +90,8 @@ function track(change: number, yearly: { n: number; quantiles: number[] } | unde
 }
 
 export function Opportunity(props: OpportunityProps) {
-  const { standings, peerCount, baseline, published, matches, ended, ed, observed, yearly } = props;
+  const { standings, peerCount, baseline, published, matches, ended, listed } = props;
+  const { ed, observed, yearly } = props;
   const initial = baseline.payment.quality;
   const [preset, setPreset] = useState<Preset>(75);
   const [custom, setCustom] = useState<Targets>({});
@@ -94,15 +104,12 @@ export function Opportunity(props: OpportunityProps) {
     const s = standings[metric];
     if (!s || s.value === 0) return { key, metric, s: null, target: 0, rate: 0, change: 0 };
     const own = custom[key];
-    // A preset never asks an ACO to get worse at what it already does better.
     const rate =
       own !== undefined
         ? atPercentile(s, own)
         : preset === "year"
           ? s.value * (1 + (yearly[metric]?.quantiles[STRONG_YEAR] ?? 0))
-          : preset > s.percentile
-            ? atPercentile(s, preset)
-            : s.value;
+          : presetRate(s, preset);
     const change = Math.max(-1, Math.min(1, rate / s.value - 1));
     const target =
       own ??
@@ -290,6 +297,16 @@ export function Opportunity(props: OpportunityProps) {
               )}
             </p>
           </div>
+
+          {preset === 75 && Object.keys(custom).length === 0 && (
+            <p className="mt-3 text-footer text-subtle">
+              {listed === null
+                ? "The ACO list shows no upside for this ACO, because nobody serves similar enough people for a fair comparison."
+                : Math.abs(listed - result.change) < 1
+                  ? "The same figure is on the ACO list."
+                  : `The ACO list shows ${signed(compactDollars(listed), listed)}: the smaller of this against similar contracts and against similar patients.`}
+            </p>
+          )}
 
           <div className="mt-8">
             <p className="text-sm font-semibold text-ink">Gross savings rate</p>

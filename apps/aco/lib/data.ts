@@ -19,7 +19,20 @@ import q2024 from "../../../data/aco/json/quality/2024.json";
 import q2025 from "../../../data/aco/json/quality/2025.json";
 import caseMixFile from "../../../data/aco/case_mix.json";
 import measures from "../../../data/aco/json/quality/measures.json";
-import { COMPOSITION, METRICS, toRow, type MetricKey, type Mine, type Row } from "./performance";
+import { grossModel, scenarioBaseline } from "./baseline";
+import { fairReach, reachTopQuarter, type Reach } from "./match";
+import {
+  COMPOSITION,
+  DEFAULT_CRITERIA,
+  metricOf,
+  METRICS,
+  peersOn,
+  toRow,
+  type Basis,
+  type MetricKey,
+  type Mine,
+  type Row,
+} from "./performance";
 import { qualityTable, type MeasureInfo, type QualityFile } from "./quality";
 import { rowsOf } from "./rows";
 import type { AcoYear, ListRow, Year } from "./types";
@@ -56,21 +69,44 @@ export const acosIn = (year: Year): AcoYear[] => load(String(year));
 export const findAco = (id: string, year: Year): AcoYear | undefined =>
   acosIn(year).find((r) => r.aco_id === id);
 
+const ed = models.changes.spend.coefficients.ed_not_admitted;
+const observed = [grossModel(models.changes.gross)];
+
+/** The list's upside figure: the smaller of two bases. Null where there is no fair match. */
+export function upsideOf(r: AcoYear, year: Year): Reach | null {
+  const all = performanceRows(year);
+  const me = all.find((x) => x.id === r.aco_id);
+  // Left mid-year: no full-year rates, so nothing to price.
+  if (!me) return null;
+  const baseline = scenarioBaseline(r);
+  const mine = caseMixOf(r.aco_id, year);
+  const against = (basis: Basis) =>
+    reachTopQuarter(me, peersOn(basis, me, all, DEFAULT_CRITERIA, mine), baseline, ed, observed);
+  return fairReach(against("contract"), against("patients"));
+}
+
 export function listRows(year: Year): ListRow[] {
-  return acosIn(year).map((r) => ({
-    aco_id: r.aco_id,
-    aco_name: r.aco_name,
-    track: r.track,
-    risk_model: r.risk_model,
-    revenue_category: r.revenue_category,
-    service_area_states: r.service_area_states,
-    assigned_beneficiaries: r.assigned_beneficiaries,
-    savings_rate: r.savings_rate,
-    benchmark_minus_expenditure: r.benchmark_minus_expenditure,
-    earned_savings_loss: r.earned_savings_loss,
-    quality_score: r.quality_score,
-    met_quality_standard: r.met_quality_standard,
-  }));
+  return acosIn(year).map((r) => {
+    const up = upsideOf(r, year);
+    return {
+      upside: up && up.net,
+      upside_observed: up && (up.net < 1 ? 0 : up.observed),
+      upside_lever: up?.gaps[0] ? metricOf(up.gaps[0].metric).label : null,
+
+      aco_id: r.aco_id,
+      aco_name: r.aco_name,
+      track: r.track,
+      risk_model: r.risk_model,
+      revenue_category: r.revenue_category,
+      service_area_states: r.service_area_states,
+      assigned_beneficiaries: r.assigned_beneficiaries,
+      savings_rate: r.savings_rate,
+      benchmark_minus_expenditure: r.benchmark_minus_expenditure,
+      earned_savings_loss: r.earned_savings_loss,
+      quality_score: r.quality_score,
+      met_quality_standard: r.met_quality_standard,
+    };
+  });
 }
 
 /** PY2013 is left out of trends: it covers 12 to 21 months (plan definition 4). */

@@ -1,40 +1,79 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PercentileStrip } from "@/components/percentile-strip";
 import { Section } from "@/components/section";
-import { acosIn, findAco } from "@/lib/data";
-import { compactDollars, count, dollars, percent, trackName } from "@/lib/format";
-import { median, peersOf } from "@/lib/peers";
+import { grossModel, scenarioBaseline } from "@/lib/baseline";
+import { caseMixOf, findAco, models, performanceRows } from "@/lib/data";
+import { compactDollars, percent, signed, trackName } from "@/lib/format";
+import { matchBest } from "@/lib/match";
+import {
+  COMPOSITION,
+  DEFAULT_CRITERIA,
+  METRICS,
+  metricOf,
+  peersOn,
+  show,
+  standing,
+  type Criterion,
+  type Metric,
+  type Row,
+} from "@/lib/performance";
 import { YEARS, type AcoYear } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Compare ACOs" };
 
-const ROWS: [string, (r: AcoYear) => number, (n: number) => string][] = [
-  ["Beneficiaries", (r) => r.assigned_beneficiaries, count],
-  ["Gross savings", (r) => r.benchmark_minus_expenditure, compactDollars],
-  ["Savings rate", (r) => r.savings_rate, (n) => percent(n)],
-  ["Earned or owed", (r) => r.earned_savings_loss, compactDollars],
-  ["Earned, per person-year", (r) => r.earned_savings_loss / r.person_years, dollars],
-  ["Spend, per person-year", (r) => r.expenditure_total / r.person_years, dollars],
-  ["Quality score", (r) => r.quality_score, (n) => n.toFixed(1)],
-  ["Admissions per 1,000", (r) => r.admissions, count],
-  ["SNF stays per 1,000", (r) => r.snf_discharges, count],
-  ["ED visits per 1,000, not admitted", (r) => r.ed_visits - r.ed_visits_admitted, count],
+const AGAINST: { key: string; label: string; text: string; criteria: Criterion[] }[] = [
+  {
+    key: "country",
+    label: "Whole country",
+    text: "every ACO that year, so the columns share one yardstick",
+    criteria: [],
+  },
+  {
+    key: "contract",
+    label: "Similar contracts",
+    text: "ACOs with its own track family, revenue category and size, so each column has its own peers",
+    criteria: DEFAULT_CRITERIA,
+  },
+  {
+    key: "patients",
+    label: "Similar patients",
+    text: "the 30 ACOs whose people are most like its own, so each column has its own peers",
+    criteria: [],
+  },
 ];
+const GROUPS = ["Results", "Use", "Where the money goes"] as const;
+const lower = (label: string) => label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+
+/** Best value in the group, or null when neither direction is better or it's a tie. */
+function bestOf(metric: Metric, rows: Row[]): string | null {
+  if (!metric.better) return null;
+  const have = rows.filter((r) => r.value[metric.key] !== null);
+  const values = have.map((r) => r.value[metric.key]!);
+  const top = metric.better === "higher" ? Math.max(...values) : Math.min(...values);
+  const at = have.filter((r) => r.value[metric.key] === top);
+  return at.length === 1 && have.length > 1 ? at[0]!.id : null;
+}
 
 export default async function Compare({
   searchParams,
 }: {
-  searchParams: Promise<{ year?: string | string[]; ids?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
   const year = YEARS.find((y) => String(y) === query.year) ?? YEARS[0];
+  const against = AGAINST.find((a) => a.key === query.against) ?? AGAINST[0]!;
   const ids = [...new Set(String(query.ids ?? "").split(","))].slice(0, 4);
   const acos = ids.flatMap((id) => findAco(id, year) ?? []);
+  const missing = ids.filter((id) => id && !acos.some((a) => a.aco_id === id));
+
+  const unfound = `${missing.join(", ")} ${missing.length === 1 ? "has" : "have"} no PY${year} results.`;
 
   if (acos.length < 2) {
     return (
       <div className="page-container">
         <h1 className="font-serif text-title text-ink">Compare ACOs</h1>
+        {missing.length > 0 && <p className="mt-4">{unfound}</p>}
         <p className="mt-4">
           Tick two to four ACOs in{" "}
           <Link href="/" className="font-semibold text-accent">
@@ -46,82 +85,293 @@ export default async function Compare({
     );
   }
 
-  const groups = acos.map((a) => new Set([a, ...peersOf(a, acosIn(year))]));
-  const peers = [...new Set(groups.flatMap((g) => [...g]))].filter((p) => !acos.includes(p));
+  const columns = acos.map((aco) => {
+    const all = performanceRows(year, aco.aco_id);
+    const me = all.find((r) => r.id === aco.aco_id)!;
+    const mine = caseMixOf(aco.aco_id, year);
+    const basis = against.key === "patients" ? "patients" : "contract";
+    const peers = peersOn(basis, me, all, against.criteria, mine);
+    return { aco, me, mine, peers };
+  });
+  // A partial year is neither ranked best, priced, nor held up as a target.
+  const full = columns.filter((c) => !c.aco.mid_year_termination);
+  const rows = full.map((c) => c.me);
+  const best = Object.fromEntries(METRICS.map((m) => [m.key, bestOf(m, rows)]));
+  const wins = (id: string) =>
+    METRICS.filter(
+      (m) => m.key !== "spend_total" && best[m.key] === id && m.group !== "Where the money goes",
+    );
+
   const cohort = (a: AcoYear) => (a.current_start_date >= "2024-01-01" ? "new" : "old");
-  const mixedRules = new Set(acos.map(cohort)).size > 1;
-  const mixedTracks = new Set(acos.map((a) => a.track)).size > 1;
+  const caveats = [
+    new Set(acos.map(cohort)).size > 1 &&
+      "some agreements began before 2024 and use different benchmark and risk-cap rules",
+    new Set(acos.map((a) => a.track)).size > 1 &&
+      "tracks differ, so sharing rates and limits differ",
+    acos.some((a) => a.mid_year_termination) && "one left the program mid-year",
+  ].filter(Boolean);
+
+  const pairs = columns.flatMap((a, i) =>
+    columns.slice(i + 1).map((b) => ({
+      a: a.aco.aco_name,
+      b: b.aco.aco_name,
+      near:
+        (a.mine.similar?.includes(b.aco.aco_id) ?? false) ||
+        (b.mine.similar?.includes(a.aco.aco_id) ?? false),
+    })),
+  );
+  const near = pairs.filter((p) => p.near).length;
+  const alike =
+    pairs.length === 1
+      ? near === 1
+        ? "Yes: at least one is among the other's 30 closest ACOs on these shares."
+        : "No: neither is among the other's 30 closest ACOs on these shares."
+      : near === 0
+        ? "No: none of these are among each other's 30 closest ACOs on these shares."
+        : `${near === pairs.length ? "Yes" : "Some do"}: ${near} of ${pairs.length} pairs are among each other's 30 closest ACOs on these shares.`;
+
+  const ed = models.changes.spend.coefficients.ed_not_admitted;
+  const observed = [grossModel(models.changes.gross)];
+  const matches = full.map((c) => ({
+    ...c,
+    match: matchBest(c.me, rows, scenarioBaseline(c.aco), ed, observed),
+  }));
+  const href = (key: string) =>
+    `/compare?year=${year}&ids=${acos.map((a) => a.aco_id).join(",")}&against=${key}`;
+  const cell = "py-3 pl-5 align-top";
 
   return (
     <div className="page-container">
-      <h1 className="font-serif text-title text-ink">Compare ACOs, PY{year}</h1>
-      {(mixedRules || mixedTracks) && (
+      <Link
+        href={year === YEARS[0] ? "/" : `/year/${year}`}
+        className="text-link font-semibold text-accent underline-offset-4 hover:underline"
+      >
+        ← All PY{year} ACOs
+      </Link>
+      <h1 className="mt-4 font-serif text-title text-ink">
+        {acos.length} ACOs, side by side, PY{year}
+      </h1>
+      {missing.length > 0 && <p className="mt-4">{unfound}</p>}
+      {caveats.length > 0 && (
         <p role="note" className="mt-5 max-w-3xl rounded-card border p-4">
-          Not like for like:{" "}
-          {[
-            mixedRules &&
-              "some agreements began before 2024 and use different benchmark and risk-cap rules",
-            mixedTracks && "tracks differ, so sharing rates and limits differ",
-          ]
-            .filter(Boolean)
-            .join("; ")}
-          .
+          Not like for like: {caveats.join("; ")}.
         </p>
       )}
-      <Section
-        title="Side by side"
-        source={`CMS results_${year}.csv, PY${year} (N_AB, BnchmkMinExp, Sav_rate, EarnSaveLoss, ABtotExp, N_AB_Year_PY, QualScore, ADM, P_SNF_ADM, P_EDV_Vis, P_EDV_Vis_HOSP).`}
+
+      <div
+        className={`mt-8 grid gap-4 sm:grid-cols-2 ${columns.length === 3 ? "lg:grid-cols-3" : columns.length === 4 ? "lg:grid-cols-4" : ""}`}
       >
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[48rem] text-sm tabular-nums">
+        {columns.map(({ aco }) => {
+          const won = wins(aco.aco_id);
+          return (
+            <div key={aco.aco_id} className="rounded-card bg-accent-soft p-6">
+              <Link
+                href={`/aco/${aco.aco_id}/${year}`}
+                className="font-semibold text-ink underline-offset-4 hover:underline"
+              >
+                {aco.aco_name}
+              </Link>
+              <p className="text-footer text-muted-foreground">
+                {trackName(aco.track)} · {aco.revenue_category} revenue
+              </p>
+              <p className="mt-4 font-serif text-stat text-ink tabular-nums">
+                {percent(aco.savings_rate)}
+              </p>
+              <p className="text-sm">
+                savings rate,{" "}
+                {aco.earned_savings_loss === 0
+                  ? "nothing earned or owed"
+                  : `${compactDollars(Math.abs(aco.earned_savings_loss))} ${aco.earned_savings_loss < 0 ? "owed" : "earned"}`}
+              </p>
+              <p className="mt-3 text-sm">
+                {aco.mid_year_termination
+                  ? "Left mid-year, so it isn't ranked against the others."
+                  : won.length === 0
+                    ? "Best of the group on none of the results or use measures."
+                    : `Best of the group on ${won.length}: ${won.map((m) => lower(m.label)).join(", ")}.`}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      <Section
+        title="Where each one stands"
+        intro={`Percentile against ${against.text}; 100 is best. Rates are as published. The best of the group is in blue.`}
+        source={`CMS results_${year}.csv, PY${year} (${METRICS.map((m) => m.field).join(", ")}).`}
+      >
+        <nav aria-label="Compare against" className="mb-6">
+          <ul className="flex flex-wrap gap-2">
+            {AGAINST.map((a) => (
+              <li key={a.key}>
+                <Link
+                  href={href(a.key)}
+                  scroll={false}
+                  aria-current={a.key === against.key ? "true" : undefined}
+                  className="inline-block rounded-full border px-4 py-1.5 text-footer font-semibold text-muted-foreground hover:text-ink aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
+                >
+                  {a.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="relative overflow-x-auto">
+          <table
+            className={`w-full text-sm tabular-nums ${columns.length > 2 ? "min-w-[60rem]" : "min-w-[42rem]"}`}
+          >
             <thead>
-              <tr className="border-b text-right align-bottom">
-                <th scope="col" className="py-2 text-left text-footer text-muted-foreground">
+              <tr className="border-b text-left">
+                <th scope="col" className="w-40 py-2 text-footer text-muted-foreground">
                   Measure
                 </th>
-                {acos.map((a) => (
-                  <th key={a.aco_id} scope="col" className="py-2 pl-4">
-                    <Link
-                      href={`/aco/${a.aco_id}/${year}`}
-                      className="text-ink underline-offset-4 hover:underline"
-                    >
-                      {a.aco_name}
-                    </Link>
+                {columns.map(({ aco, peers }) => (
+                  <th key={aco.aco_id} scope="col" className="py-2 pl-5 align-bottom text-ink">
+                    {aco.aco_name}
                     <span className="block text-footer font-normal text-subtle">
-                      {trackName(a.track)}
+                      {peers.length === 0 ? "no fair match" : `${peers.length} peers`}
                     </span>
                   </th>
                 ))}
-                <th scope="col" className="py-2 pl-4 text-ink">
-                  Peer median
-                  <span className="block text-footer font-normal text-subtle">
-                    {peers.length} ACOs
-                  </span>
+              </tr>
+            </thead>
+            {GROUPS.map((g) => (
+              <tbody key={g}>
+                <tr>
+                  <th
+                    colSpan={columns.length + 1}
+                    scope="rowgroup"
+                    className="pt-6 pb-1 text-left text-link font-semibold text-ink"
+                  >
+                    {g}
+                  </th>
+                </tr>
+                {METRICS.filter((m) => m.group === g).map((m) => (
+                  <tr key={m.key} className="border-b">
+                    <th scope="row" className="py-3 text-left align-top font-medium text-ink">
+                      {m.label}
+                      <span className="block text-footer font-normal text-subtle">{m.unit}</span>
+                    </th>
+                    {columns.map(({ aco, me, peers }) => {
+                      const raw = me.value[m.key];
+                      const s = standing(me, peers, m);
+                      const top = best[m.key] === aco.aco_id;
+                      return (
+                        <td key={aco.aco_id} className={cell}>
+                          <span
+                            className={`block font-semibold ${top ? "text-accent" : "text-ink"}`}
+                          >
+                            {raw === null ? "Not published" : show(m, raw)}
+                            {top && <span className="sr-only"> (best of these)</span>}
+                          </span>
+                          {s ? (
+                            <PercentileStrip
+                              percentile={s.percentile}
+                              judged={m.better !== null}
+                              words={false}
+                            />
+                          ) : (
+                            raw !== null && (
+                              <span className="text-footer text-subtle">Too few peers</span>
+                            )
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </Section>
+
+      <Section
+        title="Do they serve similar people?"
+        intro={`${alike} Where they differ, so will admissions, SNF stays and ED visits, for reasons that aren't performance.`}
+        source={`CMS results_${year}.csv, PY${year} (N_Ben_Age, N_Ben_Female, Perc_Dual, Perc_LTI, N_AB_Year by enrollment type).`}
+      >
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-sm tabular-nums">
+            <thead>
+              <tr className="border-b text-right">
+                <th scope="col" className="py-2 text-left text-footer text-muted-foreground">
+                  Share of people
                 </th>
+                {columns.map(({ aco }) => (
+                  <th key={aco.aco_id} scope="col" className="py-2 pl-4 text-ink">
+                    {aco.aco_name}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {ROWS.map(([label, get, show]) => {
-                const mid = median(peers.map(get));
-                return (
-                  <tr key={label} className="border-b text-right">
-                    <th scope="row" className="py-2.5 text-left font-medium text-ink">
-                      {label}
-                    </th>
-                    {acos.map((a) => (
-                      <td key={a.aco_id} className="pl-4">
-                        {show(get(a))}
-                      </td>
-                    ))}
-                    <td className="pl-4">{mid === null ? "–" : show(mid)}</td>
-                  </tr>
-                );
-              })}
+              {COMPOSITION.map((c, i) => (
+                <tr key={c.key} className="border-b text-right">
+                  <th scope="row" className="py-2 text-left font-normal">
+                    {c.label}
+                  </th>
+                  {columns.map(({ aco, me }) => (
+                    <td key={aco.aco_id} className="py-2 pl-4">
+                      {me.composition ? percent(me.composition[i]!) : "–"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-footer text-subtle">
-          Peers share a track family, revenue category and size band with at least one ACO shown.
+      </Section>
+
+      <Section
+        title="What each could learn from the others"
+        intro="Net savings to the ACO if it matched the best rate in this group on admissions, SNF stays, SNF length of stay and ED visits, under the program's payment rules. A quarter of avoided spend is assumed to return as other care, and the benchmark is held fixed, though benchmarks tend to fall when admissions do. Not a forecast, and only as fair as the populations are alike."
+        source={`CMS results_${year}.csv, PY${year} (ADM, P_SNF_ADM, SNF_LOS, P_EDV_Vis, P_EDV_Vis_HOSP, CapAnn_INP_All, CapAnn_SNF), run through the payment rules in packages/mssp-rules.`}
+      >
+        <ul className="grid gap-4 md:grid-cols-2">
+          {matches.map(({ aco, me, match }) => (
+            <li key={aco.aco_id} className="rounded-card border p-6">
+              <p className="font-semibold text-ink">{aco.aco_name}</p>
+              <p className="mt-2 font-serif text-stat text-ink tabular-nums">
+                {match.gaps.length === 0
+                  ? "Already best"
+                  : signed(compactDollars(match.net), match.net)}
+              </p>
+              {match.gaps.length > 0 && (
+                <ul className="mt-4 space-y-2 text-sm tabular-nums">
+                  {match.gaps
+                    .toSorted((a, b) => b.gross - a.gross)
+                    .map((g) => {
+                      const m = metricOf(g.metric);
+                      return (
+                        <li key={g.metric} className="border-t pt-2">
+                          <span className="flex justify-between gap-4">
+                            <span className="text-ink">{m.label}</span>
+                            <span className="font-semibold text-ink">
+                              {compactDollars(g.gross)} gross
+                            </span>
+                          </span>
+                          <span className="text-footer text-subtle">
+                            {show(m, me.value[g.metric]!)} → {show(m, g.best.value[g.metric]!)} (
+                            {signed(percent(g.change, 0), g.change)}), set by {g.best.name}
+                          </span>
+                        </li>
+                      );
+                    })}
+                </ul>
+              )}
+              {match.gaps.length > 0 && Math.abs(match.net) < 1 && (
+                <p className="mt-3 text-footer text-muted-foreground">
+                  The payment rules leave what it keeps unchanged.
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 max-w-3xl text-footer text-subtle">
+          Gross is spend avoided by that lever alone; together they can differ, and the sharing
+          rate, limits and minimum savings rate decide the net. ED is priced from how spend moved
+          with visits across ACOs. Targets drawn from a full peer group are on each ACO&apos;s page.
         </p>
       </Section>
     </div>

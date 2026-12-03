@@ -11,7 +11,11 @@ import {
 } from "@/lib/case-mix";
 import { COMPOSITION, METRICS, type Metric } from "@/lib/performance";
 
-export const metadata: Metadata = { title: "Can use be risk adjusted?" };
+export const metadata: Metadata = {
+  title: "Can use be risk adjusted?",
+  description:
+    "Models of admissions, SNF stays and ED visits tested on ACOs they never saw, and what passed. CMS public data, PY2022–25.",
+};
 
 const minus = (text: string) =>
   /^-0(\.0*)?%?$/.test(text) ? text.slice(1) : text.replace("-", "−");
@@ -118,7 +122,7 @@ export default function CaseMixPage() {
         intro="The simplest model that passed every rule, or the published rate. Where nothing passed, the numbers are for the model that came closest."
         source="CMS PY2022–25 results files. Rules and method: docs/methods/aco-case-mix.md."
       >
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[52rem] text-sm tabular-nums">
             <thead>
               <tr className="border-b text-left text-footer text-muted-foreground">
@@ -149,6 +153,7 @@ export default function CaseMixPage() {
       <Section
         title="What the cost score adds"
         intro="How much held-out error the composite HCC score removes on top of age, sex, dual, disabled, ESRD and institutionalized shares. It needed 5%, with the whole interval above zero, just to be considered."
+        source="CMS PY2022–25 results files. Rules and method: docs/methods/aco-case-mix.md."
       >
         <DotRows
           label="Share of held-out error removed by the cost score, by measure"
@@ -226,6 +231,7 @@ export default function CaseMixPage() {
       <Section
         title="Every model tried"
         intro="Share of the spread between ACOs each model explains, on ACOs it never saw. Filled passed every rule. A high score isn't enough: SNF stays are explained well, but the models are off for small and large ACOs."
+        source="CMS PY2022–25 results files. Rules and method: docs/methods/aco-case-mix.md."
       >
         <DotRows
           label="Held-out share of spread explained, by measure and model"
@@ -295,8 +301,9 @@ export default function CaseMixPage() {
       <Section
         title="Calibration of what passed"
         intro="Actual divided by expected, in fifths of ACOs from lowest to highest predicted. 1.00 is perfect; beyond 0.95 to 1.05 fails. The last column is the worst error across quarters of dual, under-65, 85+ and institutionalized share, and thirds of size."
+        source="CMS PY2022–25 results files. Rules and method: docs/methods/aco-case-mix.md."
       >
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[46rem] text-sm tabular-nums">
             <thead>
               <tr className="border-b text-right text-footer text-muted-foreground">
@@ -339,6 +346,7 @@ export default function CaseMixPage() {
       <Section
         title="Similar patients, without a model"
         intro="The other way to compare fairly is to pick ACOs that serve similar people and leave the rates alone. Each ACO's 30 nearest are the ones whose shares differ least. This is how far the group is from the ACO, against how far all ACOs are, in standard deviations."
+        source="CMS PY2022–25 results files (N_Ben_Age, N_Ben_Female, Perc_Dual, Perc_LTI, N_AB_Year by enrollment type)."
       >
         <DotRows
           label="Average gap from comparison group, in standard deviations"

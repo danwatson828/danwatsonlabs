@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type PointerEvent } from "react";
+import { halfWidth, keepLabels } from "@/lib/labels";
 import { useWidth } from "./use-width";
 
 export interface Dot {
@@ -16,7 +17,8 @@ interface Props {
   /** Drawn large, on top. */
   me?: Dot;
   format: (n: number) => string;
-  marks?: { value: number; label: string }[];
+  /** A main mark keeps its label when there isn't room for all of them. */
+  marks?: { value: number; label: string; main?: boolean }[];
   /** Which end of the axis is better, said in words under it. */
   better: "higher" | "lower" | null;
   href: (id: string) => string;
@@ -81,7 +83,7 @@ export function Swarm({ dots, me, format, marks = [], better, href, label, heigh
   const flip = (x: number) => Math.min(Math.max(x, 90), width - 90);
 
   return (
-    <div ref={ref} className="relative w-full min-w-0 select-none">
+    <div ref={ref} className="relative w-full min-w-0 overflow-x-clip select-none">
       <svg
         width={width}
         height={height}
@@ -140,22 +142,34 @@ export function Swarm({ dots, me, format, marks = [], better, href, label, heigh
         )}
       </svg>
       <div style={{ height }} aria-hidden="true" />
-      <div className="relative h-5 text-footer text-subtle tabular-nums" aria-hidden="true">
+      <div
+        className="relative h-5 text-footer text-muted-foreground tabular-nums"
+        aria-hidden="true"
+      >
         {/* A label that would run into the one before it is left off; its line stays. */}
-        {marks
-          .filter((m, i) => i === 0 || layout.x(m.value) - layout.x(marks[i - 1]!.value) > 100)
-          .map((m) => (
-            <span
-              key={m.label}
-              className="absolute -translate-x-1/2 whitespace-nowrap"
-              style={{ left: Math.min(Math.max(layout.x(m.value), 44), width - 44) }}
-            >
-              {m.label}
-            </span>
-          ))}
+        {keepLabels(
+          marks.map((m) => ({
+            ...m,
+            x: Math.min(
+              Math.max(layout.x(m.value), halfWidth(m.label)),
+              width - halfWidth(m.label),
+            ),
+          })),
+        ).map((m) => (
+          <span
+            key={m.label}
+            className="absolute -translate-x-1/2 whitespace-nowrap"
+            style={{ left: m.x }}
+          >
+            {m.label}
+          </span>
+        ))}
       </div>
       {better && (
-        <div className="mt-1 flex justify-between text-footer text-subtle" aria-hidden="true">
+        <div
+          className="mt-1 flex justify-between text-footer text-muted-foreground"
+          aria-hidden="true"
+        >
           <span>{better === "higher" ? "Worse" : "← Better"}</span>
           <span>{better === "higher" ? "Better →" : "Worse"}</span>
         </div>
