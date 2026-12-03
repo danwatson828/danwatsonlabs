@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import { calculatePayment, type PaymentResult } from "@dwl/mssp-rules";
 import { Stat } from "@dwl/ui/components/stat";
 import { Bars, type Bar } from "@/components/bars";
-import { ScenarioPanel } from "@/components/scenario-panel";
+import { PercentileStrip } from "@/components/percentile-strip";
+import { Performance } from "@/components/performance";
 import { Section } from "@/components/section";
+import { Trend, type TrendPoint } from "@/components/trend";
 import { engineMatches, grossModel, scenarioBaseline } from "@/lib/baseline";
-import { acosIn, findAco, history, models, qualityOf } from "@/lib/data";
+import { proofs } from "@/lib/case-mix";
+import { caseMixOf, findAco, history, models, performanceRows, qualityOf } from "@/lib/data";
 import { compactDollars, count, dollars, percent, signed, trackName } from "@/lib/format";
-import { gaps, peersOf, sizeBand, trackFamily } from "@/lib/peers";
+import { choosePeers, DEFAULT_CRITERIA, metricOf, standing } from "@/lib/performance";
 import { YEARS, type AcoYear } from "@/lib/types";
 
 type Params = { params: Promise<{ id: string; year: string }> };
@@ -90,10 +93,22 @@ export default async function AcoPage(props: Params) {
   const baseline = scenarioBaseline(aco);
   const engine = calculatePayment(baseline.payment);
   const matches = engineMatches(aco.earned_savings_loss, engine.netSavings);
-  const peers = peersOf(aco, acosIn(year));
-  const { spend, use } = gaps(aco, peers);
   const past = history(aco.aco_id);
-  const measures = qualityOf(aco.aco_id, year);
+  const measures = qualityOf(aco.aco_id, year).sort(
+    (a, b) => (b.percentile ?? -1) - (a.percentile ?? -1),
+  );
+  const points: TrendPoint[] = past
+    .filter((r) => r.performance_year >= 2022)
+    .map((r) => {
+      const all = performanceRows(r.performance_year, aco.aco_id);
+      const me = all.find((x) => x.id === aco.aco_id)!;
+      return {
+        year: r.performance_year,
+        value: r.savings_rate,
+        note: `${trackName(r.track)} · ${compactDollars(r.earned_savings_loss)}`,
+        standing: standing(me, choosePeers(me, all, DEFAULT_CRITERIA), metricOf("savings_rate")),
+      };
+    });
   const src = (fields: string) => `CMS ${aco.source_file}, PY${year} (${fields}).`;
   const perYear = (n: number) => dollars(n / aco.person_years);
   const flex = aco.earned_savings_loss_flex;
@@ -158,6 +173,27 @@ export default async function AcoPage(props: Params) {
         </p>
       )}
 
+      <Performance
+        key={`${aco.aco_id}-${year}`}
+        id={aco.aco_id}
+        year={year}
+        rows={performanceRows(year, aco.aco_id)}
+        mine={caseMixOf(aco.aco_id, year)}
+        proof={proofs}
+        scenario={{
+          baseline,
+          published: aco.earned_savings_loss,
+          matches,
+          ended: aco.mid_year_termination,
+          ed: models.changes.spend.coefficients.ed_not_admitted,
+          observed: [
+            grossModel(models.changes.gross),
+            grossModel(models.sensitivity.gross.without_outliers),
+          ],
+          yearly: models.yearly_change,
+        }}
+      />
+
       <Section
         title="From gross savings to what the ACO keeps"
         intro={
@@ -183,108 +219,15 @@ export default async function AcoPage(props: Params) {
       </Section>
 
       <Section
-        title="What if it changed?"
-        intro="Change one lever or several. Everything else is held fixed, including the benchmark when utilization changes. These are calculations under the program's rules, not forecasts."
-      >
-        {aco.mid_year_termination ? (
-          <p className="rounded-card border p-4">
-            This ACO left the program mid-year, so scenarios aren&apos;t available.
-          </p>
-        ) : (
-          <ScenarioPanel
-            baseline={baseline}
-            published={aco.earned_savings_loss}
-            matches={matches}
-            ed={models.changes.spend.coefficients.ed_not_admitted}
-            observed={[
-              grossModel(models.changes.gross),
-              grossModel(models.sensitivity.gross.without_outliers),
-            ]}
-          />
-        )}
-      </Section>
-
-      <Section
-        title="Where it differs from peers"
-        intro={`Compared with the median of ${peers.length} PY${year} ACOs: ${trackFamily(aco.track)}, ${aco.revenue_category} revenue, ${sizeBand(aco.assigned_beneficiaries)} beneficiaries. Not adjusted for risk or region, so a gap is a place to look, not proven savings.`}
-        source={src([...spend, ...use].map((g) => g.field).join(", "))}
-      >
-        {peers.length < 5 ? (
-          <p>Fewer than five peers, so no comparison is shown.</p>
-        ) : (
-          <div className="grid gap-10 lg:grid-cols-2">
-            <table className="w-full text-sm tabular-nums">
-              <caption className="pb-2 text-left font-semibold text-ink">
-                Spend per person-year
-              </caption>
-              <thead>
-                <tr className="border-b text-right text-footer text-muted-foreground">
-                  <th scope="col" className="py-2 text-left">
-                    Category
-                  </th>
-                  <th scope="col">This ACO</th>
-                  <th scope="col">Peers</th>
-                  <th scope="col">Gap, a year</th>
-                </tr>
-              </thead>
-              <tbody>
-                {spend.map((g) => (
-                  <tr key={g.label} className="border-b text-right">
-                    <th scope="row" className="py-2 text-left font-medium text-ink">
-                      {g.label}
-                    </th>
-                    <td>{dollars(g.value)}</td>
-                    <td>{g.peer === null ? "–" : dollars(g.peer)}</td>
-                    <td className="font-medium text-ink">
-                      {g.dollars === null ? "–" : signed(compactDollars(g.dollars), g.dollars)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <table className="w-full text-sm tabular-nums">
-              <caption className="pb-2 text-left font-semibold text-ink">
-                Use per 1,000 person-years
-              </caption>
-              <thead>
-                <tr className="border-b text-right text-footer text-muted-foreground">
-                  <th scope="col" className="py-2 text-left">
-                    Measure
-                  </th>
-                  <th scope="col">This ACO</th>
-                  <th scope="col">Peers</th>
-                  <th scope="col">Difference</th>
-                </tr>
-              </thead>
-              <tbody>
-                {use.map((g) => (
-                  <tr key={g.label} className="border-b text-right">
-                    <th scope="row" className="py-2 text-left font-medium text-ink">
-                      {g.label}
-                    </th>
-                    <td>{count(g.value)}</td>
-                    <td>{g.peer === null ? "–" : count(g.peer)}</td>
-                    <td>
-                      {g.peer ? signed(percent(g.value / g.peer - 1, 0), g.value - g.peer) : "–"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Section>
-
-      <Section
         title="Quality measures"
-        intro="Each measure beside the median of every ACO that reported it the same way this year. Reporting methods aren't comparable with each other, so they are never mixed. Measures this ACO has no rate for are left out."
+        intro="Percentile among every ACO that reported the measure the same way this year, best first. Reporting methods aren't comparable with each other, so they are never mixed. Measures this ACO has no rate for are left out."
         source={src("CAHPS, Measure and QualityID fields")}
       >
         {measures.length === 0 ? (
           <p>CMS publishes no individual measures for this ACO this year.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm tabular-nums">
+            <table className="w-full min-w-[46rem] text-sm tabular-nums">
               <thead>
                 <tr className="border-b text-right text-footer text-muted-foreground">
                   <th scope="col" className="py-2 text-left">
@@ -292,14 +235,17 @@ export default async function AcoPage(props: Params) {
                   </th>
                   <th scope="col">This ACO</th>
                   <th scope="col">Median</th>
-                  <th scope="col">Compared with median</th>
+                  <th scope="col">Best tenth</th>
                   <th scope="col">ACOs reporting</th>
+                  <th scope="col" className="w-72 pl-8 text-left">
+                    Percentile, 100 is best
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {measures.map((m) => (
-                  <tr key={m.column} className="border-b text-right align-top">
-                    <th scope="row" className="py-2 text-left font-medium text-ink">
+                  <tr key={m.column} className="border-b text-right">
+                    <th scope="row" className="py-3 text-left font-medium text-ink">
                       {m.name}
                       <span className="block text-footer font-normal text-subtle">
                         {[m.collection, m.lowerIsBetter && "lower is better", m.column]
@@ -307,12 +253,17 @@ export default async function AcoPage(props: Params) {
                           .join(" · ")}
                       </span>
                     </th>
-                    <td className="py-2">{m.value.toFixed(1)}</td>
-                    <td className="py-2">{m.median.toFixed(1)}</td>
-                    <td className="py-2 font-medium text-ink">
-                      {m.better === null ? "Same" : m.better ? "Better" : "Worse"}
+                    <td className="font-medium text-ink">{m.value.toFixed(1)}</td>
+                    <td>{m.median.toFixed(1)}</td>
+                    <td>{m.bestTenth.toFixed(1)}</td>
+                    <td>{count(m.reporting)}</td>
+                    <td className="pl-8 text-left">
+                      {m.percentile === null ? (
+                        "Too few reporting"
+                      ) : (
+                        <PercentileStrip percentile={m.percentile} />
+                      )}
                     </td>
-                    <td className="py-2">{count(m.reporting)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -330,10 +281,22 @@ export default async function AcoPage(props: Params) {
 
       <Section
         title="Savings rate over time"
-        intro="Gross savings as a share of benchmark, with track and the amount earned or owed. Lines mark where a definition changed."
-        source="CMS results files, PY2014–25 (Sav_rate, EarnSaveLoss), matched on ACO ID. PY2013 is left out because it covers 12 to 21 months."
+        intro={`The dot is this ACO. The shaded bar is the middle half of that year's peers, the tick their median, and the thin line runs from the 10th to the 90th percentile. Peers share its track family, revenue category and size that year. Benchmark rules changed for PY2024, so compare standing across that line, not the rate.`}
+        source="CMS results files, PY2014–25 (Sav_rate, EarnSaveLoss), matched on ACO ID."
       >
-        <Bars label="Savings rate by performance year" bars={trend(past)} />
+        <Trend points={points} />
+        {past.some((r) => r.performance_year < 2022) && (
+          <details className="mt-4">
+            <summary className="cursor-pointer font-semibold text-accent">
+              Every year since 2014
+            </summary>
+            <p className="mt-2 mb-4 max-w-3xl text-footer text-subtle">
+              Lines mark where a definition changed. PY2013 is left out because it covers 12 to 21
+              months.
+            </p>
+            <Bars label="Savings rate by performance year" bars={trend(past)} />
+          </details>
+        )}
       </Section>
     </div>
   );

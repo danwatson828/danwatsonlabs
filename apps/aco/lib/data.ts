@@ -17,7 +17,9 @@ import q2022 from "../../../data/aco/json/quality/2022.json";
 import q2023 from "../../../data/aco/json/quality/2023.json";
 import q2024 from "../../../data/aco/json/quality/2024.json";
 import q2025 from "../../../data/aco/json/quality/2025.json";
+import caseMixFile from "../../../data/aco/case_mix.json";
 import measures from "../../../data/aco/json/quality/measures.json";
+import { COMPOSITION, METRICS, toRow, type MetricKey, type Mine, type Row } from "./performance";
 import { qualityTable, type MeasureInfo, type QualityFile } from "./quality";
 import { rowsOf } from "./rows";
 import type { AcoYear, ListRow, Year } from "./types";
@@ -89,3 +91,60 @@ const MEASURES = measures as Record<string, MeasureInfo>;
 export const qualityOf = (id: string, year: Year) => qualityTable(QUALITY[year], id, MEASURES);
 
 export { models, MEASURES };
+
+type Column = (number | null)[];
+interface CaseMixYear {
+  aco_id: string[];
+  similar: (number[] | null)[];
+  composition: Record<string, Column>;
+  noise: Record<string, Column>;
+  expected: Record<string, Column>;
+  se: Record<string, Column>;
+}
+const CASE_MIX = caseMixFile as unknown as Record<string, CaseMixYear>;
+
+const at = (
+  columns: Record<string, Column>,
+  i: number,
+): Partial<Record<MetricKey, number | null>> =>
+  Object.fromEntries(
+    METRICS.flatMap((m) => (m.key in columns ? [[m.key, columns[m.key]![i] ?? null]] : [])),
+  );
+
+export function caseMixOf(id: string, year: Year): Mine {
+  const t = CASE_MIX[String(year)]!;
+  const i = t.aco_id.indexOf(id);
+  return {
+    similar: t.similar[i]?.map((j) => t.aco_id[j]!) ?? null,
+    noise: at(t.noise, i),
+    modeledNoise: at(t.se, i),
+  };
+}
+
+const rowCache = new Map<Year, Row[]>();
+
+/** Every full-year ACO, plus `keep` even if it left mid-year, ready for peer comparison. */
+export function performanceRows(year: Year, keep?: string): Row[] {
+  let rows = rowCache.get(year);
+  const build = (r: AcoYear) => {
+    const q = QUALITY[year];
+    const readmissions = q["Measure_479"]?.[q.aco_id.indexOf(r.aco_id)];
+    const t = CASE_MIX[String(year)]!;
+    const i = t.aco_id.indexOf(r.aco_id);
+    const shares = COMPOSITION.map((c) => t.composition[c.key]![i] ?? null);
+    return toRow(
+      r,
+      typeof readmissions === "number" ? readmissions : null,
+      at(t.expected, i),
+      shares.some((v) => v === null) ? null : (shares as number[]),
+    );
+  };
+  if (!rows) {
+    rows = acosIn(year)
+      .filter((r) => !r.mid_year_termination)
+      .map(build);
+    rowCache.set(year, rows);
+  }
+  const extra = keep && !rows.some((r) => r.id === keep) && findAco(keep, year);
+  return extra ? [...rows, build(extra)] : rows;
+}
