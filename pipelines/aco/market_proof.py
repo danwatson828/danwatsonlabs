@@ -256,16 +256,70 @@ def study(d: pl.DataFrame, measure: str) -> dict:
     }
 
 
-def prepare(df: pl.DataFrame, market: pl.DataFrame) -> pl.DataFrame:
-    """The ACO-years the case-mix rules use, with their markets."""
-    d = features(df.filter(pl.col("performance_year").is_in(YEARS)))
+def tested(df: pl.DataFrame, years: tuple[int, ...]) -> pl.DataFrame:
+    """The ACO-years the case-mix rules use."""
+    d = features(df.filter(pl.col("performance_year").is_in(years)))
     # The county file counts every ED visit, so the ACO's total is the match.
-    d = d.with_columns(pl.col("ed_visits").alias("y_ed_visits"))
-    return eligible(d).join(market, on=["aco_id", "performance_year"], how="inner")
+    return eligible(d.with_columns(pl.col("ed_visits").alias("y_ed_visits")))
+
+
+def tables(
+    d: pl.DataFrame, market: pl.DataFrame, verdicts: dict, every: dict[int, list[str]]
+) -> dict:
+    """What the app may show, by year: each ACO's ratio to the typical ACO, and its counties' to the
+    typical ACO's counties. Geometric means, as in the test. every: all ACO ids in each year.
+    """
+    out = {}
+    for year, ids in every.items():
+        at = min(year, max(YEARS))
+        rule = "may_lag" if at < year else "shown"
+        names = [m for m in MEASURES if verdicts.get(m, {}).get(rule)]
+        here = d.filter(pl.col("performance_year") == year)
+        both = here.join(
+            market.filter(pl.col("performance_year") == at).drop("performance_year"),
+            on="aco_id",
+            how="inner",
+        )
+        ok = [pl.col(f"covered_{m}") >= COVERED for m in names]
+        rows = both.filter(pl.all_horizontal(ok) if ok else pl.lit(True)).sort("aco_id")
+        rated, in_market = set(here["aco_id"]), set(both["aco_id"])
+        shown = set(rows["aco_id"])
+        why = {
+            i: "not_tested"
+            if i not in rated
+            else "no_market_year"
+            if i not in in_market
+            else "hidden_counties"
+            for i in sorted(set(ids) - shown)
+        }
+
+        def ratios(v: pl.Series) -> list[float]:
+            x = np.log(v.cast(pl.Float64).to_numpy())
+            return [_r(r) for r in np.exp(x - x.mean())]
+
+        out[str(year)] = {
+            "market_year": at,
+            "aco_id": rows["aco_id"].to_list(),
+            "own_share": [_r(v) for v in rows["own_share"]],
+            "measures": {
+                m: {"aco": ratios(rows[f"y_{m}"]), "market": ratios(rows[f"market_{m}"])}
+                for m in names
+            },
+            "missing": why,
+        }
+    return out
+
+
+def export(df: pl.DataFrame, market: pl.DataFrame, proof: dict) -> dict:
+    years = (*YEARS, max(YEARS) + 1)
+    every = {
+        y: df.filter(pl.col("performance_year") == y)["aco_id"].sort().to_list() for y in years
+    }
+    return tables(tested(df, years), market, proof["measures"], every)
 
 
 def run(df: pl.DataFrame, market: pl.DataFrame) -> dict:
-    d = prepare(df, market)
+    d = tested(df, YEARS).join(market, on=["aco_id", "performance_year"], how="inner")
     return {
         "rows": d.height,
         "acos": d["aco_id"].n_unique(),

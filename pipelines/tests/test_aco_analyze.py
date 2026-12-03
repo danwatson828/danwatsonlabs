@@ -259,6 +259,11 @@ def test_committed_results_match_the_committed_dataset():
     )
 
 
+def test_committed_market_tables_match_the_committed_dataset():
+    committed = json.loads((analyze.OUT / "market.json").read_text())
+    _close(json.loads(analyze.market_tables(RESULTS["market"])), committed)
+
+
 def test_results_list_every_driver_including_nulls():
     tested = {d["driver"] for d in RESULTS["savings_rate_drivers"]}
     assert tested == set(analyze.LEVEL_DRIVERS)

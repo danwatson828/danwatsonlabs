@@ -1,6 +1,6 @@
 """What moves with spend, benchmarks and savings. Associations between ACOs, not causal effects.
 
-Run: uv run python -m aco.analyze. Reads data/aco/aco_year.parquet, writes model_results.json.
+Run: uv run python -m aco.analyze. Reads data/aco, writes model_results.json.
 Method: docs/prd/aco-pipeline-plan.md, definitions 12 and 16.
 """
 
@@ -342,6 +342,12 @@ def prove_case_mix(df: pl.DataFrame) -> tuple[dict, dict]:
     )
 
 
+def market_tables(proof: dict) -> str:
+    df = pl.read_parquet(OUT / "aco_year.parquet")
+    tables = market_proof.export(df, pl.read_parquet(OUT / "aco_market.parquet"), proof)
+    return json.dumps(tables, separators=(",", ":")) + "\n"
+
+
 def run() -> dict:
     source = OUT / "aco_year.parquet"
     df = pl.read_parquet(source)
@@ -378,7 +384,8 @@ def main() -> int:
     results = {**run(), "case_mix": proof}
     (OUT / "model_results.json").write_text(json.dumps(results, indent=2) + "\n")
     (OUT / "case_mix.json").write_text(json.dumps(tables, separators=(",", ":")) + "\n")
-    print(f"wrote model_results.json and case_mix.json to {OUT}")
+    (OUT / "market.json").write_text(market_tables(results["market"]))
+    print(f"wrote model_results.json, case_mix.json and market.json to {OUT}")
     return 0
 
 
