@@ -16,6 +16,9 @@
   --slot-border: #c4c8cf;
   --accent: #2f4bff;
   --accent-text: #ffffff;
+  --accent-soft: #eef0ff;
+  --low: #c2410c; /* behind peers; always paired with words */
+  --low-soft: #fdeee6;
 }
 
 @theme inline {
@@ -27,6 +30,9 @@
   --color-slot-border: var(--slot-border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-low: var(--low);
+  --color-low-soft: var(--low-soft);
 
   /* shadcn names, as aliases of the tokens above */
   --color-background: var(--bg);

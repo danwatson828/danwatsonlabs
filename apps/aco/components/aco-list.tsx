@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Input } from "@dwl/ui/components/input";
+import { percentileRank } from "@dwl/mssp-rules";
 import { compactDollars, count, percent, trackName } from "@/lib/format";
 import { sizeBand } from "@/lib/peers";
 import type { ListRow, Year } from "@/lib/types";
+import { PercentileStrip } from "./percentile-strip";
+import { Swarm } from "./swarm";
 
 type SortKey =
   | "aco_name"
@@ -47,7 +50,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "aco_name", label: "ACO" },
   { key: "assigned_beneficiaries", label: "Beneficiaries" },
   { key: "benchmark_minus_expenditure", label: "Gross savings" },
-  { key: "savings_rate", label: "Savings rate" },
+  { key: "savings_rate", label: "Savings rate, national percentile" },
   { key: "earned_savings_loss", label: "Earned or owed" },
   { key: "quality_score", label: "Quality" },
 ];
@@ -83,6 +86,31 @@ export function AcoList({ rows, year }: { rows: ListRow[]; year: Year }) {
     return out;
   }, [rows, search, chosen, sort]);
 
+  const ids = useMemo(() => new Set(shown.map((r) => r.aco_id)), [shown]);
+  const dots = useMemo(
+    () =>
+      rows.map((r) => ({
+        id: r.aco_id,
+        name: r.aco_name,
+        value: r.savings_rate,
+        muted: !ids.has(r.aco_id),
+      })),
+    [rows, ids],
+  );
+  const percentiles = useMemo(() => {
+    const rates = rows.map((r) => r.savings_rate);
+    return new Map(
+      rows.map((r, i) => [
+        r.aco_id,
+        percentileRank(
+          r.savings_rate,
+          rates.filter((_, j) => j !== i),
+          "higher",
+        ),
+      ]),
+    );
+  }, [rows]);
+
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(0, 4)));
 
@@ -115,6 +143,24 @@ export function AcoList({ rows, year }: { rows: ListRow[]; year: Year }) {
         ))}
       </div>
 
+      <div className="mt-6 rounded-card bg-accent-soft p-5 md:p-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-serif text-2xl text-ink">Savings rate, PY{year}</h2>
+          <p className="text-footer text-muted-foreground">
+            Each dot is an ACO; blue ones match the filters. Hover for a name, click to open.
+          </p>
+        </div>
+        <Swarm
+          dots={dots}
+          format={(n) => percent(n)}
+          marks={[{ value: 0, label: "At benchmark" }]}
+          better="higher"
+          href={(id) => `/aco/${id}/${year}`}
+          label={`Savings rates of ${rows.length} ACOs, ${shown.length} matching the filters. The table below lists them.`}
+          height={250}
+        />
+      </div>
+
       <div className="mt-5 flex min-h-9 flex-wrap items-center justify-between gap-3 text-footer">
         <p role="status">
           {count(shown.length)} of {count(rows.length)} ACOs
@@ -132,7 +178,7 @@ export function AcoList({ rows, year }: { rows: ListRow[]; year: Year }) {
       </div>
 
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[52rem] text-sm">
+        <table className="w-full min-w-[62rem] text-sm">
           <thead>
             <tr className="border-b text-left text-footer text-muted-foreground">
               <th scope="col" className="w-8 py-2">
@@ -191,7 +237,14 @@ export function AcoList({ rows, year }: { rows: ListRow[]; year: Year }) {
                 </td>
                 <td className="pl-4 text-right">{count(r.assigned_beneficiaries)}</td>
                 <td className="pl-4 text-right">{compactDollars(r.benchmark_minus_expenditure)}</td>
-                <td className="pl-4 text-right">{percent(r.savings_rate)}</td>
+                <td className="w-72 pl-6">
+                  <span className="flex items-center gap-3">
+                    <span className="w-14 text-right">{percent(r.savings_rate)}</span>
+                    <span className="flex-1">
+                      <PercentileStrip percentile={percentiles.get(r.aco_id)!} words={false} />
+                    </span>
+                  </span>
+                </td>
                 <td className="pl-4 text-right font-medium text-ink">
                   {r.earned_savings_loss === 0
                     ? "None"
