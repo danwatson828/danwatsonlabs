@@ -153,7 +153,8 @@ def write(rows: list[dict], missing: Missing, out: Path, inputs: dict[str, str])
         "outputs": {
             str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(out.rglob("*"))
-            if p.is_file() and p.name != "manifest.json"
+            # analyze.py owns model_results.json; it records the dataset hash itself.
+            if p.is_file() and p.name not in ("manifest.json", "model_results.json")
         },
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
