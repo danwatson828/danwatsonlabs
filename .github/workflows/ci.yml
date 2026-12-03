@@ -25,7 +25,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      - run: pnpm turbo run lint typecheck test build
+      # Separate steps: next build rewrites .next/types, which typecheck reads.
+      - run: pnpm turbo run lint typecheck test
+      - run: pnpm turbo run build
 
   python:
     name: Python (${{ matrix.project }})
