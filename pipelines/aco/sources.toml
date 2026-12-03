@@ -216,3 +216,33 @@ id = "id_crosswalk"
 kind = "crosswalk"
 filename = "ssp-aco-id-crosswalk.xlsx"
 url = "https://www.cms.gov/files/document/ssp-aco-id-crosswalk.xlsx"
+
+[[source]]
+id = "aco_county_2022"
+kind = "aco_county"
+period = "2022"
+filename = "aco_county_2022.csv"
+url = "https://data.cms.gov/sites/default/files/2023-09/821b7023-f0e9-4452-90ce-eea7db1609d0/Number_Of_ACO_Assigned_Beneficiaries_by_County_PUF_2022_01_01.csv"
+
+[[source]]
+id = "aco_county_2023"
+kind = "aco_county"
+period = "2023"
+filename = "aco_county_2023.csv"
+url = "https://data.cms.gov/sites/default/files/2024-11/8a74dd30-06a1-4751-beee-dc0dd3c9d609/Number_Of_ACO_Assigned_Beneficiaries_by_County_PUF_2023_01_01.csv"
+
+[[source]]
+id = "aco_county_2024"
+kind = "aco_county"
+period = "2024"
+filename = "aco_county_2024.csv"
+url = "https://data.cms.gov/sites/default/files/2025-11/c9b8923e-5bb4-4d28-8387-48d9bde5e74c/Number_Of_ACO_Assigned_Beneficiaries_by_County_PUF_2024_01_01.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2025-11/a87a68fc-9c3f-4075-b349-7139270f4dce/Number_of_ACO_Assigned_Beneficiaries_by_County_PUF_Data_Dictionary_2024.pdf"
+
+[[source]]
+id = "county_rates"
+kind = "county_rates"
+filename = "county_rates_2014_2024.csv"
+url = "https://data.cms.gov/sites/default/files/2026-04/cc600d1e-d475-4b0e-80dc-1f64c01ca68c/2014-2024%20Original%20Medicare%20Geographic%20Variation%20Public%20Use%20File.csv"
+dictionary_url = "https://data.cms.gov/sites/default/files/2026-05/267755af-8e26-4bcd-a3ea-fef41c96b7fc/2014-2024%20Original%20Medicare%20Geographic%20Variation%20Data%20Dictionary.pdf"
+max_bytes = 80_000_000

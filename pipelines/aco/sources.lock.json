@@ -1,4 +1,28 @@
 {
+  "aco_county_2022": {
+    "bytes": 6764277,
+    "retrieved": "2026-12-03",
+    "sha256": "f9c497588a8961208bc169e05e5f5a77f2a49252289f22cf8d55e6fc47cbf185",
+    "url": "https://data.cms.gov/sites/default/files/2023-09/821b7023-f0e9-4452-90ce-eea7db1609d0/Number_Of_ACO_Assigned_Beneficiaries_by_County_PUF_2022_01_01.csv"
+  },
+  "aco_county_2023": {
+    "bytes": 6495900,
+    "retrieved": "2026-12-03",
+    "sha256": "018d5901503240ed5c32ba48a8c418e369ba9465c191d66a67223302a171595b",
+    "url": "https://data.cms.gov/sites/default/files/2024-11/8a74dd30-06a1-4751-beee-dc0dd3c9d609/Number_Of_ACO_Assigned_Beneficiaries_by_County_PUF_2023_01_01.csv"
+  },
+  "aco_county_2024": {
+    "bytes": 6725362,
+    "retrieved": "2026-12-03",
+    "sha256": "d26867cd552a9140d816ff7cd4e8e31c2bf0a2c54d465dd6f9f0901a791e50ad",
+    "url": "https://data.cms.gov/sites/default/files/2025-11/c9b8923e-5bb4-4d28-8387-48d9bde5e74c/Number_Of_ACO_Assigned_Beneficiaries_by_County_PUF_2024_01_01.csv"
+  },
+  "county_rates": {
+    "bytes": 57865948,
+    "retrieved": "2026-12-03",
+    "sha256": "10c8304012da34da3ecfe4caf4548927095f693383814d0e79ce6711b6806fad",
+    "url": "https://data.cms.gov/sites/default/files/2026-04/cc600d1e-d475-4b0e-80dc-1f64c01ca68c/2014-2024%20Original%20Medicare%20Geographic%20Variation%20Public%20Use%20File.csv"
+  },
   "id_crosswalk": {
     "bytes": 44945,
     "retrieved": "2026-12-02",

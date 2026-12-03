@@ -41,7 +41,8 @@ def _write(path: Path, data: bytes) -> None:
     os.replace(tmp, path)
 
 
-def fetch(url: str, http: httpx.Client) -> bytes:
+def fetch(url: str, http: httpx.Client, max_bytes: int = 0) -> bytes:
+    limit = max_bytes or MAX_BYTES
     target = httpx.URL(url)
     for _ in range(MAX_REDIRECTS + 1):
         # Checked before every hop: redirects are never followed off CMS.
@@ -55,8 +56,8 @@ def fetch(url: str, http: httpx.Client) -> bytes:
             body = bytearray()
             for chunk in response.iter_bytes():
                 body += chunk
-                if len(body) > MAX_BYTES:
-                    raise PinError(f"{url} is too large (over {MAX_BYTES} bytes)")
+                if len(body) > limit:
+                    raise PinError(f"{url} is too large (over {limit} bytes)")
         if bytes(body[:200]).lstrip().lower().startswith((b"<!doctype", b"<html")):
             raise PinError(f"{url} returned an HTML page, not a data file")
         return bytes(body)
@@ -76,7 +77,7 @@ def _sync_one(
         if path.exists() and _sha(path.read_bytes()) == pin["sha256"]:
             return "ok"
 
-    body = fetch(source.url, http)
+    body = fetch(source.url, http, source.max_bytes)
     sha = _sha(body)
     if pin and not accept_update and sha != pin["sha256"]:
         raise PinError(f"{source.id} changed at CMS: pinned {pin['sha256']}, got {sha}")

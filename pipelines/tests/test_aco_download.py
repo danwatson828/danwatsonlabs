@@ -155,6 +155,25 @@ def test_results_sources_cover_every_published_period():
     assert got == years | {"2019A"}  # CMS splits PY2019 in two
 
 
+def test_one_source_can_allow_a_bigger_file(paths, monkeypatch):
+    # The county rates file is 58 MB; every other file keeps the lower limit.
+    monkeypatch.setattr(download, "MAX_BYTES", 5)
+    run(paths, serve(), accept=True, source=make_source(max_bytes=1_000))
+    assert (paths[0] / "results_2025.csv").read_bytes() == BODY
+    with pytest.raises(download.PinError, match="too large"):
+        run(paths, serve(), accept=True, source=make_source(max_bytes=6))
+
+
+def test_only_the_county_rates_file_raises_the_limit():
+    assert [s.id for s in load_sources() if s.max_bytes] == ["county_rates"]
+
+
+def test_county_files_cover_the_market_years():
+    sources = load_sources()
+    assert [s.period for s in sources if s.kind == "aco_county"] == ["2022", "2023", "2024"]
+    assert [s.kind for s in sources].count("county_rates") == 1
+
+
 def test_sources_have_unique_ids_filenames_and_urls():
     sources = load_sources()
     for field in ("id", "filename", "url"):
@@ -209,3 +228,19 @@ def test_check_ignores_other_datasets_and_the_crosswalk():
 def test_check_fails_loudly_if_catalog_has_no_tracked_dataset():
     with pytest.raises(ValueError, match="catalog"):
         check.drift({"dataset": []}, [make_source()])
+
+
+COUNTY = "Number of Accountable Care Organization Assigned Beneficiaries by County : "
+
+
+def test_drift_ignores_county_files_before_the_market_years():
+    # Only PY2022 and later are used; the catalog goes back to 2016.
+    src = make_source(id="aco_county_2024", kind="aco_county")
+    cat = catalog((COUNTY + "2024-12-01", URL), (COUNTY + "2021-01-31", URL + "old"))
+    assert check.drift(cat, [src]) == []
+
+
+def test_drift_reports_a_new_county_year():
+    src = make_source(id="aco_county_2024", kind="aco_county")
+    cat = catalog((COUNTY + "2024-12-01", URL), (COUNTY + "2025-12-01", URL + "new"))
+    assert len(check.drift(cat, [src])) == 1

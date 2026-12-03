@@ -12,10 +12,10 @@ from pathlib import Path
 
 import polars as pl
 
-from aco import normalize, quality, schemas
+from aco import market, normalize, quality, schemas
 from aco.download import LOCK, RAW, PinError
 from aco.results import read_results
-from aco.sources import load_sources
+from aco.sources import Source, load_sources
 
 OUT = Path(__file__).parents[2] / "data" / "aco"
 ANALYZE_OUTPUTS = ("model_results.json", "case_mix.json")
@@ -173,6 +173,8 @@ def write(
     out: Path,
     inputs: dict[str, str],
     measures: list[dict] | None = None,
+    areas: list[Source] | None = None,
+    raw: Path = RAW,
 ) -> None:
     check_unique(rows)
     rows = sorted(rows, key=lambda r: (r["period"], r["aco_id"]))
@@ -193,6 +195,9 @@ def write(
 
     if measures:
         tables["quality_measure"] = write_quality(measures, out)
+    if areas:
+        tables["aco_market"] = market.load(raw, areas, tables["aco_year"])
+        tables["aco_market"].write_parquet(out / "aco_market.parquet")
 
     # App files: one per period, columnar, plus the ACO index.
     _json(out / "json" / "acos.json", acos)
@@ -226,7 +231,7 @@ def main() -> int:
     try:
         inputs = verify_inputs(RAW)
         rows, missing = load(RAW)
-        write(rows, missing, OUT, inputs, load_quality(RAW))
+        write(rows, missing, OUT, inputs, load_quality(RAW), load_sources())
     except (PinError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
