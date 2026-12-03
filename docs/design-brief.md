@@ -11,18 +11,20 @@ Source of truth for the site shell. The visual reference is the "v2 · Home" and
 
 ## Design tokens (Tailwind theme / CSS variables)
 
-| Token              | Value                                      |
-| ------------------ | ------------------------------------------ |
-| bg                 | #FFFFFF                                    |
-| border             | #E5E7EB                                    |
-| ink (headings)     | #111827                                    |
-| body               | #374151                                    |
-| muted              | #4B5563                                    |
-| subtle text        | #6B7280                                    |
-| slot fill / hatch  | #F3F4F6 and #E9EBEE (135deg stripes, 12px) |
-| slot dashed border | #C4C8CF                                    |
-| accent (cobalt)    | #2F4BFF                                    |
-| accent button text | #FFFFFF                                    |
+| Token               | Value                                                                |
+| ------------------- | -------------------------------------------------------------------- |
+| bg                  | #FFFFFF                                                              |
+| border              | #E5E7EB                                                              |
+| ink (headings)      | #111827                                                              |
+| body                | #374151                                                              |
+| muted               | #4B5563                                                              |
+| subtle text         | #6B7280                                                              |
+| slot fill / hatch   | #F3F4F6 and #E9EBEE (135deg stripes, 12px)                           |
+| slot dashed border  | #C4C8CF                                                              |
+| accent (cobalt)     | #2F4BFF                                                              |
+| accent button text  | #FFFFFF                                                              |
+| accent soft (fills) | #EEF0FF                                                              |
+| low (behind peers)  | #C2410C, soft fill #FDEEE6. Data apps only, always paired with words |
 
 Fonts: Newsreader (headings, serif; weights 400/500) and Inter (UI/body), via next/font.
 Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.

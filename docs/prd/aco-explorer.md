@@ -50,11 +50,15 @@ Scenarios hold everything else fixed. They are not forecasts. The risk lever is 
 
 ### Drivers
 
-The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause.
+The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause. Each driver is fit four ways, because a few extreme ACOs can make or hide a link (`docs/methods/aco-drivers.md`).
 
 ### Compare
 
-Two to four ACOs plus a peer median. Warns when years or methodology differ.
+Two to four ACOs, each ranked against peers the reader picks (country, similar contracts, similar patients), whether they serve similar people, and what matching the best of the group would be worth. Warns when years or methodology differ.
+
+### List: upside
+
+Each ACO's change in net savings if it reached its peers' top quarter on use: the smaller of the figure against similar contracts and against similar patients, blank where there is no fair match, beside a reality check that doesn't hold the benchmark fixed.
 
 ## The agent (later, not in v1)
 
@@ -78,6 +82,15 @@ About 60 questions in `docs/evals/aco-qa/`, with gold answers computed in code, 
 | Required caveat present                        | ≥ 95%         |
 
 A rubric judge grades prose only, with hand spot-checks. Replay recordings double as regression fixtures.
+
+## Peers and targets
+
+The ACO page leads with standing, not figures.
+
+- **Peers are the reader's choice:** any mix of track family, revenue category, size band, shared service-area state and benchmark-rules era, or the whole country. Default is the first three. The page names the rule, the count and every peer. Under ten peers, no percentile. ACOs that left mid-year are never peers.
+- **Percentile:** share of peers the ACO does better than, ties counting half; 100 is best. Rounded down. Primary care visits, outpatient and Part B spend get a standing but no judgment, because neither direction is better on its own.
+- **Case mix:** nothing is adjusted unless a model earns it, by rules in `docs/methods/aco-case-mix.md`. Default is published rates against similar contracts. Also offered: the 30 ACOs whose people are most alike (age, sex, dual, disabled, ESRD, institutionalized), rates as published; and modeled, only where a model passed. Today that is ED visits and the spend measures. HCC scores predict cost, and earned no place in any use measure. Each measure shows its percentile on all three with an 80% range, and says when they disagree by more than 25 points. Proof, failures included: `/case-mix`. Race and geography are not inputs.
+- **Targets:** the peer median, 75th or 90th percentile rate, any percentile per lever, or the best tenth of one-year improvements. Each shows how many ACO-years moved that far against the national median change. A preset never worsens a lever. Risk coding has no peer target, so the tool never suggests coding like the highest coders.
 
 ## Out of scope
 

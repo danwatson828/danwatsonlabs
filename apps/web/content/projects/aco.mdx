@@ -1,23 +1,50 @@
 ## Problem
 
-Every organization in the program wants to know what its value could be and where its opportunity is.
+Medicare's Shared Savings Program publishes a results file every year: one row for each ACO, up to 200 columns. Most of what an ACO would want to know is in there. Who leads? Who is a fair comparison? What would catching up be worth, after the program's payment rules take their share?
+
+The usual answer is a benchmark report. It compares you with a group nobody defined, calls you red or green, and stops before the money. I wanted a tool that lets you pick the peers, shows where you rank, prices the gap in net savings to the ACO, and says when the answer isn't trustworthy.
 
 ## Data
 
-CMS public, aggregate files only. No PHI. The rest of this section is in progress.
+All of it is CMS public, aggregate files. There is no PHI, and nothing beneficiary-level.
+
+- 14 results files, PY2013 to PY2025, about 5,900 ACO-years. PY2019 has two overlapping files that are never added together.
+- The ID crosswalk and the ACO roster. The roster lists people's names and contact details, so the pipeline drops those columns from everything it publishes.
+
+The files are harder than they look. Savings rate is a percent in some years and a fraction in others. Quality score flips too. A blank, a dash, an asterisk and "P4R" mean different things. So units are declared per file instead of guessed from the values, every missing value keeps its reason, and each file is pinned by hash, because CMS reissues them.
 
 ## Architecture
 
-In progress.
+- **Pipeline.** Python with polars. It downloads, verifies, parses, checks and writes clean Parquet and JSON, which are committed. The app has no database.
+- **Payment engine.** A pure TypeScript package with no framework in it. Given a benchmark, spend, track and quality result, it returns what the ACO keeps and which rule decided it. It replays 1,883 published ACO-years and matches CMS on 1,877 of them within 0.5% or $100. The other six are named in the test.
+- **Statistics.** statsmodels, with errors grouped by ACO, PY2025 held out, and results written to a file that the app reads. A test refits the models and fails if the file is stale.
+- **App.** Next.js. A test fails if a published payment and the engine disagree where they shouldn't.
 
 ## Decisions
 
-In progress.
+**Risk scores are for cost, so they had to earn their way into utilization.** My first version adjusted admissions and SNF use with HCC scores, because they correlated. That isn't good enough: HCC predicts cost, coding raises it, and admissions create the diagnoses that feed next year's score. I threw that out and wrote the rules first. A model has to beat the mean on ACOs it never saw, travel to a later year, be calibrated, be fair to ACOs serving more dual-eligible or older people, and, for the risk score, move with sickness and not only with coding.
+
+The risk score earned a place in none of the five use measures. ED visits can be adjusted for who the ACO serves; the rest are shown as published. Every failure is on the [case mix page](https://aco.danwatsonlabs.com/case-mix).
+
+**Fair peers instead of a black box.** You can compare an ACO with similar contracts, or with the 30 ACOs whose people are most alike on age, sex, disability, dual status and nursing-home share. If the answers disagree, the page says so. 42 of 472 ACOs in PY2025 have no fair match, so they get none.
+
+**Net savings, not gross.** Two million dollars of avoided spend is not two million dollars. The sharing rate, minimum savings rate, quality standard, caps and sequestration all apply, so every number runs through the engine. The upside on the front page is the smaller of two estimates, on purpose, next to a reality check that lets the benchmark fall when use does, as benchmarks tend to. For the median ACO that takes $3.7M down to $1.5M.
+
+**Show the nulls.** Better-scoring ACOs differ from others in 38 of 212 quality tests. One link survives comparing an ACO with itself a year earlier. It isn't about savings, and it's partly arithmetic.
+
+**Check what the extremes are doing.** The first analysis said admissions had nothing to do with savings. That was a straight line pulled flat by a few ACO-years with several times the usual admissions. Without the top and bottom 1%, or using ranks, ACOs with fewer admissions save more. Nursing-home ACOs explain part of that, not all. Every driver is now fit four ways, then again with all ten in one model. Four hold up every way: share dually eligible, risk score growth, being low revenue and primary care visits. Together the ten explain 9% of the differences between ACOs in the usual range in PY2025, and 3% across all of them. The page says so.
 
 ## How the agent is evaluated
 
-In progress.
+The agent isn't built yet. The plan is in the [product spec](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/prd/aco-explorer.md): it answers through read-only queries over the clean data, cites the file, year and field behind each number, runs scenarios only through the payment engine, and declines forecasts, causal claims, upcoding advice and questions about individuals.
+
+About 60 questions with answers computed outside the model will grade it on exact numbers, citations, caveats and refusals. A rubric judges the writing, and only the writing.
+
+What is tested today is everything underneath. The engine replays CMS's own results, and the statistics run against synthetic data with known answers, including cases built to fool them. The findings written on this page and on the app's are checked against the data too, so a refresh that changes one fails the build.
 
 ## What I'd do next
 
-In progress.
+- Build the agent and its evals.
+- Add county files, so peers can account for the local market. That needs care: local practice patterns are part of what is being measured.
+- Read PY2026 rules before adding that year.
+- Replace ACO-level associations with something closer to cause. These files can't do it alone.

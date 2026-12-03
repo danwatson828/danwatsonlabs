@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 const nav = [
   { label: "ACOs", href: "/" },
   { label: "What matters", href: "/drivers" },
+  { label: "Case mix proof", href: "/case-mix" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,3 +1,4 @@
+import { percentileRank, rateAtPercentile } from "@dwl/mssp-rules";
 import { median } from "./peers";
 
 export interface MeasureInfo {
@@ -32,7 +33,9 @@ export interface QualityRow {
   value: number;
   median: number;
   reporting: number;
-  better: boolean | null;
+  /** 100 is best, among every other ACO reporting the same way. Null with fewer than ten. */
+  percentile: number | null;
+  bestTenth: number;
 }
 
 /** One ACO's measures against every ACO reporting the same way that year. Missing ones are left out. */
@@ -51,7 +54,8 @@ export function qualityTable(
       const all = file[column]!.filter((v): v is number => typeof v === "number");
       const { measure, collection } = splitColumn(column);
       const m = info[measure]!;
-      const mid = median(all)!;
+      const others = file[column]!.filter((v, j): v is number => typeof v === "number" && j !== i);
+      const better = m.lower_is_better ? "lower" : "higher";
       return [
         {
           column,
@@ -60,9 +64,10 @@ export function qualityTable(
           lowerIsBetter: m.lower_is_better,
           unit: m.unit,
           value,
-          median: mid,
+          median: median(all)!,
           reporting: all.length,
-          better: value === mid ? null : value > mid !== m.lower_is_better,
+          percentile: others.length < 10 ? null : percentileRank(value, others, better),
+          bestTenth: rateAtPercentile(all, 90, better),
         },
       ];
     });

@@ -61,4 +61,11 @@ export type ListRow = Pick<
   | "earned_savings_loss"
   | "quality_score"
   | "met_quality_standard"
->;
+> & {
+  /** Net savings if it reached its peers' top quarter on use. Null with no fair match. */
+  upside: number | null;
+  /** The same if gross savings moved as they have across ACOs. */
+  upside_observed: number | null;
+  /** The lever with the most in it. */
+  upside_lever: string | null;
+};

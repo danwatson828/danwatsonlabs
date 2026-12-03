@@ -13,7 +13,7 @@ import polars as pl
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from aco import benchmarks, casemix_proof, quality
+from aco import benchmarks, casemix, casemix_proof, quality
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "aco"
 YEARS = [2022, 2023, 2024, 2025]
@@ -155,20 +155,45 @@ def collinearity(d: pl.DataFrame) -> dict[str, float]:
     return {n: _r(variance_inflation_factor(x, i)) for i, n in enumerate(DRIVERS, start=1)}
 
 
-def without_outliers(d: pl.DataFrame, outcome: str) -> pl.DataFrame:
-    """Drop rows outside the 1st–99th percentile of the outcome or any driver."""
+def trim(d: pl.DataFrame, columns: list[str]) -> pl.DataFrame:
+    """Drop rows outside the 1st–99th percentile of any column. Bounds come from the full data."""
     keep = pl.lit(True)
-    for c in [outcome, *DRIVERS]:
+    for c in columns:
         keep = keep & pl.col(c).is_between(d[c].quantile(0.01), d[c].quantile(0.99))
     return d.filter(keep)
 
 
-def savings_rate_drivers(df: pl.DataFrame) -> list[dict]:
-    """One driver at a time against gross savings as a share of benchmark, per standard deviation.
+def _per_sd(d: pl.DataFrame, name: str) -> dict:
+    sd = d[name].std()
+    z = d.with_columns(((pl.col(name) - d[name].mean()) / sd).alias(name))
+    fit = _ols(
+        z["savings_pct"].to_numpy(),
+        _design(z, [name], ["performance_year", "track"]),
+        _codes(z),
+    )
+    ci = fit.conf_int()
+    return {
+        "n": z.height,
+        "sd": _r(sd),
+        "points_per_sd": _r(fit.params[1]),
+        "low": _r(ci[1, 0]),
+        "high": _r(ci[1, 1]),
+        "p_value": _r(fit.pvalues[1]),
+    }
 
-    Controls: year and track. Every driver tested is reported. q-values adjust for testing several.
-    """
-    base = prepare(df).with_columns(
+
+def _correct(rows: list[dict]) -> None:
+    for row, q in zip(rows, benjamini_hochberg([r["p_value"] for r in rows]), strict=True):
+        row["q_value"] = _r(q)
+        row["detectable"] = bool(q < 0.05)
+
+
+# CMS suppresses small counts of institutionalized people, so a blank is not a nursing home.
+HOME = pl.col("percent_lti").fill_null(0) >= casemix.NURSING_HOME_SHARE
+
+
+def _levels(df: pl.DataFrame) -> pl.DataFrame:
+    return prepare(df).with_columns(
         (pl.col("gross") / pl.col("benchmark") * 100).alias("savings_pct"),
         pl.col("person_years").log().alias("log_person_years"),
         (pl.col("revenue_category") == "low").cast(pl.Float64).alias("low_revenue"),
@@ -176,6 +201,26 @@ def savings_rate_drivers(df: pl.DataFrame) -> list[dict]:
         pl.col("quality_score").alias("quality_2022_2023"),
         pl.col("quality_score").alias("quality_2024_2025"),
     )
+
+
+def _verdict(fits: list[dict]) -> str:
+    found = [f["detectable"] for f in fits]
+    one_sign = len({f["points_per_sd"] > 0 for f in fits}) == 1
+    return "holds" if all(found) and one_sign else "outliers" if any(found) else "none"
+
+
+def savings_rate_drivers(df: pl.DataFrame) -> list[dict]:
+    """One driver at a time against gross savings as a share of benchmark, per standard deviation.
+
+    Controls: year and track. Every driver tested is reported. q-values adjust for testing several.
+
+    A straight line through every ACO can be set by a handful of extreme ones; some have 2 to 4
+    times the usual admissions. So each driver is refit without nursing-home ACOs, without the top
+    and bottom 1% of driver and savings rate, and on its rank instead of its value. The verdict is
+    `holds` if all four detect it with one sign, `none` if none do, and `outliers` if the answer
+    depends on which is asked.
+    """
+    base = _levels(df)
     out = []
     for name, controllable in LEVEL_DRIVERS.items():
         d = base.drop_nulls([name, "savings_pct"])
@@ -184,36 +229,98 @@ def savings_rate_drivers(df: pl.DataFrame) -> list[dict]:
             d = d.filter(pl.col("performance_year") < 2024)
         if name == "quality_2024_2025":
             d = d.filter(pl.col("performance_year") >= 2024)
-        sd = d[name].std()
-        d = d.with_columns(((pl.col(name) - d[name].mean()) / sd).alias(name))
-        fit = _ols(
-            d["savings_pct"].to_numpy(),
-            _design(d, [name], ["performance_year", "track"]),
-            _codes(d),
-        )
-        ci = fit.conf_int()
         out.append(
             {
                 "driver": name,
                 "controllable": controllable,
-                "n": d.height,
-                "sd": _r(sd),
-                "points_per_sd": _r(fit.params[1]),
-                "low": _r(ci[1, 0]),
-                "high": _r(ci[1, 1]),
-                "p_value": _r(fit.pvalues[1]),
+                **_per_sd(d, name),
+                "checks": {
+                    "without_nursing_homes": _per_sd(d.filter(~HOME), name),
+                    "without_outliers": _per_sd(trim(d, [name, "savings_pct"]), name),
+                    "ranks": _per_sd(d.with_columns(pl.col(name).rank()), name),
+                },
             }
         )
-    for row, q in zip(out, benjamini_hochberg([r["p_value"] for r in out]), strict=True):
-        row["q_value"] = _r(q)
-        row["detectable"] = q < 0.05
+    _correct(out)
+    for check in out[0]["checks"]:
+        _correct([r["checks"][check] for r in out])
+    for row in out:
+        row["verdict"] = _verdict([row, *row["checks"].values()])
     return sorted(out, key=lambda r: -abs(r["points_per_sd"]))
+
+
+def joint_drivers(df: pl.DataFrame) -> dict:
+    """Every driver in one model, so ones that travel together can't share credit.
+
+    Quality scores are left out: their two regimes are never pooled. Same four fits and verdict as
+    one at a time. PY2025 is scored twice on fits that never saw it: ACOs whose drivers sit within
+    the earlier years' 1st-99th percentile, and every ACO. Both sides are centered by track, so it
+    counts differences between ACOs and not the year's average.
+    """
+    names = [n for n in LEVEL_DRIVERS if not n.startswith("quality_")]
+    base = _levels(df).drop_nulls([*names, "savings_pct"]).sort("aco_id", "performance_year")
+
+    def fit(d: pl.DataFrame) -> list[dict]:
+        z = d.with_columns([(pl.col(n) - d[n].mean()) / d[n].std() for n in names])
+        x = _design(z, names, ["performance_year", "track"])
+        out = _ols(z["savings_pct"].to_numpy(), x, _codes(z))
+        ci = out.conf_int()
+        rows = [
+            {
+                "driver": n,
+                "n": z.height,
+                "points_per_sd": _r(out.params[i]),
+                "low": _r(ci[i, 0]),
+                "high": _r(ci[i, 1]),
+                "p_value": _r(out.pvalues[i]),
+            }
+            for i, n in enumerate(names, start=1)
+        ]
+        _correct(rows)
+        return rows
+
+    main = fit(base)
+    checks = {
+        "without_nursing_homes": fit(base.filter(~HOME)),
+        "without_outliers": fit(trim(base, [*names, "savings_pct"])),
+        "ranks": fit(base.with_columns([pl.col(n).rank() for n in names])),
+    }
+    for i, row in enumerate(main):
+        row["controllable"] = LEVEL_DRIVERS[row["driver"]]
+        row["checks"] = {
+            k: {m: v for m, v in c[i].items() if m != "driver"} for k, c in checks.items()
+        }
+        row["verdict"] = _verdict([row, *row["checks"].values()])
+
+    def score(train: pl.DataFrame, test: pl.DataFrame) -> dict:
+        x = _design(train, names, ["performance_year", "track"])
+        beta = sm.OLS(train["savings_pct"].to_numpy(), x).fit().params[1 : len(names) + 1]
+        pred = pl.Series("pred", test.select(names).to_numpy().astype(float) @ beta)
+        both = test.with_columns(pred).with_columns(
+            [pl.col(c) - pl.col(c).mean().over("track") for c in ("pred", "savings_pct")]
+        )
+        y, p = both["savings_pct"].to_numpy(), both["pred"].to_numpy()
+        return {"r2": _r(1 - ((y - p) ** 2).sum() / (y**2).sum()), "n": test.height}
+
+    train = base.filter(pl.col("performance_year") < TEST_YEAR)
+    test = base.filter(pl.col("performance_year") == TEST_YEAR)
+    # Bounds from the earlier years and the drivers only, so a result can't pick who is scored.
+    usual = pl.all_horizontal(
+        [pl.col(n).is_between(train[n].quantile(0.01), train[n].quantile(0.99)) for n in names]
+    )
+    return {
+        "drivers": sorted(main, key=lambda r: -abs(r["points_per_sd"])),
+        "holdout_2025": {
+            "in_range": score(trim(train, [*names, "savings_pct"]), test.filter(usual)),
+            "every_aco": score(train, test),
+        },
+    }
 
 
 def sensitivity(d: pl.DataFrame, outcome: str) -> dict:
     return {
         "weighted_by_person_years": fit_changes(d, outcome, weighted=True),
-        "without_outliers": fit_changes(without_outliers(d, outcome), outcome),
+        "without_outliers": fit_changes(trim(d, [outcome, *DRIVERS]), outcome),
         # PY2023 spend omits COVID episodes but utilization doesn't: drop changes touching it.
         "only_2024_to_2025": fit_changes(d.filter(pl.col("performance_year") == 2025), outcome),
         "at_least_10000_person_years": fit_changes(
@@ -257,6 +364,7 @@ def run() -> dict:
         },
         "collinearity_vif": collinearity(d),
         "savings_rate_drivers": savings_rate_drivers(df),
+        "joint_drivers": joint_drivers(df),
         "yearly_change": benchmarks.yearly_change(recent),
         "quality_measures": quality.associations(
             df, pl.read_parquet(OUT / "quality_measure.parquet")

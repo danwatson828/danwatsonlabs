@@ -110,6 +110,121 @@ def test_holdout_scores_a_useless_model_near_zero():
     assert h["r2_out_of_sample"] < 0.02
 
 
+def levels(slope: float, outliers: int, n=400, seed=3) -> pl.DataFrame:
+    """Savings rate falls with admissions by `slope`, except in a few extreme ACOs where it's high.
+
+    Shaped like the real file, where long-term-care ACOs have 2 to 4 times the usual admissions.
+    """
+    rng = np.random.default_rng(seed)
+    rows = []
+    for i in range(n):
+        z = rng.normal()
+        extreme = i < outliers
+        rate = 4 + slope * z + rng.normal(0, 2.5) + (25 if extreme else 0)
+        rows.append(
+            {
+                "aco_id": f"A{i:04d}",
+                "performance_year": 2022 + i % 4,
+                "track": "ENHANCED",
+                "admissions": 260 + 40 * z + (700 if extreme else 0),
+                "snf_discharges": 45 + 8 * rng.normal(),
+                "ed_visits": 600 + 50 * rng.normal(),
+                "ed_visits_admitted": 180.0,
+                "primary_care_visits": 4000 + 600 * rng.normal(),
+                "snf_length_of_stay": 27 + rng.normal(),
+                "snf_payment_per_stay": 15_000 + 900 * rng.normal(),
+                "quality_score": 80 + 5 * rng.normal(),
+                "percent_dual": rng.uniform(0, 0.3),
+                "percent_lti": None if i % 5 else 0.02,
+                "person_years": 10_000.0 + 100 * i,
+                "revenue_category": "low" if i % 3 else "high",
+                "hcc_agnd_py": 1 + 0.03 * rng.normal(),
+                "hcc_agnd_by3": 1.0,
+                "expenditure_total": 1e8 * (1 - rate / 100),
+                "benchmark_total": 1e8,
+                "benchmark_minus_expenditure": 1e6 * rate,
+                "mid_year_termination": False,
+            }
+        )
+    return pl.DataFrame(rows)
+
+
+def driver(df: pl.DataFrame, name: str) -> dict:
+    return next(r for r in analyze.savings_rate_drivers(df) if r["driver"] == name)
+
+
+def test_a_real_link_hidden_by_a_few_extreme_acos_is_not_called_a_null():
+    d = driver(levels(slope=-1.2, outliers=3), "admissions")
+    assert d["points_per_sd"] > 0 or not d["detectable"]
+    for check in ("without_outliers", "ranks"):
+        assert d["checks"][check]["points_per_sd"] < 0
+        assert d["checks"][check]["detectable"]
+    assert d["verdict"] == "outliers"
+
+
+def test_nursing_home_acos_are_left_out_of_one_check():
+    df = levels(slope=-1.2, outliers=3).with_columns(
+        pl.when(pl.col("admissions") > 700).then(0.5).otherwise(pl.col("percent_lti"))
+        .alias("percent_lti")
+    )  # fmt: skip
+    d = driver(df, "admissions")
+    assert d["checks"]["without_nursing_homes"]["n"] == d["n"] - 3
+    assert d["checks"]["without_nursing_homes"]["points_per_sd"] < 0
+
+
+def test_a_link_that_survives_every_check_holds():
+    d = driver(levels(slope=-1.2, outliers=0), "admissions")
+    assert d["detectable"] and d["verdict"] == "holds"
+
+
+def test_a_true_null_stays_a_null():
+    d = driver(levels(slope=-1.2, outliers=0), "snf_length_of_stay")
+    assert d["verdict"] == "none"
+
+
+def test_a_link_made_by_a_few_extreme_acos_does_not_hold():
+    d = driver(levels(slope=0.0, outliers=3), "admissions")
+    assert d["detectable"] and d["verdict"] == "outliers"
+
+
+def test_joint_model_gives_credit_to_the_driver_that_earns_it():
+    # SNF stays move with admissions, but only admissions moves savings.
+    rng = np.random.default_rng(9)
+    df = levels(slope=-1.2, outliers=0, n=900).with_columns(
+        (pl.col("admissions") * 0.2 + pl.Series(rng.normal(0, 5, 900))).alias("snf_discharges")
+    )
+    alone = driver(df, "snf_discharges")
+    assert alone["detectable"] and alone["points_per_sd"] < -0.5
+    joint = analyze.joint_drivers(df)
+    rows = {r["driver"]: r for r in joint["drivers"]}
+    assert set(rows) == set(analyze.LEVEL_DRIVERS) - {"quality_2022_2023", "quality_2024_2025"}
+    assert rows["admissions"]["verdict"] == "holds"
+    assert rows["admissions"]["points_per_sd"] == pytest.approx(-1.2, abs=0.3)
+    assert rows["snf_discharges"]["verdict"] == "none"
+
+
+def test_joint_model_is_scored_on_a_year_it_never_saw():
+    joint = analyze.joint_drivers(levels(slope=-2.0, outliers=0, n=900))["holdout_2025"]
+    noise = analyze.joint_drivers(levels(slope=0.0, outliers=0, n=900))["holdout_2025"]
+    for scored in ("in_range", "every_aco"):
+        assert joint[scored]["r2"] > 0.2
+        assert noise[scored]["r2"] < 0.05
+    assert joint["in_range"]["n"] < joint["every_aco"]["n"]
+
+
+def test_the_scored_acos_are_chosen_without_looking_at_their_results():
+    df = levels(slope=-2.0, outliers=0, n=900)
+    swapped = df.with_columns(
+        pl.when(pl.col("performance_year") == 2025)
+        .then(pl.col("benchmark_minus_expenditure") * 9)
+        .otherwise(pl.col("benchmark_minus_expenditure"))
+        .alias("benchmark_minus_expenditure")
+    )
+    a, b = (analyze.joint_drivers(d)["holdout_2025"] for d in (df, swapped))
+    assert a["in_range"]["n"] == b["in_range"]["n"]
+    assert a["in_range"]["r2"] != b["in_range"]["r2"]
+
+
 def test_benjamini_hochberg():
     """Worked by hand: p(i) × m / i, made monotone from the largest down."""
     assert analyze.benjamini_hochberg([0.01, 0.04, 0.03, 0.5]) == pytest.approx(

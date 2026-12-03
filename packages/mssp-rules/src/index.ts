@@ -19,3 +19,12 @@ export type {
   ScenarioResult,
   ScenarioStep,
 } from "./scenario";
+export {
+  percentileRange,
+  percentileRank,
+  quantile,
+  rankOf,
+  rateAtPercentile,
+  shareWithChange,
+} from "./peers";
+export type { Better } from "./peers";
