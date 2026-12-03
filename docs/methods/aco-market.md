@@ -1,6 +1,8 @@
 # Is it the ACO, or where it is?
 
-**Status:** Protocol. Nothing here is built, and no figure is on the site.
+**Status:** Run. Three of five measures passed. Nothing is on the site yet.
+
+Code: `pipelines/aco/market.py` (the data), `pipelines/aco/market_proof.py` (the rules). Results: `data/aco/model_results.json` under `market`. Data: `data/aco/aco_market.parquet`.
 
 ## The problem
 
@@ -62,9 +64,53 @@ Full-year ACOs with 5,000+ person-years, nursing-home ACOs left out, as in case 
 
 Failures are published beside passes.
 
+## What changed after the first run
+
+The eight rules were written before the fits and weren't edited. On the first run every measure passed rules 2 to 6. Three checks were then added with that result in view, each threshold set before it was computed. They can only take a pass away.
+
+- **Rule 9, without itself.** An ACO's own people are a median 14% of its market, so its own rate is part of what it's compared with. With them taken out, the slope must keep three quarters of its size, with a 95% interval above zero. Approximate: the ACO's rate is assumed the same in every county. On synthetic ACOs it recovers a true slope of 1.0, 0.7 or 0.4 to within 0.06.
+- **Rule 10, local without itself.** A synthetic test showed rule 5 can be fooled: where use differs only by state, an ACO's own people leak into its market and look local. Rule 5 is repeated with them taken out.
+- **Rule 11, beyond sickness.** Added to composition and the HCC cost score together, the market must still raise R² by 0.05.
+
+Choices the rules left open, made before the first run: state is each ACO's share of people in every state; the placebo shuffles within year and takes the worst of 10.
+
+## Results
+
+1,333 ACO-years, 565 ACOs. Six ACO-years fail rule 1. R² is out of sample, composition alone then with the market.
+
+| Measure            | PY2022      | PY2023      | PY2024      | Slope | Own share under 10% | Without itself   | Verdict                              |
+| ------------------ | ----------- | ----------- | ----------- | ----- | ------------------- | ---------------- | ------------------------------------ |
+| Admissions         | 0.32 → 0.65 | 0.32 → 0.61 | 0.27 → 0.65 | 0.79  | 0.67                | 0.66 (0.58–0.74) | Passes. No split. A year old is fine |
+| SNF stays          | 0.58 → 0.74 | 0.61 → 0.76 | 0.56 → 0.75 | 0.68  | 0.58                | 0.53 (0.45–0.61) | Passes. No split. A year old is fine |
+| SNF length of stay | 0.11 → 0.77 | 0.16 → 0.74 | 0.20 → 0.75 | 0.99  | 0.89                | 0.88 (0.81–0.95) | Passes. May be split. Not a year old |
+| ED visits, all     | 0.48 → 0.69 | 0.46 → 0.66 | 0.48 → 0.67 | 0.83  | 0.83                | 0.61 (0.50–0.72) | Fails rule 9: 0.736 of a needed 0.75 |
+| Total spend        | 0.36 → 0.59 | 0.35 → 0.53 | 0.34 → 0.56 | 0.57  | 0.48                | 0.43 (0.35–0.51) | Fails rule 9: 0.749 of a needed 0.75 |
+
+Both failures are close, and both passed everything set in advance. They stay failures. Spend also fails rule 8.
+
+- Every measure passes the placebo. The worst shuffle raises R² by 0.002.
+- Every measure keeps a local slope within state with the ACO taken out: 0.55, 0.50, 0.77, 0.53 and 0.33, all intervals above zero.
+- Length of stay fails rule 8 on one part: last year's market correlates 0.949 and 0.942 with this year's, against 0.95.
+- Length of stay is the measure composition explains least and the market most.
+
+## What the app may show
+
+| Measure            | PY2022–24          | PY2025                          |
+| ------------------ | ------------------ | ------------------------------- |
+| Admissions         | The market's ratio | 2024 market, labeled a year old |
+| SNF stays          | The market's ratio | 2024 market, labeled a year old |
+| SNF length of stay | The market's ratio | Nothing                         |
+| ED visits, spend   | Nothing            | Nothing                         |
+
+Two ratios side by side: this ACO against the typical ACO, its counties against the country. Length of stay may be split under rule 7, but only for years before the current one, and its within-state slope without itself runs as low as 0.66. So the app should attribute nothing.
+
+Rerun: `uv run python -m aco.build`, then `uv run python -m aco.analyze`. CI refits this part from the committed data.
+
 ## Limits that no result removes
 
 - Association. A high-use market may be why an ACO is high, or high-use ACOs may be why the market is.
 - A hard market excuses nothing, and benchmarks already carry a regional part.
 - County rates cover all of Original Medicare there. Assigned people saw a primary care clinician, so they are a different mix.
 - Medicare Advantage takes healthier or sicker people out of a county's rates, by a share that differs by county.
+- A sicker county has a higher rate. Rule 11 covers the sickness HCC measures, and nothing more.
+- Small-area rates are noisy, which pulls slopes toward zero.

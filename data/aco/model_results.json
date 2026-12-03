@@ -10459,6 +10459,652 @@
       }
     ]
   },
+  "market": {
+    "rows": 1333,
+    "acos": 565,
+    "own_share": {
+      "p5": 0.023433,
+      "median": 0.13961,
+      "p95": 0.35374
+    },
+    "measures": {
+      "admissions": {
+        "n": 1327,
+        "acos": 563,
+        "not_covered": 6,
+        "by_year": {
+          "2022": {
+            "composition": 0.31952,
+            "with_market": 0.65013,
+            "gain": 0.33061,
+            "low": 0.20708,
+            "high": 0.44659
+          },
+          "2023": {
+            "composition": 0.3221,
+            "with_market": 0.60846,
+            "gain": 0.28636,
+            "low": 0.16155,
+            "high": 0.40952
+          },
+          "2024": {
+            "composition": 0.26782,
+            "with_market": 0.65193,
+            "gain": 0.38411,
+            "low": 0.31393,
+            "high": 0.45747
+          }
+        },
+        "splits_passed": 1.0,
+        "slope": {
+          "estimate": 0.78557,
+          "low": 0.71179,
+          "high": 0.85936,
+          "n": 1327
+        },
+        "slope_small_part": {
+          "estimate": 0.6723,
+          "low": 0.5356,
+          "high": 0.809,
+          "n": 489
+        },
+        "slope_within_state": {
+          "estimate": 0.78618,
+          "low": 0.68103,
+          "high": 0.89132,
+          "n": 1327
+        },
+        "gain_2024_from_earlier_years": 0.38605,
+        "placebo": {
+          "gains": [
+            -0.0011757,
+            -0.00060561,
+            -0.00097019,
+            -0.0012399,
+            -0.0012237,
+            -0.00041159,
+            -0.0004272,
+            -0.00082029,
+            -0.0011255,
+            -0.0012353
+          ],
+          "worst": -0.00041159
+        },
+        "lagged": {
+          "by_year": {
+            "2023": {
+              "composition": 0.27151,
+              "with_market": 0.54207,
+              "gain": 0.27055,
+              "low": 0.1317,
+              "high": 0.39751
+            },
+            "2024": {
+              "composition": 0.26865,
+              "with_market": 0.53697,
+              "gain": 0.26832,
+              "low": 0.14578,
+              "high": 0.40092
+            }
+          },
+          "splits_passed": 1.0,
+          "slope": {
+            "estimate": 0.71234,
+            "low": 0.62551,
+            "high": 0.79918,
+            "n": 762
+          },
+          "slope_small_part": {
+            "estimate": 0.58495,
+            "low": 0.40319,
+            "high": 0.76671,
+            "n": 259
+          },
+          "correlation": {
+            "2023": 0.97329,
+            "2024": 0.9739
+          },
+          "passes": true
+        },
+        "slope_without_itself": {
+          "estimate": 0.66163,
+          "low": 0.58048,
+          "high": 0.74277,
+          "n": 1327
+        },
+        "slope_without_itself_within_state": {
+          "estimate": 0.54535,
+          "low": 0.44055,
+          "high": 0.65014,
+          "n": 1327
+        },
+        "gain_beyond_cost_score": 0.21994,
+        "rules": {
+          "adds_something": true,
+          "not_its_own_shadow": true,
+          "travels": true,
+          "local_not_just_state": true,
+          "placebo": true
+        },
+        "added_rules": {
+          "without_itself": true,
+          "local_without_itself": true,
+          "beyond_cost_score": true
+        },
+        "shown": true,
+        "may_split": false,
+        "may_lag": true
+      },
+      "snf_discharges": {
+        "n": 1327,
+        "acos": 563,
+        "not_covered": 6,
+        "by_year": {
+          "2022": {
+            "composition": 0.58033,
+            "with_market": 0.74098,
+            "gain": 0.16065,
+            "low": 0.10706,
+            "high": 0.21135
+          },
+          "2023": {
+            "composition": 0.6112,
+            "with_market": 0.75683,
+            "gain": 0.14564,
+            "low": 0.090678,
+            "high": 0.19445
+          },
+          "2024": {
+            "composition": 0.55627,
+            "with_market": 0.74749,
+            "gain": 0.19122,
+            "low": 0.14456,
+            "high": 0.24314
+          }
+        },
+        "splits_passed": 1.0,
+        "slope": {
+          "estimate": 0.68195,
+          "low": 0.6029,
+          "high": 0.761,
+          "n": 1327
+        },
+        "slope_small_part": {
+          "estimate": 0.57574,
+          "low": 0.45635,
+          "high": 0.69512,
+          "n": 489
+        },
+        "slope_within_state": {
+          "estimate": 0.73581,
+          "low": 0.62398,
+          "high": 0.84763,
+          "n": 1327
+        },
+        "gain_2024_from_earlier_years": 0.19269,
+        "placebo": {
+          "gains": [
+            -0.00023952,
+            -0.00038223,
+            -0.00012372,
+            -0.00063842,
+            -0.0010971,
+            0.0001659,
+            -0.00038196,
+            -0.00020685,
+            -0.0014455,
+            -0.0011117
+          ],
+          "worst": 0.0001659
+        },
+        "lagged": {
+          "by_year": {
+            "2023": {
+              "composition": 0.57734,
+              "with_market": 0.70421,
+              "gain": 0.12686,
+              "low": 0.074031,
+              "high": 0.17941
+            },
+            "2024": {
+              "composition": 0.57985,
+              "with_market": 0.69799,
+              "gain": 0.11813,
+              "low": 0.063228,
+              "high": 0.17506
+            }
+          },
+          "splits_passed": 1.0,
+          "slope": {
+            "estimate": 0.58847,
+            "low": 0.49304,
+            "high": 0.68391,
+            "n": 762
+          },
+          "slope_small_part": {
+            "estimate": 0.5186,
+            "low": 0.36739,
+            "high": 0.66982,
+            "n": 259
+          },
+          "correlation": {
+            "2023": 0.96124,
+            "2024": 0.95709
+          },
+          "passes": true
+        },
+        "slope_without_itself": {
+          "estimate": 0.53321,
+          "low": 0.45408,
+          "high": 0.61234,
+          "n": 1327
+        },
+        "slope_without_itself_within_state": {
+          "estimate": 0.49711,
+          "low": 0.38636,
+          "high": 0.60787,
+          "n": 1327
+        },
+        "gain_beyond_cost_score": 0.14967,
+        "rules": {
+          "adds_something": true,
+          "not_its_own_shadow": true,
+          "travels": true,
+          "local_not_just_state": true,
+          "placebo": true
+        },
+        "added_rules": {
+          "without_itself": true,
+          "local_without_itself": true,
+          "beyond_cost_score": true
+        },
+        "shown": true,
+        "may_split": false,
+        "may_lag": true
+      },
+      "snf_length_of_stay": {
+        "n": 1327,
+        "acos": 563,
+        "not_covered": 6,
+        "by_year": {
+          "2022": {
+            "composition": 0.10829,
+            "with_market": 0.76872,
+            "gain": 0.66043,
+            "low": 0.58451,
+            "high": 0.74354
+          },
+          "2023": {
+            "composition": 0.15637,
+            "with_market": 0.74101,
+            "gain": 0.58463,
+            "low": 0.49138,
+            "high": 0.66856
+          },
+          "2024": {
+            "composition": 0.20278,
+            "with_market": 0.75004,
+            "gain": 0.54726,
+            "low": 0.4466,
+            "high": 0.62155
+          }
+        },
+        "splits_passed": 1.0,
+        "slope": {
+          "estimate": 0.9906,
+          "low": 0.93533,
+          "high": 1.0459,
+          "n": 1327
+        },
+        "slope_small_part": {
+          "estimate": 0.89172,
+          "low": 0.81541,
+          "high": 0.96804,
+          "n": 489
+        },
+        "slope_within_state": {
+          "estimate": 1.0394,
+          "low": 0.94511,
+          "high": 1.1338,
+          "n": 1327
+        },
+        "gain_2024_from_earlier_years": 0.56605,
+        "placebo": {
+          "gains": [
+            0.0010896,
+            -0.00055213,
+            -0.0016025,
+            0.0011166,
+            -0.00020074,
+            -0.001976,
+            -0.00053014,
+            0.00039715,
+            -0.0019273,
+            -0.0023076
+          ],
+          "worst": 0.0011166
+        },
+        "lagged": {
+          "by_year": {
+            "2023": {
+              "composition": 0.11237,
+              "with_market": 0.71911,
+              "gain": 0.60674,
+              "low": 0.51154,
+              "high": 0.72009
+            },
+            "2024": {
+              "composition": 0.16619,
+              "with_market": 0.67371,
+              "gain": 0.50752,
+              "low": 0.40566,
+              "high": 0.61296
+            }
+          },
+          "splits_passed": 1.0,
+          "slope": {
+            "estimate": 0.91646,
+            "low": 0.85094,
+            "high": 0.98199,
+            "n": 762
+          },
+          "slope_small_part": {
+            "estimate": 0.85329,
+            "low": 0.7586,
+            "high": 0.94798,
+            "n": 259
+          },
+          "correlation": {
+            "2023": 0.94916,
+            "2024": 0.94192
+          },
+          "passes": false
+        },
+        "slope_without_itself": {
+          "estimate": 0.88362,
+          "low": 0.81413,
+          "high": 0.95311,
+          "n": 1327
+        },
+        "slope_without_itself_within_state": {
+          "estimate": 0.77166,
+          "low": 0.66393,
+          "high": 0.8794,
+          "n": 1327
+        },
+        "gain_beyond_cost_score": 0.58612,
+        "rules": {
+          "adds_something": true,
+          "not_its_own_shadow": true,
+          "travels": true,
+          "local_not_just_state": true,
+          "placebo": true
+        },
+        "added_rules": {
+          "without_itself": true,
+          "local_without_itself": true,
+          "beyond_cost_score": true
+        },
+        "shown": true,
+        "may_split": true,
+        "may_lag": false
+      },
+      "ed_visits": {
+        "n": 1327,
+        "acos": 563,
+        "not_covered": 6,
+        "by_year": {
+          "2022": {
+            "composition": 0.48132,
+            "with_market": 0.69232,
+            "gain": 0.211,
+            "low": 0.12988,
+            "high": 0.33561
+          },
+          "2023": {
+            "composition": 0.45861,
+            "with_market": 0.65875,
+            "gain": 0.20015,
+            "low": 0.11808,
+            "high": 0.32323
+          },
+          "2024": {
+            "composition": 0.48026,
+            "with_market": 0.66597,
+            "gain": 0.18571,
+            "low": 0.14032,
+            "high": 0.23932
+          }
+        },
+        "splits_passed": 1.0,
+        "slope": {
+          "estimate": 0.82747,
+          "low": 0.7289,
+          "high": 0.92604,
+          "n": 1327
+        },
+        "slope_small_part": {
+          "estimate": 0.83494,
+          "low": 0.6442,
+          "high": 1.0257,
+          "n": 489
+        },
+        "slope_within_state": {
+          "estimate": 0.83843,
+          "low": 0.71744,
+          "high": 0.95942,
+          "n": 1327
+        },
+        "gain_2024_from_earlier_years": 0.19686,
+        "placebo": {
+          "gains": [
+            -0.0005799,
+            -1.5764e-05,
+            -0.00096626,
+            -0.00031397,
+            0.0019452,
+            -8.1894e-05,
+            -0.00047428,
+            0.00024422,
+            0.00095275,
+            0.00065003
+          ],
+          "worst": 0.0019452
+        },
+        "lagged": {
+          "by_year": {
+            "2023": {
+              "composition": 0.43809,
+              "with_market": 0.63349,
+              "gain": 0.19539,
+              "low": 0.11471,
+              "high": 0.30603
+            },
+            "2024": {
+              "composition": 0.45427,
+              "with_market": 0.60264,
+              "gain": 0.14837,
+              "low": 0.081638,
+              "high": 0.21549
+            }
+          },
+          "splits_passed": 1.0,
+          "slope": {
+            "estimate": 0.75891,
+            "low": 0.6522,
+            "high": 0.86561,
+            "n": 762
+          },
+          "slope_small_part": {
+            "estimate": 0.82312,
+            "low": 0.5937,
+            "high": 1.0525,
+            "n": 259
+          },
+          "correlation": {
+            "2023": 0.95366,
+            "2024": 0.96658
+          },
+          "passes": true
+        },
+        "slope_without_itself": {
+          "estimate": 0.60874,
+          "low": 0.49814,
+          "high": 0.71933,
+          "n": 1327
+        },
+        "slope_without_itself_within_state": {
+          "estimate": 0.53119,
+          "low": 0.39777,
+          "high": 0.6646,
+          "n": 1327
+        },
+        "gain_beyond_cost_score": 0.18795,
+        "rules": {
+          "adds_something": true,
+          "not_its_own_shadow": true,
+          "travels": true,
+          "local_not_just_state": true,
+          "placebo": true
+        },
+        "added_rules": {
+          "without_itself": false,
+          "local_without_itself": true,
+          "beyond_cost_score": true
+        },
+        "shown": false,
+        "may_split": false,
+        "may_lag": false
+      },
+      "spend_total": {
+        "n": 1327,
+        "acos": 563,
+        "not_covered": 6,
+        "by_year": {
+          "2022": {
+            "composition": 0.35879,
+            "with_market": 0.58592,
+            "gain": 0.22712,
+            "low": 0.10641,
+            "high": 0.33523
+          },
+          "2023": {
+            "composition": 0.34518,
+            "with_market": 0.5251,
+            "gain": 0.17992,
+            "low": 0.051308,
+            "high": 0.29752
+          },
+          "2024": {
+            "composition": 0.34114,
+            "with_market": 0.56219,
+            "gain": 0.22105,
+            "low": 0.16606,
+            "high": 0.27144
+          }
+        },
+        "splits_passed": 1.0,
+        "slope": {
+          "estimate": 0.57254,
+          "low": 0.48528,
+          "high": 0.65981,
+          "n": 1327
+        },
+        "slope_small_part": {
+          "estimate": 0.4799,
+          "low": 0.3404,
+          "high": 0.6194,
+          "n": 489
+        },
+        "slope_within_state": {
+          "estimate": 0.54936,
+          "low": 0.43386,
+          "high": 0.66486,
+          "n": 1327
+        },
+        "gain_2024_from_earlier_years": 0.21888,
+        "placebo": {
+          "gains": [
+            -0.00069704,
+            0.00097663,
+            -0.00061467,
+            -0.00090431,
+            -0.00068327,
+            -0.0016249,
+            -0.00060577,
+            0.00019461,
+            -0.00043847,
+            -0.0012669
+          ],
+          "worst": 0.00097663
+        },
+        "lagged": {
+          "by_year": {
+            "2023": {
+              "composition": 0.3312,
+              "with_market": 0.48554,
+              "gain": 0.15434,
+              "low": 0.034649,
+              "high": 0.28583
+            },
+            "2024": {
+              "composition": 0.33841,
+              "with_market": 0.46669,
+              "gain": 0.12828,
+              "low": 0.023684,
+              "high": 0.23218
+            }
+          },
+          "splits_passed": 1.0,
+          "slope": {
+            "estimate": 0.48328,
+            "low": 0.37747,
+            "high": 0.5891,
+            "n": 762
+          },
+          "slope_small_part": {
+            "estimate": 0.3624,
+            "low": 0.21043,
+            "high": 0.51438,
+            "n": 259
+          },
+          "correlation": {
+            "2023": 0.97463,
+            "2024": 0.97679
+          },
+          "passes": false
+        },
+        "slope_without_itself": {
+          "estimate": 0.42887,
+          "low": 0.34674,
+          "high": 0.511,
+          "n": 1327
+        },
+        "slope_without_itself_within_state": {
+          "estimate": 0.32512,
+          "low": 0.22079,
+          "high": 0.42945,
+          "n": 1327
+        },
+        "gain_beyond_cost_score": 0.18266,
+        "rules": {
+          "adds_something": true,
+          "not_its_own_shadow": true,
+          "travels": true,
+          "local_not_just_state": true,
+          "placebo": true
+        },
+        "added_rules": {
+          "without_itself": false,
+          "local_without_itself": true,
+          "beyond_cost_score": true
+        },
+        "shown": false,
+        "may_split": false,
+        "may_lag": false
+      }
+    }
+  },
   "case_mix": {
     "outcomes": {
       "admissions": {

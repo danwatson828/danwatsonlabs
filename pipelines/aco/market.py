@@ -1,6 +1,7 @@
 """Each ACO's local market: Medicare use in the counties its people live in, weighted by its people.
 
-Context, not an adjustment. Sources and traps: docs/data/aco-sources.md.
+Context, not an adjustment. Whether any of it may be shown: market_proof.py, by rules written first
+in docs/methods/aco-market.md.
 """
 
 import re

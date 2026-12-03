@@ -113,7 +113,7 @@ MARKET = pl.read_parquet(OUT / "aco_market.parquet")
 
 
 def test_every_aco_has_a_market_in_the_years_cms_covers():
-    # County files: PY2022-24 (docs/data/aco-sources.md).
+    # County files: PY2022-24 (docs/methods/aco-market.md).
     key = ["aco_id", "performance_year"]
     years = YEARS.filter(pl.col("performance_year").is_in([2022, 2023, 2024])).select(key)
     assert MARKET.select(key).sort(key).equals(years.sort(key))
@@ -128,3 +128,20 @@ def test_most_of_an_acos_people_are_in_counties_with_rates():
 def test_state_shares_add_to_one():
     total = MARKET["state_shares"].list.eval(pl.element().struct.field("share")).list.sum()
     assert total.min() == pytest.approx(1) and total.max() == pytest.approx(1)
+
+
+def test_market_verdicts_match_the_write_up():
+    # docs/methods/aco-market.md, Results.
+    got = json.loads((OUT / "model_results.json").read_text())["market"]["measures"]
+    flags = {m: (v["shown"], v["may_split"], v["may_lag"]) for m, v in got.items()}
+    assert flags == {
+        "admissions": (True, False, True),
+        "snf_discharges": (True, False, True),
+        "snf_length_of_stay": (True, True, False),
+        "ed_visits": (False, False, False),
+        "spend_total": (False, False, False),
+    }
+    # Everything passed the rules set in advance; the added ones took two away.
+    assert all(all(v["rules"].values()) for v in got.values())
+    failed = {m: [k for k, ok in v["added_rules"].items() if not ok] for m, v in got.items()}
+    assert failed["ed_visits"] == failed["spend_total"] == ["without_itself"]
