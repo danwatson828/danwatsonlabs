@@ -185,6 +185,20 @@ def test_settings_are_tuned_without_the_held_out_acos(monkeypatch):
     assert all(len(s) < len(set(d.group)) for s in seen)
 
 
+def test_an_outlier_cant_pull_its_own_expected_rate_toward_itself():
+    """Fit with the ACO included, a flexible model starts to excuse it."""
+    df = panel(n=60, mix=1).with_columns(
+        admissions=pl.when(pl.col("aco_id") == "A0005")
+        .then(pl.col("admissions") * 3)
+        .otherwise(pl.col("admissions"))
+    )
+    d = ready(df)
+    mine = d.group == sorted(df["aco_id"].unique()).index("A0005")
+    inside = casemix.fit("flexible", d).relative(d)[mine].mean()
+    outside = casemix_proof.unseen("flexible", d, splits=2)[mine].mean()
+    assert inside - outside > 0.05
+
+
 # --- inputs ---
 
 

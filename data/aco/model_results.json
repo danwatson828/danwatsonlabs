@@ -7224,8 +7224,8 @@
         "movement": {
           "published_to_chosen": null,
           "composition_to_cost": {
-            "median": 7.5964,
-            "over_20": 0.11991
+            "median": 7.483,
+            "over_20": 0.1267
           }
         }
       },
@@ -7634,7 +7634,7 @@
           "published_to_chosen": null,
           "composition_to_cost": {
             "median": 2.9478,
-            "over_20": 0.0045249
+            "over_20": 0.0067873
           }
         }
       },
@@ -8041,8 +8041,8 @@
         "chosen": "flexible",
         "movement": {
           "published_to_chosen": {
-            "median": 10.204,
-            "over_20": 0.21493
+            "median": 10.544,
+            "over_20": 0.22398
           },
           "composition_to_cost": {
             "median": 0.22676,
@@ -8454,8 +8454,8 @@
         "movement": {
           "published_to_chosen": null,
           "composition_to_cost": {
-            "median": 5.7823,
-            "over_20": 0.088235
+            "median": 5.8957,
+            "over_20": 0.09276
           }
         }
       },
@@ -9271,12 +9271,12 @@
         "chosen": "composition_cost",
         "movement": {
           "published_to_chosen": {
-            "median": 11.678,
-            "over_20": 0.27602
+            "median": 11.224,
+            "over_20": 0.27149
           },
           "composition_to_cost": {
             "median": 6.576,
-            "over_20": 0.072398
+            "over_20": 0.067873
           }
         }
       },
@@ -9683,12 +9683,12 @@
         "chosen": "composition_cost",
         "movement": {
           "published_to_chosen": {
-            "median": 8.5034,
-            "over_20": 0.20136
+            "median": 8.39,
+            "over_20": 0.19231
           },
           "composition_to_cost": {
-            "median": 4.195,
-            "over_20": 0.013575
+            "median": 4.3084,
+            "over_20": 0.0181
           }
         }
       },
@@ -10095,8 +10095,8 @@
         "chosen": "flexible",
         "movement": {
           "published_to_chosen": {
-            "median": 14.966,
-            "over_20": 0.39593
+            "median": 14.286,
+            "over_20": 0.39367
           },
           "composition_to_cost": {
             "median": 0.22676,
@@ -10507,7 +10507,7 @@
         "chosen": "flexible",
         "movement": {
           "published_to_chosen": {
-            "median": 10.204,
+            "median": 9.8639,
             "over_20": 0.22398
           },
           "composition_to_cost": {
@@ -10919,12 +10919,12 @@
         "chosen": "flexible",
         "movement": {
           "published_to_chosen": {
-            "median": 10.884,
-            "over_20": 0.25566
+            "median": 9.7506,
+            "over_20": 0.22851
           },
           "composition_to_cost": {
-            "median": 4.195,
-            "over_20": 0.015837
+            "median": 4.3084,
+            "over_20": 0.0181
           }
         }
       }
