@@ -7,7 +7,7 @@ import { Bars, type Bar } from "@/components/bars";
 import { ScenarioPanel } from "@/components/scenario-panel";
 import { Section } from "@/components/section";
 import { engineMatches, grossModel, scenarioBaseline } from "@/lib/baseline";
-import { acosIn, findAco, history, models } from "@/lib/data";
+import { acosIn, findAco, history, models, qualityOf } from "@/lib/data";
 import { compactDollars, count, dollars, percent, signed, trackName } from "@/lib/format";
 import { gaps, peersOf, sizeBand, trackFamily } from "@/lib/peers";
 import { YEARS, type AcoYear } from "@/lib/types";
@@ -93,6 +93,7 @@ export default async function AcoPage(props: Params) {
   const peers = peersOf(aco, acosIn(year));
   const { spend, use } = gaps(aco, peers);
   const past = history(aco.aco_id);
+  const measures = qualityOf(aco.aco_id, year);
   const src = (fields: string) => `CMS ${aco.source_file}, PY${year} (${fields}).`;
   const perYear = (n: number) => dollars(n / aco.person_years);
   const flex = aco.earned_savings_loss_flex;
@@ -270,6 +271,59 @@ export default async function AcoPage(props: Params) {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+      </Section>
+
+      <Section
+        title="Quality measures"
+        intro="Each measure beside the median of every ACO that reported it the same way this year. Reporting methods aren't comparable with each other, so they are never mixed. Measures this ACO has no rate for are left out."
+        source={src("CAHPS, Measure and QualityID fields")}
+      >
+        {measures.length === 0 ? (
+          <p>CMS publishes no individual measures for this ACO this year.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-sm tabular-nums">
+              <thead>
+                <tr className="border-b text-right text-footer text-muted-foreground">
+                  <th scope="col" className="py-2 text-left">
+                    Measure
+                  </th>
+                  <th scope="col">This ACO</th>
+                  <th scope="col">Median</th>
+                  <th scope="col">Compared with median</th>
+                  <th scope="col">ACOs reporting</th>
+                </tr>
+              </thead>
+              <tbody>
+                {measures.map((m) => (
+                  <tr key={m.column} className="border-b text-right align-top">
+                    <th scope="row" className="py-2 text-left font-medium text-ink">
+                      {m.name}
+                      <span className="block text-footer font-normal text-subtle">
+                        {[m.collection, m.lowerIsBetter && "lower is better", m.column]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </th>
+                    <td className="py-2">{m.value.toFixed(1)}</td>
+                    <td className="py-2">{m.median.toFixed(1)}</td>
+                    <td className="py-2 font-medium text-ink">
+                      {m.better === null ? "Same" : m.better ? "Better" : "Worse"}
+                    </td>
+                    <td className="py-2">{count(m.reporting)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 max-w-3xl text-footer text-subtle">
+              Percentages or CAHPS scores out of 100, except unplanned admissions, which is the
+              risk-standardized rate CMS reports. CMS says that rate may not represent Track E and
+              ENHANCED ACOs overall from PY2024. A measure&apos;s rate doesn&apos;t change what the
+              ACO earns unless it moves the total score across a quality standard, or the
+              alternative standard is in use.
+            </p>
           </div>
         )}
       </Section>

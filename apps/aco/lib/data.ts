@@ -13,6 +13,12 @@ import y2023 from "../../../data/aco/json/2023.json";
 import y2024 from "../../../data/aco/json/2024.json";
 import y2025 from "../../../data/aco/json/2025.json";
 import models from "../../../data/aco/model_results.json";
+import q2022 from "../../../data/aco/json/quality/2022.json";
+import q2023 from "../../../data/aco/json/quality/2023.json";
+import q2024 from "../../../data/aco/json/quality/2024.json";
+import q2025 from "../../../data/aco/json/quality/2025.json";
+import measures from "../../../data/aco/json/quality/measures.json";
+import { qualityTable, type MeasureInfo, type QualityFile } from "./quality";
 import { rowsOf } from "./rows";
 import type { AcoYear, ListRow, Year } from "./types";
 
@@ -72,4 +78,14 @@ export function history(id: string): AcoYear[] {
     .flatMap((period) => load(period).filter((r) => r.aco_id === id));
 }
 
-export { models };
+const QUALITY: Record<Year, QualityFile> = {
+  2022: q2022 as QualityFile,
+  2023: q2023 as QualityFile,
+  2024: q2024 as QualityFile,
+  2025: q2025 as QualityFile,
+};
+const MEASURES = measures as Record<string, MeasureInfo>;
+
+export const qualityOf = (id: string, year: Year) => qualityTable(QUALITY[year], id, MEASURES);
+
+export { models, MEASURES };
