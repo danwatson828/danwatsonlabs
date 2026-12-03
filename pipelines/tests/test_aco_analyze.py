@@ -138,7 +138,10 @@ def _close(a, b, path=""):
 
 
 def test_committed_results_match_the_committed_dataset():
-    _close(json.loads(json.dumps(analyze.run())), RESULTS)
+    # The case-mix proof takes minutes; test_aco_casemix.py reruns it.
+    _close(
+        json.loads(json.dumps(analyze.run())), {k: v for k, v in RESULTS.items() if k != "case_mix"}
+    )
 
 
 def test_results_list_every_driver_including_nulls():

@@ -13,7 +13,7 @@ import polars as pl
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from aco import quality
+from aco import benchmarks, casemix_proof, quality
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "aco"
 YEARS = [2022, 2023, 2024, 2025]
@@ -222,11 +222,25 @@ def sensitivity(d: pl.DataFrame, outcome: str) -> dict:
     }
 
 
+def rates_by_cms(measure: str) -> pl.DataFrame:
+    q = pl.read_parquet(OUT / "quality_measure.parquet").filter(pl.col("column") == measure)
+    return q.select("aco_id", pl.col("period").cast(pl.Int64).alias("performance_year"), "value")
+
+
+def prove_case_mix(df: pl.DataFrame) -> tuple[dict, dict]:
+    """Minutes, not seconds: every model refit hundreds of times on held-out ACOs."""
+    return casemix_proof.run(
+        df.filter(pl.col("performance_year").is_in(YEARS)),
+        {"admissions": ("Measure_484", rates_by_cms("Measure_484"))},
+    )
+
+
 def run() -> dict:
     source = OUT / "aco_year.parquet"
     df = pl.read_parquet(source)
     d = changes(df)
     non_inpatient = d.with_columns((pl.col("spend") - pl.col("spend_inpatient")).alias("spend"))
+    recent = df.filter(pl.col("performance_year").is_in(YEARS))
     return {
         "not_causal": True,
         "dataset_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
@@ -243,6 +257,7 @@ def run() -> dict:
         },
         "collinearity_vif": collinearity(d),
         "savings_rate_drivers": savings_rate_drivers(df),
+        "yearly_change": benchmarks.yearly_change(recent),
         "quality_measures": quality.associations(
             df, pl.read_parquet(OUT / "quality_measure.parquet")
         ),
@@ -250,9 +265,11 @@ def run() -> dict:
 
 
 def main() -> int:
-    path = OUT / "model_results.json"
-    path.write_text(json.dumps(run(), indent=2) + "\n")
-    print(f"wrote {path}")
+    proof, tables = prove_case_mix(pl.read_parquet(OUT / "aco_year.parquet"))
+    results = {**run(), "case_mix": proof}
+    (OUT / "model_results.json").write_text(json.dumps(results, indent=2) + "\n")
+    (OUT / "case_mix.json").write_text(json.dumps(tables, separators=(",", ":")) + "\n")
+    print(f"wrote model_results.json and case_mix.json to {OUT}")
     return 0
 
 
