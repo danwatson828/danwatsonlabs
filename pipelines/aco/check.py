@@ -14,13 +14,23 @@ CATALOG = "https://data.cms.gov/data.json"
 TRACKED = {
     "Performance Year Financial and Quality Results : ": "results",
     "Accountable Care Organizations : ": "roster",
+    "Number of Accountable Care Organization Assigned Beneficiaries by County : ": "aco_county",
+    "Medicare Geographic Variation - by National, State & County : ": "county_rates",
 }
+SINCE = {"aco_county": "2022"}  # the catalog goes back further than the pipeline does
+
+
+def _used(title: str) -> bool:
+    for prefix, kind in TRACKED.items():
+        if title.startswith(prefix):
+            return title.removeprefix(prefix) >= SINCE.get(kind, "")
+    return False
 
 
 def drift(catalog: dict, sources: list[Source]) -> list[str]:
     live: dict[str, str] = {}
     for dataset in catalog["dataset"]:
-        if dataset["title"].startswith(tuple(TRACKED)):
+        if _used(dataset["title"]):
             for dist in dataset.get("distribution", []):
                 if dist.get("downloadURL"):
                     live[dist["downloadURL"]] = dataset["title"]

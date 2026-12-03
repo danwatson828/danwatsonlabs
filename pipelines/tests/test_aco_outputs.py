@@ -107,3 +107,24 @@ def test_a_missing_value_keeps_its_reason_in_json():
         for a in ids
     }
     assert rebuilt == set(status.select("period", "aco_id", "field", "reason").rows())
+
+
+MARKET = pl.read_parquet(OUT / "aco_market.parquet")
+
+
+def test_every_aco_has_a_market_in_the_years_cms_covers():
+    # County files: PY2022-24 (docs/data/aco-sources.md).
+    key = ["aco_id", "performance_year"]
+    years = YEARS.filter(pl.col("performance_year").is_in([2022, 2023, 2024])).select(key)
+    assert MARKET.select(key).sort(key).equals(years.sort(key))
+
+
+def test_most_of_an_acos_people_are_in_counties_with_rates():
+    covered = [c for c in MARKET.columns if c.startswith("covered_")]
+    assert all(MARKET[c].max() <= 1.001 for c in covered)
+    assert all((MARKET[c] >= 0.9).mean() > 0.97 for c in covered)
+
+
+def test_state_shares_add_to_one():
+    total = MARKET["state_shares"].list.eval(pl.element().struct.field("share")).list.sum()
+    assert total.min() == pytest.approx(1) and total.max() == pytest.approx(1)

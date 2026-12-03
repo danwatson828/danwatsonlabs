@@ -1,5 +1,9 @@
 {
   "inputs": {
+    "aco_county_2022": "f9c497588a8961208bc169e05e5f5a77f2a49252289f22cf8d55e6fc47cbf185",
+    "aco_county_2023": "018d5901503240ed5c32ba48a8c418e369ba9465c191d66a67223302a171595b",
+    "aco_county_2024": "d26867cd552a9140d816ff7cd4e8e31c2bf0a2c54d465dd6f9f0901a791e50ad",
+    "county_rates": "10c8304012da34da3ecfe4caf4548927095f693383814d0e79ce6711b6806fad",
     "id_crosswalk": "0996cc8dc0c15961fb99012734f236b656f4ca935d4d4b793edb11f281b244f4",
     "results_2013": "4271a720f9dc73799982b49a36db71842ec1ea233403c49a03ad8e5648f4b980",
     "results_2014": "b25055952af3dd82a83fd8404b0755b30d7503472ae8a8e191b7f7343024df37",
@@ -24,10 +28,12 @@
     "aco_year": 5948,
     "aco": 1092,
     "value_status": 11245,
-    "quality_measure": 51792
+    "quality_measure": 51792,
+    "aco_market": 1411
   },
   "outputs": {
     "aco.parquet": "75bc2b421cf60479b050604607a1dccf7c8e615359a893d86e427ea614645d6c",
+    "aco_market.parquet": "a348fd1e81eed45187af3835312d809e616d3ee7ea21e1dd8eab8f698c726960",
     "aco_year.parquet": "2b01746f223c76c010bfa02f45d159c7dff9a3d6b1ceed38fa7c5b6bfa41f825",
     "json/2013.json": "3709a4b816410789e79e22979b0a6711a84fb59f868fa67e5f794a364b047073",
     "json/2014.json": "bce21d6bab08115095e22667a2e7ab5181ae13907b599ca186eaa20e08674a7a",
