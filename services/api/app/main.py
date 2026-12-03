@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app.aco.routes import router as aco_router
 from app.ai.providers import USER_KEY_HEADER, ProviderError, get_provider
 from app.config import Settings, get_settings
 from app.logging import configure_logging
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
         result = await provider.complete(body.run_id, body.prompt)
         return CompletionResponse(text=result.text, mode=result.mode, model=result.model)
 
+    app.include_router(aco_router)
     return app
 
 

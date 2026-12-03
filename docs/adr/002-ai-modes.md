@@ -40,3 +40,4 @@ The frontend talks only to `services/api`, never to Anthropic directly.
 - Replays must be re-recorded when prompts change. Treat them as fixtures and note the recording date.
 - Hosted mode stays disabled (HTTP 501) until rate limiting and spend tracking are implemented and tested.
 - Any new code path that touches the BYOK key must extend the redaction test.
+- The ACO agent's recorded answers are served in every mode, and only its live questions depend on the mode ([ADR-005](005-aco-agent-loop.md)).

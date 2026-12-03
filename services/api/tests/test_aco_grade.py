@@ -9,7 +9,8 @@ from copy import deepcopy
 import pytest
 
 from app.aco import grade, tools
-from app.aco.grade import Answer, Number, Run
+from app.aco.answer import Answer, Number
+from app.aco.grade import Run
 
 KEY = grade.questions()
 BY_ID = {q["id"]: q for q in KEY}

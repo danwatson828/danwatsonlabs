@@ -60,18 +60,22 @@ Two to four ACOs, each ranked against peers the reader picks (country, similar c
 
 Each ACO's change in net savings if it reached its peers' top quarter on use: the smaller of the figure against similar contracts and against similar patients, blank where there is no fair match, beside a reality check that doesn't hold the benchmark fixed.
 
-## The agent (later, not in v1)
+## The agent
+
+Built, and not yet run with a model: there are no recordings and no scores. How it works: [ADR-005](../adr/005-aco-agent-loop.md).
 
 Answers plain-language questions by calling typed, read-only tools over the clean dataset and the same scenario engine. It never does arithmetic itself.
 
 - Cites CMS file, performance year and field, and shows the numbers it used.
 - Adds the caveat when a question crosses a definition break.
+- Withholds an answer if code can't trace every figure in it to a tool result.
 - Declines forecasts, causal claims beyond the documented model, advice on upcoding, and beneficiary-level questions.
+- The page (`/ask`) shows the answer, each figure with its source, the caveats, the steps, and for recorded answers the grade. It exists only where an API is configured.
 - Calls `services/api` only. Replay is the default mode ([ADR-002](../adr/002-ai-modes.md)).
 
 ### How we'll evaluate it
 
-[75 questions](../evals/aco-qa/README.md), with gold answers computed in code, not by a model: lookup, compare, trend across a definition break, ranking, summary, scenario, definitional, and must-refuse. The tools, key and grader are built; the agent loop, its page and the recordings are not. How the agent reaches the data and the engine: [ADR-004](../adr/004-aco-agent-access.md).
+[75 questions](../evals/aco-qa/README.md), with gold answers computed in code, not by a model: lookup, compare, trend across a definition break, ranking, summary, scenario, definitional, and must-refuse. How the agent reaches the data and the engine: [ADR-004](../adr/004-aco-agent-access.md).
 
 | Check                                          | Proposed gate |
 | ---------------------------------------------- | ------------- |
