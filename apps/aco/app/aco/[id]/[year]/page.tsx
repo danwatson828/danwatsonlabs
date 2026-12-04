@@ -3,10 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { calculatePayment } from "@dwl/mssp-rules";
 import { Fact, History } from "@/components/fact";
-import { Spark } from "@/components/spark";
 import { Term } from "@/components/term";
 import { engineMatches, scenarioBaseline } from "@/lib/baseline";
-import { acosIn, marketOf, performanceRows, qualityOf, seriesOf, upsideOf } from "@/lib/data";
+import {
+  acosIn,
+  history,
+  marketOf,
+  performanceRows,
+  qualityOf,
+  seriesOf,
+  upsideOf,
+} from "@/lib/data";
 import { compactDollars, dollars, percent, signed } from "@/lib/format";
 import { RULE_TEXT } from "@/lib/payment-text";
 import { median } from "@/lib/peers";
@@ -50,6 +57,18 @@ export default async function Summary(props: AcoParams) {
   const rank = aco.mid_year_termination
     ? null
     : standing(me, choosePeers(me, all, DEFAULT_CRITERIA), metricOf("savings_rate"));
+  // Rank among that year's peers, for the savings-rate tip. Ranks carry across the 2024 rule change; rates don't.
+  const ranks = history(id)
+    .filter(
+      (r) => r.performance_year >= 2022 && r.performance_year <= year && !r.mid_year_termination,
+    )
+    .flatMap((r) => {
+      const rows = performanceRows(r.performance_year, id);
+      const self = rows.find((x) => x.id === id);
+      const s =
+        self && standing(self, choosePeers(self, rows, DEFAULT_CRITERIA), metricOf("savings_rate"));
+      return s ? [`${r.performance_year}: ${ordinal(s.percentile)}`] : [];
+    });
   const typicalRate = median(acosIn(year).map((r) => r.savings_rate))!;
   const engine = calculatePayment(scenarioBaseline(aco).payment);
   const ruled = engineMatches(aco.earned_savings_loss, engine.netSavings);
@@ -81,17 +100,24 @@ export default async function Summary(props: AcoParams) {
           : "It was paid nothing.",
   ].filter(Boolean);
 
-  const cards: { tab: AcoTab; title: string; text: string; extra?: React.ReactNode }[] = [
+  const cards: { tab: AcoTab; title: string; text: string }[] = [
+    {
+      tab: "opportunity",
+      title: "Opportunity",
+      text: aco.mid_year_termination
+        ? "It left partway through the year, so it isn't priced."
+        : up === null
+          ? "Set targets for hospital, nursing-facility and ER use, see what they're worth, and what the work would cost."
+          : up.net < 1
+            ? "It already matches its peers' top quarter on hospital and nursing-facility use. See what the next step would take."
+            : `Matching its peers' top quarter on hospital, nursing-facility and ER use would be worth ${signed(compactDollars(up.net), up.net)} to it, mostly from ${metricOf(up.gaps[0]!.metric).label.toLowerCase()}. See what the work would cost.`,
+    },
     {
       tab: "peers",
-      title: "Peers and upside",
-      text: aco.mid_year_termination
-        ? "It left partway through the year, so it isn't ranked or priced."
-        : up === null
-          ? "It has no fair match on contract and patients, so there is no upside figure."
-          : up.net < 1
-            ? "It already matches its peers' top quarter on hospital and nursing-facility use."
-            : `Matching its peers' top quarter on hospital, nursing-facility and ER use would have been worth ${signed(compactDollars(up.net), up.net)} to it, mostly from ${metricOf(up.gaps[0]!.metric).label.toLowerCase()}.`,
+      title: "Peers",
+      text: rank
+        ? `Ranked against ${rank.peers.length} ACOs with a similar contract, on savings, use and quality.`
+        : "It left partway through the year, so it isn't ranked.",
     },
     {
       tab: "payment",
@@ -115,15 +141,6 @@ export default async function Summary(props: AcoParams) {
         ? "There's no county comparison for this ACO."
         : `Its own use beside the counties it serves, on ${market.keys.length} measures.`,
     },
-    {
-      tab: "history",
-      title: "History",
-      text:
-        rates.length > 1
-          ? `Savings rate in each of ${rates.length} periods since ${rates[0]!.label}.`
-          : "Its only year so far.",
-      extra: rates.length > 1 && <Spark points={rates} current={period} zero />,
-    },
   ];
 
   return (
@@ -144,7 +161,7 @@ export default async function Summary(props: AcoParams) {
               format={(n) => percent(n)}
               better="higher"
               zero
-              note="Targets were set differently before 2024, so years either side aren't strictly comparable."
+              note={`${ranks.length > 1 ? `Percentile among similar-contract peers, ${ranks.join(", ")}. ` : ""}Targets were set differently before 2024, so compare rank across that line, not the rate.`}
             />
           }
         />
@@ -227,7 +244,6 @@ export default async function Summary(props: AcoParams) {
                 </span>
               </span>
               <span className="mt-2 text-sm">{c.text}</span>
-              {c.extra && <span className="mt-auto block pt-4">{c.extra}</span>}
             </Link>
           </li>
         ))}
