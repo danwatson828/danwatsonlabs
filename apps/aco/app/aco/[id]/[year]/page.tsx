@@ -9,6 +9,7 @@ import { PercentileStrip } from "@/components/percentile-strip";
 import { Performance } from "@/components/performance";
 import { Section } from "@/components/section";
 import { Trend, type TrendPoint } from "@/components/trend";
+import type { Closing } from "@/lib/closing";
 import { engineMatches, scenarioBaseline } from "@/lib/baseline";
 import { proofs } from "@/lib/case-mix";
 import {
@@ -222,6 +223,7 @@ export default async function AcoPage(props: Params) {
           ed: ED_COST,
           observed: GROSS_MODELS,
           yearly: models.yearly_change,
+          closing: models.gap_closing as unknown as Closing,
         }}
       />
 

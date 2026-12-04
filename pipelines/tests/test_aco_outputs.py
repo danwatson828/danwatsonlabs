@@ -178,3 +178,23 @@ def test_the_assumption_tested_is_the_one_the_app_uses():
     )
     assumed = json.loads((OUT / "model_results.json").read_text())["returning_care"]["assumed"]
     assert dict(zip(("low", "base", "high"), map(float, found.groups()), strict=True)) == assumed
+
+
+def test_gap_closing_verdicts_match_the_write_up():
+    # docs/methods/aco-gap-closing.md, Results. Every lever passes; reaching all is rarer than luck.
+    got = json.loads((OUT / "model_results.json").read_text())["gap_closing"]
+    assert {n: v["rules"] for n, v in got["levers"].items()} == {
+        n: {"stable": True, "same_peers": True} for n in got["levers"]
+    }
+    assert got["shown_beside_upside"]
+    one = got["every_lever"]["horizons"]["1"]
+    assert (one["reached"], one["followed"], one["left"]) == (8, 1_208, 165)
+    for h in got["every_lever"]["horizons"].values():
+        assert h["reached"] / h["followed"] <= h["beyond_chance"]["backward_reached_share"]
+    shown = [
+        b["shown"]
+        for v in got["levers"].values()
+        for h in v["horizons"].values()
+        for b in h["bands"]
+    ]
+    assert (sum(shown), len(shown)) == (36, 48)
