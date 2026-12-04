@@ -18,6 +18,7 @@ const row: ListRow = {
   upside: null,
   upside_observed: null,
   upside_lever: null,
+  rates: [],
 };
 
 describe("csv", () => {

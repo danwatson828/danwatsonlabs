@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcoSearch } from "@/components/aco-search";
 import { PercentileStrip } from "@/components/percentile-strip";
+import { YearSwitch } from "@/components/year-switch";
 import { Section } from "@/components/section";
 import { scenarioBaseline } from "@/lib/baseline";
-import { caseMixOf, ED_COST, findAco, HEADLINE_MODEL, performanceRows } from "@/lib/data";
+import { acosIn, caseMixOf, ED_COST, findAco, HEADLINE_MODEL, performanceRows } from "@/lib/data";
 import { compactDollars, percent, signed, trackName } from "@/lib/format";
 import { matchBest } from "@/lib/match";
 import {
@@ -18,6 +20,7 @@ import {
   type Metric,
   type Row,
 } from "@/lib/performance";
+import { acoHref, acosHref, compareHref } from "@/lib/routes";
 import { YEARS, type AcoYear } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Compare ACOs" };
@@ -25,20 +28,20 @@ export const metadata: Metadata = { title: "Compare ACOs" };
 const AGAINST: { key: string; label: string; text: string; criteria: Criterion[] }[] = [
   {
     key: "country",
-    label: "Whole country",
-    text: "every ACO that year, so the columns share one yardstick",
+    label: "All ACOs",
+    text: "every ACO that year, so all the columns use the same yardstick",
     criteria: [],
   },
   {
     key: "contract",
     label: "Similar contracts",
-    text: "ACOs with its own track family, revenue category and size, so each column has its own peers",
+    text: "ACOs with a similar contract and size, so each column has its own peers",
     criteria: DEFAULT_CRITERIA,
   },
   {
     key: "patients",
     label: "Similar patients",
-    text: "the 30 ACOs whose people are most like its own, so each column has its own peers",
+    text: "the 30 ACOs whose patients are most like its own, so each column has its own peers",
     criteria: [],
   },
 ];
@@ -99,16 +102,65 @@ export default async function Compare({
   const unfound = `${missing.join(", ")} ${missing.length === 1 ? "has" : "have"} no PY${year} results.`;
 
   if (acos.length < 2) {
+    const base = `/compare?year=${year}&ids=`;
+    const without = (id: string) =>
+      base +
+      acos
+        .filter((a) => a.aco_id !== id)
+        .map((a) => a.aco_id)
+        .join(",");
     return (
       <div className="page-container">
         <h1 className="font-serif text-title text-ink">Compare ACOs</h1>
+        <p className="mt-3 max-w-2xl text-lead">
+          Pick two to four ACOs to see them side by side, ranked against the same kind of peers.
+        </p>
         {missing.length > 0 && <p className="mt-4">{unfound}</p>}
-        <p className="mt-4">
-          Tick two to four ACOs in{" "}
-          <Link href="/" className="font-semibold text-accent">
-            the list
-          </Link>{" "}
-          to compare them.
+        <div className="mt-6 max-w-xl">
+          <AcoSearch
+            key={`${year}-${ids.join(",")}`}
+            acos={acosIn(year)
+              .filter((a) => !ids.includes(a.aco_id))
+              .map((a) => ({
+                id: a.aco_id,
+                name: a.aco_name,
+                states: a.service_area_states?.join(", ") ?? "Area not published",
+              }))}
+            hrefBase={{ prefix: `${base}${acos.map((a) => `${a.aco_id},`).join("")}`, suffix: "" }}
+            placeholder={acos.length ? "Add another ACO" : "Add an ACO by name or ID"}
+          />
+        </div>
+        {acos.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {acos.map((a) => (
+              <li
+                key={a.aco_id}
+                className="flex items-center gap-2 rounded-full border bg-accent-soft py-1.5 pr-2 pl-4 text-footer font-medium text-ink"
+              >
+                {a.aco_name}
+                <Link
+                  href={without(a.aco_id)}
+                  aria-label={`Remove ${a.aco_name}`}
+                  className="rounded-full px-2 text-subtle hover:text-ink"
+                >
+                  ×
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-6">
+          <YearSwitch
+            links={YEARS.map((y) => ({ year: y, href: compareHref(ids.filter(Boolean), y) }))}
+            current={year}
+          />
+        </div>
+        <p className="mt-8 max-w-2xl text-footer text-subtle">
+          You can also tick ACOs in{" "}
+          <Link href={acosHref(year)} className="font-semibold text-accent">
+            the full list
+          </Link>
+          , or press Compare on any ACO&apos;s page.
         </p>
       </div>
     );
@@ -134,7 +186,7 @@ export default async function Compare({
   const cohort = (a: AcoYear) => (a.current_start_date >= "2024-01-01" ? "new" : "old");
   const caveats = [
     new Set(acos.map(cohort)).size > 1 &&
-      "some agreements began before 2024 and use different benchmark and risk-cap rules",
+      "some contracts began before 2024 and follow different rules for targets and risk scores",
     new Set(acos.map((a) => a.track)).size > 1 &&
       "tracks differ, so sharing rates and limits differ",
     acos.some((a) => a.mid_year_termination) && "one left the program mid-year",
@@ -153,11 +205,11 @@ export default async function Compare({
   const alike =
     pairs.length === 1
       ? near === 1
-        ? "Yes: at least one is among the other's 30 closest ACOs on these shares."
-        : "No: neither is among the other's 30 closest ACOs on these shares."
+        ? "Yes. At least one is among the other's 30 closest matches on these shares."
+        : "Not really. Neither is among the other's 30 closest matches on these shares."
       : near === 0
-        ? "No: none of these are among each other's 30 closest ACOs on these shares."
-        : `${near === pairs.length ? "Yes" : "Some do"}: ${near} of ${pairs.length} pairs are among each other's 30 closest ACOs on these shares.`;
+        ? "Not really. None of them is among another's 30 closest matches on these shares."
+        : `${near === pairs.length ? "Yes" : "Some do"}. ${near} of ${pairs.length} pairs are among each other's 30 closest matches on these shares.`;
 
   const matches = full.map((c) => ({
     ...c,
@@ -170,10 +222,10 @@ export default async function Compare({
   return (
     <div className="page-container">
       <Link
-        href={year === YEARS[0] ? "/" : `/year/${year}`}
+        href={acosHref(year)}
         className="text-link font-semibold text-accent underline-offset-4 hover:underline"
       >
-        ← All PY{year} ACOs
+        ← All ACOs, {year}
       </Link>
       <h1 className="mt-4 font-serif text-title text-ink">
         {acos.length} ACOs, side by side, PY{year}
@@ -193,7 +245,7 @@ export default async function Compare({
           return (
             <div key={aco.aco_id} className="rounded-card bg-accent-soft p-6">
               <Link
-                href={`/aco/${aco.aco_id}/${year}`}
+                href={acoHref(aco.aco_id, year)}
                 className="font-semibold text-ink underline-offset-4 hover:underline"
               >
                 {aco.aco_name}
@@ -224,7 +276,7 @@ export default async function Compare({
 
       <Section
         title="Where each one stands"
-        intro={`Percentile against ${against.text}; 100 is best. Rates are as published. The best of the group is marked Best.`}
+        intro={`Each is ranked against ${against.text}, where 100 is best. Rates are as CMS published them, and the best of the group is marked Best.`}
         source={`CMS results_${year}.csv, PY${year} (${METRICS.map((m) => m.field).join(", ")}).`}
       >
         <nav aria-label="Compare against" className="mb-6">
@@ -334,7 +386,7 @@ export default async function Compare({
 
       <Section
         title="Do they serve similar people?"
-        intro={`${alike} Where they differ, so will admissions, SNF stays and ED visits, for reasons that aren't performance.`}
+        intro={`${alike} Where they differ, so will admissions, nursing-facility stays and ER visits, for reasons that aren't performance.`}
         source={`CMS results_${year}.csv, PY${year} (N_Ben_Age, N_Ben_Female, Perc_Dual, Perc_LTI, N_AB_Year by enrollment type).`}
       >
         <ul className="grid gap-4 sm:grid-cols-2 md:hidden">
@@ -388,7 +440,7 @@ export default async function Compare({
 
       <Section
         title="What each could learn from the others"
-        intro="Net savings to the ACO if it matched the best rate in this group on admissions, SNF stays, SNF length of stay and ED visits, under the program's payment rules. A quarter of avoided spend is assumed to return as other care, and the benchmark is held fixed, though benchmarks tend to fall when admissions do. Not a forecast, and only as fair as the populations are alike."
+        intro="How much more each would keep, after the payment rules, if it matched the best of this group on hospital admissions, nursing-facility stays and length of stay, and ER visits. I assume a quarter of the avoided spending comes back as other care, and I hold the spending target still, though targets tend to fall when admissions do. Not a forecast, and only as fair as their patients are alike."
         source={`CMS results_${year}.csv, PY${year} (ADM, P_SNF_ADM, SNF_LOS, P_EDV_Vis, P_EDV_Vis_HOSP, CapAnn_INP_All, CapAnn_SNF), run through the payment rules in packages/mssp-rules.`}
       >
         <ul className="grid gap-4 md:grid-cols-2">

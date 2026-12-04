@@ -51,25 +51,29 @@ const LEVERS: { key: LeverKey; metric: MetricKey }[] = [
 ];
 type Preset = "year" | 50 | 75 | 90;
 const PRESETS: { at: Preset; label: string; note: string }[] = [
-  { at: "year", label: "One strong year", note: "Best tenth of one-year improvements" },
-  { at: 50, label: "Peer median", note: "50th percentile" },
-  { at: 75, label: "Top quarter", note: "75th percentile" },
-  { at: 90, label: "Best in class", note: "90th percentile" },
+  {
+    at: "year",
+    label: "One strong year",
+    note: "As much as the best tenth of ACOs improve in a year",
+  },
+  { at: 50, label: "The typical peer", note: "Its peers' median" },
+  { at: 75, label: "Top quarter", note: "Better than 3 in 4 peers" },
+  { at: 90, label: "Best tenth", note: "Better than 9 in 10 peers" },
 ];
 /** Index into the 0–100 quantiles of yearly change. Every lever here is better lower. */
 const STRONG_YEAR = 10;
 
 const RULES: Record<PaymentResult["rule"], string> = {
-  sharing_rate: "the sharing rate",
-  payment_limit: "the payment limit",
-  loss_rate: "the shared loss rate",
-  loss_limit: "the loss limit",
-  below_minimum_savings_rate: "the minimum savings rate",
-  within_minimum_loss_rate: "the minimum loss rate",
-  quality_not_met: "the quality standard",
-  guardrail_no_savings: "the guardrail",
-  one_sided_no_losses: "one-sided risk",
-  no_gap: "no gap",
+  sharing_rate: "its share of savings",
+  payment_limit: "the cap on payments",
+  loss_rate: "its share of the overspend",
+  loss_limit: "the cap on losses",
+  below_minimum_savings_rate: "the bar it has to clear",
+  within_minimum_loss_rate: "the margin before losses count",
+  quality_not_met: "the quality bar",
+  guardrail_no_savings: "a CMS guardrail",
+  one_sided_no_losses: "a contract with no losses owed",
+  no_gap: "nothing, with no gap",
 };
 const STANDARDS: [QualityStandard, string][] = [
   ["met", "Standard met"],
@@ -162,7 +166,7 @@ export function Opportunity(props: OpportunityProps) {
   if (ended || peerCount === 0 || rows.every((r) => r.s === null)) {
     return (
       <section className="mt-14">
-        <h2 className="font-serif text-heading text-ink">What closing the gap is worth</h2>
+        <h2 className="font-serif text-heading text-ink">What catching up is worth</h2>
         <p className="mt-4 rounded-card border p-4">
           {ended
             ? "This ACO left the program mid-year, so scenarios aren't available."
@@ -196,11 +200,11 @@ export function Opportunity(props: OpportunityProps) {
 
   return (
     <section className="mt-16">
-      <h2 className="font-serif text-heading text-ink">What closing the gap is worth</h2>
+      <h2 className="font-serif text-heading text-ink">What catching up is worth</h2>
       <p className="mt-2 max-w-3xl">
-        Targets are rates its peers already reach, or the improvement ACOs have actually made in a
-        year. Pick a standard, or set a percentile for each lever. The payment rules then decide
-        what the ACO keeps.
+        Pick a target its peers already hit, or the kind of gain ACOs really make in a good year. Or
+        drag each slider yourself. The program&apos;s payment rules then work out how much more the
+        ACO would keep.
       </p>
 
       <div
@@ -273,7 +277,7 @@ export function Opportunity(props: OpportunityProps) {
                     className={`text-footer ${reach.hard ? "font-medium text-low" : "text-subtle"}`}
                   >
                     {reach.text}
-                    {reach.hard ? ". Treat as a multi-year goal." : "."}
+                    {reach.hard ? ". More than a year's work." : "."}
                   </p>
                 )}
                 {caught && <p className="text-footer text-subtle">{caught}</p>}
@@ -285,7 +289,7 @@ export function Opportunity(props: OpportunityProps) {
         <div className="lg:border-l lg:pl-8">
           <div aria-live="polite">
             <p className="text-link font-semibold text-accent">
-              Net savings{" "}
+              What the ACO would keep{" "}
               {Object.keys(custom).length
                 ? "at your targets"
                 : label
@@ -309,15 +313,15 @@ export function Opportunity(props: OpportunityProps) {
           {preset === 75 && Object.keys(custom).length === 0 && (
             <p className="mt-3 text-footer text-subtle">
               {listed === null
-                ? "The ACO list shows no upside for this ACO, because nobody serves similar enough people for a fair comparison."
+                ? "The ACO list shows no upside for this ACO, because no ACO serves people similar enough to compare fairly."
                 : Math.abs(listed - result.change) < 1
-                  ? "The same figure is on the ACO list."
-                  : `The ACO list shows ${signed(compactDollars(listed), listed)}: the smaller of this against similar contracts and against similar patients.`}
+                  ? "The ACO list shows the same figure."
+                  : `The ACO list shows ${signed(compactDollars(listed), listed)}. It uses whichever is smaller: this against similar contracts, or against similar patients.`}
             </p>
           )}
 
           <div className="mt-8">
-            <p className="text-sm font-semibold text-ink">Gross savings rate</p>
+            <p className="text-sm font-semibold text-ink">Savings rate, before the rules</p>
             <div className="relative mt-9 mb-9 h-2 rounded-full bg-slot">
               <span
                 className="absolute inset-y-0 rounded-full bg-accent/30 transition-all duration-500 motion-reduce:transition-none"
@@ -331,7 +335,7 @@ export function Opportunity(props: OpportunityProps) {
                 className="absolute top-5 -translate-x-1/2 text-footer whitespace-nowrap text-muted-foreground"
                 style={{ left: `clamp(3.5rem, ${at(msr)}, calc(100% - 3.5rem))` }}
               >
-                Minimum {percent(msr)}
+                Bar {percent(msr)}
               </span>
               <span
                 className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink"
@@ -345,22 +349,22 @@ export function Opportunity(props: OpportunityProps) {
             <p className="text-sm tabular-nums">
               {percent(before)} now → <strong className="text-ink">{percent(after)}</strong>.{" "}
               {after >= msr
-                ? "Clears the minimum savings rate."
-                : `${compactDollars((msr - after) * result.scenarioBenchmark)} short of the minimum savings rate.`}{" "}
-              Payment is decided by {RULES[result.scenario.rule]}.
+                ? "Clears the bar to share savings."
+                : `${compactDollars((msr - after) * result.scenarioBenchmark)} short of the bar to share savings.`}{" "}
+              What it&apos;s paid comes down to {RULES[result.scenario.rule]}.
             </p>
           </div>
 
           <dl className="mt-6 space-y-1 border-t pt-4 text-sm tabular-nums">
             {[
-              ["Spend change", result.spendChange],
-              ["Benchmark change", result.benchmarkChange],
-              ["Medicare's net", result.scenario.medicareNet],
+              ["Change in spending", result.spendChange],
+              ["Change in target", result.benchmarkChange],
+              ["Medicare keeps", result.scenario.medicareNet],
             ].map(([name, v]) => (
               <div key={name} className="flex justify-between">
                 <dt>{name}</dt>
                 <dd className="text-ink">
-                  {name === "Medicare's net"
+                  {name === "Medicare keeps"
                     ? compactDollars(v as number)
                     : signed(compactDollars(v as number), v as number)}
                 </dd>
@@ -371,13 +375,13 @@ export function Opportunity(props: OpportunityProps) {
           {result.observed && (
             <div className="mt-5 rounded-md bg-slot p-4 text-footer text-muted-foreground">
               <p className="font-semibold text-ink">
-                Reality check: {compactDollars(result.observed.net)}
+                If the target falls too: {compactDollars(result.observed.net)}
               </p>
               <p className="mt-1">
-                Net savings if gross moved the way it has across ACOs, range{" "}
-                {compactDollars(result.observed.low)} to {compactDollars(result.observed.high)}.
-                Benchmarks tend to fall when admissions do, which the main figure holds fixed. An
-                association, and it leaves out SNF length of stay.
+                When ACOs cut admissions, their targets tend to fall too, which the main figure
+                ignores. Allowing for that, the range is {compactDollars(result.observed.low)} to{" "}
+                {compactDollars(result.observed.high)}. It&apos;s a pattern across ACOs, and it
+                can&apos;t price nursing-facility length of stay.
               </p>
             </div>
           )}
@@ -389,19 +393,19 @@ export function Opportunity(props: OpportunityProps) {
           )}
           {result.scenario.lossLimitBasis === "benchmark_only" && (
             <p className="mt-3 text-footer text-muted-foreground">
-              The real loss could be smaller: the revenue-based loss limit can&apos;t be applied
-              because participant revenue isn&apos;t public.
+              The real loss could be smaller. There&apos;s a cap tied to the ACO&apos;s own revenue,
+              and CMS doesn&apos;t publish that revenue.
             </p>
           )}
           {baseline.payment.guardrail && (
             <p className="mt-3 text-footer text-muted-foreground">
-              CMS&apos;s guardrail applied this year. The scenario keeps it in force, so it
-              can&apos;t show new shared savings.
+              A CMS guardrail applied this year. It stays on here, so no extra savings get shared.
             </p>
           )}
           {!matches && (
             <p className="mt-3 text-footer text-muted-foreground">
-              The starting point is the engine&apos;s figure; CMS reports {dollars(published)}.
+              This starts from my copy of the payment rules. CMS&apos;s own figure is{" "}
+              {dollars(published)}.
             </p>
           )}
         </div>
@@ -409,14 +413,15 @@ export function Opportunity(props: OpportunityProps) {
 
       <details className="mt-4 rounded-card border p-6">
         <summary className="cursor-pointer font-semibold text-accent">
-          Quality, risk coding, program cost and assumptions
+          More levers: quality, risk coding, program cost and assumptions
         </summary>
         <div className="mt-6 grid gap-10 md:grid-cols-2">
           <fieldset>
             <legend className="font-serif text-xl text-ink">Quality</legend>
             <p className="pt-2 text-footer text-subtle">
-              A threshold. Above the standard, a higher score doesn&apos;t raise shared savings.
-              Whether the standard is met depends on more than the total score, so choose it here.
+              Quality works like a gate. Once an ACO is over the bar, a higher score doesn&apos;t
+              raise its share. Meeting the bar depends on more than the total score, so pick the
+              outcome here.
             </p>
             <div className="mt-3 flex flex-wrap gap-4">
               <label className="text-footer font-medium text-ink">
@@ -460,9 +465,9 @@ export function Opportunity(props: OpportunityProps) {
           <fieldset>
             <legend className="font-serif text-xl text-ink">Risk coding</legend>
             <p className="pt-2 pb-3 text-footer text-subtle">
-              Accurate, complete documentation only, so peers&apos; coding isn&apos;t used as a
-              target. It raises the benchmark, not spend, and diagnoses count toward the next
-              year&apos;s score.{" "}
+              This is about recording diagnoses accurately and completely, so peers&apos; coding
+              isn&apos;t a target. Better coding raises the spending target, not spending, and it
+              counts toward next year&apos;s score.{" "}
               {cap
                 ? `The cap is weighted demographic growth (${signed(percent(cap.cap - 1.03), cap.cap - 1.03)}) plus 3 points, or ${signed(percent(cap.cap - 1), cap.cap - 1)}. Risk growth counted toward the benchmark is ${signed(percent(cap.aggregate - 1), cap.aggregate - 1)}.${cap.capped ? " This ACO is at the cap, so more coding adds little or nothing." : ""}`
                 : "Not available: CMS's cap needs inputs that aren't published for this ACO."}
@@ -504,9 +509,9 @@ export function Opportunity(props: OpportunityProps) {
             />
             <span className="block text-footer text-subtle">
               An assumption. The range varies it from 10% to 50%. Public county data couldn&apos;t
-              settle it. Studies of SNF stays read so far run from nothing coming back to about
-              half, and none puts dollars on what replaces a hospital stay. Rules and method:
-              docs/methods/aco-returning-care.md.
+              settle it. Studies of nursing-facility stays read so far run from nothing coming back
+              to about half, and none puts dollars on what replaces a hospital stay. Rules and
+              method: docs/methods/aco-returning-care.md.
             </span>
           </label>
 
@@ -539,9 +544,9 @@ export function Opportunity(props: OpportunityProps) {
       <p className="mt-3 max-w-3xl text-footer text-subtle">
         Calculated under the program&apos;s rules for {count(baseline.personYears)} person-years,
         not a forecast. Each lever&apos;s bar is gross savings on its own; together they can differ,
-        because fewer admissions also mean fewer SNF stays. The range covers the returning-care
-        assumption and the ED estimate only. How far ACOs move in a year is measured against the
-        national median change, PY2022–25.
+        because fewer admissions also mean fewer nursing-facility stays. The range covers the
+        returning-care assumption and the ED estimate only. How far ACOs move in a year is measured
+        against the national median change, PY2022–25.
       </p>
     </section>
   );

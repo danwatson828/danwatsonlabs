@@ -1,6 +1,6 @@
-import { ListPage } from "@/components/list-page";
+import { OverviewPage } from "@/components/overview-page";
 import { YEARS } from "@/lib/types";
 
 export default function Home() {
-  return <ListPage year={YEARS[0]} />;
+  return <OverviewPage year={YEARS[0]} />;
 }

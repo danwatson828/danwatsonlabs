@@ -56,10 +56,10 @@ describe("an ACO's local market", () => {
   });
 
   it("says which measures are left out, and why", () => {
-    expect(notShown(verdicts, false)).toEqual({ failed: ["ED visits", "Total spend"], stale: [] });
+    expect(notShown(verdicts, false)).toEqual({ failed: ["ER visits", "Total spend"], stale: [] });
     expect(notShown(verdicts, true)).toEqual({
-      failed: ["ED visits", "Total spend"],
-      stale: ["SNF length of stay"],
+      failed: ["ER visits", "Total spend"],
+      stale: ["Nursing-facility length of stay"],
     });
   });
 
@@ -117,9 +117,9 @@ describe("what it says in words", () => {
   it("lowers a label inside a sentence, but not an abbreviation", () => {
     expect(Object.values(MARKET_LABELS).map(inSentence)).toEqual([
       "admissions",
-      "SNF stays",
-      "SNF length of stay",
-      "ED visits",
+      "nursing-facility stays",
+      "nursing-facility length of stay",
+      "ER visits",
       "total spend",
     ]);
   });
