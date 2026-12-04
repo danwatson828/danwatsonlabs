@@ -496,8 +496,9 @@ export function Opportunity(props: OpportunityProps) {
             />
             <span className="block text-footer text-subtle">
               An assumption. The range varies it from 10% to 50%. Public county data couldn&apos;t
-              settle it. One study of SNF stays works out to 33% to 49%, and none read so far covers
-              hospital stays. Rules and method: docs/methods/aco-returning-care.md.
+              settle it. Studies of SNF stays read so far run from nothing coming back to about
+              half, and none puts dollars on what replaces a hospital stay. Rules and method:
+              docs/methods/aco-returning-care.md.
             </span>
           </label>
 

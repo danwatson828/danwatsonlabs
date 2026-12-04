@@ -1,6 +1,6 @@
 # How much avoided care comes back?
 
-**Status:** Fit and read. **The assumption stays at 25%, 10% to 50%, for both levers.** The county estimate failed a rule for each. One published study qualifies for SNF and points higher, and none for inpatient.
+**Status:** Fit and read. **The assumption stays at 25%, 10% to 50%, for both levers.** The county estimate failed a rule for each. Published SNF studies disagree, from nothing coming back to about half, and which of them count turns on a rule added after reading the first two. No study read prices what replaces a hospital stay.
 
 Code: `pipelines/aco/returning.py`. Data: `data/aco/county_spend.parquet`. Results: `returning_care` in `data/aco/model_results.json`, refit in CI.
 
@@ -83,7 +83,7 @@ Two defaults instead of one, inpatient and SNF, each with a source line or the w
 
 # Results
 
-Fit 2026-12-03, once, after everything above was written. No rule was changed after the fit. One rule for studies was added, and it's marked.
+Fit 2026-12-03, once, after everything above was written. No rule was changed after the fit. Studies were read in two passes, both on that date. One rule for studies was added after the first, and it's marked.
 
 ## County estimate
 
@@ -110,42 +110,81 @@ Both would have changed nothing even with every rule passed, because both are be
 
 ## Published studies
 
-| Study                                                                                                        | Lever | What its tables give                                                                                                                                                            | Counts?                     |
-| ------------------------------------------------------------------------------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| [SNF copayments, Health Services Research 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6863243/), Table 4  | SNF   | Instrumental variable, 291,134 stays. One more SNF day: SNF payment +$591 (585 to 596), Part A payments over 90 days +$396 (361 to 431). Returned share 1 − 396 ÷ 591 = **33%** | Yes. The only one           |
-| [Mandatory joint replacement bundles, NEJM 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6504974/), Table 3 | SNF   | Difference-in-differences. SNF −$527 (−611 to −443). Everything outside inpatient and SNF adds to −$242, most of it rehabilitation hospitals (−$227). Returned share −46%       | No, by the rule added below |
+Two searches of PubMed Central, through NCBI's E-utilities, on top of the web searches of the first pass. All 84 titles were screened.
 
-### What the one SNF study can and can't say
+| Search             | Terms                                                                                                                                                                                                                                                                                     | Found |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| SNF and post-acute | `("skilled nursing"[Title] OR "post-acute"[Title] OR "postacute"[Title]) AND Medicare[Abstract] AND ("difference-in-differences"[Abstract] OR "instrumental variable"[Abstract]) AND (spending[Abstract] OR payments[Abstract]) AND ("total"[Abstract])`                                  | 69    |
+| Admissions         | `("admissions"[Title] OR "hospitalization"[Title] OR "observation"[Title]) AND Medicare[Abstract] AND ("difference-in-differences"[Abstract] OR "instrumental variable"[Abstract] OR randomized[Abstract]) AND "total Medicare"[Abstract] AND (spending[Abstract] OR payments[Abstract])` | 15    |
+
+### Meet the four rules
+
+All three are about SNF.
+
+| Study                                                                                                        | What its tables give                                                                                                                                 | Returned share                                        | Added rule, below |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------- |
+| [SNF copayments, Health Services Research 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6863243/), Table 4  | Instrumental variable, 291,134 stays. One more SNF day: SNF payment +$591 (585 to 596), Part A payments over 90 days +$396 (361 to 431)              | 1 − 396 ÷ 591 = **33%**                               | Meets it          |
+| [Hospital-owned SNFs, 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5127756/), Tables 6 and 7               | Instrumental variable, 827,513 people in 2009. 30 days: SNF −$2,871 (SE 59), total −$2,882 (98). Six months: SNF −$3,858 (151), total −$4,196 (325)  | 1 − 2,882 ÷ 2,871 = **0%**, and **−9%** at six months | Misses it         |
+| [Mandatory joint replacement bundles, NEJM 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6504974/), Table 3 | Difference-in-differences. SNF −$527 (−611 to −443). Everything outside inpatient and SNF adds to −$242, most of it rehabilitation hospitals (−$227) | **−46%**                                              | Misses it         |
+
+### The rule added after reading, and what it costs
+
+**The policy must act on the lever, not on the categories the returned share is measured in.** I added this after seeing the bundle study's numbers. Bundled payment rewards hospitals for lower rehabilitation and long-term hospital spend as well as SNF, so their fall isn't a reply to fewer SNF days.
+
+The hospital-owned SNF study was read later, and whether it meets that rule is a judgment I made knowing its numbers. I say it misses. Who owns the SNF can change home health and discharge planning directly, not only through a shorter stay. The argument on the other side is real: the shorter stays MSSP ACOs got came mostly from changing care within the same SNFs ([MSSP study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5415671/)), which is closer to that study than to a copayment.
+
+The rule can also be read more strictly: other spending may change only through the lever. Then the copayment study goes too, because its own check moves (below).
+
+| Reading                   | Studies that count   | What the rules above say                     | Median PY2025 upside     |
+| ------------------------- | -------------------- | -------------------------------------------- | ------------------------ |
+| Four rules as first set   | 33%, 0% or −9%, −46% | SNF base is the median, **about 0%**         | Toward $4.3M, from $3.7M |
+| Added rule, **used**      | 33%                  | One study isn't enough. The assumption stays | $3.7M                    |
+| Added rule, read strictly | None                 | The assumption stays                         | $3.7M                    |
+
+$4.3M is 0% on both levers. The first reading would move SNF only, so it lands somewhere between.
+
+So the added rule decides the SNF answer. It can only take a pass away, and here it keeps the smaller upside. That makes it cautious. It doesn't make it right: the two studies it removes both say less comes back than the app assumes.
+
+### What the copayment study can and can't say
 
 - It covers the last days of a stay, for people partway through a benefit period who aren't dually eligible. It isn't about people who never go to a SNF.
-- It counts Part A only, so any outpatient or physician care that returns is missing. It also counts readmissions, which this app puts on the admissions lever.
+- It counts Part A only, so any outpatient or physician care that returns is missing. It also counts readmissions, which this app puts on the admissions lever. The hospital-owned SNF study counts readmissions too, and doesn't itemize its total beyond inpatient, SNF and home health.
 - **Its own check moves.** The payment for the hospital stay before the SNF should not depend on SNF days, and the authors say so. It rises $97 (78 to 115). Taken out of the $396, the returned share would be 1 − 299 ÷ 591 = **49%**.
-- So 33% is a figure to show beside the assumption. It isn't strong enough to be the base, and the rule says one study can't be.
+- So 33% to 49% is the high end of what's been read, not the finding.
 
-### The rule added after reading
+### Read, and miss one of the four rules
 
-**The policy must act on the lever, not on the categories the returned share is measured in.** Bundled payment rewards hospitals for lower rehabilitation and long-term hospital spend as well as SNF, so their fall isn't a reply to fewer SNF days. I added this after seeing that study's numbers. Without it, the two studies would have given a median of −6%, and the assumption would have dropped and every upside in the app risen. A rule added late may only take a pass away, and this one does.
+| Study                                                                                         | Lever     | Rule missed                                                                                                        | What it shows anyway                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Medicare audits of admissions, QJE 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11031258/) | Inpatient | 3. No other or total Medicare spending                                                                             | Something does come back. After the two-midnight rule (Table IV), Florida emergency patients arriving after midnight were 0.7 points less likely to be admitted and 0.7 points more likely to be kept under observation. By count, each deterred admission became an observation stay. No dollars |
+| [Home hospitalization, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9307069/)               | Inpatient | 2. One site, matched, not causal                                                                                   | Most of its costs weren't Medicare payments                                                                                                                                                                                                                                                       |
+| [Stroke and hip fracture, 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3627731/)            | SNF       | 3. The instrumental variable covers total post-acute payments, and SNF's own payment is only an unadjusted average | SNF against home costs $8,944 more for hip fracture and $11,505 more for stroke, over 120 days. Set against the unadjusted SNF difference ($11,040 and $11,967), 19% and 4% would come back. Reading it as a miss was decided after seeing that                                                   |
+| [MSSP and post-acute care, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5415671/)           | Both      | 3. No physician, outpatient or total spending                                                                      | The 2012 ACOs in 2014, per person: inpatient −$77, SNF −$75, home health −$14. The authors say it can't show substitution. Savings on all spending are rewarded, so it would miss the added rule too                                                                                              |
+| [Hospitals buying post-acute care, 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6081263/)   | SNF       | 3. Its total is the hospital stay and first post-acute stay only                                                   |                                                                                                                                                                                                                                                                                                   |
+| [SNF bundles, BPCI Model 3, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8649071/)          | SNF       | No effect on the lever to divide by                                                                                | SNF +$61 (−25 to 146), total −$79 (−188 to 31)                                                                                                                                                                                                                                                    |
+
+Two of these, stroke and hip fracture and the MSSP study, lean the same way as the two the added rule removed: little comes back. Neither can be counted.
 
 ### Not read
 
-None of these counts until its full text and tables are read. The sites that hold them turned away automated readers, or the papers are PDFs. No check meant to stop automated readers was bypassed.
+None of these counts until its full text and tables are read. NCBI's official feed holds only the abstracts of those in PubMed Central, and their web pages turn away automated readers. The rest are PDFs. No check meant to stop automated readers was bypassed.
 
-| Study                                                                                                                                                                                                                                                              | Why it matters                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Werner 2019, JAMA Internal Medicine, [PMC6503560](https://pmc.ncbi.nlm.nih.gov/articles/PMC6503560/). Home health against SNF                                                                                                                                      | The closest design to a SNF stay avoided altogether. Abstract only |
-| McWilliams 2017, JAMA Internal Medicine. MSSP and post-acute care                                                                                                                                                                                                  | The same program as this app                                       |
-| Finkelstein 2018, JAMA, [PMC6142993](https://pmc.ncbi.nlm.nih.gov/articles/PMC6142993/). Randomized joint replacement bundles                                                                                                                                      | Also a bundle, so the added rule would likely leave it out         |
-| Shi 2024, Quarterly Journal of Economics, [PMC11031258](https://pmc.ncbi.nlm.nih.gov/articles/PMC11031258/). Medicare audits of admissions                                                                                                                         | The best candidate for the inpatient lever                         |
-| [PMC6547121](https://pmc.ncbi.nlm.nih.gov/articles/PMC6547121/), [PMC6232507](https://pmc.ncbi.nlm.nih.gov/articles/PMC6232507/), [PMC5975159](https://pmc.ncbi.nlm.nih.gov/articles/PMC5975159/), [PMC9307069](https://pmc.ncbi.nlm.nih.gov/articles/PMC9307069/) | Found by search, not opened                                        |
-| CMS evaluations: Pioneer SNF waiver, BPCI                                                                                                                                                                                                                          | Both publish spending by category                                  |
+| Study                                                                                                                                                                                                                          | Why it matters                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Werner 2019, [PMC6503560](https://pmc.ncbi.nlm.nih.gov/articles/PMC6503560/). Home health against SNF                                                                                                                          | The closest design to a SNF stay avoided altogether, with an instrumental variable |
+| [PMC6232404](https://pmc.ncbi.nlm.nih.gov/articles/PMC6232404/). Medicare reviews of short admissions                                                                                                                          | The best candidate left for inpatient                                              |
+| [PMC7740854](https://pmc.ncbi.nlm.nih.gov/articles/PMC7740854/) and [PMC5975159](https://pmc.ncbi.nlm.nih.gov/articles/PMC5975159/), [PMC6232507](https://pmc.ncbi.nlm.nih.gov/articles/PMC6232507/). ACOs and post-acute care | ACOs are paid on all spending, so the added rule would likely leave them out       |
+| Finkelstein 2018, [PMC6142993](https://pmc.ncbi.nlm.nih.gov/articles/PMC6142993/), [PMC6547121](https://pmc.ncbi.nlm.nih.gov/articles/PMC6547121/), [PMC7656279](https://pmc.ncbi.nlm.nih.gov/articles/PMC7656279/)            | Bundles, so the added rule would likely leave them out                             |
+| [NBER w25017](https://www.nber.org/papers/w25017). The three-day rule                                                                                                                                                          | Acts on SNF stays directly. A PDF                                                  |
+| CMS evaluations: Pioneer SNF waiver, BPCI                                                                                                                                                                                      | Both publish spending by category. PDFs                                            |
 
-Set aside from their abstracts, not read: Levine 2020 (home hospital, not Medicare spending) and Poon 2021 (two-midnight rule).
+Set aside from their abstracts, not read: Levine 2020 (home hospital, not Medicare spending), Poon 2021 (two-midnight rule), [closing hospital-based SNFs, 2005](https://pmc.ncbi.nlm.nih.gov/articles/PMC1361227/) (propensity scores, not a design rule 2 allows; it found total spending rose slightly).
 
 **For inpatient, no study read qualifies.**
 
 ## What this decides
 
 1. The defaults don't change: 25%, 10% to 50%, for both levers.
-2. The app may say why, and may show 33% (49% without the study's own check) beside the SNF half of the assumption. It may not use either.
-3. What's at stake: the median PY2025 upside is $3.7M at 25%. It would be $3.3M at 33% and $2.6M at 49% if both levers moved, and less of a drop if only SNF did. The reality check stays at $1.5M, because it doesn't use this number.
-4. The next thing that could move it is reading Werner 2019 and Shi 2024 in full.
+2. The app may say that the SNF studies read so far run from nothing coming back to about half, and that none prices what replaces a hospital stay. It may not use any of them. It said only "33% to 49%" until this pass, which was the high end alone.
+3. What's at stake: the median PY2025 upside is $3.7M at 25%. Moving both levers, it's $4.3M at 0%, $3.3M at 33% and $2.6M at 49%. The reality check stays at $1.5M, because it doesn't use this number.
+4. The assumption is inside the range of what's been read, and still unsourced. The next thing that could move it is reading Werner 2019 in full, and a study that puts dollars on an admission that becomes an observation stay.
