@@ -14,23 +14,19 @@ import {
   METRICS,
   MIN_PEERS,
   ordinal,
-  peersOn,
   show,
   spread,
-  standing,
   type Basis,
   type Criterion,
   type MetricKey,
   type Mine,
   type Row,
-  type Standing,
 } from "@/lib/performance";
 import type { Year } from "@/lib/types";
-import { parseView, viewPatch, type View } from "@/lib/view";
-import { Opportunity, type OpportunityProps } from "./opportunity";
+import { viewPatch, type View } from "@/lib/view";
 import { PercentileStrip } from "./percentile-strip";
 import { Swarm } from "./swarm";
-import { useQuery } from "./use-query";
+import { useStandings } from "./use-standings";
 
 interface Props {
   id: string;
@@ -39,7 +35,7 @@ interface Props {
   mine: Mine;
   /** What each measure's proof concluded. Measures with none were never candidates. */
   proof: Partial<Record<MetricKey, Proof>>;
-  scenario: Omit<OpportunityProps, "standings" | "peerCount">;
+  personYears: number;
 }
 
 export interface Proof {
@@ -88,35 +84,11 @@ function Chip({
   );
 }
 
-export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
-  const me = rows.find((r) => r.id === id)!;
-  const [query, update] = useQuery();
-  const available = useMemo<Record<Basis, boolean>>(
-    () => ({
-      contract: true,
-      patients: mine.similar !== null,
-      modeled: Object.values(me.expected).some((v) => v !== null),
-    }),
-    [me, mine],
-  );
-  const {
-    basis,
-    criteria,
-    metric: selected,
-  } = useMemo(() => parseView(query, available), [query, available]);
+export function Performance({ id, rows, year, mine, proof, personYears }: Props) {
+  const { me, query, update, available, view, peers, standings } = useStandings(id, rows, mine);
+  const { basis, criteria, metric: selected } = view;
   const change = (view: Partial<View>) => update(viewPatch(view));
 
-  const peers = useMemo(
-    () => peersOn(basis, me, rows, criteria, mine),
-    [basis, me, rows, criteria, mine],
-  );
-  const standings = useMemo(
-    () =>
-      Object.fromEntries(
-        METRICS.map((m) => [m.key, standing(me, peers, m, basis === "modeled", mine)]),
-      ) as Record<MetricKey, Standing | null>,
-    [me, peers, basis, mine],
-  );
   const comparisons = useMemo(
     () =>
       Object.fromEntries(
@@ -370,7 +342,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                     Against the typical peer:{" "}
                     <strong className="text-ink">
                       {signed(
-                        compactDollars((open.value - open.median) * scenario.baseline.personYears),
+                        compactDollars((open.value - open.median) * personYears),
                         open.value - open.median,
                       )}
                     </strong>{" "}
@@ -467,7 +439,26 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
         </div>
       </section>
 
-      <Opportunity {...scenario} standings={standings} peerCount={peers.length} />
+      <Link
+        href={`/aco/${id}/${year}/opportunity${kept && `?${kept}`}`}
+        className="group mt-14 flex items-center justify-between gap-6 rounded-card border p-6 transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <span>
+          <span className="block font-serif text-2xl text-ink">
+            What would catching up be worth?
+          </span>
+          <span className="mt-1 block">
+            Set targets from these {peers.length} peers, see what the ACO would keep, and what
+            running the work would cost.
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="text-accent transition-transform group-hover:translate-x-1"
+        >
+          →
+        </span>
+      </Link>
     </>
   );
 }

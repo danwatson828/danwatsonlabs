@@ -26,7 +26,11 @@ Medicare Shared Savings Program results are public, but CMS releases them as wid
 
 ### Screens
 
-Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Peers and upside, Payment, Quality, Its area, History. Headline numbers open their own history, and jargon words open a plain definition.
+Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Opportunity, Peers, Payment, Quality, Its area. There is no history tab: headline numbers open their own history (with the ACO's peer rank each year), and jargon words open a plain definition.
+
+### Opportunity
+
+The levers (admissions, nursing-facility stays and length of stay, ER visits, plus quality and risk coding), each with its worth under the payment rules and the common ways ACOs work on it. Below them, what the work would cost two ways, staff-led or software- and AI-assisted, with yearly cost, what the ACO keeps after it, return on cost, payback and break-even. Costs aren't in CMS's files: staff pay defaults to BLS median registered-nurse pay plus 30%, and staffing ratio, software price and setup are labelled placeholders the reader changes.
 
 ### ACO list
 
