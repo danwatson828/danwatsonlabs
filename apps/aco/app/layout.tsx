@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <header>
-          <SiteNav items={nav} label="Main" />
+          <SiteNav items={nav} label="Main" row />
         </header>
         <main id="content" tabIndex={-1} className="flex-1 pb-16 focus:outline-none">
           {children}

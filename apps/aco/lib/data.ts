@@ -22,7 +22,7 @@ import marketFile from "../../../data/aco/market.json";
 import measures from "../../../data/aco/json/quality/measures.json";
 import { grossModel, scenarioBaseline } from "./baseline";
 import { localMarket, type LocalMarket, type MarketYear } from "./market";
-import { fairReach, reachTopQuarter, type Reach } from "./match";
+import { fairReach, reachPreset, type Reach } from "./match";
 import {
   COMPOSITION,
   DEFAULT_CRITERIA,
@@ -80,8 +80,11 @@ export const GROSS_MODELS = [
 /** For pages that show one figure and no range. */
 export const HEADLINE_MODEL = GROSS_MODELS.slice(0, 1);
 
-/** The list's upside figure: the smaller of two bases. Null where there is no fair match. */
-export function upsideOf(r: AcoYear, year: Year): Reach | null {
+/**
+ * The list's upside figure: the smaller of two bases. Null where there is no fair match. The list
+ * prices the top quarter; the front page also gives the peer median and the best tenth.
+ */
+export function upsideOf(r: AcoYear, year: Year, percentile: 50 | 75 | 90 = 75): Reach | null {
   const all = performanceRows(year);
   const me = all.find((x) => x.id === r.aco_id);
   // Left mid-year: no full-year rates, so nothing to price.
@@ -89,12 +92,13 @@ export function upsideOf(r: AcoYear, year: Year): Reach | null {
   const baseline = scenarioBaseline(r);
   const mine = caseMixOf(r.aco_id, year);
   const against = (basis: Basis) =>
-    reachTopQuarter(
+    reachPreset(
       me,
       peersOn(basis, me, all, DEFAULT_CRITERIA, mine),
       baseline,
       ED_COST,
       HEADLINE_MODEL,
+      percentile,
     );
   return fairReach(against("contract"), against("patients"));
 }
