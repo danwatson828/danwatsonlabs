@@ -55,20 +55,29 @@ describe("baseline", () => {
     `);
   });
 
-  it("offers the risk lever only to agreements from 2024", () => {
+  it("offers the risk lever wherever CMS published its weights: PY2024 on, every agreement", () => {
     for (const r of Object.values(all).flat()) {
-      if (r.current_start_date < "2024-01-01") expect(riskProfile(r)).toBeUndefined();
+      const p = riskProfile(r);
+      if (r.performance_year < 2024) expect(p).toBeUndefined();
+      else if (p)
+        expect(p.rule).toBe(r.current_start_date >= "2024-01-01" ? "demographic" : "pathways");
     }
   });
 
   it.each([
-    ["2024", 6, 125, 140],
-    ["2025", 59, 305, 332],
+    ["2024", "demographic", 6, 125, 140],
+    ["2025", "demographic", 59, 305, 332],
     // The plan's pilot counted 63 at the cap in PY2025 by including ACOs with suppressed scores.
+    ["2024", "pathways", 90, 303, 336],
+    ["2025", "pathways", 31, 127, 140],
   ])(
-    "PY%s: %i at the risk cap, of %i with published inputs, of %i eligible",
-    (y, n, usable, of) => {
-      const eligible = all[y]!.filter((r) => r.current_start_date >= "2024-01-01");
+    "PY%s, %s cap: %i at the cap, of %i with published inputs, of %i eligible",
+    (y, rule, n, usable, of) => {
+      const eligible = all[y]!.filter((r) =>
+        rule === "demographic"
+          ? r.current_start_date >= "2024-01-01"
+          : r.current_start_date < "2024-01-01",
+      );
       const profiles = eligible.map(riskProfile).filter((p) => p !== undefined);
       expect(eligible).toHaveLength(of);
       expect([profiles.length, profiles.filter((p) => applyRiskCap(p).capped).length]).toEqual([

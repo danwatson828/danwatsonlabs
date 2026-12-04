@@ -27,6 +27,7 @@ const base: ScenarioBaseline = {
 
 const flat = (n: number) => ({ esrd: n, dis: n, agdu: n, agnd: n });
 const profile: RiskProfile = {
+  rule: "demographic",
   hccBy3: flat(1),
   hccPy: flat(1),
   demogBy3: flat(1),
@@ -165,7 +166,7 @@ describe("risk cap", () => {
 
   it("caps at the boundary: at exactly 3 points the cap applies", () => {
     const r = applyRiskCap({ ...profile, hccPy: flat(1.03) });
-    expect(r.capped).toBe(true);
+    expect(r.subject).toBe(true);
     expect(r.aggregate).toBeCloseTo(1.03, 10);
   });
 
@@ -176,7 +177,7 @@ describe("risk cap", () => {
   });
 
   it("demographic growth raises the cap", () => {
-    expect(applyRiskCap({ ...profile, demogPy: flat(1.02) }).cap).toBeCloseTo(1.05, 10);
+    expect(applyRiskCap({ ...profile, demogPy: flat(1.02) }).limit.agnd).toBeCloseTo(1.05, 10);
   });
 });
 
@@ -193,6 +194,24 @@ describe("risk coding", () => {
     const r = run({ riskScore: 0.1 }, withRisk);
     expect(r.benchmarkChange).toBeCloseTo(0.03 * 200 * M, 2);
     expect(r.riskCapped).toBe(true);
+  });
+
+  it("stops at 3 percent for each type on a 2019–23 agreement, with no demographic scores", () => {
+    const pathways: RiskProfile = {
+      rule: "pathways",
+      hccBy3: flat(1),
+      hccPy: { ...flat(1), agnd: 1.02 },
+      weights: { esrd: 0, dis: 0, agdu: 0.2, agnd: 0.8 },
+    };
+    const b = {
+      ...base,
+      payment: { ...base.payment, agreementStart: "2022-01-01" },
+      risk: pathways,
+    };
+    // agnd can add 1 point before 1.03, agdu all 3: 0.8 × 0.01 + 0.2 × 0.03 over 1.016.
+    const most = (0.8 * 1.03 + 0.2 * 1.03) / (0.8 * 1.02 + 0.2 * 1) - 1;
+    expect(run({ riskScore: 0.1 }, b).benchmarkChange).toBeCloseTo(most * 200 * M, 2);
+    expect(run({ riskScore: 0.03 }, b).benchmarkChange).toBeCloseTo(most * 200 * M, 2);
   });
 
   it("is refused when the cap inputs aren't published", () => {

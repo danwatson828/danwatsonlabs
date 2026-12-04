@@ -7,8 +7,8 @@ export type {
   QualityStandard,
   Track,
 } from "./types";
-export { applyRiskCap, ENROLLMENT_TYPES } from "./risk";
-export type { ByType, RiskProfile, RiskResult } from "./risk";
+export { applyRiskCap, ENROLLMENT_TYPES, riskHeadroom, riskRule } from "./risk";
+export type { ByType, EnrollmentType, RiskProfile, RiskResult, RiskRule } from "./risk";
 export { DEFAULT_OFFSET, runScenario } from "./scenario";
 export type {
   GrossModel,

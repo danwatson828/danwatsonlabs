@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  applyRiskCap,
   DEFAULT_OFFSET,
   percentileRank,
   runScenario,
@@ -26,6 +25,7 @@ import {
 } from "@/lib/performance";
 import { caughtUp, type Closing } from "@/lib/closing";
 import { Costs } from "./costs";
+import { RiskLever } from "./risk-lever";
 
 export interface OpportunityProps {
   standings: Record<MetricKey, Standing | null>;
@@ -41,6 +41,8 @@ export interface OpportunityProps {
   yearly: Record<string, { n: number; quantiles: number[] }>;
   /** How often ACOs this far behind caught up. Counts only. */
   closing: Closing;
+  /** Why the risk lever isn't offered, when it isn't. */
+  riskWhy: string;
 }
 
 type LeverKey = "admissions" | "snfStays" | "snfLengthOfStay" | "edVisits";
@@ -116,7 +118,7 @@ function track(change: number, yearly: { n: number; quantiles: number[] } | unde
 
 export function Opportunity(props: OpportunityProps) {
   const { standings, peerCount, baseline, published, matches, ended, listed } = props;
-  const { ed, observed, yearly, closing } = props;
+  const { ed, observed, yearly, closing, riskWhy } = props;
   const initial = baseline.payment.quality;
   const [preset, setPreset] = useState<Preset>(75);
   const [custom, setCustom] = useState<Targets>({});
@@ -200,7 +202,6 @@ export function Opportunity(props: OpportunityProps) {
   const largest = Math.max(1, ...rows.map((r) => Math.abs(alone[r.key])));
   const ordered = [...rows].sort((a, b) => alone[b.key] - alone[a.key]);
   const top = ordered[0]!;
-  const cap = baseline.risk && applyRiskCap(baseline.risk);
   const label = PRESETS.find((p) => p.at === preset);
   const pick = (at: Preset) => {
     setPreset(at);
@@ -431,9 +432,18 @@ export function Opportunity(props: OpportunityProps) {
           </div>
         </div>
 
+        <RiskLever
+          profile={baseline.risk}
+          why={riskWhy}
+          value={risk}
+          onChange={setRisk}
+          targetChange={result.benchmarkChange}
+          year={baseline.payment.performanceYear}
+        />
+
         <details className="mt-4 rounded-card border p-6">
           <summary className="cursor-pointer font-semibold text-accent">
-            More levers: quality, risk coding and assumptions
+            More levers: quality and assumptions
           </summary>
           <div className="mt-6 grid gap-10 md:grid-cols-2">
             <fieldset>
@@ -480,39 +490,6 @@ export function Opportunity(props: OpportunityProps) {
                   />
                 </label>
               </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className="font-serif text-xl text-ink">Risk coding</legend>
-              <p className="pt-2 pb-3 text-footer text-subtle">
-                This is about recording diagnoses accurately and completely, so peers&apos; coding
-                isn&apos;t a target. Better coding raises the spending target, not spending, and it
-                counts toward next year&apos;s score.{" "}
-                {cap
-                  ? `The cap is weighted demographic growth (${signed(percent(cap.cap - 1.03), cap.cap - 1.03)}) plus 3 points, or ${signed(percent(cap.cap - 1), cap.cap - 1)}. Risk growth counted toward the benchmark is ${signed(percent(cap.aggregate - 1), cap.aggregate - 1)}.${cap.capped ? " This ACO is at the cap, so more coding adds little or nothing." : ""}`
-                  : "Not available: CMS's cap needs inputs that aren't published for this ACO."}
-              </p>
-              <label className="block">
-                <span className="flex justify-between gap-4 text-sm font-medium text-ink">
-                  Documented risk scores
-                  <output className="tabular-nums">{signed(percent(risk), risk)}</output>
-                </span>
-                <input
-                  type="range"
-                  min={-5}
-                  max={5}
-                  step={0.1}
-                  disabled={!cap}
-                  value={Math.round(risk * 1000) / 10}
-                  onChange={(e) => setRisk(Number(e.target.value) / 100)}
-                  className="mt-2 w-full accent-accent disabled:opacity-50"
-                />
-              </label>
-              {result.riskCapped && (
-                <p className="text-footer text-muted-foreground">
-                  The cap applies in this scenario.
-                </p>
-              )}
             </fieldset>
 
             <label className="block">

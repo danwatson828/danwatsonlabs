@@ -5,6 +5,7 @@ import {
   type GrossModel,
   type PaymentInput,
   type RiskProfile,
+  riskRule,
   type ScenarioBaseline,
 } from "@dwl/mssp-rules";
 import type { AcoYear } from "./types";
@@ -39,9 +40,14 @@ export function paymentInput(r: AcoYear): PaymentInput {
   return input;
 }
 
-/** Null unless every input to CMS's risk cap is published for this ACO (agreements from 2024). */
+/**
+ * Undefined unless every input to the ACO's risk cap is published. The cap itself needs only the
+ * HCC scores (plus demographic scores from 2024 agreements), but turning it into dollars needs
+ * CMS's weights by enrollment type, first published for PY2024.
+ */
 export function riskProfile(r: AcoYear): RiskProfile | undefined {
-  if (r.current_start_date < "2024-01-01") return undefined;
+  const rule = riskRule(r.current_start_date);
+  if (!rule || r.performance_year < 2024) return undefined;
   const read = (prefix: string, suffix = ""): ByType | undefined => {
     const entries = ENROLLMENT_TYPES.map((k) => [k, r[`${prefix}_${k}${suffix}`]] as const);
     return entries.every(([, v]) => typeof v === "number" && v > 0)
@@ -50,11 +56,13 @@ export function riskProfile(r: AcoYear): RiskProfile | undefined {
   };
   const hccBy3 = read("hcc", "_by3");
   const hccPy = read("hcc", "_py");
+  const weights = read("risk_weight");
+  if (!hccBy3 || !hccPy || !weights) return undefined;
+  if (rule === "pathways") return { rule, hccBy3, hccPy, weights };
   const demogBy3 = read("demog", "_by3");
   const demogPy = read("demog", "_py");
-  const weights = read("risk_weight");
-  if (!hccBy3 || !hccPy || !demogBy3 || !demogPy || !weights) return undefined;
-  return { hccBy3, hccPy, demogBy3, demogPy, weights };
+  if (!demogBy3 || !demogPy) return undefined;
+  return { rule, hccBy3, hccPy, demogBy3, demogPy, weights };
 }
 
 export function scenarioBaseline(r: AcoYear): ScenarioBaseline {
