@@ -55,6 +55,35 @@ function bestOf(metric: Metric, rows: Row[]): string | null {
   return at.length === 1 && have.length > 1 ? at[0]!.id : null;
 }
 
+/** One ACO's value on one measure: the figure, a visible "Best" tag, and its percentile. */
+function Reading({
+  metric,
+  me,
+  peers,
+  top,
+}: {
+  metric: Metric;
+  me: Row;
+  peers: Row[];
+  top: boolean;
+}) {
+  const raw = me.value[metric.key];
+  const s = standing(me, peers, metric);
+  return (
+    <>
+      <span className={`block font-semibold ${top ? "text-accent" : "text-ink"}`}>
+        {raw === null ? "Not published" : show(metric, raw)}
+        {top && <span className="ml-2 text-footer font-semibold uppercase">Best</span>}
+      </span>
+      {s ? (
+        <PercentileStrip percentile={s.percentile} judged={metric.better !== null} words={false} />
+      ) : (
+        raw !== null && <span className="text-footer text-subtle">Too few peers</span>
+      )}
+    </>
+  );
+}
+
 export default async function Compare({
   searchParams,
 }: {
@@ -195,7 +224,7 @@ export default async function Compare({
 
       <Section
         title="Where each one stands"
-        intro={`Percentile against ${against.text}; 100 is best. Rates are as published. The best of the group is in blue.`}
+        intro={`Percentile against ${against.text}; 100 is best. Rates are as published. The best of the group is marked Best.`}
         source={`CMS results_${year}.csv, PY${year} (${METRICS.map((m) => m.field).join(", ")}).`}
       >
         <nav aria-label="Compare against" className="mb-6">
@@ -214,7 +243,42 @@ export default async function Compare({
             ))}
           </ul>
         </nav>
-        <div className="relative overflow-x-auto">
+        <ul className="space-y-4 md:hidden">
+          {columns.map(({ aco, me, peers }) => (
+            <li key={aco.aco_id} className="rounded-card border p-4 text-sm tabular-nums">
+              <p className="font-semibold text-ink">{aco.aco_name}</p>
+              <p className="text-footer text-subtle">
+                {peers.length === 0 ? "no fair match" : `${peers.length} peers`}
+              </p>
+              {GROUPS.map((g) => (
+                <section key={g} className="mt-4">
+                  <h3 className="text-link font-semibold text-ink">{g}</h3>
+                  <dl>
+                    {METRICS.filter((m) => m.group === g).map((m) => (
+                      <div key={m.key} className="border-b py-3">
+                        <dt className="font-medium text-ink">
+                          {m.label}
+                          <span className="block text-footer font-normal text-subtle">
+                            {m.unit}
+                          </span>
+                        </dt>
+                        <dd className="mt-1">
+                          <Reading
+                            metric={m}
+                            me={me}
+                            peers={peers}
+                            top={best[m.key] === aco.aco_id}
+                          />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <div className="relative hidden overflow-x-auto md:block">
           <table
             className={`w-full text-sm tabular-nums ${columns.length > 2 ? "min-w-[60rem]" : "min-w-[42rem]"}`}
           >
@@ -250,32 +314,16 @@ export default async function Compare({
                       {m.label}
                       <span className="block text-footer font-normal text-subtle">{m.unit}</span>
                     </th>
-                    {columns.map(({ aco, me, peers }) => {
-                      const raw = me.value[m.key];
-                      const s = standing(me, peers, m);
-                      const top = best[m.key] === aco.aco_id;
-                      return (
-                        <td key={aco.aco_id} className={cell}>
-                          <span
-                            className={`block font-semibold ${top ? "text-accent" : "text-ink"}`}
-                          >
-                            {raw === null ? "Not published" : show(m, raw)}
-                            {top && <span className="sr-only"> (best of these)</span>}
-                          </span>
-                          {s ? (
-                            <PercentileStrip
-                              percentile={s.percentile}
-                              judged={m.better !== null}
-                              words={false}
-                            />
-                          ) : (
-                            raw !== null && (
-                              <span className="text-footer text-subtle">Too few peers</span>
-                            )
-                          )}
-                        </td>
-                      );
-                    })}
+                    {columns.map(({ aco, me, peers }) => (
+                      <td key={aco.aco_id} className={cell}>
+                        <Reading
+                          metric={m}
+                          me={me}
+                          peers={peers}
+                          top={best[m.key] === aco.aco_id}
+                        />
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -289,7 +337,24 @@ export default async function Compare({
         intro={`${alike} Where they differ, so will admissions, SNF stays and ED visits, for reasons that aren't performance.`}
         source={`CMS results_${year}.csv, PY${year} (N_Ben_Age, N_Ben_Female, Perc_Dual, Perc_LTI, N_AB_Year by enrollment type).`}
       >
-        <div className="relative overflow-x-auto">
+        <ul className="grid gap-4 sm:grid-cols-2 md:hidden">
+          {columns.map(({ aco, me }) => (
+            <li key={aco.aco_id} className="rounded-card border p-4 text-sm tabular-nums">
+              <p className="font-semibold text-ink">{aco.aco_name}</p>
+              <dl className="mt-2">
+                {COMPOSITION.map((c, i) => (
+                  <div key={c.key} className="flex justify-between gap-4 border-b py-2">
+                    <dt>{c.label}</dt>
+                    <dd className="font-medium text-ink">
+                      {me.composition ? percent(me.composition[i]!) : "–"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="relative hidden overflow-x-auto md:block">
           <table className="w-full min-w-[40rem] text-sm tabular-nums">
             <thead>
               <tr className="border-b text-right">
