@@ -1,6 +1,6 @@
 # PRD: MSSP ACO Explorer
 
-**Status:** Draft · **Owner:** Dan Watson · **App:** `apps/aco` → aco.danwatsonlabs.com
+**Status:** v1 live; the agent is built but not yet run (see [The agent](#the-agent)) · **Owner:** Dan Watson · **App:** `apps/aco` → aco.danwatsonlabs.com
 **Data:** [aco-sources](../data/aco-sources.md) · **Build plan:** [aco-pipeline-plan](aco-pipeline-plan.md)
 
 ## Problem
