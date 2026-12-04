@@ -29,12 +29,14 @@
     "aco": 1092,
     "value_status": 11245,
     "quality_measure": 51792,
-    "aco_market": 1411
+    "aco_market": 1411,
+    "county_spend": 13752
   },
   "outputs": {
     "aco.parquet": "75bc2b421cf60479b050604607a1dccf7c8e615359a893d86e427ea614645d6c",
     "aco_market.parquet": "a348fd1e81eed45187af3835312d809e616d3ee7ea21e1dd8eab8f698c726960",
     "aco_year.parquet": "2b01746f223c76c010bfa02f45d159c7dff9a3d6b1ceed38fa7c5b6bfa41f825",
+    "county_spend.parquet": "2777da915aea2b68ab6df04ddb565d38d84faf87fa7035e21511935636395151",
     "json/2013.json": "3709a4b816410789e79e22979b0a6711a84fb59f868fa67e5f794a364b047073",
     "json/2014.json": "bce21d6bab08115095e22667a2e7ab5181ae13907b599ca186eaa20e08674a7a",
     "json/2015.json": "be8254e7e36e1f04f1f7f333eab7c7e06e47db9bc50507a57c992e5eefe4b60d",

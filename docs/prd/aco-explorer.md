@@ -115,4 +115,4 @@ The ACO page leads with standing, not figures.
 
 ## Open questions
 
-Definitions are accepted and listed in the [pipeline plan](aco-pipeline-plan.md#definitions). Utilization offsets still need a source.
+Definitions are accepted and listed in the [pipeline plan](aco-pipeline-plan.md#definitions). Utilization offsets were tested against county data and published studies and stay an assumption: [returning care](../methods/aco-returning-care.md).

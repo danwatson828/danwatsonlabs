@@ -105,7 +105,7 @@ The default is in bold. **All defaults accepted by Dan, 2026-12-02.** Two stay p
 
 ### Scenario model
 
-15. **Utilization offsets:** what share of an avoided admission or SNF stay returns as other care? **Low/base/high 10/25/50%** are placeholders, not sourced.
+15. **Utilization offsets:** what share of an avoided admission or SNF stay returns as other care? **Low/base/high 10/25/50%** are placeholders, not sourced. Tested since, and unchanged: [returning care](../methods/aco-returning-care.md).
 16. **Benchmark held fixed** when utilization changes? **Yes**, with the regression check displayed.
 17. **Risk scores renormalized: treated as yes.** Spec v14 renormalizes each enrollment type to a national assignable mean of 1.0. Person-year-weighted means in the PY2025 file are 0.96–1.01 for every type, both years, which fits. The dictionary says only "final, mean", so the build tests this and shows a caveat.
 18. **Risk scope:** **2024+ agreements first**, older ones flagged lower confidence.

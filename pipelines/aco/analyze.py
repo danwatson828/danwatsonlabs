@@ -13,7 +13,7 @@ import polars as pl
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from aco import benchmarks, casemix, casemix_proof, market_proof, quality
+from aco import benchmarks, casemix, casemix_proof, market_proof, quality, returning
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "aco"
 YEARS = [2022, 2023, 2024, 2025]
@@ -376,6 +376,7 @@ def run() -> dict:
             df, pl.read_parquet(OUT / "quality_measure.parquet")
         ),
         "market": market_proof.run(df, pl.read_parquet(OUT / "aco_market.parquet")),
+        "returning_care": returning.run(df, pl.read_parquet(OUT / "county_spend.parquet")),
     }
 
 

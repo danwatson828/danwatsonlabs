@@ -17,6 +17,8 @@ Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `va
 
 `aco_market` (one row per ACO, PY2022–24) is Medicare use in the counties each ACO's people live in (`market.py`). Context, never an adjustment. Which measures may be shown is decided by `market_proof.py`, rules and results in `docs/methods/aco-market.md`. `analyze` writes those, and nothing else, to `market.json`: ratios to the typical ACO, or the reason an ACO has none. A county whose name doesn't match fails the build; exceptions are listed by name.
 
+`county_spend` (one row per county and year, 2014–24, 5,000+ people) is standardized Medicare payments per person by category. `returning.py` uses it to test the app's assumption about avoided care that returns as other care. Rules and results: `docs/methods/aco-returning-care.md`.
+
 `uv run pytest` uses no raw data; it checks the committed dataset's row counts, CMS totals, and absence of contact details. `uv run pytest -m live` checks all 14 downloaded results files. `headers.json` records each file's full header, so renamed columns fail and new ones are reported.
 
 The crosswalk isn't in the catalog, so `check` can't see it change. `download` can, but only when it refetches (delete
