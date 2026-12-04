@@ -24,6 +24,7 @@ import {
   type MetricKey,
   type Standing,
 } from "@/lib/performance";
+import { caughtUp, type Closing } from "@/lib/closing";
 
 export interface OpportunityProps {
   standings: Record<MetricKey, Standing | null>;
@@ -37,6 +38,8 @@ export interface OpportunityProps {
   ed: { estimate: number; se: number };
   observed: GrossModel[];
   yearly: Record<string, { n: number; quantiles: number[] }>;
+  /** How often ACOs this far behind caught up. Counts only. */
+  closing: Closing;
 }
 
 type LeverKey = "admissions" | "snfStays" | "snfLengthOfStay" | "edVisits";
@@ -91,7 +94,7 @@ function track(change: number, yearly: { n: number; quantiles: number[] } | unde
 
 export function Opportunity(props: OpportunityProps) {
   const { standings, peerCount, baseline, published, matches, ended, listed } = props;
-  const { ed, observed, yearly } = props;
+  const { ed, observed, yearly, closing } = props;
   const initial = baseline.payment.quality;
   const [preset, setPreset] = useState<Preset>(75);
   const [custom, setCustom] = useState<Targets>({});
@@ -227,6 +230,10 @@ export function Opportunity(props: OpportunityProps) {
           {ordered.map((r) => {
             if (!r.s) return null;
             const reach = track(r.change, yearly[r.metric]);
+            const caught =
+              preset === 75 && custom[r.key] === undefined
+                ? caughtUp(-r.change, closing.levers[r.metric], closing.bands)
+                : null;
             const worth = alone[r.key];
             return (
               <div key={r.key} className="border-b pb-6 last:border-0 last:pb-0">
@@ -269,6 +276,7 @@ export function Opportunity(props: OpportunityProps) {
                     {reach.hard ? ". Treat as a multi-year goal." : "."}
                   </p>
                 )}
+                {caught && <p className="text-footer text-subtle">{caught}</p>}
               </div>
             );
           })}

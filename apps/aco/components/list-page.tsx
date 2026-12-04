@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Stat } from "@dwl/ui/components/stat";
 import { AcoList } from "@/components/aco-list";
-import { acosIn, listRows } from "@/lib/data";
+import { everyLever, type Closing } from "@/lib/closing";
+import { acosIn, listRows, models } from "@/lib/data";
 import { compactDollars, percent, signed } from "@/lib/format";
 import { median } from "@/lib/peers";
 import { YEARS, type Year } from "@/lib/types";
@@ -13,6 +14,7 @@ export function ListPage({ year }: { year: Year }) {
   const net = all.reduce((t, r) => t + r.benchmark_minus_expenditure - r.earned_savings_loss, 0);
   const paid = earned.reduce((t, r) => t + r.earned_savings_loss, 0);
   const rows = listRows(year);
+  const caught = everyLever(models.gap_closing as unknown as Closing);
   const middle = (key: "upside" | "upside_observed") =>
     signed(compactDollars(median(rows.flatMap((r) => r[key] ?? []))!), 1);
   return (
@@ -48,7 +50,7 @@ export function ListPage({ year }: { year: Year }) {
         <Stat value={compactDollars(net)} label="Medicare's net, after paying ACOs" />
         <Stat
           value={middle("upside")}
-          label={`median ACO's upside: what it would keep by reaching its peers' top quarter on use. ${middle("upside_observed")} on the reality check`}
+          label={`median ACO's upside: what it would keep by reaching its peers' top quarter on use. ${middle("upside_observed")} on the reality check.${caught ? ` ${caught}.` : ""}`}
         />
       </dl>
       <AcoList key={year} rows={rows} year={year} />
@@ -69,6 +71,23 @@ export function ListPage({ year }: { year: Year }) {
         dash where that is the only gap. It is usually smaller, but can be larger where SNF stays
         are the gap. Neither is a forecast.
       </p>
+      {caught && <EveryLever closing={models.gap_closing as unknown as Closing} />}
     </div>
+  );
+}
+
+/** docs/methods/aco-gap-closing.md: how often ACOs behind did what the upside assumes. */
+function EveryLever({ closing }: { closing: Closing }) {
+  const h = closing.every_lever.horizons;
+  const n = (c: { reached: number; followed: number }) =>
+    `${c.reached} of ${c.followed.toLocaleString("en-US")}`;
+  return (
+    <p className="mt-2 max-w-3xl text-footer text-subtle">
+      Almost no ACO does what the upside assumes. Of ACOs behind their peers&apos; top quarter on at
+      least one of the four in PY2022–24 and still in the program a year later, {n(h["1"])} were at
+      it on every one; {h["1"].left} more had left. Three years on it was {n(h["3"])}, with{" "}
+      {h["3"].left} gone. Luck alone, measured by running the years backwards, puts as many or more
+      there. Method: docs/methods/aco-gap-closing.md.
+    </p>
   );
 }

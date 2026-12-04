@@ -54,6 +54,22 @@ describe("the case study's numbers", () => {
       expect(lever.range).toEqual(assumed);
     }
   });
+  it("reports how often ACOs behind caught up", () => {
+    const { levers, every_lever } = models.gap_closing;
+    const one = every_lever.horizons["1"];
+    says(`A year on, ${one.reached} of ${count(one.followed)} were at the top quarter`);
+    expect(one.reached / one.followed).toBeLessThan(one.beyond_chance.backward_reached_share);
+    const shares = Object.values(levers).flatMap((l) =>
+      Object.values(l.horizons).map((h) => h.reached_share),
+    );
+    says(`${percent(Math.min(...shares), 0)} to ${percent(Math.max(...shares), 0)} get there`);
+    for (const l of Object.values(levers)) {
+      for (const h of Object.values(l.horizons)) {
+        const [low, high] = h.beyond_chance.reached_ci;
+        expect(low! < 0 && high! > 0).toBe(true);
+      }
+    }
+  });
   it("counts quality tests", () => {
     const { tests, n_tests } = models.quality_measures;
     const firm = tests.filter((t) => t.detectable && t.trimmed_detectable);
