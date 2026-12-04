@@ -30,6 +30,9 @@ export function ProjectGrid({
             )
           }
           links={[
+            ...(p.liveUrl
+              ? [{ label: projectsPage.liveLabel, href: p.liveUrl, arrow: "↗", context: p.title }]
+              : []),
             {
               label: projectsPage.caseStudyLabel,
               href: `/projects/${p.slug}`,
