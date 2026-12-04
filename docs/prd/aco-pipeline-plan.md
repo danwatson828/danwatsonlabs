@@ -1,8 +1,15 @@
 # ACO pipeline and scenario model: plan
 
-**Status:** Proposed, not built · Spec: [aco-explorer](aco-explorer.md) · Data: [aco-sources](../data/aco-sources.md)
+**Status:** Built. This is the plan as approved on 2026-12-02, kept as written; the code and its tests are the record of what was built. · Spec: [aco-explorer](aco-explorer.md) · Data: [aco-sources](../data/aco-sources.md)
 
-Pilot figures below came from a one-off, in-memory read of the live files on 2026-12-02. No code was kept, so treat them as feasibility evidence until the pipeline reproduces them.
+Pilot figures below came from a one-off, in-memory read of the live files on 2026-12-02. Since then the pipeline has reproduced the PY2024–25 totals (`pipelines/tests/test_aco_outputs.py`), and the payment engine is checked against every PY2022–25 ACO (`packages/mssp-rules/src/golden.test.ts`). The fitted figures are in `data/aco/model_results.json`; the pilot ones below are as first read.
+
+Where the build differs from this plan:
+
+- `analyze.py` writes `model_results.json`, which holds every fitted model and study, not only coefficients.
+- No pydantic: the dependencies are httpx, openpyxl, polars and statsmodels.
+- No `validate.py`. The build stops where bad data is read (`parse.py`, `normalize.py`, `build.py`), and the rest are tests in `pipelines/tests/`.
+- Later work set its rules first, in `docs/methods/`: case mix, drivers, market, returning care and gap closing.
 
 ## Pipeline
 
