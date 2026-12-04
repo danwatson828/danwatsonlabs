@@ -6,7 +6,7 @@ import y2024 from "../../../data/aco/json/2024.json";
 import y2025 from "../../../data/aco/json/2025.json";
 import models from "../../../data/aco/model_results.json";
 import { engineMatches, grossModel, paymentInput, riskProfile, scenarioBaseline } from "./baseline";
-import { fairReach, matchBest, reachTopQuarter } from "./match";
+import { fairReach, matchBest, reachPreset, reachTopQuarter } from "./match";
 import { line, tenths, times, typicalMove } from "./drivers";
 import { compactDollars, dollars, percent } from "./format";
 import { median } from "./peers";
@@ -375,6 +375,30 @@ describe("peer performance", () => {
       expect(p.few).toBeNull();
     }
     expect(priced.some((p) => p.reach.net > 0)).toBe(true);
+  });
+
+  it("prices the peer median and the best tenth the same way, and a higher bar is worth more", () => {
+    const ed = models.changes.spend.coefficients.ed_not_admitted;
+    const observed = [grossModel(models.changes.gross)];
+    for (const aco of all["2025"]!.filter((r) => !r.mid_year_termination).slice(0, 20)) {
+      const baseline = scenarioBaseline(aco);
+      const own = toRow(aco, null, {}, null);
+      // Peers run from 60% to 140% of its own rates: their median is its own rate, their best
+      // tenth (type 7 quantile of 21 values) is 68% of it.
+      const peers = Array.from({ length: 21 }, (_, i) => ({
+        ...own,
+        id: `P${i}`,
+        value: Object.fromEntries(
+          METRICS.map((m) => [m.key, (own.value[m.key] ?? 0) * (0.6 + 0.04 * i)]),
+        ) as Row["value"],
+      }));
+      const at = (p: 50 | 75 | 90) => reachPreset(own, peers, baseline, ed, observed, p)!;
+      expect(at(75)).toEqual(reachTopQuarter(own, peers, baseline, ed, observed));
+      expect(at(90).gaps.every((g) => Math.abs(g.change + 0.32) < 0.02)).toBe(true);
+      expect(Math.abs(at(50).net)).toBeLessThan(1);
+      expect(at(90).net).toBeGreaterThanOrEqual(at(75).net);
+      expect(at(75).net).toBeGreaterThanOrEqual(at(50).net);
+    }
   });
 
   it("takes the smaller upside, and none without a fair match on patients", () => {

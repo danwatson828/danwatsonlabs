@@ -34,7 +34,7 @@ import {
   trackName,
 } from "@/lib/format";
 import { MARKET_FIELDS, NO_FIGURE, notShown } from "@/lib/market";
-import { choosePeers, DEFAULT_CRITERIA, metricOf, standing } from "@/lib/performance";
+import { choosePeers, DEFAULT_CRITERIA, metricOf, ordinal, standing } from "@/lib/performance";
 import { YEARS, type AcoYear } from "@/lib/types";
 
 type Params = { params: Promise<{ id: string; year: string }> };
@@ -311,7 +311,7 @@ export default async function AcoPage(props: Params) {
           <p>CMS publishes no individual measures for this ACO this year.</p>
         ) : (
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[46rem] text-sm tabular-nums">
+            <table className="w-full text-sm tabular-nums md:min-w-[46rem]">
               <thead>
                 <tr className="border-b text-right text-footer text-muted-foreground">
                   <th scope="col" className="py-2 text-left">
@@ -319,10 +319,14 @@ export default async function AcoPage(props: Params) {
                   </th>
                   <th scope="col">This ACO</th>
                   <th scope="col">Median</th>
-                  <th scope="col">Best tenth</th>
-                  <th scope="col">ACOs reporting</th>
-                  <th scope="col" className="w-72 pl-8 text-left">
-                    Percentile, 100 is best
+                  <th scope="col" className="hidden md:table-cell">
+                    Best tenth
+                  </th>
+                  <th scope="col" className="hidden md:table-cell">
+                    ACOs reporting
+                  </th>
+                  <th scope="col" className="pl-3 md:w-72 md:pl-8 md:text-left">
+                    Percentile<span className="hidden md:inline">, 100 is best</span>
                   </th>
                 </tr>
               </thead>
@@ -339,13 +343,20 @@ export default async function AcoPage(props: Params) {
                     </th>
                     <td className="font-medium text-ink">{m.value.toFixed(1)}</td>
                     <td>{m.median.toFixed(1)}</td>
-                    <td>{m.bestTenth.toFixed(1)}</td>
-                    <td>{count(m.reporting)}</td>
-                    <td className="pl-8 text-left">
+                    <td className="hidden md:table-cell">{m.bestTenth.toFixed(1)}</td>
+                    <td className="hidden md:table-cell">{count(m.reporting)}</td>
+                    <td className="pl-3 md:pl-8 md:text-left">
                       {m.percentile === null ? (
                         "Too few reporting"
                       ) : (
-                        <PercentileStrip percentile={m.percentile} />
+                        <>
+                          <span className="font-semibold text-ink md:hidden">
+                            {ordinal(m.percentile)}
+                          </span>
+                          <span className="hidden md:block">
+                            <PercentileStrip percentile={m.percentile} />
+                          </span>
+                        </>
                       )}
                     </td>
                   </tr>

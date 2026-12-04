@@ -3,10 +3,24 @@ import { cn } from "../lib/utils";
 
 export type NavItem = { label: string; href: string; arrow?: string; highlight?: boolean };
 
-export function SiteNav({ items, label }: { items: NavItem[]; label: string }) {
+/** Stacks below 768 (design brief). `row` keeps it on one line, for apps with short labels. */
+export function SiteNav({
+  items,
+  label,
+  row = false,
+}: {
+  items: NavItem[];
+  label: string;
+  row?: boolean;
+}) {
   return (
-    <nav aria-label={label} className="page-container py-7">
-      <ul className="flex flex-col items-end gap-3 md:flex-row md:items-center md:justify-end md:gap-6.5">
+    <nav aria-label={label} className={cn("page-container", row ? "py-5 md:py-7" : "py-7")}>
+      <ul
+        className={cn(
+          "flex md:flex-row md:items-center md:justify-end md:gap-6.5",
+          row ? "flex-wrap justify-end gap-x-5 gap-y-2" : "flex-col items-end gap-3",
+        )}
+      >
         {items.map((item) => (
           <li key={item.href}>
             <Link

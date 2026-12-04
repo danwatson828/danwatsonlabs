@@ -58,6 +58,8 @@ Two to four ACOs, each ranked against peers the reader picks (country, similar c
 
 ### List: upside
 
+The front page opens by saying what an ACO is, then shows every ACO's savings rate and what catching up is worth to the typical ACO at its peers' median, top quarter and best tenth. The list draws 25 rows at a time, and phones get cards.
+
 Each ACO's change in net savings if it reached its peers' top quarter on use: the smaller of the figure against similar contracts and against similar patients, blank where there is no fair match, beside a reality check that doesn't hold the benchmark fixed.
 
 ## The agent

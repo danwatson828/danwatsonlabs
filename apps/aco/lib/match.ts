@@ -53,12 +53,22 @@ export interface Reach {
  * Net savings change if every lever below its peers' 75th percentile reached it: the ACO page's
  * default. Null when there are too few peers to rank any lever.
  */
-export function reachTopQuarter(
+export const reachTopQuarter = (
   me: Row,
   peers: Row[],
   baseline: ScenarioBaseline,
   ed: { estimate: number; se: number },
   observed: GrossModel[],
+): Reach | null => reachPreset(me, peers, baseline, ed, observed, 75);
+
+/** The same at any of the ACO page's presets: the peer median, top quarter or best tenth. */
+export function reachPreset(
+  me: Row,
+  peers: Row[],
+  baseline: ScenarioBaseline,
+  ed: { estimate: number; se: number },
+  observed: GrossModel[],
+  percentile: 50 | 75 | 90,
 ): Reach | null {
   const options = { ed, observed, offset: DEFAULT_OFFSET, draws: 1 };
   let ranked = 0;
@@ -66,7 +76,7 @@ export function reachTopQuarter(
     const s = standing(me, peers, metricOf(metric));
     if (!s) return [];
     ranked++;
-    const change = s.value === 0 ? 0 : presetRate(s, 75) / s.value - 1;
+    const change = s.value === 0 ? 0 : presetRate(s, percentile) / s.value - 1;
     if (change >= 0) return [];
     const gross = -runScenario(baseline, { [key]: change }, options).spendChange;
     return [{ key, metric, change, gross }];
