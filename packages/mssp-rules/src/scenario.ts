@@ -50,7 +50,7 @@ export interface ObservedResult {
 export interface ScenarioOptions {
   /** Spend per person-year for +1 ED visit per 1,000, from data/aco/model_results.json. */
   ed: { estimate: number; se: number };
-  /** Share of avoided inpatient and SNF spend that returns as other care. No source: an assumption. */
+  /** Share of avoided inpatient and SNF spend that returns as other care. An assumption: docs/methods/aco-returning-care.md. */
   offset?: { low: number; base: number; high: number };
   draws?: number;
   /** First is the headline; the rest are stress tests that widen the range. */
