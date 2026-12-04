@@ -28,7 +28,7 @@ Source of truth for the site shell. The visual reference is the "v2 · Home" and
 
 Fonts: Newsreader (headings, serif; weights 400/500) and Inter (UI/body), via next/font.
 Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
-Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The demo apps keep their short nav on one line (`SiteNav row`).
+Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The trades demo keeps its short nav on one line (`SiteNav row`). The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
 
 ## Shared components (packages/ui)
 

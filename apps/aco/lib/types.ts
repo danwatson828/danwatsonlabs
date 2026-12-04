@@ -68,4 +68,6 @@ export type ListRow = Pick<
   upside_observed: number | null;
   /** The lever with the most in it. */
   upside_lever: string | null;
+  /** Its savings rate in each period of `rateHistory(year).periods`, null where it didn't report. */
+  rates: (number | null)[];
 };

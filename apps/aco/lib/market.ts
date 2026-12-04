@@ -3,9 +3,9 @@ export type MarketKey =
 
 export const MARKET_LABELS: Record<MarketKey, string> = {
   admissions: "Admissions",
-  snf_discharges: "SNF stays",
-  snf_length_of_stay: "SNF length of stay",
-  ed_visits: "ED visits",
+  snf_discharges: "Nursing-facility stays",
+  snf_length_of_stay: "Nursing-facility length of stay",
+  ed_visits: "ER visits",
   spend_total: "Total spend",
 };
 

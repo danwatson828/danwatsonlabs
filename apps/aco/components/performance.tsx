@@ -50,9 +50,13 @@ export interface Proof {
 }
 
 const BASES: { key: Basis; label: string; note: string }[] = [
-  { key: "contract", label: "Similar contracts", note: "Rates as published" },
-  { key: "patients", label: "Similar patients", note: "30 closest mixes, rates as published" },
-  { key: "modeled", label: "Modeled", note: "Adjusted only where a model passed" },
+  { key: "contract", label: "Similar contracts", note: "Same kind of deal with Medicare" },
+  { key: "patients", label: "Similar patients", note: "The 30 ACOs whose patients are most alike" },
+  {
+    key: "modeled",
+    label: "Adjusted",
+    note: "Rates adjusted for patients, only where that passed every test",
+  },
 ];
 const percentText = (n: number) => `${(n * 100).toFixed(1)}%`;
 
@@ -127,7 +131,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
 
   // Opening a peer keeps the way of comparing.
   const kept = query.toString();
-  const href = (other: string) => `/aco/${other}/${year}${kept && `?${kept}`}`;
+  const href = (other: string) => `/aco/${other}/${year}/peers${kept && `?${kept}`}`;
   const savings = standings.savings_rate;
   const judged = METRICS.filter((m) => m.better && m.group === "Use")
     .flatMap((m) => standings[m.key] ?? [])
@@ -140,16 +144,22 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
   const national = criteria.length === 0;
   const described =
     basis === "patients"
-      ? `the PY${year} ACOs closest to its own people on age, sex, dual, disabled, ESRD and institutionalized shares`
+      ? `the ${year} ACOs whose patients are closest to its own in age, sex, income, disability, kidney failure and nursing-home care`
       : national
-        ? `every PY${year} ACO in the country`
-        : `PY${year} ACOs that match on ${list(
+        ? `every ACO in ${year}`
+        : `${year} ACOs that match it on ${list(
             CRITERIA.filter((c) => criteria.includes(c.key)).map((c) => c.of(me)),
           )}`;
 
   return (
     <>
-      <section aria-label="Peer group" className="mt-10 rounded-card border p-5">
+      <section aria-labelledby="peer-group" className="rounded-card border p-5">
+        <h2 id="peer-group" className="font-serif text-2xl text-ink">
+          Who it&apos;s compared with
+        </h2>
+        <p className="mt-1 mb-4 max-w-3xl text-footer text-muted-foreground">
+          Every rank on this tab is against these peers. Change them and the whole tab updates.
+        </p>
         <div role="group" aria-label="Compare with" className="grid gap-3 sm:grid-cols-3">
           {BASES.map((b) => (
             <button
@@ -164,14 +174,14 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
               <span className="text-footer text-muted-foreground">
                 {available[b.key]
                   ? b.note
-                  : "No fair match: too small, part-year or unlike the rest"}
+                  : "Not available: no ACO is close enough to compare fairly"}
               </span>
             </button>
           ))}
         </div>
         {basis !== "patients" && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="mr-1 font-semibold text-ink">Peers share its</span>
+            <span className="mr-1 font-semibold text-ink">Match on</span>
             {CRITERIA.map((c) => (
               <Chip key={c.key} on={criteria.includes(c.key)} onClick={() => toggle(c.key)}>
                 {c.label}
@@ -181,7 +191,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
               on={national}
               onClick={() => change({ criteria: national ? DEFAULT_CRITERIA : [] })}
             >
-              Whole country
+              All ACOs
             </Chip>
           </div>
         )}
@@ -191,15 +201,15 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
           </span>{" "}
           {described}.{" "}
           {basis === "modeled"
-            ? "Where a model passed every test, peers are restated as if they served this ACO's people. Everything else is as published."
-            : "Nothing is adjusted."}{" "}
+            ? "Where an adjustment passed every test, each peer's rate is restated as if it served this ACO's patients. Everything else is as CMS published it."
+            : "Rates are as CMS published them."}{" "}
           {mine.similar === null &&
-            "No ACO is a fair match for the people it serves, so treat its use and spend percentiles with care. "}
+            "No ACO serves people much like this one's, so take its ranks on care use and spending loosely. "}
           <Link
             href="/case-mix"
             className="font-semibold text-accent underline-offset-4 hover:underline"
           >
-            See the proof
+            Why adjustments are rare
           </Link>
         </p>
         {basis === "patients" && me.composition && <Balance me={me} peers={peers} rows={rows} />}
@@ -209,7 +219,9 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
           </p>
         )}
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer font-semibold text-accent">See the peers</summary>
+          <summary className="cursor-pointer font-semibold text-accent">
+            List all {peers.length}
+          </summary>
           <ul className="mt-3 columns-1 gap-8 sm:columns-2 lg:columns-3">
             {[...peers]
               .sort((a, b) => a.name.localeCompare(b.name))
@@ -235,20 +247,21 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
         >
           <div className="grid items-center gap-8 lg:grid-cols-[20rem_1fr] lg:gap-14">
             <div>
-              <p className="text-link font-semibold text-accent">Savings rate against peers</p>
+              <p className="text-link font-semibold text-accent">Its savings rate, ranked</p>
               <p className="mt-2 font-serif text-ink tabular-nums">
                 <span className="text-display">{ordinal(savings.percentile)}</span>{" "}
                 <span className="text-2xl">percentile</span>
               </p>
               <p className="mt-2 text-lead text-ink">
-                Ranks {savings.rank} of {savings.of} at {show(savings.metric, savings.value)}.
+                {show(savings.metric, savings.value)} puts it {savings.rank} of {savings.of}. The
+                typical peer saved {show(savings.metric, savings.median)}.
               </p>
               {best && worst && best !== worst && (
                 <p className="mt-3">
-                  {best.percentile >= 50 ? "Best on" : "Least behind on"}{" "}
+                  {best.percentile >= 50 ? "Strongest on" : "Closest to its peers on"}{" "}
                   <strong className="text-ink">{lower(best.metric.label)}</strong> (
                   {ordinal(best.percentile)} percentile).{" "}
-                  {worst.percentile < 50 ? "Furthest behind on" : "Least ahead on"}{" "}
+                  {worst.percentile < 50 ? "Furthest behind on" : "Least far ahead on"}{" "}
                   <strong className="text-ink">{lower(worst.metric.label)}</strong> (
                   {ordinal(worst.percentile)} percentile).
                 </p>
@@ -281,11 +294,11 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
       )}
 
       <section className="mt-14">
-        <h2 className="font-serif text-heading text-ink">Where it stands</h2>
+        <h2 className="font-serif text-heading text-ink">Where it stands, measure by measure</h2>
         <p className="mt-2 max-w-3xl">
-          Percentile among the peers above; 100 is best. The thin line runs across the three ways of
-          comparing, so a long line means the answer depends on who it&apos;s compared with. Pick a
-          row to see why.
+          Each bar is its rank among the peers above, and 100 is best. A thin line through a bar
+          means the rank changes depending on who it&apos;s compared with. Pick a measure to see the
+          detail.
         </p>
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.25fr_1fr]">
           <div className="min-w-0 space-y-8">
@@ -347,14 +360,14 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                     </>
                   ) : (
                     <>
-                      : higher than {Math.round(open.percentile)}% of peers. Neither direction is
-                      better on its own.
+                      : higher than {Math.round(open.percentile)}% of its peers. Higher isn&apos;t
+                      better or worse here on its own.
                     </>
                   )}
                 </p>
                 {open.metric.format === "dollars" && open.metric.key !== "earned" && (
                   <p className="mt-1 text-sm">
-                    Gap to the median:{" "}
+                    Against the typical peer:{" "}
                     <strong className="text-ink">
                       {signed(
                         compactDollars((open.value - open.median) * scenario.baseline.personYears),
@@ -393,8 +406,8 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                           "Best quarter begins at",
                           open.metric.better === "higher" ? open.p75 : open.p25,
                         ],
-                        ["Median", open.median],
-                        ["Mean", open.mean],
+                        ["Typical peer (median)", open.median],
+                        ["Average", open.mean],
                         [
                           "Worst quarter begins at",
                           open.metric.better === "higher" ? open.p25 : open.p75,
@@ -403,7 +416,7 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                           "Worst tenth begins at",
                           open.metric.better === "higher" ? open.p10 : open.p90,
                         ],
-                        ["Standard deviation", open.sd],
+                        ["Typical spread (standard deviation)", open.sd],
                       ] as [string | null, number][]
                     ).map(([label, v]) => {
                       if (!label) return null;
@@ -438,13 +451,14 @@ export function Performance({ id, rows, year, mine, proof, scenario }: Props) {
                 <p className="mt-4 text-footer text-subtle">
                   {open.peers.length} peers.{" "}
                   {open.adjusted
-                    ? `Adjusted by ${proof[shown]!.model}, which explains ${Math.round(proof[shown]!.r2! * 100)}% of the spread between ACOs it has never seen.`
+                    ? `Adjusted with ${proof[shown]!.model}, which explains ${Math.round(proof[shown]!.r2! * 100)}% of the differences between ACOs it was never trained on.`
                     : basis === "modeled" && proof[shown]
                       ? proof[shown].model
-                        ? "As published: this ACO lacks an input or serves people unlike any other's."
-                        : "As published: no model passed."
-                      : "As published."}{" "}
-                  {open.range && "Ranges are 80%, from this ACO's own sampling and model error. "}
+                        ? "Shown as published, because this ACO is missing an input or serves people unlike any other's."
+                        : "Shown as published, because no adjustment passed."
+                      : "Shown as CMS published it."}{" "}
+                  {open.range &&
+                    "Ranges show where the rank would land 80% of the time, given chance in this ACO's own numbers. "}
                   Source: CMS results_{year}.csv, PY{year} ({open.metric.field}).
                 </p>
               </div>
@@ -473,7 +487,7 @@ function HoldsUp({
   return (
     <div className="mt-5 rounded-md bg-slot p-4">
       <p className="text-sm font-semibold text-ink">
-        {agrees ? "Holds up" : "Depends on the comparison"}:{" "}
+        {agrees ? "The same whoever it's compared with" : "Depends who it's compared with"}:{" "}
         {ordinal(ends.low) === ordinal(ends.high)
           ? ordinal(ends.low)
           : `${ordinal(ends.low)} to ${ordinal(ends.high)}`}{" "}
@@ -493,8 +507,8 @@ function HoldsUp({
                     ? ordinal(s.percentile)
                     : `above ${Math.round(s.percentile)}%`
                   : b === "modeled"
-                    ? "no model"
-                    : "too few"}
+                    ? "not adjusted"
+                    : "too few peers"}
               </td>
               <td className="w-24 text-right text-footer font-normal text-subtle">
                 {s?.range && `${Math.floor(s.range.low)} to ${Math.floor(s.range.high)}`}
@@ -515,13 +529,15 @@ function Balance({ me, peers, rows }: { me: Row; peers: Row[]; rows: Row[] }) {
   };
   return (
     <details className="mt-2 text-sm">
-      <summary className="cursor-pointer font-semibold text-accent">How similar are they?</summary>
+      <summary className="cursor-pointer font-semibold text-accent">
+        How alike are their patients?
+      </summary>
       <div className="relative overflow-x-auto">
         <table className="mt-3 w-full max-w-2xl tabular-nums">
           <thead>
             <tr className="border-b text-right text-footer text-muted-foreground">
               <th scope="col" className="py-2 text-left">
-                Share of people
+                Share of patients
               </th>
               <th scope="col">This ACO</th>
               <th scope="col">Its {peers.length}</th>

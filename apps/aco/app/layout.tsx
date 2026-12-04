@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
-import { SiteNav } from "@dwl/ui/components/site-nav";
+import { AppNav, type AppNavItem } from "@/components/app-nav";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -17,12 +17,20 @@ export const metadata: Metadata = {
   description: "Explore Medicare Shared Savings Program ACO results using CMS public data.",
 };
 
-const nav = [
-  { label: "ACOs", href: "/" },
-  { label: "What matters", href: "/drivers" },
-  { label: "Case mix proof", href: "/case-mix" },
+const nav: AppNavItem[] = [
+  { label: "Overview", href: "/", icon: "home", match: ["/", "/year"] },
+  { label: "ACOs", href: "/acos", icon: "list", match: ["/acos", "/aco"] },
+  { label: "Compare", href: "/compare", icon: "compare", match: ["/compare"] },
+  {
+    label: "Insights",
+    href: "/insights",
+    icon: "insights",
+    match: ["/insights", "/drivers", "/case-mix"],
+  },
   // The Ask page needs the API, and isn't there without it.
-  ...(process.env.NEXT_PUBLIC_API_URL ? [{ label: "Ask", href: "/ask" }] : []),
+  ...(process.env.NEXT_PUBLIC_API_URL
+    ? [{ label: "Ask", href: "/ask", icon: "ask" as const, match: ["/ask"] }]
+    : []),
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,17 +43,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <header>
-          <SiteNav items={nav} label="Main" row />
-        </header>
-        <main id="content" tabIndex={-1} className="flex-1 pb-16 focus:outline-none">
+        <AppNav items={nav} />
+        <main id="content" tabIndex={-1} className="flex-1 pt-6 pb-16 focus:outline-none md:pt-10">
           {children}
         </main>
-        <footer className="page-container">
+        <footer className="page-container pb-20 md:pb-0">
           <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-6 pb-12 text-footer text-muted-foreground">
             <span>
-              CMS public use files, aggregate only. Not affiliated with CMS. Scenarios are not
-              forecasts.
+              Built from Medicare&apos;s public files, which have no patient records. Not affiliated
+              with CMS. What-ifs here are estimates, not forecasts.
             </span>
             <CaseStudyLink slug="aco" />
           </div>

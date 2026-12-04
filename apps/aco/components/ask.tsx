@@ -193,7 +193,7 @@ function Own({
           onChange={(e) => setQuestion(e.target.value)}
           rows={2}
           maxLength={500}
-          placeholder="Suppose SNF stays were 10% lower. What would A1001's PY2025 net savings be?"
+          placeholder="Suppose nursing-facility stays were 10% lower. What would A1001's PY2025 net savings be?"
           className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-base placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
         <div className="mt-3 flex flex-wrap items-center gap-4">

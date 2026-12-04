@@ -24,6 +24,10 @@ Medicare Shared Savings Program results are public, but CMS releases them as wid
 
 ## v1 scope
 
+### Screens
+
+Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Peers and upside, Payment, Quality, Its area, History. Headline numbers open their own history, and jargon words open a plain definition.
+
 ### ACO list
 
 Filter by performance year, track, risk model, revenue category, size, state, earned or owed, and quality standard met.

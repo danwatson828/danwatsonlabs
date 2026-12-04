@@ -127,7 +127,7 @@ function Panel({
     const found = nearest(e);
     const touch = (e.nativeEvent as globalThis.PointerEvent).pointerType === "touch";
     if (found && found.id !== id && (!touch || (over && found.id === hover.id)))
-      router.push(`/aco/${found.id}/${year}`);
+      router.push(`/aco/${found.id}/${year}/area`);
     else setHover(found);
   };
 
