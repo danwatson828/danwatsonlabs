@@ -42,8 +42,9 @@ TEXT = {
         "which the observed figures show. That link is an association."
     ),
     "returning_care": (
-        "How much avoided care returns as other care is an assumption. One published study of SNF "
-        "stays works out to 33% to 49%. None read covers hospital stays."
+        "How much avoided care returns as other care is an assumption. Published studies of SNF "
+        "stays read so far run from nothing coming back to about half. None puts dollars on what "
+        "replaces a hospital stay."
     ),
     "quality_threshold": (
         "Quality works as a threshold: once the standard is met, a higher score doesn't raise "
