@@ -34,7 +34,8 @@ export const projects: Project[] = [
     blurb:
       "Every organization in the program wants to know what its value could be and where its opportunity is. Most of the answer is already in public CMS data, buried under hours of repetitive work. I'm building this tool, plus an agent, to do that work and show what matters and what doesn't.",
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/aco",
-    status: "in-progress",
+    liveUrl: "https://aco.danwatsonlabs.com",
+    status: "live",
     tags: ["Health tech", "CMS public data", "Analytics"],
     screenshotCaption: [
       "Screenshot: MSSP ACO Explorer",
