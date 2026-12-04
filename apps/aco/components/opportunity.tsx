@@ -495,7 +495,9 @@ export function Opportunity(props: OpportunityProps) {
               className="mt-2 w-full accent-accent"
             />
             <span className="block text-footer text-subtle">
-              An assumption with no published source. The range varies it from 10% to 50%.
+              An assumption. The range varies it from 10% to 50%. Public county data couldn&apos;t
+              settle it. One study of SNF stays works out to 33% to 49%, and none read so far covers
+              hospital stays. Rules and method: docs/methods/aco-returning-care.md.
             </span>
           </label>
 

@@ -45,6 +45,15 @@ describe("the case study's numbers", () => {
       compactDollars(median(rows.flatMap((r) => r[key] ?? []))!);
     says(`takes ${middle("upside")} down to ${middle("upside_observed")}`);
   });
+  it("reports the returning-care test as it came out", () => {
+    const { assumed, levers } = models.returning_care;
+    says(`${percent(assumed.base, 0)} of avoided hospital and SNF spend`);
+    for (const lever of Object.values(levers)) {
+      says(`${lever.n.toLocaleString("en-US")} year-to-year county changes`);
+      expect(Object.values(lever.rules)).toContain(false);
+      expect(lever.range).toEqual(assumed);
+    }
+  });
   it("counts quality tests", () => {
     const { tests, n_tests } = models.quality_measures;
     const firm = tests.filter((t) => t.detectable && t.trimmed_detectable);
