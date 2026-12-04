@@ -11105,6 +11105,162 @@
       }
     }
   },
+  "returning_care": {
+    "assumed": {
+      "low": 0.1,
+      "base": 0.25,
+      "high": 0.5
+    },
+    "units": "Dollars of other Medicare spend per dollar avoided",
+    "levers": {
+      "inpatient": {
+        "estimate": -0.331,
+        "low": -0.3681,
+        "high": -0.2939,
+        "n": 8734,
+        "early": {
+          "estimate": -0.34,
+          "low": -0.3827,
+          "high": -0.2972,
+          "n": 6588
+        },
+        "late": {
+          "estimate": -0.3157,
+          "low": -0.3943,
+          "high": -0.237,
+          "n": 2146
+        },
+        "one_year_2017_2019": {
+          "estimate": -0.3304,
+          "low": -0.3891,
+          "high": -0.2718,
+          "n": 3943
+        },
+        "three_year_2017_2019": {
+          "estimate": -0.3527,
+          "low": -0.413,
+          "high": -0.2923,
+          "n": 3910
+        },
+        "large": {
+          "estimate": -0.2565,
+          "low": -0.3426,
+          "high": -0.1705,
+          "n": 2436
+        },
+        "as_aco_files_define_it": {
+          "estimate": -0.2084,
+          "low": -0.2431,
+          "high": -0.1738,
+          "n": 5425
+        },
+        "acos": {
+          "estimate": -0.642,
+          "low": -0.8492,
+          "high": -0.4348,
+          "n": 1239
+        },
+        "control": {
+          "estimate": 0.0071,
+          "low": 0.0024,
+          "high": 0.0119,
+          "n": 8727
+        },
+        "backwards": {
+          "estimate": -0.002,
+          "low": -0.0378,
+          "high": 0.0338,
+          "n": 6289
+        },
+        "rules": {
+          "precise": true,
+          "stable": true,
+          "not_noise": true,
+          "negative_control": true,
+          "not_backwards": true,
+          "another_population": false
+        },
+        "range": {
+          "low": 0.1,
+          "base": 0.25,
+          "high": 0.5
+        }
+      },
+      "snf": {
+        "estimate": -0.0392,
+        "low": -0.1086,
+        "high": 0.0302,
+        "n": 8734,
+        "early": {
+          "estimate": -0.0178,
+          "low": -0.0914,
+          "high": 0.0558,
+          "n": 6588
+        },
+        "late": {
+          "estimate": -0.0882,
+          "low": -0.2629,
+          "high": 0.0865,
+          "n": 2146
+        },
+        "one_year_2017_2019": {
+          "estimate": -0.0414,
+          "low": -0.1378,
+          "high": 0.0551,
+          "n": 3943
+        },
+        "three_year_2017_2019": {
+          "estimate": 0.0031,
+          "low": -0.1066,
+          "high": 0.1129,
+          "n": 3910
+        },
+        "large": {
+          "estimate": -0.1936,
+          "low": -0.4615,
+          "high": 0.0742,
+          "n": 2436
+        },
+        "as_aco_files_define_it": {
+          "estimate": -0.0771,
+          "low": -0.1535,
+          "high": -0.0007,
+          "n": 5425
+        },
+        "acos": {
+          "estimate": 0.0667,
+          "low": -0.1818,
+          "high": 0.3152,
+          "n": 1239
+        },
+        "control": {
+          "estimate": -0.0085,
+          "low": -0.0154,
+          "high": -0.0017,
+          "n": 8727
+        },
+        "backwards": {
+          "estimate": -0.0416,
+          "low": -0.13,
+          "high": 0.0468,
+          "n": 6289
+        },
+        "rules": {
+          "precise": true,
+          "stable": true,
+          "not_noise": false,
+          "negative_control": true,
+          "not_backwards": true,
+          "another_population": true
+        },
+        "range": {
+          "low": 0.1,
+          "base": 0.25,
+          "high": 0.5
+        }
+      }
+    }
+  },
   "case_mix": {
     "outcomes": {
       "admissions": {

@@ -145,3 +145,36 @@ def test_market_verdicts_match_the_write_up():
     assert all(all(v["rules"].values()) for v in got.values())
     failed = {m: [k for k, ok in v["added_rules"].items() if not ok] for m, v in got.items()}
     assert failed["ed_visits"] == failed["spend_total"] == ["without_itself"]
+
+
+COUNTIES = pl.read_parquet(OUT / "county_spend.parquet")
+
+
+def test_county_spend_covers_every_year_and_only_large_enough_counties():
+    # docs/methods/aco-returning-care.md, Data.
+    assert sorted(COUNTIES["year"].unique()) == list(range(2014, 2025))
+    assert COUNTIES["people"].min() >= 5_000
+    assert COUNTIES.height == COUNTIES.unique(["code", "year"]).height == 13_752
+    # Inpatient and SNF are parts of the total everywhere, so everything else is never negative.
+    rest = COUNTIES["total"] - COUNTIES["inpatient"] - COUNTIES["snf"]
+    assert rest.null_count() == 0 and rest.min() > 0
+
+
+def test_returning_care_verdicts_match_the_write_up():
+    # docs/methods/aco-returning-care.md, Results. Neither lever may move the assumption.
+    got = json.loads((OUT / "model_results.json").read_text())["returning_care"]
+    failed = {n: [k for k, ok in v["rules"].items() if not ok] for n, v in got["levers"].items()}
+    assert failed == {"inpatient": ["another_population"], "snf": ["not_noise"]}
+    estimates = {n: round(v["estimate"], 2) for n, v in got["levers"].items()}
+    assert estimates == {"inpatient": -0.33, "snf": -0.04}
+    assert all(v["range"] == got["assumed"] for v in got["levers"].values())
+
+
+def test_the_assumption_tested_is_the_one_the_app_uses():
+    engine = (OUT.parents[1] / "packages" / "mssp-rules" / "src" / "scenario.ts").read_text()
+    found = re.search(
+        r"DEFAULT_OFFSET\b[^=]*=\s*\{\s*low:\s*([\d.]+),\s*base:\s*([\d.]+),\s*high:\s*([\d.]+)",
+        engine,
+    )
+    assumed = json.loads((OUT / "model_results.json").read_text())["returning_care"]["assumed"]
+    assert dict(zip(("low", "base", "high"), map(float, found.groups()), strict=True)) == assumed

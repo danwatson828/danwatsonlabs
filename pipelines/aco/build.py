@@ -12,7 +12,7 @@ from pathlib import Path
 
 import polars as pl
 
-from aco import market, normalize, quality, schemas
+from aco import market, normalize, quality, returning, schemas
 from aco.download import LOCK, RAW, PinError
 from aco.results import read_results
 from aco.sources import Source, load_sources
@@ -198,6 +198,8 @@ def write(
     if areas:
         tables["aco_market"] = market.load(raw, areas, tables["aco_year"])
         tables["aco_market"].write_parquet(out / "aco_market.parquet")
+        tables["county_spend"] = returning.load(raw, areas)
+        tables["county_spend"].write_parquet(out / "county_spend.parquet")
 
     # App files: one per period, columnar, plus the ACO index.
     _json(out / "json" / "acos.json", acos)
