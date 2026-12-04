@@ -7,9 +7,13 @@ import { percentileRank } from "@dwl/mssp-rules";
 import { listCsv } from "@/lib/csv";
 import { compactDollars, count, percent, signed, trackName } from "@/lib/format";
 import { SIZE_BANDS, sizeBand } from "@/lib/peers";
+import { acoHref, compareHref } from "@/lib/routes";
+import { periodLabel } from "@/lib/series";
 import type { ListRow, Year } from "@/lib/types";
+import { History } from "./fact";
 import { PercentileStrip } from "./percentile-strip";
 import { Swarm } from "./swarm";
+import { Tip } from "./tip";
 import { useQuery } from "./use-query";
 
 type SortKey =
@@ -70,12 +74,12 @@ const FILTERS: {
 /** Wide columns are left off a phone; the savings rate moves under the name there. */
 const COLUMNS: { key: SortKey; label: string; wide?: true }[] = [
   { key: "aco_name", label: "ACO" },
-  { key: "assigned_beneficiaries", label: "Beneficiaries", wide: true },
-  { key: "benchmark_minus_expenditure", label: "Gross savings", wide: true },
-  { key: "savings_rate", label: "Savings rate, percentile", wide: true },
-  { key: "earned_savings_loss", label: "Earned or owed" },
-  { key: "upside", label: "Upside" },
-  { key: "upside_observed", label: "Reality check", wide: true },
+  { key: "assigned_beneficiaries", label: "Patients", wide: true },
+  { key: "benchmark_minus_expenditure", label: "Under target by", wide: true },
+  { key: "savings_rate", label: "Savings rate and rank", wide: true },
+  { key: "earned_savings_loss", label: "Paid or owed" },
+  { key: "upside", label: "Worth catching up" },
+  { key: "upside_observed", label: "If target falls", wide: true },
   { key: "quality_score", label: "Quality", wide: true },
 ];
 const WIDE = "hidden md:table-cell";
@@ -93,13 +97,58 @@ const earnedText = (n: number) =>
 
 /** A phone has no column headers to click, so it sorts from a menu. */
 const PHONE_SORTS = [
-  { value: "earned_savings_loss:down", label: "Earned, most first" },
+  { value: "earned_savings_loss:down", label: "Paid, most first" },
   { value: "savings_rate:down", label: "Savings rate, highest first" },
   { value: "savings_rate:up", label: "Savings rate, lowest first" },
-  { value: "upside:down", label: "Upside, largest first" },
+  { value: "upside:down", label: "Worth catching up, most first" },
   { value: "assigned_beneficiaries:down", label: "Size, largest first" },
   { value: "aco_name:up", label: "Name, A to Z" },
 ];
+
+/** A savings rate that opens its own history. */
+function Rate({
+  row,
+  year,
+  history,
+}: {
+  row: ListRow;
+  year: Year;
+  history: { periods: string[]; typical: (number | null)[] };
+}) {
+  const all = history.periods.map((p, i) => ({
+    period: p,
+    label: periodLabel(p),
+    value: row.rates[i] ?? null,
+    typical: history.typical[i] ?? null,
+  }));
+  // From the year it joined.
+  const points = all.slice(
+    Math.max(
+      0,
+      all.findIndex((p) => p.value !== null),
+    ),
+  );
+  const text = percent(row.savings_rate);
+  if (points.filter((p) => p.value !== null).length < 2) return <>{text}</>;
+  return (
+    <Tip
+      wide
+      label={`${text}. Show ${row.aco_name}'s savings rate over the years`}
+      content={
+        <History
+          title={`${row.aco_name}: savings rate`}
+          points={points}
+          current={String(year)}
+          format={(n) => percent(n)}
+          better="higher"
+          zero
+        />
+      }
+    >
+      {text}
+    </Tip>
+  );
+}
 
 const gain = (n: number | null) =>
   n === null ? "–" : Math.abs(n) < 1 ? "None" : signed(compactDollars(n), n);
@@ -108,10 +157,13 @@ const gain = (n: number | null) =>
 export function AcoList({
   rows,
   year,
+  history,
   children,
 }: {
   rows: ListRow[];
   year: Year;
+  /** The periods each row's `rates` covers, and the typical ACO's rate in each. */
+  history: { periods: string[]; typical: (number | null)[] };
   children?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
@@ -224,7 +276,7 @@ export function AcoList({
         </h2>
         <p className="mt-1 max-w-2xl text-footer text-muted-foreground">
           Each dot is an ACO, placed by how far it came in under its spending target. Left of the
-          line, it went over. Hover or tap for a name; the filters below grey out the rest.
+          line, it went over. Hover or tap for a name. Filters below grey out the rest.
         </p>
         <Swarm
           dots={dots}
@@ -237,7 +289,7 @@ export function AcoList({
             { value: 0.15, label: "15%" },
           ]}
           better="higher"
-          href={(id) => `/aco/${id}/${year}`}
+          href={(id) => acoHref(id, year)}
           label={`Savings rates of ${rows.length} ACOs, ${shown.length} matching the filters. The table below lists them.`}
           height={250}
         />
@@ -312,17 +364,39 @@ export function AcoList({
               </button>
             )}
           </div>
-          {picked.length >= 2 ? (
-            <Link
-              href={`/compare?year=${year}&ids=${picked.join(",")}`}
-              className="font-semibold text-accent underline-offset-4 hover:underline"
-            >
-              Compare {picked.length} ACOs →
-            </Link>
-          ) : (
-            <span className="text-subtle">Tick two to four ACOs to compare</span>
-          )}
+          <span className="text-subtle">Tick up to four ACOs to compare them</span>
         </div>
+        {picked.length > 0 && (
+          <div
+            role="region"
+            aria-label="ACOs to compare"
+            className="fixed inset-x-0 bottom-20 z-30 px-4 md:bottom-6"
+          >
+            <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 rounded-card border bg-background px-5 py-3 shadow-lg">
+              <p className="min-w-0 flex-1 truncate text-footer text-ink">
+                <span className="font-semibold">{picked.length} picked:</span>{" "}
+                {picked.map((id) => rows.find((r) => r.aco_id === id)?.aco_name ?? id).join(", ")}
+              </p>
+              <button
+                type="button"
+                onClick={() => setPicked([])}
+                className={`text-footer ${ACTION}`}
+              >
+                Clear
+              </button>
+              {picked.length >= 2 ? (
+                <Link
+                  href={compareHref(picked, year)}
+                  className="rounded-full bg-accent px-4 py-2 text-footer font-semibold text-accent-foreground hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  Compare {picked.length} →
+                </Link>
+              ) : (
+                <span className="text-footer text-subtle">Pick one more</span>
+              )}
+            </div>
+          </div>
+        )}
 
         <label className="mt-3 flex items-center gap-2 text-footer font-medium text-ink md:hidden">
           Sort by
@@ -364,7 +438,7 @@ export function AcoList({
               <div className="min-w-0 flex-1">
                 <Link
                   prefetch={false}
-                  href={`/aco/${r.aco_id}/${year}`}
+                  href={acoHref(r.aco_id, year)}
                   className="font-medium text-ink underline-offset-4 hover:underline"
                 >
                   {r.aco_name}
@@ -375,14 +449,16 @@ export function AcoList({
                 <dl className="mt-2 grid grid-cols-3 gap-2 text-footer tabular-nums">
                   <div>
                     <dt className="text-subtle">Savings rate</dt>
-                    <dd className="text-ink">{percent(r.savings_rate)}</dd>
+                    <dd className="text-ink">
+                      <Rate row={r} year={year} history={history} />
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-subtle">Earned</dt>
+                    <dt className="text-subtle">Paid</dt>
                     <dd className="font-medium text-ink">{earnedText(r.earned_savings_loss)}</dd>
                   </div>
                   <div>
-                    <dt className="text-subtle">Upside</dt>
+                    <dt className="text-subtle">Catching up</dt>
                     <dd className="text-ink">{gain(r.upside)}</dd>
                   </div>
                 </dl>
@@ -440,7 +516,7 @@ export function AcoList({
                   <td className="py-2.5">
                     <Link
                       prefetch={false}
-                      href={`/aco/${r.aco_id}/${year}`}
+                      href={acoHref(r.aco_id, year)}
                       className="font-medium text-ink underline-offset-4 hover:underline"
                     >
                       {r.aco_name}
@@ -455,7 +531,9 @@ export function AcoList({
                   </td>
                   <td className={`w-64 pl-4 ${WIDE}`}>
                     <span className="flex items-center gap-3">
-                      <span className="w-14 text-right">{percent(r.savings_rate)}</span>
+                      <span className="w-14 text-right">
+                        <Rate row={r} year={year} history={history} />
+                      </span>
                       <span className="flex-1">
                         <PercentileStrip percentile={percentiles.get(r.aco_id)!} words={false} />
                       </span>

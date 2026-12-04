@@ -24,6 +24,6 @@ export function compactDollars(n: number): string {
 export const signed = (text: string, n: number) => (n > 0 ? `+${text}` : text);
 export const trackName = (t: string) => (t === "ENHANCED" ? "ENHANCED" : t.replace("_", " "));
 
-/** A label inside a sentence: "Total spend" is lowered, "ED visits" isn't. */
+/** A label inside a sentence: "Total spend" is lowered, "ER visits" isn't. */
 export const inSentence = (label: string) =>
   label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());

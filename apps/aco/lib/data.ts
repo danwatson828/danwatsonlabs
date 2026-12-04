@@ -37,6 +37,8 @@ import {
 } from "./performance";
 import { qualityTable, type MeasureInfo, type QualityFile } from "./quality";
 import { rowsOf } from "./rows";
+import { median } from "./peers";
+import { periodLabel, type SeriesPoint } from "./series";
 import type { AcoYear, ListRow, Year } from "./types";
 
 const FILES: Record<string, unknown> = {
@@ -104,9 +106,14 @@ export function upsideOf(r: AcoYear, year: Year, percentile: 50 | 75 | 90 = 75):
 }
 
 export function listRows(year: Year): ListRow[] {
+  const { periods } = rateHistory(year);
+  const byPeriod = periods.map(
+    (p) => new Map(load(p).map((r) => [r.aco_id, Math.round(r.savings_rate * 1e4) / 1e4])),
+  );
   return acosIn(year).map((r) => {
     const up = upsideOf(r, year);
     return {
+      rates: byPeriod.map((m) => m.get(r.aco_id) ?? null),
       upside: up && up.net,
       upside_observed: up && (up.net < 1 ? 0 : up.observed),
       upside_lever: up?.gaps[0] ? metricOf(up.gaps[0].metric).label : null,
@@ -208,4 +215,50 @@ export function performanceRows(year: Year, keep?: string): Row[] {
   }
   const extra = keep && !rows.some((r) => r.id === keep) && findAco(keep, year);
   return extra ? [...rows, build(extra)] : rows;
+}
+
+const PERIODS = Object.keys(FILES).sort();
+const number = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const typicalCache = new Map<string, Map<string, number | null>>();
+
+/** The median ACO's figure in each period, for whatever `pick` reads. Cached by `key`. */
+function typicalBy(key: string, pick: (r: AcoYear) => unknown): Map<string, number | null> {
+  let out = typicalCache.get(key);
+  if (!out) {
+    out = new Map(PERIODS.map((p) => [p, median(load(p).flatMap((r) => number(pick(r)) ?? []))]));
+    typicalCache.set(key, out);
+  }
+  return out;
+}
+
+/**
+ * One ACO's figure in every period it reported, PY2014 on, beside the typical ACO's. PY2013 is
+ * left out: it covers 12 to 21 months.
+ */
+export function seriesOf(id: string, key: string, pick: (r: AcoYear) => unknown): SeriesPoint[] {
+  const typical = typicalBy(key, pick);
+  return history(id).map((r) => ({
+    period: r.period,
+    label: periodLabel(r.period),
+    value: number(pick(r)),
+    typical: typical.get(r.period) ?? null,
+  }));
+}
+
+/** A program-wide figure for every period: `of` turns that period's ACOs into one number. */
+export function programSeries(of: (rows: AcoYear[]) => number): SeriesPoint[] {
+  return PERIODS.map((p) => ({
+    period: p,
+    label: periodLabel(p),
+    value: of(load(p)),
+    typical: null,
+  }));
+}
+
+/** The periods up to `year`, with the typical ACO's savings rate in each, for the list's history. */
+export function rateHistory(year: Year) {
+  const periods = PERIODS.filter((p) => p.slice(0, 4) <= String(year));
+  const typical = typicalBy("savings_rate", (r) => r.savings_rate);
+  const round = (n: number | null | undefined) => (n == null ? null : Math.round(n * 1e4) / 1e4);
+  return { periods, typical: periods.map((p) => round(typical.get(p))) };
 }

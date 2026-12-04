@@ -40,7 +40,7 @@ export const METRICS: Metric[] = [
   {
     key: "savings_rate",
     label: "Savings rate",
-    unit: "share of benchmark",
+    unit: "share of target",
     format: "percent",
     better: "higher",
     group: "Results",
@@ -48,8 +48,8 @@ export const METRICS: Metric[] = [
   },
   {
     key: "earned",
-    label: "Earned or owed",
-    unit: "per person-year",
+    label: "Paid or owed",
+    unit: "per person a year",
     format: "dollars",
     better: "higher",
     group: "Results",
@@ -67,7 +67,7 @@ export const METRICS: Metric[] = [
   {
     key: "spend_total",
     label: "Total spend",
-    unit: "per person-year",
+    unit: "per person a year",
     format: "dollars",
     better: "lower",
     group: "Results",
@@ -76,7 +76,7 @@ export const METRICS: Metric[] = [
   {
     key: "admissions",
     label: "Admissions",
-    unit: "per 1,000 person-years",
+    unit: "per 1,000 people a year",
     format: "count",
     better: "lower",
     group: "Use",
@@ -84,8 +84,8 @@ export const METRICS: Metric[] = [
   },
   {
     key: "snf_discharges",
-    label: "SNF stays",
-    unit: "per 1,000 person-years",
+    label: "Nursing-facility stays",
+    unit: "per 1,000 people a year",
     format: "rate",
     better: "lower",
     group: "Use",
@@ -93,7 +93,7 @@ export const METRICS: Metric[] = [
   },
   {
     key: "snf_length_of_stay",
-    label: "SNF length of stay",
+    label: "Nursing-facility length of stay",
     unit: "days",
     format: "days",
     better: "lower",
@@ -102,8 +102,8 @@ export const METRICS: Metric[] = [
   },
   {
     key: "ed_not_admitted",
-    label: "ED visits, not admitted",
-    unit: "per 1,000 person-years",
+    label: "ER visits, not admitted",
+    unit: "per 1,000 people a year",
     format: "count",
     better: "lower",
     group: "Use",
@@ -121,7 +121,7 @@ export const METRICS: Metric[] = [
   {
     key: "primary_care_visits",
     label: "Primary care visits",
-    unit: "per 1,000 person-years",
+    unit: "per 1,000 people a year",
     format: "count",
     better: null,
     group: "Use",
@@ -130,7 +130,7 @@ export const METRICS: Metric[] = [
   {
     key: "spend_inpatient",
     label: "Inpatient spend",
-    unit: "per person-year",
+    unit: "per person a year",
     format: "dollars",
     better: "lower",
     group: "Where the money goes",
@@ -138,8 +138,8 @@ export const METRICS: Metric[] = [
   },
   {
     key: "spend_snf",
-    label: "Skilled nursing spend",
-    unit: "per person-year",
+    label: "Nursing-facility spend",
+    unit: "per person a year",
     format: "dollars",
     better: "lower",
     group: "Where the money goes",
@@ -148,7 +148,7 @@ export const METRICS: Metric[] = [
   {
     key: "spend_outpatient",
     label: "Outpatient spend",
-    unit: "per person-year",
+    unit: "per person a year",
     format: "dollars",
     better: null,
     group: "Where the money goes",
@@ -157,7 +157,7 @@ export const METRICS: Metric[] = [
   {
     key: "spend_part_b",
     label: "Part B spend",
-    unit: "per person-year",
+    unit: "per person a year",
     format: "dollars",
     better: null,
     group: "Where the money goes",
@@ -197,10 +197,10 @@ export const COMPOSITION: { key: string; label: string }[] = [
   { key: "share_75_84", label: "Age 75 to 84" },
   { key: "share_85_plus", label: "Age 85 or older" },
   { key: "share_female", label: "Female" },
-  { key: "share_dual", label: "Dually eligible" },
+  { key: "share_dual", label: "On Medicare and Medicaid" },
   { key: "share_dis", label: "Disabled" },
-  { key: "share_esrd", label: "End-stage renal disease" },
-  { key: "share_lti", label: "Long-term institutionalized" },
+  { key: "share_esrd", label: "Kidney failure" },
+  { key: "share_lti", label: "Living in a nursing home" },
 ];
 
 export function toRow(
@@ -245,7 +245,7 @@ export const CRITERIA: { key: Criterion; label: string; of: (r: Row) => string }
   { key: "revenue", label: "Revenue", of: (r) => `${r.revenue} revenue` },
   { key: "size", label: "Size", of: (r) => `${r.size} beneficiaries` },
   { key: "state", label: "State", of: (r) => `serves ${r.states.join(" or ")}` },
-  { key: "era", label: "Benchmark rules", of: (r) => `agreement began ${r.era}` },
+  { key: "era", label: "Target rules", of: (r) => `agreement began ${r.era}` },
 ];
 /** Plan definition 11. */
 export const DEFAULT_CRITERIA: Criterion[] = ["family", "revenue", "size"];
