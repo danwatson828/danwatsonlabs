@@ -79,19 +79,20 @@ export const MODEL_NAMES: Record<ModelKey, string> = {
   similar_peers: "Similar peers",
 };
 
+/** What a model did wrong, as the end of a sentence that starts with the model's name. */
 const RULE_NAMES: Record<string, string> = {
-  beats_mean: "explains too little",
-  travels: "fails on PY2025",
-  calibrated: "miscalibrated",
-  fair_by_group: "off for some groups of ACOs",
-  signal: "mostly noise",
-  cost_score_earned: "cost score not earned",
-  every_split: "unstable",
-  holds_when_stable: "cost score tracks membership, not sickness",
-  outside: "no closer to CMS's own adjusted rate",
+  beats_mean: "explained too little",
+  travels: "failed on 2025",
+  calibrated: "was miscalibrated",
+  fair_by_group: "was off for some groups of ACOs",
+  signal: "was mostly noise",
+  cost_score_earned: "didn't earn the risk score",
+  every_split: "changed with how the ACOs were split",
+  holds_when_stable: "tracked membership, not sickness",
+  outside: "was no closer to CMS's own adjusted rate",
 };
 
-/** Names of the rules a model failed, or none. */
+/** The rules a model failed, or none. */
 export const failures = (m: Tested): string[] =>
   Object.entries({ ...m.rules, ...m.added_rules })
     .filter(([, ok]) => !ok)

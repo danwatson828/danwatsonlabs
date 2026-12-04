@@ -50,7 +50,7 @@ Scenarios hold everything else fixed. They are not forecasts. The risk lever is 
 
 ### Drivers
 
-The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause. Each driver is fit four ways, because a few extreme ACOs can make or hide a link (`docs/methods/aco-drivers.md`).
+The statistical results behind "what matters": effect sizes, intervals, sample, years, and the drivers that showed nothing. Associations, not proof of cause. Each driver is fit four ways, because a few extreme ACOs can make or hide a link (`docs/methods/aco-drivers.md`). This page and the case-mix page open each section with its finding in plain words, and fold how it was tested away.
 
 ### Compare
 
