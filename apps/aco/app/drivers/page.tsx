@@ -82,14 +82,14 @@ const VERDICTS = [
   {
     key: "holds",
     title: "Holds up every way",
-    text: "Detected with every ACO in, without nursing-home ACOs, without the extremes, and on ranks, always in the same direction.",
+    text: "Found with every ACO in, without nursing-home ACOs, without the most extreme ACOs, and on ranks, always pointing the same way.",
   },
   {
     key: "outliers",
-    title: "Depends on how you ask",
-    text: "Detected one way and not another. For admissions, SNF stays and ED visits, a small share of ACO-years with several times the usual use hides a pattern most others show. Nursing-home ACOs are part of that, not all of it.",
+    title: "Depends on how you look",
+    text: "Found one way and not another. For admissions, SNF stays and ER visits, a small group of ACOs with several times the usual use hides a pattern the rest show. Nursing-home ACOs are part of that group, not all of it.",
   },
-  { key: "none", title: "Nothing detected", text: "Not found by any of the four." },
+  { key: "none", title: "Nothing found", text: "None of the four ways found it." },
 ] as const;
 
 export default function Drivers() {
@@ -159,32 +159,37 @@ export default function Drivers() {
   );
   const digits = (k: string) => (k === "primary_care_visits" ? 2 : 1);
 
+  const holds = drivers.filter((d) => d.verdict === "holds");
   const headlines = [
     {
       big: `${percent(fewest.y)} vs ${percent(most.y)}`,
-      text: `Median PY${YEAR} savings rate of the tenth of ACOs with the fewest admissions, and the tenth with the most. Who they serve is part of the gap.`,
+      text: `The tenth of ACOs with the fewest hospital admissions saved a median ${percent(fewest.y)} of their target in ${YEAR}, and the tenth with the most saved ${percent(most.y)}. Who they serve is part of that.`,
     },
     {
       big: `${compactDollars(Math.abs(ofAdmissions.gross))} of ${compactDollars(ofAdmissions.spend)}`,
-      text: `When an ACO's admissions rise by a typical year's move, spend goes up ${compactDollars(ofAdmissions.spend)} a person. The benchmark goes up ${compactDollars(ofAdmissions.benchmark)}, so savings fall by only ${compactDollars(Math.abs(ofAdmissions.gross))}.`,
+      text: `When an ACO's admissions rise by a typical year's amount, its spending goes up ${compactDollars(ofAdmissions.spend)} a person. Its target goes up ${compactDollars(ofAdmissions.benchmark)}, so its savings drop only ${compactDollars(Math.abs(ofAdmissions.gross))}.`,
     },
     {
       big: `${jointHolds.length} of ${joint.drivers.length}`,
-      text: `Drivers of savings rate that hold up however they're fit, with all of them in at once. ${couldChange.length === 1 ? "One is" : `${couldChange.length} are`} something an ACO could change: ${couldChange.map((d) => lower(NAMES[d.driver]!)).join(", ")}.`,
+      text: `traits still linked to savings when all ${joint.drivers.length} are weighed together. ${couldChange.length === 1 ? "Only one is" : `${couldChange.length} are`} in an ACO's hands: ${couldChange.map((d) => lower(NAMES[d.driver]!)).join(", ")}.`,
     },
     {
       big: `${held.length} of ${quality.n_tests}`,
-      text: `Quality-measure links that hold up every way. ${heldSavings.length === 0 ? "None is" : `${heldSavings.length} are`} about savings.`,
+      text: `links between a quality measure and use or savings survive every check. ${heldSavings.length === 0 ? "None involves" : `${heldSavings.length} involve`} savings.`,
     },
   ];
 
   return (
     <div className="page-container">
-      <h1 className="font-serif text-title text-ink">What matters and what doesn&apos;t</h1>
+      <h1 className="max-w-3xl font-serif text-title text-ink">
+        Lower use goes with bigger savings. Most of what separates ACOs is something else.
+      </h1>
       <p className="mt-4 max-w-3xl text-lead">
-        {count(models.savings_rate_drivers.find((d) => d.driver === "admissions")!.n)} ACO-years,
-        PY2022–25, with the drivers that showed nothing left in. Associations across ACOs; none of
-        this proves cause.
+        I tested {drivers.length} things that might explain why some ACOs save more than others,
+        from hospital admissions to quality scores, across{" "}
+        {count(drivers.find((d) => d.driver === "admissions")!.n)} ACO-years from 2022 to 2025. All
+        of them are here, including the tests that found nothing. These are patterns across ACOs,
+        not proof that changing one thing would change savings.
       </p>
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -197,16 +202,30 @@ export default function Drivers() {
       </ul>
 
       <Section
-        title="Do ACOs with lower use save more?"
-        intro="For admissions, SNF stays and ED visits, mostly yes. A straight line through every ACO can miss it, because a few sit far out on their own and some of those save a lot. Click a dot to open that ACO."
+        title="ACOs that use less hospital and nursing care tend to save more"
+        intro="That holds for admissions, skilled nursing (SNF) stays and ER visits. A few ACOs with very high use, many serving nursing-home residents, sit far out on their own and some of them save a lot, so a straight line through everyone hides the pattern. The medians of each tenth show it. Tap a dot to open that ACO."
+        method="Rates as CMS published them, with no adjustment for who an ACO serves. Nursing-home ACOs are those with at least 10% of their people in long-term institutional care."
         source={`CMS results_${YEAR}.csv, PY${YEAR} (Sav_rate, ADM, P_SNF_ADM, P_EDV_Vis − P_EDV_Vis_HOSP, P_EM_PCP_Vis). As published, no controls.`}
       >
         <UseAndSavings series={series} year={YEAR} />
       </Section>
 
       <Section
-        title="Which ACOs save more"
-        intro="Points of savings rate that go with one standard deviation more of each driver, one at a time, controlling for year and track. All twelve tested are here. Each is fit four ways, because a handful of extreme ACOs can make or hide a link. Each fit uses its own standard deviation, smaller without the extremes; the one named is for every ACO. 95% ranges, errors grouped by ACO; detected means it passes 5% after correcting for twelve tests."
+        title={`${holds.length} of ${drivers.length} traits go with saving more, however they're checked`}
+        intro="Each trait was tested on its own, four ways, because a few unusual ACOs can create a pattern or hide one. Each dot is how many points of savings rate go with a typical difference in that trait. Solid dots passed; hollow ones didn't."
+        method={
+          <>
+            <p>
+              Points of savings rate per standard deviation of each trait, one at a time,
+              controlling for year and track. Each fit uses its own standard deviation, which is
+              smaller without the extremes; the one named is for every ACO.
+            </p>
+            <p>
+              Lines are 95% ranges, with errors grouped by ACO. A dot is solid when it passes 5%
+              after correcting for {drivers.length} tests.
+            </p>
+          </>
+        }
         source="CMS results files, PY2022–25 (Sav_rate and the fields named). Quality scores are never pooled across the 2024 change."
       >
         <div className="space-y-10">
@@ -260,8 +279,9 @@ export default function Drivers() {
       </Section>
 
       <Section
-        title="All ten at once"
-        intro={`The same drivers in one model, so none can borrow another's credit. Quality scores are left out, because their two regimes are never pooled. Shown without the extremes; the note says whether the joint result holds in all four fits. Fit on earlier years, the ten together explain ${percent(joint.holdout_2025.in_range.r2, 0)} of the differences among the ${joint.holdout_2025.in_range.n} PY${YEAR} ACOs inside the usual range, and ${percent(joint.holdout_2025.every_aco.r2, 0)} among all ${joint.holdout_2025.every_aco.n}. Most of what separates them isn't here.`}
+        title="Weighed together, they explain little of who saves"
+        intro={`In one model with all ${joint.drivers.length}, so none can take another's credit, ${jointHolds.length} still hold up. Fit on earlier years, together they explain ${percent(joint.holdout_2025.in_range.r2, 0)} of the differences between typical ACOs in ${YEAR}, and ${percent(joint.holdout_2025.every_aco.r2, 0)} across all ${joint.holdout_2025.every_aco.n}. Most of what separates ACOs isn't in this data.`}
+        method={`Quality scores are left out, because CMS changed them for 2024 and the two are never pooled. Shown without the most extreme ACOs; the note under each trait says whether it holds in all four fits. "Typical" means the ${joint.holdout_2025.in_range.n} ACOs inside the usual range.`}
         source="CMS results files, PY2022–25 (Sav_rate and the fields named)."
       >
         <DotRows
@@ -309,8 +329,9 @@ export default function Drivers() {
       </Section>
 
       <Section
-        title="When an ACO's use changes"
-        intro={`Dollars per person-year that go with a typical year's rise, from ${count(models.changes.spend.n)} year-over-year changes in ${models.changes.spend.clusters} ACOs. Each ACO is compared with itself, so fixed differences drop out. A typical rise is ${USE.map((k) => `${count(move[k])} ${lower(NAMES[k]!)}`).join(", ")} per 1,000 person-years.`}
+        title="When an ACO's admissions rise, its target rises too"
+        intro={`Comparing each ACO with itself from one year to the next: a typical rise in admissions adds ${compactDollars(ofAdmissions.spend)} a person in spending, but the target goes up ${compactDollars(ofAdmissions.benchmark)}, so savings fall only ${compactDollars(Math.abs(ofAdmissions.gross))}. Medicare updates targets for patients' risk and for regional trends, and both move when admissions do.`}
+        method={`Dollars per person-year that go with a typical year's rise, from ${count(models.changes.spend.n)} year-over-year changes in ${models.changes.spend.clusters} ACOs. Comparing each ACO with itself drops out anything fixed about it. A typical rise is ${USE.map((k) => `${count(move[k])} ${lower(NAMES[k]!)}`).join(", ")} per 1,000 person-years.`}
         source="CMS results files, PY2022–25 (ABtotExp, ABtotBnchmk, BnchmkMinExp, ADM, P_SNF_ADM, P_EDV_Vis, P_EDV_Vis_HOSP, P_EM_PCP_Vis)."
       >
         <DotRows
@@ -332,11 +353,6 @@ export default function Drivers() {
             }),
           }))}
         />
-        <p className="mt-5 max-w-3xl">
-          Most of the spend that goes with admissions shows up in the benchmark too, so savings move
-          much less than spend. CMS updates the benchmark for risk and regional trends, and both can
-          move when admissions do.
-        </p>
         <details className="mt-4">
           <summary className="cursor-pointer font-semibold text-accent">
             Per one more per 1,000 person-years
@@ -375,8 +391,9 @@ export default function Drivers() {
       </Section>
 
       <Section
-        title="Does the savings result hold up?"
-        intro="The same gross savings model, refit five ways, for a typical year's rise. The admissions and SNF links keep their direction every time, but the SNF one shrinks by about three quarters without the extremes. Treat it as fragile."
+        title="The admissions link survives every refit. The SNF one is fragile."
+        intro="The same savings model, refit five ways. Admissions and SNF stays point the same way every time, but the SNF link shrinks by about three quarters without the most extreme ACOs."
+        method="Gross savings per person-year for a typical year's rise in each, refit on all ACOs, without the extremes, weighted by size, on 2024 to 2025 only, and on ACOs with at least 10,000 person-years. Solid dots have a 95% range clear of zero."
         source="CMS results files, PY2022–25 (BnchmkMinExp, ADM, P_SNF_ADM, P_EDV_Vis, P_EDV_Vis_HOSP, P_EM_PCP_Vis)."
       >
         <DotRows
@@ -406,8 +423,9 @@ export default function Drivers() {
       </Section>
 
       <Section
-        title="Tested on a year the models never saw"
-        intro={`Fit on changes through 2024, then scored on ${hold.spend.test_n} changes into PY2025: the share of differences between ACOs each model explains. Part of the spend fit is arithmetic, since spend is built partly from use. Savings are mostly something else.`}
+        title="Use explains spending much better than savings"
+        intro={`Trained on 2022–24 and tested on ${YEAR}, the models explain ${percent(hold.spend.r2_out_of_sample, 0)} of the differences in spending but ${percent(hold.gross.r2_out_of_sample, 0)} of the differences in savings. Part of the spending fit is just arithmetic, since spending is partly made of the use being measured.`}
+        method={`Share of variation explained, on the years the models were fit on and on ${hold.spend.test_n} changes into ${YEAR} they never saw.`}
         source="CMS results files, PY2022–25 (ABtotExp, ABtotBnchmk, BnchmkMinExp and the use fields above)."
       >
         <DotRows
@@ -435,8 +453,9 @@ export default function Drivers() {
       </Section>
 
       <Section
-        title="Does better quality go with less use?"
-        intro={`Each measure against admissions, SNF stays, ED visits and savings rate: ${quality.n_tests} tests, one square each. ${firm.length} find better-scoring ACOs differ from others, with and without the extremes, controlling for year, track, share dual, size and risk score. Then ${changeTested.length} could be repeated with each ACO compared with itself a year earlier. ${held.length} ${held.length === 1 ? "holds" : "hold"} up.`}
+        title="Quality scores barely track use or savings"
+        intro={`I tested every quality measure against admissions, SNF stays, ER visits and savings rate: ${quality.n_tests} tests, one square each. ${firm.length} found that better-scoring ACOs differ from the rest. Only ${held.length} still held when each ACO was compared with itself a year earlier.`}
+        method={`Each test controls for year, track, share dually eligible, size and risk score, and has to hold with and without the most extreme ACOs. ${changeTested.length} could be repeated year over year. Each family of tests is corrected for multiple testing at 5%.`}
         source="CMS results files, PY2022–25 (CAHPS, Measure and QualityID fields; ADM, P_SNF_ADM, P_EDV_Vis, BnchmkMinExp). Each family of tests is corrected for multiple testing at 5%."
       >
         <TestSquares
