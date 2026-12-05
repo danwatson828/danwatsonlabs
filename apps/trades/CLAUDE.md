@@ -1,6 +1,6 @@
 # apps/trades: trades.danwatsonlabs.com
 
-NBA trade machine: a CBA rules engine plus a player-value layer. See `docs/prd/trades.md`.
+NBA front office hub: payroll, a CBA rules engine, trades, and (later) player and team projections. See `docs/prd/nba-trade-machine.md`.
 
 - **Rules logic lives in `packages/cba-rules`, never in this app.** The app renders verdicts; it doesn't compute them.
 - Contract data comes from Neon Postgres (`DATABASE_URL`, server-only), loaded by `pipelines/nba`.
