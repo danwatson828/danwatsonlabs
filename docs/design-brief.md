@@ -28,7 +28,17 @@ Source of truth for the site shell. The visual reference is the "v2 · Home" and
 
 Fonts: Newsreader (headings, serif; weights 400/500) and Inter (UI/body), via next/font.
 Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
-Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The trades demo keeps its short nav on one line (`SiteNav row`). The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
+Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
+
+## Front Office Hub (apps/trades)
+
+The NBA hub has its own look so it never reads as the ACO explorer. Shared layout tokens (page width, text sizes) still come from `globals.css`; color and type are its own.
+
+- **Feel:** a team's war room at night. Dark, dense, scoreboard figures, short sports-desk copy.
+- **Colors:** `packages/ui/src/styles/theme-frontoffice.css`, applied with `<html data-theme="frontoffice">`. Near-black `#0B0E13` background, warm white ink, shot-clock green `#3EE6A0` for works/fits/allowed, red `#FF6B5E` for doesn't work (always with words), court orange `#FF8A2A` for the logo mark and kickers only, never a verdict. All text pairs pass AA (contrast listed in the file).
+- **Type:** Barlow Condensed 600/700, uppercase, for headings and nav; Barlow for reading; IBM Plex Mono for every figure (`tabular-nums`), inputs and the ticker. Titles up to 72px, line-height 0.95.
+- **Shape:** squared corners (2–4px radius), hairline borders, panels on `#141920`.
+- **Flow:** a league ticker on top (season, cap, tax, aprons, deadline), then the FO wordmark and a tab row with an orange underline that scrolls sideways on phones (no bottom tab bar, unlike ACO). Each page opens with `PageHeader`: an orange mono kicker naming the desk ("Trade desk", "Cap sheet"), a short imperative title ("Run the trade"), one lead line and a fine-print note.
 
 ## Shared components (packages/ui)
 
