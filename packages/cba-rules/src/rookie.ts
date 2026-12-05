@@ -1,4 +1,5 @@
 import { growWithCap } from "./cap-history";
+import { minimumSalary } from "./contracts";
 import type { LeagueYear } from "./league";
 
 /**
@@ -43,9 +44,6 @@ const EXHIBIT_B: [number, number, number, number, number][] = [
   [1_828_300, 1_919_600, 2_011_300, 80.5, 60.0],
 ];
 
-/** Exhibit C, 0 Years of Service, 2022-23 dollars. */
-const ROOKIE_MINIMUM_BASELINE = 1_017_781;
-
 const to100 = (n: number) => Math.round(n / 100) * 100;
 
 export interface RookieScale {
@@ -80,7 +78,7 @@ export function rookieContract(pick: number, league: LeagueYear, percent = 120):
   if (percent < 80) throw new Error("A rookie-scale contract pays at least 80% of scale.");
   if (percent > 120) throw new Error("A rookie-scale contract pays at most 120% of scale.");
   const s = rookieScale(pick, league);
-  const minimum = growWithCap(ROOKIE_MINIMUM_BASELINE, league.season, Math.round);
+  const minimum = minimumSalary(0, league);
   const [y1, y2, y3] = s.scale.map((a) => Math.max(minimum, Math.round((a * percent) / 100)));
   const y4 = Math.round(y3! * (1 + s.fourthYearPct / 100));
   return {

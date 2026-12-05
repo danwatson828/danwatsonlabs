@@ -31,4 +31,3 @@ Exhibit B lists 2022-23 amounts by pick. Each season's scale is the prior season
 3. **Second-round picks and two-way contracts** (Art. VII §6(k), Art. II §11).
 4. **Rookie-scale extensions** (Art. VII §7, Art. IX §1(b)).
 5. **Qualifying offers and restricted free agency** (Art. XI §4–5).
-6. **The minimum floor** uses its own copy of the 0-year minimum. `contracts.ts` (PR #55) has the full minimum scale; once both merge, this should use it, and both should use `cap-history.ts`.

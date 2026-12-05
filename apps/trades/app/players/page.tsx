@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PlayerList } from "@/components/player-list";
 import { BACKTEST, PLAYER_ROWS, seasonLabel, STATS_SOURCE, TARGET_SEASON } from "@/lib/players";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Players · NBA Front Office Hub" };
 
@@ -9,22 +10,24 @@ const one = (n: number) => n.toFixed(1);
 export default function PlayersPage() {
   const gain = 1 - BACKTEST.modelMae / BACKTEST.baselineMae;
   return (
-    <div className="page-container flex flex-col gap-8 py-10 md:py-16">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-serif text-title text-ink">
-          Who will play well in {seasonLabel(TARGET_SEASON)}?
-        </h1>
-        <p className="text-lead">
-          Every player with NBA minutes in the last three seasons, ranked by projected Game Score
-          per game. The top 30 project at {one(PLAYER_ROWS[29]!.gameScore)} or more; number 150,
-          about the last starter if every team starts five, at {one(PLAYER_ROWS[149]!.gameScore)}.
-        </p>
-        <p className="text-footer text-muted-foreground">
-          Real data: {STATS_SOURCE.name}, regular seasons {STATS_SOURCE.seasons.join(", ")}, through{" "}
-          {STATS_SOURCE.asOf}. Teams are as of the database&apos;s last roster update. Salaries
-          aren&apos;t in this data yet.
-        </p>
-      </header>
+    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+      <PageHeader
+        title={<>Who will play well in {seasonLabel(TARGET_SEASON)}?</>}
+        lead={
+          <>
+            Every player with NBA minutes in the last three seasons, ranked by projected Game Score
+            per game. The top 30 project at {one(PLAYER_ROWS[29]!.gameScore)} or more; number 150,
+            about the last starter if every team starts five, at {one(PLAYER_ROWS[149]!.gameScore)}.
+          </>
+        }
+        note={
+          <>
+            Real data: {STATS_SOURCE.name}, regular seasons {STATS_SOURCE.seasons.join(", ")},
+            through {STATS_SOURCE.asOf}. Teams are as of the database&apos;s last roster update.
+            Salaries aren&apos;t in this data yet.
+          </>
+        }
+      />
 
       <section className="flex max-w-2xl flex-col gap-2 rounded-lg border bg-accent-soft p-4">
         <h2 className="font-semibold text-ink">How good is the projection?</h2>
