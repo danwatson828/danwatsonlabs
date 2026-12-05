@@ -1,8 +1,20 @@
 # NBA contract data source
 
-Spec: [PRD](../prd/nba-trade-machine.md). Rules: [trade-rules](../cba/trade-rules.md). Pipeline: `pipelines/contracts` (planned below, not built).
+Spec: [PRD](../prd/nba-trade-machine.md). Rules: [trade-rules](../cba/trade-rules.md). Pipeline: `pipelines/nba/contracts_bdl.py` (built).
 
-## Status: blocked
+## Status: waiting on an API plan (2026-12-05)
+
+**Source: the BallDontLie API contracts endpoints**, the same provider as the player stats ([stats-source](stats-source.md)).
+
+- **Endpoints:** `/v1/contracts/teams?team_id&season` (per-season cap hit, base salary, total cash) and `/v1/contracts/players/aggregate?player_id` (contract years, guarantees, signing method, free-agent year, option notes).
+- **Terms** (balldontlie.io/terms, updated 2026-10-20, read 2026-12-05): Section 6 allows storing and showing the data in an app. Section 7(f) bars presenting it as official league data, so the app labels it "not official". Data is best-effort (Section 8).
+- **Blocker:** Dan's key returns **401** on the contracts endpoints. Its plan doesn't include them (the docs list them for GOAT). Dan decides whether to change plans.
+- **When it works:** `cd pipelines && BALLDONTLIE_API_KEY=… uv run python -m nba.contracts_bdl 2026`. It makes one request per team and one per player, a second apart, and stops on 401, 403 or 429. It writes `data/nba/contracts.json` only if every check passes: 30 teams, 10–25 contracts each, team cap-hit totals between $100M and $280M, no player on two teams. Tests: `pipelines/tests/test_nba_contracts_bdl.py`.
+- **Still to check on the first real pull:** whether `season=2026` means 2026-27 (stats endpoints use the start year); why `cap_hit` and `base_salary` sometimes differ; and team totals against the NBA's published team salaries, where available.
+
+Basketball-Reference's contracts page was considered and rejected: its data-use page says not to build sites or tools on scraped data, and its terms bar using content to prompt AI models.
+
+## Earlier plan: Spotrac (dropped)
 
 **Checked 2026-12-04.** The plan's first step is to read Spotrac's robots.txt and stop if access is disallowed. That step fails today:
 
