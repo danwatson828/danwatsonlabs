@@ -2,17 +2,23 @@
 
 import { useMemo, useState } from "react";
 import { EXCEPTION_LABEL, LEAGUE_2026_27, signingOptions } from "@dwl/cba-rules";
-import { EXAMPLE_TEAMS } from "@/lib/example-league";
+import type { ExampleTeam } from "@/lib/example-league";
 import { money } from "@/lib/format";
 
-export function SigningCheck({ initialTeam }: { initialTeam?: string }) {
+export function SigningCheck({
+  teams,
+  initialTeam,
+}: {
+  teams: ExampleTeam[];
+  initialTeam?: string;
+}) {
   const [code, setCode] = useState(
-    EXAMPLE_TEAMS.some((t) => t.code === initialTeam) ? initialTeam! : "EXA",
+    teams.some((t) => t.code === initialTeam) ? initialTeam! : teams[0]!.code,
   );
   const [salaryM, setSalaryM] = useState("8");
   const [years, setYears] = useState(2);
   const [minimum, setMinimum] = useState(false);
-  const team = EXAMPLE_TEAMS.find((t) => t.code === code)!;
+  const team = teams.find((t) => t.code === code)!;
   const salary = Math.max(0, Number(salaryM) || 0) * 1_000_000;
 
   const result = useMemo(
@@ -44,7 +50,7 @@ export function SigningCheck({ initialTeam }: { initialTeam?: string }) {
           onChange={(e) => setCode(e.target.value)}
           className="rounded-md border bg-background px-3 py-2 font-semibold text-ink"
         >
-          {EXAMPLE_TEAMS.map((t) => (
+          {teams.map((t) => (
             <option key={t.code} value={t.code}>
               {t.name}
             </option>

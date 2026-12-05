@@ -85,7 +85,7 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
             <li key={a.href}>
               <Link
                 href={
-                  a.href === "/trade" || a.href === "/search"
+                  a.href === "/trade" || a.href === "/search" || a.href === "/sign"
                     ? `${a.href}?team=${team.code}`
                     : a.href
                 }
@@ -98,7 +98,7 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
           ))}
         </ul>
         <p className="text-footer text-muted-foreground">
-          Trades open with this team picked. Signing and waiving still use example teams for now.
+          Trades and signings open with this team picked.
         </p>
       </section>
 

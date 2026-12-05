@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { capPosition, LEAGUE_2026_27 as L, taxBill } from "@dwl/cba-rules";
-import { EXAMPLE_TEAMS, type ExampleTeam } from "@/lib/example-league";
-import { money } from "@/lib/format";
+import { LEAGUE_2026_27 as L, taxBill } from "@dwl/cba-rules";
 import { PageHeader } from "@/components/page-header";
+import { capStatus } from "@/lib/cap-status";
+import { money } from "@/lib/format";
+import { fullName, teamByCode } from "@/lib/nba-teams";
+import { CONTRACTS_SOURCE, leagueSummary } from "@/lib/rosters";
 
-export const metadata: Metadata = { title: "Payroll · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Cap sheets · NBA Front Office Hub" };
 
 const LINES = [
   { label: "Cap", value: L.salaryCap },
@@ -13,113 +15,83 @@ const LINES = [
   { label: "1st apron", value: L.firstApron },
   { label: "2nd apron", value: L.secondApron },
 ];
-const SCALE_MIN = 130_000_000;
+const SCALE_MIN = 110_000_000;
 const SCALE_MAX = 235_000_000;
 const pct = (n: number) =>
   `${Math.min(100, Math.max(0, ((n - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100))}%`;
 
 export default function PayrollPage() {
+  const rows = leagueSummary()
+    .map((s) => ({
+      ...s,
+      team: teamByCode(s.code)!,
+      status: capStatus(s.position),
+      tax: taxBill({ taxSalary: s.salaryTotal }, L),
+    }))
+    .sort((a, b) => b.salaryTotal - a.salaryTotal);
+  const taxpayers = rows.filter((r) => r.tax.amount > 0);
+  const overSecond = rows.filter((r) => r.position.overSecondApron > 0).length;
+
   return (
     <div className="page-container flex flex-col gap-10 py-10 md:py-14">
       <PageHeader
         title="Cap sheets"
-        lead="Every team against the cap, the tax line and both aprons, with the tax bill if the season ended today."
-        note="Example teams: made up to show the rules. The rules and dollar lines are the real 2026-27 ones."
+        lead={`${taxpayers.length} teams are over the tax line and ${overSecond} are over the second apron. Together they'd owe ${money(taxpayers.reduce((a, r) => a + r.tax.amount, 0))} in tax if the season ended today.`}
+        note={
+          <>
+            Rostered 2026-27 salaries as of {CONTRACTS_SOURCE.asOf} (source:{" "}
+            <a href={CONTRACTS_SOURCE.url} className="underline">
+              {CONTRACTS_SOURCE.name}
+            </a>
+            ). No dead money or cap holds, so a team&apos;s real number can be higher. Tax assumes
+            no team is a repeater; the bill is fixed only at the end of the regular season.
+          </>
+        }
       />
-      <div className="flex flex-col gap-6">
-        {EXAMPLE_TEAMS.map((t) => (
-          <TeamPayroll key={t.code} team={t} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
-function TeamPayroll({ team }: { team: ExampleTeam }) {
-  const pos = capPosition({ teamSalary: team.teamSalary }, L);
-  const tax = taxBill({ taxSalary: team.teamSalary }, L);
-  const listed = team.players.reduce((a, p) => a + p.salary, 0);
-  return (
-    <section className="flex flex-col gap-4 rounded-lg border p-4 md:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-heading font-semibold text-ink">{team.name}</h2>
-        <span className="text-stat tabular-nums text-ink">{money(team.teamSalary)}</span>
-      </div>
-      <p className="text-lead text-ink">{pos.headline}</p>
-
-      <div aria-hidden className="relative my-2 h-3 rounded-full bg-muted">
-        <div
-          className={`h-3 rounded-full ${pos.overTax > 0 ? "bg-low" : "bg-accent"}`}
-          style={{ width: pct(team.teamSalary) }}
-        />
-        {LINES.map((l) => (
-          <div
-            key={l.label}
-            className="absolute -top-1 h-5 border-l-2 border-ink"
-            style={{ left: pct(l.value) }}
-          />
-        ))}
-      </div>
       <p className="text-footer text-muted-foreground">
         Lines, left to right: {LINES.map((l) => `${l.label} ${money(l.value)}`).join(" · ")}
       </p>
 
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Fact
-          label="Tax bill if it ended today"
-          value={tax.amount > 0 ? money(tax.amount) : "None"}
-        />
-        <Fact
-          label={pos.overFirstApron > 0 ? "Over 1st apron by" : "Room under 1st apron"}
-          value={money(pos.overFirstApron || pos.underFirstApron)}
-        />
-        <Fact
-          label={pos.overSecondApron > 0 ? "Over 2nd apron by" : "Room under 2nd apron"}
-          value={money(pos.overSecondApron || pos.underSecondApron)}
-        />
-        <Fact label="Roster" value={`${team.rosterSize} players`} />
-      </dl>
-      {tax.amount > 0 && (
-        <p className="text-footer text-muted-foreground">
-          {tax.explanation} CBA: {tax.rules.join(" · ")}
-        </p>
-      )}
-
-      <Link
-        href={`/sign?team=${team.code}`}
-        className="self-start text-link text-accent underline-offset-4 hover:underline"
-      >
-        Can they sign someone? →
-      </Link>
-
-      <details className="text-blurb">
-        <summary className="cursor-pointer text-link text-muted-foreground">
-          Players on the trade block
-        </summary>
-        <ul className="mt-2 flex flex-col divide-y">
-          {team.players.map((p) => (
-            <li key={p.name} className="flex justify-between gap-3 py-2">
-              <span>
-                {p.name} <span className="text-muted-foreground">{p.position}</span>
+      <ol className="flex flex-col divide-y border-y">
+        {rows.map((r) => (
+          <li key={r.code}>
+            <Link
+              href={`/team/${r.code}`}
+              className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 py-3 hover:bg-slot md:grid-cols-[14rem_6rem_1fr_9rem]"
+            >
+              <span className="flex flex-col">
+                <span className="font-semibold text-ink">{fullName(r.team)}</span>
+                <span
+                  className={`text-footer ${r.status.tight ? "text-low" : "text-muted-foreground"}`}
+                >
+                  {r.status.label}
+                </span>
               </span>
-              <span className="tabular-nums">{money(p.salary)}</span>
-            </li>
-          ))}
-          <li className="flex justify-between gap-3 py-2 text-muted-foreground">
-            <span>Rest of the roster</span>
-            <span className="tabular-nums">{money(team.teamSalary - listed)}</span>
+              <span className="text-right tabular-nums text-ink">{money(r.salaryTotal)}</span>
+              <span
+                aria-hidden
+                className="relative col-span-2 h-2 rounded-full bg-muted md:col-span-1"
+              >
+                <span
+                  className={`absolute inset-y-0 left-0 rounded-full ${r.position.overTax > 0 ? "bg-low" : "bg-accent"}`}
+                  style={{ width: pct(r.salaryTotal) }}
+                />
+                {LINES.map((l) => (
+                  <span
+                    key={l.label}
+                    className="absolute -inset-y-1 border-l border-ink"
+                    style={{ left: pct(l.value) }}
+                  />
+                ))}
+              </span>
+              <span className="col-span-2 text-footer text-muted-foreground md:col-span-1 md:text-right">
+                {r.tax.amount > 0 ? `Tax bill ${money(r.tax.amount)}` : "No tax"}
+              </span>
+            </Link>
           </li>
-        </ul>
-      </details>
-    </section>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-footer text-muted-foreground">{label}</dt>
-      <dd className="font-semibold tabular-nums text-ink">{value}</dd>
+        ))}
+      </ol>
     </div>
   );
 }
