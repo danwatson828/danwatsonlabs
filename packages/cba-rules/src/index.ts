@@ -51,3 +51,10 @@ export {
   type TaxBill,
   type TaxBillInput,
 } from "./tax";
+export {
+  findTrades,
+  type Roster,
+  type SearchInput,
+  type SearchResult,
+  type TradeOption,
+} from "./search";
