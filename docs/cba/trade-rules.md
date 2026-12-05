@@ -2,7 +2,7 @@
 
 What `packages/cba-rules` must check, one rule at a time. Each rule has its source and a test example that becomes a Vitest fixture. Spec: [PRD](../prd/nba-trade-machine.md).
 
-**Read 2026-12-04.** Rule text comes from the 2023 NBA–NBPA CBA (effective July 1, 2023, through 2029-30). The official copy is the PDF on [nbpa.com/cba](https://nbpa.com/cba). The text was read from [an HTML transcription](https://atlhawksfanatic.github.io/NBA-CBA/basketball-related-income-salary-cap-minimum-team-salary-tax-level-apron-levels-and-designated-share-arrangement.html), which strips list numbering, so some subsection letters are inferred (see [Not verified](#not-verified)).
+**Read 2026-12-04.** Rule text comes from the 2023 NBA–NBPA CBA (effective July 1, 2023, through 2029-30). It was first read from [an HTML transcription](https://atlhawksfanatic.github.io/NBA-CBA/basketball-related-income-salary-cap-minimum-team-salary-tax-level-apron-levels-and-designated-share-arrangement.html), then **checked against the official PDF** ([NBPA, dated 6-28-23](https://imgix.cosmicjs.com/25da5eb0-15eb-11ee-b5b3-fbd321202bdf-Final-2023-NBA-Collective-Bargaining-Agreement-6-28-23.pdf), SHA-256 `bf178ca0…f7ab32`) on the same day. Every section cited below was found in the PDF under the same number. Wording was compared for §6(j), the apron rules and table in §2(e), §2(f), §8(e)(1) and §8(g), and the tax rates.
 
 ## 2026-27 figures
 
@@ -81,11 +81,11 @@ If the team's apron salary after the trade would be over the first apron, the $2
 
 ### A5. Teams under the cap: room + $250K
 
-A team under the cap may take in salary up to its room + $250K. It can't combine that with a traded player exception in the same trade. It may instead trade using A1.
+A team under the cap may take in salary up to its room + $250K. It can't combine that with a traded player exception in the same trade. It may instead trade using A1. It may use the standard or aggregated exception (A2, A3) only if it is under the cap by less than the amount of its exceptions; otherwise those aren't available to it.
 
-**Source:** Art. VII §6(j)(1)(v) and §6(j)(2).
+**Source:** Art. VII §6(j)(1)(v), §6(j)(2) and §6(n)(1).
 
-**Test:** EXA team salary $150,000,000, so room is $14,961,000. With nothing out, it takes in $15,211,000 → legal; $15,211,001 → not legal under room. (Whether outgoing salary is removed before room is measured is not stated in the text; see Not verified.)
+**Test:** EXA team salary $150,000,000, so room is $14,961,000. With nothing out, it takes in $15,211,000 → legal; $15,211,001 → not legal under room. (Whether outgoing salary is removed before room is measured is not stated in the text; see Not verified.) A team $961,000 under the cap with the taxpayer MLE used, trading one $10,000,000 player for $10,200,000 → "can't tell": only the standard exception would allow it, and the §6(n)(1) test isn't modeled yet.
 
 ### A6. Unprotected salary doesn't count out
 
@@ -119,7 +119,7 @@ A team can't do these if its apron salary after the deal would be over the **sec
 
 A team that does any table transaction can't have apron salary above that row's apron for the rest of the season. After the regular season ends, rows E–J also look at the next season's apron salary, with options assumed exercised.
 
-**Source:** Art. VII §2(e)(2)(i)–(ii) and the assumptions that follow.
+**Source:** Art. VII §2(e)(2)(i)–(ii) and §2(e)(3).
 
 **Test:** In November EXA uses A1 at apron salary $205,000,000. In January a trade would take it to $209,100,000 → not legal.
 
@@ -127,7 +127,7 @@ A team that does any table transaction can't have apron salary above that row's 
 
 A team that signed anyone with the taxpayer MLE this season can't do rows A–F (so no expanded exception).
 
-**Source:** Art. VII §2(e)(3) (subsection number inferred).
+**Source:** Art. VII §2(e)(2)(iii)(B).
 
 **Test:** EXA signed a player with the taxpayer MLE in July 2026. In December it tries a trade under A1 → not legal. Same trade under A3 at 100% + $250K, below the first apron → legal.
 
@@ -135,7 +135,7 @@ A team that signed anyone with the taxpayer MLE this season can't do rows A–F 
 
 A team over the second apron as of its last regular-season game can't trade its first-round pick seven drafts later. If it's over again in two of the next four seasons, that pick drops to the end of the first round.
 
-**Source:** Art. VII §2 (Second Apron Team; Draft Pick Penalty). Subsection letter not confirmed.
+**Source:** Art. VII §2(f)(1)–(2).
 
 **Test:** EXA is a Second Apron Team in 2026-27 → trading its 2034 first → not legal. (Per the CBA's own example, 2024-25 → 2032.)
 
@@ -223,11 +223,11 @@ A team may pay, and separately receive, up to 5.15% of the cap in cash across al
 
 ### E2. Rookie extension "poison pill"
 
-A rookie-scale contract that has been extended, traded before the extension starts: for the receiving team's room check, this season's salary counts as the average of this season and every extension year.
+A rookie-scale contract that has been extended, traded before the extension starts: for the receiving team's "Room", this season's salary counts as the average of this season and every extension year. The CBA defines Room to include the traded player exceptions (Art. I §1(kkk)), so the average applies to the receiving team's salary matching, not only to cap space.
 
-**Source:** Art. VII §8(g).
+**Source:** Art. VII §8(g); Art. I §1(kkk).
 
-**Test:** Salary $10,000,000 this season; four-year extension at $30,000,000 a year. For the receiving team's room: ($10M + $120M) ÷ 5 = $26,000,000. Sending team uses $10,000,000.
+**Test:** Salary $10,000,000 this season; four-year extension at $30,000,000 a year. For the receiving team's matching or cap space: ($10M + $120M) ÷ 5 = $26,000,000. Sending team uses $10,000,000.
 
 ### E3. Roster size
 
@@ -239,9 +239,9 @@ In the regular season a team carries 14 or 15 players (12 or 13 for up to two we
 
 ### E4. Sign-and-trade (out of v1)
 
-Allowed only if the player finished last season with the team, the deal is 3–4 seasons, not signed with the non-taxpayer or room MLE, first season fully guaranteed, signed before the regular season. The acquiring team is hard-capped at the first apron (row C).
+Allowed only if the player finished last season with the team, the deal is 3–4 seasons, not signed with the non-taxpayer or room MLE, first season fully guaranteed, signed before the regular season, and the acquiring team has Room for the first-year salary. Room includes cap space or an exception such as a traded player exception (Art. I §1(kkk)). The acquiring team is hard-capped at the first apron (row C).
 
-**Source:** Art. VII §8(e)(1); table row C.
+**Source:** Art. VII §8(e)(1); Art. I §1(kkk); table row C.
 
 **Test:** A 2-season sign-and-trade → not legal.
 
@@ -249,7 +249,7 @@ Allowed only if the player finished last season with the team, the deal is 3–4
 
 If the team that receives a player waives him, the team that traded him can't sign or claim him until the earlier of one year after the trade or the July 1 after his contract ends.
 
-**Source:** Art. VII §8(h) (letter inferred).
+**Source:** Art. VII §8(h).
 
 ---
 
@@ -257,14 +257,13 @@ If the team that receives a player waives him, the team that traded him can't si
 
 These are not in the engine's "legal" path until checked. Where they matter, the engine returns "can't tell" or "not checked".
 
-1. **Official CBA PDF not compared.** All text was read from an unofficial HTML transcription. Before the engine ships, check each quoted rule against the NBPA PDF.
-2. **Subsection letters inferred.** The transcription drops list numbering. Letters come from the CBA's own cross-references (e.g. "Section 2(e)(4)", "Section 8(e)(1)", "Section (d)(ii)"). Not confirmed: §2(e)(3) (taxpayer MLE), the Second Apron Team / Draft Pick Penalty subsection of §2, §6(j)(3), and §8(h).
-3. **Derived 2026-27 figures.** The add-on, band edges and cash limit are computed from the formula. No league figure was found, and rounding isn't stated.
-4. **Room trades with outgoing salary.** Whether a team under the cap measures room before or after its outgoing salary leaves isn't stated in §6(j)(1)(v).
-5. **Poison pill and matching.** §8(g) says the averaged salary applies "only for purposes of determining whether the acquiring Team has Room." How it interacts with matching for an over-the-cap receiver wasn't confirmed from a primary source.
-6. **Sign-and-trade condition (vii).** The transcription reads as if the acquiring team must have room. That doesn't fit sign-and-trades into over-the-cap teams; check the PDF. (Out of v1.)
-7. **Draft-pick rules outside the CBA.** The ban on trading firsts in back-to-back future drafts (the "Stepien rule") and the seven-years-out limit come from NBA rules, not the CBA. No primary text was read. Not in v1 checks.
-8. **Which teams have frozen picks.** B5 depends on which teams were Second Apron Teams in 2024-25 and 2025-26. No source checked.
-9. **Apron Team Salary.** It adds items cap-hit tables don't carry: some bonuses, cap holds, qualifying offers. Data built from cap hits will be close but not exact.
-10. **Deadline time.** NBA.com gives the date only.
-11. **Later changes.** No amendment or side letter to the 2023 CBA's trade rules was found, but none was searched for in depth.
+**Settled by the official PDF (2026-12-04):** every section number cited above; the wording of §6(j), §2(e), §2(f), §8(e)(1) and §8(g); the 2025-26 tax-rate change; sign-and-trade condition (vii) and the poison pill, both through the definition of Room (Art. I §1(kkk)). One citation was wrong and is fixed: the taxpayer-MLE limit is §2(e)(2)(iii), not §2(e)(3).
+
+1. **Derived 2026-27 figures.** The add-on, band edges and cash limit are computed from the formula. No league figure was found, and rounding isn't stated.
+2. **Room trades with outgoing salary.** Whether a team under the cap measures room before or after its outgoing salary leaves isn't stated in §6(j)(1)(v). The PDF wording matches the transcription.
+3. **Below-cap teams and the standard exception.** §6(n)(1) lets a team under the cap use it only if it's under by less than its exceptions. The engine doesn't test that yet; it answers "can't tell".
+4. **Draft-pick rules outside the CBA.** The ban on trading firsts in back-to-back future drafts (the "Stepien rule") and the seven-years-out limit come from NBA rules, not the CBA. No primary text was read. Not in v1 checks.
+5. **Which teams have frozen picks.** B5 depends on which teams were Second Apron Teams in 2024-25 and 2025-26. No source checked.
+6. **Apron Team Salary.** It adds items cap-hit tables don't carry: some bonuses, cap holds, qualifying offers. Data built from cap hits will be close but not exact.
+7. **Deadline time.** NBA.com gives the date only.
+8. **Later changes.** The PDF is dated June 28, 2023. No amendment or side letter after that was searched for in depth.
