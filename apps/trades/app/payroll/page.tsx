@@ -21,7 +21,6 @@ export default function PayrollPage() {
   return (
     <div className="page-container flex flex-col gap-10 py-10 md:py-14">
       <PageHeader
-        kicker="Cap sheet"
         title="Cap sheets"
         lead="Every team against the cap, the tax line and both aprons, with the tax bill if the season ended today."
         note="Example teams: made up to show the rules. The rules and dollar lines are the real 2026-27 ones."
