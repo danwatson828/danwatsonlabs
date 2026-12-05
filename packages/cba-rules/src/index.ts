@@ -18,6 +18,7 @@ export {
   type MatchingVerdict,
   type VerdictStatus,
 } from "./matching";
+export { capHold, resignOwnFreeAgent, type FreeAgent, type ResignLimits } from "./bird";
 export {
   rookieCapHold,
   rookieContract,

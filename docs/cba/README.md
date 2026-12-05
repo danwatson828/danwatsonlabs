@@ -20,15 +20,15 @@ Every article of the 2023 NBA–NBPA Collective Bargaining Agreement (effective 
 
 ## Domain docs
 
-| Doc                                              | Covers                                                                         | Phase | Status                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------------ | ----- | --------------------------------------- |
-| [trade-rules.md](trade-rules.md)                 | Trade matching, apron limits on trades, timing, aggregation, cash, roster size | v1    | Written                                 |
-| [cap-and-tax.md](cap-and-tax.md)                 | Team Salary, Apron Team Salary, cap holds, tax bill, repeater status, aprons   | v1    | Written                                 |
-| [exceptions.md](exceptions.md)                   | MLEs, bi-annual, room exception, disabled player, minimum, second-round        | v1    | Written                                 |
-| [contracts.md](contracts.md)                     | Max and minimum salary, raises, length, bonuses, options, guarantees           | v2    | Written: max, minimum, raises, length   |
-| `free-agency-and-extensions.md`                  | Bird levels, re-signing, extensions, renegotiations, QOs, offer sheets, RFA    | v2    | Planned                                 |
-| [rookies-and-draft.md](rookies-and-draft.md)     | Rookie scale, rookie options, draft rights, two-way contracts                  | v2    | Written: first-round scale and cap hold |
-| [waivers-and-stretch.md](waivers-and-stretch.md) | Waivers, stretch provision, set-off, career-ending injury exclusion            | v3    | Written: stretch provision              |
+| Doc                                                            | Covers                                                                         | Phase | Status                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----- | ------------------------------------------- |
+| [trade-rules.md](trade-rules.md)                               | Trade matching, apron limits on trades, timing, aggregation, cash, roster size | v1    | Written                                     |
+| [cap-and-tax.md](cap-and-tax.md)                               | Team Salary, Apron Team Salary, cap holds, tax bill, repeater status, aprons   | v1    | Written                                     |
+| [exceptions.md](exceptions.md)                                 | MLEs, bi-annual, room exception, disabled player, minimum, second-round        | v1    | Written                                     |
+| [contracts.md](contracts.md)                                   | Max and minimum salary, raises, length, bonuses, options, guarantees           | v2    | Written: max, minimum, raises, length       |
+| [free-agency-and-extensions.md](free-agency-and-extensions.md) | Bird levels, re-signing, extensions, renegotiations, QOs, offer sheets, RFA    | v2    | Written: Bird levels, re-signing, cap holds |
+| [rookies-and-draft.md](rookies-and-draft.md)                   | Rookie scale, rookie options, draft rights, two-way contracts                  | v2    | Written: first-round scale and cap hold     |
+| [waivers-and-stretch.md](waivers-and-stretch.md)               | Waivers, stretch provision, set-off, career-ending injury exclusion            | v3    | Written: stretch provision                  |
 
 ## Article by article
 
