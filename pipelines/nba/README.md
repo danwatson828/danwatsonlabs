@@ -17,3 +17,11 @@ Long format: **one row per player per season.** Guarantee status and options var
 
 Example rows use fictional teams/players (`EXA`, `EXB`). Keep it that way. Real data is loaded from a source, not committed by hand.
 The TypeScript mirror of this schema is `packages/cba-rules/src/types.ts`. Change both together.
+
+## `contracts_export.py`
+
+Writes `data/nba/contracts.json`: 2026-27 salaries for every rostered player, from a pinned MIT-licensed dataset. One season only, no dead money. Source, limits and checks: `docs/data/contracts-source.md`.
+
+```bash
+cd pipelines && uv run python -m nba.contracts_export
+```
