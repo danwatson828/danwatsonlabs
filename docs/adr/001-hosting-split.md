@@ -28,3 +28,4 @@ and each piece should run on the platform a hiring reviewer would expect for it.
 - Three deploy targets to configure (Vercel, GCP, Neon) and CORS between subdomains and the API.
 - Cloud Run cold starts on the first AI request after idle. That's acceptable, and replay mode keeps it cheap.
 - `DATABASE_URL` is a server-only env var in `apps/trades`. It's never exposed to the browser.
+- **Build and cache budget (added 2026-12-05).** Each Vercel project builds only when its app or a package it uses changes (`apps/*/vercel.json`, `turbo-ignore`). Before this, every push built every project and hit the Hobby deployment limit. Every production deploy also starts a fresh ISR cache, so crawlers re-rendered thousands of ACO pages after each one. `apps/aco/app/robots.ts` keeps crawlers on the ACO overview pages.
