@@ -5,8 +5,8 @@ export function PageHeader({
   note,
   context,
 }: {
-  title: string;
-  lead: string;
+  title: React.ReactNode;
+  lead: React.ReactNode;
   note?: React.ReactNode;
   /** A small line above the title, like the team's conference and division. */
   context?: React.ReactNode;

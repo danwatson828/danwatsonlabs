@@ -1,3 +1,4 @@
+import { growWithCap } from "./cap-history";
 import type { LeagueYear } from "./league";
 
 /**
@@ -14,27 +15,10 @@ const BASELINE_MINIMUM = [
   2_641_682, 2_905_851,
 ];
 
-/**
- * Salary caps from 2022-23 on, NBA releases. Art. I (jj) grows the minimum scale by each
- * year's cap increase; rounding each year to the dollar matches the published 2026-27 scale.
- */
-const CAP_BY_SEASON: Record<string, number> = {
-  "2022-23": 123_655_000,
-  "2023-24": 136_021_000,
-  "2024-25": 140_588_000,
-  "2025-26": 154_647_000,
-  "2026-27": 164_961_000,
-};
-
+/** Art. I (jj): the scale grows by each year's cap increase, rounded to the dollar each year. */
 export function minimumSalary(yearsOfService: number, league: LeagueYear): number {
-  const seasons = Object.keys(CAP_BY_SEASON).sort();
-  const end = seasons.indexOf(league.season);
-  if (end < 0) throw new Error(`No cap history for ${league.season}`);
-  let amount = BASELINE_MINIMUM[Math.min(Math.max(0, Math.floor(yearsOfService)), 10)]!;
-  for (let i = 1; i <= end; i++) {
-    amount = Math.round((amount * CAP_BY_SEASON[seasons[i]!]!) / CAP_BY_SEASON[seasons[i - 1]!]!);
-  }
-  return amount;
+  const row = Math.min(Math.max(0, Math.floor(yearsOfService)), 10);
+  return growWithCap(BASELINE_MINIMUM[row]!, league.season, Math.round);
 }
 
 /** "fifth_year": Higher Max Criteria met, under 7 YOS. "designated_veteran": 8–9 YOS, criteria met. */

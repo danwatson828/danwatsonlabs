@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { seasonLabel } from "@/lib/players";
 import { LAST_SEASON, TARGET_SEASON, TEAM_ROWS, TEAM_SOURCE } from "@/lib/teams";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Teams · NBA Front Office Hub" };
 
@@ -10,32 +11,33 @@ export default function TeamsPage() {
   const risers = TEAM_ROWS.filter((t) => t.netRank - t.strengthRank >= 8).map((t) => t.name);
   const fallers = TEAM_ROWS.filter((t) => t.strengthRank - t.netRank >= 8).map((t) => t.name);
   return (
-    <div className="page-container flex flex-col gap-8 py-10 md:py-16">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-serif text-title text-ink">
-          How good was each team, and how good is the roster now?
-        </h1>
-        <p className="text-lead">
-          {seasonLabel(LAST_SEASON)} results next to the talent on today&apos;s roster, ranked by
-          that talent: the top eight players by projected minutes, their{" "}
-          {seasonLabel(TARGET_SEASON)} Game Scores added up.
+    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+      <PageHeader
+        title="How good was each team, and how good is the roster now?"
+        lead={
+          <>
+            {seasonLabel(LAST_SEASON)} results next to the talent on today&apos;s roster, ranked by
+            that talent: the top eight players by projected minutes, their{" "}
+            {seasonLabel(TARGET_SEASON)} Game Scores added up.
+          </>
+        }
+        note={
+          <>
+            Real data: {TEAM_SOURCE.name}, regular seasons {TEAM_SOURCE.seasons.join(", ")}. Net
+            rating is points scored minus allowed per 100 possessions (possessions{" "}
+            {TEAM_SOURCE.possessions}). Roster talent is a rough read, not a win forecast: it skips
+            fit, depth and coaching.
+          </>
+        }
+      />
+      {(risers.length > 0 || fallers.length > 0) && (
+        <p className="rounded-lg border bg-accent-soft p-4 text-blurb text-ink">
+          {risers.length > 0 && (
+            <>Roster ranks well above last season&apos;s result: {risers.join(", ")}. </>
+          )}
+          {fallers.length > 0 && <>Well below: {fallers.join(", ")}.</>} Eight or more places apart.
         </p>
-        {(risers.length > 0 || fallers.length > 0) && (
-          <p className="rounded-lg border bg-accent-soft p-4 text-blurb text-ink">
-            {risers.length > 0 && (
-              <>Roster ranks well above last season&apos;s result: {risers.join(", ")}. </>
-            )}
-            {fallers.length > 0 && <>Well below: {fallers.join(", ")}.</>} Eight or more places
-            apart.
-          </p>
-        )}
-        <p className="text-footer text-muted-foreground">
-          Real data: {TEAM_SOURCE.name}, regular seasons {TEAM_SOURCE.seasons.join(", ")}. Net
-          rating is points scored minus allowed per 100 possessions (possessions{" "}
-          {TEAM_SOURCE.possessions}). Roster talent is a rough read, not a win forecast: it skips
-          fit, depth and coaching.
-        </p>
-      </header>
+      )}
 
       <ol className="flex flex-col gap-4">
         {TEAM_ROWS.map((t) => (
