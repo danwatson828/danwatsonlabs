@@ -18,6 +18,7 @@ const SECTIONS: { title: string; links: { href: string; label: string }[] }[] = 
     title: "Signings",
     links: [
       { href: "/sign", label: "Can we sign him?" },
+      { href: "/resign", label: "Re-sign our player" },
       { href: "/contract", label: "Contract check" },
       { href: "/rookies", label: "Rookie scale" },
     ],
