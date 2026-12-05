@@ -265,5 +265,7 @@ These are not in the engine's "legal" path until checked. Where they matter, the
 4. **Draft-pick rules outside the CBA.** The ban on trading firsts in back-to-back future drafts (the "Stepien rule") and the seven-years-out limit come from NBA rules, not the CBA. No primary text was read. Not in v1 checks.
 5. **Which teams have frozen picks.** B5 depends on which teams were Second Apron Teams in 2024-25 and 2025-26. No source checked.
 6. **Apron Team Salary.** It adds items cap-hit tables don't carry: some bonuses, cap holds, qualifying offers. Data built from cap hits will be close but not exact.
-7. **Deadline time.** NBA.com gives the date only.
-8. **Later changes.** The PDF is dated June 28, 2023. No amendment or side letter after that was searched for in depth.
+7. **Deadline time.** NBA.com gives the date only. The engine treats deadline day itself as before the deadline.
+8. **"Three months" from the 29th–31st.** The CBA doesn't say what three months after Nov 30 is. The engine uses the last day of the shorter month (Feb 28, 2027). Article XLII §2 says time periods count calendar days and only deadlines move off weekends, so waiting periods aren't moved.
+9. **No trades between the deadline and the end of the season.** That freeze is an NBA rule, not in the CBA's §8, and wasn't read. The engine only applies §8(c) (expiring contracts) after the deadline.
+10. **Later changes.** The PDF is dated June 28, 2023. No amendment or side letter after that was searched for in depth.
