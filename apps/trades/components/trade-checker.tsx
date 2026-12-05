@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { checkTrade, LEAGUE_2026_27, type TeamStatus, type TeamVerdict } from "@dwl/cba-rules";
-import { EXAMPLE_TEAMS, type ExampleTeam } from "@/lib/example-league";
+import type { ExampleTeam } from "@/lib/example-league";
 import { money } from "@/lib/format";
 
 const LABEL: Record<TeamStatus, string> = {
@@ -15,15 +15,22 @@ const LABEL: Record<TeamStatus, string> = {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function TradeChecker() {
-  const [codeA, setCodeA] = useState("EXA");
-  const [codeB, setCodeB] = useState("EXB");
+export function TradeChecker({
+  teams,
+  initialTeam,
+}: {
+  teams: ExampleTeam[];
+  initialTeam?: string;
+}) {
+  const start = teams.some((t) => t.code === initialTeam) ? initialTeam! : teams[0]!.code;
+  const [codeA, setCodeA] = useState(start);
+  const [codeB, setCodeB] = useState(teams.find((t) => t.code !== start)!.code);
   const [sendA, setSendA] = useState<string[]>([]);
   const [sendB, setSendB] = useState<string[]>([]);
   const [date, setDate] = useState(today);
 
-  const teamA = EXAMPLE_TEAMS.find((t) => t.code === codeA)!;
-  const teamB = EXAMPLE_TEAMS.find((t) => t.code === codeB)!;
+  const teamA = teams.find((t) => t.code === codeA)!;
+  const teamB = teams.find((t) => t.code === codeB)!;
   const ready = sendA.length + sendB.length > 0;
 
   const verdicts = useMemo(() => {
@@ -69,6 +76,7 @@ export function TradeChecker() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <TeamPicker
+          teams={teams}
           label="Team 1"
           team={teamA}
           otherCode={codeB}
@@ -77,6 +85,7 @@ export function TradeChecker() {
           onToggle={(n) => setSendA((s) => toggle(s, n))}
         />
         <TeamPicker
+          teams={teams}
           label="Team 2"
           team={teamB}
           otherCode={codeA}
@@ -129,6 +138,7 @@ function Summary({ verdicts }: { verdicts: TeamVerdict[] }) {
 }
 
 function TeamPicker(props: {
+  teams: ExampleTeam[];
   label: string;
   team: ExampleTeam;
   otherCode: string;
@@ -146,11 +156,13 @@ function TeamPicker(props: {
         onChange={(e) => props.onTeam(e.target.value)}
         className="rounded-md border bg-background px-3 py-2 font-semibold text-ink"
       >
-        {EXAMPLE_TEAMS.filter((t) => t.code !== props.otherCode).map((t) => (
-          <option key={t.code} value={t.code}>
-            {t.name}
-          </option>
-        ))}
+        {props.teams
+          .filter((t) => t.code !== props.otherCode)
+          .map((t) => (
+            <option key={t.code} value={t.code}>
+              {t.name}
+            </option>
+          ))}
       </select>
       <p className="text-footer text-muted-foreground">
         {team.note} · payroll {money(team.teamSalary)}

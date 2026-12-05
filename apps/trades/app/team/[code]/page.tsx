@@ -84,7 +84,11 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
           {ACTIONS.map((a) => (
             <li key={a.href}>
               <Link
-                href={a.href}
+                href={
+                  a.href === "/trade" || a.href === "/search"
+                    ? `${a.href}?team=${team.code}`
+                    : a.href
+                }
                 className="flex h-full flex-col gap-1 rounded-lg border bg-background p-4 hover:border-slot-border hover:bg-slot"
               >
                 <span className="font-semibold text-ink">{a.label} →</span>
@@ -94,7 +98,7 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
           ))}
         </ul>
         <p className="text-footer text-muted-foreground">
-          The move tools still run on example teams; they&apos;ll load this roster next.
+          Trades open with this team picked. Signing and waiving still use example teams for now.
         </p>
       </section>
 

@@ -1,5 +1,8 @@
 import { capPosition, LEAGUE_2026_27 as L } from "@dwl/cba-rules";
 import data from "../../../data/nba/contracts.json";
+import { capStatus } from "@/lib/cap-status";
+import type { ExampleTeam } from "@/lib/example-league";
+import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 
 /**
  * Real 2026-27 rosters and salaries (data/nba/contracts.json; source in
@@ -56,4 +59,24 @@ export function ageOf(birthDate: string | null): number | undefined {
   )
     age--;
   return age;
+}
+
+/**
+ * Every team in the shape the trade tools use. Signing dates, options and dead money aren't in
+ * the data, so trade timing rules can't be checked and payroll is rostered salary only.
+ */
+export function tradeTeams(): ExampleTeam[] {
+  return NBA_TEAMS.map((t) => {
+    const row = ROWS.find((r) => r.team === t.code)!;
+    return {
+      code: t.code,
+      name: fullName(t),
+      note: capStatus(capPosition({ teamSalary: row.salaryTotal }, L)).label,
+      teamSalary: row.salaryTotal,
+      rosterSize: row.standardCount,
+      players: row.players
+        .filter((p) => p.standard && p.salary)
+        .map((p) => ({ name: p.name, position: p.position, salary: p.salary! })),
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name));
 }

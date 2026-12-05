@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { findTrades, LEAGUE_2026_27, type Roster, type TeamStatus } from "@dwl/cba-rules";
-import { EXAMPLE_TEAMS, type ExampleTeam } from "@/lib/example-league";
+import type { ExampleTeam } from "@/lib/example-league";
 import { money } from "@/lib/format";
 
 const CONDITION: Record<TeamStatus, string> = {
@@ -24,11 +24,19 @@ const toRoster = (t: ExampleTeam): Roster => ({
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function TradeSearch() {
-  const [code, setCode] = useState("EXA");
+export function TradeSearch({
+  teams,
+  initialTeam,
+}: {
+  teams: ExampleTeam[];
+  initialTeam?: string;
+}) {
+  const [code, setCode] = useState(
+    teams.some((t) => t.code === initialTeam) ? initialTeam! : teams[0]!.code,
+  );
   const [sending, setSending] = useState<string[]>([]);
   const [maxIncoming, setMaxIncoming] = useState(2);
-  const team = EXAMPLE_TEAMS.find((t) => t.code === code)!;
+  const team = teams.find((t) => t.code === code)!;
 
   const result = useMemo(() => {
     if (sending.length === 0) return null;
@@ -37,12 +45,12 @@ export function TradeSearch() {
         tradeDate: today(),
         team: toRoster(team),
         sending,
-        partners: EXAMPLE_TEAMS.filter((t) => t.code !== code).map(toRoster),
+        partners: teams.filter((t) => t.code !== code).map(toRoster),
         maxIncoming,
       },
       LEAGUE_2026_27,
     );
-  }, [code, team, sending, maxIncoming]);
+  }, [code, team, teams, sending, maxIncoming]);
 
   const clean = result?.options.filter((o) => o.works).length ?? 0;
 
@@ -71,7 +79,7 @@ export function TradeSearch() {
           }}
           className="rounded-md border bg-background px-3 py-2 font-semibold text-ink"
         >
-          {EXAMPLE_TEAMS.map((t) => (
+          {teams.map((t) => (
             <option key={t.code} value={t.code}>
               {t.name}
             </option>
