@@ -28,7 +28,17 @@ Source of truth for the site shell. The visual reference is the "v2 · Home" and
 
 Fonts: Newsreader (headings, serif; weights 400/500) and Inter (UI/body), via next/font.
 Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
-Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The trades demo keeps its short nav on one line (`SiteNav row`). The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
+Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
+
+## Front Office Hub (apps/trades)
+
+The NBA hub has its own look so it never reads as the ACO explorer. Shared layout tokens (page width, text sizes) still come from `globals.css`; color, type and navigation are its own.
+
+- **Feel:** a working tool for a team's front office, like a printed cap sheet. Plain, dense, no decoration.
+- **Colors:** `packages/ui/src/styles/theme-frontoffice.css`, applied with `<html data-theme="frontoffice">`. Warm paper `#FAF8F4`, sidebar `#F1EDE5`, near-black ink. Deep green `#1D6B45` for works/fits/allowed, red `#B3261E` for doesn't work (always with words), and a basketball orange `#B4501A` only for the logo dot and the current page marker. All text pairs pass AA (ratios in the file).
+- **Type:** Public Sans for everything, sentence case, semibold headings, tabular figures for money. Titles 32–42px.
+- **Navigation:** a left sidebar (a Menu button opens it on phones). At the top, "Your team": pick one and it's remembered; every page offers a way back to it. Then sections: Trades, Signings, Roster moves, League. The season's cap, tax and apron lines sit at the bottom of the sidebar.
+- **Flow:** the home page is "Pick a team": all 30 teams by conference and division, each with payroll and where it sits against the lines. A team page leads with its cap position, then "Make a move" (trade, find a deal, sign, waive), then the roster, then the other teams in its division.
 
 ## Shared components (packages/ui)
 

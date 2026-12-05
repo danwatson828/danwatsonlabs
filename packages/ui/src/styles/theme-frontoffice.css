@@ -1,0 +1,26 @@
+/*
+ * Front Office theme for apps/trades (docs/design-brief.md, "Front Office Hub").
+ * Warm paper and dark ink, like a printed cap sheet, so the NBA hub never reads as the ACO
+ * explorer (white and cobalt). Raw values live here and in globals.css only.
+ * Applied with <html data-theme="frontoffice">.
+ *
+ * Contrast on --bg (#faf8f4): ink 16.2:1, body 11.0:1, muted 6.4:1, subtle 5.2:1, accent 6.1:1,
+ * low 6.2:1, court 4.8:1. On --slot (sidebar): muted 5.9:1, subtle 4.7:1.
+ */
+[data-theme="frontoffice"] {
+  --bg: #faf8f4;
+  --line: #e4dfd5;
+  --ink: #1d1b18;
+  --body: #3b3833;
+  --muted-text: #5f5a52;
+  --subtle: #6e685f;
+  --slot: #f1ede5;
+  --slot-stripe: #e9e4da;
+  --slot-border: #cfc8bb;
+  --accent: #1d6b45; /* works, fits, allowed */
+  --accent-text: #ffffff;
+  --accent-soft: #e5f1ea;
+  --low: #b3261e; /* doesn't work; always paired with words */
+  --low-soft: #f9e7e5;
+  --court: #b4501a; /* the logo mark and the current page in the sidebar, never a verdict */
+}

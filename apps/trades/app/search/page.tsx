@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
+import { DataNote } from "@/components/data-note";
+import { PageHeader } from "@/components/page-header";
 import { TradeSearch } from "@/components/trade-search";
+import { tradeTeams } from "@/lib/rosters";
 
-export const metadata: Metadata = { title: "Trade search · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Find a deal · NBA Front Office Hub" };
 
-export default function SearchPage() {
+export default async function SearchPage({ searchParams }: PageProps<"/search">) {
+  const { team } = await searchParams;
   return (
-    <div className="page-container flex flex-col gap-8 py-10 md:py-16">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-serif text-title text-ink">Who could take him?</h1>
-        <p className="text-lead">
-          Pick the players you want to move. We try every package the other teams could send back
-          and keep the ones the rules allow, using today&apos;s date.
-        </p>
-        <p className="text-footer text-muted-foreground">
-          Example data: the teams and players are made up. Rules and dollar figures are the real
-          2026-27 ones. The search checks legality only; who wins the trade comes later.
-        </p>
-      </header>
-      <TradeSearch />
+    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+      <PageHeader
+        title="Find a deal"
+        lead="Pick who you're moving. We try every package the other 29 teams could send back and keep only the ones the rules allow. Legality only; who wins the deal comes later."
+        note={<DataNote />}
+      />
+      <TradeSearch teams={tradeTeams()} initialTeam={typeof team === "string" ? team : undefined} />
     </div>
   );
 }

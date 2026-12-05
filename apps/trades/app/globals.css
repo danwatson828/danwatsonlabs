@@ -1,1 +1,35 @@
 @import "@dwl/ui/globals.css";
+@import "@dwl/ui/theme-frontoffice.css";
+
+/*
+ * Front Office Hub look (docs/design-brief.md). Colors come from theme-frontoffice.css; this file
+ * sets type and shape: one plain sans (Public Sans) in sentence case, tabular figures for money.
+ */
+@theme inline {
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-serif: var(--font-public-sans), system-ui, sans-serif;
+  --color-court: var(--court);
+}
+
+@theme {
+  --text-title: clamp(2rem, 1.6rem + 1.5vw, 2.625rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.015em;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.25;
+  --text-stat: 2.25rem;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.6;
+  --radius-lg: 0.5rem;
+}
+
+@layer base {
+  h1,
+  h2,
+  .font-serif {
+    font-weight: 650;
+  }
+  .tabular-nums {
+    font-feature-settings: "tnum" 1;
+  }
+}

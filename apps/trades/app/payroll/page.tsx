@@ -3,6 +3,7 @@ import Link from "next/link";
 import { capPosition, LEAGUE_2026_27 as L, taxBill } from "@dwl/cba-rules";
 import { EXAMPLE_TEAMS, type ExampleTeam } from "@/lib/example-league";
 import { money } from "@/lib/format";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Payroll · NBA Front Office Hub" };
 
@@ -19,18 +20,12 @@ const pct = (n: number) =>
 
 export default function PayrollPage() {
   return (
-    <div className="page-container flex flex-col gap-8 py-10 md:py-16">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-serif text-title text-ink">Where each team stands</h1>
-        <p className="text-lead">
-          Each team&apos;s payroll against the 2026-27 cap, tax line and aprons, and what the tax
-          would cost if the season ended today.
-        </p>
-        <p className="text-footer text-muted-foreground">
-          Example data: the teams and players are made up. The lines and tax rates are the real
-          2026-27 ones.
-        </p>
-      </header>
+    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+      <PageHeader
+        title="Cap sheets"
+        lead="Every team against the cap, the tax line and both aprons, with the tax bill if the season ended today."
+        note="Example teams: made up to show the rules. The rules and dollar lines are the real 2026-27 ones."
+      />
       <div className="flex flex-col gap-6">
         {EXAMPLE_TEAMS.map((t) => (
           <TeamPayroll key={t.code} team={t} />
