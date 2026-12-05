@@ -7,3 +7,12 @@ export {
   type MatchingVerdict,
   type VerdictStatus,
 } from "./matching";
+export {
+  checkTradeEligibility,
+  type ContractFacts,
+  type EligibilityInput,
+  type EligibilityStatus,
+  type EligibilityVerdict,
+  type Extension,
+  type Signing,
+} from "./eligibility";
