@@ -22,7 +22,8 @@ Player-season totals and per-possession rates, minutes, games, age, position and
 - **What's committed:** `data/nba/player_seasons.json`, regular-season totals per player for 2023-24 to 2025-26 (players with 100+ minutes in some season), with the source, the last game date (`asOf`), the export date and the snapshot's SHA-256. No game-level rows.
 - **How:** `cd pipelines && uv run python -m nba.stats_export <path to nba_snapshot.duckdb>`. It opens the snapshot read-only. Tests: `pipelines/tests/test_nba_stats_export.py`.
 - **Not in the data:** birth dates (so no age curve), salaries, possessions.
-- **Not done yet:** the team-total and minutes checks in step 4 below.
+- **Team export:** `uv run python -m nba.team_export <snapshot>` writes `data/nba/team_seasons.json`: record, margin, estimated pace and ratings per team-season. It stops unless each season has 30 teams and 2,460 team-games.
+- **Check: player points vs final score.** They match in every game of 2024-25 and 2025-26, and in all but 11 games of 2023-24 (the count is kept in the file as `boxScoreMismatches`). Minutes aren't checked yet.
 
 ## Before adding another source
 

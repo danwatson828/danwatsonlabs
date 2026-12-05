@@ -46,6 +46,9 @@ export interface PlayerRow {
 
 const league = leagueRates(players, [lastSeason, lastSeason - 1, lastSeason - 2]);
 
+/** Every player's projection for the target season. */
+export const PROJECTIONS = players.flatMap((p) => project(p, TARGET_SEASON, league) ?? []);
+
 export const PLAYER_ROWS: PlayerRow[] = players
   .flatMap((p) => {
     const proj = project(p, TARGET_SEASON, league);

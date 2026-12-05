@@ -197,3 +197,28 @@ export function backtest(players: PlayerHistory[], season: number, minMinutes = 
     p90: quantile(errs, 0.9),
   };
 }
+
+export interface RosterStrength {
+  team: string;
+  /** Sum of projected Game Score per game of the team's top players by projected minutes. */
+  strength: number;
+  players: Projection[];
+}
+
+/**
+ * Talent on each roster: the top `topN` players by projected minutes per game, summed. A rough
+ * read on next season, not a win forecast: it ignores fit, depth past `topN` and coaching.
+ */
+export function rosterStrength(projections: Projection[], topN = 8): RosterStrength[] {
+  const byTeam = new Map<string, Projection[]>();
+  for (const p of projections) {
+    if (!p.team) continue;
+    byTeam.set(p.team, [...(byTeam.get(p.team) ?? []), p]);
+  }
+  return [...byTeam.entries()]
+    .map(([team, ps]) => {
+      const players = [...ps].sort((a, b) => b.mpg - a.mpg || a.id - b.id).slice(0, topN);
+      return { team, players, strength: players.reduce((s, p) => s + p.gameScore, 0) };
+    })
+    .sort((a, b) => b.strength - a.strength || a.team.localeCompare(b.team));
+}
