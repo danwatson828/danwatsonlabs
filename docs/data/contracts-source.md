@@ -15,7 +15,7 @@ Spec: [PRD](../prd/nba-trade-machine.md). Rules: [trade-rules](../cba/trade-rule
 ## What it has, and doesn't
 
 - **Has:** every rostered player (529), team, position, birth date, 2026-27 salary for the 449 standard contracts. Two-way and undisclosed contracts have no salary.
-- **Doesn't have:** future seasons, options, guarantees, trade kickers, dead money for waived players, or cap holds. So a team's `salaryTotal` is **rostered players' salaries, not Team Salary** under the CBA. Pages that use it must say so.
+- **Doesn't have:** future seasons (see [ADR-007](../adr/007-contract-years.md): users enter them), options, guarantees, trade kickers, dead money for waived players, or cap holds. So a team's `salaryTotal` is **rostered players' salaries, not Team Salary** under the CBA. Pages that use it must say so.
 - Salary as reported can differ from cap hit (bonuses, likely/unlikely incentives).
 
 ## Checks (`validate`)
@@ -43,3 +43,4 @@ By hand: when the source repo publishes a newer snapshot, update `COMMIT`, `SHA2
 - **Basketball-Reference directly:** its data-use page asks people not to build sites or tools on scraped data.
 - **BallDontLie contracts:** needs a paid plan.
 - **nbasalaries.com, armchairgm.io:** no reuse terms and no download.
+- **For future seasons** (ESPN's API, gabriel1200/site_Data, older MIT repos): see [ADR-007](../adr/007-contract-years.md).
