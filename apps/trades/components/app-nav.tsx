@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/", label: "Trade checker" },
   { href: "/search", label: "Trade search" },
   { href: "/payroll", label: "Payroll" },
+  { href: "/players", label: "Players" },
+  { href: "/teams", label: "Teams" },
 ];
 
 export function AppNav() {

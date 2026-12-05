@@ -13,6 +13,7 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 | `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                                   |
 | `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                                   |
 | `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                                   |
+| `packages/player-model`              | NBA player projections and value (pure TS, Vitest)                 | n/a                                   |
 | `packages/config`                    | Shared tsconfig + ESLint configs                                   | n/a                                   |
 | `services/api`                       | FastAPI: AI provider layer + data endpoints                        | Cloud Run: api.danwatsonlabs.com      |
 | `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)               | run locally / scheduled               |
