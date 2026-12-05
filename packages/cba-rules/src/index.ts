@@ -51,6 +51,7 @@ export {
   type TaxBill,
   type TaxBillInput,
 } from "./tax";
+export { stretchWaived, type StretchInput, type StretchResult } from "./stretch";
 export {
   findTrades,
   type Roster,
