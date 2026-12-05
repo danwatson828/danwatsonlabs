@@ -1,25 +1,33 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { SigningCheck } from "@/components/signing-check";
+import { CONTRACTS_SOURCE, tradeTeams } from "@/lib/rosters";
 
 export const metadata: Metadata = { title: "Can we sign him? · NBA Front Office Hub" };
 
 export default async function SignPage({ searchParams }: PageProps<"/sign">) {
   const { team } = await searchParams;
   return (
-    <div className="page-container flex flex-col gap-8 py-10 md:py-16">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-serif text-title text-ink">Can we sign him?</h1>
-        <p className="text-lead">
-          Pick a team and an offer. See which exception it fits, and what it does to the team&apos;s
-          hard cap.
-        </p>
-        <p className="text-footer text-muted-foreground">
-          Example data: the teams are made up. Rules and dollar figures are the real 2026-27 ones.
-          Not modeled yet: cap holds, Bird rights for re-signing a team&apos;s own players, and max
-          salaries.
-        </p>
-      </header>
-      <SigningCheck initialTeam={typeof team === "string" ? team : undefined} />
+    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+      <PageHeader
+        title="Can we sign him?"
+        lead="Pick a team and an offer. See which exception it fits, and what it does to the team's hard cap."
+        note={
+          <>
+            Real 2026-27 rosters as of {CONTRACTS_SOURCE.asOf} (source:{" "}
+            <a href={CONTRACTS_SOURCE.url} className="underline">
+              {CONTRACTS_SOURCE.name}
+            </a>
+            ). The data doesn&apos;t say which exceptions a team has already used, whether it&apos;s
+            hard-capped, or its cap holds and dead money, so a team may have less room than shown.
+            Bird rights for re-signing a team&apos;s own players aren&apos;t modeled yet.
+          </>
+        }
+      />
+      <SigningCheck
+        teams={tradeTeams()}
+        initialTeam={typeof team === "string" ? team : undefined}
+      />
     </div>
   );
 }
