@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { checkTrade, LEAGUE_2026_27, type TeamStatus, type TeamVerdict } from "@dwl/cba-rules";
 import { EXAMPLE_TEAMS, type ExampleTeam } from "@/lib/example-league";
-
-const money = (n: number) => `$${(n / 1_000_000).toFixed(1)}M`;
+import { money } from "@/lib/format";
 
 const LABEL: Record<TeamStatus, string> = {
   legal: "Works",
