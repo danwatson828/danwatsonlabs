@@ -84,11 +84,7 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
           {ACTIONS.map((a) => (
             <li key={a.href}>
               <Link
-                href={
-                  a.href === "/trade" || a.href === "/search" || a.href === "/sign"
-                    ? `${a.href}?team=${team.code}`
-                    : a.href
-                }
+                href={`${a.href}?team=${team.code}`}
                 className="flex h-full flex-col gap-1 rounded-lg border bg-background p-4 hover:border-slot-border hover:bg-slot"
               >
                 <span className="font-semibold text-ink">{a.label} →</span>

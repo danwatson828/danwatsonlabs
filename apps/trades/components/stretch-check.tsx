@@ -1,12 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LEAGUE_2026_27 as L, stretchWaived } from "@dwl/cba-rules";
+import { capPosition, LEAGUE_2026_27 as L, stretchWaived } from "@dwl/cba-rules";
+import { capStatus } from "@/lib/cap-status";
+import type { ExampleTeam } from "@/lib/example-league";
 import { money } from "@/lib/format";
 
 const season = (i: number) => `${2026 + i}-${String((27 + i) % 100).padStart(2, "0")}`;
 
-export function StretchCheck() {
+const toM = (n: number) => String(Math.round(n / 10_000) / 100);
+
+export function StretchCheck({
+  teams,
+  initialTeam,
+}: {
+  teams: ExampleTeam[];
+  initialTeam?: string;
+}) {
+  const [code, setCode] = useState(
+    teams.some((t) => t.code === initialTeam) ? initialTeam! : teams[0]!.code,
+  );
+  const team = teams.find((t) => t.code === code)!;
+  const [playerName, setPlayerName] = useState("");
   const [years, setYears] = useState(2);
   const [salaryM, setSalaryM] = useState("30");
   const [when, setWhen] = useState<"offseason" | "season">("offseason");
@@ -27,6 +42,20 @@ export function StretchCheck() {
   const rows = Math.max(remaining.length, r.schedule.length);
   const spread = when === "season" ? r.schedule.slice(1) : r.schedule;
 
+  // This season's payroll if the player is on it: his salary comes off, his charge goes on.
+  const onRoster = team.players.some((p) => p.name === playerName);
+  const thisSeason = r.allowed ? (r.schedule[0] ?? 0) : (remaining[0] ?? 0);
+  const before = team.teamSalary;
+  const after = onRoster ? before - (remaining[0] ?? 0) + thisSeason : before + thisSeason;
+  const statusBefore = capStatus(capPosition({ teamSalary: before }, L)).label;
+  const statusAfter = capStatus(capPosition({ teamSalary: after }, L)).label;
+
+  function pickPlayer(name: string) {
+    setPlayerName(name);
+    const p = team.players.find((x) => x.name === name);
+    if (p) setSalaryM(toM(p.salary));
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <div
@@ -44,6 +73,38 @@ export function StretchCheck() {
       <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
         <legend className="px-1 text-link text-muted-foreground">The player you waive</legend>
         <div className="flex flex-wrap gap-4">
+          <select
+            aria-label="Team"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+              setPlayerName("");
+            }}
+            className="w-full min-w-0 rounded-md border bg-background px-3 py-2 font-semibold text-ink sm:w-auto"
+          >
+            {teams.map((t) => (
+              <option key={t.code} value={t.code}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Player"
+            value={playerName}
+            onChange={(e) => pickPlayer(e.target.value)}
+            className="w-full min-w-0 rounded-md border bg-background px-3 py-2 text-ink sm:w-auto"
+          >
+            <option value="">Any player (type a salary)</option>
+            {[...team.players]
+              .sort((a, b) => b.salary - a.salary)
+              .map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name}, {money(p.salary)}
+                </option>
+              ))}
+          </select>
+        </div>
+        <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2 text-link text-muted-foreground">
             Salary a season ($M)
             <input
@@ -52,7 +113,10 @@ export function StretchCheck() {
               min={0}
               step={0.1}
               value={salaryM}
-              onChange={(e) => setSalaryM(e.target.value)}
+              onChange={(e) => {
+                setSalaryM(e.target.value);
+                setPlayerName("");
+              }}
               className="w-24 rounded-md border bg-background px-3 py-2 text-ink"
             />
           </label>
@@ -103,6 +167,21 @@ export function StretchCheck() {
           />
         </label>
       </fieldset>
+
+      <section className="flex flex-col gap-2 rounded-lg border p-4">
+        <h2 className="text-heading text-ink">{team.name} this season</h2>
+        <p className="text-blurb text-body">
+          Payroll goes from{" "}
+          <span className="font-semibold text-ink tabular-nums">{money(before)}</span> (
+          {statusBefore}) to{" "}
+          <span className="font-semibold text-ink tabular-nums">{money(after)}</span> ({statusAfter}
+          ){onRoster ? "" : ", counting the waived salary on top of the roster"}.
+          {!onRoster && " Pick one of his players to swap his salary out."}
+        </p>
+        <p className="text-footer text-muted-foreground">
+          Rostered salaries only: the data has no dead money or cap holds already on the books.
+        </p>
+      </section>
 
       <table className="w-full rounded-lg border text-blurb">
         <caption className="sr-only">Cap charge by season</caption>
