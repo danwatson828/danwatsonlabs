@@ -1,6 +1,17 @@
 export type { ContractYear, GuaranteeStatus, OptionType, PlayerContract, Season } from "./types";
 export { expandedAddOn, LEAGUE_2026_27, type LeagueYear } from "./league";
 export {
+  checkContract,
+  maxSalary,
+  minimumSalary,
+  type BirdStatus,
+  type ContractInput,
+  type ContractProblem,
+  type ContractVerdict,
+  type HigherMax,
+  type MaxSalary,
+} from "./contracts";
+export {
   checkSalaryMatching,
   type MatchingMethod,
   type MatchingSide,
