@@ -41,3 +41,13 @@ export {
   type TradeInput,
   type TradeTeam,
 } from "./trade";
+export {
+  capPosition,
+  isRepeater,
+  taxBill,
+  taxBracket,
+  type CapPosition,
+  type CapPositionInput,
+  type TaxBill,
+  type TaxBillInput,
+} from "./tax";
