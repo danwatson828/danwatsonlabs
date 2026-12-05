@@ -9,7 +9,7 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 | ------------------------------------ | ------------------------------------------------------------------ | -------------------------------- |
 | `apps/web`                           | Personal site + "How I built it" case studies (`/projects/<slug>`) | Vercel: danwatsonlabs.com        |
 | `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com    |
-| `apps/trades`                        | NBA trade machine (CBA rules + player value)                       | Vercel: trades.danwatsonlabs.com |
+| `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: trades.danwatsonlabs.com |
 | `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                              |
 | `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                              |
 | `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                              |
