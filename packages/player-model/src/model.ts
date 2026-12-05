@@ -1,7 +1,7 @@
 /**
  * Player projection v0 (docs/methods/nba-projections-plan.md): a weighted three-season history,
- * pulled toward league average, with minutes projected separately. No aging curve yet (the source
- * has no birth dates). Value measure: Hollinger's Game Score, per game (ADR-006).
+ * pulled toward league average, with minutes projected separately. The age curve is in aging.ts.
+ * Value measure: Hollinger's Game Score, per game (ADR-006).
  */
 
 export interface SeasonLine {
@@ -172,19 +172,28 @@ const quantile = (xs: number[], q: number) => {
   return s[lo]! + (s[Math.ceil(i)]! - s[lo]!) * (i - lo);
 };
 
-/** Project `season` from the seasons before it and compare with what happened. */
-export function backtest(players: PlayerHistory[], season: number, minMinutes = 500): Backtest {
+/**
+ * Project `season` from the seasons before it and compare with what happened. `adjust`, if given,
+ * changes each projection before scoring (the age curve uses it).
+ */
+export function backtest(
+  players: PlayerHistory[],
+  season: number,
+  minMinutes = 500,
+  adjust?: (p: PlayerHistory, proj: Projection) => Projection,
+): Backtest {
   const league = leagueRates(players, [season - 1, season - 2, season - 3]);
   const errs: number[] = [];
   const base: number[] = [];
   for (const p of players) {
     const actual = p.seasons.find((s) => s.season === season);
     if (!actual || actual.min < minMinutes) continue;
-    const proj = project(p, season, league);
-    if (!proj || proj.lastGameScore === undefined) continue;
+    const raw = project(p, season, league);
+    if (!raw || raw.lastGameScore === undefined) continue;
+    const proj = adjust ? adjust(p, raw) : raw;
     const a = gameScore(perGameOf(actual));
     errs.push(a - proj.gameScore);
-    base.push(a - proj.lastGameScore);
+    base.push(a - raw.lastGameScore);
   }
   const mae = (xs: number[]) => xs.reduce((s, x) => s + Math.abs(x), 0) / xs.length;
   return {

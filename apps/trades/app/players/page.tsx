@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { PlayerList } from "@/components/player-list";
-import { BACKTEST, PLAYER_ROWS, seasonLabel, STATS_SOURCE, TARGET_SEASON } from "@/lib/players";
+import {
+  AGE_CURVE,
+  BACKTEST,
+  BACKTEST_NO_AGE,
+  PLAYER_ROWS,
+  seasonLabel,
+  STATS_SOURCE,
+  TARGET_SEASON,
+} from "@/lib/players";
 import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Players · NBA Front Office Hub" };
@@ -35,7 +43,8 @@ export default function PlayersPage() {
           Projecting {seasonLabel(BACKTEST.season)} from the seasons before it, it missed by{" "}
           {BACKTEST.modelMae.toFixed(2)} Game Score per game on average, across {BACKTEST.n} players
           with 500+ minutes. Just repeating last season missed by {BACKTEST.baselineMae.toFixed(2)}.
-          That is {Math.round(gain * 100)}% better: a small edge, not a crystal ball. The
+          That is {Math.round(gain * 100)}% better: a small edge, not a crystal ball. Without the
+          age adjustment it missed by {BACKTEST_NO_AGE.modelMae.toFixed(2)}. The
           &ldquo;likely&rdquo; range covers 8 in 10 of those misses.
         </p>
       </section>
@@ -55,7 +64,15 @@ export default function PlayersPage() {
             Game Score (John Hollinger) adds points, shooting efficiency, rebounds, assists, steals
             and blocks, and subtracts misses, fouls and turnovers.
           </li>
-          <li>No age curve yet: the source has no birth dates. Rookies have no projection.</li>
+          <li>
+            Then one year of aging: young players get a bump, older ones a cut. The curve comes from
+            this data, each player&apos;s change from one season to the next by age ({AGE_CURVE.n}{" "}
+            pairs): about {AGE_CURVE.at(21) >= 0 ? "+" : ""}
+            {one(AGE_CURVE.at(21))} Game Score per 36 minutes at 21, about {one(AGE_CURVE.at(33))}{" "}
+            at 33. Players who left the league aren&apos;t in it, so it&apos;s likely kind to older
+            players. Birth dates come from the contracts data, matched by name.
+          </li>
+          <li>Rookies have no projection.</li>
         </ul>
       </details>
     </div>
