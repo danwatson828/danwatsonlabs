@@ -52,7 +52,7 @@ export const projects: Project[] = [
     blurb:
       "A trade is where the rules, the money, and player value all meet. I'm building a hub that checks any trade against the NBA's labor deal and says why, then adds payroll, player value, and projections, so you can make the calls a front office makes.",
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades",
-    liveUrl: "https://trades.danwatsonlabs.com",
+    liveUrl: "https://frontoffice.danwatsonlabs.com",
     status: "in-progress",
     tags: ["Sports tech", "Rules engine", "AI"],
     screenshotCaption: [

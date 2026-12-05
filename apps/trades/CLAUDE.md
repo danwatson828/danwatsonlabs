@@ -1,4 +1,4 @@
-# apps/trades: trades.danwatsonlabs.com
+# apps/trades: frontoffice.danwatsonlabs.com
 
 NBA front office hub: payroll, a CBA rules engine, trades, and (later) player and team projections. See `docs/prd/nba-trade-machine.md`.
 

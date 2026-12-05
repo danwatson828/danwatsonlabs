@@ -5,18 +5,18 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 
 ## Layout
 
-| Path                                 | What                                                               | Deploys to                       |
-| ------------------------------------ | ------------------------------------------------------------------ | -------------------------------- |
-| `apps/web`                           | Personal site + "How I built it" case studies (`/projects/<slug>`) | Vercel: danwatsonlabs.com        |
-| `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com    |
-| `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: trades.danwatsonlabs.com |
-| `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                              |
-| `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                              |
-| `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                              |
-| `packages/config`                    | Shared tsconfig + ESLint configs                                   | n/a                              |
-| `services/api`                       | FastAPI: AI provider layer + data endpoints                        | Cloud Run: api.danwatsonlabs.com |
-| `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)               | run locally / scheduled          |
-| `docs/prd`, `docs/adr`, `docs/evals` | Product specs, architecture decisions, AI eval notes               | n/a                              |
+| Path                                 | What                                                               | Deploys to                            |
+| ------------------------------------ | ------------------------------------------------------------------ | ------------------------------------- |
+| `apps/web`                           | Personal site + "How I built it" case studies (`/projects/<slug>`) | Vercel: danwatsonlabs.com             |
+| `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com         |
+| `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: frontoffice.danwatsonlabs.com |
+| `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                                   |
+| `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                                   |
+| `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                                   |
+| `packages/config`                    | Shared tsconfig + ESLint configs                                   | n/a                                   |
+| `services/api`                       | FastAPI: AI provider layer + data endpoints                        | Cloud Run: api.danwatsonlabs.com      |
+| `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)               | run locally / scheduled               |
+| `docs/prd`, `docs/adr`, `docs/evals` | Product specs, architecture decisions, AI eval notes               | n/a                                   |
 
 Stack: pnpm workspaces + Turborepo · Next.js (App Router) + TypeScript + Tailwind v4 + shadcn/ui · FastAPI + uv · Neon Postgres (trades only).
 Why this split: `docs/adr/001-hosting-split.md`. AI modes: `docs/adr/002-ai-modes.md`.

@@ -10,7 +10,7 @@ and each piece should run on the platform a hiring reviewer would expect for it.
 
 ## Decision
 
-- **Vercel** hosts `apps/web`, `apps/aco`, `apps/trades` as three projects from this repo (root domain, `aco.`, `trades.`).
+- **Vercel** hosts `apps/web`, `apps/aco`, `apps/trades` as three projects from this repo (root domain, `aco.`, `frontoffice.`).
   It's Next.js-native, gives preview deploys per PR, and supports monorepo root-directory config.
 - **Google Cloud Run** hosts `services/api` at `api.danwatsonlabs.com` from the `services/api/Dockerfile`.
   It's container-based, so Python and FastAPI run without a serverless-runtime shim. It scales to zero, and secrets come from Secret Manager.
