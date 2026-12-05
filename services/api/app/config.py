@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = [
         "https://danwatsonlabs.com",
         "https://aco.danwatsonlabs.com",
-        "https://trades.danwatsonlabs.com",
+        "https://frontoffice.danwatsonlabs.com",
         "http://localhost:3000",
         "http://localhost:3001",
         "http://localhost:3002",

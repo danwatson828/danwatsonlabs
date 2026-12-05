@@ -1,6 +1,6 @@
 # PRD: NBA Front Office Hub
 
-**Status:** Draft plan · **Owner:** Dan Watson · **App:** `apps/trades` → trades.danwatsonlabs.com
+**Status:** Draft plan · **Owner:** Dan Watson · **App:** `apps/trades` → frontoffice.danwatsonlabs.com
 **CBA:** [coverage map](../cba/README.md) · [trade rules](../cba/trade-rules.md) · **Data:** [contracts](../data/contracts-source.md) · [stats](../data/stats-source.md) · **Methods:** [projections plan](../methods/nba-projections-plan.md)
 
 ## Problem

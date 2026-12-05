@@ -48,14 +48,15 @@ export const projects: Project[] = [
   },
   {
     slug: "trades",
-    title: "NBA Trade Machine",
+    title: "NBA Front Office Hub",
     blurb:
-      "A trade is where the rules, the money, and player value all meet. I'm building a CBA rules engine, a player-value layer, and an agent that searches for trades, so you can see what's legal, why, and who comes out ahead.",
+      "A trade is where the rules, the money, and player value all meet. I'm building a hub that checks any trade against the NBA's labor deal and says why, then adds payroll, player value, and projections, so you can make the calls a front office makes.",
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades",
+    liveUrl: "https://frontoffice.danwatsonlabs.com",
     status: "in-progress",
     tags: ["Sports tech", "Rules engine", "AI"],
     screenshotCaption: [
-      "Screenshot: NBA Trade Machine",
+      "Screenshot: NBA Front Office Hub",
       "(a legal / illegal trade with the explanation)",
     ],
   },
