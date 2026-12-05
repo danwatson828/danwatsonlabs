@@ -4,6 +4,7 @@ import type { Season } from "./types";
 export interface LeagueYear {
   season: Season;
   salaryCap: number;
+  minimumTeamSalary: number;
   taxLevel: number;
   firstApron: number;
   secondApron: number;
@@ -21,6 +22,7 @@ export interface LeagueYear {
 export const LEAGUE_2026_27: LeagueYear = {
   season: "2026-27",
   salaryCap: 164_961_000,
+  minimumTeamSalary: 148_465_000,
   taxLevel: 200_428_000,
   firstApron: 209_015_000,
   secondApron: 221_686_000,
