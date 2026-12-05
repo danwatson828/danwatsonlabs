@@ -14,7 +14,7 @@ export interface MatchingSide {
   teamSalaryBefore: number;
   /** Apron Team Salary after the trade (Art. VII §2(e)(1)). */
   apronSalaryAfter: number;
-  /** The team signed someone with the taxpayer MLE this season (Art. VII §2(e)(3)). */
+  /** The team signed someone with the taxpayer MLE this season (Art. VII §2(e)(2)(iii)). */
   usedTaxpayerMle?: boolean;
 }
 
@@ -62,17 +62,22 @@ export function checkSalaryMatching(side: MatchingSide, league: LeagueYear): Mat
   if (room > 0) {
     options.push({ method: "room", max: room + allowance, rule: "Art. VII §6(j)(1)(v)" });
   }
+  // Art. VII §6(n)(1): a team below the cap may use the standard or aggregated exception only
+  // if it is below the cap by less than its exceptions. That test isn't modeled yet, so for a
+  // team below the cap these options can only give "can't tell", never "legal".
+  const belowCap = room > 0;
+  const unsure: Option[] = [];
+  const tpe = (o: Option) => (belowCap ? unsure : options).push(o);
   if (side.outgoing.length === 1) {
-    options.push({ method: "standard", max: out + allowance, rule: "Art. VII §6(j)(1)(i)" });
+    tpe({ method: "standard", max: out + allowance, rule: "Art. VII §6(j)(1)(i)" });
   }
   if (side.outgoing.length >= 2) {
     if (overSecondApron) rules.push("Art. VII §2(e)(4) row H");
-    else
-      options.push({ method: "aggregated", max: out + allowance, rule: "Art. VII §6(j)(1)(ii)" });
+    else tpe({ method: "aggregated", max: out + allowance, rule: "Art. VII §6(j)(1)(ii)" });
   }
   if (out > 0) {
     if (overFirstApron) rules.push("Art. VII §2(e)(4) row E");
-    else if (side.usedTaxpayerMle) rules.push("Art. VII §2(e)(3)");
+    else if (side.usedTaxpayerMle) rules.push("Art. VII §2(e)(2)(iii)");
     else {
       const max = Math.max(
         Math.min(2 * out + ALLOWANCE, out + expandedAddOn(league)),
@@ -102,6 +107,19 @@ export function checkSalaryMatching(side: MatchingSide, league: LeagueYear): Mat
         side.incoming === 0
           ? "Takes back no salary, so there is nothing to match."
           : `Takes in ${usd(side.incoming)}; the ${label(method)} allows up to ${usd(maxIncoming)}.`,
+    };
+  }
+
+  const unsureFit = unsure.find((o) => side.incoming <= o.max);
+  if (unsureFit) {
+    return {
+      status: "cant_tell",
+      method: unsureFit.method,
+      maxIncoming,
+      incoming: side.incoming,
+      shortBy: side.incoming - maxIncoming,
+      rules: [...rules, unsureFit.rule, "Art. VII §6(n)(1)"],
+      explanation: `Takes in ${usd(side.incoming)}. That fits the ${label(unsureFit.method)} (up to ${usd(unsureFit.max)}), but a team under the cap can use it only if it is under by less than its exceptions, which isn't checked yet.`,
     };
   }
 

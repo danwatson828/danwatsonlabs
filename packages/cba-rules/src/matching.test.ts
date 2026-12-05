@@ -134,6 +134,25 @@ describe("A5. Team under the cap: room + $250K (Art. VII §6(j)(1)(v))", () => {
   });
 });
 
+describe("Teams well under the cap can't use the standard or aggregated exceptions (Art. VII §6(n)(1))", () => {
+  it("can't tell when only a standard exception would allow it", () => {
+    // §6(n)(1): standard and aggregated exceptions need Team Salary at or above the cap,
+    // or below it by less than the team's exceptions. Not modeled yet, so don't guess.
+    const v = checkSalaryMatching(
+      {
+        outgoing: [10_000_000],
+        incoming: 10_200_000,
+        teamSalaryBefore: 164_000_000,
+        apronSalaryAfter: 165_000_000,
+        usedTaxpayerMle: true,
+      },
+      LEAGUE_2026_27,
+    );
+    expect(v.status).toBe("cant_tell");
+    expect(v.rules).toContain("Art. VII §6(n)(1)");
+  });
+});
+
 describe("B2. Over the second apron after the trade: no aggregation (Art. VII §2(e)(4) row H)", () => {
   it("two players out for one is not legal", () => {
     const v = checkSalaryMatching(
@@ -164,7 +183,7 @@ describe("B2. Over the second apron after the trade: no aggregation (Art. VII §
   });
 });
 
-describe("B4. Taxpayer MLE users can't use the expanded exception (Art. VII §2(e)(3))", () => {
+describe("B4. Taxpayer MLE users can't use the expanded exception (Art. VII §2(e)(2)(iii))", () => {
   it("200% matching is not legal after signing with the taxpayer MLE", () => {
     const v = checkSalaryMatching(
       {

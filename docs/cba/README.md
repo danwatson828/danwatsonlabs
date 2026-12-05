@@ -2,7 +2,7 @@
 
 Every article of the 2023 NBA–NBPA Collective Bargaining Agreement (effective July 1, 2023, through 2029-30), and what the hub does with it. Spec: [PRD](../prd/nba-trade-machine.md).
 
-**Read 2026-12-04** from [an HTML transcription](https://atlhawksfanatic.github.io/NBA-CBA/) of the agreement. The official copy is the PDF on [nbpa.com/cba](https://nbpa.com/cba). Each rules doc checks its sections against the PDF before code is written.
+**Read 2026-12-04** from [an HTML transcription](https://atlhawksfanatic.github.io/NBA-CBA/) of the agreement, then checked against the [official PDF](https://imgix.cosmicjs.com/25da5eb0-15eb-11ee-b5b3-fbd321202bdf-Final-2023-NBA-Collective-Bargaining-Agreement-6-28-23.pdf) from [nbpa.com/cba](https://nbpa.com/cba) (dated 6-28-23, SHA-256 `bf178ca0…f7ab32`). The trade sections, the apron table and the tax rates match. Each new rules doc checks its own sections against the PDF before code is written.
 
 ## How rules get in
 
@@ -112,8 +112,7 @@ Other rules already confirmed in the text, for the domain docs: raises of up to 
 
 ## Not verified (all docs)
 
-- The transcription hasn't been compared with the NBPA PDF.
-- The transcription drops list numbering; some section letters are inferred from the CBA's own cross-references.
+- Only the sections cited in [trade-rules.md](trade-rules.md), the apron table and the tax rates have been compared with the PDF so far.
 - Formula-derived figures above aren't published by the league in what was read.
-- No amendment or side letter after 2023 was searched for in depth. The 2025-26 tax-rate change is in the transcription itself, and secondary sources agree.
+- No amendment or side letter after 2023 was searched for in depth. The 2025-26 tax-rate change is in the official PDF, and secondary sources agree.
 - League rules outside the CBA (NBA Constitution and By-Laws: pick-trading limits, waiver order) are not in this map and need their own source.
