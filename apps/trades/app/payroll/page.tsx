@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { capPosition, LEAGUE_2026_27 as L, taxBill } from "@dwl/cba-rules";
 import { EXAMPLE_TEAMS, type ExampleTeam } from "@/lib/example-league";
 import { money } from "@/lib/format";
@@ -88,6 +89,13 @@ function TeamPayroll({ team }: { team: ExampleTeam }) {
           {tax.explanation} CBA: {tax.rules.join(" · ")}
         </p>
       )}
+
+      <Link
+        href={`/sign?team=${team.code}`}
+        className="self-start text-link text-accent underline-offset-4 hover:underline"
+      >
+        Can they sign someone? →
+      </Link>
 
       <details className="text-blurb">
         <summary className="cursor-pointer text-link text-muted-foreground">
