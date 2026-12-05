@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { calculatePayment } from "@dwl/mssp-rules";
+import { calculatePayment, riskRule } from "@dwl/mssp-rules";
 import { OpportunityTab } from "@/components/opportunity-tab";
 import { engineMatches, scenarioBaseline } from "@/lib/baseline";
 import type { Closing } from "@/lib/closing";
@@ -20,6 +20,11 @@ export default async function Opportunity(props: AcoParams) {
   const { aco, year } = found;
   const baseline = scenarioBaseline(aco);
   const engine = calculatePayment(baseline.payment);
+  const riskWhy = !riskRule(aco.current_start_date)
+    ? "Its agreement began before July 2019, under a risk method this tool doesn't model."
+    : year < 2024
+      ? "CMS first published the weights that combine enrollment types for PY2024, so the dollar effect of coding can't be worked out exactly for earlier years. Pick 2024 or 2025 above."
+      : "CMS suppressed some of this ACO's risk scores or weights, so its cap can't be worked out.";
   return (
     <OpportunityTab
       key={`${aco.aco_id}-${year}`}
@@ -36,6 +41,7 @@ export default async function Opportunity(props: AcoParams) {
       observed={GROSS_MODELS}
       yearly={models.yearly_change}
       closing={models.gap_closing as unknown as Closing}
+      riskWhy={riskWhy}
     />
   );
 }
