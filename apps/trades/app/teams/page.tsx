@@ -55,7 +55,8 @@ export default function TeamsPage() {
               <span className={t.lastSeason.netRating >= 0 ? "text-accent" : "text-low"}>
                 {signed(t.lastSeason.netRating)}
               </span>{" "}
-              (#{t.netRank}). Offense {t.lastSeason.offRating.toFixed(1)}, defense {t.lastSeason.defRating.toFixed(1)}.
+              (#{t.netRank}). Offense {t.lastSeason.offRating.toFixed(1)}, defense{" "}
+              {t.lastSeason.defRating.toFixed(1)}.
             </p>
             <p className="text-footer text-muted-foreground">
               Net rating by season:{" "}
