@@ -24,7 +24,7 @@ Every article of the 2023 NBA–NBPA Collective Bargaining Agreement (effective 
 | -------------------------------- | ------------------------------------------------------------------------------ | ----- | ------- |
 | [trade-rules.md](trade-rules.md) | Trade matching, apron limits on trades, timing, aggregation, cash, roster size | v1    | Written |
 | [cap-and-tax.md](cap-and-tax.md) | Team Salary, Apron Team Salary, cap holds, tax bill, repeater status, aprons   | v1    | Written |
-| `exceptions.md`                  | MLEs, bi-annual, room exception, disabled player, minimum, second-round        | v1    | Planned |
+| [exceptions.md](exceptions.md)   | MLEs, bi-annual, room exception, disabled player, minimum, second-round        | v1    | Written |
 | `contracts.md`                   | Max and minimum salary, raises, length, bonuses, options, guarantees           | v2    | Planned |
 | `free-agency-and-extensions.md`  | Bird levels, re-signing, extensions, renegotiations, QOs, offer sheets, RFA    | v2    | Planned |
 | `rookies-and-draft.md`           | Rookie scale, rookie options, draft rights, two-way contracts                  | v2    | Planned |
