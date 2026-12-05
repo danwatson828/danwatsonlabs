@@ -1,0 +1,27 @@
+/**
+ * Salary caps from 2022-23 on, from NBA releases. The CBA grows several scales (rookie,
+ * minimum) by each year's cap increase, starting from 2022-23 amounts in its exhibits.
+ */
+export const CAP_BY_SEASON: Record<string, number> = {
+  "2022-23": 123_655_000,
+  "2023-24": 136_021_000,
+  "2024-25": 140_588_000,
+  "2025-26": 154_647_000,
+  "2026-27": 164_961_000,
+};
+
+/** Grow a 2022-23 baseline amount to `season`, rounding each year with `round`. */
+export function growWithCap(
+  baseline: number,
+  season: string,
+  round: (n: number) => number,
+): number {
+  const seasons = Object.keys(CAP_BY_SEASON).sort();
+  const end = seasons.indexOf(season);
+  if (end < 0) throw new Error(`No cap history for ${season}`);
+  let amount = baseline;
+  for (let i = 1; i <= end; i++) {
+    amount = round((amount * CAP_BY_SEASON[seasons[i]!]!) / CAP_BY_SEASON[seasons[i - 1]!]!);
+  }
+  return amount;
+}
