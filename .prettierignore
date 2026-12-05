@@ -8,3 +8,4 @@ pipelines
 data/aco
 # Written by code, checked byte for byte
 docs/evals/aco-qa/*.json
+data/nba/

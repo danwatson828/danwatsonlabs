@@ -21,7 +21,8 @@ export default function PlayersPage() {
         </p>
         <p className="text-footer text-muted-foreground">
           Real data: {STATS_SOURCE.name}, regular seasons {STATS_SOURCE.seasons.join(", ")}, through{" "}
-          {STATS_SOURCE.asOf}. Teams are as of the database&apos;s last roster update. Salaries aren&apos;t in this data yet.
+          {STATS_SOURCE.asOf}. Teams are as of the database&apos;s last roster update. Salaries
+          aren&apos;t in this data yet.
         </p>
       </header>
 
@@ -29,9 +30,9 @@ export default function PlayersPage() {
         <h2 className="font-semibold text-ink">How good is the projection?</h2>
         <p className="text-blurb">
           Projecting {seasonLabel(BACKTEST.season)} from the seasons before it, it missed by{" "}
-          {BACKTEST.modelMae.toFixed(2)} Game Score per game on average, across {BACKTEST.n} players with
-          500+ minutes. Just repeating last season missed by {BACKTEST.baselineMae.toFixed(2)}. That is{" "}
-          {Math.round(gain * 100)}% better: a small edge, not a crystal ball. The
+          {BACKTEST.modelMae.toFixed(2)} Game Score per game on average, across {BACKTEST.n} players
+          with 500+ minutes. Just repeating last season missed by {BACKTEST.baselineMae.toFixed(2)}.
+          That is {Math.round(gain * 100)}% better: a small edge, not a crystal ball. The
           &ldquo;likely&rdquo; range covers 8 in 10 of those misses.
         </p>
       </section>
