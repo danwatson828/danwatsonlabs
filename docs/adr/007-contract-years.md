@@ -1,31 +1,41 @@
-# ADR-007: Contract years come from the user, not a scraped source
+# ADR-007: Contract years come from gabriel1200/site_Data
 
 **Status:** Accepted · **Date:** 2026-12-05
 
 ## Context
 
-The plan ([front-office workflows](../prd/front-office-workflows.md)) needs each player's remaining contract: seasons left, salary by season, options and guarantees. That data drives cap over time, surplus by season and when to trade a player. Our salary source ([contracts-source](../data/contracts-source.md)) has 2026-27 only. Searched on 2026-12-05 for a source that has future seasons and allows a public site to reuse it:
+The plan ([front-office workflows](../prd/front-office-workflows.md)) needs each player's remaining contract: seasons left, salary by season, options and guarantees. That data drives cap over time, surplus by season and when to trade a player. Our salary source ([contracts-source](../data/contracts-source.md)) has 2026-27 only.
 
-| Source                                                                                                    | Future seasons                                        | Why not                                                                                                                                                                       |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [ruhickson/nba-sponsorships](https://github.com/ruhickson/nba-sponsorships) (MIT, in use)                 | No                                                    | Only `current_salary_usd` for 2026-27                                                                                                                                         |
-| [gabriel1200/site_Data](https://github.com/gabriel1200/site_Data)                                         | Yes, with options                                     | No license, so no right to reuse. Its docs say it's scraped from Spotrac and RealGM                                                                                           |
-| [AggieSportsAnalytics/NBASalaryAnalysis](https://github.com/AggieSportsAnalytics/NBASalaryAnalysis) (MIT) | Yes                                                   | Last updated March 2024, so its contracts are out of date                                                                                                                     |
-| ESPN's public API (`sports.core.api.espn.com/.../contracts`)                                              | Years remaining, but no salary for each future season | Disney's terms of use (§2.B.x) bar extracting data with a script or compiling a data set from it. §2.A and §2.B.viii bar public or business use                               |
-| Spotrac, Basketball-Reference, BallDontLie                                                                | Yes                                                   | Already ruled out (contracts-source): Spotrac blocks scripts, Basketball-Reference asks people not to build tools on its data, and BallDontLie's contracts need its paid plan |
-| Paid feeds (e.g. Sportradar)                                                                              | Yes                                                   | Paid, and they need a license to show the data publicly. Not pursued                                                                                                          |
+Searched on 2026-12-05:
 
-So no source we found has both future seasons and terms that let us use them.
+| Source                                                                                                    | Future seasons                                        | Notes                                                                             |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [gabriel1200/site_Data](https://github.com/gabriel1200/site_Data)                                         | Yes: salary by season to 2033-34, options, dead money | Updated 2026-11-18. No license; its docs say it's scraped from Spotrac and RealGM |
+| ESPN's API (`sports.core.api.espn.com/.../contracts`)                                                     | Years remaining only, no salary for later seasons     | Disney's terms (§2.B.x) bar scripted extraction                                   |
+| [AggieSportsAnalytics/NBASalaryAnalysis](https://github.com/AggieSportsAnalytics/NBASalaryAnalysis) (MIT) | Yes                                                   | Stopped in March 2024                                                             |
+| Spotrac, Basketball-Reference, BallDontLie                                                                | Yes                                                   | Ruled out in contracts-source (blocks scripts / asks not to / paid plan)          |
 
 ## Decision
 
-- **Contract terms are an input.** On the team workspace, the user enters each player's final season, any option (player or team, and which season) and whether each season is guaranteed. Real front offices have their own contracts, so asking for them fits an executive tool. Entries stay in the browser (`localStorage`), like "Your team".
-- **Salary by season comes from rules, not data.** From the 2026-27 salary, later seasons rise by a raise the user picks: 0%, 5% or 8% of the 2026-27 salary. These are the raise limits in Art. VII §5(a)(1)–(2). The default is 5%. Every number built this way is marked _estimated_.
-- **With no entry, we show only 2026-27.** Charts of salary over time start empty, with a prompt to add contract years. Value over time doesn't need contracts (it comes from projections plus the age curve), so it always shows.
-- **Rookie-scale deals can be filled from the CBA.** The CBA fixes the length of a first-round pick's deal (two years plus two team options, Art. VIII), so these can default once we know who was a first-round pick. That's a later, separate change.
+- **Use gabriel1200/site_Data** for seasons after 2026-27: `nba_salaries.csv` for salary by season and `nba_options.csv` for what each season is. Dan chose this on 2026-12-05, knowing it has no license.
+- **Pipeline:** `pipelines/nba/contract_years_export.py` pins one commit, checks each file's SHA-256, and writes `data/nba/contract_years.json`. For each player it gives the seasons left (salary, and whether each is guaranteed, a player option, a team option or non-guaranteed), any dead money, and the season he becomes a free agent (UFA or RFA).
+- **How rows are read:**
+  - A row with any dead-money season is a waived contract, and all of its money is dead money. (Bradley Beal's Phoenix buyout shows its first season under the old option code.)
+  - A waived player can have two rows: dead money on his old team and a contract on his new one. Jonathan Isaac has both on Orlando.
+  - Salary and option rows are joined on player ID, team and name.
+- **2026-27 stays with the current source** (`contracts.json`, MIT). The app joins the two by name and takes later seasons from this one. A player with no match shows 2026-27 only.
+
+## Checks (2026-12-05)
+
+- 463 rows: 30 teams, each with a 2026-27 total of $100M–$280M.
+- 421 of our 449 standard contracts match by name, and every match is on the same team.
+- 38 matched players' 2026-27 salaries differ by more than $100K. That fits salary versus cap hit and other gaps between sources.
+- The 28 unmatched are mostly players who changed teams this season (this source has no salary on the new team yet) or whose names are spelled differently.
+- Each team's total is within $5M of contracts.json, except 10 teams that are lower by $5–24M (LAC, POR and PHI the most).
+- Spot checks: Stephen Curry runs through 2028-29 with a player option, Nikola Jokić through 2027-28 with a player option, and Jayson Tatum through 2029-30.
 
 ## Consequences
 
-- League-wide views ("surplus by season" for all 30 teams) only cover 2026-27 until a source that allows reuse turns up. The page says so.
-- The trade-window model and scenarios work on any team whose contracts the user has entered, and on the example data.
-- If a licensed source appears, a pipeline can fill the same fields and the inputs become overrides. No app change is needed.
+- Cap over time, surplus by season and the trade window can now be built for every team.
+- The data can be wrong in ways we can't check against a second source. Pages that use future seasons cite this source and its date.
+- Refresh: update `COMMIT`, the hashes and `AS_OF`, rerun, and redo the checks above.

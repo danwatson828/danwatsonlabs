@@ -15,7 +15,7 @@ Spec: [PRD](../prd/nba-trade-machine.md). Rules: [trade-rules](../cba/trade-rule
 ## What it has, and doesn't
 
 - **Has:** every rostered player (529), team, position, birth date, 2026-27 salary for the 449 standard contracts. Two-way and undisclosed contracts have no salary.
-- **Doesn't have:** future seasons (see [ADR-007](../adr/007-contract-years.md): users enter them), options, guarantees, trade kickers, dead money for waived players, or cap holds. So a team's `salaryTotal` is **rostered players' salaries, not Team Salary** under the CBA. Pages that use it must say so.
+- **Doesn't have:** future seasons (they come from a second source: [ADR-007](../adr/007-contract-years.md)), options, guarantees, trade kickers, dead money for waived players, or cap holds. So a team's `salaryTotal` is **rostered players' salaries, not Team Salary** under the CBA. Pages that use it must say so.
 - Salary as reported can differ from cap hit (bonuses, likely/unlikely incentives).
 
 ## Checks (`validate`)
