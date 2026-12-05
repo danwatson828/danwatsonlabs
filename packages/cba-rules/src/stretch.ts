@@ -49,7 +49,7 @@ export function stretchWaived(input: StretchInput, league: LeagueYear): StretchR
     if (later.length === 0)
       return unstretched(
         "Art. VII §7(d)(6)(i)",
-        "Waived during the contract's final season, after the Sept 1 before it: can't be stretched.",
+        "It's the last season of his contract. That can be stretched only if he's waived July 1–Aug 31, before it starts.",
       );
     const years = 2 * later.length + 1;
     const total = later.reduce((a, b) => a + b, 0);
