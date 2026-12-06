@@ -52,9 +52,38 @@ The tax is charged on **Tax Team Salary as of the start of the team's last regul
 
 **Test:** every bill the engine returns is labelled an estimate. The app shows "if the season ended today".
 
+## T6. Lines in later seasons
+
+The cap for a later season isn't known until the league sets it, so the engine projects it from a growth rate the user picks. The other lines follow from the cap:
+
+- **Minimum team salary:** 90% of the cap.
+- **Tax level:** 121.5% of the cap.
+- **Both aprons:** grow in step with the cap. The CBA scales them from 2023-24; scaling from 2026-27 gives the same result up to rounding.
+- **Growth limit:** no line may fall below the prior season or rise more than 10% above it, so the growth rate is held between 0% and 10%.
+- **Rounding:** every line is rounded to the nearest $1,000, as the league publishes them.
+- **After 2029-30:** a season past the agreement's last year is flagged, because the formula may change.
+
+**Source:** Art. VII §2(a)(1), (4)(i)–(iii), (6).
+
+**Tests:** 5% a year from 2026-27:
+
+- 2027-28: cap $173,209,000; minimum $155,888,000; tax $210,449,000; first apron $219,466,000; second apron $232,770,000.
+- 2028-29: cap $181,869,000 (grown from the rounded 2027-28 cap).
+- At 15%, the 2027-28 cap is held to 10%: $181,457,000. At −3%, it stays at $164,961,000.
+- 2030-31 is flagged as past the agreement.
+
+## T7. Cap outlook
+
+For a team's salary in each season, the engine gives its position against that season's lines (T1) and a standard-rate tax bill (T3), using the projected lines from T6.
+
+**Source:** as T1, T3, T6.
+
+**Test:** Team Salary of $190,000,000 in 2027-28 at 5% growth → $16,791,000 over the cap, $20,449,000 under the tax, no tax.
+
 ## Not verified
 
 1. **Bracket width rounding.** The formula gives $6,063,806.32; a secondary source says $6,064,000. The engine uses the formula until a league figure is found.
 2. **Tax Team Salary vs cap hits.** The tax uses Tax Team Salary (bonuses earned, suspensions halved, and more). Payroll data built from cap hits will be close but not exact.
 3. **Repeater history.** Which teams paid tax in 2022-23 to 2025-26 needs a source. Not checked.
-4. **Minimum team salary shortfall.** A team under the minimum pays the shortfall to its players (§2(c)). The engine reports the gap but doesn't compute payments.
+4. **Projected lines (T6).** Actual caps depend on league revenue. The growth rate is a scenario input, not a forecast.
+5. **Minimum team salary shortfall.** A team under the minimum pays the shortfall to its players (§2(c)). The engine reports the gap but doesn't compute payments.
