@@ -18,8 +18,9 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "player_seasons.json"
 
-#: Seasons by start year: 2023 is 2023-24.
-SEASONS = (2023, 2024, 2025)
+#: Seasons by start year: 2013 is 2013-14. Thirteen seasons, so the projections can be
+#: backtested on many seasons, not one, and their ranges set from pooled misses.
+SEASONS = tuple(range(2013, 2026))
 #: Players below this many minutes in every exported season are left out.
 MIN_MINUTES = 100
 

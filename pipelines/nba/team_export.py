@@ -17,6 +17,10 @@ from pathlib import Path
 
 from nba.stats_export import SEASONS
 
+#: Regular-season games per season when it wasn't 1,230: 2019-20 stopped for COVID-19 and
+#: finished in the bubble; 2020-21 was cut to 72 games a team.
+SEASON_GAMES = {2019: 1059, 2020: 1080}
+
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "team_seasons.json"
 
 # One row per team per game: its box-score sums, the official scores, and the opponent's sums.
@@ -101,8 +105,11 @@ def main(snapshot: str) -> None:
     for season in SEASONS:
         n = sum(t["season"] == season for t in teams)
         games = sum(t["gp"] for t in teams if t["season"] == season)
-        if n != 30 or games != 82 * 30:
-            sys.exit(f"{season}: {n} teams, {games} team-games; expected 30 and 2,460. Stopping.")
+        expected = 2 * SEASON_GAMES.get(season, 1230)
+        if n != 30 or games != expected:
+            sys.exit(
+                f"{season}: {n} teams, {games} team-games; expected 30 and {expected}. Stopping."
+            )
     OUT.write_text(
         json.dumps(
             {
