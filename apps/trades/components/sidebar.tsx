@@ -5,39 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { KEY_DATES_2026_27, LEAGUE_2026_27 as L, daysBetween, upcoming } from "@dwl/cba-rules";
 import { daysLabel, useToday } from "@/components/countdown";
+import { LEAGUE, TEAM_TABS, TOOLS } from "@/lib/nav";
 import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 
 /**
  * Team-first navigation: pick your team once, then everything about it is one click away.
  * League views next, then the single-rule calculators, folded away.
  */
-
-/** In the order an executive works: where we stand, who we have, what we can spend, what to do, when. */
-const TEAM_TABS = [
-  { seg: "", label: "Briefing" },
-  { seg: "/roster", label: "Roster" },
-  { seg: "/cap", label: "Cap & tax" },
-  { seg: "/trade", label: "Trade lab" },
-  { seg: "/calendar", label: "Calendar" },
-];
-
-const LEAGUE = [
-  { href: "/", label: "League briefing" },
-  { href: "/calendar", label: "Key dates" },
-  { href: "/players", label: "Players" },
-  { href: "/lab", label: "Model lab" },
-  { href: "/glossary", label: "Glossary" },
-];
-
-const TOOLS = [
-  { href: "/trade", label: "Trade checker" },
-  { href: "/search", label: "Trade finder" },
-  { href: "/sign", label: "Sign a free agent" },
-  { href: "/resign", label: "Re-sign our player" },
-  { href: "/waive", label: "Waive and stretch" },
-  { href: "/contract", label: "Contract check" },
-  { href: "/rookies", label: "Rookie scale" },
-];
 
 const STORE = "fo-team";
 const subscribe = (cb: () => void) => {
@@ -73,30 +47,64 @@ export function Sidebar({ today: dataToday }: { today: string }) {
       key={href + label}
       href={href}
       aria-current={current ? "page" : undefined}
-      className="block rounded px-2.5 py-1 text-link text-body hover:bg-slot-stripe hover:text-ink aria-[current=page]:bg-background aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_2px_0_0_var(--court)]"
+      className="block rounded px-2.5 py-2 text-link text-body hover:bg-slot-stripe md:py-1 hover:text-ink aria-[current=page]:bg-background aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_2px_0_0_var(--court)]"
     >
       {label}
     </Link>
   );
   const toolOpen = TOOLS.some((t) => t.href === path);
 
+  // Phone: a tab bar along the bottom, the team's tabs when a team is open (or chosen), the
+  // league's otherwise, and More for the rest, which opens this sidebar as a sheet.
+  const tabs = onTeam
+    ? TEAM_TABS.filter((t) => t.seg !== "/calendar").map((t) => ({
+        href: `/team/${onTeam}${t.seg}`,
+        label: t.short,
+      }))
+    : [
+        ...LEAGUE.filter((l) => ["/", "/draft", "/calendar", "/players"].includes(l.href)).map(
+          (l) => ({ href: l.href, label: l.short }),
+        ),
+        ...(team ? [{ href: `/team/${team}`, label: team }] : []),
+      ];
+
   return (
     <>
-      <div className="flex items-center justify-between border-b bg-slot px-4 py-2.5 md:hidden">
-        <Wordmark />
+      {open && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setOpenOn(null)}
+          className="fixed inset-0 z-30 bg-ink/30 md:hidden"
+        />
+      )}
+      <nav
+        aria-label="Sections"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      >
+        {tabs.map((t) => (
+          <Link
+            key={t.href}
+            href={t.href}
+            aria-current={path === t.href ? "page" : undefined}
+            className="flex h-14 flex-1 flex-col items-center justify-center border-t-2 border-transparent text-footer font-semibold text-muted-foreground aria-[current=page]:border-court aria-[current=page]:text-ink"
+          >
+            {t.label}
+          </Link>
+        ))}
         <button
           type="button"
           aria-expanded={open}
           aria-controls="sidebar"
           onClick={() => setOpenOn(open ? null : path)}
-          className="rounded border bg-background px-2.5 py-1 text-link font-semibold text-ink"
+          className="flex h-14 flex-1 flex-col items-center justify-center border-t-2 border-transparent text-footer font-semibold text-muted-foreground aria-expanded:border-court aria-expanded:text-ink"
         >
-          {open ? "Close" : "Menu"}
+          {open ? "Close" : "More"}
         </button>
-      </div>
+      </nav>
       <aside
         id="sidebar"
-        className={`${open ? "block" : "hidden"} border-b bg-slot md:sticky md:top-0 md:block md:h-dvh md:w-56 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0`}
+        className={`${open ? "block" : "hidden"} bg-slot max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-md:z-40 max-md:max-h-[78dvh] max-md:overflow-y-auto max-md:rounded-t-lg max-md:border-t max-md:shadow-2xl md:sticky md:top-0 md:block md:h-dvh md:w-56 md:shrink-0 md:overflow-y-auto md:border-r`}
       >
         <div className="flex flex-col gap-5 px-2.5 py-4">
           <div className="hidden px-2.5 md:block">

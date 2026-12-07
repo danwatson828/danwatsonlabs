@@ -211,7 +211,21 @@ export function simulateRest(
   teams: readonly SeasonTeam[],
   upcoming: readonly Fixture[],
   model: SeasonModel,
-  opts: { runs: number; seed: number; shift?: Record<string, Strength>; shiftFrom?: string },
+  opts: {
+    runs: number;
+    seed: number;
+    shift?: Record<string, Strength>;
+    shiftFrom?: string;
+    /**
+     * Called after each run with every team's final wins, conference place (0 = 1st) and the
+     * strength it played at, in `teams` order. The arrays are reused: copy what you keep.
+     */
+    onRun?: (run: {
+      wins: readonly number[];
+      place: readonly number[];
+      strength: readonly number[];
+    }) => void;
+  },
 ): Forecast {
   const rand = rng(opts.seed);
   const normal = () => {
@@ -246,6 +260,7 @@ export function simulateRest(
   const unshifted = new Array<number>(teams.length);
   const wins = new Array<number>(teams.length);
   const tiebreak = new Array<number>(teams.length);
+  const place = new Array<number>(teams.length);
 
   for (let r = 0; r < opts.runs; r++) {
     for (let i = 0; i < teams.length; i++) {
@@ -270,11 +285,13 @@ export function simulateRest(
     for (const m of members) {
       const order = [...m].sort((x, y) => wins[y]! - wins[x]! || tiebreak[y]! - tiebreak[x]!);
       order.forEach((i, s) => {
+        place[i] = s;
         seeds[i]![s]!++;
         if (s < 6) playoff[i]!++;
         else if (s < 10) playIn[i]!++;
       });
     }
+    opts.onRun?.({ wins, place, strength });
   }
 
   return {

@@ -4,6 +4,7 @@ import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
 import { PlayerDrawerProvider } from "@/components/player-drawer";
 import { Search, type SearchItem } from "@/components/search";
 import { DeadlineChip } from "@/components/deadline-chip";
+import Link from "next/link";
 import { Sidebar } from "@/components/sidebar";
 import { DATA_TODAY } from "@/lib/today";
 import { LEAGUE_PLAYERS, SEASONS, TEAMS } from "@/lib/league";
@@ -48,8 +49,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Sidebar today={DATA_TODAY} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/95 px-4 py-2 backdrop-blur md:px-6">
+        <div className="flex min-w-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+          <header className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur md:gap-3 md:px-6">
+            <Link href="/" aria-label="Front Office home" className="flex shrink-0 p-1 md:hidden">
+              <span aria-hidden className="size-3 rounded-full bg-court" />
+            </Link>
             <Search items={SEARCH} />
             <DeadlineChip today={DATA_TODAY} />
           </header>

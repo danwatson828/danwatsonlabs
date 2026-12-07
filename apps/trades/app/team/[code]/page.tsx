@@ -20,6 +20,7 @@ import {
   PER_GS,
   SEASON,
 } from "@/lib/season";
+import { draftSummary, portfolio } from "@/lib/draft";
 import { SEASON_INPUTS } from "@/lib/season-inputs";
 import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY } from "@/lib/timing";
 
@@ -49,6 +50,8 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
   const near = BACKTEST.reduce((best, r) =>
     Math.abs(r.at - gp) < Math.abs(best.at - gp) ? r : best,
   );
+  const picks = draftSummary(code);
+  const pickRank = portfolio().findIndex((p) => p.code === code) + 1;
 
   return (
     <Workspace rail={<TeamRail v={v} />}>
@@ -71,18 +74,22 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         </p>
       </section>
 
-      <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-3 xl:grid-cols-6">
+      {/* On a phone the team header already shows record, forecast, top 6 and payroll. */}
+      <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-4 xl:grid-cols-7 [&>.dup]:max-sm:hidden">
         <Stat
+          className="dup"
           label="Record"
           value={`${now.wins}–${now.losses}`}
           sub={`${ordinal(b.seedNow)} ${now.conference} · ${gp} of 82`}
         />
         <Stat
+          className="dup"
           label={<Tip term="forecastWins">Forecast wins</Tip>}
           value={f.p50}
           sub={`likely ${f.p25}–${f.p75} · 80% ${f.p10}–${f.p90}`}
         />
         <Stat
+          className="dup"
           label={<Tip term="top6">Top-6 seed</Tip>}
           value={pct(f.playoff)}
           sub={`play-in ${pct(f.playIn)} · out ${pct(f.miss)}`}
@@ -94,6 +101,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
           sub={`${ordinal(b.strengthRank)} of 30 · pts/game vs avg`}
         />
         <Stat
+          className="dup"
           label="Payroll"
           value={m1(payroll)}
           sub={
@@ -108,6 +116,15 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
           value={signed(v.summary.surplus)}
           sub="worth minus pay, all deals"
           tone={v.summary.surplus < 0 ? "low" : "good"}
+        />
+        <Stat
+          label={<Tip term="draftCapital">Draft capital</Tip>}
+          value={
+            <Link href={`/team/${code}/draft`} className="hover:underline">
+              {m1(picks.value)}
+            </Link>
+          }
+          sub={`No. ${pickRank} of 30 · ${picks.firsts.toFixed(1)} firsts`}
         />
       </div>
 

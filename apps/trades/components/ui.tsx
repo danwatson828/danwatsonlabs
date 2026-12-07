@@ -39,14 +39,16 @@ export function Stat({
   value,
   sub,
   tone,
+  className = "",
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
   sub?: React.ReactNode;
   tone?: "low" | "good";
+  className?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
+    <div className={`flex min-w-0 flex-col gap-0.5 ${className}`}>
       <span className="label">{label}</span>
       <span
         className={`text-stat font-semibold tabular-nums ${tone === "low" ? "text-low" : tone === "good" ? "text-accent" : "text-ink"}`}

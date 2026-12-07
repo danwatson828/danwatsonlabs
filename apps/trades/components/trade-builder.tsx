@@ -25,7 +25,20 @@ import { Th, Tip } from "@/components/tip";
 import { TradeImpact } from "@/components/trade-impact";
 import { usePlayerDrawer } from "@/components/player-drawer";
 import { CapChip, m1, one, Panel, signed } from "@/components/ui";
+import {
+  canSwap,
+  dealPicks,
+  isPickKey,
+  parsePickKey,
+  pickKey,
+  PROTECTIONS,
+  stepienFor,
+  type DealPick,
+  type DealTerms,
+  type PicksData,
+} from "@/lib/deal-picks";
 import type { PlayerCard } from "@/lib/league";
+import type { PickAsset } from "@/lib/pick-terms";
 
 /**
  * Build a trade by clicking pieces. Both rosters sit side by side as tiles; the deal tray,
@@ -71,6 +84,9 @@ const scen = (cs: PlayerCard[]): ScenarioPlayer[] =>
 
 let booksCache: Promise<Record<string, PlayerCard[]>> | undefined;
 const loadBooks = () => (booksCache ??= fetch("/books").then((r) => r.json()));
+let picksCache: Promise<PicksData> | undefined;
+const loadPicks = () => (picksCache ??= fetch("/picks").then((r) => r.json()));
+const pickId = (k: string) => parsePickKey(k)?.id;
 
 export function TradeBuilder({
   me,
@@ -90,6 +106,8 @@ export function TradeBuilder({
   const path = usePathname();
   const { open } = usePlayerDrawer();
   const [league, setLeague] = useState<Record<string, PlayerCard[]> | null>(null);
+  const [picks, setPicks] = useState<PicksData | null>(null);
+  const [side, setSide] = useState<"mine" | "theirs">("mine");
   const partner = teams.some((t) => t.code === params.get("with") && t.code !== me)
     ? params.get("with")!
     : teams.find((t) => t.code !== me)!.code;
@@ -100,6 +118,9 @@ export function TradeBuilder({
 
   useEffect(() => {
     loadBooks().then(setLeague);
+    loadPicks()
+      .then(setPicks)
+      .catch(() => undefined);
   }, []);
 
   const setDeal = (next: { with?: string; send?: string[]; get?: string[] }) => {
@@ -111,6 +132,13 @@ export function TradeBuilder({
   };
   const toggle = (list: string[], k: string) =>
     list.includes(k) ? list.filter((x) => x !== k) : [...list, k];
+  /** Add or take out a pick, whatever terms it carries. */
+  const togglePick = (list: string[], id: string) =>
+    list.some((k) => pickId(k) === id)
+      ? list.filter((k) => pickId(k) !== id)
+      : [...list, pickKey(id)];
+  const setTerms = (list: string[], key: string, terms: DealTerms) =>
+    list.map((k) => (k === key ? pickKey(pickId(k)!, terms) : k));
 
   const mine = useMemo(() => live(books), [books]);
   const theirsAll = useMemo(() => league?.[partner] ?? [], [league, partner]);
@@ -119,8 +147,32 @@ export function TradeBuilder({
   const inc = useMemo(() => theirs.filter((c) => get.includes(c.key)), [theirs, get]);
   const meT = teams.find((t) => t.code === me)!;
   const themT = teams.find((t) => t.code === partner)!;
-  // Nothing is judged until the partner's books are in, so the rail never shows half a deal.
-  const ready = league !== null && out.length + inc.length > 0;
+  const outPicks = useMemo(
+    () => (picks ? dealPicks(send.filter(isPickKey), me, partner, picks) : []),
+    [picks, send, me, partner],
+  );
+  const inPicks = useMemo(
+    () => (picks ? dealPicks(get.filter(isPickKey), partner, me, picks) : []),
+    [picks, get, me, partner],
+  );
+  // Nothing is judged until the partner's books (and picks, if the deal has any) are in, so the
+  // rail never shows half a deal.
+  const hasPicks = [...send, ...get].some(isPickKey);
+  const ready =
+    league !== null &&
+    (picks !== null || !hasPicks) &&
+    out.length + inc.length + outPicks.length + inPicks.length > 0;
+  const stepien = useMemo(
+    () =>
+      ready && picks && outPicks.length + inPicks.length > 0
+        ? [
+            { team: me, ...stepienFor(me, outPicks, inPicks, picks) },
+            { team: partner, ...stepienFor(partner, inPicks, outPicks, picks) },
+          ]
+        : [],
+    [ready, picks, outPicks, inPicks, me, partner],
+  );
+  const stepienBad = stepien.find((s) => s.status === "not_legal");
 
   const verdicts = useMemo<TeamVerdict[]>(() => {
     if (!ready || !league) return [];
@@ -167,7 +219,7 @@ export function TradeBuilder({
     [season],
   );
   const impact = useMemo(() => {
-    if (!ready) return null;
+    if (!ready || out.length + inc.length === 0) return null;
     const rp = (cs: PlayerCard[]) =>
       cs.filter((c) => c.gs !== undefined).map((c) => ({ key: c.key, gs: c.gs! }));
     const outKeys = new Set(out.map((c) => c.key));
@@ -280,17 +332,31 @@ export function TradeBuilder({
   const worst = verdicts.toSorted(
     (a, b) => Object.keys(STATUS).indexOf(b.status) - Object.keys(STATUS).indexOf(a.status),
   );
-  const overall = !ready
+  const ruled = !ready
     ? undefined
     : (worst.find((v) => v.status === "not_legal") ??
       worst.find((v) => v.status !== "legal") ??
       worst[0]);
+  const overall: { team: string; status: TeamStatus } | undefined =
+    ruled && ruled.status !== "not_legal" && stepienBad
+      ? { team: stepienBad.team, status: "not_legal" }
+      : ruled;
+  const problems = [
+    ...verdicts
+      .filter((v) => v.status !== "legal")
+      .flatMap((v) => v.reasons.slice(0, 2).map((r) => `${v.team}: ${r}`)),
+    ...stepien.filter((s) => s.status === "not_legal").map((s) => `${s.team}: ${s.explanation}`),
+  ];
+  // Surplus over the years each piece covers: contracts for players, four seasons for picks.
+  const surplusOf = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (c.surplus ?? 0), 0);
+  const pickSum = (ds: DealPick[]) => ds.reduce((a, d) => a + d.value, 0);
+  const net = surplusOf(inc) + pickSum(inPicks) - surplusOf(out) - pickSum(outPicks);
 
   return (
-    <div className="grid gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-3">
         {/* Deal tray */}
-        <section className="panel" aria-label="The deal">
+        <section id="deal" className="panel scroll-mt-16" aria-label="The deal">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
             <label className="flex items-center gap-2 text-link">
               <span className="label">Trade with</span>
@@ -318,7 +384,7 @@ export function TradeBuilder({
                 </span>
               ) : (
                 <span className="text-footer text-muted-foreground">
-                  Click players below to build a deal
+                  Tap players or picks below to build a deal
                 </span>
               )}
               {ready && (
@@ -336,23 +402,35 @@ export function TradeBuilder({
             <Tray
               title={`${me} sends`}
               cards={out}
+              picks={outPicks}
+              loading={send.length > 0 && (!league || (hasPicks && !picks))}
+              swapOk={(a) => !!picks && canSwap(a, partner, picks)}
               onRemove={(k) => setDeal({ send: send.filter((x) => x !== k) })}
+              onTerms={(k, t) => setDeal({ send: setTerms(send, k, t) })}
             />
             <Tray
               title={`${me} gets`}
               cards={inc}
+              picks={inPicks}
+              loading={get.length > 0 && (!league || (hasPicks && !picks))}
+              swapOk={(a) => !!picks && canSwap(a, me, picks)}
               onRemove={(k) => setDeal({ get: get.filter((x) => x !== k) })}
+              onTerms={(k, t) => setDeal({ get: setTerms(get, k, t) })}
             />
           </div>
-          {overall && overall.status !== "legal" && (
+          {problems.length > 0 && (
             <ul className="border-t px-3 py-2 text-footer">
-              {verdicts
-                .filter((v) => v.status !== "legal")
-                .flatMap((v) => v.reasons.slice(0, 2).map((r) => `${v.team}: ${r}`))
-                .map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
+              {problems.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
             </ul>
+          )}
+          {outPicks.length + inPicks.length > 0 && (
+            <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
+              Picks carry no salary, so they don&apos;t change the salary match. Pick values are{" "}
+              <Tip term="pickValue">four seasons of surplus</Tip>, weighted by the chance each
+              conveys.
+            </p>
           )}
         </section>
 
@@ -401,12 +479,38 @@ export function TradeBuilder({
             No team has a package of one or two players that works for this.
           </p>
         )}
-        {/* Pieces */}
+        {/* Pieces: both sides on a wide screen, one at a time on a phone */}
+        <div
+          className="inline-flex self-start rounded border bg-panel p-0.5 lg:hidden"
+          role="tablist"
+          aria-label="Whose pieces"
+        >
+          {(
+            [
+              ["mine", `${me} · yours`],
+              ["theirs", `${partner} · theirs`],
+            ] as const
+          ).map(([k, l]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={side === k}
+              onClick={() => setSide(k)}
+              className={`rounded px-3 py-1.5 text-link font-semibold ${side === k ? "bg-ink text-background" : "text-muted-foreground"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-3 lg:grid-cols-2">
           <Pieces
+            className={side === "mine" ? "" : "hidden lg:block"}
             title={`${me} · your pieces`}
             cards={mine}
             picked={send}
+            assets={picks?.teams[me]?.assets}
+            onPickAsset={(id) => setDeal({ send: togglePick(send, id) })}
             onPick={(k) => setDeal({ send: toggle(send, k) })}
             onInfo={(c) =>
               open(c, {
@@ -416,10 +520,13 @@ export function TradeBuilder({
             }
           />
           <Pieces
+            className={side === "theirs" ? "" : "hidden lg:block"}
             title={`${partner} · their pieces`}
             cards={theirs}
             picked={get}
             loading={!league}
+            assets={picks?.teams[partner]?.assets}
+            onPickAsset={(id) => setDeal({ get: togglePick(get, id) })}
             onPick={(k) => setDeal({ get: toggle(get, k) })}
             onInfo={(c) =>
               open(c, {
@@ -432,7 +539,7 @@ export function TradeBuilder({
       </div>
 
       {/* Rail: updates with every click */}
-      <aside className="flex flex-col gap-3 xl:sticky xl:top-12 xl:self-start">
+      <aside className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-12 xl:self-start">
         <Panel
           title={`${me} payroll`}
           action={
@@ -477,6 +584,25 @@ export function TradeBuilder({
                 className={`text-right tabular-nums ${gsIn >= gsOut ? "text-accent" : "text-low"}`}
               >
                 {one(gsIn)}
+              </dd>
+              <dt className="label col-span-3 pt-2">Over the years</dt>
+              <dt className="text-muted-foreground">
+                <Tip tip="Worth minus pay over the seasons each player is under contract.">
+                  Contract surplus
+                </Tip>
+              </dt>
+              <dd className="text-right tabular-nums">{signed(surplusOf(out))}</dd>
+              <dd className="text-right tabular-nums">{signed(surplusOf(inc))}</dd>
+              <dt className="text-muted-foreground">
+                <Tip term="pickValue">Picks</Tip>
+              </dt>
+              <dd className="text-right tabular-nums">{m1(pickSum(outPicks))}</dd>
+              <dd className="text-right tabular-nums">{m1(pickSum(inPicks))}</dd>
+              <dt className="font-semibold text-ink">Net for {me}</dt>
+              <dd
+                className={`col-span-2 text-right font-semibold tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}
+              >
+                {signed(net)}
               </dd>
             </dl>
           </Panel>
@@ -602,10 +728,43 @@ export function TradeBuilder({
                   )}
                 </li>
               ))}
+              {stepien.map((s) => (
+                <li key={`stepien-${s.team}`} className="flex flex-col gap-0.5 px-3 py-2 text-link">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-ink">
+                      {s.team} · <Tip term="stepien">Stepien rule</Tip>
+                    </span>
+                    <span className={`chip ${STATUS[s.status].tone}`}>
+                      {STATUS[s.status].label}
+                    </span>
+                  </span>
+                  <span className="text-footer text-muted-foreground">{s.explanation}</span>
+                </li>
+              ))}
             </ul>
           </Panel>
         )}
       </aside>
+
+      {/* Phone: the deal stays in reach while you scroll the pieces */}
+      {ready && overall && (
+        <a
+          href="#deal"
+          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2 rounded-md border bg-panel px-3 py-2 shadow-lg md:hidden"
+        >
+          <span className="min-w-0 truncate text-link text-ink">
+            <span className="font-semibold">
+              {out.length + outPicks.length} out · {inc.length + inPicks.length} in
+            </span>
+            <span className={`ml-2 tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}>
+              {signed(net)}
+            </span>
+          </span>
+          <span className={`chip shrink-0 ${STATUS[overall.status].tone}`}>
+            {overall.status === "legal" ? "Works" : STATUS[overall.status].label}
+          </span>
+        </a>
+      )}
     </div>
   );
 }
@@ -613,18 +772,27 @@ export function TradeBuilder({
 function Tray({
   title,
   cards,
+  picks,
+  loading,
+  swapOk,
   onRemove,
+  onTerms,
 }: {
   title: string;
   cards: PlayerCard[];
+  picks: DealPick[];
+  loading?: boolean;
+  swapOk: (a: PickAsset) => boolean;
   onRemove: (k: string) => void;
+  onTerms: (k: string, t: DealTerms) => void;
 }) {
+  const total = sum(cards);
   return (
-    <div className="flex min-h-16 flex-col gap-1.5 px-3 py-2">
+    <div className="flex min-h-16 min-w-0 flex-col gap-1.5 px-3 py-2">
       <div className="flex items-baseline justify-between">
         <span className="label">{title}</span>
         {cards.length > 0 && (
-          <span className="text-footer font-semibold tabular-nums text-ink">{m1(sum(cards))}</span>
+          <span className="text-footer font-semibold tabular-nums text-ink">{m1(total)}</span>
         )}
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -633,16 +801,87 @@ function Tray({
             key={c.key}
             type="button"
             onClick={() => onRemove(c.key)}
-            className="chip gap-1 border-ink/20 bg-background py-0.5 text-link text-ink hover:border-low hover:text-low"
+            className="chip min-h-8 gap-1 border-ink/20 bg-background py-0.5 text-link text-ink hover:border-low hover:text-low"
             title="Remove"
           >
             {c.name} <span className="tabular-nums text-muted-foreground">{m1(c.salary)}</span> ×
           </button>
         ))}
-        {!cards.length && <span className="text-footer text-subtle">Nobody yet</span>}
+        {!cards.length && !picks.length && (
+          <span className="text-footer text-subtle">{loading ? "Loading…" : "Nothing yet"}</span>
+        )}
       </div>
+      {picks.length > 0 && (
+        <ul className="flex flex-col gap-1.5">
+          {picks.map((d) => {
+            const editable = d.asset.open && d.asset.round === 1;
+            const value =
+              d.terms.kind === "protect" ? `t${d.terms.top}` : d.terms.kind === "swap" ? "sw" : "";
+            return (
+              <li
+                key={d.key}
+                className="flex flex-col gap-1 rounded border border-series-1/30 bg-background px-2 py-1.5"
+              >
+                <span className="flex items-start justify-between gap-2 text-link">
+                  <span className="min-w-0 font-semibold text-ink">{d.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(d.key)}
+                    aria-label={`Remove ${d.label}`}
+                    className="shrink-0 px-1 text-muted-foreground hover:text-low"
+                  >
+                    ×
+                  </button>
+                </span>
+                <span className="flex flex-wrap items-center justify-between gap-2 text-footer tabular-nums text-muted-foreground">
+                  <span>
+                    {m1(d.value)}
+                    {d.conveys < 0.995 &&
+                      ` · ${d.terms.kind === "swap" ? "happens" : "conveys"} ${Math.round(d.conveys * 100)}%`}
+                  </span>
+                  {editable && (
+                    <select
+                      value={value}
+                      aria-label={`Terms on ${d.label}`}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        onTerms(
+                          d.key,
+                          v === "sw"
+                            ? { kind: "swap" }
+                            : v
+                              ? { kind: "protect", top: Number(v.slice(1)) }
+                              : { kind: "plain" },
+                        );
+                      }}
+                      className="rounded border bg-panel px-1.5 py-1 text-footer text-ink"
+                    >
+                      <option value="">Unprotected</option>
+                      {PROTECTIONS.map((n) => (
+                        <option key={n} value={`t${n}`}>
+                          Top-{n} protected
+                        </option>
+                      ))}
+                      {swapOk(d.asset) && <option value="sw">Swap instead</option>}
+                    </select>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
+}
+
+/** A pick's label without the year and round the tile already shows: "Own", "LAC", "worse of own and SAS's". */
+function tileLabel(label: string) {
+  const rest = label
+    .replace(/^\d{4} /, "")
+    .replace(/\b(first|second)s?\b,?:? ?/, "")
+    .trim();
+  return !rest ? "Own" : rest.startsWith("(") ? `Own ${rest}` : rest;
 }
 
 function Pieces({
@@ -650,60 +889,130 @@ function Pieces({
   cards,
   picked,
   loading,
+  assets,
+  className = "",
   onPick,
+  onPickAsset,
   onInfo,
 }: {
   title: string;
   cards: PlayerCard[];
   picked: string[];
   loading?: boolean;
+  assets?: PickAsset[];
+  className?: string;
   onPick: (k: string) => void;
+  onPickAsset: (id: string) => void;
   onInfo: (c: PlayerCard) => void;
 }) {
+  const [tab, setTab] = useState<"players" | "picks">("players");
   const sorted = cards.filter((c) => c.salary > 0).toSorted((a, b) => b.salary - a.salary);
+  const pickIds = new Set(picked.map(pickId).filter(Boolean));
+  const tradable = (assets ?? []).filter((a) => a.p > 0);
   return (
     <Panel
+      className={className}
       title={title}
+      action={
+        <span className="inline-flex rounded border p-0.5" role="tablist" aria-label="Pieces">
+          {(
+            [
+              ["players", `Players ${sorted.length}`],
+              ["picks", `Picks ${assets ? tradable.length : "…"}`],
+            ] as const
+          ).map(([k, l]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+              className={`rounded px-2 py-0.5 text-footer font-semibold ${tab === k ? "bg-ink text-background" : "text-muted-foreground hover:text-ink"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </span>
+      }
       bodyClass="grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 lg:grid-cols-2 2xl:grid-cols-3"
     >
-      {loading && (
+      {tab === "players" && loading && (
         <p className="col-span-full p-2 text-footer text-muted-foreground">Loading their books…</p>
       )}
-      {sorted.map((c) => {
-        const on = picked.includes(c.key);
-        return (
-          <div
-            key={c.key}
-            className={`group relative flex flex-col rounded border px-2 py-1.5 text-left transition-colors ${on ? "border-court bg-court/10" : "bg-background hover:border-ink/30"}`}
-          >
+      {tab === "picks" && !assets && (
+        <p className="col-span-full p-2 text-footer text-muted-foreground">Loading picks…</p>
+      )}
+      {tab === "picks" && assets && !tradable.length && (
+        <p className="col-span-full p-2 text-footer text-muted-foreground">
+          No picks to trade through 2033.
+        </p>
+      )}
+      {tab === "picks" &&
+        tradable.map((a) => {
+          const on = pickIds.has(a.id);
+          return (
             <button
+              key={a.id}
               type="button"
-              onClick={() => onPick(c.key)}
+              disabled={!!a.blocked}
+              onClick={() => onPickAsset(a.id)}
               aria-pressed={on}
-              className="flex flex-col text-left"
+              title={a.blocked ?? `${a.terms} Source: ${a.source}`}
+              className={`flex min-h-14 flex-col rounded border px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-court bg-court/10" : "bg-background hover:border-ink/30"}`}
             >
-              <span className="truncate pr-4 text-link font-semibold text-ink">{c.name}</span>
+              <span className="flex items-center gap-1 text-link font-semibold text-ink">
+                <span
+                  className={`chip px-1 ${a.round === 1 ? "border-series-1/40 bg-series-1/10 text-series-1" : "border-border bg-slot text-muted-foreground"}`}
+                >
+                  {a.round === 1 ? "1st" : "2nd"}
+                </span>
+                <span className="truncate">{a.year}</span>
+              </span>
+              <span className="line-clamp-2 text-footer text-ink">{tileLabel(a.label)}</span>
               <span className="text-footer tabular-nums text-muted-foreground">
-                {m1(c.salary)} · {c.gs !== undefined ? `GS ${one(c.gs)}` : c.pos || "–"}
-              </span>
-              <span
-                className={`text-footer tabular-nums ${c.surplus === undefined ? "text-subtle" : c.surplus < 0 ? "text-low" : "text-accent"}`}
-              >
-                {c.surplus !== undefined ? signed(c.surplus) : "no projection"}
-                {c.thru && <span className="text-subtle"> · thru {c.thru.slice(2)}</span>}
+                {a.blocked
+                  ? "Can't be traded"
+                  : `${m1(a.value)} · ~No. ${Math.round(a.expectedSlot - (a.round === 1 ? 0 : 30))}${a.p < 0.995 ? ` · ${Math.round(a.p * 100)}%` : ""}`}
               </span>
             </button>
-            <button
-              type="button"
-              onClick={() => onInfo(c)}
-              aria-label={`About ${c.name}`}
-              className="absolute top-1 right-1 rounded px-1 text-footer text-subtle hover:bg-slot hover:text-ink"
+          );
+        })}
+      {tab === "players" &&
+        sorted.map((c) => {
+          const on = picked.includes(c.key);
+          return (
+            <div
+              key={c.key}
+              className={`group relative flex flex-col rounded border px-2 py-1.5 text-left transition-colors ${on ? "border-court bg-court/10" : "bg-background hover:border-ink/30"}`}
             >
-              ⓘ
-            </button>
-          </div>
-        );
-      })}
+              <button
+                type="button"
+                onClick={() => onPick(c.key)}
+                aria-pressed={on}
+                className="flex flex-col text-left"
+              >
+                <span className="truncate pr-4 text-link font-semibold text-ink">{c.name}</span>
+                <span className="text-footer tabular-nums text-muted-foreground">
+                  {m1(c.salary)} · {c.gs !== undefined ? `GS ${one(c.gs)}` : c.pos || "–"}
+                </span>
+                <span
+                  className={`text-footer tabular-nums ${c.surplus === undefined ? "text-subtle" : c.surplus < 0 ? "text-low" : "text-accent"}`}
+                >
+                  {c.surplus !== undefined ? signed(c.surplus) : "no projection"}
+                  {c.thru && <span className="text-subtle"> · thru {c.thru.slice(2)}</span>}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onInfo(c)}
+                aria-label={`About ${c.name}`}
+                className="absolute top-1 right-1 rounded px-1 text-footer text-subtle hover:bg-slot hover:text-ink"
+              >
+                ⓘ
+              </button>
+            </div>
+          );
+        })}
     </Panel>
   );
 }

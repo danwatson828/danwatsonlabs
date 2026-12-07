@@ -16,14 +16,17 @@ export function DeadlineChip({ today: dataToday }: { today: string }) {
   return (
     <Link
       href={team ? `/team/${team}/calendar` : "/calendar"}
-      className="ml-auto hidden shrink-0 items-center gap-2 rounded-full border bg-panel px-3 py-1 text-footer hover:border-ink sm:flex"
+      className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border bg-panel px-2.5 py-1 text-footer hover:border-ink sm:gap-2 sm:px-3"
       title={p.label}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-court" />
       {n >= 0 ? (
         <span>
-          Trade deadline <strong className="tabular-nums text-ink">{daysLabel(n)}</strong>
-          <span className="text-muted-foreground"> · Feb 11</span>
+          <span className="hidden sm:inline">Trade </span>
+          <span className="sm:hidden">Deadline </span>
+          <span className="hidden sm:inline">deadline </span>
+          <strong className="tabular-nums text-ink">{daysLabel(n)}</strong>
+          <span className="hidden text-muted-foreground sm:inline"> · Feb 11</span>
         </span>
       ) : (
         <span className="text-ink">{p.label}</span>
