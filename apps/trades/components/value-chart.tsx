@@ -96,12 +96,7 @@ export function ValueChart({
         </g>
       ))}
 
-      <text
-        x={x(last) + 10}
-        y={worthY}
-        dy="0.32em"
-        className="fill-ink text-[14px] font-semibold"
-      >
+      <text x={x(last) + 10} y={worthY} dy="0.32em" className="fill-ink text-[14px] font-semibold">
         Worth
       </text>
       {salaryPts.length > 0 && (
