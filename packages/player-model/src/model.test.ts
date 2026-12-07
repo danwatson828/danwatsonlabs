@@ -120,5 +120,6 @@ describe("backtest on real data (BallDontLie via NBA Analytics, regular seasons)
     expect(b.modelMae).toBeLessThan(b.baselineMae);
     expect(b.p10).toBeLessThan(0);
     expect(b.p90).toBeGreaterThan(0);
+    expect(b.errors).toHaveLength(b.n);
   });
 });

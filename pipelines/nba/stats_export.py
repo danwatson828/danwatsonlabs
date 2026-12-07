@@ -44,19 +44,26 @@ STATS = (
 
 QUERY = f"""
 SELECT t.player_id, p.full_name, p.position, p.current_team_abbreviation AS team,
-       t.season, t.team_id,
+       t.season, t.team_id, tm.abbreviation AS season_team,
        t.games_played AS gp, t.minutes AS min, t.pts, t.reb, t.oreb, t.dreb, t.ast, t.stl,
        t.blk, t.turnover AS tov, t.pf, t.fg3m, t.fga, t.fta, t.fgm, t.ftm
 FROM v_player_season_totals t
 JOIN v_players p USING (player_id)
+LEFT JOIN v_teams tm ON tm.team_id = t.team_id
 WHERE t.game_type = 'regular' AND t.season IN {SEASONS}
 ORDER BY t.player_id, t.season, t.team_id
 """
 
 
 def build_players(rows: list[dict]) -> list[dict]:
-    """Sum each player's season across teams; keep players with enough minutes in some season."""
+    """Sum each player's season across teams; keep players with enough minutes in some season.
+
+    Each season also records the team he played the most minutes for that season (`team`),
+    so a season can be tied to the roster it was played on; the player's top-level `team` is
+    his current one.
+    """
     players: dict[int, dict] = {}
+    most: dict[tuple[int, int], float] = {}
     for r in rows:
         p = players.setdefault(
             r["player_id"],
@@ -70,6 +77,10 @@ def build_players(rows: list[dict]) -> list[dict]:
         )
         s = p["seasons"].setdefault(r["season"], {"season": r["season"], "teams": 0})
         s["teams"] += 1
+        key = (r["player_id"], r["season"])
+        if (r["min"] or 0) > most.get(key, -1):
+            most[key] = r["min"] or 0
+            s["team"] = r.get("season_team") or ""
         for k in STATS:
             s[k] = s.get(k, 0) + (r[k] or 0)
 
