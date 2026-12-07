@@ -30,3 +30,6 @@ coverage/
 
 # CMS source files (re-download with pipelines/aco/download.py)
 pipelines/aco/data/raw/
+
+# ESPN raw responses (re-fetch with pipelines/nba/espn_feed.py)
+pipelines/nba/.cache/
