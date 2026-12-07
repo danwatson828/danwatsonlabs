@@ -1,0 +1,131 @@
+import "server-only";
+import { capOutlook, type OutlookRow, type Season } from "@dwl/cba-rules";
+import { capPaths, type Line, type PathMove } from "@dwl/cba-rules/paths";
+import {
+  booksOf,
+  LEAGUE_PLAYERS,
+  payrollOf,
+  scenarioOf,
+  SEASONS,
+  TEAMS,
+  type PlayerCard,
+} from "@/lib/league";
+import { LEAGUE_YEARS } from "@/lib/player-value";
+
+/**
+ * Everything the team workspace shows, joined once per team: the books, payroll against each
+ * season's lines, ways to get under the lines that bite, and where the rotation could improve.
+ * The rules engine (cba-rules) and player model do the math; this only joins.
+ */
+
+export const ROTATION = 8;
+
+export interface PathView extends Omit<PathMove, "player" | "label" | "move"> {
+  card: PlayerCard;
+  label: string;
+}
+
+export interface LineView {
+  line: Line;
+  name: string;
+  amount: number;
+  over: number;
+  moves: PathView[];
+  plan: PathView[];
+}
+
+const LINE_NAME: Record<Line, string> = {
+  cap: "the cap",
+  tax: "the tax",
+  firstApron: "the 1st apron",
+  secondApron: "the 2nd apron",
+};
+
+const VERB: Record<PathMove["kind"], string> = {
+  decline: "Decline team option:",
+  waive: "Waive before guarantee:",
+  stretch: "Waive and stretch:",
+  dump: "Trade for nothing back:",
+};
+
+export function teamView(code: string) {
+  const summary = TEAMS.find((t) => t.code === code);
+  if (!summary) return undefined;
+  const cards = booksOf(code);
+  const live = cards.filter((c) => !c.dead);
+  const byKey = new Map(cards.map((c) => [c.key, c]));
+
+  const outlook: OutlookRow[] = capOutlook(
+    SEASONS.map((season, i) => ({
+      season: season as Season,
+      teamSalary: payrollOf(cards, SEASONS[i]),
+    })),
+    LEAGUE_YEARS,
+  );
+  const options = SEASONS.map((season) =>
+    cards.reduce((a, c) => {
+      const y = c.years.find((x) => x.season === season);
+      return a + (y && y.status !== "guaranteed" && y.status !== "dead" ? y.salary : 0);
+    }, 0),
+  );
+
+  // Value lost by a move: the market value of the play that leaves with him this season.
+  const valueLost = Object.fromEntries(cards.map((c) => [c.key, c.worth?.[0] ?? 0]));
+  const view = (m: PathMove): PathView => {
+    const card = byKey.get(m.player)!;
+    return {
+      kind: m.kind,
+      saves: m.saves,
+      after: m.after,
+      clears: m.clears,
+      valueLost: m.valueLost,
+      note: m.note,
+      card,
+      label: `${VERB[m.kind]} ${card.name}`,
+    };
+  };
+  const year = LEAGUE_YEARS[0]!;
+  const lines: LineView[] = (["secondApron", "firstApron", "tax"] as Line[]).map((line) => {
+    const p = capPaths(scenarioOf(cards), line, year, { valueLost });
+    return {
+      line,
+      name: LINE_NAME[line],
+      amount: p.line,
+      over: p.over,
+      moves: p.moves.map(view),
+      plan: p.plan.map(view),
+    };
+  });
+
+  // Rotation: the top projected players. Upgrade targets elsewhere beat the weakest of them.
+  const rotation = live
+    .filter((c) => c.gs !== undefined)
+    .sort((a, b) => b.gs! - a.gs!)
+    .slice(0, ROTATION);
+  const bar = rotation.at(-1)?.gs ?? 0;
+  const targets = LEAGUE_PLAYERS.filter(
+    (p) => p.team && p.team !== code && p.gs !== undefined && p.gs > bar && p.salary > 0,
+  )
+    .sort((a, b) => (b.surplus ?? -Infinity) - (a.surplus ?? -Infinity))
+    .slice(0, 12);
+
+  const expiring = live.filter((c) => c.thru === SEASONS[0]).sort((a, b) => b.salary - a.salary);
+
+  return { summary, cards, outlook, options, lines, rotation, bar, targets, expiring };
+}
+
+export type TeamView = NonNullable<ReturnType<typeof teamView>>;
+
+/** Rotation strength: summed projections of each team's top players, ranked. */
+export const ROTATION_RANK: Map<string, { total: number; rank: number }> = (() => {
+  const totals = TEAMS.map((t) => ({
+    code: t.code,
+    total: booksOf(t.code)
+      .filter((c) => !c.dead && c.gs !== undefined)
+      .map((c) => c.gs!)
+      .sort((a, b) => b - a)
+      .slice(0, ROTATION)
+      .reduce((a, b) => a + b, 0),
+  })).sort((a, b) => b.total - a.total);
+  return new Map(totals.map((t, i) => [t.code, { total: t.total, rank: i + 1 }]));
+})();

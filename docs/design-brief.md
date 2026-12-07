@@ -36,9 +36,13 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 
 - **Feel:** a working tool for a team's front office, like a printed cap sheet. Plain, dense, no decoration.
 - **Colors:** `packages/ui/src/styles/theme-frontoffice.css`, applied with `<html data-theme="frontoffice">`. Warm paper `#FAF8F4`, sidebar `#F1EDE5`, near-black ink. Deep green `#1D6B45` for works/fits/allowed, red `#B3261E` for doesn't work (always with words), and a basketball orange `#B4501A` only for the logo dot and the current page marker. All text pairs pass AA (ratios in the file).
-- **Type:** Public Sans for everything, sentence case, semibold headings, tabular figures for money. Titles 32–42px.
-- **Navigation:** a left sidebar (a Menu button opens it on phones). At the top, "Your team": pick one and it's remembered; every page offers a way back to it. Then sections: Trades, Signings, Roster moves, League. The season's cap, tax and apron lines sit at the bottom of the sidebar.
-- **Flow:** the home page is "Pick a team": all 30 teams by conference and division, each with payroll and where it sits against the lines. A team page leads with its cap position, then "Make a move" (trade, find a deal, sign, waive), then the roster, then the other teams in its division.
+- **Type:** Public Sans for everything, sentence case, semibold headings, tabular figures for money. 14px body; titles 22px. Uppercase 11px labels head panels and table columns.
+- **Density:** a management tool, not an app. Content sits in bordered panels (`panel`, `panel-head`), tables are dense (`dt`: 13px rows, sortable headers), and status is a small chip with words (`chip`). Prose is one line or a footnote.
+- **Navigation:** a left sidebar (a Menu button opens it on phones). "Your team" at the top, remembered; then that team's tabs, the league views (Teams, Players), and the single-rule calculators folded under "Rules tools". A search box (press /) jumps to any team or player. The season's lines sit at the bottom.
+- **Team workspace:** `/team/[code]` with a header strip (record, rotation rank, payroll, status) and tabs: Overview (levers to get under the line that bites, best and worst contracts, upgrade targets, rotation), Roster, Cap & options (season-by-season sheet; every way under each line, with what it saves and the value it costs), Trade builder.
+- **Right rail:** each workspace has a sticky rail for the cap picture (bar against the lines, payroll by season, expiring deals). In the trade builder it updates on every click: payroll before and after, what changes, seasons after the deal, the rules check.
+- **Drill-downs:** click any player anywhere and a side panel opens (projection, contract against worth by season, trade window) without leaving the page, with a link to the full profile. Teams link to their workspace from every table.
+- **Trade builder:** both rosters as clickable tiles side by side; a deal tray above shows what goes each way and the verdict. With one side picked, it offers packages that make the deal work, to load with a click. The deal lives in the URL, so it can be shared.
 
 ## Shared components (packages/ui)
 

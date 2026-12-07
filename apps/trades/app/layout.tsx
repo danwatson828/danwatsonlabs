@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Public_Sans } from "next/font/google";
 import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
+import { PlayerDrawerProvider } from "@/components/player-drawer";
+import { Search, type SearchItem } from "@/components/search";
 import { Sidebar } from "@/components/sidebar";
+import { LEAGUE_PLAYERS, SEASONS, TEAMS } from "@/lib/league";
 import "./globals.css";
 
 const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans" });
@@ -11,6 +14,21 @@ export const metadata: Metadata = {
   description:
     "Every team's cap sheet, plus trades, signings and contracts checked against the CBA.",
 };
+
+const SEARCH: SearchItem[] = [
+  ...TEAMS.map((t) => ({
+    kind: "team" as const,
+    label: t.name,
+    sub: t.code,
+    href: `/team/${t.code}`,
+  })),
+  ...LEAGUE_PLAYERS.filter((p) => p.id).map((p) => ({
+    kind: "player" as const,
+    label: p.name,
+    sub: [p.team, p.pos].filter(Boolean).join(" · "),
+    href: `/player/${p.id}`,
+  })),
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -24,11 +42,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/95 px-4 py-2 backdrop-blur md:px-6">
+            <Search items={SEARCH} />
+          </header>
           <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
+            <PlayerDrawerProvider seasons={SEASONS}>{children}</PlayerDrawerProvider>
           </main>
           <footer className="border-t">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-6 text-footer text-muted-foreground md:px-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-footer text-muted-foreground md:px-6">
               <span>
                 Rules from the 2023 NBA–NBPA CBA. Each page names its data source. Not affiliated
                 with the NBA.

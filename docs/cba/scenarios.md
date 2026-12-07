@@ -17,6 +17,25 @@ This engine does the arithmetic. Whether a move is allowed is checked elsewhere:
 | SC5 | **Decline an option:** a declined option season, and every season after it, comes off.                                                                               | Art. XII §1–2                                      | Team option in 2027-28 declined: only 2026-27 stays                                                          |
 | SC6 | **Compare:** for each season, payroll before and after, the change, and where each sits against that season's lines (T7).                                            | as T1, T3, T6                                      | Standing pat $210M, after a $15M salary dump $195M: from over the tax to under it                            |
 
+## SC7. Ways to get under a line
+
+For one season and one line (cap, tax, first or second apron), the single moves that cut that season's salary, and how much each saves:
+
+- **Decline a team option** in that season: saves the whole season.
+- **Waive a non-guaranteed season:** saves the whole season, with no dead money.
+- **Waive and stretch a guaranteed contract** (offseason, S1): saves the season's salary minus its stretched charge. Only if the stretch is allowed.
+- **Trade him away for nothing back:** saves the whole season. It needs a team with cap room or a trade exception to take him; the engine says so and doesn't check.
+
+Each move says whether it alone gets under the line. If none does, the engine builds a plan: it adds moves in order of least value lost per dollar saved until the team is under. Value lost is an input (the player model's surplus), so the rules engine doesn't judge players itself.
+
+**Source:** as SC1–SC5; T1 for the lines.
+
+**Tests:**
+
+- $20M over the tax, with a $25M team option worth $5M of surplus → declining it alone gets under. It ranks ahead of trading away a $30M player worth $20M.
+- $40M over, no single move enough → a plan of two moves, cheapest value per dollar first.
+- Already under → no moves needed.
+
 ## Not modeled
 
 1. **Cap holds.** Free agents' holds and draft picks' holds aren't added, so later seasons look emptier than a team's real books.
