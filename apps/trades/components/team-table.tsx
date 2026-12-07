@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { TeamLogo } from "@/components/team-mark";
 import { CapChip, m1, signed } from "@/components/ui";
 import type { TeamSummary } from "@/lib/league";
 
@@ -96,7 +97,11 @@ export function TeamTable({ teams }: { teams: TeamRowView[] }) {
             {rows.map((t) => (
               <tr key={t.code}>
                 <td className="sticky left-0 bg-panel">
-                  <Link href={`/team/${t.code}`} className="font-semibold text-ink hover:underline">
+                  <Link
+                    href={`/team/${t.code}`}
+                    className="inline-flex items-center gap-1.5 font-semibold text-ink hover:underline"
+                  >
+                    <TeamLogo code={t.code} />
                     {t.name}
                   </Link>
                 </td>

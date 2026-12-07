@@ -31,12 +31,12 @@ export default function Home() {
     .slice(0, 5);
 
   return (
-    <div className="grid gap-4 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="flex min-w-0 flex-col gap-4">
+    <div className="grid gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="flex min-w-0 flex-col gap-3">
         <h1 className="text-title font-semibold tracking-tight text-ink">League, {y.season}</h1>
         <TeamTable teams={rows} />
       </div>
-      <aside className="flex flex-col gap-4 xl:sticky xl:top-14 xl:self-start">
+      <aside className="flex flex-col gap-3 xl:sticky xl:top-12 xl:self-start">
         <Panel title="Where teams sit" bodyClass="flex flex-col gap-2 p-3">
           {buckets.map((b) => (
             <div key={b.label} className="flex items-center gap-2 text-link">

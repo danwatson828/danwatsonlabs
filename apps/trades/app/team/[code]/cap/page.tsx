@@ -174,11 +174,13 @@ function LinePanel({ l }: { l: LineView }) {
         <tbody>
           {l.moves.slice(0, 8).map((m) => (
             <tr key={m.label} title={m.note}>
-              <td className="max-w-[10rem] truncate">
-                <span className="chip mr-1 border-border text-muted-foreground">
-                  {KIND_NOTE[m.kind]}
+              <td>
+                <span className="flex items-baseline gap-1">
+                  <span className="chip shrink-0 border-border text-muted-foreground">
+                    {KIND_NOTE[m.kind]}
+                  </span>
+                  <PlayerName card={m.card} className="!whitespace-normal" />
                 </span>
-                <PlayerName card={m.card} />
               </td>
               <td className={`num ${m.clears ? "text-accent" : ""}`}>
                 {m1(m.saves)}

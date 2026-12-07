@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/page-header";
+import { gameScore, perGameOf, type SeasonLine } from "@dwl/player-model";
+import { PlayerTable } from "@/components/player-table";
+import { DEFINE, RangeStrip } from "@/components/range-strip";
+import { TeamLogo, TeamMark } from "@/components/team-mark";
+import { m1, one, Panel, SeasonTag, signed, Stat, WindowChip } from "@/components/ui";
 import { ValueChart } from "@/components/value-chart";
-import { money } from "@/lib/format";
-import { fullName, teamByCode } from "@/lib/nba-teams";
-import {
-  CAP_GROWTH,
-  CONTRACT_YEARS_SOURCE,
-  MARKET,
-  playerValue,
-  type ValueSeason,
-} from "@/lib/player-value";
+import { cardById, LEAGUE_PLAYERS } from "@/lib/league";
+import { CAP_GROWTH, CONTRACT_YEARS_SOURCE, playerValue } from "@/lib/player-value";
 import {
   BACKTEST,
   historyOf,
@@ -20,8 +16,7 @@ import {
   STATS_SOURCE,
   TARGET_SEASON,
 } from "@/lib/players";
-import { CONTRACTS_SOURCE } from "@/lib/rosters";
-import { gameScore, perGameOf } from "@dwl/player-model";
+import { teamColor } from "@/lib/team-brand";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => PLAYER_ROWS.map((r) => ({ id: String(r.id) }));
@@ -30,275 +25,401 @@ const rowOf = (id: string) => PLAYER_ROWS.find((r) => String(r.id) === id);
 
 export async function generateMetadata({ params }: PageProps<"/player/[id]">): Promise<Metadata> {
   const row = rowOf((await params).id);
-  return { title: row ? `${row.name} · NBA Front Office Hub` : "Player not found" };
+  return { title: row ? `${row.name} · Front Office` : "Player not found" };
 }
 
-const one = (n: number) => n.toFixed(1);
-const signed = (n: number) => `${n >= 0 ? "+" : "−"}${money(Math.abs(n))}`;
-const STATUS: Record<NonNullable<ValueSeason["status"]>, string> = {
-  guaranteed: "Guaranteed",
-  player: "Player option",
-  team: "Team option",
-  nonGuaranteed: "Not guaranteed",
-};
+/** Every projected Game Score, sorted, for percentiles. */
+const DIST = PLAYER_ROWS.map((r) => r.gameScore).sort((a, b) => a - b);
+const pct = (x: number) => (x >= 0.995 ? ">99%" : x <= 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
+const ratio = (a: number, b: number) => (b > 0 ? a / b : undefined);
+const p1 = (x: number | undefined) => (x === undefined ? "–" : `${(x * 100).toFixed(1)}`);
 
 export default async function PlayerPage({ params }: PageProps<"/player/[id]">) {
   const row = rowOf((await params).id);
   const value = row && playerValue(row.id);
   const history = row && historyOf(row.id);
-  if (!row || !value || !history) notFound();
+  const card = row && cardById(row.id);
+  if (!row || !value || !history || !card) notFound();
 
-  const team = value.team ? teamByCode(value.team) : undefined;
-  const next = value.seasons[0]!;
+  const team = card.team || value.team || "";
+  const better = DIST.filter((d) => d < row.gameScore).length / DIST.length;
+  // Chances, read straight off the projection's real misses (no assumed bell curve).
+  const outcomes = BACKTEST.errors.map((e) => row.gameScore + e);
+  const share = (f: (g: number) => boolean) => outcomes.filter(f).length / outcomes.length;
+  const top = (n: number) => DIST[DIST.length - n]!;
+  const odds = [
+    {
+      label: "Beats last season",
+      p: row.last === undefined ? undefined : share((g) => g > row.last!),
+    },
+    { label: `Top-30 level (${one(top(30))}+)`, p: share((g) => g >= top(30)) },
+    { label: `Starter level, top 150 (${one(top(150))}+)`, p: share((g) => g >= top(150)) },
+    { label: "Drops 3+ from projection", p: share((g) => g <= row.gameScore - 3) },
+  ];
+
+  const comps = LEAGUE_PLAYERS.filter(
+    (p) =>
+      p.id !== row.id &&
+      p.gs !== undefined &&
+      Math.abs(p.gs - row.gameScore) <= 1.5 &&
+      (row.age === undefined || p.age === undefined || Math.abs(p.age - row.age) <= 2),
+  )
+    .sort((a, b) => Math.abs(a.gs! - row.gameScore) - Math.abs(b.gs! - row.gameScore))
+    .slice(0, 8);
+
+  const lines = history.seasons as (SeasonLine & { team?: string })[];
   const under = value.seasons.filter((s) => s.salary !== undefined);
-  const contractEnd = under.at(-1)?.season;
-
-  const lead =
-    value.contractSurplus === undefined
-      ? `Projects as the ${ordinal(row.rank)}-best player in ${seasonLabel(TARGET_SEASON)}, worth about ${money(next.value)} a season.`
-      : value.contractSurplus >= 0
-        ? `Worth ${money(value.contractSurplus)} more than he's paid over ${under.length === 1 ? "this season" : `the ${under.length} seasons through ${contractEnd}`}.`
-        : `Paid ${money(-value.contractSurplus)} more than his play is worth over ${under.length === 1 ? "this season" : `the ${under.length} seasons through ${contractEnd}`}.`;
 
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
-      <PageHeader
-        context={
-          <>
-            {row.position}
-            {next.age !== undefined && ` · age ${next.age}`}
-            {team && (
-              <>
-                {" · "}
-                <Link href={`/team/${team.code}`} className="underline">
-                  {fullName(team)}
-                </Link>
-              </>
-            )}
-          </>
-        }
-        title={row.name}
-        lead={lead}
-      />
-
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Fact
-          label={`${seasonLabel(TARGET_SEASON)} projection`}
-          value={one(row.gameScore)}
-          note={`Game Score per game, likely ${one(Math.max(0, row.low))}–${one(row.high)}`}
-        />
-        <Fact
-          label="League rank"
-          value={`#${row.rank}`}
-          note={`of ${PLAYER_ROWS.length} projected`}
-        />
-        <Fact
-          label="Paid this season"
-          value={value.salaryNow ? money(value.salaryNow) : "–"}
-          note={value.salaryNow ? undefined : "No standard contract in the data"}
-        />
-        <Fact
-          label="Worth this season"
-          value={money(next.value)}
-          note={
-            next.surplus === undefined
-              ? "What the market pays for his projection"
-              : `${signed(next.surplus)} against his salary`
-          }
-          low={next.surplus !== undefined && next.surplus < 0}
-        />
-      </dl>
-
-      <section aria-labelledby="value" className="flex flex-col gap-4">
-        <h2 id="value" className="text-heading text-ink">
-          Paid vs worth, season by season
-        </h2>
-        <ul className="flex gap-5 text-footer text-muted-foreground" aria-hidden>
-          <li className="flex items-center gap-2">
-            <span className="inline-block size-2.5 rounded-full bg-series-2" /> Paid (contract)
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="inline-block size-2.5 rounded-full bg-series-1" /> Worth (projected)
-          </li>
-        </ul>
-        <ValueChart rows={value.seasons} />
-        <table className="w-full max-w-3xl border-collapse text-blurb">
-          <thead>
-            <tr className="border-b text-left text-footer text-muted-foreground">
-              <th className="py-2 pr-3 font-semibold">Season</th>
-              <th className="hidden py-2 pr-3 text-right font-semibold sm:table-cell">Age</th>
-              <th className="hidden py-2 pr-3 text-right font-semibold sm:table-cell">
-                Game Score
-              </th>
-              <th className="py-2 pr-3 text-right font-semibold">Paid</th>
-              <th className="py-2 pr-3 text-right font-semibold">Worth</th>
-              <th className="py-2 text-right font-semibold">Difference</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {value.seasons.map((s) => (
-              <tr key={s.season}>
-                <td className="whitespace-nowrap py-2 pr-3 text-ink">
-                  {s.season}
-                  {s.status && s.status !== "guaranteed" && (
-                    <span className="block text-footer text-muted-foreground">
-                      {STATUS[s.status]}
-                    </span>
-                  )}
-                </td>
-                <td className="hidden py-2 pr-3 text-right tabular-nums text-muted-foreground sm:table-cell">
-                  {s.age ?? "–"}
-                </td>
-                <td className="hidden py-2 pr-3 text-right tabular-nums text-ink sm:table-cell">
-                  {one(s.gameScore)}
-                </td>
-                <td className="py-2 pr-3 text-right tabular-nums text-ink">
-                  {s.salary === undefined
-                    ? value.freeAgency?.season === s.season
-                      ? value.freeAgency.type
-                      : "–"
-                    : money(s.salary)}
-                </td>
-                <td className="py-2 pr-3 text-right tabular-nums text-ink">{money(s.value)}</td>
-                <td
-                  className={`py-2 text-right tabular-nums ${s.surplus !== undefined && s.surplus < 0 ? "text-low" : "text-ink"}`}
-                >
-                  {s.surplus === undefined ? "–" : signed(s.surplus)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <details className="max-w-2xl text-footer text-muted-foreground">
-          <summary className="cursor-pointer text-link">How this is worked out</summary>
-          <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
-            <li>
-              <strong>Game Score</strong> for {seasonLabel(TARGET_SEASON)} is the projection on the
-              Players page. Later seasons apply the age curve a year at a time, with minutes held
-              level. Errors grow each year out: next season alone misses by{" "}
-              {BACKTEST.modelMae.toFixed(1)} on average.
-            </li>
-            <li>
-              <strong>Worth</strong> is what this league pays for that much production now:{" "}
-              {money(MARKET.dollarsPerPoint)} per point above {one(MARKET.replacement)}, the level a
-              minimum-salary player gives. Later seasons grow it with the cap, assumed to rise{" "}
-              {(CAP_GROWTH * 100).toFixed(1)}% a year (the average of the last three).
-            </li>
-            <li>
-              <strong>Paid</strong> for {seasonLabel(TARGET_SEASON)} is from{" "}
-              <a href={CONTRACTS_SOURCE.url} className="underline">
-                {CONTRACTS_SOURCE.name}
-              </a>
-              ; later seasons and options from{" "}
-              <a href={CONTRACT_YEARS_SOURCE.url} className="underline">
-                {CONTRACT_YEARS_SOURCE.name}
-              </a>{" "}
-              (as of {CONTRACT_YEARS_SOURCE.asOf}).
-              {!value.hasContractYears &&
-                " His later seasons weren't found there, so only this season shows."}
-            </li>
-          </ul>
-        </details>
-      </section>
-
-      <section aria-labelledby="history" className="flex flex-col gap-3">
-        <h2 id="history" className="text-heading text-ink">
-          Recent seasons
-        </h2>
-        <div className="max-w-3xl overflow-x-auto">
-          <table className="w-full border-collapse text-blurb">
-            <thead>
-              <tr className="border-b text-left text-footer text-muted-foreground">
-                <th className="py-2 pr-3 font-semibold">Season</th>
-                <th className="py-2 pr-3 text-right font-semibold">Games</th>
-                <th className="py-2 pr-3 text-right font-semibold">Min</th>
-                <th className="py-2 pr-3 text-right font-semibold">Pts</th>
-                <th className="py-2 pr-3 text-right font-semibold">Reb</th>
-                <th className="py-2 pr-3 text-right font-semibold">Ast</th>
-                <th className="py-2 text-right font-semibold">Game Score</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {history.seasons.map((s) => {
-                const pg = perGameOf(s);
-                return (
-                  <tr key={s.season}>
-                    <td className="whitespace-nowrap py-2 pr-3 text-ink">
-                      {seasonLabel(s.season)}
-                    </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{s.gp}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{one(s.min / s.gp)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{one(pg.pts)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{one(pg.reb)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{one(pg.ast)}</td>
-                    <td className="py-2 text-right tabular-nums text-ink">{one(gameScore(pg))}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    <div className="flex flex-col">
+      <header
+        className="border-b border-t-4 bg-panel px-3 py-2.5 md:px-4"
+        style={{ borderTopColor: teamColor(team) }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {team && <TeamLogo code={team} size={36} />}
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-footer text-muted-foreground">
+                {team && <TeamMark code={team} size={14} />}
+                {[row.position, row.age && `age ${row.age}`].filter(Boolean).join(" · ")}
+              </p>
+              <h1 className="truncate text-title font-semibold tracking-tight text-ink">
+                {row.name}
+              </h1>
+            </div>
+          </div>
+          <dl className="flex flex-wrap gap-x-6 gap-y-1">
+            <HeadFact label="Projection" value={one(row.gameScore)} title={DEFINE.gs} />
+            <HeadFact label="Rank" value={`#${row.rank}`} title={DEFINE.rank} />
+            <HeadFact
+              label="Percentile"
+              value={pct(better)}
+              title="Share of projected players he projects above"
+            />
+            <HeadFact label="26-27 salary" value={card.salary ? m1(card.salary) : "–"} />
+            <HeadFact
+              label="Worth"
+              value={card.worth ? m1(card.worth[0]!) : "–"}
+              title={DEFINE.worth}
+            />
+            <HeadFact
+              label="Deal +/−"
+              value={card.surplus !== undefined ? signed(card.surplus) : "–"}
+              title={DEFINE.surplus}
+              tone={card.surplus !== undefined && card.surplus < 0 ? "low" : "good"}
+            />
+            <div className="flex items-center">
+              <WindowChip verdict={card.window?.verdict} peak={card.window?.peak} />
+            </div>
+          </dl>
         </div>
-        <p className="text-footer text-muted-foreground">
-          Per game, regular season. Source:{" "}
-          <a href={STATS_SOURCE.url} className="underline">
-            {STATS_SOURCE.name}
-          </a>
-          .
-        </p>
-      </section>
+      </header>
 
-      {team && (
-        <section aria-labelledby="moves" className="flex flex-col gap-3">
-          <h2 id="moves" className="text-heading text-ink">
-            Moves for {fullName(team)}
-          </h2>
-          <ul className="flex flex-wrap gap-3">
-            {[
-              { href: `/trade?team=${team.code}`, label: "Check a trade" },
-              { href: `/search?team=${team.code}`, label: "Find a deal" },
-              { href: `/waive?team=${team.code}`, label: "Waive or stretch him" },
-              { href: "/resign", label: "Re-sign him" },
-            ].map((a) => (
-              <li key={a.label}>
-                <Link
-                  href={a.href}
-                  className="inline-flex rounded-lg border bg-background px-4 py-2 font-semibold text-ink hover:border-slot-border hover:bg-slot"
+      <div className="grid gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <Panel
+            title={`Projection, ${seasonLabel(TARGET_SEASON)}`}
+            bodyClass="grid gap-4 p-2.5 lg:grid-cols-[1fr_16rem]"
+          >
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <span className="text-stat font-semibold tabular-nums text-ink">
+                  {one(row.gameScore)}
+                </span>
+                <span
+                  className="cursor-help text-footer text-muted-foreground"
+                  title={DEFINE.range}
                 >
-                  {a.label} →
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                  Game Score per game · likely {one(row.low)}–{one(row.high)} ⓘ
+                </span>
+              </div>
+              <RangeStrip
+                value={row.gameScore}
+                low={row.low}
+                high={row.high}
+                last={row.last}
+                dist={DIST}
+              />
+              <p className="text-[0.625rem] text-muted-foreground">
+                Tick: projection · blue bar: likely range · ring: last season · grey band: middle
+                half of the league · line: top 10%
+              </p>
+              <dl className="grid grid-cols-3 gap-2 pt-1 sm:grid-cols-6">
+                <Small label="Pts" value={one(row.pts)} />
+                <Small label="Reb" value={one(row.reb)} />
+                <Small label="Ast" value={one(row.ast)} />
+                <Small label="Min" value={one(row.mpg)} />
+                <Small label="Games" value={String(Math.round(row.games))} />
+                <Small
+                  label="Aging"
+                  value={`${row.ageAdjustment >= 0 ? "+" : "−"}${Math.abs(row.ageAdjustment).toFixed(1)}`}
+                  title="Game Score the age curve added or took away for next season"
+                />
+              </dl>
+              <p className="text-footer text-muted-foreground">
+                How it&apos;s built: the last three seasons per minute, weighted 3-2-1, pulled
+                toward league average by 500 minutes, then one year of aging. Misses from the
+                backtest set the range.
+              </p>
+            </div>
+            <div>
+              <p className="label pb-1">Chances, from {BACKTEST.n} real misses</p>
+              <table className="dt">
+                <tbody>
+                  {odds.map((o) => (
+                    <tr key={o.label}>
+                      <td>{o.label}</td>
+                      <td className="num font-semibold">{o.p === undefined ? "–" : pct(o.p)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="pt-1 text-[0.625rem] text-muted-foreground">
+                His projection plus each miss the model made on {seasonLabel(BACKTEST.season)}, one
+                outcome per miss.
+              </p>
+            </div>
+          </Panel>
+
+          <Panel title="Season by season" bodyClass="overflow-x-auto">
+            <table className="dt min-w-[52rem]">
+              <thead>
+                <tr>
+                  <th>Season</th>
+                  <th>Team</th>
+                  <th className="num">GP</th>
+                  <th className="num">Min</th>
+                  <th className="num">Pts</th>
+                  <th className="num">Reb</th>
+                  <th className="num">Ast</th>
+                  <th className="num">Stl</th>
+                  <th className="num">Blk</th>
+                  <th className="num">Tov</th>
+                  <th className="num">FG%</th>
+                  <th className="num">3PM</th>
+                  <th className="num">FT%</th>
+                  <th className="num" title="True shooting: points per shooting possession">
+                    TS%
+                  </th>
+                  <th className="num" title="Effective FG%: a three counts 1.5 makes">
+                    eFG%
+                  </th>
+                  <th className="num" title="Game Score per game">
+                    GS
+                  </th>
+                  <th className="num" title="Game Score per 36 minutes">
+                    GS/36
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-series-1/5">
+                  <td className="whitespace-nowrap font-semibold">
+                    {seasonLabel(TARGET_SEASON)} proj
+                  </td>
+                  <td>{team ? <TeamMark code={team} /> : "–"}</td>
+                  <td className="num">{Math.round(row.games)}</td>
+                  <td className="num">{one(row.mpg)}</td>
+                  <td className="num">{one(row.pts)}</td>
+                  <td className="num">{one(row.reb)}</td>
+                  <td className="num">{one(row.ast)}</td>
+                  <td className="num" colSpan={9} />
+                  <td className="num font-semibold">{one(row.gameScore)}</td>
+                  <td className="num">{one((row.gameScore / Math.max(1, row.mpg)) * 36)}</td>
+                </tr>
+                {lines.map((s) => {
+                  const g = (n: number) => (s.gp ? n / s.gp : 0);
+                  const gs = gameScore(perGameOf(s));
+                  return (
+                    <tr key={s.season}>
+                      <td className="whitespace-nowrap">{seasonLabel(s.season)}</td>
+                      <td>{s.team ? <TeamMark code={s.team} /> : "–"}</td>
+                      <td className="num">{s.gp}</td>
+                      <td className="num">{one(g(s.min))}</td>
+                      <td className="num">{one(g(s.pts))}</td>
+                      <td className="num">{one(g(s.reb))}</td>
+                      <td className="num">{one(g(s.ast))}</td>
+                      <td className="num">{one(g(s.stl))}</td>
+                      <td className="num">{one(g(s.blk))}</td>
+                      <td className="num">{one(g(s.tov))}</td>
+                      <td className="num">{p1(ratio(s.fgm, s.fga))}</td>
+                      <td className="num">{one(g(s.fg3m))}</td>
+                      <td className="num">{p1(ratio(s.ftm, s.fta))}</td>
+                      <td className="num">{p1(ratio(s.pts, 2 * (s.fga + 0.44 * s.fta)))}</td>
+                      <td className="num">{p1(ratio(s.fgm + 0.5 * s.fg3m, s.fga))}</td>
+                      <td className="num font-semibold">{one(gs)}</td>
+                      <td className="num">{one((gs / Math.max(1, g(s.min))) * 36)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="px-2.5 py-1.5 text-footer text-muted-foreground">
+              Per game, regular season. Source: {STATS_SOURCE.name}, through {STATS_SOURCE.asOf}.
+              Team: where he played the most minutes that season.
+            </p>
+          </Panel>
+
+          <Panel
+            title="Paid vs worth, season by season"
+            bodyClass="grid gap-3 p-2.5 lg:grid-cols-[1fr_20rem]"
+          >
+            <div className="max-w-lg">
+              <ValueChart rows={value.seasons} />
+            </div>
+            <table className="dt self-start">
+              <thead>
+                <tr>
+                  <th>Season</th>
+                  <th className="num">Age</th>
+                  <th className="num">Proj</th>
+                  <th className="num">Paid</th>
+                  <th className="num">Worth</th>
+                </tr>
+              </thead>
+              <tbody>
+                {value.seasons.map((s) => (
+                  <tr key={s.season}>
+                    <td className="whitespace-nowrap">
+                      {s.season}
+                      {s.projectedCap && <span className="text-muted-foreground">*</span>}
+                    </td>
+                    <td className="num">{s.age ?? "–"}</td>
+                    <td className="num">{one(s.gameScore)}</td>
+                    <td className="num whitespace-nowrap">
+                      {s.salary !== undefined
+                        ? m1(s.salary)
+                        : value.freeAgency?.season === s.season
+                          ? value.freeAgency.type
+                          : "–"}
+                      {s.status && <SeasonTag status={s.status} />}
+                    </td>
+                    <td
+                      className={`num ${s.salary !== undefined && s.value < s.salary ? "text-low" : ""}`}
+                    >
+                      {m1(s.value)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-footer text-muted-foreground lg:col-span-2">
+              Worth: what his projected Game Score draws on the market, grown with the cap (*
+              {(CAP_GROWTH * 100).toFixed(1)}% a year after 2026-27). Later seasons age him along
+              the curve. Contracts: {CONTRACT_YEARS_SOURCE.name}.
+            </p>
+          </Panel>
+
+          <Panel
+            title="Comparable players"
+            action={
+              <span className="text-footer text-muted-foreground">
+                Projection within 1.5, age within 2
+              </span>
+            }
+          >
+            <PlayerTable
+              players={comps}
+              cols={[
+                "team",
+                "pos",
+                "age",
+                "gs",
+                "rank",
+                "salary",
+                "worth",
+                "surplus",
+                "thru",
+                "window",
+              ]}
+              empty="No close comparables."
+            />
+          </Panel>
+        </div>
+
+        <aside className="flex flex-col gap-3 xl:sticky xl:top-12 xl:self-start">
+          <Panel title="Contract">
+            {under.length ? (
+              <ul className="divide-y">
+                {card.years.map((y) => (
+                  <li
+                    key={y.season}
+                    className="flex items-center justify-between px-2.5 py-1 text-link"
+                  >
+                    <span>{y.season}</span>
+                    <span className="tabular-nums text-ink">
+                      {m1(y.salary)}
+                      <SeasonTag status={y.status} />
+                    </span>
+                  </li>
+                ))}
+                {value.freeAgency && (
+                  <li className="flex justify-between px-2.5 py-1 text-link text-muted-foreground">
+                    <span>{value.freeAgency.season}</span>
+                    <span>{value.freeAgency.type}</span>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p className="p-2.5 text-footer text-muted-foreground">
+                Not under contract for 2026-27.
+              </p>
+            )}
+          </Panel>
+          {card.window && (
+            <Panel
+              title="Trade window"
+              action={<WindowChip verdict={card.window.verdict} peak={card.window.peak} />}
+              bodyClass="p-2.5 text-footer"
+            >
+              {card.window.verdict === "negative"
+                ? `His deal costs a partner value at every point. It costs least to move at the start of ${card.window.peak}.`
+                : `${m1(card.window.now)} of surplus left on the deal now. His trade value is highest at the start of ${card.window.peak}.`}
+            </Panel>
+          )}
+          <Panel title="At a glance" bodyClass="grid grid-cols-2 gap-3 p-2.5">
+            <Stat label="Last season" value={one(row.last)} sub="Game Score per game" />
+            <Stat
+              label="Projection"
+              value={one(row.gameScore)}
+              sub={`${one(row.low)}–${one(row.high)} likely`}
+            />
+          </Panel>
+        </aside>
+      </div>
     </div>
   );
 }
 
-function ordinal(n: number) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
-}
-
-function Fact({
+function HeadFact({
   label,
   value,
-  note,
-  low,
+  title,
+  tone,
 }: {
   label: string;
   value: string;
-  note?: string;
-  low?: boolean;
+  title?: string;
+  tone?: "low" | "good";
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border bg-background p-4">
-      <dt className="text-footer text-muted-foreground">{label}</dt>
-      <dd className="text-heading font-semibold tabular-nums text-ink">{value}</dd>
-      {note && (
-        <dd className={`text-footer ${low ? "text-low" : "text-muted-foreground"}`}>{note}</dd>
-      )}
+    <div className={title ? "cursor-help" : ""} title={title}>
+      <dt className="label">{label}</dt>
+      <dd
+        className={`font-semibold tabular-nums ${tone === "low" ? "text-low" : tone === "good" ? "text-accent" : "text-ink"}`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function Small({ label, value, title }: { label: string; value: string; title?: string }) {
+  return (
+    <div title={title} className={title ? "cursor-help" : ""}>
+      <dt className="label">{label}</dt>
+      <dd className="font-semibold tabular-nums text-ink">{value}</dd>
     </div>
   );
 }
