@@ -1,0 +1,211 @@
+import "server-only";
+import { capPosition, type CapPosition } from "@dwl/cba-rules";
+import type { ScenarioPlayer } from "@dwl/cba-rules/scenario";
+import { nameKey } from "@dwl/player-model";
+import { tradeWindow } from "@dwl/player-model/window";
+import contracts from "../../../data/nba/contracts.json";
+import years from "../../../data/nba/contract_years.json";
+import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
+import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
+import { PLAYER_ROWS, playerIdByName } from "@/lib/players";
+import { ageOf } from "@/lib/rosters";
+import { TEAM_ROWS } from "@/lib/teams";
+
+/**
+ * One model of the league for every page: each team's books (contracts by season) and a card
+ * per player with what a table row, drawer or rail needs. Built once at build time.
+ *
+ * Books: contract years (docs/adr/007-contract-years.md) for every season, plus any rostered
+ * player that source misses, at his 2026-27 salary (contracts.json). So payroll is the same
+ * number on every page.
+ */
+
+export const SEASONS: string[] = LEAGUE_YEARS.map((y) => y.season);
+export type CellStatus = "guaranteed" | "player" | "team" | "nonGuaranteed" | "dead";
+
+export interface PlayerCard {
+  key: string;
+  /** Player page id, if he has a projection. */
+  id?: number;
+  name: string;
+  team: string;
+  pos: string;
+  age?: number;
+  /** Projected Game Score per game next season, with its likely range. */
+  gs?: number;
+  low?: number;
+  high?: number;
+  rank?: number;
+  last?: number;
+  mpg?: number;
+  pts?: number;
+  reb?: number;
+  ast?: number;
+  /** 2026-27 salary on the books (0 if none). */
+  salary: number;
+  /** Contract by season, this season first. */
+  years: { season: string; salary: number; status: CellStatus }[];
+  /** Market value of his projected play, by SEASONS. */
+  worth?: number[];
+  /** Worth minus pay over the seasons he's under contract. */
+  surplus?: number;
+  window?: { verdict: string; peak: string; now: number };
+  thru?: string;
+  freeAgency?: { season: string; type: string };
+  dead: boolean;
+}
+
+interface YearsRow {
+  name: string;
+  team: string;
+  years: { season: string; salary: number; status: Exclude<CellStatus, "dead"> }[];
+  dead: { season: string; amount: number }[];
+  freeAgency: { season: string; type: string } | null;
+}
+
+const ROWS_BY_ID = new Map(PLAYER_ROWS.map((r) => [r.id, r]));
+const POSITION = new Map<string, { pos: string; age?: number }>();
+for (const t of contracts.teams)
+  for (const p of t.players)
+    POSITION.set(nameKey(p.name), { pos: p.position, age: ageOf(p.birthDate) });
+
+function card(
+  team: string,
+  name: string,
+  cells: PlayerCard["years"],
+  freeAgency?: PlayerCard["freeAgency"],
+): PlayerCard {
+  const dead = cells.length > 0 && cells.every((c) => c.status === "dead");
+  const id = dead ? undefined : playerIdByName(name);
+  const row = id === undefined ? undefined : ROWS_BY_ID.get(id);
+  const value = id === undefined ? undefined : playerValue(id);
+  const worth = value?.seasons.map((s) => s.value);
+  const under = cells.filter((c) => c.status !== "dead");
+  const win =
+    worth && under.length
+      ? tradeWindow(
+          SEASONS.map((season, i) => {
+            const c = under.find((u) => u.season === season);
+            return {
+              season,
+              worth: worth[i]!,
+              salary: c?.salary,
+              status: c?.status === "dead" ? undefined : c?.status,
+            };
+          }),
+        )
+      : undefined;
+  const meta = POSITION.get(nameKey(name));
+  return {
+    key: `${team}:${name}${dead ? ":dead" : ""}`,
+    id,
+    name,
+    team,
+    pos: row?.position || meta?.pos || "",
+    age: row?.age ?? meta?.age,
+    gs: row?.gameScore,
+    low: row?.low,
+    high: row?.high,
+    rank: row?.rank,
+    last: row?.last,
+    mpg: row?.mpg,
+    pts: row?.pts,
+    reb: row?.reb,
+    ast: row?.ast,
+    salary: cells.find((c) => c.season === SEASONS[0])?.salary ?? 0,
+    years: cells,
+    worth,
+    surplus:
+      worth && under.length
+        ? under.reduce((a, c) => a + (worth[SEASONS.indexOf(c.season)] ?? 0) - c.salary, 0)
+        : undefined,
+    window: win && {
+      verdict: win.verdict,
+      peak: win.peak.season,
+      now: win.bySeason[0]?.remaining ?? 0,
+    },
+    thru: under.at(-1)?.season,
+    freeAgency,
+    dead,
+  };
+}
+
+const BOOKS = new Map<string, PlayerCard[]>();
+for (const t of NBA_TEAMS) {
+  const src = (years.players as YearsRow[]).filter((p) => p.team === t.code);
+  const cards = src.map((p) =>
+    card(
+      t.code,
+      p.name,
+      p.years.length
+        ? p.years.map((y) => ({ ...y }))
+        : p.dead.map((d) => ({ season: d.season, salary: d.amount, status: "dead" as const })),
+      p.freeAgency ?? undefined,
+    ),
+  );
+  const have = new Set(cards.filter((c) => !c.dead).map((c) => nameKey(c.name)));
+  const roster = contracts.teams.find((r) => r.team === t.code)?.players ?? [];
+  for (const p of roster)
+    if (p.standard && p.salary && !have.has(nameKey(p.name)))
+      cards.push(
+        card(t.code, p.name, [{ season: SEASONS[0]!, salary: p.salary, status: "guaranteed" }]),
+      );
+  cards.sort((a, b) => Number(a.dead) - Number(b.dead) || b.salary - a.salary);
+  BOOKS.set(t.code, cards);
+}
+
+/** Every player card on a team's books, dead money last. */
+export const booksOf = (code: string) => BOOKS.get(code) ?? [];
+
+/** The books in the shape the scenario engine takes. */
+export const scenarioOf = (cards: PlayerCard[]): ScenarioPlayer[] =>
+  cards.map((c) => ({ name: c.key, seasons: c.years }));
+
+export const payrollOf = (cards: PlayerCard[], season = SEASONS[0]!) =>
+  cards.reduce((a, c) => a + (c.years.find((y) => y.season === season)?.salary ?? 0), 0);
+
+export interface TeamSummary {
+  code: string;
+  name: string;
+  conference: string;
+  division: string;
+  payroll: number;
+  next: number;
+  position: CapPosition;
+  strengthRank?: number;
+  netRank?: number;
+  wins?: number;
+  losses?: number;
+  surplus: number;
+}
+
+export const TEAMS: TeamSummary[] = NBA_TEAMS.map((t) => {
+  const cards = booksOf(t.code);
+  const payroll = payrollOf(cards);
+  const rating = TEAM_ROWS.find((r) => r.abbreviation === t.code);
+  return {
+    code: t.code,
+    name: fullName(t),
+    conference: t.conference,
+    division: t.division,
+    payroll,
+    next: payrollOf(cards, SEASONS[1]),
+    position: capPosition({ teamSalary: payroll }, LEAGUE_YEARS[0]!),
+    strengthRank: rating?.strengthRank,
+    netRank: rating?.netRank,
+    wins: rating?.lastSeason.wins,
+    losses: rating?.lastSeason.losses,
+    surplus: cards.reduce((a, c) => a + (c.surplus ?? 0), 0),
+  };
+});
+
+/** Every player with a projection, on a team's books or not, as cards. */
+export const LEAGUE_PLAYERS: PlayerCard[] = (() => {
+  const onBooks = new Map<number, PlayerCard>();
+  for (const cards of BOOKS.values()) for (const c of cards) if (c.id) onBooks.set(c.id, c);
+  return PLAYER_ROWS.map(
+    (r) => onBooks.get(r.id) ?? { ...card(r.team || "FA", r.name, []), team: "" },
+  );
+})();
+
+export const cardById = (id: number) => LEAGUE_PLAYERS.find((c) => c.id === id);

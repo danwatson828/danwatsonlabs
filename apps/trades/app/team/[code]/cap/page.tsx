@@ -1,166 +1,198 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/page-header";
-import { capStatus } from "@/lib/cap-status";
-import { money } from "@/lib/format";
-import { fullName, NBA_TEAMS, teamByCode } from "@/lib/nba-teams";
-import {
-  CAP_GROWTH,
-  CONTRACT_YEARS_SOURCE,
-  OUTLOOK_YEARS,
-  SEASONS,
-  teamOutlook,
-  type CellStatus,
-} from "@/lib/team-outlook";
-
-export const dynamicParams = false;
-export const generateStaticParams = () => NBA_TEAMS.map((t) => ({ code: t.code }));
+import { CapBar } from "@/components/cap-bar";
+import { PlayerName } from "@/components/player-name";
+import { Workspace } from "@/components/team-rail";
+import { CapChip, m1, Panel, SeasonTag } from "@/components/ui";
+import { CONTRACT_YEARS_SOURCE, CAP_GROWTH, LEAGUE_YEARS } from "@/lib/player-value";
+import { SEASONS } from "@/lib/league";
+import { teamView, type LineView } from "@/lib/team-view";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/team/[code]/cap">): Promise<Metadata> {
-  const team = teamByCode((await params).code);
-  return {
-    title: team ? `${fullName(team)} cap outlook · NBA Front Office Hub` : "Team not found",
-  };
+  const v = teamView((await params).code);
+  return { title: v ? `${v.summary.name} cap & options · Front Office` : "Team not found" };
 }
 
-const TAG: Record<CellStatus, string | undefined> = {
-  guaranteed: undefined,
-  player: "Player option",
-  team: "Team option",
-  nonGuaranteed: "Not guaranteed",
-  dead: "Dead money",
-};
-
-export default async function CapOutlookPage({ params }: PageProps<"/team/[code]/cap">) {
-  const team = teamByCode((await params).code);
-  const data = team && teamOutlook(team.code);
-  if (!team || !data) notFound();
-
-  const now = data.outlook[0]!;
-  const next = data.outlook[1]!;
-  const gap = (o: typeof next) =>
-    o.position.underCap > 0
-      ? `${money(o.position.underCap)} under the cap`
-      : capStatus(o.position).label.toLowerCase();
-  const lead = `${capStatus(now.position).label} this season at ${money(now.teamSalary)}. ${money(next.teamSalary)} is already committed for ${next.season}, ${gap(next)} before cap holds and new signings.`;
+export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) {
+  const v = teamView((await params).code);
+  if (!v) notFound();
+  const over = v.lines.filter((l) => l.over > 0);
+  const now = v.outlook[0]!;
 
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
-      <PageHeader
-        context={
-          <Link href={`/team/${team.code}`} className="underline">
-            {fullName(team)}
-          </Link>
-        }
-        title="Cap outlook"
-        lead={lead}
-        note={
-          <>
-            Contracts from{" "}
-            <a href={CONTRACT_YEARS_SOURCE.url} className="underline">
-              {CONTRACT_YEARS_SOURCE.name}
-            </a>{" "}
-            as of {CONTRACT_YEARS_SOURCE.asOf}. Options count as if picked up. Cap holds and future
-            signings aren&apos;t here, so later seasons will fill up. Lines after 2026-27 assume the
-            cap rises {(CAP_GROWTH * 100).toFixed(1)}% a year, the average of the last three.
-          </>
-        }
-      />
-
-      <section aria-labelledby="by-season" className="flex flex-col gap-3">
-        <h2 id="by-season" className="text-heading text-ink">
-          Season by season
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {data.outlook.map((o, i) => {
-            const t = data.totals[i]!;
-            const status = capStatus(o.position);
-            const league = OUTLOOK_YEARS[i]!;
-            return (
-              <li
-                key={o.season}
-                className="flex flex-col gap-1 rounded-lg border bg-background p-4"
-              >
-                <span className="text-footer text-muted-foreground">
-                  {o.season}
-                  {league.projected && " (projected lines)"}
-                </span>
-                <span className="text-heading font-semibold tabular-nums text-ink">
-                  {money(t.all)}
-                </span>
-                <span className={`font-semibold ${status.tight ? "text-low" : "text-ink"}`}>
-                  {status.label}
-                </span>
-                <span className="text-footer text-muted-foreground">
-                  {t.options > 0 && `${money(t.options)} in options or non-guaranteed. `}
-                  {o.tax > 0 && `Tax about ${money(o.tax)}. `}
-                  Cap {money(league.salaryCap)}, tax {money(league.taxLevel)}.
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section aria-labelledby="sheet" className="flex flex-col gap-3">
-        <h2 id="sheet" className="text-heading text-ink">
-          Every contract
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] border-collapse text-blurb">
-            <thead>
-              <tr className="border-b text-left text-footer text-muted-foreground">
-                <th className="sticky left-0 bg-background py-2 pr-3 font-semibold">Player</th>
-                {SEASONS.map((s) => (
-                  <th key={s} className="py-2 pr-3 text-right font-semibold">
-                    {s}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {data.rows.map((r) => (
-                <tr key={r.name + (r.dead ? "-dead" : "")}>
-                  <td className="sticky left-0 bg-background py-2 pr-3 text-ink">
-                    {r.name}
-                    {r.dead && (
-                      <span className="block text-footer text-muted-foreground">Waived</span>
-                    )}
-                  </td>
-                  {SEASONS.map((s) => {
-                    const c = r.cells[s];
-                    const tag = c && TAG[c.status];
-                    return (
-                      <td
-                        key={s}
-                        className={`py-2 pr-3 text-right tabular-nums ${c?.status === "guaranteed" || c?.status === "dead" ? "text-ink" : "text-muted-foreground"}`}
-                      >
-                        {c ? money(c.salary) : r.freeAgency?.season === s ? r.freeAgency.type : ""}
-                        {tag && <span className="block text-footer">{tag}</span>}
-                      </td>
-                    );
-                  })}
-                </tr>
+    <Workspace
+      rail={
+        <>
+          <Panel title="Where it sits" action={<CapChip position={now.position} />} bodyClass="p-3">
+            <CapBar payroll={now.teamSalary} lines={LEAGUE_YEARS[0]!} />
+          </Panel>
+          {over.length ? (
+            over.map((l) => <LinePanel key={l.line} l={l} />)
+          ) : (
+            <Panel title="Ways to change cap status" bodyClass="p-3 text-link">
+              {m1(LEAGUE_YEARS[0]!.taxLevel - now.teamSalary)} under the tax. Nothing has to move;
+              that gap is what a trade can add without a tax bill.
+            </Panel>
+          )}
+        </>
+      }
+    >
+      <Panel title="Cap sheet" bodyClass="overflow-x-auto">
+        <table className="dt min-w-[44rem]">
+          <thead>
+            <tr>
+              <th className="sticky left-0 bg-panel">Player</th>
+              {SEASONS.map((s, i) => (
+                <th key={s} className="num">
+                  {s}
+                  {LEAGUE_YEARS[i]!.projected && "*"}
+                </th>
               ))}
-              <tr className="border-t-2 font-semibold">
-                <td className="sticky left-0 bg-background py-2 pr-3 text-ink">Total</td>
-                {data.totals.map((t) => (
-                  <td key={t.season} className="py-2 pr-3 text-right tabular-nums text-ink">
-                    {money(t.all)}
-                  </td>
-                ))}
+            </tr>
+          </thead>
+          <tbody>
+            {v.cards.map((c) => (
+              <tr key={c.key}>
+                <td className="sticky left-0 max-w-[12rem] truncate bg-panel">
+                  <PlayerName
+                    card={c}
+                    className={c.dead ? "font-normal text-muted-foreground" : ""}
+                  />
+                  {c.dead && <span className="ml-1 text-footer text-muted-foreground">dead</span>}
+                </td>
+                {SEASONS.map((s) => {
+                  const y = c.years.find((x) => x.season === s);
+                  return (
+                    <td
+                      key={s}
+                      className={`num whitespace-nowrap ${y && y.status !== "guaranteed" && y.status !== "dead" ? "text-muted-foreground" : ""}`}
+                    >
+                      {y ? (
+                        m1(y.salary)
+                      ) : c.freeAgency?.season === s ? (
+                        <span className="text-footer text-muted-foreground">
+                          {c.freeAgency.type}
+                        </span>
+                      ) : (
+                        ""
+                      )}
+                      {y && <SeasonTag status={y.status} />}
+                    </td>
+                  );
+                })}
               </tr>
-            </tbody>
-          </table>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 font-semibold">
+              <td className="sticky left-0 bg-panel">Total</td>
+              {v.outlook.map((o) => (
+                <td key={o.season} className="num">
+                  {m1(o.teamSalary)}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <td className="sticky left-0 bg-panel text-muted-foreground">In options / NG</td>
+              {v.options.map((o, i) => (
+                <td key={i} className="num text-muted-foreground">
+                  {o ? m1(o) : "–"}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <td className="sticky left-0 bg-panel text-muted-foreground">Status</td>
+              {v.outlook.map((o) => (
+                <td key={o.season} className="num">
+                  <CapChip position={o.position} />
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <td className="sticky left-0 bg-panel text-muted-foreground">Tax bill</td>
+              {v.outlook.map((o) => (
+                <td key={o.season} className="num">
+                  {o.tax > 0 ? m1(o.tax) : "–"}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </Panel>
+      <p className="text-footer text-muted-foreground">
+        PO player option · TO team option · NG not guaranteed (grey: not locked in). Options count
+        as picked up; cap holds aren&apos;t here. *Lines after 2026-27 assume the cap rises{" "}
+        {(CAP_GROWTH * 100).toFixed(1)}% a year. Contracts:{" "}
+        <a href={CONTRACT_YEARS_SOURCE.url} className="underline">
+          {CONTRACT_YEARS_SOURCE.name}
+        </a>
+        , {CONTRACT_YEARS_SOURCE.asOf}.
+      </p>
+    </Workspace>
+  );
+}
+
+const KIND_NOTE: Record<string, string> = {
+  decline: "Option",
+  waive: "Waive",
+  stretch: "Stretch",
+  dump: "Dump",
+};
+
+function LinePanel({ l }: { l: LineView }) {
+  const plan = l.plan.length > 1;
+  return (
+    <Panel
+      title={`Under ${l.name}`}
+      action={<span className="text-footer text-low">{m1(l.over)} over</span>}
+    >
+      {plan && (
+        <div className="border-b px-3 py-2">
+          <p className="label pb-1">Cheapest plan · {l.plan.length} moves</p>
+          <ol className="flex flex-col gap-0.5 text-link">
+            {l.plan.map((m) => (
+              <li key={m.label} className="flex justify-between gap-2">
+                <span className="truncate">{m.label}</span>
+                <span className="shrink-0 tabular-nums text-muted-foreground">{m1(m.after)}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <p className="text-footer text-muted-foreground">
-          UFA or RFA marks the season a player becomes a free agent. Grey amounts aren&apos;t locked
-          in yet: options and non-guaranteed seasons.
-        </p>
-      </section>
-    </div>
+      )}
+      <table className="dt">
+        <thead>
+          <tr>
+            <th>Move</th>
+            <th className="num">Saves</th>
+            <th className="num" title="Market value of his play this season">
+              Loses
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {l.moves.slice(0, 8).map((m) => (
+            <tr key={m.label} title={m.note}>
+              <td className="max-w-[10rem] truncate">
+                <span className="chip mr-1 border-border text-muted-foreground">
+                  {KIND_NOTE[m.kind]}
+                </span>
+                <PlayerName card={m.card} />
+              </td>
+              <td className={`num ${m.clears ? "text-accent" : ""}`}>
+                {m1(m.saves)}
+                {m.clears && " ✓"}
+              </td>
+              <td className="num text-muted-foreground">{m1(m.valueLost)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="px-3 py-2 text-footer text-muted-foreground">
+        ✓ clears the line alone. Stretch spreads dead money over 2× the years left + 1; a dump needs
+        a team with room or an exception.
+      </p>
+    </Panel>
   );
 }
