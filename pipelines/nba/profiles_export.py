@@ -25,19 +25,24 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
+from nba.team_export import SEASON_GAMES
+
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "player_profiles.json"
 
 #: Advanced box scores start in 1996-97.
 FIRST_SEASON = 1996
 #: Box scores before 2022-23 leave out most DNP rows, so absences before then can't be seen.
 ABSENCES_FROM = 2022
-#: Players need this many regular-season minutes in one of the last three seasons.
+#: Players need this many regular-season minutes in one of the last four seasons (three
+#: finished ones while a fourth is under way).
 MIN_MINUTES = 100
 #: Shortest run of missed games to call a missed stretch.
 MIN_ABSENCE = 3
 #: On/off needs plus-minus in this share of the games he played.
 MIN_PM_COVERAGE = 0.8
 RECENT = 10
+#: Regular-season games in a full season, and the seasons that were shorter (team_export.py).
+FULL_SEASON = 1230
 SOURCE = (
     "BallDontLie API box scores and advanced box scores, via Dan Watson's NBA Analytics database"
 )
@@ -207,6 +212,17 @@ def recent_games(games: list[dict]) -> list[dict]:
     ]
 
 
+def season_status(season: int, games_played: int) -> dict:
+    """How far along the latest season is: regular-season games played of those scheduled."""
+    scheduled = SEASON_GAMES.get(season, FULL_SEASON)
+    return {
+        "season": season,
+        "gamesPlayed": games_played,
+        "progress": round(games_played / scheduled, 3),
+        "complete": games_played >= scheduled,
+    }
+
+
 def build_profile(bio: dict, games: list[dict]) -> dict:
     return {
         "id": bio["player_id"],
@@ -248,7 +264,7 @@ WITH g AS (
   LEFT JOIN v_teams t ON t.team_id = g.team_id
   LEFT JOIN v_teams o ON o.team_id = g.opponent_team_id
   LEFT JOIN player_advanced_stats a ON a.player_id = g.player_id AND a.game_id = g.game_id
-  WHERE g.season >= {FIRST_SEASON} AND v.home_team_score IS NOT NULL
+  WHERE g.season >= {FIRST_SEASON} AND v.status_state = 'final' 
 )
 SELECT * FROM g WHERE player_id IN (SELECT unnest(?))
 ORDER BY player_id, date
@@ -257,8 +273,17 @@ ORDER BY player_id, date
 PLAYERS_QUERY = f"""
 SELECT player_id FROM v_player_season_totals
 WHERE game_type = 'regular'
-  AND season >= (SELECT max(season) - 2 FROM v_games WHERE game_type = 'regular')
+  AND season >= (SELECT max(season) - 3 FROM v_games WHERE game_type = 'regular')
 GROUP BY player_id, season HAVING sum(minutes) >= {MIN_MINUTES}
+"""
+
+
+LATEST_SEASON_QUERY = """
+SELECT season, count(*) FROM v_games
+WHERE game_type = 'regular' AND status_state = 'final'
+  AND season = (SELECT max(season) FROM v_games WHERE game_type = 'regular'
+                AND status_state = 'final')
+GROUP BY season
 """
 
 
@@ -285,6 +310,7 @@ def main(snapshot: str) -> None:
     last_game = con.execute(
         "SELECT max(game_date) FROM v_games WHERE home_team_score IS NOT NULL"
     ).fetchone()[0]
+    latest, played = con.execute(LATEST_SEASON_QUERY).fetchone()
     con.close()
 
     profiles = [build_profile(bios[i], games[i]) for i in ids if i in bios]
@@ -298,6 +324,7 @@ def main(snapshot: str) -> None:
                 "snapshotSha256": digest,
                 "firstSeason": FIRST_SEASON,
                 "absencesFrom": ABSENCES_FROM,
+                "latestSeason": season_status(latest, played),
                 "players": profiles,
             },
             separators=(",", ":"),

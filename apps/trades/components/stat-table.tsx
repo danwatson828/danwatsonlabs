@@ -217,8 +217,9 @@ function TipBox({
             />
           )}
           <p className="text-[0.625rem] text-muted-foreground">
-            Percent of players he&apos;s above: {row.poolAll ?? "all"} with {qualify[type]}+{" "}
-            {type === "playoff" ? "playoff " : ""}minutes that season
+            Percent of players he&apos;s above: {row.poolAll ?? "all"} with{" "}
+            {row.qualify ?? qualify[type]}+ {type === "playoff" ? "playoff " : ""}minutes that
+            season
             {row.poolPos && groupLabel ? `, ${row.poolPos} of them ${groupLabel}` : ""}.
             {col.better === "low" ? " Lower is better here." : ""}
             {!col.better ? " Neither high nor low is better here." : ""}
