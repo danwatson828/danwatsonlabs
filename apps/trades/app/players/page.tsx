@@ -34,9 +34,9 @@ export default function PlayersPage() {
           <li>
             Proj: Game Score per game (John Hollinger) next season. Per-minute production over three
             seasons weighted 3-2-1, plus 500 league-average minutes so small samples don&apos;t run
-            wild, then one year of aging ({one(AGE_CURVE.at(21))} per 36 at 21,{" "}
-            {one(AGE_CURVE.at(33))} at 33; {AGE_CURVE.n} pairs). Without aging the backtest missed
-            by {BACKTEST_NO_AGE.modelMae.toFixed(2)}.
+            wild, times last season&apos;s minutes per game, then one year of aging (
+            {one(AGE_CURVE.at(21))} per 36 at 21, {one(AGE_CURVE.at(33))} at 33; {AGE_CURVE.n}{" "}
+            pairs). Without aging the backtest missed by {BACKTEST_NO_AGE.modelMae.toFixed(2)}.
           </li>
           <li>
             Worth: what that projection draws in salary on this season&apos;s market. Deal +/−:
