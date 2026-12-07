@@ -130,6 +130,19 @@ function card(
   };
 }
 
+/** Known nicknames the sources use in place of a first name. */
+const NICKNAMES: Record<string, string> = { bones: "nahshon" };
+const first = (k: string) => {
+  const f = k.split(" ")[0] ?? "";
+  return NICKNAMES[f] ?? f;
+};
+/** Two name keys for one person: same last name, one first name a short form of the other. */
+function samePlayer(a: string, b: string) {
+  if (a.split(" ").at(-1) !== b.split(" ").at(-1)) return false;
+  const [x, y] = [first(a), first(b)];
+  return x.startsWith(y) || y.startsWith(x);
+}
+
 const BOOKS = new Map<string, PlayerCard[]>();
 for (const t of NBA_TEAMS) {
   const src = (years.players as YearsRow[]).filter((p) => p.team === t.code);
@@ -143,10 +156,19 @@ for (const t of NBA_TEAMS) {
       p.freeAgency ?? undefined,
     ),
   );
-  const have = new Set(cards.filter((c) => !c.dead).map((c) => nameKey(c.name)));
+  // The two sources spell some names differently ("Ron Holland" / "Ronald Holland II", "Nic" /
+  // "Nicolas Claxton", "Bones" / "Nah'Shon Hyland"): same team, same last name and a first name
+  // that's a short form of the other is the same player.
+  const live = cards.filter((c) => !c.dead).map((c) => nameKey(c.name));
+  const have = new Set(live);
   const roster = contracts.teams.find((r) => r.team === t.code)?.players ?? [];
   for (const p of roster)
-    if (p.standard && p.salary && !have.has(nameKey(p.name)))
+    if (
+      p.standard &&
+      p.salary &&
+      !have.has(nameKey(p.name)) &&
+      !live.some((k) => samePlayer(k, nameKey(p.name)))
+    )
       cards.push(
         card(t.code, p.name, [{ season: SEASONS[0]!, salary: p.salary, status: "guaranteed" }]),
       );
