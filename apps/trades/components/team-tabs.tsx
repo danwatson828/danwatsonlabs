@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { teamColor } from "@/lib/team-brand";
 
 const TABS = [
-  { seg: "", label: "Overview" },
+  { seg: "", label: "Briefing" },
   { seg: "/roster", label: "Roster" },
   { seg: "/cap", label: "Cap & options" },
-  { seg: "/trade", label: "Trade builder" },
+  { seg: "/trade", label: "Trade lab" },
 ];
 
 export function TeamTabs({ code }: { code: string }) {

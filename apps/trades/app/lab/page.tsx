@@ -26,6 +26,18 @@ import {
   seasonLabel,
   STATS_SOURCE,
 } from "@/lib/players";
+import {
+  BACKTEST as SEASON_BACKTEST,
+  DRIFT,
+  MODEL,
+  PER_GS,
+  PLAYER_SD,
+  PRIOR_COEF,
+  PRIOR_R2,
+  PRIOR_SD,
+  REPLAY_SEASONS,
+  SEASON,
+} from "@/lib/season";
 
 export const metadata: Metadata = { title: "Model lab · Front Office" };
 
@@ -70,6 +82,10 @@ export default function LabPage() {
           tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
         />
       </div>
+
+      <InSeason />
+
+      <h2 className="text-lead font-semibold text-ink">Before the season: the roster model</h2>
 
       <LeagueSim teams={SIM_TEAMS} model={SIM_MODEL} />
 
@@ -421,5 +437,100 @@ function Scatter() {
         net 0
       </text>
     </svg>
+  );
+}
+
+/** The in-season forecast's parameters and its replay on finished seasons. */
+function InSeason() {
+  const perTeam = Math.round((2 * SEASON.played) / 30);
+  const near = SEASON_BACKTEST.reduce((best, r) =>
+    Math.abs(r.at - perTeam) < Math.abs(best.at - perTeam) ? r : best,
+  );
+  const params = [
+    {
+      label: "Home edge",
+      value: `${one(MODEL.edge)} pts`,
+      note: "Average home margin, three seasons before this one",
+    },
+    {
+      label: "One game's spread",
+      value: `±${one(MODEL.gameSd)} pts`,
+      note: "How far a margin lands from the two ratings plus the edge",
+    },
+    {
+      label: "Roster prior",
+      value: `R² ${PRIOR_R2.toFixed(2)}`,
+      note: `Final rating from top-8 Game Score (${PRIOR_COEF[1]!.toFixed(2)} per point) and last season's (${PRIOR_COEF[2]!.toFixed(2)}); misses by ±${one(PRIOR_SD)}`,
+    },
+    {
+      label: "Drift",
+      value: `±${one(DRIFT)} pts`,
+      note: "How far true strength moves between halves: injuries, trades, minutes",
+    },
+    {
+      label: "Trade slope",
+      value: `${PER_GS.toFixed(2)} pts`,
+      note: "Rating per point of top-8 Game Score, roster-only fit",
+    },
+    {
+      label: "Player miss",
+      value: `±${one(PLAYER_SD)} GS`,
+      note: "Spread of one player's projection miss: the ± on a trade",
+    },
+  ];
+  return (
+    <section id="forecast" className="flex scroll-mt-14 flex-col gap-3">
+      <h2 className="text-lead font-semibold text-ink">In season: the forecast on every page</h2>
+      <p className="max-w-3xl text-link text-body">
+        Results so far are banked. Each team&apos;s strength is the roster projection updated with
+        its opponent-adjusted margin, each weighted by how far it can be trusted; then the{" "}
+        {SEASON.upcoming} games left are played 10,000 times. To check it, the same forecast was
+        replayed on {REPLAY_SEASONS.length} finished seasons (
+        {REPLAY_SEASONS.map((s) => seasonLabel(s)).join(", ")}) from fixed points in the schedule,
+        with every number fitted only on seasons before, and scored on how each season ended.
+      </p>
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <th className="num">Games in</th>
+                <th className="num">Forecast miss</th>
+                <th className="num">Roster only</th>
+                <th className="num">Record pace</th>
+                <th className="num">80% range held</th>
+                <th className="num">Range width</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SEASON_BACKTEST.map((r) => (
+                <tr key={r.at} className={r === near ? "bg-accent-soft font-semibold" : undefined}>
+                  <td className="num">{r.at}</td>
+                  <td className="num">{one(r.model)}</td>
+                  <td className="num">{one(r.preseason)}</td>
+                  <td className="num">{r.pace === undefined ? "–" : one(r.pace)}</td>
+                  <td className="num">{Math.round(r.coverage * 100)}%</td>
+                  <td className="num">{one(r.width)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
+            Average miss of final wins, {near.teams} team-seasons per row. Record pace: today&apos;s
+            win rate times 82. Highlighted: closest to today ({perTeam} games). The ranges should
+            hold about 80% of the time; narrower ones would look sharper and be wrong more often.
+          </p>
+        </Panel>
+        <Panel title="What it's built from" bodyClass="grid gap-px bg-border sm:grid-cols-2">
+          {params.map((p) => (
+            <div key={p.label} className="flex flex-col gap-0.5 bg-panel p-2.5">
+              <span className="label">{p.label}</span>
+              <span className="text-link font-semibold tabular-nums text-ink">{p.value}</span>
+              <span className="text-footer text-muted-foreground">{p.note}</span>
+            </div>
+          ))}
+        </Panel>
+      </div>
+    </section>
   );
 }

@@ -20,6 +20,7 @@ import history from "../../../data/nba/games.json";
 import current from "../../../data/nba/season_games.json";
 import { NBA_TEAMS } from "@/lib/nba-teams";
 import { SIM_TEAMS, TEAM_POINTS } from "@/lib/model-lab";
+import { RANGE } from "@/lib/players";
 
 /**
  * The in-season forecast (docs/evals/season-sim-v1.md), fitted and checked at build time:
@@ -227,6 +228,8 @@ const PRIOR_FIT = priorFit(current.season);
 const ROSTER_FIT = rosterFit(current.season);
 /** Rating points per point of rotation Game Score: what a trade's change in strength is worth. */
 export const PER_GS = ROSTER_FIT.b;
+/** How far one player's projected Game Score misses, as a spread: what makes a trade uncertain. */
+export const PLAYER_SD = Math.sqrt(mean(RANGE.errors.map((e) => (e - mean(RANGE.errors)) ** 2)));
 export const PRIOR_SD = PRIOR_FIT.residSd;
 export const PRIOR_R2 = PRIOR_FIT.r2;
 export const PRIOR_COEF = PRIOR_FIT.coef;
@@ -283,6 +286,16 @@ export const FORECAST: Forecast = simulateRest(TEAMS_NOW, UPCOMING, MODEL, {
   seed: FORECAST_SEED,
 });
 const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
+
+/** What the roster alone said before the season: every game simulated from the prior. */
+export const PRESEASON: Forecast = simulateRest(
+  TEAMS_NOW.map((t) => ({ ...t, wins: 0, losses: 0, strength: t.prior })),
+  [...PLAYED.map(([d, h, a]) => [d, h, a] as const), ...UPCOMING],
+  { edge: EDGE, gameSd: GAME_SD },
+  { runs: FORECAST_RUNS, seed: FORECAST_SEED },
+);
+const PRE_BY_CODE = new Map(PRESEASON.teams.map((t) => [t.code, t]));
+export const preseasonOf = (code: string) => PRE_BY_CODE.get(code);
 export const forecastOf = (code: string) => BY_CODE.get(code);
 export const teamNow = (code: string) => NOW.get(code);
 
@@ -300,3 +313,8 @@ export function standingsOf(conference: string) {
 export const GAME_SPREAD = GAME_SD;
 export const LAST_RATING = (code: string) => LAST_SRS.get(code);
 export const HOME_EDGE = EDGE;
+
+/** A conference in seed order today, each team with its forecast. */
+export function conferenceTable(conference: string) {
+  return standingsOf(conference).map((t) => ({ ...t, forecast: BY_CODE.get(t.code)! }));
+}
