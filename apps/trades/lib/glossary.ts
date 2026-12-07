@@ -8,7 +8,7 @@ export interface Term {
   short: string;
   /** Longer explanation for the glossary page. */
   more?: string;
-  group: "Forecast" | "Players" | "Cap and tax" | "Contracts" | "Trades";
+  group: "Forecast" | "Players" | "Cap and tax" | "Contracts" | "Trades" | "Draft";
 }
 
 export const GLOSSARY = {
@@ -200,6 +200,81 @@ export const GLOSSARY = {
     short:
       "Probability the deal raises the team's strength, allowing for how far each player's projection can miss.",
     group: "Trades",
+  },
+  pickValue: {
+    term: "Pick value",
+    short:
+      "What a pick is worth: the average market value of four seasons from players taken at that slot (2003-2022 drafts), minus their rookie salaries, priced at today's market. Doesn't count years after the rookie deal.",
+    group: "Draft",
+  },
+  draftCapital: {
+    term: "Draft capital",
+    short:
+      "The pick value of every pick a team holds through 2033, weighted by the chance each one lands where it does and conveys to the team.",
+    group: "Draft",
+  },
+  expectedSlot: {
+    term: "Likely slot",
+    short:
+      "Where the pick lands on average across 2,000 simulated drafts: this season from the forecast and the lottery, later seasons with records drifting back toward .500 as they have since 2013.",
+    group: "Draft",
+  },
+  lottery: {
+    term: "Lottery",
+    short:
+      "The 14 teams that miss the playoffs draw for picks 1-4. The three worst records each have a 14% chance at No. 1; the worst can fall no further than No. 5.",
+    group: "Draft",
+  },
+  protected: {
+    term: "Protected pick",
+    short:
+      'A pick that stays with its team if it lands in a range. "Top-4 protected": the team keeps it at 1-4 and sends it at 5-30. Real deals usually roll the protection to the next year.',
+    group: "Draft",
+  },
+  conveys: {
+    term: "Conveys",
+    short: "The pick actually goes to the team that's owed it (it landed outside its protection).",
+    group: "Draft",
+  },
+  swap: {
+    term: "Pick swap",
+    short:
+      "The right to trade your pick for another team's in the same draft, used only when theirs is better. The other team still picks, just later.",
+    group: "Draft",
+  },
+  pool: {
+    term: "More / less favorable of",
+    short:
+      'Several teams\' picks are ranked by slot and handed out by rank: "the more favorable of BKN and DAL to WAS" means WAS gets whichever lands earlier.',
+    group: "Draft",
+  },
+  stepien: {
+    term: "Stepien rule",
+    short:
+      "A trade can't leave a team without a first-round pick in two straight future drafts (NBA By-Laws). Any team's first counts, but only one it's sure to get; a protected pick that may not convey doesn't.",
+    group: "Draft",
+  },
+  frozen: {
+    term: "Frozen pick",
+    short:
+      "A team over the second apron at season's end can't trade its first-round pick seven drafts later (CBA Art. VII §2(f)). Over again in two of the next four seasons, that pick drops to No. 30.",
+    group: "Draft",
+  },
+  sevenYears: {
+    term: "Seven-year limit",
+    short: "Picks can be traded at most seven drafts ahead (NBA rules). This season, through 2033.",
+    group: "Draft",
+  },
+  starterOdds: {
+    term: "Starter odds",
+    short:
+      "Share of players taken at this slot (2003-2022) who were starters, about the top 150 by Game Score, in their third or fourth season with 41+ games.",
+    group: "Draft",
+  },
+  bust: {
+    term: "Bust",
+    short: "Played under 100 NBA games in his first four seasons.",
+    group: "Draft",
   },
 } satisfies Record<string, Term>;
 

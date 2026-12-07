@@ -29,9 +29,9 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
         className="border-b border-t-4 bg-panel px-3 pt-2 md:px-4"
         style={{ borderTopColor: teamColor(code) }}
       >
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-2 md:pb-0">
           <div className="min-w-0">
-            <p className="text-footer text-muted-foreground">
+            <p className="hidden text-footer text-muted-foreground sm:block">
               {t.conference} · {t.division} ·{" "}
               {division.map((d, i) => (
                 <span key={d.code}>
@@ -44,10 +44,13 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
             </p>
             <h1 className="flex items-center gap-2 text-title font-semibold tracking-tight text-ink">
               <TeamLogo code={code} size={28} />
-              {t.name}
+              <span className="truncate">{t.name}</span>
+              <span className="sm:hidden">
+                <CapChip position={t.position} />
+              </span>
             </h1>
           </div>
-          <dl className="flex flex-wrap gap-x-6 gap-y-1 pb-1 text-link">
+          <dl className="grid w-full grid-cols-4 gap-x-3 gap-y-1 pb-1 text-link sm:flex sm:w-auto sm:flex-wrap sm:gap-x-6">
             {now && (
               <Fact
                 label="Record"
@@ -70,16 +73,18 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
               />
             )}
             <Fact
-              label="Payroll 26-27"
+              label="Payroll"
               value={m1(t.payroll)}
-              title="Team salary on the books this season, against the cap, tax and aprons."
+              title="Team salary on the books this season (2026-27), against the cap, tax and aprons."
             />
-            <div className="flex items-center">
+            <div className="hidden items-center sm:flex">
               <CapChip position={t.position} />
             </div>
           </dl>
         </div>
-        <TeamTabs code={code} />
+        <div className="hidden md:block">
+          <TeamTabs code={code} />
+        </div>
       </div>
       {children}
     </div>
@@ -88,7 +93,7 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
 
 function Fact({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col">
       <dt className="label">
         {title ? (
           <Tip tip={title} side="bottom" align="end">

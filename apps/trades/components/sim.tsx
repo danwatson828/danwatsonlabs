@@ -215,7 +215,7 @@ export function LeagueSim({ teams, model }: { teams: SimTeam[]; model: SimModel 
       bodyClass="grid gap-px bg-border lg:grid-cols-2"
     >
       {["East", "West"].map((c) => (
-        <div key={c} className="bg-panel">
+        <div key={c} className="min-w-0 overflow-x-auto bg-panel">
           <table className="dt">
             <thead>
               <tr>

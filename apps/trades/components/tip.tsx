@@ -1,8 +1,10 @@
 import { GLOSSARY, type TermKey } from "@/lib/glossary";
 
 /**
- * A term with its explanation on hover and keyboard focus. CSS only, so it works in server and
- * client components alike. Hidden tips use display: none so they never widen a scrolling table.
+ * A term with its explanation on hover, tap and keyboard focus. CSS only, so it works in server
+ * and client components alike. Hidden tips use display: none so they never widen a scrolling
+ * table. On a phone the bubble sits fixed above the tab bar, full width, so it never runs off
+ * the screen or gets clipped by a scrolling table.
  */
 export function Tip({
   tip,
@@ -53,7 +55,7 @@ export function TipText({
   return (
     <span
       role="tooltip"
-      className={`pointer-events-none absolute z-50 hidden w-64 rounded-md border border-ink bg-ink px-2.5 py-2 text-left text-footer font-normal normal-case leading-snug tracking-normal whitespace-normal text-background shadow-lg group-hover/tip:block group-focus-visible/tip:block group-focus/tip:block ${pos}`}
+      className={`pointer-events-none absolute z-50 hidden w-64 rounded-md border border-ink bg-ink px-2.5 py-2 text-left text-footer font-normal normal-case leading-snug tracking-normal whitespace-normal text-background shadow-lg group-hover/tip:block group-focus-visible/tip:block group-focus/tip:block ${pos} max-sm:fixed max-sm:inset-x-3 max-sm:top-auto max-sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-sm:m-0 max-sm:w-auto max-sm:translate-x-0 max-sm:text-link`}
     >
       {children}
     </span>

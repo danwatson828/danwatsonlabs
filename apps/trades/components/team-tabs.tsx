@@ -2,15 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { TEAM_TABS as TABS } from "@/lib/nav";
 import { teamColor } from "@/lib/team-brand";
-
-const TABS = [
-  { seg: "", label: "Briefing" },
-  { seg: "/roster", label: "Roster" },
-  { seg: "/cap", label: "Cap & tax" },
-  { seg: "/trade", label: "Trade lab" },
-  { seg: "/calendar", label: "Calendar" },
-];
 
 export function TeamTabs({ code }: { code: string }) {
   const path = usePathname();

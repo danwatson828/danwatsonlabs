@@ -3,7 +3,14 @@ import { GLOSSARY, type Term } from "@/lib/glossary";
 
 export const metadata: Metadata = { title: "Glossary · Front Office" };
 
-const GROUPS: Term["group"][] = ["Forecast", "Players", "Contracts", "Cap and tax", "Trades"];
+const GROUPS: Term["group"][] = [
+  "Forecast",
+  "Players",
+  "Contracts",
+  "Cap and tax",
+  "Trades",
+  "Draft",
+];
 
 /** Every term the site uses, defined once: the tooltips read from the same list. */
 export default function GlossaryPage() {

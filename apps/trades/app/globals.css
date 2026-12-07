@@ -59,11 +59,12 @@
 }
 
 /* A boxed area of the screen with a small label on top. */
+/* min-w-0: a panel in a grid or flex row shrinks to the screen; wide tables scroll inside it. */
 @utility panel {
-  @apply rounded-md border bg-panel;
+  @apply min-w-0 rounded-md border bg-panel;
 }
 @utility panel-head {
-  @apply flex items-center justify-between gap-3 border-b px-2.5 py-1.5 text-label font-semibold uppercase text-muted-foreground;
+  @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-2.5 py-1.5 text-label font-semibold uppercase text-muted-foreground;
 }
 /* Small all-caps label over a number. */
 @utility label {
@@ -87,6 +88,21 @@
   & th.num,
   & td.num {
     @apply text-right tabular-nums;
+  }
+}
+/* On a phone a wide table scrolls inside its panel instead of widening the page. Tooltips are
+   fixed on a phone (see TipText), so the scroll box doesn't clip them. */
+@media (width < 40rem) {
+  .panel > div:has(> table),
+  .panel > div > div:has(> table) {
+    overflow-x: auto;
+  }
+  /* The first column (usually the player) stays put while the numbers scroll. */
+  .dt :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-panel);
   }
 }
 /* A small status tag: always words, color only as a second cue. */
