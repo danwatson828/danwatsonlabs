@@ -1,0 +1,7149 @@
+{
+ "source": "Spotrac, NBA future draft picks",
+ "sourceUrl": "https://www.spotrac.com/nba/draft/future",
+ "asOf": "2026-12-07",
+ "exportedAt": "2026-12-07T22:57:17Z",
+ "sha256": "4dec2095aa69573d72814a1e9305781d703cc162bad84357bc86a754f17015e0",
+ "years": [
+  2027,
+  2028,
+  2029,
+  2030,
+  2031,
+  2032,
+  2033
+ ],
+ "picks": [
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "ATL",
+   "text": "Owed to SAS",
+   "terms": {
+    "type": "owed",
+    "to": "SAS"
+   },
+   "holders": [
+    "ATL",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "BOS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "BKN",
+   "text": "Rights: BKN, HOU \u00b7 Or swap with HOU (via HOU swap for BKN)",
+   "terms": {
+    "type": "swap",
+    "holder": "HOU",
+    "with": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "CLE",
+   "text": "Least favorable of CLE, MIN and UTA then others to MEM and UTA (via UTA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-1-CLE-MIN-UTA",
+    "members": [
+     {
+      "team": "CLE"
+     },
+     {
+      "team": "MIN"
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "CLE",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "DAL",
+   "text": "Rights: DAL, CHA \u00b7 If 1-2 \u00b7 If 3-30",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "DAL",
+      "from": 1,
+      "to": 2
+     },
+     {
+      "team": "CHA",
+      "from": 3,
+      "to": 30
+     }
+    ]
+   },
+   "holders": [
+    "CHA",
+    "DAL"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "DEN",
+   "text": "Rights: DEN, OKC \u00b7 If 1-5 \u00b7 If 6-30",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "DEN",
+      "from": 1,
+      "to": 5
+     },
+     {
+      "team": "OKC",
+      "from": 6,
+      "to": 30
+     }
+    ]
+   },
+   "holders": [
+    "DEN",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "GSW",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "GSW"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "HOU",
+   "text": "Rights: HOU, BKN \u00b7 Or swap with BKN (via HOU swap for BKN)",
+   "terms": {
+    "type": "swap",
+    "holder": "HOU",
+    "with": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "LAC",
+   "text": "Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)",
+   "terms": {
+    "type": "swap",
+    "holder": "LAC",
+    "with": "TOR",
+    "mirrored": true
+   },
+   "holders": [
+    "LAC",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "LAL",
+   "text": "Rights: LAL, MEM \u00b7 If 1-4 \u00b7 If 5-30 (via UTA)",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "LAL",
+      "from": 1,
+      "to": 4
+     },
+     {
+      "team": "MEM",
+      "from": 5,
+      "to": 30
+     }
+    ]
+   },
+   "holders": [
+    "LAL",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "MEM",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "MIA",
+   "text": "Rights: MIA, CHA \u00b7 If 1-14 \u00b7 If 15-30",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "MIA",
+      "from": 1,
+      "to": 14
+     },
+     {
+      "team": "CHA",
+      "from": 15,
+      "to": 30
+     }
+    ]
+   },
+   "holders": [
+    "CHA",
+    "MIA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "MIL",
+   "text": "Least favorable of MIL and NOP then other to NOP (via NOP)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-1-MIL-NOP",
+    "members": [
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "NOP"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "NOP"
+     },
+     {
+      "place": 2,
+      "team": "ATL"
+     }
+    ]
+   },
+   "holders": [
+    "ATL",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "MIN",
+   "text": "Second most favorable of CLE, MIN and UTA then others to MEM and PHX",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-1-CLE-MIN-UTA",
+    "members": [
+     {
+      "team": "CLE"
+     },
+     {
+      "team": "MIN"
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "MIN",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "NOP",
+   "text": "Most favorable of MIL and NOP then other to ATL",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-1-MIL-NOP",
+    "members": [
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "NOP"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "NOP"
+     },
+     {
+      "place": 2,
+      "team": "ATL"
+     }
+    ]
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "NYK",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "OKC",
+   "text": "Two most favorable of DEN 6-30, LAC and OKC (via OKC swap for LAC)",
+   "terms": {
+    "type": "complex",
+    "holder": "LAC",
+    "why": "pool: place 2 claimed twice"
+   },
+   "holders": [
+    "LAC",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "ORL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ORL"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "PHX",
+   "text": "(via BKN)",
+   "terms": {
+    "type": "owed",
+    "to": "HOU"
+   },
+   "holders": [
+    "HOU",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "SAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "SAS",
+   "text": "If 1-16 \u00b7 If 17-30 (via SAC)",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "SAC",
+      "from": 1,
+      "to": 16
+     },
+     {
+      "team": "OKC",
+      "from": 17,
+      "to": 30
+     }
+    ]
+   },
+   "holders": [
+    "OKC",
+    "SAC",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "TOR",
+   "text": "Rights: TOR, LAC \u00b7 LAC right to swap",
+   "terms": {
+    "type": "swap",
+    "holder": "LAC",
+    "with": "TOR"
+   },
+   "holders": [
+    "LAC",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "UTA",
+   "text": "Most favorable of CLE, MIN and UTA then others to PHX and UTA (via UTA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-1-CLE-MIN-UTA",
+    "members": [
+     {
+      "team": "CLE"
+     },
+     {
+      "team": "MIN"
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "MEM",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 1,
+   "original": "WAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "ATL",
+   "text": "(via BOS to MEM to POR)",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "BOS",
+   "text": "More favorable of BKN and DAL to WAS then other to DET",
+   "terms": {
+    "type": "complex",
+    "holder": "WAS",
+    "why": "terms name other teams' picks"
+   },
+   "holders": [
+    "BOS",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "BKN",
+   "text": "More favorable of BKN and DAL to WAS then other to DET",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-BKN-DAL",
+    "members": [
+     {
+      "team": "BKN"
+     },
+     {
+      "team": "DAL"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "WAS"
+     },
+     {
+      "place": 2,
+      "team": "MIL"
+     }
+    ]
+   },
+   "holders": [
+    "BKN",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "CHA",
+   "text": "OKC If SAS is 1-16, SAC If SAS is 17-30",
+   "terms": {
+    "type": "complex",
+    "holder": "CHA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "CHA",
+    "OKC",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "CHI",
+   "text": "(via WAS to NOP to WAS to DAL)",
+   "terms": {
+    "type": "owed",
+    "to": "OKC"
+   },
+   "holders": [
+    "CHI",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "CLE",
+   "text": "(via ATL to MIN)",
+   "terms": {
+    "type": "owed",
+    "to": "CHI"
+   },
+   "holders": [
+    "CHI",
+    "CLE"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "DAL",
+   "text": "Less favorable of BKN and DAL to MIL then other to WAS (via DET)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-BKN-DAL",
+    "members": [
+     {
+      "team": "BKN"
+     },
+     {
+      "team": "DAL"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "WAS"
+     },
+     {
+      "place": 2,
+      "team": "MIL"
+     }
+    ]
+   },
+   "holders": [
+    "DAL",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "DEN",
+   "text": "(via CLE to CHI to BOS)",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "DEN",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "GSW",
+   "text": "Least favorable of GSW and PHX to WAS then other to PHI (via WAS to PHI)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-GSW-PHX",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "PHI"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     }
+    ]
+   },
+   "holders": [
+    "GSW",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "HOU",
+   "text": "Second most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-HOU-IND-MIA-OKC",
+    "members": [
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "MIA"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "PHI"
+     },
+     {
+      "place": 2,
+      "team": "NYK"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     },
+     {
+      "place": 4,
+      "team": "MIA"
+     }
+    ]
+   },
+   "holders": [
+    "HOU",
+    "NOP"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "IND",
+   "text": "Third most favorable of HOU, IND, MIA and OKC to NYK; then others to PHI and SAS (via HOU to DET to UTA to OKC)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-HOU-IND-MIA-OKC",
+    "members": [
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "MIA"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "PHI"
+     },
+     {
+      "place": 2,
+      "team": "NYK"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     },
+     {
+      "place": 4,
+      "team": "MIA"
+     }
+    ]
+   },
+   "holders": [
+    "IND",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "LAC",
+   "text": "(via ATL to LAC)",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "LAC",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "LAL",
+   "text": "If LAL does not convey 1st to UTA in 2027 or to BKN",
+   "terms": {
+    "type": "complex",
+    "holder": "UTA",
+    "why": "unread condition: If LAL does not convey 1st to UTA in 2027 or to BKN"
+   },
+   "holders": [
+    "LAL",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "MEM",
+   "text": "(via LAC to HOU)",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "MIA",
+   "text": "Most favorable of HOU, IND, MIA and OKC to PHI; then others to NYK and SAS (via HOU to DET to UTA to OKC)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-HOU-IND-MIA-OKC",
+    "members": [
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "MIA"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "PHI"
+     },
+     {
+      "place": 2,
+      "team": "NYK"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     },
+     {
+      "place": 4,
+      "team": "MIA"
+     }
+    ]
+   },
+   "holders": [
+    "MIA",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "MIL",
+   "text": "(via PHI to DET)",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIL"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "MIN",
+   "text": "(via HOU to OKC to NYK)",
+   "terms": {
+    "type": "owed",
+    "to": "POR"
+   },
+   "holders": [
+    "MIN",
+    "POR"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "NOP",
+   "text": "More favorable of NOP and POR to CHA then other to POR (via POR)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-NOP-POR",
+    "members": [
+     {
+      "team": "NOP"
+     },
+     {
+      "team": "POR"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHA"
+     },
+     {
+      "place": 2,
+      "team": "POR"
+     }
+    ]
+   },
+   "holders": [
+    "CHA",
+    "NOP"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "NYK",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NYK"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "OKC",
+   "text": "Least favorable of HOU, IND, MIA and OKC then others to NYK, PHI and SAS (via HOU to DET to OKC; via UTA to SAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-HOU-IND-MIA-OKC",
+    "members": [
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "MIA"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "PHI"
+     },
+     {
+      "place": 2,
+      "team": "NYK"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     },
+     {
+      "place": 4,
+      "team": "MIA"
+     }
+    ]
+   },
+   "holders": [
+    "MIA",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "ORL",
+   "text": "More favorable of BOS and UTA then other to CHA (via BOS to ORL to BOS to ORL)",
+   "terms": {
+    "type": "complex",
+    "holder": "UTA",
+    "why": "terms name other teams' picks"
+   },
+   "holders": [
+    "ORL",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "PHI",
+   "text": "(via LAC) Second most favorable of (i) PHL, (ii) more favorable of GOS and PHX (via WAS) and (iii) most favorable of OKC, HOU, IND and MIA (via HOU to DET to OKC; via IND and MIA to OKC)",
+   "terms": {
+    "type": "complex",
+    "holder": "CHA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "CHA",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "PHX",
+   "text": "Most favorable of GSW and PHX to PHI then other to WAS (via WAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-GSW-PHX",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "PHI"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     }
+    ]
+   },
+   "holders": [
+    "PHI",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "POR",
+   "text": "If POR 56-60 then less favorable of NOP and POR 56-60 (via POR to BOS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2027-2-NOP-POR",
+    "members": [
+     {
+      "team": "NOP"
+     },
+     {
+      "team": "POR"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHA"
+     },
+     {
+      "place": 2,
+      "team": "POR"
+     }
+    ],
+    "absorbed": true
+   },
+   "holders": [
+    "HOU",
+    "POR"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "SAC",
+   "text": "Rights: OKC, SAC \u00b7 OKC If SAS is 1-16, SAC If SAS is 17-30",
+   "terms": {
+    "type": "complex",
+    "holder": "SAC",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "OKC",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "SAS",
+   "text": "More favorable SAS and least favorable of HOU, IND, MIA and OKC then others to NYK and PHI (via HOU to DET to OKC; via UTA to SAS)",
+   "terms": {
+    "type": "complex",
+    "holder": "SAS",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "UTA",
+   "text": "(via CLE) or to NOP if IND does not convey 1st to NOP by 2027",
+   "terms": {
+    "type": "complex",
+    "holder": "IND",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "IND",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2027,
+   "round": 2,
+   "original": "WAS",
+   "text": "(via HOU to OKC)",
+   "terms": {
+    "type": "owed",
+    "to": "NYK"
+   },
+   "holders": [
+    "NYK",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "ATL",
+   "text": "More favorable of (i) ATL and less favorable (ii) CLE and UTA then other to CLE (via ATL swap for CLE or UTA)",
+   "terms": {
+    "type": "complex",
+    "holder": "ATL",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "BOS",
+   "text": "Rights: BOS, SAS \u00b7 If 1 \u00b7 Or swap 2-30 with SAS (via SAS swap for BOS)",
+   "terms": {
+    "type": "swap",
+    "holder": "SAS",
+    "with": "BOS",
+    "from": 2,
+    "to": 30
+   },
+   "holders": [
+    "BOS",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "BKN",
+   "text": "Two most favorable of BKN, PHI 9-30 and PHX (via BKN swap for PHX) Or swap with NYK",
+   "terms": {
+    "type": "swap",
+    "holder": "BKN",
+    "with": "NYK",
+    "mirrored": true
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "CHA",
+   "text": "Rights: CHA, MIN \u00b7 Or swap for MIN (via CHA swap for MIN)",
+   "terms": {
+    "type": "swap",
+    "holder": "CHA",
+    "with": "MIN"
+   },
+   "holders": [
+    "CHA",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "CLE",
+   "text": "Least favorable of CLE, ATL and UTA (via UTH swap for CLE; via ATL swap for CLE or UTH)",
+   "terms": {
+    "type": "complex",
+    "holder": "CLE",
+    "why": "pool: no team named for place 1"
+   },
+   "holders": [
+    "CLE"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "DAL",
+   "text": "Rights: DAL, OKC \u00b7 Or swap with OKC (via OKC swap for DAL)",
+   "terms": {
+    "type": "swap",
+    "holder": "OKC",
+    "with": "DAL"
+   },
+   "holders": [
+    "DAL",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "DEN",
+   "text": "Rights: DEN, OKC \u00b7 If 1-5 if not already settled with OKC \u00b7 If 6-30 if not already settled",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "DEN",
+      "from": 1,
+      "to": 5
+     },
+     {
+      "team": "OKC",
+      "from": 6,
+      "to": 30
+     }
+    ],
+    "unlessSettled": true
+   },
+   "holders": [
+    "DEN",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "GSW",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "GSW"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "HOU",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "HOU"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "LAC",
+   "text": "(via PHI)",
+   "terms": {
+    "type": "owed",
+    "to": "BOS"
+   },
+   "holders": [
+    "BOS",
+    "LAC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "LAL",
+   "text": "Least favorable of LAL and more favorable or CLE and UTA then other to UTA (via UTA swap for CLE and LAL)",
+   "terms": {
+    "type": "complex",
+    "holder": "LAL",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "LAL"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "MEM",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "MIA",
+   "text": "Rights: MIA, CHA \u00b7 If MIA does not convey 1st to CHA in 2027",
+   "terms": {
+    "type": "conditional",
+    "to": "CHA",
+    "if": {
+     "on": {
+      "year": 2027,
+      "original": "MIA",
+      "to": "CHA"
+     },
+     "conveyed": false
+    }
+   },
+   "holders": [
+    "CHA",
+    "MIA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "MIL",
+   "text": "Rights: MIL, POR \u00b7 Or swap with POR (via POR swap for MIL)",
+   "terms": {
+    "type": "swap",
+    "holder": "POR",
+    "with": "MIL"
+   },
+   "holders": [
+    "MIL",
+    "POR"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "MIN",
+   "text": "Rights: MIN, CHA \u00b7 Or swap with CHA (via CHA swap for MIN)",
+   "terms": {
+    "type": "swap",
+    "holder": "CHA",
+    "with": "MIN"
+   },
+   "holders": [
+    "CHA",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "NYK",
+   "text": "Rights: NYK, BKN \u00b7 Or swap with BKN (via BKN swap for NYK)",
+   "terms": {
+    "type": "swap",
+    "holder": "BKN",
+    "with": "NYK"
+   },
+   "holders": [
+    "BKN",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "OKC",
+   "text": "Rights: OKC, DAL \u00b7 Or swap with DAL (via OKC swap for DAL)",
+   "terms": {
+    "type": "swap",
+    "holder": "OKC",
+    "with": "DAL"
+   },
+   "holders": [
+    "DAL",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "ORL",
+   "text": "(via MEM)",
+   "terms": {
+    "type": "owed",
+    "to": "POR"
+   },
+   "holders": [
+    "ORL",
+    "POR"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "PHI",
+   "text": "Rights: PHI, BKN \u00b7 If 1-8 or LAC or BOS (via BOS swap for LAC or PHI 1-8) \u00b7 If 9-30",
+   "terms": {
+    "type": "complex",
+    "holder": "PHI",
+    "why": "unread condition: If 1-8 or LAC or BOS"
+   },
+   "holders": [
+    "BKN",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "PHX",
+   "text": "Least Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX)",
+   "terms": {
+    "type": "complex",
+    "holder": "PHX",
+    "why": "pool: no team named for place 1"
+   },
+   "holders": [
+    "PHX"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "POR",
+   "text": "Rights: POR, MIL \u00b7 or swap with MIL",
+   "terms": {
+    "type": "swap",
+    "holder": "POR",
+    "with": "MIL",
+    "mirrored": true
+   },
+   "holders": [
+    "MIL",
+    "POR"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "SAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "SAS",
+   "text": "Rights: SAS, BOS \u00b7 Or swap with BOS 2-30 (via SAS swap for BOS)",
+   "terms": {
+    "type": "swap",
+    "holder": "SAS",
+    "with": "BOS",
+    "from": 2,
+    "to": 30
+   },
+   "holders": [
+    "BOS",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "UTA",
+   "text": "Most favorable of LAL and more favorable or CLE and UTA then other to LAL (via UTA swap for CLE and LAL)",
+   "terms": {
+    "type": "complex",
+    "holder": "UTA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 1,
+   "original": "WAS",
+   "text": "Most Favorable of WAS and BKN, PHI 9-30 and PHX (via BKN and WAS swap for PHX) or swap for MIL or POR",
+   "terms": {
+    "type": "complex",
+    "holder": "WAS",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "ATL",
+   "text": "(via GSW)",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "ATL",
+    "BKN"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "BOS",
+   "text": "If 31-45 if BOS is 1 in 2028 \u00b7 If 46-60 (via ORL to PHX)",
+   "terms": {
+    "type": "complex",
+    "holder": "BOS",
+    "why": "unread condition: If 31-45 if BOS is 1 in 2028"
+   },
+   "holders": [
+    "BOS",
+    "NYK",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "CHA",
+   "text": "More favorable of CHA and LAC then other to DET (via LAC to CHA to DAL)",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-CHA-LAC",
+    "members": [
+     {
+      "team": "CHA"
+     },
+     {
+      "team": "LAC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHA"
+     },
+     {
+      "place": 2,
+      "team": "DET"
+     }
+    ]
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "CHI",
+   "text": "Most favorable of CHI, IND and PHX then others to IND and NYK",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-CHI-IND-PHX",
+    "members": [
+     {
+      "team": "CHI"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "IND"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     }
+    ]
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "CLE",
+   "text": "Owed to UTA",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "CLE",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "DAL",
+   "text": "(via SAC to IND)",
+   "terms": {
+    "type": "owed",
+    "to": "LAC"
+   },
+   "holders": [
+    "DAL",
+    "LAC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "DEN",
+   "text": "Rights: DEN, WAS \u00b7 If 31-33 \u00b7 If 34-60 (via SAS to SAC)",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "DEN",
+      "from": 31,
+      "to": 33
+     },
+     {
+      "team": "WAS",
+      "from": 34,
+      "to": 60
+     }
+    ]
+   },
+   "holders": [
+    "DEN",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "DET",
+   "text": "Rights: DET, PHI \u00b7 Least favorable of DET 31-55, CHA, LAC, MIA and NYK to UTA then others to DET \u00b7 If 56-60",
+   "terms": {
+    "type": "complex",
+    "holder": "DET",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "DET",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "GSW",
+   "text": "Two least favorable of GSW, MIL and OKC to PHI then other to BOS (via POR to WAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-GSW-MIL-OKC",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "BOS"
+     },
+     {
+      "place": 2,
+      "team": "PHI"
+     },
+     {
+      "place": 3,
+      "team": "PHI"
+     }
+    ]
+   },
+   "holders": [
+    "GSW",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "HOU",
+   "text": "(via HOU to ATL to HOU)",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "IND",
+   "text": "Middle Pick of CHI, IND and PHX then others to CHI and NYK",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-CHI-IND-PHX",
+    "members": [
+     {
+      "team": "CHI"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "IND"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     }
+    ],
+    "absorbed": true
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "LAC",
+   "text": "Least favorable of CHA and LAC then other to CHA (via LAC to CHA to DAL)",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-CHA-LAC",
+    "members": [
+     {
+      "team": "CHA"
+     },
+     {
+      "team": "LAC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHA"
+     },
+     {
+      "place": 2,
+      "team": "DET"
+     }
+    ]
+   },
+   "holders": [
+    "DET",
+    "LAC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "LAL",
+   "text": "Less favorable of LAL and WAS then other to ORL (via LAL to WAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-LAL-WAS",
+    "members": [
+     {
+      "team": "LAL"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "ORL"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     }
+    ]
+   },
+   "holders": [
+    "LAL",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "MEM",
+   "text": "(via PHX)",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "MIA",
+   "text": "If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027",
+   "terms": {
+    "type": "complex",
+    "holder": "DET",
+    "why": "unread condition: If DAL conveys 1st to CHA in 2027(via SAS to DAL to DET) or to CHA if DAL does not convey 1st to CHA in 2027"
+   },
+   "holders": [
+    "DET",
+    "MIA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "MIL",
+   "text": "Most favorable of GSW, MIL and OKC (via BKN to HOU to OKC to PHI)",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-GSW-MIL-OKC",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "BOS"
+     },
+     {
+      "place": 2,
+      "team": "PHI"
+     },
+     {
+      "place": 3,
+      "team": "PHI"
+     }
+    ]
+   },
+   "holders": [
+    "BOS",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "MIN",
+   "text": "(via SAS)",
+   "terms": {
+    "type": "owed",
+    "to": "DEN"
+   },
+   "holders": [
+    "DEN",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "NOP",
+   "text": "Owed to SAS",
+   "terms": {
+    "type": "owed",
+    "to": "SAS"
+   },
+   "holders": [
+    "NOP",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "NYK",
+   "text": "Owed to UTA",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "NYK",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "OKC",
+   "text": "Two least favorable of GSW, MIL and OKC to PHI then other to BOS",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-GSW-MIL-OKC",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "OKC"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "BOS"
+     },
+     {
+      "place": 2,
+      "team": "PHI"
+     },
+     {
+      "place": 3,
+      "team": "PHI"
+     }
+    ]
+   },
+   "holders": [
+    "OKC",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "ORL",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "PHI",
+   "text": "Rights: PHI, BKN \u00b7 PHI pick if PHI conveys second 1st to BKN by 2028; BKN pick if PHI does not convey second 1st to BKN by 2028",
+   "terms": {
+    "type": "complex",
+    "holder": "PHI",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "BKN",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "PHX",
+   "text": "Less favorable of CHI, IND and PHX then others to CHI and IND (via IND)",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-CHI-IND-PHX",
+    "members": [
+     {
+      "team": "CHI"
+     },
+     {
+      "team": "IND"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "IND"
+     },
+     {
+      "place": 3,
+      "team": "NYK"
+     }
+    ]
+   },
+   "holders": [
+    "NYK",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "POR",
+   "text": "Rights: POR, CHI \u00b7 (via CHI to SAC to MEM)",
+   "terms": {
+    "type": "complex",
+    "holder": "POR",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "CHI",
+    "POR"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "SAC",
+   "text": "(via CHI to SAC to MEM)",
+   "terms": {
+    "type": "owed",
+    "to": "POR"
+   },
+   "holders": [
+    "POR",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "UTA",
+   "text": "(via OKC)",
+   "terms": {
+    "type": "owed",
+    "to": "SAC"
+   },
+   "holders": [
+    "SAC",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2028,
+   "round": 2,
+   "original": "WAS",
+   "text": "More favorable of LAL and WAS to ORL then other to WAS",
+   "terms": {
+    "type": "pool",
+    "pool": "2028-2-LAL-WAS",
+    "members": [
+     {
+      "team": "LAL"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "ORL"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     }
+    ]
+   },
+   "holders": [
+    "ORL",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "ATL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "BOS",
+   "text": "Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-BOS-MIL-POR",
+    "members": [
+     {
+      "team": "BOS"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "POR"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "POR"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     },
+     {
+      "place": 3,
+      "team": "POR"
+     }
+    ]
+   },
+   "holders": [
+    "BOS",
+    "POR"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "CHA",
+   "text": "Least favorable of CHA or CLE, MIN 6-30 and UTA (via CHA swap to PHX)",
+   "terms": {
+    "type": "complex",
+    "holder": "PHX",
+    "why": "pool: no team named for place 1"
+   },
+   "holders": [
+    "CHA",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "CLE",
+   "text": "Least favorable of CLE, MIN 6-30 and UTA to PHX then others to UTA (via UTA to PHX)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-CLE-MIN-UTA",
+    "members": [
+     {
+      "team": "CLE"
+     },
+     {
+      "team": "MIN",
+      "from": 6,
+      "to": 30
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "UTA"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "CHA",
+    "CLE"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "DAL",
+   "text": "Two most favorable of BKN, DAL and PHX to HOU then other to BKN",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-BKN-DAL-PHX",
+    "members": [
+     {
+      "team": "BKN"
+     },
+     {
+      "team": "DAL"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "HOU"
+     },
+     {
+      "place": 2,
+      "team": "HOU"
+     },
+     {
+      "place": 3,
+      "team": "BKN"
+     }
+    ]
+   },
+   "holders": [
+    "DAL",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "DEN",
+   "text": "Rights: DEN, OKC \u00b7 If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2027 \u00b7 If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2027",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "DEN",
+      "from": 1,
+      "to": 5
+     },
+     {
+      "team": "OKC",
+      "from": 6,
+      "to": 30
+     }
+    ],
+    "unlessSettled": true,
+    "simplified": true
+   },
+   "holders": [
+    "DEN",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "GSW",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "GSW"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "HOU",
+   "text": "Least favorable of DAL HOU and PHX then others to HOU",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-DAL-HOU-PHX",
+    "members": [
+     {
+      "team": "DAL"
+     },
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "HOU"
+     },
+     {
+      "place": 2,
+      "team": "HOU"
+     },
+     {
+      "place": 3,
+      "team": "BKN"
+     }
+    ]
+   },
+   "holders": [
+    "BKN",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "IND",
+   "text": "FORFEIT",
+   "terms": {
+    "type": "forfeited"
+   },
+   "holders": [
+    "IND",
+    "LAC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "LAC",
+   "text": "Rights: LAC, PHI \u00b7 If 1-3 \u00b7 Or swap 4-30 with PHI (via PHI swap for LAC)",
+   "terms": {
+    "type": "swap",
+    "holder": "PHI",
+    "with": "LAC",
+    "from": 4,
+    "to": 30
+   },
+   "holders": [
+    "LAC",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "LAL",
+   "text": "Owed to DAL",
+   "terms": {
+    "type": "owed",
+    "to": "DAL"
+   },
+   "holders": [
+    "DAL",
+    "LAL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "MEM",
+   "text": "Rights: MEM, ORL \u00b7 Or swap for ORL 3-30 (via MEM swap for ORL)",
+   "terms": {
+    "type": "swap",
+    "holder": "MEM",
+    "with": "ORL",
+    "from": 3,
+    "to": 30
+   },
+   "holders": [
+    "MEM",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "MIA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIA"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "MIL",
+   "text": "Most and least favorable of BOS, MIL and POR to POR then other to WAS (via BOS to POR; via MIL to POR; via POR to WAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-BOS-MIL-POR",
+    "members": [
+     {
+      "team": "BOS"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "POR"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "POR"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     },
+     {
+      "place": 3,
+      "team": "POR"
+     }
+    ]
+   },
+   "holders": [
+    "MIL",
+    "POR"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "MIN",
+   "text": "Rights: MIN, UTA \u00b7 If 1-5 \u00b7 If 6-30 then two most favorable of CLE, MIN 6-30 and UTA then other to PHX",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-CLE-MIN-UTA",
+    "members": [
+     {
+      "team": "CLE"
+     },
+     {
+      "team": "MIN",
+      "from": 6,
+      "to": 30
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "UTA"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ],
+    "absorbed": true
+   },
+   "holders": [
+    "MIN",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "NYK",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "ORL",
+   "text": "Rights: ORL, MEM \u00b7 If 1-2 or swap 3-30 with MEM (via MEM swap for ORL",
+   "terms": {
+    "type": "swap",
+    "holder": "MEM",
+    "with": "ORL",
+    "from": 3,
+    "to": 30,
+    "mirrored": true
+   },
+   "holders": [
+    "MEM",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "PHI",
+   "text": "Rights: PHI, LAC \u00b7 Or swap with LAC 4-30 (via PHI swap for LAC)",
+   "terms": {
+    "type": "swap",
+    "holder": "PHI",
+    "with": "LAC",
+    "from": 4,
+    "to": 30
+   },
+   "holders": [
+    "LAC",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "PHX",
+   "text": "Two most favorable of BKN, DAL and PHX to HOU then other to BKN",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-BKN-DAL-PHX",
+    "members": [
+     {
+      "team": "BKN"
+     },
+     {
+      "team": "DAL"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "HOU"
+     },
+     {
+      "place": 2,
+      "team": "HOU"
+     },
+     {
+      "place": 3,
+      "team": "BKN"
+     }
+    ]
+   },
+   "holders": [
+    "HOU",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "POR",
+   "text": "Second most favorable of BOS, POR and MIL then others to POR (via BOS to POR; via MIL to POR; via POR to WAS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-BOS-MIL-POR",
+    "members": [
+     {
+      "team": "BOS"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "POR"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "POR"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     },
+     {
+      "place": 3,
+      "team": "POR"
+     }
+    ]
+   },
+   "holders": [
+    "POR",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "SAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "UTA",
+   "text": "Two most favorable of CLE, MIN 6-30 and UTA then other to CHA",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-1-CLE-MIN-UTA",
+    "members": [
+     {
+      "team": "CLE"
+     },
+     {
+      "team": "MIN",
+      "from": 6,
+      "to": 30
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "UTA"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 1,
+   "original": "WAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "ATL",
+   "text": "More favorable of ATL and MIA the other to OKC (via OKC)",
+   "terms": {
+    "type": "complex",
+    "holder": "CHA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "ATL",
+    "CHA"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "BOS",
+   "text": "Owed to OKC",
+   "terms": {
+    "type": "owed",
+    "to": "OKC"
+   },
+   "holders": [
+    "BOS",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "CLE",
+   "text": "Owed to ATL",
+   "terms": {
+    "type": "owed",
+    "to": "ATL"
+   },
+   "holders": [
+    "ATL",
+    "CLE"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "DAL",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "DAL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "DEN",
+   "text": "If DEN conveys 1st to OKC by 2029",
+   "terms": {
+    "type": "complex",
+    "holder": "CHA",
+    "why": "conditional pick without two rights holders"
+   },
+   "holders": [
+    "CHA",
+    "DEN"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "DET",
+   "text": "Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-2-DET-MIL-NYK",
+    "members": [
+     {
+      "team": "DET"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "NYK"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "DET"
+     },
+     {
+      "place": 2,
+      "team": "DET"
+     },
+     {
+      "place": 3,
+      "team": "SAC"
+     }
+    ]
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "GSW",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "GSW"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "HOU",
+   "text": "(via OKC to WAS)",
+   "terms": {
+    "type": "owed",
+    "to": "DAL"
+   },
+   "holders": [
+    "DAL",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "IND",
+   "text": "Less favorable of IND and WAS to POR then other to IND (via NYK)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-2-IND-WAS",
+    "members": [
+     {
+      "team": "IND"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "IND"
+     },
+     {
+      "place": 2,
+      "team": "POR"
+     }
+    ]
+   },
+   "holders": [
+    "IND",
+    "POR"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "LAC",
+   "text": "(via PHI)",
+   "terms": {
+    "type": "owed",
+    "to": "SAS"
+   },
+   "holders": [
+    "LAC",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "LAL",
+   "text": "Owed to WAS",
+   "terms": {
+    "type": "owed",
+    "to": "WAS"
+   },
+   "holders": [
+    "LAL",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "MEM",
+   "text": "(via PHX)",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "MIA",
+   "text": "Less favorable of ATL and MIA the other to CHA (via OKC)",
+   "terms": {
+    "type": "complex",
+    "holder": "OKC",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "MIA",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "MIL",
+   "text": "Two most favorable of DET, MIL and NYK then other to SAC (via MIL to BRK to DET; via NYK to DET)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-2-DET-MIL-NYK",
+    "members": [
+     {
+      "team": "DET"
+     },
+     {
+      "team": "MIL"
+     },
+     {
+      "team": "NYK"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "DET"
+     },
+     {
+      "place": 2,
+      "team": "DET"
+     },
+     {
+      "place": 3,
+      "team": "SAC"
+     }
+    ]
+   },
+   "holders": [
+    "DET",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "MIN",
+   "text": "If MIN conveys 1st to UTA in 2029 \u00b7 MIN pick if MIN conveys 1st to UTA in 2029; UTA pick if MIN does not convey 1st to UTA in 2029 or CHA if does not convery",
+   "terms": {
+    "type": "complex",
+    "holder": "CHA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "CHA",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "NOP",
+   "text": "Owed to SAS",
+   "terms": {
+    "type": "owed",
+    "to": "SAS"
+   },
+   "holders": [
+    "NOP",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "NYK",
+   "text": "(via NYK to DET to SAC)",
+   "terms": {
+    "type": "owed",
+    "to": "CHI"
+   },
+   "holders": [
+    "CHI",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "ORL",
+   "text": "Rights: MEM, ORL \u00b7 If ORL 1-2 in 2029 \u00b7 If ORL 3-30 in 2029",
+   "terms": {
+    "type": "complex",
+    "holder": "ORL",
+    "why": "unread condition: If ORL 1-2 in 2029"
+   },
+   "holders": [
+    "MEM",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "PHX",
+   "text": "Owed to NYK",
+   "terms": {
+    "type": "owed",
+    "to": "NYK"
+   },
+   "holders": [
+    "NYK",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "POR",
+   "text": "(via PHI to IND)",
+   "terms": {
+    "type": "owed",
+    "to": "MEM"
+   },
+   "holders": [
+    "MEM",
+    "POR"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "SAC",
+   "text": "(via WAS to HOU)",
+   "terms": {
+    "type": "owed",
+    "to": "NYK"
+   },
+   "holders": [
+    "NYK",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "UTA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2029,
+   "round": 2,
+   "original": "WAS",
+   "text": "More favorable of IND and WAS to IND then other to POR (via NYK)",
+   "terms": {
+    "type": "pool",
+    "pool": "2029-2-IND-WAS",
+    "members": [
+     {
+      "team": "IND"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "IND"
+     },
+     {
+      "place": 2,
+      "team": "POR"
+     }
+    ]
+   },
+   "holders": [
+    "IND",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "ATL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "BOS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "CHA",
+   "text": "Or swap for least favorable of DAL, MIN 2-30 and SAS (via CHA swap for MIN)",
+   "terms": {
+    "type": "complex",
+    "holder": "CHA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "CLE",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CLE"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "DAL",
+   "text": "Least favorable of DAL and SAS (via SAN swap for DAL)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-1-DAL-SAS",
+    "members": [
+     {
+      "team": "DAL"
+     },
+     {
+      "team": "SAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "SAS"
+     },
+     {
+      "place": 2,
+      "team": "DAL"
+     }
+    ]
+   },
+   "holders": [
+    "DAL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "DEN",
+   "text": "Rights: DEN, OKC \u00b7 If 1-5 if not already settled with OKC or 1-5 if DEN conveys 1st to OKC by 2028 \u00b7 If 6-30 if not already settled or 6-30 if DEN conveys 1st to OKC by 2028",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "DEN",
+      "from": 1,
+      "to": 5
+     },
+     {
+      "team": "OKC",
+      "from": 6,
+      "to": 30
+     }
+    ],
+    "unlessSettled": true,
+    "simplified": true
+   },
+   "holders": [
+    "DEN",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "GSW",
+   "text": "Rights: GSW, MEM \u00b7 If 1-20 \u00b7 If 21-30 (via WAS to DAL)",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "GSW",
+      "from": 1,
+      "to": 20
+     },
+     {
+      "team": "MEM",
+      "from": 21,
+      "to": 30
+     }
+    ]
+   },
+   "holders": [
+    "GSW",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "HOU",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "HOU"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "LAC",
+   "text": "FORFEIT",
+   "terms": {
+    "type": "forfeited"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "LAL",
+   "text": "Rights: LAL, UTA \u00b7 Or swap with UTA (via UTA swap for LAL)",
+   "terms": {
+    "type": "swap",
+    "holder": "UTA",
+    "with": "LAL"
+   },
+   "holders": [
+    "LAL",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "MEM",
+   "text": "More favorable of MEM and less favorable of PHX and WAS",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-1-MEM-PHX-WAS",
+    "members": [
+     {
+      "team": "MEM"
+     },
+     {
+      "team": "PHX"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "WAS"
+     },
+     {
+      "place": 2,
+      "team": "MEM"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ],
+    "absorbed": true
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "MIA",
+   "text": "Or swap for least favorable of MIL and POR (via MIL swap for MIA)",
+   "terms": {
+    "type": "complex",
+    "holder": "MIA",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "MIA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "MIL",
+   "text": "Or swap with POR (via POR swap for MIL) or swap for most favorable of MIL and POR (via MIL swap for MIA)",
+   "terms": {
+    "type": "complex",
+    "holder": "MIL",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "MIL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "MIN",
+   "text": "If 1 \u00b7 Least favorable of MIN 2-30, CHA, DAL and SAS (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN; via CHA swap for MIN)",
+   "terms": {
+    "type": "complex",
+    "holder": "MIN",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "MIN"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "NYK",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NYK"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "ORL",
+   "text": "Owed to MEM",
+   "terms": {
+    "type": "owed",
+    "to": "MEM"
+   },
+   "holders": [
+    "MEM",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "PHX",
+   "text": "Least favorable of PHX, MEM and WAS",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-1-MEM-PHX-WAS",
+    "members": [
+     {
+      "team": "MEM"
+     },
+     {
+      "team": "PHX"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "WAS"
+     },
+     {
+      "place": 2,
+      "team": "MEM"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "PHX"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "POR",
+   "text": "Rights: POR, MIL \u00b7 Or swap with MIL",
+   "terms": {
+    "type": "complex",
+    "holder": "POR",
+    "why": "swap without a clear holder"
+   },
+   "holders": [
+    "MIL",
+    "POR"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "SAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "SAS",
+   "text": "Most favorable of SAS, DAL and MIN 2-30 (via SAN swap for DAL; via SAN swap of SAN or DAL for MIN)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-1-DAL-SAS",
+    "members": [
+     {
+      "team": "DAL"
+     },
+     {
+      "team": "SAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "SAS"
+     },
+     {
+      "place": 2,
+      "team": "DAL"
+     }
+    ],
+    "absorbed": true
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "UTA",
+   "text": "Rights: UTA, LAL \u00b7 Or swap for LAL (via UTA swap for LAL)",
+   "terms": {
+    "type": "swap",
+    "holder": "UTA",
+    "with": "LAL"
+   },
+   "holders": [
+    "LAL",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 1,
+   "original": "WAS",
+   "text": "Most favorable of WAS, MEM and PHX",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-1-MEM-PHX-WAS",
+    "members": [
+     {
+      "team": "MEM"
+     },
+     {
+      "team": "PHX"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "WAS"
+     },
+     {
+      "place": 2,
+      "team": "MEM"
+     },
+     {
+      "place": 3,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "ATL",
+   "text": "Owed to OKC",
+   "terms": {
+    "type": "owed",
+    "to": "OKC"
+   },
+   "holders": [
+    "ATL",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "BOS",
+   "text": "(via HOU)",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "BOS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "CHA",
+   "text": "Rights: CHA, BOS \u00b7 If 30-55 \u00b7 If 56-60",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "CHA",
+      "from": 30,
+      "to": 55
+     },
+     {
+      "team": "BOS",
+      "from": 56,
+      "to": 60
+     }
+    ]
+   },
+   "holders": [
+    "BOS",
+    "CHA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "CHI",
+   "text": "More favorable of CHI and IND then other to IND",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-CHI-IND",
+    "members": [
+     {
+      "team": "CHI"
+     },
+     {
+      "team": "IND"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "CHI"
+     }
+    ]
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "CLE",
+   "text": "Owed to SAS",
+   "terms": {
+    "type": "owed",
+    "to": "SAS"
+   },
+   "holders": [
+    "CLE",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "DAL",
+   "text": "(via BOS to MEM)",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "DAL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "DEN",
+   "text": "Two least favorable picks of DEN, HOU and MIA then other to MEM (via CHA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-DEN-HOU-MIA",
+    "members": [
+     {
+      "team": "DEN"
+     },
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "MIA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "OKC"
+     },
+     {
+      "place": 3,
+      "team": "OKC"
+     }
+    ]
+   },
+   "holders": [
+    "DEN",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "GSW",
+   "text": "Rights: GSW, WAS \u00b7 GSW pick if GSW conveys 1st to WAS in 2030; WAS pick if GSW does not convey 1st to WAS in 2030",
+   "terms": {
+    "type": "complex",
+    "holder": "GSW",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "GSW",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "HOU",
+   "text": "Most favorable pick of DEN, HOU and MIA then others to OKC (via OKC)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-DEN-HOU-MIA",
+    "members": [
+     {
+      "team": "DEN"
+     },
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "MIA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "OKC"
+     },
+     {
+      "place": 3,
+      "team": "OKC"
+     }
+    ]
+   },
+   "holders": [
+    "HOU",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "IND",
+   "text": "Less favorable of CHI and IND then other to CHI",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-CHI-IND",
+    "members": [
+     {
+      "team": "CHI"
+     },
+     {
+      "team": "IND"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "CHI"
+     }
+    ]
+   },
+   "holders": [
+    "CHI",
+    "IND"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "LAC",
+   "text": "Less favorable of LAC and UTA then other to CHA (via LAC to UTA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-LAC-UTA",
+    "members": [
+     {
+      "team": "LAC"
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHA"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     }
+    ]
+   },
+   "holders": [
+    "LAC",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "LAL",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "LAL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "MEM",
+   "text": "Rights: MEM, MIN \u00b7 31-50 \u00b7 51-60",
+   "terms": {
+    "type": "complex",
+    "holder": "MEM",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "MEM",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "MIA",
+   "text": "Two least favorable picks of DEN, HOU and MIA then other to MEM",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-DEN-HOU-MIA",
+    "members": [
+     {
+      "team": "DEN"
+     },
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "MIA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "OKC"
+     },
+     {
+      "place": 3,
+      "team": "OKC"
+     }
+    ]
+   },
+   "holders": [
+    "MIA",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "MIL",
+   "text": "Owed to ORL",
+   "terms": {
+    "type": "owed",
+    "to": "ORL"
+   },
+   "holders": [
+    "MIL",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "MIN",
+   "text": "(via DET to OKC)",
+   "terms": {
+    "type": "owed",
+    "to": "SAC"
+   },
+   "holders": [
+    "MIN",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "NOP",
+   "text": "Rights: NOP, ORL \u00b7 Or swap with ORL (via ORL swap for NOP)",
+   "terms": {
+    "type": "swap",
+    "holder": "ORL",
+    "with": "NOP"
+   },
+   "holders": [
+    "NOP",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "NYK",
+   "text": "(via POR)",
+   "terms": {
+    "type": "owed",
+    "to": "ATL"
+   },
+   "holders": [
+    "ATL",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "ORL",
+   "text": "Rights: ORL, NOP \u00b7 Or swap with NOP",
+   "terms": {
+    "type": "swap",
+    "holder": "ORL",
+    "with": "NOP",
+    "mirrored": true
+   },
+   "holders": [
+    "NOP",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "PHI",
+   "text": "(via DAL)",
+   "terms": {
+    "type": "owed",
+    "to": "NYK"
+   },
+   "holders": [
+    "NYK",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "PHX",
+   "text": "Least favor of PHX, POR and WAS then others to BOS and PHI (via PHI)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-PHX-POR-WAS",
+    "members": [
+     {
+      "team": "PHX"
+     },
+     {
+      "team": "POR"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "BOS"
+     },
+     {
+      "place": 2,
+      "team": "PHI"
+     },
+     {
+      "place": 3,
+      "team": "WAS"
+     }
+    ],
+    "absorbed": true
+   },
+   "holders": [
+    "PHX",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "POR",
+   "text": "Second most favorable of PHX, POR and WAS then others to BOS and WAS (via WAS to PHI)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-PHX-POR-WAS",
+    "members": [
+     {
+      "team": "PHX"
+     },
+     {
+      "team": "POR"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "BOS"
+     },
+     {
+      "place": 2,
+      "team": "PHI"
+     },
+     {
+      "place": 3,
+      "team": "WAS"
+     }
+    ]
+   },
+   "holders": [
+    "PHI",
+    "POR"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "SAC",
+   "text": "(via IND)",
+   "terms": {
+    "type": "owed",
+    "to": "SAS"
+   },
+   "holders": [
+    "SAC",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "TOR",
+   "text": "Owed to LAC",
+   "terms": {
+    "type": "owed",
+    "to": "LAC"
+   },
+   "holders": [
+    "LAC",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "UTA",
+   "text": "More favorable of LAC and UTA (via UTA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-LAC-UTA",
+    "members": [
+     {
+      "team": "LAC"
+     },
+     {
+      "team": "UTA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHA"
+     },
+     {
+      "place": 2,
+      "team": "UTA"
+     }
+    ]
+   },
+   "holders": [
+    "CHA",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2030,
+   "round": 2,
+   "original": "WAS",
+   "text": "Most favorable of PHX, POR and WAS then others to PHI and WAS (via PHI)",
+   "terms": {
+    "type": "pool",
+    "pool": "2030-2-PHX-POR-WAS",
+    "members": [
+     {
+      "team": "PHX"
+     },
+     {
+      "team": "POR"
+     },
+     {
+      "team": "WAS"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "BOS"
+     },
+     {
+      "place": 2,
+      "team": "PHI"
+     },
+     {
+      "place": 3,
+      "team": "WAS"
+     }
+    ]
+   },
+   "holders": [
+    "BOS",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "ATL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "BOS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "CLE",
+   "text": "Owed to DEN",
+   "terms": {
+    "type": "owed",
+    "to": "DEN"
+   },
+   "holders": [
+    "CLE",
+    "DEN"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "DAL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DAL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "DEN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DEN"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "GSW",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "GSW"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "HOU",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "HOU"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "LAC",
+   "text": "FORFEIT",
+   "terms": {
+    "type": "forfeited"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "LAL",
+   "text": "Owed to UTA",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "LAL",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "MEM",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "MIA",
+   "text": "Owed to MIL",
+   "terms": {
+    "type": "owed",
+    "to": "MIL"
+   },
+   "holders": [
+    "MIA",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "MIL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "MIN",
+   "text": "(via SAS)",
+   "terms": {
+    "type": "owed",
+    "to": "SAC"
+   },
+   "holders": [
+    "MIN",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "NYK",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "ORL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ORL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "PHI",
+   "text": "Owed to BOS",
+   "terms": {
+    "type": "owed",
+    "to": "BOS"
+   },
+   "holders": [
+    "BOS",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "PHX",
+   "text": "(via UTA)",
+   "terms": {
+    "type": "owed",
+    "to": "MEM"
+   },
+   "holders": [
+    "MEM",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "SAC",
+   "text": "Rights: SAC, SAS \u00b7 Or swap with SAS (via SAS swap for SAC)",
+   "terms": {
+    "type": "swap",
+    "holder": "SAS",
+    "with": "SAC"
+   },
+   "holders": [
+    "SAC",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "SAS",
+   "text": "Rights: SAS, SAC \u00b7 Or swap for SAC",
+   "terms": {
+    "type": "swap",
+    "holder": "SAS",
+    "with": "SAC",
+    "mirrored": true
+   },
+   "holders": [
+    "SAC",
+    "SAS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "TOR",
+   "text": "Owed to LAC",
+   "terms": {
+    "type": "owed",
+    "to": "LAC"
+   },
+   "holders": [
+    "LAC",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "UTA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 1,
+   "original": "WAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "ATL",
+   "text": "Most favorable of ATL and HOU 31-55 (or just ATL if HOU 56-60) (via ATL)",
+   "terms": {
+    "type": "complex",
+    "holder": "OKC",
+    "why": "pool: no team named for place 2"
+   },
+   "holders": [
+    "ATL",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "BOS",
+   "text": "Less favorable of BOS and CLE then other to UTA (via CLE to ATL to BOS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2031-2-BOS-CLE",
+    "members": [
+     {
+      "team": "BOS"
+     },
+     {
+      "team": "CLE"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "UTA"
+     },
+     {
+      "place": 2,
+      "team": "BOS"
+     }
+    ]
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "CLE",
+   "text": "More favorable of BOS and CLE then other to BOS (via CLE to ATL to BOS)",
+   "terms": {
+    "type": "pool",
+    "pool": "2031-2-BOS-CLE",
+    "members": [
+     {
+      "team": "BOS"
+     },
+     {
+      "team": "CLE"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "UTA"
+     },
+     {
+      "place": 2,
+      "team": "BOS"
+     }
+    ]
+   },
+   "holders": [
+    "CLE",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "DAL",
+   "text": "(via PHI)",
+   "terms": {
+    "type": "owed",
+    "to": "DET"
+   },
+   "holders": [
+    "DAL",
+    "DET"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "DEN",
+   "text": "(via PHX to CHA)",
+   "terms": {
+    "type": "owed",
+    "to": "CHI"
+   },
+   "holders": [
+    "CHI",
+    "DEN"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "GSW",
+   "text": "Least favorable of GSW and MIN then other to MIN (via MIN swap for GSW (via GSW))",
+   "terms": {
+    "type": "pool",
+    "pool": "2031-2-GSW-MIN",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "MIN"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "DET"
+     }
+    ]
+   },
+   "holders": [
+    "DET",
+    "GSW"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "HOU",
+   "text": "Rights: HOU, BOS \u00b7 Least favorable of HOU 31-55 and ATL (via ATL swap for HOU) \u00b7 If 56-60",
+   "terms": {
+    "type": "complex",
+    "holder": "HOU",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "BOS",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "IND",
+   "text": "Least favorable of IND, MEM and MIA then others to MEM and WAS (via MIA swap for IND; via UTH to WAS; via MEM swap for IND or MIA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2031-2-IND-MEM-MIA",
+    "members": [
+     {
+      "team": "IND"
+     },
+     {
+      "team": "MEM"
+     },
+     {
+      "team": "MIA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     },
+     {
+      "place": 3,
+      "team": "IND"
+     }
+    ]
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "LAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "LAL",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "LAL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "MEM",
+   "text": "Most favorable of MEM, IND and MIA then others to IND and UTA (via MIA swap for IND; via MEM swap for IND or MIA)",
+   "terms": {
+    "type": "pool",
+    "pool": "2031-2-IND-MEM-MIA",
+    "members": [
+     {
+      "team": "IND"
+     },
+     {
+      "team": "MEM"
+     },
+     {
+      "team": "MIA"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "MEM"
+     },
+     {
+      "place": 2,
+      "team": "WAS"
+     },
+     {
+      "place": 3,
+      "team": "IND"
+     }
+    ]
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "MIA",
+   "text": "More favorable of MIA and IND (via MIA swap for IND; via UTH)",
+   "terms": {
+    "type": "complex",
+    "holder": "WAS",
+    "why": "pool: no team named for place 2"
+   },
+   "holders": [
+    "MIA",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "MIL",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "MIN",
+   "text": "Most favorable of GSW and MIN then other to DET (via MIN swap for GSW (via MIN))",
+   "terms": {
+    "type": "pool",
+    "pool": "2031-2-GSW-MIN",
+    "members": [
+     {
+      "team": "GSW"
+     },
+     {
+      "team": "MIN"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "DET"
+     }
+    ]
+   },
+   "holders": [
+    "CHI",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "NOP",
+   "text": "Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))",
+   "terms": {
+    "type": "complex",
+    "holder": "ORL",
+    "why": "pool: place 2 claimed twice"
+   },
+   "holders": [
+    "NOP",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "NYK",
+   "text": "(via DET to CHA)",
+   "terms": {
+    "type": "owed",
+    "to": "CHI"
+   },
+   "holders": [
+    "CHI",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "ORL",
+   "text": "Least favorable of ORL and NOP (via ORL swap for NOP (via NOP))",
+   "terms": {
+    "type": "complex",
+    "holder": "OKC",
+    "why": "pool: place 2 claimed twice"
+   },
+   "holders": [
+    "OKC",
+    "ORL"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "PHX",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "SAC",
+   "text": "(via SAS)",
+   "terms": {
+    "type": "owed",
+    "to": "DEN"
+   },
+   "holders": [
+    "DEN",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "TOR",
+   "text": "(via NOP)",
+   "terms": {
+    "type": "owed",
+    "to": "MEM"
+   },
+   "holders": [
+    "MEM",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "UTA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2031,
+   "round": 2,
+   "original": "WAS",
+   "text": "Owed to LAL",
+   "terms": {
+    "type": "owed",
+    "to": "LAL"
+   },
+   "holders": [
+    "LAL",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "ATL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "BOS",
+   "text": "FROZEN PICK",
+   "terms": {
+    "type": "frozen"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "CLE",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CLE"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "DAL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DAL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "DEN",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "DEN"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "GSW",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "GSW"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "HOU",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "HOU"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "LAC",
+   "text": "FORFEIT",
+   "terms": {
+    "type": "forfeited"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "LAL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "LAL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "MEM",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "MIA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIA"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "MIL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "MIN",
+   "text": "FROZEN PICK",
+   "terms": {
+    "type": "frozen"
+   },
+   "holders": [
+    "MIN"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "NYK",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NYK"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "ORL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ORL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "PHX",
+   "text": "FROZEN PICK",
+   "terms": {
+    "type": "frozen"
+   },
+   "holders": [
+    "PHX"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "SAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "TOR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "TOR"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "UTA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 1,
+   "original": "WAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "ATL",
+   "text": "Least favorable of ATL and LAL then other to OKC (via ATL)",
+   "terms": {
+    "type": "pool",
+    "pool": "2032-2-ATL-LAL",
+    "members": [
+     {
+      "team": "ATL"
+     },
+     {
+      "team": "LAL"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "OKC"
+     },
+     {
+      "place": 2,
+      "team": "ATL"
+     }
+    ]
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "BOS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "CLE",
+   "text": "Owed to UTA",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "CLE",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "DAL",
+   "text": "Owed to NYK",
+   "terms": {
+    "type": "owed",
+    "to": "NYK"
+   },
+   "holders": [
+    "DAL",
+    "NYK"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "DEN",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "DEN"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "DET",
+   "text": "(via MEM)",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "GSW",
+   "text": "Rights: GSW, MEM \u00b7 If 31-50 \u00b7 If 51-60",
+   "terms": {
+    "type": "split",
+    "split": [
+     {
+      "team": "GSW",
+      "from": 31,
+      "to": 50
+     },
+     {
+      "team": "MEM",
+      "from": 51,
+      "to": 60
+     }
+    ]
+   },
+   "holders": [
+    "GSW",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "HOU",
+   "text": "More favorable of HOU and PHX then other to PHX (via PHX to MIN)",
+   "terms": {
+    "type": "pool",
+    "pool": "2032-2-HOU-PHX",
+    "members": [
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "CHI",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "LAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "LAL",
+   "text": "More favorable of ATL and LAL then other to ATL (via ATL)",
+   "terms": {
+    "type": "pool",
+    "pool": "2032-2-ATL-LAL",
+    "members": [
+     {
+      "team": "ATL"
+     },
+     {
+      "team": "LAL"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "OKC"
+     },
+     {
+      "place": 2,
+      "team": "ATL"
+     }
+    ]
+   },
+   "holders": [
+    "LAL",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "MEM",
+   "text": "Most favorable of MEM, PHI and UTA (via MEM swap for PHI or UTA)",
+   "terms": {
+    "type": "swap",
+    "holder": "MEM",
+    "with": "NOP",
+    "mirrored": true
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "MIA",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "MIA"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "MIL",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "MIN",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "NOP",
+   "text": "Rights: NOP, MEM \u00b7 MEM right to swap",
+   "terms": {
+    "type": "swap",
+    "holder": "MEM",
+    "with": "NOP"
+   },
+   "holders": [
+    "MEM",
+    "NOP"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "NYK",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NYK"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "ORL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ORL"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "PHI",
+   "text": "Rights: MEM, PHI \u00b7 Or MEM via MEM swap for PHI",
+   "terms": {
+    "type": "complex",
+    "holder": "PHI",
+    "why": "terms not modeled"
+   },
+   "holders": [
+    "MEM",
+    "PHI"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "PHX",
+   "text": "Least favorable of HOU and PHX then other to CHI (via PHX)",
+   "terms": {
+    "type": "pool",
+    "pool": "2032-2-HOU-PHX",
+    "members": [
+     {
+      "team": "HOU"
+     },
+     {
+      "team": "PHX"
+     }
+    ],
+    "assign": [
+     {
+      "place": 1,
+      "team": "CHI"
+     },
+     {
+      "place": 2,
+      "team": "PHX"
+     }
+    ]
+   },
+   "holders": [
+    "PHX"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "SAC",
+   "text": "(via CLE)",
+   "terms": {
+    "type": "owed",
+    "to": "DEN"
+   },
+   "holders": [
+    "DEN",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "TOR",
+   "text": "Owed to BKN",
+   "terms": {
+    "type": "owed",
+    "to": "BKN"
+   },
+   "holders": [
+    "BKN",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "UTA",
+   "text": "Owed to WAS",
+   "terms": {
+    "type": "owed",
+    "to": "WAS"
+   },
+   "holders": [
+    "UTA",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2032,
+   "round": 2,
+   "original": "WAS",
+   "text": "Owed to LAL",
+   "terms": {
+    "type": "owed",
+    "to": "LAL"
+   },
+   "holders": [
+    "LAL",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "ATL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "BOS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "CLE",
+   "text": "FROZEN PICK",
+   "terms": {
+    "type": "frozen"
+   },
+   "holders": [
+    "CLE"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "DAL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DAL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "DEN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DEN"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "GSW",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "GSW"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "HOU",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "HOU"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "LAC",
+   "text": "FORFEIT",
+   "terms": {
+    "type": "forfeited"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "LAL",
+   "text": "Owed to UTA",
+   "terms": {
+    "type": "owed",
+    "to": "UTA"
+   },
+   "holders": [
+    "LAL",
+    "UTA"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "MEM",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "MIA",
+   "text": "Owed to MIL",
+   "terms": {
+    "type": "owed",
+    "to": "MIL"
+   },
+   "holders": [
+    "MIA",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "MIL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "MIN",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "NYK",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NYK"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "OKC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "OKC"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "ORL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ORL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "PHX",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "SAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAC"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "TOR",
+   "text": "Owed to LAC",
+   "terms": {
+    "type": "owed",
+    "to": "LAC"
+   },
+   "holders": [
+    "LAC",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "UTA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 1,
+   "original": "WAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "WAS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "ATL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ATL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "BOS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BOS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "BKN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "BKN"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "CHA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHA"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "CHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CHI"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "CLE",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "CLE"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "DAL",
+   "text": "Owed to WAS",
+   "terms": {
+    "type": "owed",
+    "to": "WAS"
+   },
+   "holders": [
+    "DAL",
+    "WAS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "DEN",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DEN"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "DET",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "DET"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "GSW",
+   "text": "Owed to MEM",
+   "terms": {
+    "type": "owed",
+    "to": "MEM"
+   },
+   "holders": [
+    "GSW",
+    "MEM"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "HOU",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "HOU"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "IND",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "IND"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "LAC",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "LAC"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "LAL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "LAL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "MEM",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MEM"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "MIA",
+   "text": "Owed to MIL",
+   "terms": {
+    "type": "owed",
+    "to": "MIL"
+   },
+   "holders": [
+    "MIA",
+    "MIL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "MIL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "MIL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "MIN",
+   "text": "Owed to CHA",
+   "terms": {
+    "type": "owed",
+    "to": "CHA"
+   },
+   "holders": [
+    "CHA",
+    "MIN"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "NOP",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NOP"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "NYK",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "NYK"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "OKC",
+   "text": "Owed to MEM",
+   "terms": {
+    "type": "owed",
+    "to": "MEM"
+   },
+   "holders": [
+    "MEM",
+    "OKC"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "ORL",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "ORL"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "PHI",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "PHI"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "PHX",
+   "text": "Owed to NYK",
+   "terms": {
+    "type": "owed",
+    "to": "NYK"
+   },
+   "holders": [
+    "NYK",
+    "PHX"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "POR",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "POR"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "SAC",
+   "text": "Owed to ATL",
+   "terms": {
+    "type": "owed",
+    "to": "ATL"
+   },
+   "holders": [
+    "ATL",
+    "SAC"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "SAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "SAS"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "TOR",
+   "text": "Owed to LAC",
+   "terms": {
+    "type": "owed",
+    "to": "LAC"
+   },
+   "holders": [
+    "LAC",
+    "TOR"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "UTA",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "UTA"
+   ]
+  },
+  {
+   "year": 2033,
+   "round": 2,
+   "original": "WAS",
+   "text": "Owned",
+   "terms": {
+    "type": "own"
+   },
+   "holders": [
+    "WAS"
+   ]
+  }
+ ]
+}
