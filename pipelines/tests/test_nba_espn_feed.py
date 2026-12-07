@@ -12,6 +12,7 @@ from nba.espn_feed import (
     parse_game,
     parse_injuries,
     parse_scoreboard,
+    schedule,
 )
 
 KEYS = [
@@ -155,31 +156,79 @@ def test_local_date_is_the_eastern_calendar_day():
     assert local_date("2026-12-06T20:30Z") == "2026-12-06"
 
 
+def event(eid, iso, season_type, *, final, home="BOS", away="GS", scores=("", "")):
+    return {
+        "id": eid,
+        "date": iso,
+        "season": {"year": 2027, "type": season_type},
+        "competitions": [
+            {
+                "type": {"abbreviation": "STD"},
+                "status": {"type": {"completed": final}},
+                "competitors": [
+                    {"homeAway": "home", "team": {"abbreviation": home}, "score": scores[0]},
+                    {"homeAway": "away", "team": {"abbreviation": away}, "score": scores[1]},
+                ],
+            }
+        ],
+    }
+
+
 def test_parse_scoreboard_lists_each_event():
     sb = {
         "events": [
-            {
-                "id": "401",
-                "date": "2026-12-07T03:30Z",
-                "season": {"year": 2027, "type": 2},
-                "competitions": [
-                    {"type": {"abbreviation": "STD"}, "status": {"type": {"completed": True}}}
-                ],
-            },
-            {
-                "id": "402",
-                "date": "2026-10-04T23:00Z",
-                "season": {"year": 2027, "type": 1},
-                "competitions": [
-                    {"type": {"abbreviation": "STD"}, "status": {"type": {"completed": False}}}
-                ],
-            },
+            event("401", "2026-12-07T03:30Z", 2, final=True, scores=("112", "104")),
+            event("402", "2026-10-04T23:00Z", 1, final=False),
         ]
     }
     assert parse_scoreboard(sb) == [
-        {"id": "401", "date": "2026-12-06", "type": "regular", "final": True},
-        {"id": "402", "date": "2026-10-04", "type": None, "final": False},
+        {
+            "id": "401",
+            "date": "2026-12-06",
+            "type": "regular",
+            "final": True,
+            "home": "BOS",
+            "away": "GSW",
+            "homeScore": 112,
+            "awayScore": 104,
+        },
+        {
+            "id": "402",
+            "date": "2026-10-04",
+            "type": None,
+            "final": False,
+            "home": "BOS",
+            "away": "GSW",
+            "homeScore": None,
+            "awayScore": None,
+        },
     ]
+
+
+def test_schedule_splits_results_from_games_to_come():
+    events = [
+        e
+        for sb in [
+            {
+                "events": [
+                    event("1", "2026-12-07T00:00Z", 2, final=True, scores=("101", "99")),
+                    event("2", "2026-10-10T00:00Z", 1, final=True, scores=("90", "80")),
+                ]
+            },
+            {
+                "events": [
+                    event("3", "2026-12-20T00:00Z", 2, final=False, home="NY", away="SA"),
+                    # Cup knockout slots before the matchups are known.
+                    event("4", "2026-12-21T00:00Z", 2, final=False, home="TBD", away="SA"),
+                ]
+            },
+        ]
+        for e in parse_scoreboard(sb)
+    ]
+    assert schedule(events) == {
+        "played": [["2026-12-06", "BOS", "GSW", 101, 99]],
+        "upcoming": [["2026-12-19", "NYK", "SAS"]],
+    }
 
 
 def test_parse_game_reads_every_box_score_line():

@@ -122,15 +122,44 @@ def parse_scoreboard(sb: dict) -> list[dict]:
     out = []
     for e in sb.get("events", []):
         c = e["competitions"][0]
+        final = bool(c["status"]["type"].get("completed"))
+        side = {t["homeAway"]: t for t in c.get("competitors", [])}
+        code = {h: nba_code(t["team"]["abbreviation"]) for h, t in side.items()}
+        score = {h: int(t["score"]) for h, t in side.items() if final and t.get("score")}
         out.append(
             {
                 "id": e["id"],
                 "date": local_date(e["date"]),
                 "type": game_type(e["season"]["type"], (c.get("type") or {}).get("abbreviation")),
-                "final": bool(c["status"]["type"].get("completed")),
+                "final": final,
+                "home": code.get("home", ""),
+                "away": code.get("away", ""),
+                "homeScore": score.get("home"),
+                "awayScore": score.get("away"),
             }
         )
     return out
+
+
+#: The 30 NBA team codes; anything else on a schedule (TBD Cup slots) is skipped.
+NBA_CODES = frozenset(
+    {"ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC"}
+    | {"LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK", "OKC", "ORL", "PHI", "PHX", "POR", "SAC"}
+    | {"SAS", "TOR", "UTA", "WAS"}
+)
+
+
+def schedule(events: list[dict]) -> dict:
+    """Regular-season results so far and games to come, both as compact rows by date."""
+    played, upcoming = [], []
+    for e in sorted(events, key=lambda e: (e["date"], e["id"])):
+        if e["type"] != "regular" or not {e["home"], e["away"]} <= NBA_CODES:
+            continue
+        if e["final"]:
+            played.append([e["date"], e["home"], e["away"], e["homeScore"], e["awayScore"]])
+        else:
+            upcoming.append([e["date"], e["home"], e["away"]])
+    return {"played": played, "upcoming": upcoming}
 
 
 def _sentence(s: str) -> str:
@@ -405,19 +434,23 @@ def _scoreboard(day: str, *, refresh: bool) -> dict:
     return fetch_json(f"{BASE}/scoreboard?dates={day}", path, refresh=refresh or stale)
 
 
-def collect(through: date) -> dict:
-    """Every final game of the season under way on `through`, and the current injury report."""
+def collect(through: date, *, refresh_schedule: bool = False) -> dict:
+    """Every final game of the season under way on `through`, the games still to come, and the
+    current injury report. Days after `through` are fetched once (or again with
+    refresh_schedule), for the schedule."""
     today = through.strftime("%Y%m%d")
     first = _scoreboard(today, refresh=True)
     league = first["leagues"][0]
     season = league["season"]["year"] - 1
-    days = sorted(
-        {d[:10].replace("-", "") for d in league["calendar"] if d[:10] <= through.isoformat()}
-    )
+    calendar = sorted({d[:10].replace("-", "") for d in league["calendar"]})
+    events: list[dict] = []
+    for day in (d for d in calendar if d > today):
+        events += parse_scoreboard(_scoreboard(day, refresh=refresh_schedule))
     rows: list[dict] = []
     games = 0
-    for day in days:
+    for day in (d for d in calendar if d <= today):
         sb = first if day == today else _scoreboard(day, refresh=False)
+        events += parse_scoreboard(sb)
         for e in parse_scoreboard(sb):
             if not e["final"] or e["type"] is None:
                 continue
@@ -441,7 +474,12 @@ def collect(through: date) -> dict:
         "notEstimated": list(NOT_ESTIMATED),
         "rows": rows,
         "injuries": parse_injuries(report),
+        "schedule": schedule(events),
     }
+
+
+#: Committed: this season's results and schedule, for the standings and the forecast.
+GAMES_OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "season_games.json"
 
 
 def main(argv: list[str]) -> None:
@@ -450,13 +488,33 @@ def main(argv: list[str]) -> None:
         if "--through" in argv
         else datetime.now(EASTERN).date()
     )
-    season = collect(through)
+    season = collect(through, refresh_schedule="--refresh-schedule" in argv)
     out = CACHE / "season.json"
     out.write_text(json.dumps(season, separators=(",", ":")))
+    sched = season["schedule"]
+    GAMES_OUT.write_text(
+        json.dumps(
+            {
+                "source": SOURCE,
+                "sourceUrl": BASE,
+                "season": season["season"],
+                "asOf": season["asOf"],
+                "fetchedAt": season["fetchedAt"],
+                "columns": {
+                    "played": ["date", "home", "away", "homeScore", "awayScore"],
+                    "upcoming": ["date", "home", "away"],
+                },
+                **sched,
+            },
+            separators=(",", ":"),
+        )
+        + "\n"
+    )
     print(
         f"wrote {season['games']} games, {len(season['rows'])} player rows and "
         f"{len(season['injuries'])} injuries for {season['season']} through {season['asOf']} "
-        f"to {out}"
+        f"to {out}; {len(sched['played'])} results and {len(sched['upcoming'])} games to come "
+        f"to {GAMES_OUT}"
     )
 
 
