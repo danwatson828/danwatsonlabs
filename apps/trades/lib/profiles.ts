@@ -89,7 +89,6 @@ export interface Injury {
   status: string;
   injury: string | null;
   returnDate: string | null;
-  comment: string | null;
   updated: string | null;
 }
 

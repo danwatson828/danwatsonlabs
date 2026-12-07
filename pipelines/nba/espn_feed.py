@@ -82,7 +82,14 @@ SCALE = {
 }
 #: Nicknames one source uses and the other doesn't: name_key(alias) -> name_key(name).
 ALIASES = {
+    "ace bailey": "airious bailey",
+    "alex sarr": "alexandre sarr",
+    "bones hyland": "nahshon hyland",
+    "bub carrington": "carlton carrington",
+    "david jones garcia": "david jones",
     "nic claxton": "nicolas claxton",
+    # ESPN puts the family name last; the database keeps Chinese order.
+    "yang hansen": "hansen yang",
 }
 
 
@@ -137,7 +144,7 @@ def injury_text(details: dict) -> str | None:
         return None
     side = details.get("side")
     text = f"{side} {kind.lower()}" if side in ("Left", "Right") else kind
-    if details.get("detail"):
+    if details.get("detail") and details["detail"] != "Not Specified":
         text += f" ({details['detail'].lower()})"
     return _sentence(text)
 

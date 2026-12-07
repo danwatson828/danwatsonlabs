@@ -360,10 +360,13 @@ def _rows(cur) -> list[dict]:
     return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
 
 
+#: Players matched by name must have played since this season, so a namesake from another era
+#: (Gary Payton, Gary Payton II) can't take the match.
+NAMES_FROM = 2019
 RECENT_NAMES_QUERY = f"""
 SELECT DISTINCT p.player_id, p.full_name FROM v_players p
 JOIN v_player_games g USING (player_id)
-WHERE g.season >= {ABSENCES_FROM}
+WHERE g.season >= {NAMES_FROM}
 """
 
 
@@ -418,7 +421,8 @@ def main(snapshot: str, current_path: str | None = None) -> None:
         bios |= {pid: b for pid, b in rookie_bios.items() if minutes_by_pid[pid] >= MIN_MINUTES}
         for eid, injury in current["injuries"].items():
             pid = id_map.get(eid, -int(eid))
-            injuries[pid] = {k: v for k, v in injury.items() if k != "name"}
+            # ESPN's written notes stay out: the status, injury and return date are the facts.
+            injuries[pid] = {k: v for k, v in injury.items() if k not in ("name", "comment")}
         latest = current["season"]
         played = len({r["game_id"] for r in current["rows"] if r["game_type"] == "regular"})
         meta = {

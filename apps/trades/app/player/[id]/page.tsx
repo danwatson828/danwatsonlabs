@@ -426,7 +426,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                   ? `Reasons come from ESPN for ${seasonLabel(CURRENT_SOURCE.season)}; earlier seasons' data records none, so injury, rest and coach's decision look the same.`
                   : "The data records no reasons, so injury, rest and coach's decision look the same."}
                 {profile.injury &&
-                  ` Latest report${profile.injury.updated ? ` (${day(profile.injury.updated)})` : ""}: ${profile.injury.status}${profile.injury.injury ? `, ${profile.injury.injury}` : ""}.${profile.injury.comment ? ` ${profile.injury.comment}` : ""}`}
+                  ` Latest report${profile.injury.updated ? ` (${day(profile.injury.updated)})` : ""}: ${profile.injury.status}${profile.injury.injury ? `, ${profile.injury.injury}` : ""}${profile.injury.returnDate ? `, estimated back ${day(profile.injury.returnDate)}` : ""}.`}
               </p>
             </Panel>
           </div>

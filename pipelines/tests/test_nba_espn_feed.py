@@ -5,6 +5,7 @@ from nba.espn_feed import (
     estimate_advanced,
     fetch_json,
     game_type,
+    injury_text,
     local_date,
     name_key,
     nba_code,
@@ -396,6 +397,12 @@ def test_parse_injuries_reads_the_league_report():
             "updated": "2026-12-07",
         }
     }
+
+
+def test_injury_text_skips_details_espn_leaves_unspecified():
+    assert injury_text({"type": "Calf", "detail": "Not Specified", "side": "Left"}) == "Left calf"
+    assert injury_text({"type": "Not Injury Related"}) == "Not injury related"
+    assert injury_text({}) is None
 
 
 def test_name_key_matches_the_app_and_known_nicknames():
