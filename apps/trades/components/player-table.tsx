@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { PlayerCard } from "@/lib/league";
 import { usePlayerDrawer } from "@/components/player-drawer";
+import { TeamMark } from "@/components/team-mark";
 import { m1, one, signed, WindowChip } from "@/components/ui";
 
 /**
@@ -116,6 +117,8 @@ export function PlayerTable({
         );
       case "window":
         return <WindowChip verdict={p.window?.verdict} peak={p.window?.peak} />;
+      case "team":
+        return <TeamMark code={p.team} />;
       case "thru":
         return p.thru ? p.thru : "–";
       default:

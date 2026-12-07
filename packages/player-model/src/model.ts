@@ -163,6 +163,8 @@ export interface Backtest {
   /** 10th and 90th percentile of actual − projected, for ranges. */
   p10: number;
   p90: number;
+  /** Every miss (actual − projected), one per player: the raw material for ranges and simulation. */
+  errors: number[];
 }
 
 const quantile = (xs: number[], q: number) => {
@@ -204,6 +206,7 @@ export function backtest(
     modelRmse: Math.sqrt(errs.reduce((s, x) => s + x * x, 0) / errs.length),
     p10: quantile(errs, 0.1),
     p90: quantile(errs, 0.9),
+    errors: errs,
   };
 }
 

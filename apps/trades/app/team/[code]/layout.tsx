@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TeamLogo } from "@/components/team-mark";
 import { TeamTabs } from "@/components/team-tabs";
+import { teamColor } from "@/lib/team-brand";
 import { CapChip, m1 } from "@/components/ui";
 import { NBA_TEAMS } from "@/lib/nba-teams";
 import { TEAMS } from "@/lib/league";
@@ -18,7 +20,10 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
   const division = TEAMS.filter((x) => x.division === t.division && x.code !== code);
   return (
     <div className="flex flex-col">
-      <div className="border-b bg-panel px-4 pt-3 md:px-6">
+      <div
+        className="border-b border-t-4 bg-panel px-3 pt-2 md:px-4"
+        style={{ borderTopColor: teamColor(code) }}
+      >
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="min-w-0">
             <p className="text-footer text-muted-foreground">
@@ -32,7 +37,10 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
                 </span>
               ))}
             </p>
-            <h1 className="text-title font-semibold tracking-tight text-ink">{t.name}</h1>
+            <h1 className="flex items-center gap-2 text-title font-semibold tracking-tight text-ink">
+              <TeamLogo code={code} size={28} />
+              {t.name}
+            </h1>
           </div>
           <dl className="flex flex-wrap gap-x-6 gap-y-1 pb-1 text-link">
             <Fact

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayerName } from "@/components/player-name";
 import { PlayerTable } from "@/components/player-table";
+import { TeamSim } from "@/components/sim";
 import { TeamRail, Workspace } from "@/components/team-rail";
 import { m1, one, Panel, signed, Stat } from "@/components/ui";
 import type { PlayerCard } from "@/lib/league";
+import { SIM_MODEL, SIM_TEAMS } from "@/lib/model-lab";
 import { ROTATION, ROTATION_RANK, teamView, type LineView } from "@/lib/team-view";
 
 export async function generateMetadata({ params }: PageProps<"/team/[code]">): Promise<Metadata> {
@@ -52,7 +54,9 @@ export default async function TeamOverview({ params }: PageProps<"/team/[code]">
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <TeamSim code={code} teams={SIM_TEAMS} model={SIM_MODEL} />
+
+      <div className="grid gap-3 lg:grid-cols-2">
         <Levers line={binding} code={code} />
         <Panel title="Contracts" bodyClass="grid grid-cols-2 divide-x">
           <ValueList title="Best value" cards={best} />

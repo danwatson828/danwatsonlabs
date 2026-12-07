@@ -15,6 +15,11 @@ export const metadata: Metadata = {
     "Every team's cap sheet, plus trades, signings and contracts checked against the CBA.",
 };
 
+/** Every projected Game Score, sorted: the league spread the player panel compares against. */
+const DIST = LEAGUE_PLAYERS.flatMap((p) =>
+  p.gs === undefined ? [] : [Math.round(p.gs * 10) / 10],
+).sort((a, b) => a - b);
+
 const SEARCH: SearchItem[] = [
   ...TEAMS.map((t) => ({
     kind: "team" as const,
@@ -46,7 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Search items={SEARCH} />
           </header>
           <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
-            <PlayerDrawerProvider seasons={SEASONS}>{children}</PlayerDrawerProvider>
+            <PlayerDrawerProvider seasons={SEASONS} dist={DIST}>
+              {children}
+            </PlayerDrawerProvider>
           </main>
           <footer className="border-t">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-footer text-muted-foreground md:px-6">

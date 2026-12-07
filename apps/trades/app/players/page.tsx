@@ -17,7 +17,7 @@ const one = (n: number) => n.toFixed(1);
 export default function PlayersPage() {
   const gain = 1 - BACKTEST.modelMae / BACKTEST.baselineMae;
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-title font-semibold tracking-tight text-ink">
           Players, projected for {seasonLabel(TARGET_SEASON)}

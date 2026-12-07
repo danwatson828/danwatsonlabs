@@ -1,7 +1,7 @@
 from nba.stats_export import build_players
 
 
-def row(pid, season, team_id, minutes, pts=0, name="A Player"):
+def row(pid, season, team_id, minutes, pts=0, name="A Player", season_team=None):
     return {
         "player_id": pid,
         "full_name": name,
@@ -9,6 +9,7 @@ def row(pid, season, team_id, minutes, pts=0, name="A Player"):
         "team": "BOS",
         "season": season,
         "team_id": team_id,
+        "season_team": season_team or f"T{team_id}",
         "gp": 10,
         "min": minutes,
         "pts": pts,
@@ -45,3 +46,11 @@ def test_drops_players_without_enough_minutes_in_any_season():
 def test_keeps_seasons_in_order():
     [p] = build_players([row(1, 2025, 10, 500), row(1, 2023, 10, 500)])
     assert [s["season"] for s in p["seasons"]] == [2023, 2025]
+
+
+def test_season_team_is_where_he_played_most_minutes():
+    [p] = build_players(
+        [row(1, 2025, 10, 300, season_team="NYK"), row(1, 2025, 20, 500, season_team="TOR")]
+    )
+    assert p["seasons"][0]["team"] == "TOR"
+    assert p["team"] == "BOS"
