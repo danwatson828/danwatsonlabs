@@ -11,6 +11,7 @@ import {
 } from "@dwl/player-model/sim";
 import { TeamMark } from "@/components/team-mark";
 import { Panel } from "@/components/ui";
+import { Th } from "@/components/tip";
 
 /**
  * Season simulations in the browser. Seeded: the same seed and run count always give the same
@@ -219,13 +220,21 @@ export function LeagueSim({ teams, model }: { teams: SimTeam[]; model: SimModel 
             <thead>
               <tr>
                 <th>{c}</th>
-                <th className="num" title="Median simulated wins">
+                <Th num tip="Median simulated wins">
                   Wins
-                </th>
-                <th className="num">80% range</th>
-                <th className="num">Playoffs</th>
-                <th className="num">Play-in</th>
-                <th className="w-24">Wins spread</th>
+                </Th>
+                <Th num term="range80">
+                  80% range
+                </Th>
+                <Th num term="top6">
+                  Playoffs
+                </Th>
+                <Th num term="playIn">
+                  Play-in
+                </Th>
+                <Th className="w-24" tip="Every simulated season's wins, as a histogram.">
+                  Wins spread
+                </Th>
               </tr>
             </thead>
             <tbody>

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DaysTo } from "@/components/countdown";
 import { RangeBar, SeedOdds, WinsDistribution } from "@/components/forecast";
+import { Th, Tip } from "@/components/tip";
+import { WhatIf } from "@/components/what-if";
 import { PlayerName } from "@/components/player-name";
 import { TeamRail, Workspace } from "@/components/team-rail";
 import { m1, one, Panel, signed, Stat } from "@/components/ui";
@@ -17,6 +20,8 @@ import {
   PER_GS,
   SEASON,
 } from "@/lib/season";
+import { SEASON_INPUTS } from "@/lib/season-inputs";
+import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY } from "@/lib/timing";
 
 export async function generateMetadata({ params }: PageProps<"/team/[code]">): Promise<Metadata> {
   const b = briefingOf((await params).code);
@@ -40,6 +45,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
   const binding = v.lines.find((l) => l.over > 0);
   const tax = v.lines.find((l) => l.line === "tax")!;
   const at20 = BACKTEST.find((r) => r.at === 20)!;
+  const s = strategyOf(code);
   const near = BACKTEST.reduce((best, r) =>
     Math.abs(r.at - gp) < Math.abs(best.at - gp) ? r : best,
   );
@@ -53,6 +59,16 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         <h2 className="text-lead font-semibold text-ink">{b.headline}</h2>
         <p className="text-link text-ink">{b.outlook}</p>
         <p className="text-footer text-muted-foreground">{b.why}</p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 border-t pt-2 text-footer text-body">
+          <span className="font-semibold text-ink">
+            {PHASE.label} · trade deadline{" "}
+            <DaysTo date={dateOf("deadline").date} fallback={TODAY} />.
+          </span>
+          <span>{s.play}</span>
+          <Link href={`/team/${code}/calendar`} className="font-semibold text-ink underline">
+            Calendar →
+          </Link>
+        </p>
       </section>
 
       <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-3 xl:grid-cols-6">
@@ -62,18 +78,18 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
           sub={`${ordinal(b.seedNow)} ${now.conference} · ${gp} of 82`}
         />
         <Stat
-          label="Forecast wins"
+          label={<Tip term="forecastWins">Forecast wins</Tip>}
           value={f.p50}
           sub={`likely ${f.p25}–${f.p75} · 80% ${f.p10}–${f.p90}`}
         />
         <Stat
-          label="Top-6 seed"
+          label={<Tip term="top6">Top-6 seed</Tip>}
           value={pct(f.playoff)}
           sub={`play-in ${pct(f.playIn)} · out ${pct(f.miss)}`}
           tone={f.playoff >= 0.5 ? "good" : f.playoff + f.playIn < 0.15 ? "low" : undefined}
         />
         <Stat
-          label="Strength"
+          label={<Tip term="strength">Strength</Tip>}
           value={pts(now.strength.mean)}
           sub={`${ordinal(b.strengthRank)} of 30 · pts/game vs avg`}
         />
@@ -88,7 +104,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
           tone={binding && binding.line !== "tax" ? "low" : undefined}
         />
         <Stat
-          label="Contract value"
+          label={<Tip term="surplus">Contract value</Tip>}
           value={signed(v.summary.surplus)}
           sub="worth minus pay, all deals"
           tone={v.summary.surplus < 0 ? "low" : "good"}
@@ -128,47 +144,65 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         bodyClass="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-4"
       >
         <Why
-          label="Roster projection"
+          label={<Tip term="roster">Roster projection</Tip>}
           value={pts(now.prior.mean)}
           detail={`Top 8 players' projected Game Score plus last season's rating, fitted on past seasons. Misses by ±${one(now.prior.sd)} a game.`}
         />
         <Why
-          label={`Results, ${gp} games`}
+          label={<Tip term="srs">{`Results, ${gp} games`}</Tip>}
           value={pts(now.rating)}
           detail={`Point margin per game adjusted for opponents and home court (Simple Rating System). One game swings ±${one(GAME_SPREAD)}.`}
         />
         <Why
-          label="Blend"
+          label={<Tip term="weight">Blend</Tip>}
           value={`${pts(now.strength.mean)} ± ${one(now.strength.sd)}`}
           detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster, each weighted by how far it can be trusted. Strength still drifts ±${one(DRIFT)} by spring (injuries, trades).`}
         />
         <Why
-          label="Schedule left"
+          label={
+            <Tip tip="Games left and how strong those opponents are, against the league average. Already in the forecast.">
+              Schedule left
+            </Tip>
+          }
           value={`${f.remaining} games`}
           detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest). Home court is worth ${one(HOME_EDGE)} points.`}
         />
       </Panel>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <Panel title="What would move it" bodyClass="flex flex-col gap-2 p-3 text-link">
-          <p>
-            Each point of strength added for the rest of the season is worth about{" "}
-            <strong className="tabular-nums">{pts(b.value.wins)} wins</strong> and{" "}
-            <strong className="tabular-nums">{pts(100 * b.value.playoff)} points</strong> of top-6
-            odds. A rotation player who projects 1 Game Score better adds {one(PER_GS)} points of
-            strength.
-          </p>
+        <Panel
+          title="What if"
+          action={
+            <span className="text-footer text-muted-foreground">
+              rest of season, 2,000 runs, live
+            </span>
+          }
+          bodyClass="p-3"
+        >
+          <WhatIf code={code} season={SEASON_INPUTS} starts={MOVE_POINTS} />
+        </Panel>
+
+        <Panel
+          title="Upgrade targets"
+          action={
+            <span className="text-footer text-muted-foreground">
+              above your 8th man ({one(v.bar)} GS)
+            </span>
+          }
+          bodyClass="flex flex-col gap-2 p-3 text-link"
+        >
           <p className="text-footer text-muted-foreground">
-            Upgrade targets: players who project above your 8th man ({one(v.bar)} Game Score), best
-            contract value first.
+            Players who project better than your 8th man, best contract value first. One point of
+            strength today is worth {pts(b.value.wins)} wins and {pts(100 * b.value.playoff)} points
+            of top-6 odds; a player 1 Game Score better adds {one(PER_GS)} points.
           </p>
           <ul className="divide-y rounded-sm border">
-            {v.targets.slice(0, 4).map((p) => (
+            {v.targets.slice(0, 5).map((p) => (
               <li key={p.key} className="flex items-center justify-between gap-2 px-2.5 py-1.5">
                 <span className="min-w-0">
                   <PlayerName card={p} />{" "}
                   <span className="text-footer text-muted-foreground">
-                    {p.team} · proj {one(p.gs)} · {m1(p.salary)}
+                    {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
                   </span>
                 </span>
                 <Link
@@ -181,8 +215,10 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
             ))}
           </ul>
         </Panel>
+      </div>
 
-        <Panel title="Go deeper" bodyClass="grid gap-px bg-border sm:grid-cols-2">
+      <div className="grid gap-3">
+        <Panel title="Go deeper" bodyClass="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-5">
           {[
             {
               href: `/team/${code}/roster`,
@@ -198,6 +234,11 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
               href: `/team/${code}/trade`,
               title: "Trade lab",
               text: "Build a deal: is it legal, does it make you better this season, what it costs later.",
+            },
+            {
+              href: `/team/${code}/calendar`,
+              title: "Calendar",
+              text: "Days to each deadline, what each date changes here, and when a move pays off most.",
             },
             {
               href: "/lab",
@@ -223,12 +264,25 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         <table className="dt">
           <thead>
             <tr>
-              <th className="num">#</th>
-              <th>Team</th>
-              <th className="num">W–L</th>
-              <th className="w-1/3">Final wins</th>
-              <th className="num">Top 6</th>
-              <th className="num">Play-in</th>
+              <Th num tip="Seed today: by record within the conference.">
+                #
+              </Th>
+              <Th tip="Click a team for its briefing.">Team</Th>
+              <Th num tip="Wins and losses so far.">
+                W–L
+              </Th>
+              <Th
+                className="w-1/3"
+                tip="Final wins across 10,000 simulated seasons. Darker: likely range (middle half). Lighter: 8 in 10. Tick and number: median."
+              >
+                Final wins
+              </Th>
+              <Th num term="top6">
+                Top 6
+              </Th>
+              <Th num term="playIn">
+                Play-in
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -290,7 +344,7 @@ function Decision({ item }: { item: Item }) {
   );
 }
 
-function Why({ label, value, detail }: { label: string; value: string; detail: string }) {
+function Why({ label, value, detail }: { label: React.ReactNode; value: string; detail: string }) {
   return (
     <div className="flex flex-col gap-0.5 bg-panel p-3">
       <span className="label">{label}</span>

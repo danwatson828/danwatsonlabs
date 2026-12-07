@@ -1,6 +1,7 @@
 import { m1 } from "@/components/ui";
 import type { RankBar, StatProjection } from "@/lib/profiles";
 import { goodness, ordinal, tone } from "@/lib/ranks";
+import { Th } from "@/components/tip";
 
 /**
  * Where his last season ranks, stat by stat: bar = league percentile, tick = among his position.
@@ -56,16 +57,22 @@ export function StatProjections({
     <table className="dt">
       <thead>
         <tr>
-          <th>Per game</th>
-          <th className="num">{lastLabel}</th>
-          <th className="num">Proj</th>
-          <th className="w-full">80% range</th>
-          <th
-            className="num"
-            title="Percent of projected rotation players (15+ minutes) he projects above"
+          <Th tip="Per-game stat line.">Per game</Th>
+          <Th num tip="What the player averaged in that season.">
+            {lastLabel}
+          </Th>
+          <Th num term="projection">
+            Proj
+          </Th>
+          <Th className="w-full" term="range80">
+            80% range
+          </Th>
+          <Th
+            num
+            tip="Percent of projected rotation players (15+ minutes) this player projects above."
           >
             Rank
-          </th>
+          </Th>
         </tr>
       </thead>
       <tbody>

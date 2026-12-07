@@ -3,7 +3,9 @@ import { Public_Sans } from "next/font/google";
 import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
 import { PlayerDrawerProvider } from "@/components/player-drawer";
 import { Search, type SearchItem } from "@/components/search";
+import { DeadlineChip } from "@/components/deadline-chip";
 import { Sidebar } from "@/components/sidebar";
+import { DATA_TODAY } from "@/lib/today";
 import { LEAGUE_PLAYERS, SEASONS, TEAMS } from "@/lib/league";
 import "./globals.css";
 
@@ -45,10 +47,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Sidebar />
+        <Sidebar today={DATA_TODAY} />
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/95 px-4 py-2 backdrop-blur md:px-6">
             <Search items={SEARCH} />
+            <DeadlineChip today={DATA_TODAY} />
           </header>
           <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
             <PlayerDrawerProvider seasons={SEASONS} dist={DIST}>

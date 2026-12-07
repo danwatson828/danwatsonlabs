@@ -7,8 +7,9 @@ import { teamColor } from "@/lib/team-brand";
 const TABS = [
   { seg: "", label: "Briefing" },
   { seg: "/roster", label: "Roster" },
-  { seg: "/cap", label: "Cap & options" },
+  { seg: "/cap", label: "Cap & tax" },
   { seg: "/trade", label: "Trade lab" },
+  { seg: "/calendar", label: "Calendar" },
 ];
 
 export function TeamTabs({ code }: { code: string }) {

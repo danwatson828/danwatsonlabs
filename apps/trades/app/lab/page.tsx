@@ -38,6 +38,7 @@ import {
   REPLAY_SEASONS,
   SEASON,
 } from "@/lib/season";
+import { Th } from "@/components/tip";
 
 export const metadata: Metadata = { title: "Model lab · Front Office" };
 
@@ -106,20 +107,19 @@ export default function LabPage() {
           <table className="dt">
             <thead>
               <tr>
-                <th>Age</th>
-                <th className="num">n</th>
-                <th className="num" title="Mean absolute miss, model">
+                <Th tip="Player age that season.">Age</Th>
+                <Th num tip="Player-seasons in the backtest at that age.">
+                  n
+                </Th>
+                <Th num tip="Mean absolute miss, model">
                   Model
-                </th>
-                <th className="num" title="Mean absolute miss, repeating last season">
+                </Th>
+                <Th num tip="Mean absolute miss, repeating last season">
                   Naive
-                </th>
-                <th
-                  className="num"
-                  title="Average actual minus projected: + means the model was too low"
-                >
+                </Th>
+                <Th num tip="Average actual minus projected: + means the model was too low">
                   Bias
-                </th>
+                </Th>
               </tr>
             </thead>
             <tbody>
@@ -161,26 +161,33 @@ export default function LabPage() {
           <table className="dt">
             <thead>
               <tr>
-                <th>Season</th>
-                <th className="num" title="Players with 500+ minutes and a season before">
+                <Th tip="Season tested, with everything fitted only on the seasons before it.">
+                  Season
+                </Th>
+                <Th num tip="Players with 500+ minutes and a season before">
                   Players
-                </th>
-                <th className="num" title="Mean absolute miss in Game Score per game">
+                </Th>
+                <Th num tip="Mean absolute miss in Game Score per game">
                   Player miss
-                </th>
-                <th className="num" title="Repeating last season's Game Score">
+                </Th>
+                <Th num tip="Repeating last season's Game Score">
                   Naive
-                </th>
-                <th className="num" title="80% range, set from every season before this one">
+                </Th>
+                <Th num tip="80% range, set from every season before this one">
                   80% range
-                </th>
-                <th className="num" title="Share of this season's misses inside that range">
+                </Th>
+                <Th num tip="Share of this season's misses inside that range">
                   Inside
-                </th>
-                <th className="num" title="Mean absolute miss in wins, lines fitted before">
+                </Th>
+                <Th num tip="Mean absolute miss in wins, lines fitted before">
                   Team wins miss
-                </th>
-                <th className="num">Guess 41</th>
+                </Th>
+                <Th
+                  num
+                  tip="Miss from guessing 41 wins for every team: the floor any model has to beat."
+                >
+                  Guess 41
+                </Th>
               </tr>
             </thead>
             <tbody>
@@ -224,11 +231,15 @@ export default function LabPage() {
           <table className="dt">
             <thead>
               <tr>
-                <th>Strength measure</th>
-                <th className="num">R²</th>
-                <th className="num" title="Net rating scatter left over">
+                <Th tip="How the roster was added up into one strength number.">
+                  Strength measure
+                </Th>
+                <Th num tip="Share of the spread in net rating the measure explains (0 to 1).">
+                  R²
+                </Th>
+                <Th num tip="Net rating scatter left over">
                   ±Net
-                </th>
+                </Th>
               </tr>
             </thead>
             <tbody>
@@ -258,11 +269,25 @@ export default function LabPage() {
         <table className="dt">
           <thead>
             <tr>
-              <th>Team</th>
-              <th className="num">Strength</th>
-              <th className="num">Forecast</th>
-              <th className="num">Actual</th>
-              <th className="num">Miss</th>
+              <Th tip="Team and season replayed.">Team</Th>
+              <Th
+                num
+                tip="Rotation strength: top-8 projected Game Score against the league that season."
+              >
+                Strength
+              </Th>
+              <Th
+                num
+                tip="Wins forecast before the season, from lines fitted only on earlier seasons."
+              >
+                Forecast
+              </Th>
+              <Th num tip="Wins the team actually finished with.">
+                Actual
+              </Th>
+              <Th num tip="Forecast minus actual, in wins.">
+                Miss
+              </Th>
             </tr>
           </thead>
           <tbody>
@@ -494,12 +519,27 @@ function InSeason() {
           <table className="dt">
             <thead>
               <tr>
-                <th className="num">Games in</th>
-                <th className="num">Forecast miss</th>
-                <th className="num">Roster only</th>
-                <th className="num">Record pace</th>
-                <th className="num">80% range held</th>
-                <th className="num">Range width</th>
+                <Th num tip="Average games played per team when the forecast was made.">
+                  Games in
+                </Th>
+                <Th num term="miss">
+                  Forecast miss
+                </Th>
+                <Th num tip="Miss of the preseason roster projection alone, ignoring results.">
+                  Roster only
+                </Th>
+                <Th num tip="Miss of today's win rate × 82: the back-of-envelope forecast.">
+                  Record pace
+                </Th>
+                <Th num term="range80">
+                  80% range held
+                </Th>
+                <Th
+                  num
+                  tip="Average width of the 80% range, in wins: narrower is sharper, but only if it still holds."
+                >
+                  Range width
+                </Th>
               </tr>
             </thead>
             <tbody>

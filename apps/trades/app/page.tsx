@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RangeBar } from "@/components/forecast";
 import { TeamLogo } from "@/components/team-mark";
+import { Th, Tip } from "@/components/tip";
 import { one, Panel, Stat } from "@/components/ui";
 import { leagueBriefing, pct, pts } from "@/lib/briefing";
 import { TEAMS } from "@/lib/league";
@@ -67,14 +68,22 @@ export default function Home() {
           value={`${perTeam} of 82`}
           sub={`${SEASON.played} of 1,230 games played`}
         />
-        <Stat label="On the bubble" value={L.bubble.length} sub="teams at 20–80% for top 6" />
         <Stat
-          label="Forecast miss now"
+          label={
+            <Tip tip="Teams with a 20% to 80% chance of a top-6 seed: where a move changes the season most.">
+              On the bubble
+            </Tip>
+          }
+          value={L.bubble.length}
+          sub="teams at 20–80% for top 6"
+        />
+        <Stat
+          label={<Tip term="miss">Forecast miss now</Tip>}
           value={`±${one(near.model)} wins`}
           sub={`past seasons, ${near.at} games in`}
         />
         <Stat
-          label="Over an apron"
+          label={<Tip term="firstApron">Over an apron</Tip>}
           value={cap[0]!.teams.length + cap[1]!.teams.length}
           sub={`${cap[0]!.teams.length} over the 2nd`}
         />
@@ -164,15 +173,28 @@ function Race({ conference, moved }: { conference: string; moved: Map<string, nu
       <table className="dt">
         <thead>
           <tr>
-            <th className="num">#</th>
-            <th>Team</th>
-            <th className="num">W–L</th>
-            <th className="w-2/5">Final wins</th>
-            <th className="num">Top 6</th>
-            <th className="num">Play-in</th>
-            <th className="num" title="Change in forecast wins since the preseason">
-              Since pre
-            </th>
+            <Th num tip="Seed today: by record within the conference.">
+              #
+            </Th>
+            <Th tip="Click a team for its briefing.">Team</Th>
+            <Th num tip="Wins and losses so far.">
+              W–L
+            </Th>
+            <Th
+              className="w-2/5"
+              tip="Final wins across 10,000 simulated seasons. Darker bar: likely range (middle half). Lighter: 8 in 10. Tick and number: median."
+            >
+              Forecast wins
+            </Th>
+            <Th num term="top6">
+              Top 6
+            </Th>
+            <Th num term="playIn">
+              Play-in
+            </Th>
+            <Th num term="sincePre">
+              Wins vs preseason
+            </Th>
           </tr>
         </thead>
         <tbody>
@@ -218,7 +240,8 @@ function Race({ conference, moved }: { conference: string; moved: Map<string, nu
       </table>
       <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
         Bar: final wins, darker for the likely half of outcomes, lighter for 8 in 10; tick at the
-        median. Lines mark the top-6 and play-in cuts.{" "}
+        median. Lines mark the top-6 and play-in cuts. Wins vs preseason: forecast now minus the
+        roster-only projection before opening night. Hover any header for its meaning.{" "}
         <Link href="/lab#forecast" className="underline">
           Method and track record
         </Link>

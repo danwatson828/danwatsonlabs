@@ -23,7 +23,7 @@ export default async function RosterTab({ params }: PageProps<"/team/[code]/rost
         title={`Under contract · ${live.length}`}
         action={
           <span className="text-footer text-muted-foreground">
-            Click a player for his contract and projection
+            Click a player for the contract and projection · hover a header for what it means
           </span>
         }
       >
@@ -42,6 +42,7 @@ export default async function RosterTab({ params }: PageProps<"/team/[code]/rost
             "worth",
             "surplus",
             "thru",
+            "next",
             "window",
           ]}
         />

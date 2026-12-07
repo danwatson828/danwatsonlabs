@@ -4,6 +4,7 @@ import { PlayerName } from "@/components/player-name";
 import { CapChip, m1, Panel } from "@/components/ui";
 import type { TeamView } from "@/lib/team-view";
 import { LEAGUE_YEARS } from "@/lib/player-value";
+import { Th } from "@/components/tip";
 
 /** Main column plus a right rail that stays in view. Stacks on smaller screens. */
 export function Workspace({
@@ -48,9 +49,11 @@ export function TeamRail({ v }: { v: TeamView }) {
         <table className="dt">
           <thead>
             <tr>
-              <th>Season</th>
-              <th className="num">Payroll</th>
-              <th>Where</th>
+              <Th tip="Salary Cap Year; later seasons use projected lines.">Season</Th>
+              <Th num tip="Salary on the books that season, options counted as picked up.">
+                Payroll
+              </Th>
+              <Th tip="Where that payroll sits against the cap, tax and aprons.">Where</Th>
             </tr>
           </thead>
           <tbody>

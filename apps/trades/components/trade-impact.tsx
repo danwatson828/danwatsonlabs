@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ForecastTeam, rotationShift } from "@dwl/player-model/season";
 import { RangeBar } from "@/components/forecast";
 import { TeamLogo } from "@/components/team-mark";
+import { Th, Tip } from "@/components/tip";
 
 /**
  * "Does this make us better?" for a deal: each team's strength change from its top-8 projections
@@ -14,6 +15,8 @@ export interface SideImpact {
   shift: ReturnType<typeof rotationShift>;
   before: ForecastTeam;
   after: ForecastTeam;
+  /** The same deal made at the deadline: it helps only the games after. */
+  atDeadline: ForecastTeam;
 }
 
 const pct = (x: number) => (x >= 0.995 ? ">99%" : x <= 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
@@ -62,21 +65,40 @@ export function TradeImpact({
           projections miss.
           {me.shift.changed === 0 && " Neither top 8 changes, so the forecast doesn't move."}
         </p>
+        {me.shift.changed > 0 && (
+          <p className="text-footer text-ink">
+            <Tip term="pointValue">Timing</Tip>: made at the Feb 11 deadline instead, the same deal
+            is worth {pts(me.atDeadline.mean - me.before.mean)} wins (top-6 odds{" "}
+            {pct(me.atDeadline.playoff)}): it only helps the games after it.
+          </p>
+        )}
       </div>
       <div className="overflow-x-auto">
         <table className="dt">
           <thead>
             <tr>
-              <th>Team</th>
-              <th className="num" title="Top 8 projected Game Score, summed">
+              <Th tip="The two teams in the deal; yours first.">Team</Th>
+              <Th num tip={`${"Top 8 projected Game Score, summed: before → after the deal."}`}>
                 Top 8
-              </th>
-              <th className="num" title="Points per game against an average team">
+              </Th>
+              <Th
+                num
+                tip="Change in points per game against an average team, from the change in the top 8. ± is how far player projections can miss."
+              >
                 Strength
-              </th>
-              <th className="w-1/3">Final wins, before → after</th>
-              <th className="num">Top 6</th>
-              <th className="num">Stronger</th>
+              </Th>
+              <Th
+                className="w-1/3"
+                tip="Final wins without the deal (faded) and with it (solid). Darker bar: likely range (middle half); lighter: 8 in 10; tick: median."
+              >
+                Final wins, before → after
+              </Th>
+              <Th num term="top6">
+                Top 6
+              </Th>
+              <Th num term="stronger">
+                Stronger
+              </Th>
             </tr>
           </thead>
           <tbody>

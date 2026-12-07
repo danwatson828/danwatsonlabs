@@ -40,7 +40,7 @@ export function Stat({
   sub,
   tone,
 }: {
-  label: string;
+  label: React.ReactNode;
   value: React.ReactNode;
   sub?: React.ReactNode;
   tone?: "low" | "good";

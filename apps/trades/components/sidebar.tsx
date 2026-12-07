@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { LEAGUE_2026_27 as L } from "@dwl/cba-rules";
+import { KEY_DATES_2026_27, LEAGUE_2026_27 as L, daysBetween, upcoming } from "@dwl/cba-rules";
+import { daysLabel, useToday } from "@/components/countdown";
 import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 
 /**
@@ -11,17 +12,21 @@ import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
  * League views next, then the single-rule calculators, folded away.
  */
 
+/** In the order an executive works: where we stand, who we have, what we can spend, what to do, when. */
 const TEAM_TABS = [
   { seg: "", label: "Briefing" },
   { seg: "/roster", label: "Roster" },
-  { seg: "/cap", label: "Cap & options" },
+  { seg: "/cap", label: "Cap & tax" },
   { seg: "/trade", label: "Trade lab" },
+  { seg: "/calendar", label: "Calendar" },
 ];
 
 const LEAGUE = [
   { href: "/", label: "League briefing" },
+  { href: "/calendar", label: "Key dates" },
   { href: "/players", label: "Players" },
   { href: "/lab", label: "Model lab" },
+  { href: "/glossary", label: "Glossary" },
 ];
 
 const TOOLS = [
@@ -41,7 +46,7 @@ const subscribe = (cb: () => void) => {
 };
 const m = (n: number) => `$${(n / 1_000_000).toFixed(1)}M`;
 
-export function Sidebar() {
+export function Sidebar({ today: dataToday }: { today: string }) {
   const path = usePathname();
   const router = useRouter();
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -53,6 +58,8 @@ export function Sidebar() {
     () => null,
   );
   const team = onTeam ?? saved ?? "";
+  const today = useToday(dataToday);
+  const next = upcoming(KEY_DATES_2026_27, today).slice(0, 3);
 
   useEffect(() => {
     if (onTeam && localStorage.getItem(STORE) !== onTeam) {
@@ -114,6 +121,31 @@ export function Sidebar() {
               ))}
             </select>
           </div>
+
+          {next.length > 0 && (
+            <Link
+              href={team ? `/team/${team}/calendar` : "/calendar"}
+              className="mx-2.5 flex flex-col gap-1 rounded border bg-background px-2.5 py-2 hover:border-ink"
+            >
+              <span className="label">Next up</span>
+              {next.map((d) => {
+                const n = daysBetween(today, d.date);
+                return (
+                  <span
+                    key={d.id}
+                    className="flex items-baseline justify-between gap-2 text-footer"
+                  >
+                    <span className="truncate text-ink">{d.label}</span>
+                    <span
+                      className={`shrink-0 tabular-nums ${d.id === "deadline" ? "font-semibold text-ink" : "text-muted-foreground"}`}
+                    >
+                      {n <= 0 && d.end ? "now" : daysLabel(n)}
+                    </span>
+                  </span>
+                );
+              })}
+            </Link>
+          )}
 
           <nav aria-label="Main" className="flex flex-col gap-4">
             {team && (

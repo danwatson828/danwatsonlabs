@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CapBar } from "@/components/cap-bar";
+import { ContractCalendar } from "@/components/contract-calendar";
+import { TaxCalculator } from "@/components/tax-calculator";
+import { Th, Tip } from "@/components/tip";
+import { TODAY } from "@/lib/timing";
 import { PlayerName } from "@/components/player-name";
 import { Workspace } from "@/components/team-rail";
 import { CapChip, m1, Panel, SeasonTag } from "@/components/ui";
@@ -12,7 +16,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/team/[code]/cap">): Promise<Metadata> {
   const v = teamView((await params).code);
-  return { title: v ? `${v.summary.name} cap & options · Front Office` : "Team not found" };
+  return { title: v ? `${v.summary.name} cap & tax · Front Office` : "Team not found" };
 }
 
 export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) {
@@ -25,6 +29,7 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
     <Workspace
       rail={
         <>
+          <TaxCalculator payroll={now.teamSalary} league={LEAGUE_YEARS[0]!} />
           <Panel title="Where it sits" action={<CapChip position={now.position} />} bodyClass="p-3">
             <CapBar payroll={now.teamSalary} lines={LEAGUE_YEARS[0]!} />
           </Panel>
@@ -39,6 +44,7 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
         </>
       }
     >
+      <ContractCalendar cards={v.cards} today={TODAY} />
       <Panel title="Cap sheet" bodyClass="overflow-x-auto">
         <table className="dt min-w-[44rem]">
           <thead>
@@ -95,7 +101,11 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
               ))}
             </tr>
             <tr>
-              <td className="sticky left-0 bg-panel text-muted-foreground">In options / NG</td>
+              <td className="sticky left-0 bg-panel text-muted-foreground">
+                <Tip tip="Salary in option years and non-guaranteed seasons: counted in the total, but not locked in.">
+                  In options / NG
+                </Tip>
+              </td>
               {v.options.map((o, i) => (
                 <td key={i} className="num text-muted-foreground">
                   {o ? m1(o) : "–"}
@@ -111,7 +121,9 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
               ))}
             </tr>
             <tr>
-              <td className="sticky left-0 bg-panel text-muted-foreground">Tax bill</td>
+              <td className="sticky left-0 bg-panel text-muted-foreground">
+                <Tip term="tax">Tax bill</Tip>
+              </td>
               {v.outlook.map((o) => (
                 <td key={o.season} className="num">
                   {o.tax > 0 ? m1(o.tax) : "–"}
@@ -164,11 +176,18 @@ function LinePanel({ l }: { l: LineView }) {
       <table className="dt">
         <thead>
           <tr>
-            <th>Move</th>
-            <th className="num">Saves</th>
-            <th className="num" title="Market value of his play this season">
+            <Th tip="Decline an option, waive, stretch (spread dead money over more years) or dump in a trade to a team with room.">
+              Move
+            </Th>
+            <Th num tip="Payroll it takes off this season. ✓ clears the line on its own.">
+              Saves
+            </Th>
+            <Th
+              num
+              tip="Market value of the player's projected play this season: what the move gives up on the court."
+            >
               Loses
-            </th>
+            </Th>
           </tr>
         </thead>
         <tbody>
