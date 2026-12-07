@@ -23,6 +23,9 @@ Player-season totals and per-possession rates, minutes, games, age, position and
 - **How:** `cd pipelines && uv run python -m nba.stats_export <path to nba_snapshot.duckdb>`. It opens the snapshot read-only. Tests: `pipelines/tests/test_nba_stats_export.py`.
 - **Not in the data:** birth dates (so no age curve), salaries, possessions.
 - **Team export:** `uv run python -m nba.team_export <snapshot>` writes `data/nba/team_seasons.json`: record, margin, estimated pace and ratings per team-season. It stops unless each season has 30 teams and 2,460 team-games.
+- **Profile export:** `uv run python -m nba.profiles_export <snapshot>` writes `data/nba/player_profiles.json` for the player pages: bio (height, weight, draft, college, country), a line per season for the regular season and the playoffs since 1996-97 with every box score total and minute-weighted advanced stats, on/off and with/without margins, missed stretches and the last 10 games. Still season-level except the last 10 games.
+  - **On/off** comes from box score plus-minus: off-court margin = team's final margin − his plus-minus, over the game's minutes (48 + 5 per overtime) minus his. It's left out when plus-minus is missing in more than 20% of his games (all seasons before 2019-20, and most of 2023-24).
+  - **Missed stretches** are runs of 3+ straight team games he sat while on the roster, from 2022-23 on (earlier box scores leave out most DNP rows). The source records no reasons, so the app says "reason not recorded": injury, rest and coach's decision all look the same.
 - **Check: player points vs final score.** They match in every game of 2024-25 and 2025-26, and in all but 11 games of 2023-24 (the count is kept in the file as `boxScoreMismatches`). Minutes aren't checked yet.
 
 ## Before adding another source

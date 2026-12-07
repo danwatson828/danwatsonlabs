@@ -25,3 +25,11 @@ Writes `data/nba/contracts.json`: 2026-27 salaries for every rostered player, fr
 ```bash
 cd pipelines && uv run python -m nba.contracts_export
 ```
+
+## `stats_export.py`, `team_export.py`, `profiles_export.py`
+
+Box score exports from the NBA Analytics snapshot (read-only): season totals for the model, team-seasons, and player profiles for the player pages. Source, limits and checks: `docs/data/stats-source.md`.
+
+```bash
+cd pipelines && uv run python -m nba.profiles_export /path/to/nba_snapshot.duckdb
+```
