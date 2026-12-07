@@ -6,7 +6,9 @@ import { teamColor } from "@/lib/team-brand";
 import { CapChip, m1 } from "@/components/ui";
 import { NBA_TEAMS } from "@/lib/nba-teams";
 import { TEAMS } from "@/lib/league";
-import { ROTATION_RANK } from "@/lib/team-view";
+import { pct } from "@/lib/briefing";
+import { ordinal } from "@/lib/ranks";
+import { forecastOf, standingsOf, teamNow } from "@/lib/season";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => NBA_TEAMS.map((t) => ({ code: t.code }));
@@ -16,7 +18,9 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
   const { code } = await params;
   const t = TEAMS.find((x) => x.code === code);
   if (!t) notFound();
-  const rot = ROTATION_RANK.get(code);
+  const now = teamNow(code);
+  const f = forecastOf(code);
+  const seed = now ? standingsOf(now.conference).findIndex((x) => x.code === code) + 1 : 0;
   const division = TEAMS.filter((x) => x.division === t.division && x.code !== code);
   return (
     <div className="flex flex-col">
@@ -43,15 +47,27 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
             </h1>
           </div>
           <dl className="flex flex-wrap gap-x-6 gap-y-1 pb-1 text-link">
-            <Fact
-              label="Last season"
-              value={t.wins !== undefined ? `${t.wins}–${t.losses}` : "–"}
-            />
-            <Fact
-              label="Rotation"
-              value={rot ? `#${rot.rank}` : "–"}
-              title="Rank of the top 8 projected players, summed"
-            />
+            {now && (
+              <Fact
+                label="Record"
+                value={`${now.wins}–${now.losses} · ${ordinal(seed)}`}
+                title={`${ordinal(seed)} in the ${now.conference} today`}
+              />
+            )}
+            {f && (
+              <Fact
+                label="Forecast"
+                value={`${f.p50} wins`}
+                title={`Likely ${f.p25}–${f.p75}, 8 in 10 between ${f.p10} and ${f.p90}`}
+              />
+            )}
+            {f && (
+              <Fact
+                label="Top 6"
+                value={pct(f.playoff)}
+                title={`Play-in ${pct(f.playIn)}, out ${pct(f.miss)}`}
+              />
+            )}
             <Fact label="Payroll 26-27" value={m1(t.payroll)} />
             <div className="flex items-center">
               <CapChip position={t.position} />

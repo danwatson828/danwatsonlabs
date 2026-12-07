@@ -24,10 +24,13 @@ export function StatTable({
   tables,
   missCount,
   qualify,
+  advancedNote,
 }: {
   tables: StatTables;
   missCount: number;
   qualify: Record<GameType, number>;
+  /** Shown under the advanced view, e.g. which season's numbers are estimates. */
+  advancedNote?: string;
 }) {
   const [view, setView] = useState<View>("perGame");
   const [type, setType] = useState<GameType>("regular");
@@ -164,6 +167,7 @@ export function StatTable({
           regular-season or {qualify.playoff}+ playoff minutes). Projection row: hover for the 80%
           range from {missCount.toLocaleString()} past misses.
         </span>
+        {view === "advanced" && advancedNote && <span>{advancedNote}</span>}
       </p>
       {tip && <TipBox tip={tip} type={type} groupLabel={tables.groupLabel} qualify={qualify} />}
     </div>
@@ -217,8 +221,9 @@ function TipBox({
             />
           )}
           <p className="text-[0.625rem] text-muted-foreground">
-            Percent of players he&apos;s above: {row.poolAll ?? "all"} with {qualify[type]}+{" "}
-            {type === "playoff" ? "playoff " : ""}minutes that season
+            Percent of players he&apos;s above: {row.poolAll ?? "all"} with{" "}
+            {row.qualify ?? qualify[type]}+ {type === "playoff" ? "playoff " : ""}minutes that
+            season
             {row.poolPos && groupLabel ? `, ${row.poolPos} of them ${groupLabel}` : ""}.
             {col.better === "low" ? " Lower is better here." : ""}
             {!col.better ? " Neither high nor low is better here." : ""}

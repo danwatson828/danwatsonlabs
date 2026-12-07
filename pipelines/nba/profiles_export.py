@@ -9,11 +9,14 @@ recent minutes this writes data/nba/player_profiles.json:
   total and minute-weighted advanced stats (usage, PIE, offensive and defensive rating, ...);
 - on/off: the team's margin with him on the floor and off it, from box score plus-minus;
 - with/without: the team's average margin in games he played and games he sat while on the roster;
-- missed stretches: runs of 3+ straight team games he sat. The source has no injury reasons;
-- his last 10 games.
+- missed stretches: runs of 3+ straight team games he sat, with the reason when ESPN gives one;
+- his last 10 games;
+- the current injury report (ESPN).
 
-Raw box scores stay out of the repo. Run:
-uv run python -m nba.profiles_export /path/to/nba_snapshot.duckdb
+The season under way comes from ESPN's box scores instead (espn_feed.py), since the database's
+source stopped serving them; its advanced stats are estimates. Raw box scores stay out of the
+repo. Run:
+uv run python -m nba.profiles_export /path/to/nba_snapshot.duckdb [--current season.json]
 """
 
 from __future__ import annotations
@@ -21,9 +24,12 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+
+from nba.espn_feed import name_key
+from nba.team_export import SEASON_GAMES
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "player_profiles.json"
 
@@ -31,13 +37,16 @@ OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "player_profiles.js
 FIRST_SEASON = 1996
 #: Box scores before 2022-23 leave out most DNP rows, so absences before then can't be seen.
 ABSENCES_FROM = 2022
-#: Players need this many regular-season minutes in one of the last three seasons.
+#: Players need this many regular-season minutes in one of the last four seasons (three
+#: finished ones while a fourth is under way).
 MIN_MINUTES = 100
 #: Shortest run of missed games to call a missed stretch.
 MIN_ABSENCE = 3
 #: On/off needs plus-minus in this share of the games he played.
 MIN_PM_COVERAGE = 0.8
 RECENT = 10
+#: Regular-season games in a full season, and the seasons that were shorter (team_export.py).
+FULL_SEASON = 1230
 SOURCE = (
     "BallDontLie API box scores and advanced box scores, via Dan Watson's NBA Analytics database"
 )
@@ -182,10 +191,20 @@ def absences(games: list[dict]) -> list[dict]:
                         "from": run[0]["date"],
                         "to": run[-1]["date"],
                         "games": len(run),
+                        "reason": _reason(run),
                     }
                 )
             run = []
     return sorted(out, key=lambda a: a["from"], reverse=True)
+
+
+def _reason(run: list[dict]) -> str | None:
+    """The reason most games in the run gave; on a tie, the latest of those."""
+    counts = Counter(g.get("reason") for g in run if g.get("reason"))
+    if not counts:
+        return None
+    top = max(counts.values())
+    return next(g["reason"] for g in reversed(run) if counts.get(g.get("reason")) == top)
 
 
 def recent_games(games: list[dict]) -> list[dict]:
@@ -205,6 +224,71 @@ def recent_games(games: list[dict]) -> list[dict]:
         }
         for g in played[:RECENT]
     ]
+
+
+def season_status(season: int, games_played: int) -> dict:
+    """How far along the latest season is: regular-season games played of those scheduled."""
+    scheduled = SEASON_GAMES.get(season, FULL_SEASON)
+    return {
+        "season": season,
+        "gamesPlayed": games_played,
+        "progress": round(games_played / scheduled, 3),
+        "complete": games_played >= scheduled,
+    }
+
+
+#: ESPN positions -> the database's G/F/C.
+POSITIONS = {"PG": "G", "SG": "G", "SF": "F", "PF": "F"}
+BIO_FIELDS = (
+    "height_raw",
+    "height_inches",
+    "weight_lbs",
+    "jersey_number",
+    "college",
+    "country",
+    "draft_year",
+    "draft_round",
+    "draft_number",
+)
+
+
+def match_ids(espn: dict[str, str], database: list[tuple[int, str]]) -> dict[str, int]:
+    """ESPN athlete id -> database player id, by name. A name two players share matches none."""
+    by_key: dict[str, set[int]] = defaultdict(set)
+    for pid, name in database:
+        by_key[name_key(name)].add(pid)
+    out = {}
+    for eid, name in espn.items():
+        ids = by_key.get(name_key(name), set())
+        if len(ids) == 1:
+            out[eid] = next(iter(ids))
+    return out
+
+
+def merge_current(
+    history: dict[int, list[dict]], current: list[dict], ids: dict[str, int]
+) -> tuple[dict[int, list[dict]], dict[int, dict]]:
+    """Swap the database's games for ESPN's in the seasons ESPN covers.
+
+    A player the database doesn't have yet (a rookie) is keyed by his negative ESPN id and gets a
+    bio with only a name and position.
+    """
+    seasons = {r["season"] for r in current}
+    games = {pid: [g for g in rows if g["season"] not in seasons] for pid, rows in history.items()}
+    bios: dict[int, dict] = {}
+    for r in current:
+        pid = ids.get(r["espn_id"], -int(r["espn_id"]))
+        games.setdefault(pid, []).append(r)
+        if pid < 0 and pid not in bios:
+            bios[pid] = {
+                "player_id": pid,
+                "full_name": r["name"],
+                "position": POSITIONS.get(r["position"], r["position"]),
+                **dict.fromkeys(BIO_FIELDS),
+            }
+    for rows in games.values():
+        rows.sort(key=lambda g: g["date"])
+    return games, bios
 
 
 def build_profile(bio: dict, games: list[dict]) -> dict:
@@ -248,7 +332,7 @@ WITH g AS (
   LEFT JOIN v_teams t ON t.team_id = g.team_id
   LEFT JOIN v_teams o ON o.team_id = g.opponent_team_id
   LEFT JOIN player_advanced_stats a ON a.player_id = g.player_id AND a.game_id = g.game_id
-  WHERE g.season >= {FIRST_SEASON} AND v.home_team_score IS NOT NULL
+  WHERE g.season >= {FIRST_SEASON} AND v.status_state = 'final' 
 )
 SELECT * FROM g WHERE player_id IN (SELECT unnest(?))
 ORDER BY player_id, date
@@ -257,8 +341,17 @@ ORDER BY player_id, date
 PLAYERS_QUERY = f"""
 SELECT player_id FROM v_player_season_totals
 WHERE game_type = 'regular'
-  AND season >= (SELECT max(season) - 2 FROM v_games WHERE game_type = 'regular')
+  AND season >= (SELECT max(season) - 3 FROM v_games WHERE game_type = 'regular')
 GROUP BY player_id, season HAVING sum(minutes) >= {MIN_MINUTES}
+"""
+
+
+LATEST_SEASON_QUERY = """
+SELECT season, count(*) FROM v_games
+WHERE game_type = 'regular' AND status_state = 'final'
+  AND season = (SELECT max(season) FROM v_games WHERE game_type = 'regular'
+                AND status_state = 'final')
+GROUP BY season
 """
 
 
@@ -267,45 +360,115 @@ def _rows(cur) -> list[dict]:
     return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
 
 
-def main(snapshot: str) -> None:
+#: Players matched by name must have played since this season, so a namesake from another era
+#: (Gary Payton, Gary Payton II) can't take the match.
+NAMES_FROM = 2019
+RECENT_NAMES_QUERY = f"""
+SELECT DISTINCT p.player_id, p.full_name FROM v_players p
+JOIN v_player_games g USING (player_id)
+WHERE g.season >= {NAMES_FROM}
+"""
+
+
+def main(snapshot: str, current_path: str | None = None) -> None:
     import duckdb
 
     digest = hashlib.sha256(Path(snapshot).read_bytes()).hexdigest()
     con = duckdb.connect(snapshot, read_only=True)
-    ids = sorted({r[0] for r in con.execute(PLAYERS_QUERY).fetchall()})
+    ids = {r[0] for r in con.execute(PLAYERS_QUERY).fetchall()}
+    current = json.loads(Path(current_path).read_text()) if current_path else None
+    id_map: dict[str, int] = {}
+    if current:
+        names = {r["espn_id"]: r["name"] for r in current["rows"]}
+        names |= {eid: i["name"] for eid, i in current["injuries"].items() if i["name"]}
+        id_map = match_ids(names, con.execute(RECENT_NAMES_QUERY).fetchall())
+        minutes: dict[str, float] = defaultdict(float)
+        for r in current["rows"]:
+            if r["game_type"] == "regular":
+                minutes[r["espn_id"]] += r["minutes"]
+        ids |= {id_map[e] for e, m in minutes.items() if m >= MIN_MINUTES and e in id_map}
+    ids_list = sorted(ids)
     bios = {
         r["player_id"]: r
         for r in _rows(
-            con.execute("SELECT * FROM v_players WHERE player_id IN (SELECT unnest(?))", [ids])
+            con.execute("SELECT * FROM v_players WHERE player_id IN (SELECT unnest(?))", [ids_list])
         )
     }
     games: dict[int, list[dict]] = defaultdict(list)
-    for r in _rows(con.execute(GAMES_QUERY, [ids])):
+    for r in _rows(con.execute(GAMES_QUERY, [ids_list])):
         games[r["player_id"]].append(r)
     last_game = con.execute(
         "SELECT max(game_date) FROM v_games WHERE home_team_score IS NOT NULL"
     ).fetchone()[0]
+    latest, played = con.execute(LATEST_SEASON_QUERY).fetchone()
     con.close()
 
-    profiles = [build_profile(bios[i], games[i]) for i in ids if i in bios]
+    injuries: dict[int, dict] = {}
+    meta: dict = {
+        "source": SOURCE,
+        "sourceUrl": "https://api.balldontlie.io/v1",
+        "asOf": str(last_game),
+    }
+    if current:
+        games, rookie_bios = merge_current(dict(games), current["rows"], id_map)
+        minutes_by_pid: dict[int, float] = defaultdict(float)
+        for pid, rows in games.items():
+            minutes_by_pid[pid] = sum(
+                g["minutes"]
+                for g in rows
+                if g["season"] == current["season"] and g["game_type"] == "regular"
+            )
+        bios |= {pid: b for pid, b in rookie_bios.items() if minutes_by_pid[pid] >= MIN_MINUTES}
+        for eid, injury in current["injuries"].items():
+            pid = id_map.get(eid, -int(eid))
+            # ESPN's written notes stay out: the status, injury and return date are the facts.
+            injuries[pid] = {k: v for k, v in injury.items() if k not in ("name", "comment")}
+        latest = current["season"]
+        played = len({r["game_id"] for r in current["rows"] if r["game_type"] == "regular"})
+        meta = {
+            **meta,
+            "asOf": current["asOf"],
+            "current": {
+                k: current[k]
+                for k in (
+                    "source",
+                    "sourceUrl",
+                    "season",
+                    "asOf",
+                    "games",
+                    "injuriesUpdated",
+                    "estimated",
+                    "notEstimated",
+                )
+            },
+        }
+
+    profiles = [
+        {**build_profile(bios[i], games.get(i, [])), "injury": injuries.get(i)}
+        for i in sorted(bios)
+    ]
     OUT.write_text(
         json.dumps(
             {
-                "source": SOURCE,
-                "sourceUrl": "https://api.balldontlie.io/v1",
-                "asOf": str(last_game),
+                **meta,
                 "exportedAt": datetime.now(UTC).date().isoformat(),
                 "snapshotSha256": digest,
                 "firstSeason": FIRST_SEASON,
                 "absencesFrom": ABSENCES_FROM,
+                "latestSeason": season_status(latest, played),
                 "players": profiles,
             },
             separators=(",", ":"),
         )
         + "\n"
     )
-    print(f"wrote {len(profiles)} profiles to {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)")
+    unmatched = len({r["espn_id"] for r in current["rows"]} - id_map.keys()) if current else 0
+    print(
+        f"wrote {len(profiles)} profiles to {OUT} ({OUT.stat().st_size / 1e6:.1f} MB); "
+        f"{unmatched} ESPN players not in the database"
+    )
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    args = sys.argv[1:]
+    main(args[0], args[args.index("--current") + 1] if "--current" in args else None)

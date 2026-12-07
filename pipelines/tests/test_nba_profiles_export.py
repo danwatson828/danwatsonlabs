@@ -1,4 +1,12 @@
-from nba.profiles_export import absences, build_lines, on_off, recent_games
+from nba.profiles_export import (
+    absences,
+    build_lines,
+    match_ids,
+    merge_current,
+    on_off,
+    recent_games,
+    season_status,
+)
 
 
 def g(
@@ -127,7 +135,37 @@ def test_absences_are_runs_of_three_or_more_missed_games():
     dates = [f"2025-11-{d:02d}" for d in range(1, 9)]
     games = [g(d, dnp=d in dates[2:6]) for d in dates]
     [a] = absences(games)
-    assert a == {"season": 2025, "team": "DEN", "from": dates[2], "to": dates[5], "games": 4}
+    assert a == {
+        "season": 2025,
+        "team": "DEN",
+        "from": dates[2],
+        "to": dates[5],
+        "games": 4,
+        "reason": None,
+    }
+
+
+def test_absences_give_the_reason_most_of_the_games_gave():
+    dates = [f"2026-11-{d:02d}" for d in range(1, 8)]
+    reasons = [None, "Left ankle (sprain)", "Left ankle (sprain)", "Coach's decision", None]
+    games = [
+        g(d, season=2026, dnp=0 < i < 6) | {"reason": reasons[i - 1] if 0 < i < 6 else None}
+        for i, d in enumerate(dates)
+    ]
+    [a] = absences(games)
+    assert a["games"] == 5
+    assert a["reason"] == "Left ankle (sprain)"
+
+
+def test_absences_break_a_tie_with_the_latest_reason():
+    dates = [f"2026-11-{d:02d}" for d in range(1, 5)]
+    games = [
+        g(dates[0], season=2026, dnp=True) | {"reason": "Rest"},
+        g(dates[1], season=2026, dnp=True) | {"reason": "Illness"},
+        g(dates[2], season=2026, dnp=True) | {"reason": None},
+        g(dates[3], season=2026),
+    ]
+    assert absences(games)[0]["reason"] == "Illness"
 
 
 def test_short_absences_are_ignored():
@@ -141,3 +179,42 @@ def test_recent_games_are_the_last_ten_he_played_newest_first():
     assert len(r) == 10
     assert r[0]["date"] == "2025-11-14"
     assert r[0]["pts"] == 14
+
+
+def test_season_status_reads_a_season_in_progress():
+    s = season_status(2026, 369)
+    assert s == {"season": 2026, "gamesPlayed": 369, "progress": 0.3, "complete": False}
+
+
+def test_season_status_knows_short_seasons():
+    assert season_status(2020, 1080)["complete"] is True
+    assert season_status(2025, 1230)["progress"] == 1.0
+
+
+def test_match_ids_pairs_espn_athletes_with_database_players_by_name():
+    espn = {"10": "Nikola Jokić", "11": "Nic Claxton", "12": "Rookie Guy", "13": "Shared Name"}
+    database = [
+        (1, "Nikola Jokic"),
+        (2, "Nicolas Claxton"),
+        (3, "Shared Name"),
+        (4, "Shared Name"),
+    ]
+    # Two database players with one name: no guess.
+    assert match_ids(espn, database) == {"10": 1, "11": 2}
+
+
+def test_merge_current_replaces_the_season_with_espn_games_and_keeps_history():
+    history = {
+        1: [g("2025-03-01", season=2025), g("2026-10-25", season=2026, pts=99)],
+    }
+    current = [
+        g("2026-11-01", season=2026, pts=31) | {"espn_id": "10", "name": "A", "position": "C"},
+        g("2026-11-01", season=2026, pts=12) | {"espn_id": "12", "name": "Rookie", "position": "G"},
+    ]
+    games, bios = merge_current(history, current, {"10": 1})
+    assert [x["pts"] for x in games[1]] == [20, 31]
+    # A player the database doesn't have gets a profile keyed by his negative ESPN id.
+    assert [x["pts"] for x in games[-12]] == [12]
+    assert bios[-12]["full_name"] == "Rookie"
+    assert bios[-12]["position"] == "G"
+    assert 1 not in bios

@@ -1,0 +1,425 @@
+/**
+ * In-season forecast (docs/evals/season-sim-v1.md): the season so far, a team's strength
+ * updated with its results, and the rest of the schedule played out.
+ *
+ * 1. Results so far are kept: a team's banked wins are never simulated again.
+ * 2. Strength is a point margin per game against an average team on a neutral floor. Before the
+ *    season it's the roster projection (the prior, with its known miss). Each game adds evidence:
+ *    the opponent-adjusted margin so far (Simple Rating System). The two are combined by their
+ *    precision, a normal–normal update, so early on the roster dominates and by midseason the
+ *    results do.
+ * 3. Each remaining game is played once per run: the home team wins with probability
+ *    Φ((home − away + home edge) / game spread), using strengths drawn once per run from each
+ *    team's posterior, so a team that's better than its results gets that in every game.
+ * 4. Seeds by wins inside each conference, ties at random: 1–6 playoffs, 7–10 play-in.
+ *
+ * Pure arithmetic and seeded; the fitted numbers (edge, spread, prior miss) come from the app's
+ * backtest on real seasons.
+ */
+
+import { rng } from "./sim";
+
+/** [date, home, away, home score, away score] */
+export type Played = readonly [string, string, string, number, number];
+/** [date, home, away] */
+export type Fixture = readonly [string, string, string];
+
+export interface TeamRecord {
+  wins: number;
+  losses: number;
+  pointsFor: number;
+  pointsAgainst: number;
+}
+
+export function records(played: readonly Played[]): Map<string, TeamRecord> {
+  const out = new Map<string, TeamRecord>();
+  const get = (c: string) => {
+    let r = out.get(c);
+    if (!r) out.set(c, (r = { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 }));
+    return r;
+  };
+  for (const [, h, a, hs, as] of played) {
+    const home = get(h);
+    const away = get(a);
+    home.pointsFor += hs;
+    home.pointsAgainst += as;
+    away.pointsFor += as;
+    away.pointsAgainst += hs;
+    if (hs > as) {
+      home.wins++;
+      away.losses++;
+    } else {
+      away.wins++;
+      home.losses++;
+    }
+  }
+  return out;
+}
+
+/** The average home margin, in points. */
+export function homeEdge(played: readonly Played[]): number {
+  if (!played.length) return 0;
+  return played.reduce((s, [, , , hs, as]) => s + hs - as, 0) / played.length;
+}
+
+/**
+ * Simple Rating System (Basketball-Reference): rating = average margin + average opponent
+ * rating, here with each margin taken net of the home edge. Solved as the least-squares fit of
+ * margin = home rating − away rating + edge (Gauss–Seidel), centered on zero.
+ */
+export function srs(
+  played: readonly Played[],
+  edge: number,
+  iterations = 1000,
+): Map<string, number> {
+  const codes = [...new Set(played.flatMap(([, h, a]) => [h, a]))];
+  const idx = new Map(codes.map((c, i) => [c, i]));
+  const n = codes.map(() => 0);
+  const b = codes.map(() => 0);
+  const opps: number[][] = codes.map(() => []);
+  for (const [, h, a, hs, as] of played) {
+    const i = idx.get(h)!;
+    const j = idx.get(a)!;
+    const m = hs - as - edge;
+    n[i]!++;
+    n[j]!++;
+    b[i]! += m;
+    b[j]! -= m;
+    opps[i]!.push(j);
+    opps[j]!.push(i);
+  }
+  const r = codes.map(() => 0);
+  for (let it = 0; it < iterations; it++) {
+    let change = 0;
+    for (let i = 0; i < codes.length; i++) {
+      const next = (b[i]! + opps[i]!.reduce((s, j) => s + r[j]!, 0)) / n[i]!;
+      change = Math.max(change, Math.abs(next - r[i]!));
+      r[i] = next;
+    }
+    const mean = r.reduce((s, x) => s + x, 0) / r.length;
+    for (let i = 0; i < r.length; i++) r[i]! -= mean;
+    if (change < 1e-10) break;
+  }
+  return new Map(codes.map((c, i) => [c, r[i]!]));
+}
+
+/** Standard normal CDF (Abramowitz & Stegun 7.1.26 erf, error under 1.5e-7). */
+export function normalCdf(z: number): number {
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const poly =
+    t *
+    (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  const erf = 1 - poly * Math.exp(-x * x);
+  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+}
+
+export interface Strength {
+  /** Points per game better than an average team, neutral floor. */
+  mean: number;
+  sd: number;
+}
+
+/**
+ * The posterior strength after `games` games rated `rating`: prior and results weighted by their
+ * precision (1 / variance). One game's margin has spread `gameSd`, so g games pin the rating to
+ * gameSd / √g. `weight` is the share of the estimate that comes from the results.
+ */
+export function updateStrength(
+  prior: Strength,
+  rating: number,
+  games: number,
+  gameSd: number,
+): Strength & { weight: number } {
+  if (games <= 0) return { ...prior, weight: 0 };
+  const p = 1 / prior.sd ** 2;
+  const d = games / gameSd ** 2;
+  return {
+    mean: (prior.mean * p + rating * d) / (p + d),
+    sd: 1 / Math.sqrt(p + d),
+    weight: d / (p + d),
+  };
+}
+
+export function winProbability(home: number, away: number, edge: number, gameSd: number): number {
+  return normalCdf((home - away + edge) / gameSd);
+}
+
+export interface SeasonTeam {
+  code: string;
+  conference: string;
+  wins: number;
+  losses: number;
+  strength: Strength;
+}
+
+export interface SeasonModel {
+  /** Home edge, points. */
+  edge: number;
+  /** Spread of one game's margin around the teams' strengths, points. */
+  gameSd: number;
+  /**
+   * How far a team's strength moves over the rest of a season (injuries, trades, rest), points:
+   * added to every team's uncertainty for the games left. See driftBetweenHalves.
+   */
+  drift?: number;
+}
+
+export interface ForecastTeam {
+  code: string;
+  conference: string;
+  wins: number;
+  losses: number;
+  remaining: number;
+  mean: number;
+  p10: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  p90: number;
+  playoff: number;
+  playIn: number;
+  miss: number;
+  /** Share of runs finishing at each conference seed, 1 first. */
+  seeds: number[];
+  /** Runs ending on each final win total, 0 to banked + remaining. */
+  histogram: number[];
+}
+
+export interface Forecast {
+  runs: number;
+  seed: number;
+  teams: ForecastTeam[];
+}
+
+function quantile(hist: number[], runs: number, q: number): number {
+  let seen = 0;
+  for (let w = 0; w < hist.length; w++) {
+    seen += hist[w]!;
+    if (seen >= q * runs) return w;
+  }
+  return hist.length - 1;
+}
+
+/**
+ * Play the rest of the season `runs` times. `shift` moves a team's strength (a trade's effect,
+ * with its own uncertainty); every run draws the same numbers with or without it, so a
+ * difference between two forecasts on one seed is the shift's, not the dice's.
+ */
+export function simulateRest(
+  teams: readonly SeasonTeam[],
+  upcoming: readonly Fixture[],
+  model: SeasonModel,
+  opts: { runs: number; seed: number; shift?: Record<string, Strength> },
+): Forecast {
+  const rand = rng(opts.seed);
+  const normal = () => {
+    const u = 1 - rand();
+    const v = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+  const idx = new Map(teams.map((t, i) => [t.code, i]));
+  const games = upcoming.flatMap(([, h, a]) => {
+    const i = idx.get(h);
+    const j = idx.get(a);
+    return i === undefined || j === undefined ? [] : [[i, j] as const];
+  });
+  const remaining = teams.map(() => 0);
+  for (const [i, j] of games) {
+    remaining[i]!++;
+    remaining[j]!++;
+  }
+  const top = Math.max(0, ...teams.map((t, i) => t.wins + remaining[i]!));
+  const hist = teams.map(() => new Array<number>(top + 1).fill(0));
+  const sums = teams.map(() => 0);
+  const playoff = teams.map(() => 0);
+  const playIn = teams.map(() => 0);
+  const confs = [...new Set(teams.map((t) => t.conference))];
+  const members = confs.map((c) => teams.flatMap((t, i) => (t.conference === c ? [i] : [])));
+  const seeds = teams.map((t) =>
+    new Array<number>(members[confs.indexOf(t.conference)]!.length).fill(0),
+  );
+  const spread = teams.map((t) => Math.sqrt(t.strength.sd ** 2 + (model.drift ?? 0) ** 2));
+  const strength = new Array<number>(teams.length);
+  const wins = new Array<number>(teams.length);
+  const tiebreak = new Array<number>(teams.length);
+
+  for (let r = 0; r < opts.runs; r++) {
+    for (let i = 0; i < teams.length; i++) {
+      const t = teams[i]!;
+      const z = normal();
+      const z2 = normal(); // drawn for every team so shifted and unshifted runs stay aligned
+      const s = opts.shift?.[t.code];
+      strength[i] = t.strength.mean + spread[i]! * z + (s ? s.mean + s.sd * z2 : 0);
+      wins[i] = t.wins;
+    }
+    for (const [i, j] of games) {
+      if (rand() < winProbability(strength[i]!, strength[j]!, model.edge, model.gameSd)) wins[i]!++;
+      else wins[j]!++;
+    }
+    for (let i = 0; i < teams.length; i++) {
+      hist[i]![wins[i]!]!++;
+      sums[i]! += wins[i]!;
+      tiebreak[i] = rand();
+    }
+    for (const m of members) {
+      const order = [...m].sort((x, y) => wins[y]! - wins[x]! || tiebreak[y]! - tiebreak[x]!);
+      order.forEach((i, s) => {
+        seeds[i]![s]!++;
+        if (s < 6) playoff[i]!++;
+        else if (s < 10) playIn[i]!++;
+      });
+    }
+  }
+
+  return {
+    runs: opts.runs,
+    seed: opts.seed,
+    teams: teams.map((t, i) => ({
+      code: t.code,
+      conference: t.conference,
+      wins: t.wins,
+      losses: t.losses,
+      remaining: remaining[i]!,
+      mean: sums[i]! / opts.runs,
+      p10: quantile(hist[i]!, opts.runs, 0.1),
+      p25: quantile(hist[i]!, opts.runs, 0.25),
+      p50: quantile(hist[i]!, opts.runs, 0.5),
+      p75: quantile(hist[i]!, opts.runs, 0.75),
+      p90: quantile(hist[i]!, opts.runs, 0.9),
+      playoff: playoff[i]! / opts.runs,
+      playIn: playIn[i]! / opts.runs,
+      miss: 1 - (playoff[i]! + playIn[i]!) / opts.runs,
+      seeds: seeds[i]!.map((n) => n / opts.runs),
+      histogram: hist[i]!,
+    })),
+  };
+}
+
+export interface RotationPlayer {
+  key: string;
+  /** Projected Game Score per game. */
+  gs: number;
+}
+
+/**
+ * What a roster change does to a team's strength (docs/evals/season-sim-v1.md, "Trades"): the
+ * change in its top-`size` projected Game Score, times `perGs` rating points per point of Game
+ * Score (the fitted slope). Players in both top groups cancel out; each player who enters or
+ * leaves the group brings a projection miss (`playerSd`), so the shift is only as sure as
+ * those projections. `pBetter` is the chance the shift is above zero.
+ */
+export function rotationShift(
+  before: readonly RotationPlayer[],
+  after: readonly RotationPlayer[],
+  opts: { perGs: number; playerSd: number; size?: number },
+): Strength & { gsBefore: number; gsAfter: number; changed: number; pBetter: number } {
+  const size = opts.size ?? 8;
+  const top = (ps: readonly RotationPlayer[]) => [...ps].sort((a, b) => b.gs - a.gs).slice(0, size);
+  const b = top(before);
+  const a = top(after);
+  const total = (ps: RotationPlayer[]) => ps.reduce((sum, p) => sum + p.gs, 0);
+  const inB = new Set(b.map((p) => p.key));
+  const inA = new Set(a.map((p) => p.key));
+  const changed = a.filter((p) => !inB.has(p.key)).length + b.filter((p) => !inA.has(p.key)).length;
+  const gsBefore = total(b);
+  const gsAfter = total(a);
+  const mean = opts.perGs * (gsAfter - gsBefore);
+  const sd = opts.perGs * opts.playerSd * Math.sqrt(changed);
+  const pBetter = sd > 0 ? normalCdf(mean / sd) : mean > 0 ? 1 : mean < 0 ? 0 : 0.5;
+  return { mean, sd, gsBefore, gsAfter, changed, pBetter };
+}
+
+/**
+ * A finished season cut where the league had played `gamesPerTeam` games a team on average: the
+ * results before, and the games after as fixtures and as results. For replaying the forecast.
+ */
+export function splitAt(
+  played: readonly Played[],
+  gamesPerTeam: number,
+): { before: Played[]; after: Fixture[]; afterResults: Played[] } {
+  const teams = new Set(played.flatMap(([, h, a]) => [h, a])).size;
+  const target = (gamesPerTeam * teams) / 2;
+  const sorted = [...played].sort((x, y) => x[0].localeCompare(y[0]));
+  let cut = 0;
+  while (cut < sorted.length) {
+    const day = sorted[cut]![0];
+    let end = cut;
+    while (end < sorted.length && sorted[end]![0] === day) end++;
+    if (end > target) break;
+    cut = end;
+  }
+  const afterResults = sorted.slice(cut);
+  return {
+    before: sorted.slice(0, cut),
+    after: afterResults.map(([d, h, a]) => [d, h, a] as const),
+    afterResults,
+  };
+}
+
+/** Ordinary least squares on any number of predictors (include a column of 1s for an intercept). */
+export function fitLinear(
+  X: readonly (readonly number[])[],
+  y: readonly number[],
+): { coef: number[]; r2: number; residSd: number; n: number } {
+  const n = X.length;
+  const k = X[0]!.length;
+  const A = Array.from({ length: k }, () => new Array<number>(k + 1).fill(0));
+  for (let i = 0; i < n; i++)
+    for (let p = 0; p < k; p++) {
+      A[p]![k]! += X[i]![p]! * y[i]!;
+      for (let q = 0; q < k; q++) A[p]![q]! += X[i]![p]! * X[i]![q]!;
+    }
+  for (let p = 0; p < k; p++) {
+    let piv = p;
+    for (let r = p + 1; r < k; r++) if (Math.abs(A[r]![p]!) > Math.abs(A[piv]![p]!)) piv = r;
+    [A[p], A[piv]] = [A[piv]!, A[p]!];
+    for (let r = 0; r < k; r++) {
+      if (r === p) continue;
+      const f = A[r]![p]! / A[p]![p]!;
+      for (let q = p; q <= k; q++) A[r]![q]! -= f * A[p]![q]!;
+    }
+  }
+  const coef = A.map((row, p) => row[k]! / row[p]!);
+  const fitted = X.map((row) => row.reduce((s, x, p) => s + x * coef[p]!, 0));
+  const my = y.reduce((s, v) => s + v, 0) / n;
+  const sse = y.reduce((s, v, i) => s + (v - fitted[i]!) ** 2, 0);
+  const sst = y.reduce((s, v) => s + (v - my) ** 2, 0);
+  return {
+    coef,
+    r2: sst === 0 ? 1 : 1 - sse / sst,
+    residSd: n > k ? Math.sqrt(sse / (n - k)) : 0,
+    n,
+  };
+}
+
+/**
+ * How much a team's true strength moves within a season: each season split where teams had
+ * played `gamesPerTeam` games, ratings fitted on each side, and the variance of the change less
+ * what sampling alone would give (gameSd² / games, for each side).
+ */
+export function driftBetweenHalves(
+  seasons: readonly (readonly Played[])[],
+  edge: number,
+  gameSd: number,
+  gamesPerTeam = 41,
+): number {
+  let ss = 0;
+  let sampling = 0;
+  let n = 0;
+  for (const games of seasons) {
+    const cut = splitAt(games, gamesPerTeam);
+    const a = srs(cut.before, edge);
+    const b = srs(cut.afterResults, edge);
+    const n1 = (2 * cut.before.length) / a.size;
+    const n2 = (2 * cut.afterResults.length) / b.size;
+    for (const [code, r] of a) {
+      const later = b.get(code);
+      if (later === undefined) continue;
+      ss += (later - r) ** 2;
+      sampling += gameSd ** 2 * (1 / n1 + 1 / n2);
+      n++;
+    }
+  }
+  return n ? Math.sqrt(Math.max(0, (ss - sampling) / n)) : 0;
+}

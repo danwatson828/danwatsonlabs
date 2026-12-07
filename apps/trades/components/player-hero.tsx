@@ -28,6 +28,7 @@ export function PlayerHero({
   nextSeason,
   latest,
   chip,
+  status,
 }: {
   name: string;
   team: string;
@@ -40,6 +41,8 @@ export function PlayerHero({
   nextSeason: { label: string; facts: HeroFact[] };
   latest?: string;
   chip?: React.ReactNode;
+  /** The latest injury report's status, e.g. "Out", with what and when he's due back. */
+  status?: { label: string; detail?: string };
 }) {
   const [photo, setPhoto] = useState(0);
   const logo = logoUrl(team);
@@ -104,6 +107,13 @@ export function PlayerHero({
             <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight md:text-[2.125rem]">
               {name}
             </h1>
+            {status && (
+              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-2 py-0.5 text-footer">
+                <span className="size-1.5 rounded-full bg-low" aria-hidden />
+                <span className="font-semibold">{status.label}</span>
+                {status.detail && <span className="text-white/85">{status.detail}</span>}
+              </p>
+            )}
             <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-footer">
               {bio.map((f) => (
                 <div key={f.label} className="flex gap-1" title={f.title}>

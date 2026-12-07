@@ -1,0 +1,321 @@
+import { describe, expect, it } from "vitest";
+import {
+  driftBetweenHalves,
+  fitLinear,
+  homeEdge,
+  normalCdf,
+  records,
+  rotationShift,
+  simulateRest,
+  splitAt,
+  srs,
+  updateStrength,
+  winProbability,
+  type Fixture,
+  type Played,
+  type SeasonModel,
+  type SeasonTeam,
+} from "./season";
+
+/** Every pair plays home and away; each margin is exactly the rating gap plus the home edge. */
+function roundRobin(ratings: Record<string, number>, edge: number): Played[] {
+  const codes = Object.keys(ratings);
+  const out: Played[] = [];
+  let day = 1;
+  for (const h of codes)
+    for (const a of codes) {
+      if (h === a) continue;
+      const margin = ratings[h]! - ratings[a]! + edge;
+      out.push([`2025-11-${String(day++).padStart(2, "0")}`, h, a, 100 + margin, 100]);
+    }
+  return out;
+}
+
+describe("records", () => {
+  it("counts wins, losses and points for each team", () => {
+    const r = records([
+      ["2025-10-21", "BOS", "NYK", 110, 100],
+      ["2025-10-23", "NYK", "BOS", 105, 99],
+    ]);
+    expect(r.get("BOS")).toEqual({ wins: 1, losses: 1, pointsFor: 209, pointsAgainst: 205 });
+    expect(r.get("NYK")).toEqual({ wins: 1, losses: 1, pointsFor: 205, pointsAgainst: 209 });
+  });
+});
+
+describe("homeEdge", () => {
+  it("is the average home margin", () => {
+    expect(
+      homeEdge([
+        ["d", "A", "B", 110, 100],
+        ["d", "B", "A", 98, 102],
+      ]),
+    ).toBe(3);
+  });
+});
+
+describe("srs", () => {
+  // Basketball-Reference's Simple Rating System: a team's rating is its average margin plus
+  // its opponents' average rating; here also net of the home edge.
+  it("recovers ratings from a schedule with no noise", () => {
+    const r = srs(roundRobin({ A: 5, B: 0, C: -5 }, 3), 3);
+    expect(r.get("A")).toBeCloseTo(5, 6);
+    expect(r.get("B")).toBeCloseTo(0, 6);
+    expect(r.get("C")).toBeCloseTo(-5, 6);
+  });
+
+  it("credits a hard schedule and discounts an easy one", () => {
+    // B split with A and D (raw margin 0); C beat D twice (raw margin +10). A is the best team
+    // and D the worst, so B rates above 0 and C below 10.
+    const games: Played[] = [
+      ["d1", "A", "D", 120, 100],
+      ["d2", "B", "D", 110, 100],
+      ["d3", "C", "D", 110, 100],
+      ["d4", "A", "B", 110, 100],
+      ["d5", "C", "D", 110, 100],
+    ];
+    const r = srs(games, 0);
+    expect(r.get("B")!).toBeGreaterThan(0);
+    expect(r.get("C")!).toBeLessThan(10);
+    expect(r.get("A")!).toBeGreaterThan(r.get("B")!);
+  });
+});
+
+describe("normalCdf", () => {
+  it("matches the standard normal table", () => {
+    expect(normalCdf(0)).toBeCloseTo(0.5, 7);
+    expect(normalCdf(1.959964)).toBeCloseTo(0.975, 5);
+    expect(normalCdf(-1)).toBeCloseTo(0.158655, 5);
+  });
+});
+
+describe("updateStrength", () => {
+  it("weighs the prior and the results by their precision", () => {
+    const s = updateStrength({ mean: 0, sd: 4 }, 6, 16, 12);
+    const data = 16 / 144;
+    const prior = 1 / 16;
+    expect(s.weight).toBeCloseTo(data / (data + prior), 10);
+    expect(s.mean).toBeCloseTo(6 * s.weight, 10);
+    expect(s.sd).toBeCloseTo(1 / Math.sqrt(data + prior), 10);
+  });
+
+  it("is the prior before any games", () => {
+    expect(updateStrength({ mean: 2, sd: 4 }, 9, 0, 12)).toEqual({ mean: 2, sd: 4, weight: 0 });
+  });
+});
+
+describe("winProbability", () => {
+  it("gives the home team its edge and is symmetric", () => {
+    expect(winProbability(0, 0, 3, 12)).toBeCloseTo(normalCdf(3 / 12), 10);
+    expect(winProbability(4, 1, 0, 12) + winProbability(1, 4, 0, 12)).toBeCloseTo(1, 10);
+  });
+});
+
+const team = (code: string, conference: string, mean: number, wins = 10): SeasonTeam => ({
+  code,
+  conference,
+  wins,
+  losses: 10,
+  strength: { mean, sd: 2 },
+});
+const EAST = Array.from({ length: 15 }, (_, i) => team(`E${i}`, "E", i - 7));
+const WEST = Array.from({ length: 15 }, (_, i) => team(`W${i}`, "W", i - 7));
+const LEAGUE = [...EAST, ...WEST];
+const MODEL: SeasonModel = { edge: 2.5, gameSd: 12 };
+/** Every team hosts every other once. */
+const FIXTURES: Fixture[] = LEAGUE.flatMap((h) =>
+  LEAGUE.filter((a) => a !== h).map((a) => ["2026-12-10", h.code, a.code] as Fixture),
+);
+
+describe("simulateRest", () => {
+  it("keeps the wins already banked when nothing is left to play", () => {
+    const f = simulateRest(LEAGUE, [], MODEL, { runs: 50, seed: 1 });
+    for (const t of f.teams) {
+      expect(t.p10).toBe(10);
+      expect(t.p90).toBe(10);
+      expect(t.mean).toBe(10);
+      expect(t.remaining).toBe(0);
+    }
+  });
+
+  it("adds only the games left, and repeats for a seed", () => {
+    const a = simulateRest(LEAGUE, FIXTURES, MODEL, { runs: 200, seed: 7 });
+    const b = simulateRest(LEAGUE, FIXTURES, MODEL, { runs: 200, seed: 7 });
+    expect(a).toEqual(b);
+    for (const t of a.teams) {
+      expect(t.p10).toBeLessThanOrEqual(t.p25);
+      expect(t.p25).toBeLessThanOrEqual(t.p50);
+      expect(t.p50).toBeLessThanOrEqual(t.p75);
+      expect(t.p75).toBeLessThanOrEqual(t.p90);
+      expect(t.remaining).toBe(58);
+      expect(t.p10).toBeGreaterThanOrEqual(10);
+      expect(t.p90).toBeLessThanOrEqual(68);
+      expect(t.histogram.reduce((s, n) => s + n, 0)).toBe(200);
+    }
+  });
+
+  it("matches the expected wins when strength is known", () => {
+    const known = LEAGUE.map((t) => ({ ...t, strength: { mean: t.strength.mean, sd: 0 } }));
+    const f = simulateRest(known, FIXTURES, MODEL, { runs: 4000, seed: 3 });
+    const mean = new Map(known.map((t) => [t.code, t.strength.mean]));
+    for (const t of f.teams) {
+      const expected =
+        10 +
+        FIXTURES.reduce((s, [, h, a]) => {
+          if (h === t.code) return s + winProbability(mean.get(h)!, mean.get(a)!, 2.5, 12);
+          if (a === t.code) return s + 1 - winProbability(mean.get(h)!, mean.get(a)!, 2.5, 12);
+          return s;
+        }, 0);
+      expect(Math.abs(t.mean - expected)).toBeLessThan(0.25);
+    }
+  });
+
+  it("seeds six playoff and four play-in teams a conference", () => {
+    const f = simulateRest(LEAGUE, FIXTURES, MODEL, { runs: 300, seed: 5 });
+    for (const c of ["E", "W"]) {
+      const ts = f.teams.filter((t) => t.conference === c);
+      expect(ts.reduce((s, t) => s + t.playoff, 0)).toBeCloseTo(6, 10);
+      expect(ts.reduce((s, t) => s + t.playIn, 0)).toBeCloseTo(4, 10);
+      for (const t of ts) expect(t.seeds.reduce((s, x) => s + x, 0)).toBeCloseTo(1, 10);
+    }
+    const best = f.teams.find((t) => t.code === "E14")!;
+    const worst = f.teams.find((t) => t.code === "E0")!;
+    expect(best.mean).toBeGreaterThan(worst.mean + 10);
+    expect(best.playoff).toBeGreaterThan(worst.playoff);
+  });
+
+  it("moves only what a shift touches, on the same random draws", () => {
+    const opts = { runs: 1000, seed: 11 };
+    const base = simulateRest(LEAGUE, FIXTURES, MODEL, opts);
+    const shifted = simulateRest(LEAGUE, FIXTURES, MODEL, {
+      ...opts,
+      shift: { E7: { mean: 3, sd: 0 } },
+    });
+    const e7 = (f: typeof base) => f.teams.find((t) => t.code === "E7")!;
+    expect(e7(shifted).mean - e7(base).mean).toBeGreaterThan(3);
+    const w3 = (f: typeof base) => f.teams.find((t) => t.code === "W3")!;
+    // A West team plays the East team twice: its wins move a little, not by noise.
+    expect(Math.abs(w3(shifted).mean - w3(base).mean)).toBeLessThan(0.3);
+  });
+});
+
+describe("splitAt", () => {
+  it("cuts the season on the day the league average reaches a game count", () => {
+    const played: Played[] = [
+      ["2025-10-21", "A", "B", 100, 90],
+      ["2025-10-21", "C", "D", 100, 90],
+      ["2025-10-23", "A", "C", 100, 90],
+      ["2025-10-23", "B", "D", 100, 90],
+      ["2025-10-25", "A", "D", 100, 90],
+    ];
+    const s = splitAt(played, 2);
+    expect(s.before).toHaveLength(4);
+    expect(s.after).toEqual([["2025-10-25", "A", "D"]]);
+    expect(s.afterResults).toEqual([["2025-10-25", "A", "D", 100, 90]]);
+  });
+});
+
+describe("fitLinear", () => {
+  it("recovers the coefficients of an exact plane", () => {
+    const X = [
+      [1, 0, 0],
+      [1, 1, 0],
+      [1, 0, 1],
+      [1, 2, 3],
+      [1, -1, 4],
+    ];
+    const y = X.map(([, a, b]) => 2 + 0.5 * a! - 1.5 * b!);
+    const f = fitLinear(X, y);
+    expect(f.coef[0]).toBeCloseTo(2, 10);
+    expect(f.coef[1]).toBeCloseTo(0.5, 10);
+    expect(f.coef[2]).toBeCloseTo(-1.5, 10);
+    expect(f.r2).toBeCloseTo(1, 10);
+    expect(f.residSd).toBeCloseTo(0, 10);
+  });
+
+  it("reports the residual spread on n − k degrees of freedom", () => {
+    const f = fitLinear([[1], [1], [1], [1]], [1, 3, 1, 3]);
+    expect(f.coef[0]).toBeCloseTo(2, 10);
+    expect(f.residSd).toBeCloseTo(Math.sqrt(4 / 3), 10);
+  });
+});
+
+describe("driftBetweenHalves", () => {
+  it("is how far ratings move between halves beyond what sampling explains", () => {
+    // Noise-free halves: every team's second-half rating moves by ±2, so with no game spread the
+    // drift is exactly 2.
+    const first = roundRobin({ A: 4, B: 0, C: -4, D: 0 }, 0);
+    const second = roundRobin({ A: 6, B: -2, C: -2, D: -2 }, 0).map(
+      ([, h, a, hs, as]) => ["2026-01-01", h, a, hs, as] as Played,
+    );
+    expect(driftBetweenHalves([[...first, ...second]], 0, 0, first.length / 2)).toBeCloseTo(2, 6);
+  });
+
+  it("subtracts the sampling noise of each half", () => {
+    const first = roundRobin({ A: 4, B: 0, C: -4, D: 0 }, 0);
+    const second = roundRobin({ A: 6, B: -2, C: -2, D: -2 }, 0).map(
+      ([, h, a, hs, as]) => ["2026-01-01", h, a, hs, as] as Played,
+    );
+    // Each team plays 6 games a half: sampling adds 2·sd²/6 to the variance of the change.
+    const d = driftBetweenHalves([[...first, ...second]], 0, 3, first.length / 2);
+    expect(d).toBeCloseTo(Math.sqrt(Math.max(0, 4 - (2 * 9) / 6)), 6);
+  });
+});
+
+describe("drift in the simulation", () => {
+  it("widens the range of every team that has games left", () => {
+    const opts = { runs: 2000, seed: 9 };
+    const still = simulateRest(LEAGUE, FIXTURES, MODEL, opts);
+    const moving = simulateRest(LEAGUE, FIXTURES, { ...MODEL, drift: 3 }, opts);
+    const width = (f: typeof still) => f.teams.reduce((s, t) => s + t.p90 - t.p10, 0);
+    expect(width(moving)).toBeGreaterThan(width(still));
+  });
+});
+
+describe("rotationShift", () => {
+  // docs/evals/season-sim-v1.md, "Trades": strength moves by the change in the top-8 projected
+  // Game Score times the fitted rating points per Game Score, and the change is only as sure as
+  // the projections of the players who enter or leave the top 8.
+  const roster = (gs: number[]) => gs.map((g, i) => ({ key: `p${i}`, gs: g }));
+  const opts = { perGs: 0.25, playerSd: 3, size: 3 };
+
+  it("is zero, and certain, when the top group doesn't change", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = before.filter((p) => p.key !== "p3"); // the 4th man leaves
+    const s = rotationShift(before, after, opts);
+    expect(s.mean).toBe(0);
+    expect(s.sd).toBe(0);
+    expect(s.changed).toBe(0);
+  });
+
+  it("counts the gain over the player pushed out of the top group", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = [...before, { key: "new", gs: 18 }];
+    const s = rotationShift(before, after, opts);
+    // top 3 goes 20+15+10 = 45 to 20+18+15 = 53: +8 Game Score, 0.25 points each
+    expect(s.gsBefore).toBe(45);
+    expect(s.gsAfter).toBe(53);
+    expect(s.mean).toBeCloseTo(2, 10);
+    // one in (new), one out of the top 3 (p2): two projections that can miss
+    expect(s.changed).toBe(2);
+    expect(s.sd).toBeCloseTo(0.25 * 3 * Math.SQRT2, 10);
+  });
+
+  it("charges a team for a starter it sends out, and the bench player who moves up", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = before.filter((p) => p.key !== "p0");
+    const s = rotationShift(before, after, opts);
+    expect(s.mean).toBeCloseTo(0.25 * (4 - 20), 10);
+    expect(s.changed).toBe(2);
+  });
+
+  it("gives the chance the move helps, from its mean and spread", () => {
+    const before = roster([20, 15, 10]);
+    const after = [...roster([20, 15]), { key: "new", gs: 10 }];
+    const even = rotationShift(before, after, opts);
+    expect(even.mean).toBe(0);
+    expect(even.pBetter).toBeCloseTo(0.5, 6);
+    const up = rotationShift(before, [...roster([20, 15]), { key: "new", gs: 10 + 12 }], opts);
+    // +12 GS × 0.25 = +3 points; sd 0.25 × 3 × √2 ≈ 1.06: about 2.8 sd above zero
+    expect(up.pBetter).toBeCloseTo(normalCdf(3 / (0.75 * Math.SQRT2)), 6);
+  });
+});

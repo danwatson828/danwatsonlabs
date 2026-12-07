@@ -1,0 +1,68 @@
+# Season simulation v1: the forecast during the season
+
+v0 ([season-sim-v0.md](season-sim-v0.md)) simulates a season from rosters alone. It worked before opening night, but once games had been played it ignored them, and its ranges ran about 40 wins wide. v1 keeps what has happened and updates each team's strength with its results. It then plays only the games that are left. The live numbers are on `/lab#forecast` and are rebuilt from data on every deploy. The numbers below come from the build of 2026-12-07: ESPN box scores through 2026-12-06 (336 games played, 894 left), with history from 2013-14 to 2025-26.
+
+## Model
+
+Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/lib/season.ts`.
+
+1. **Banked results.** Every win and loss so far counts as it happened. Only the games left on the schedule are simulated.
+2. **Strength** is a point margin per game against an average team on a neutral floor.
+   - **Prior (the roster):** final rating ≈ 0.12 × centered top-8 projected Game Score + 0.48 × last season's rating. Fitted on every finished season before this one: R² 0.41, residual ±3.7.
+   - **Evidence (the results):** the opponent-adjusted margin so far, computed with the Simple Rating System (least squares net of home edge).
+   - **Combined** by precision (a normal–normal update). Weight on results = (g / s²) / (1 / p² + g / s²), where g is games played, s = 12.9 is one game's spread and p = 3.7 is the prior's miss. At 23 games, results carry about two-thirds of the weight.
+3. **Drift.** True strength moves during a season: injuries, trades, minutes. Drift is measured as how far ratings move between halves beyond what sampling explains (±2.3), and is added to each team's uncertainty for the rest of the season. Without it, the ranges held only 66–77% of the time.
+4. **Games.** Each run draws every team's strength once, then plays each remaining game: the home team wins with probability Φ((home − away + 1.84) / 12.9). The home edge comes from the three seasons before; it has shrunk since the 2010s.
+5. **Seeds** are by wins within each conference, with ties broken at random. Seeds 1–6 make the playoffs and 7–10 the play-in. There are 10,000 runs and the generator is seeded.
+
+## Checks (all out of sample)
+
+The same forecast was replayed on six finished seasons (2018-19 and 2021-22 to 2025-26) from fixed points in the schedule. Every parameter was fitted only on seasons before the replayed one, and each forecast was scored on how that season ended. 2019-20 (stopped) and 2020-21 (72 games) are left out. Each row covers 180 team-seasons.
+
+| Games in | Forecast miss (wins) | Roster only | Record pace | 80% range held | Range width |
+| -------- | -------------------- | ----------- | ----------- | -------------- | ----------- |
+| 0        | 7.8                  | 7.8         | –           | 74%            | 21.5        |
+| 10       | 6.2                  | 7.8         | 9.3         | 81%            | 19.3        |
+| 20       | 5.4                  | 7.8         | 6.4         | 84%            | 16.0        |
+| 30       | 4.6                  | 7.8         | 5.1         | 79%            | 13.4        |
+| 41       | 3.8                  | 7.8         | 3.9         | 77%            | 10.9        |
+| 60       | 2.4                  | 7.8         | 2.6         | 82%            | 6.8         |
+
+How to read it:
+
+- From 10 games in, the forecast beats both the roster alone and the record pace. Pace is today's win rate × 82, which is what most people eyeball.
+- Its edge over pace is largest early, when the record is noisiest (6.2 vs 9.3 at 10 games), and fades by midseason, as it should.
+- The 80% ranges hold 77–84% of the time, so they are calibrated. They are about 16 wins wide at 20 games. Pages also show the likely range (the middle 50%), which is about half as wide.
+- A tighter range would look more confident and miss more often. The width reflects real uncertainty: injuries, trades and the schedule.
+
+## Trades
+
+`rotationShift` turns a roster change into a change in strength. It takes the change in the team's top-8 projected Game Score and multiplies it by 0.23 rating points per point of Game Score. That slope comes from a fit on rosters only: last season's rating can't see who left, so it can't price a trade.
+
+The change is only as certain as the projections of the players who enter or leave a top 8. Each one adds a miss with spread ±2.6 Game Score (the centered spread of every backtested player projection). Players who stay in both top 8s cancel out.
+
+The trade lab then plays the rest of the season 2,000 times with the deal and 2,000 times without it, on the same draws. Shifted and unshifted runs draw the same random numbers (`z2` is drawn for every team in every run), so the difference between the two forecasts comes from the deal, not from luck. "Chance it makes you stronger" is Φ(shift / spread).
+
+What the trade view doesn't see: fit, position, minutes beyond the top 8, and how a coach would use the new player.
+
+## Engine tests
+
+`season.test.ts` (23 tests):
+
+- records and the home edge
+- SRS recovers exact ratings and credits a hard schedule
+- the normal table and the normal–normal update, including before any games
+- win probability: home edge and symmetry
+- banked wins stay banked; only games left are added; same seed, same result
+- expected wins match when strength is known
+- six playoff and four play-in teams per conference
+- a shift on the same draws moves only what it touches
+- drift widens the range of every team with games left
+- `splitAt`, `fitLinear` and `driftBetweenHalves` on constructed data
+- `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
+
+## Next
+
+- Injuries enter only through results. The ESPN feed has the injury report, and a rotation player out for weeks could lower strength for those games.
+- Playoff seeding ignores tiebreakers; ties are broken at random.
+- Rookies have no projection, so a team built on a rookie starts with a weak prior until its results arrive.

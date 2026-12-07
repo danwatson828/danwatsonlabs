@@ -45,13 +45,19 @@ export function RankBars({ bars, groupLabel }: { bars: RankBar[]; groupLabel?: s
 }
 
 /** Next season stat by stat: last season (ring), projection (tick), 80% range (bar). */
-export function StatProjections({ rows }: { rows: StatProjection[] }) {
+export function StatProjections({
+  rows,
+  lastLabel = "Last",
+}: {
+  rows: StatProjection[];
+  lastLabel?: string;
+}) {
   return (
     <table className="dt">
       <thead>
         <tr>
           <th>Per game</th>
-          <th className="num">Last</th>
+          <th className="num">{lastLabel}</th>
           <th className="num">Proj</th>
           <th className="w-full">80% range</th>
           <th

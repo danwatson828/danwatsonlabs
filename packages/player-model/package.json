@@ -8,7 +8,8 @@
     "./market": "./src/market.ts",
     "./window": "./src/window.ts",
     "./sim": "./src/sim.ts",
-    "./stats": "./src/stats.ts"
+    "./stats": "./src/stats.ts",
+    "./season": "./src/season.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -1,0 +1,320 @@
+import "server-only";
+import { fitLine } from "@dwl/player-model/sim";
+import {
+  driftBetweenHalves,
+  fitLinear,
+  homeEdge,
+  records,
+  simulateRest,
+  splitAt,
+  srs,
+  updateStrength,
+  type Fixture,
+  type Forecast,
+  type Played,
+  type SeasonModel,
+  type SeasonTeam,
+  type Strength,
+} from "@dwl/player-model/season";
+import history from "../../../data/nba/games.json";
+import current from "../../../data/nba/season_games.json";
+import { NBA_TEAMS } from "@/lib/nba-teams";
+import { SIM_TEAMS, TEAM_POINTS } from "@/lib/model-lab";
+import { RANGE } from "@/lib/players";
+
+/**
+ * The in-season forecast (docs/evals/season-sim-v1.md), fitted and checked at build time:
+ * the home edge and one game's spread from real games, the roster prior from the projections,
+ * and a replay of the forecast on finished seasons from fixed points in the schedule, scored on
+ * how they ended. Then the same forecast for the season under way.
+ */
+
+const CONFERENCE = new Map(NBA_TEAMS.map((t) => [t.code, t.conference as string]));
+const SEASONS = history.seasons as unknown as Record<string, Played[]>;
+const seasonGames = (s: number) => SEASONS[String(s)] ?? [];
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+const mae = (xs: number[]) => mean(xs.map(Math.abs));
+/** 2019-20 stopped for COVID-19 and 2020-21 was 72 games: left out of fits and replays. */
+const SHORT = new Set([2019, 2020]);
+const FULL = Object.keys(SEASONS)
+  .map(Number)
+  .filter((s) => !SHORT.has(s))
+  .sort((a, b) => a - b);
+
+/** Home edge from the three seasons before `season`: it has shrunk since the 2010s. */
+const edgeBefore = (season: number) =>
+  homeEdge(
+    FULL.filter((s) => s < season)
+      .slice(-3)
+      .flatMap(seasonGames),
+  );
+
+/** Final opponent-adjusted margin of every team, every season (short ones too: a prior input). */
+const FINAL_SRS = new Map(
+  Object.keys(SEASONS)
+    .map(Number)
+    .map((s) => [s, srs(seasonGames(s), edgeBefore(s + 1))] as const),
+);
+
+/**
+ * One game's spread: how far margins land from the two teams' full-season ratings plus the
+ * edge, pooled over full seasons before `season`. Fitted ratings sit a little closer to their
+ * own games than true strengths would, so the spread is computed on n − teams degrees of freedom.
+ */
+const RESIDUALS = new Map(
+  FULL.map((s) => {
+    const r = FINAL_SRS.get(s)!;
+    const edge = edgeBefore(s + 1);
+    const ss = seasonGames(s).reduce(
+      (acc, [, h, a, hs, as]) => acc + (hs - as - (r.get(h)! - r.get(a)! + edge)) ** 2,
+      0,
+    );
+    return [s, { ss, n: seasonGames(s).length }] as const;
+  }),
+);
+const gameSdBefore = (season: number) => {
+  const ss = FULL.filter((s) => s < season);
+  const sum = ss.reduce((a, s) => a + RESIDUALS.get(s)!.ss, 0);
+  const n = ss.reduce((a, s) => a + RESIDUALS.get(s)!.n, 0);
+  return Math.sqrt(sum / (n - 30 * ss.length));
+};
+/** How far strength moves within a season, from full seasons before `season`. */
+const driftBefore = (season: number) =>
+  driftBetweenHalves(
+    FULL.filter((s) => s < season).map(seasonGames),
+    edgeBefore(season),
+    gameSdBefore(season),
+  );
+
+/**
+ * The preseason prior, fitted only on seasons before `before`: each team's final rating from its
+ * roster projection (top 8 players' Game Score against the league that season) and its rating
+ * the season before. Last season's rating carries what Game Score misses (defense, coaching,
+ * fit); out of sample it cut the prior's miss in 4 of 5 seasons (docs/evals/season-sim-v1.md).
+ */
+function priorFit(before: number) {
+  const pts = TEAM_POINTS.filter(
+    (p) => p.season < before && FULL.includes(p.season) && FINAL_SRS.has(p.season - 1),
+  );
+  const fit = fitLinear(
+    pts.map((p) => [1, p.strength, FINAL_SRS.get(p.season - 1)!.get(p.code)!]),
+    pts.map((p) => FINAL_SRS.get(p.season)!.get(p.code)!),
+  );
+  return {
+    ...fit,
+    predict: (strength: number, last: number) =>
+      fit.coef[0]! + fit.coef[1]! * strength + fit.coef[2]! * last,
+  };
+}
+/** Roster alone, for what a trade is worth: last season's rating can't see who left. */
+function rosterFit(before: number) {
+  const pts = TEAM_POINTS.filter((p) => p.season < before && FULL.includes(p.season));
+  return fitLine(
+    pts.map((p) => p.strength),
+    pts.map((p) => FINAL_SRS.get(p.season)!.get(p.code)!),
+  );
+}
+
+export const CHECKPOINTS = [0, 10, 20, 30, 41, 60];
+const REPLAY_RUNS = 400;
+
+interface ReplayRow {
+  season: number;
+  at: number;
+  code: string;
+  actual: number;
+  model: number;
+  low: number;
+  high: number;
+  preseason: number;
+  pace?: number;
+}
+
+/** The forecast run on a finished season from the point where teams had played `at` games. */
+function replay(season: number, at: number): ReplayRow[] {
+  const fit = priorFit(season);
+  const gameSd = gameSdBefore(season);
+  const edge = edgeBefore(season);
+  const games = seasonGames(season);
+  const final = records(games);
+  const cut = splitAt(games, at);
+  const sofar = records(cut.before);
+  const rating = srs(cut.before, edge);
+  const last = FINAL_SRS.get(season - 1)!;
+  const priors = TEAM_POINTS.filter((p) => p.season === season);
+  const priorOf = (code: string) => {
+    const p = priors.find((x) => x.code === code)!;
+    return { mean: fit.predict(p.strength, last.get(code)!), sd: fit.residSd };
+  };
+  const model: SeasonModel = { edge, gameSd, drift: at ? driftBefore(season) : 0 };
+  const teams: SeasonTeam[] = priors.map((p) => {
+    const rec = sofar.get(p.code) ?? { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
+    return {
+      code: p.code,
+      conference: CONFERENCE.get(p.code)!,
+      wins: rec.wins,
+      losses: rec.losses,
+      strength: updateStrength(
+        priorOf(p.code),
+        rating.get(p.code) ?? 0,
+        rec.wins + rec.losses,
+        gameSd,
+      ),
+    };
+  });
+  const f = simulateRest(teams, cut.after, model, { runs: REPLAY_RUNS, seed: season * 100 + at });
+  const preseason = simulateRest(
+    teams.map((t) => ({ ...t, wins: 0, losses: 0, strength: priorOf(t.code) })),
+    games.map(([d, h, a]) => [d, h, a] as const),
+    { edge, gameSd },
+    { runs: REPLAY_RUNS, seed: season },
+  );
+  return f.teams.map((t) => {
+    const gp = t.wins + t.losses;
+    const total = gp + t.remaining;
+    return {
+      season,
+      at,
+      code: t.code,
+      actual: final.get(t.code)!.wins,
+      model: t.mean,
+      low: t.p10,
+      high: t.p90,
+      preseason: preseason.teams.find((x) => x.code === t.code)!.mean,
+      pace: gp ? (t.wins / gp) * total : undefined,
+    };
+  });
+}
+
+/** Seasons the replay runs on: every full season with a prior fitted on two before it. */
+export const REPLAY_SEASONS = FULL.filter(
+  (s) =>
+    TEAM_POINTS.some((p) => p.season === s) && FULL.filter((x) => x < s && x >= 2016).length >= 2,
+);
+const REPLAY = REPLAY_SEASONS.flatMap((s) => CHECKPOINTS.map((at) => replay(s, at))).flat();
+
+/** Accuracy by point in the season: final-win misses for the forecast and two baselines. */
+export const BACKTEST = CHECKPOINTS.map((at) => {
+  const rows = REPLAY.filter((r) => r.at === at);
+  return {
+    at,
+    teams: rows.length,
+    model: mae(rows.map((r) => r.model - r.actual)),
+    preseason: mae(rows.map((r) => r.preseason - r.actual)),
+    pace: at ? mae(rows.map((r) => (r.pace ?? 0) - r.actual)) : undefined,
+    coverage: mean(rows.map((r) => (r.actual >= r.low && r.actual <= r.high ? 1 : 0))),
+    width: mean(rows.map((r) => r.high - r.low)),
+  };
+});
+
+// ---------- The season under way ----------
+
+const PLAYED = current.played as unknown as Played[];
+const UPCOMING = current.upcoming as unknown as Fixture[];
+export const SEASON = {
+  season: current.season,
+  asOf: current.asOf,
+  source: current.source,
+  played: PLAYED.length,
+  upcoming: UPCOMING.length,
+};
+const EDGE = edgeBefore(current.season);
+const GAME_SD = gameSdBefore(current.season);
+export const DRIFT = driftBefore(current.season);
+export const MODEL: SeasonModel = { edge: EDGE, gameSd: GAME_SD, drift: PLAYED.length ? DRIFT : 0 };
+
+/** The prior for this season, from every finished season's fit. */
+const PRIOR_FIT = priorFit(current.season);
+const ROSTER_FIT = rosterFit(current.season);
+/** Rating points per point of rotation Game Score: what a trade's change in strength is worth. */
+export const PER_GS = ROSTER_FIT.b;
+/** How far one player's projected Game Score misses, as a spread: what makes a trade uncertain. */
+export const PLAYER_SD = Math.sqrt(mean(RANGE.errors.map((e) => (e - mean(RANGE.errors)) ** 2)));
+export const PRIOR_SD = PRIOR_FIT.residSd;
+export const PRIOR_R2 = PRIOR_FIT.r2;
+export const PRIOR_COEF = PRIOR_FIT.coef;
+const LAST_SRS = FINAL_SRS.get(current.season - 1)!;
+const LEAGUE_STRENGTH = mean(SIM_TEAMS.map((t) => t.rotation.reduce((a, b) => a + b, 0)));
+const RECORDS = records(PLAYED);
+const RATING = srs(PLAYED, EDGE);
+
+export interface TeamNow extends SeasonTeam {
+  prior: Strength;
+  rating: number;
+  /** Share of the strength estimate that comes from this season's results. */
+  weight: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  /** Average strength of the opponents left, against the league. */
+  schedule: number;
+}
+
+export const TEAMS_NOW: TeamNow[] = SIM_TEAMS.map((t) => {
+  const rec = RECORDS.get(t.code) ?? { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
+  const strength = t.rotation.reduce((a, b) => a + b, 0) - LEAGUE_STRENGTH;
+  const prior = {
+    mean: PRIOR_FIT.predict(strength, LAST_SRS.get(t.code) ?? 0),
+    sd: PRIOR_FIT.residSd,
+  };
+  const rating = RATING.get(t.code) ?? 0;
+  const post = updateStrength(prior, rating, rec.wins + rec.losses, GAME_SD);
+  return {
+    code: t.code,
+    conference: t.conference,
+    wins: rec.wins,
+    losses: rec.losses,
+    pointsFor: rec.pointsFor,
+    pointsAgainst: rec.pointsAgainst,
+    prior,
+    rating,
+    weight: post.weight,
+    strength: { mean: post.mean, sd: post.sd },
+    schedule: 0,
+  };
+});
+const NOW = new Map(TEAMS_NOW.map((t) => [t.code, t]));
+for (const t of TEAMS_NOW) {
+  const opps = UPCOMING.flatMap(([, h, a]) => (h === t.code ? [a] : a === t.code ? [h] : []));
+  t.schedule = mean(opps.map((o) => NOW.get(o)!.strength.mean));
+}
+
+export const FIXTURES = UPCOMING;
+export const FORECAST_RUNS = 10_000;
+export const FORECAST_SEED = 2026;
+export const FORECAST: Forecast = simulateRest(TEAMS_NOW, UPCOMING, MODEL, {
+  runs: FORECAST_RUNS,
+  seed: FORECAST_SEED,
+});
+const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
+
+/** What the roster alone said before the season: every game simulated from the prior. */
+export const PRESEASON: Forecast = simulateRest(
+  TEAMS_NOW.map((t) => ({ ...t, wins: 0, losses: 0, strength: t.prior })),
+  [...PLAYED.map(([d, h, a]) => [d, h, a] as const), ...UPCOMING],
+  { edge: EDGE, gameSd: GAME_SD },
+  { runs: FORECAST_RUNS, seed: FORECAST_SEED },
+);
+const PRE_BY_CODE = new Map(PRESEASON.teams.map((t) => [t.code, t]));
+export const preseasonOf = (code: string) => PRE_BY_CODE.get(code);
+export const forecastOf = (code: string) => BY_CODE.get(code);
+export const teamNow = (code: string) => NOW.get(code);
+
+/** Rank 1 = best, among all 30, by a number. */
+export const rankBy = (code: string, f: (t: TeamNow) => number) =>
+  [...TEAMS_NOW].sort((a, b) => f(b) - f(a)).findIndex((t) => t.code === code) + 1;
+
+/** Conference standings now: wins first, then fewer losses. */
+export function standingsOf(conference: string) {
+  return TEAMS_NOW.filter((t) => t.conference === conference).sort(
+    (a, b) => b.wins - b.losses - (a.wins - a.losses) || b.wins - a.wins,
+  );
+}
+
+export const GAME_SPREAD = GAME_SD;
+export const LAST_RATING = (code: string) => LAST_SRS.get(code);
+export const HOME_EDGE = EDGE;
+
+/** A conference in seed order today, each team with its forecast. */
+export function conferenceTable(conference: string) {
+  return standingsOf(conference).map((t) => ({ ...t, forecast: BY_CODE.get(t.code)! }));
+}

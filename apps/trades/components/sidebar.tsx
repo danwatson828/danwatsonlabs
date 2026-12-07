@@ -12,14 +12,14 @@ import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
  */
 
 const TEAM_TABS = [
-  { seg: "", label: "Overview" },
+  { seg: "", label: "Briefing" },
   { seg: "/roster", label: "Roster" },
   { seg: "/cap", label: "Cap & options" },
-  { seg: "/trade", label: "Trade builder" },
+  { seg: "/trade", label: "Trade lab" },
 ];
 
 const LEAGUE = [
-  { href: "/", label: "Teams" },
+  { href: "/", label: "League briefing" },
   { href: "/players", label: "Players" },
   { href: "/lab", label: "Model lab" },
 ];

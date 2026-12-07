@@ -13,10 +13,15 @@ import {
   type TradeTeam,
 } from "@dwl/cba-rules";
 import { compareScenario, type ScenarioPlayer } from "@dwl/cba-rules/scenario";
-import { simulateLeague, type SimModel, type SimTeam } from "@dwl/player-model/sim";
+import {
+  rotationShift,
+  simulateRest,
+  type Fixture,
+  type SeasonModel,
+  type SeasonTeam,
+} from "@dwl/player-model/season";
 import { CapBar } from "@/components/cap-bar";
-import { DEFAULT_SEED } from "@/components/sim";
-import { TeamLogo } from "@/components/team-mark";
+import { TradeImpact } from "@/components/trade-impact";
 import { usePlayerDrawer } from "@/components/player-drawer";
 import { CapChip, m1, one, Panel, signed } from "@/components/ui";
 import type { PlayerCard } from "@/lib/league";
@@ -41,6 +46,18 @@ const STATUS: Record<TeamStatus, { label: string; tone: string }> = {
   cant_tell: { label: "Can't tell yet", tone: "border-border bg-slot text-ink" },
 };
 
+/** The season under way, as the trade lab needs it: built on the server from lib/season. */
+export interface SeasonInputs {
+  teams: SeasonTeam[];
+  fixtures: Fixture[];
+  model: SeasonModel;
+  perGs: number;
+  playerSd: number;
+  seed: number;
+}
+/** Enough runs that two forecasts on the same draws differ by the deal, quick in a browser. */
+const RUNS = 2000;
+
 const today = () => new Date().toISOString().slice(0, 10);
 const sum = (cs: PlayerCard[]) => cs.reduce((a, c) => a + c.salary, 0);
 const live = (cs: PlayerCard[]) => cs.filter((c) => !c.dead);
@@ -55,15 +72,13 @@ export function TradeBuilder({
   books,
   teams,
   years,
-  simTeams,
-  simModel,
+  season,
 }: {
   me: string;
   books: PlayerCard[];
   teams: TeamLite[];
   years: ProjectedLeagueYear[];
-  simTeams: SimTeam[];
-  simModel: SimModel;
+  season: SeasonInputs;
 }) {
   const params = useSearchParams();
   const router = useRouter();
@@ -139,36 +154,40 @@ export function TradeBuilder({
     [ready, books, out, inc, years],
   );
 
-  // Wins: the whole league simulated with and without the deal, same seed for both, so the
-  // difference is the deal and not the dice (common random numbers).
-  const wins = useMemo(() => {
+  // Does it make you better: each top 8 before and after, the strength change that implies,
+  // and the rest of the season with and without it on the same draws (common random numbers).
+  const base = useMemo(
+    () =>
+      simulateRest(season.teams, season.fixtures, season.model, { runs: RUNS, seed: season.seed }),
+    [season],
+  );
+  const impact = useMemo(() => {
     if (!ready) return null;
-    const rot = (cs: PlayerCard[]) =>
-      cs
-        .filter((c) => c.gs !== undefined)
-        .map((c) => c.gs!)
-        .sort((a, b) => b - a)
-        .slice(0, 8);
+    const rp = (cs: PlayerCard[]) =>
+      cs.filter((c) => c.gs !== undefined).map((c) => ({ key: c.key, gs: c.gs! }));
     const outKeys = new Set(out.map((c) => c.key));
     const incKeys = new Set(inc.map((c) => c.key));
-    const meAfter = rot([...mine.filter((c) => !outKeys.has(c.key)), ...inc]);
-    const themAfter = rot([...theirs.filter((c) => !incKeys.has(c.key)), ...out]);
-    const after = simTeams.map((t) =>
-      t.code === me
-        ? { ...t, rotation: meAfter }
-        : t.code === partner
-          ? { ...t, rotation: themAfter }
-          : t,
-    );
-    const opts = { runs: 600, seed: DEFAULT_SEED };
-    const b = simulateLeague(simTeams, simModel, opts);
-    const a = simulateLeague(after, simModel, opts);
+    const opts = { perGs: season.perGs, playerSd: season.playerSd };
+    const shifts = {
+      [me]: rotationShift(rp(mine), rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]), opts),
+      [partner]: rotationShift(
+        rp(theirs),
+        rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]),
+        opts,
+      ),
+    };
+    const after = simulateRest(season.teams, season.fixtures, season.model, {
+      runs: RUNS,
+      seed: season.seed,
+      shift: shifts,
+    });
     return [me, partner].map((code) => ({
       code,
-      before: b.teams.find((t) => t.code === code)!,
-      after: a.teams.find((t) => t.code === code)!,
+      shift: shifts[code]!,
+      before: base.teams.find((t) => t.code === code)!,
+      after: after.teams.find((t) => t.code === code)!,
     }));
-  }, [ready, out, inc, mine, theirs, simTeams, simModel, me, partner]);
+  }, [ready, out, inc, mine, theirs, season, base, me, partner]);
 
   // Ideas: packages from every team that make your outgoing pieces work, or packages of
   // yours that make the pieces you want work.
@@ -321,6 +340,8 @@ export function TradeBuilder({
           )}
         </section>
 
+        {impact && <TradeImpact sides={impact} runs={RUNS} perGs={season.perGs} />}
+
         {/* Ideas */}
         {ranked.length > 0 && (
           <Panel
@@ -386,7 +407,7 @@ export function TradeBuilder({
             onPick={(k) => setDeal({ get: toggle(get, k) })}
             onInfo={(c) =>
               open(c, {
-                label: get.includes(c.key) ? "Take out of the deal" : "Ask for him",
+                label: get.includes(c.key) ? "Take out of the deal" : "Ask for this player",
                 run: () => setDeal({ get: toggle(get, c.key) }),
               })
             }
@@ -442,56 +463,6 @@ export function TradeBuilder({
                 {one(gsIn)}
               </dd>
             </dl>
-          </Panel>
-        )}
-
-        {wins && (
-          <Panel
-            title="Wins, simulated"
-            action={<span className="text-footer text-muted-foreground">600 seasons each</span>}
-          >
-            <table className="dt">
-              <thead>
-                <tr>
-                  <th>Team</th>
-                  <th className="num">Wins</th>
-                  <th className="num">Playoffs</th>
-                </tr>
-              </thead>
-              <tbody>
-                {wins.map((w) => {
-                  const dw = w.after.mean - w.before.mean;
-                  return (
-                    <tr key={w.code}>
-                      <td>
-                        <span className="inline-flex items-center gap-1 font-semibold">
-                          <TeamLogo code={w.code} />
-                          {w.code}
-                        </span>
-                      </td>
-                      <td className="num whitespace-nowrap">
-                        {w.before.p50} → <strong>{w.after.p50}</strong>{" "}
-                        <span className={dw >= 0 ? "text-accent" : "text-low"}>
-                          ({dw >= 0 ? "+" : "−"}
-                          {Math.abs(dw).toFixed(1)})
-                        </span>
-                      </td>
-                      <td className="num whitespace-nowrap">
-                        {Math.round(w.before.playoff * 100)}% →{" "}
-                        <strong>{Math.round(w.after.playoff * 100)}%</strong>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            <p className="px-2.5 py-1.5 text-footer text-muted-foreground">
-              Median wins and playoff odds, league simulated with and without the deal on the same
-              seed. Change in average wins in brackets.{" "}
-              <Link href="/lab" className="underline">
-                Method
-              </Link>
-            </p>
           </Panel>
         )}
 
