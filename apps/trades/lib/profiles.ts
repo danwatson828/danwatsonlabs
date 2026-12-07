@@ -80,6 +80,17 @@ export interface Absence {
   from: string;
   to: string;
   games: number;
+  /** Why he sat, from ESPN (this season only): the reason most of the games gave. */
+  reason?: string | null;
+}
+
+/** The latest league injury report's entry for him (ESPN). */
+export interface Injury {
+  status: string;
+  injury: string | null;
+  returnDate: string | null;
+  comment: string | null;
+  updated: string | null;
 }
 
 export type RecentGame = Record<Count, number> & {
@@ -111,6 +122,7 @@ export interface Profile {
   lines: ProfileLine[];
   absences: Absence[];
   recent: RecentGame[];
+  injury?: Injury | null;
 }
 
 const PROFILES = data.players as unknown as Profile[];
@@ -122,6 +134,22 @@ export const PROFILES_SOURCE = {
   firstSeason: data.firstSeason,
   absencesFrom: data.absencesFrom,
 };
+
+interface CurrentSource {
+  source: string;
+  sourceUrl: string;
+  season: number;
+  asOf: string;
+  games: number;
+  injuriesUpdated: string | null;
+  estimated: string[];
+  notEstimated: string[];
+}
+/**
+ * The season under way, from ESPN's box scores (pipelines/nba/espn_feed.py). Its advanced stats
+ * are estimated from the box scores; ratings, which need lineups, are missing.
+ */
+export const CURRENT_SOURCE = (data as { current?: CurrentSource }).current;
 
 interface SeasonStatus {
   season: number;

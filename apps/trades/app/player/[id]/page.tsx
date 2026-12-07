@@ -27,6 +27,7 @@ import {
   TARGET_SEASON,
 } from "@/lib/players";
 import {
+  CURRENT_SOURCE,
   headshotsFor,
   LAST_PROFILE_SEASON,
   SEASON_IN_PROGRESS,
@@ -243,6 +244,19 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
           facts: nextFacts,
         }}
         latest={latest}
+        status={
+          profile.injury
+            ? {
+                label: profile.injury.status,
+                detail: [
+                  profile.injury.injury,
+                  profile.injury.returnDate && `est. back ${day(profile.injury.returnDate)}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              }
+            : undefined
+        }
         chip={card.window && <WindowChip verdict={card.window.verdict} peak={card.window.peak} />}
       />
 
@@ -257,7 +271,15 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
               </span>
             }
           >
-            <StatTable tables={tables} missCount={STAT_MISS_COUNT} qualify={QUALIFY} />
+            <StatTable
+              tables={tables}
+              missCount={STAT_MISS_COUNT}
+              qualify={QUALIFY}
+              advancedNote={
+                CURRENT_SOURCE &&
+                `${seasonLabel(CURRENT_SOURCE.season)}: estimated from ESPN box scores (checked on 2025-26: usage within 0.2 points of official, rebound shares within 0.3). ORtg, DRtg and net need lineup data, so they're blank.`
+              }
+            />
           </Panel>
 
           <div className="grid gap-3 lg:grid-cols-2">
@@ -391,7 +413,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                         {day(a.from)} – {day(a.to, true)}
                       </span>
                       <span className="text-muted-foreground">
-                        {a.games} straight games · {a.team}
+                        {a.games} straight games{a.reason ? ` · ${a.reason}` : ""} · {a.team}
                       </span>
                     </li>
                   ))}
@@ -399,8 +421,12 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
               )}
               <p className="px-2.5 py-1.5 text-footer text-muted-foreground">
                 Missed stretches: 3+ straight team games he sat while on the roster, since{" "}
-                {seasonLabel(PROFILES_SOURCE.absencesFrom)}. The data records no reasons, so injury,
-                rest and coach&apos;s decision look the same.
+                {seasonLabel(PROFILES_SOURCE.absencesFrom)}.{" "}
+                {CURRENT_SOURCE
+                  ? `Reasons come from ESPN for ${seasonLabel(CURRENT_SOURCE.season)}; earlier seasons' data records none, so injury, rest and coach's decision look the same.`
+                  : "The data records no reasons, so injury, rest and coach's decision look the same."}
+                {profile.injury &&
+                  ` Latest report${profile.injury.updated ? ` (${day(profile.injury.updated)})` : ""}: ${profile.injury.status}${profile.injury.injury ? `, ${profile.injury.injury}` : ""}.${profile.injury.comment ? ` ${profile.injury.comment}` : ""}`}
               </p>
             </Panel>
           </div>
@@ -541,9 +567,11 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
             />
           </Panel>
           <p className="text-[0.625rem] text-muted-foreground">
-            Stats: {STATS_SOURCE.name}, through {day(PROFILES_SOURCE.asOf, true)}. Advanced stats
-            are minute-weighted from game-level advanced box scores. Team: where he played the most
-            minutes that season.
+            Stats: {STATS_SOURCE.name}, through {day(STATS_SOURCE.asOf, true)}
+            {CURRENT_SOURCE &&
+              `; ${seasonLabel(CURRENT_SOURCE.season)}: ESPN box scores through ${day(CURRENT_SOURCE.asOf, true)}, advanced stats estimated`}
+            . Advanced stats are minute-weighted from game-level box scores. Team: where he played
+            the most minutes that season.
           </p>
         </div>
 

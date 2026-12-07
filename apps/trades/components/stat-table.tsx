@@ -24,10 +24,13 @@ export function StatTable({
   tables,
   missCount,
   qualify,
+  advancedNote,
 }: {
   tables: StatTables;
   missCount: number;
   qualify: Record<GameType, number>;
+  /** Shown under the advanced view, e.g. which season's numbers are estimates. */
+  advancedNote?: string;
 }) {
   const [view, setView] = useState<View>("perGame");
   const [type, setType] = useState<GameType>("regular");
@@ -164,6 +167,7 @@ export function StatTable({
           regular-season or {qualify.playoff}+ playoff minutes). Projection row: hover for the 80%
           range from {missCount.toLocaleString()} past misses.
         </span>
+        {view === "advanced" && advancedNote && <span>{advancedNote}</span>}
       </p>
       {tip && <TipBox tip={tip} type={type} groupLabel={tables.groupLabel} qualify={qualify} />}
     </div>
