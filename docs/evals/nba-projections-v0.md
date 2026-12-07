@@ -28,4 +28,5 @@ For the 2025-26 backtest, the curve is fitted only on 2023-24 to 2024-25 pairs (
 
 - One held-out season.
 - Only players who played the next season are in the curve, so it's likely kind to older players.
+- That survivor effect bent the fitted curve back up after its low point: in the 2026-27 fit, −0.37 at 34 but −0.17 at 38. Since 2026-12-07 the curve holds at its low point past the bottom, so an older player never declines more slowly than a 34-year-old. The backtest above is unchanged; it matters for projections several seasons out, on the player page.
 - The curve moves Game Score only; points, rebounds and assists stay unadjusted.

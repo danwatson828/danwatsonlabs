@@ -95,6 +95,18 @@ describe("fitAgingCurve", () => {
     expect(c.at(40)).toBeCloseTo(c.at(34));
   });
 
+  it("never turns back up after its low point", () => {
+    // A U shape with its low at 32: past it, the fit stays at the low, not rising again. The
+    // upturn in real data comes from survivors: only players still good enough keep playing.
+    const f = (a: number) => 0.01 * (a - 32) ** 2 - 1;
+    const pts = [20, 24, 28, 32, 36, 40].map((age) => ({ age, delta: f(age), weight: 1 }));
+    const c = fitAgingCurve(pts);
+    expect(c.at(32)).toBeCloseTo(-1, 6);
+    expect(c.at(36)).toBeCloseTo(-1, 6);
+    expect(c.at(40)).toBeCloseTo(-1, 6);
+    expect(c.at(28)).toBeCloseTo(f(28), 6);
+  });
+
   it("returns a flat zero curve with too little data", () => {
     expect(fitAgingCurve([{ age: 25, delta: 1, weight: 1 }]).at(25)).toBe(0);
   });

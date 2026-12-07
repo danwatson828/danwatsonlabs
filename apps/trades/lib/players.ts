@@ -1,6 +1,7 @@
 import "server-only";
 import {
   ageOn,
+  nameKey,
   agingFor,
   backtest,
   gameScore,
@@ -69,6 +70,17 @@ const projectAged = (p: (typeof players)[number]) => {
   return proj && aging.adjust(p, proj);
 };
 
+/** A player's season lines, most recent first, and his age last season if known. */
+export function historyOf(id: number) {
+  const p = players.find((x) => x.id === id);
+  if (!p) return undefined;
+  return {
+    seasons: [...p.seasons].filter((s) => s.gp > 0).sort((a, b) => b.season - a.season),
+    ageLastSeason: p.birthDate ? ageOn(p.birthDate, lastSeason) : undefined,
+    birthDate: p.birthDate,
+  };
+}
+
 /** Every player's projection for the target season, age-adjusted. */
 export const PROJECTIONS = players.flatMap((p) => projectAged(p) ?? []);
 
@@ -100,3 +112,7 @@ export const PLAYER_ROWS: PlayerRow[] = players
   })
   .sort((a, b) => b.gameScore - a.gameScore || a.id - b.id)
   .map((r, i) => ({ ...r, rank: i + 1 }));
+
+const idByName = new Map(PLAYER_ROWS.map((r) => [nameKey(r.name), r.id]));
+/** The player page id for a name from the contracts data, if he has a projection. */
+export const playerIdByName = (name: string) => idByName.get(nameKey(name));

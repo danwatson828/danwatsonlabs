@@ -23,4 +23,8 @@
   --low: #b3261e; /* doesn't work; always paired with words */
   --low-soft: #f9e7e5;
   --court: #b4501a; /* the logo mark and the current page in the sidebar, never a verdict */
+  /* Chart series, in this order (validated on --bg for color-vision deficiency; orange is
+     2.7:1, so charts using it also label it directly and come with a table). */
+  --series-1: #257de0;
+  --series-2: #f47230;
 }
