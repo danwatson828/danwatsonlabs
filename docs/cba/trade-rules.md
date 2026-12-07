@@ -97,6 +97,21 @@ When a team builds a traded player exception, an outgoing player's salary is cut
 
 ---
 
+### A7. Which exception the trade uses
+
+When more than one exception would cover the incoming salary, the team uses the least restrictive one that fits: room, then the standard exception (one player out), then the aggregated one (two or more out), then the expanded one. The order matters because the expanded exception hard-caps the team at the first apron and aggregating hard-caps it at the second (B-rules, Art. VII §2(e)(4) rows E and H). The maximum reported is still the most generous option, so a user can see how much more they could take back.
+
+**Source:** Art. VII §6(j)(1)(i), (ii), (iv) and Art. VII §2(e)(4).
+
+**Tests:**
+
+| Out                     | In          | Uses                                   |
+| ----------------------- | ----------- | -------------------------------------- |
+| $30,300,000 (1)         | $30,000,000 | standard, no hard cap                  |
+| $10,000,000 (1)         | $10,250,000 | standard                               |
+| $10,000,000 (1)         | $10,250,001 | expanded (hard cap at the first apron) |
+| $6,000,000 + $4,000,000 | $9,000,000  | aggregated                             |
+
 ## B. Apron restrictions and hard caps
 
 ### B1. First-apron transactions

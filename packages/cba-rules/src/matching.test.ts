@@ -231,3 +231,37 @@ describe("Verdicts explain themselves", () => {
     expect(v.explanation).toContain("$750,000");
   });
 });
+
+describe("Which exception a team uses: the least restrictive one that fits", () => {
+  // A team is hard-capped for *using* the expanded exception (Art. VII §2(e)(4) row E) or for
+  // aggregating (row H). A trade that fits the standard exception doesn't use either, so the
+  // verdict names the exception the team would actually use, not the most generous one.
+  const side = (outgoing: number[], incoming: number) => ({
+    outgoing,
+    incoming,
+    teamSalaryBefore: OVER_CAP,
+    apronSalaryAfter: BELOW_FIRST_APRON,
+  });
+
+  it("a 1-for-1 within 100% + $250K uses the standard exception", () => {
+    const v = checkSalaryMatching(side([30_300_000], 30_000_000), LEAGUE_2026_27);
+    expect(v.status).toBe("legal");
+    expect(v.method).toBe("standard");
+    // The most it could take back is still reported.
+    expect(v.maxIncoming).toBeCloseTo(30_300_000 + expandedAddOn(LEAGUE_2026_27), 0);
+  });
+
+  it("needs the expanded exception only above 100% + $250K", () => {
+    expect(checkSalaryMatching(side([10_000_000], 10_250_000), LEAGUE_2026_27).method).toBe(
+      "standard",
+    );
+    expect(checkSalaryMatching(side([10_000_000], 10_250_001), LEAGUE_2026_27).method).toBe(
+      "expanded",
+    );
+  });
+
+  it("two out within 100% + $250K aggregate rather than use the expanded exception", () => {
+    const v = checkSalaryMatching(side([6_000_000, 4_000_000], 9_000_000), LEAGUE_2026_27);
+    expect(v.method).toBe("aggregated");
+  });
+});
