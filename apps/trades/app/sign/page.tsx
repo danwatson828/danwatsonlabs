@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { SigningCheck } from "@/components/signing-check";
 import { CONTRACTS_SOURCE, tradeTeams } from "@/lib/rosters";
@@ -20,7 +21,10 @@ export default async function SignPage({ searchParams }: PageProps<"/sign">) {
             </a>
             ). The data doesn&apos;t say which exceptions a team has already used, whether it&apos;s
             hard-capped, or its cap holds and dead money, so a team may have less room than shown.
-            Bird rights for re-signing a team&apos;s own players aren&apos;t modeled yet.
+            Re-signing a team&apos;s own player uses Bird rights instead:{" "}
+            <Link href="/resign" className="underline">
+              Can we keep him?
+            </Link>
           </>
         }
       />
