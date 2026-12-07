@@ -74,6 +74,12 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
             );
           })}
         </ul>
+        <Link
+          href={`/team/${team.code}/cap`}
+          className="text-link font-semibold text-ink underline"
+        >
+          Cap outlook: every contract, season by season →
+        </Link>
       </section>
 
       <section aria-labelledby="moves" className="flex flex-col gap-3">

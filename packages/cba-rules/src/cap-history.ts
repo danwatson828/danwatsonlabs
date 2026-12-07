@@ -25,3 +25,12 @@ export function growWithCap(
   }
   return amount;
 }
+
+/** Compound yearly rise in the cap over the last `years` published seasons. */
+export function recentCapGrowth(years = 3): number {
+  const caps = Object.keys(CAP_BY_SEASON)
+    .sort()
+    .map((s) => CAP_BY_SEASON[s]!);
+  if (years < 1 || years >= caps.length) throw new Error(`Need 1–${caps.length - 1} years`);
+  return (caps.at(-1)! / caps.at(-1 - years)!) ** (1 / years) - 1;
+}

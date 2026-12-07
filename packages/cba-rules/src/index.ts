@@ -94,3 +94,4 @@ export {
   type OutlookRow,
   type ProjectedLeagueYear,
 } from "./outlook";
+export { recentCapGrowth } from "./cap-history";
