@@ -1,12 +1,16 @@
 import "server-only";
 import {
+  ageOn,
+  agingFor,
   backtest,
   gameScore,
   leagueRates,
+  matchBirthDates,
   perGameOf,
   project,
   type PlayerHistory,
 } from "@dwl/player-model";
+import contracts from "../../../data/nba/contracts.json";
 import data from "../../../data/nba/player_seasons.json";
 
 /** Real data: BallDontLie API box scores via Dan Watson's NBA Analytics database. */
@@ -17,13 +21,23 @@ export const STATS_SOURCE = {
   seasons: data.seasons,
 };
 
-const players = data.players as PlayerHistory[];
+/** Birth dates come from the contracts data, matched by name; unmatched players get no age adjustment. */
+const players = matchBirthDates(
+  data.players as PlayerHistory[],
+  contracts.teams.flatMap((t) => t.players),
+);
 const lastSeason = Math.max(...players.flatMap((p) => p.seasons.map((s) => s.season)));
 export const TARGET_SEASON = lastSeason + 1;
 export const seasonLabel = (y: number) => `${y}-${String(y + 1).slice(2)}`;
 
-/** How the model did projecting the last finished season (two prior seasons of history). */
-export const BACKTEST = backtest(players, lastSeason);
+/** How the model did projecting the last finished season (two prior seasons of history), with
+ * the age curve fitted only on seasons before it. */
+export const BACKTEST = backtest(players, lastSeason, 500, agingFor(players, lastSeason).adjust);
+/** The same, without the age curve, to show what it adds. */
+export const BACKTEST_NO_AGE = backtest(players, lastSeason);
+
+const aging = agingFor(players, TARGET_SEASON);
+export const AGE_CURVE = aging.curve;
 
 export interface PlayerRow {
   id: number;
@@ -34,6 +48,10 @@ export interface PlayerRow {
   gameScore: number;
   low: number;
   high: number;
+  /** Age on Feb 1 of the projected season, if his birth date matched. */
+  age?: number;
+  /** Game Score per game the age curve added (or took away). */
+  ageAdjustment: number;
   /** Last season's Game Score per game, if he played. */
   last?: number;
   mpg: number;
@@ -46,12 +64,17 @@ export interface PlayerRow {
 
 const league = leagueRates(players, [lastSeason, lastSeason - 1, lastSeason - 2]);
 
-/** Every player's projection for the target season. */
-export const PROJECTIONS = players.flatMap((p) => project(p, TARGET_SEASON, league) ?? []);
+const projectAged = (p: (typeof players)[number]) => {
+  const proj = project(p, TARGET_SEASON, league);
+  return proj && aging.adjust(p, proj);
+};
+
+/** Every player's projection for the target season, age-adjusted. */
+export const PROJECTIONS = players.flatMap((p) => projectAged(p) ?? []);
 
 export const PLAYER_ROWS: PlayerRow[] = players
   .flatMap((p) => {
-    const proj = project(p, TARGET_SEASON, league);
+    const proj = projectAged(p);
     if (!proj) return [];
     const lastLine = p.seasons.find((s) => s.season === lastSeason);
     return [
@@ -63,6 +86,8 @@ export const PLAYER_ROWS: PlayerRow[] = players
         gameScore: proj.gameScore,
         low: proj.gameScore + BACKTEST.p10,
         high: proj.gameScore + BACKTEST.p90,
+        age: p.birthDate ? ageOn(p.birthDate, TARGET_SEASON) : undefined,
+        ageAdjustment: proj.ageAdjustment,
         last: lastLine && lastLine.gp > 0 ? gameScore(perGameOf(lastLine)) : undefined,
         mpg: proj.mpg,
         games: proj.games,

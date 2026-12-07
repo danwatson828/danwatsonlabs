@@ -66,6 +66,7 @@ export function PlayerList({ rows }: { rows: PlayerRow[] }) {
                   <span className="font-semibold">{r.name}</span>{" "}
                   <span className="text-muted-foreground">
                     {r.position} · {r.team || "no team"}
+                    {r.age !== undefined && ` · age ${r.age}`}
                   </span>
                 </span>
                 <span className="text-right">

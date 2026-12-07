@@ -10,3 +10,22 @@ Model: `packages/player-model` (ADR-006). Data: `data/nba/player_seasons.json` (
 Error = actual − projected, in Game Score per game. Players need a 2024-25 season to be in both columns.
 
 **Read:** the model beats repeating last season, but only by about 3%. Errors skew positive: players who improve beat their projection by more than decliners miss it. That's what an age curve should fix. Only one target season is tested, because the export starts at 2023-24.
+
+## v1: age curve (2026-12-05)
+
+Adds one season of aging to each projection (`packages/player-model/src/aging.ts`, tests in `aging.test.ts`). The curve uses the delta method: each player's change in Game Score per 36 from one season to the next, at his age in the first, weighted by the harmonic mean of his minutes, then smoothed with a weighted quadratic. Birth dates come from `data/nba/contracts.json`, matched by name: 429 of 678 players. Unmatched players, mostly ones out of the league now, get no adjustment.
+
+For the 2025-26 backtest, the curve is fitted only on 2023-24 to 2024-25 pairs (271), so it never sees the season it projects.
+
+| Target season | Min. minutes | Players | Model MAE | Without age | Last-season MAE | Model RMSE | 10th / 90th pct error |
+| ------------- | ------------ | ------- | --------- | ----------- | --------------- | ---------- | --------------------- |
+| 2025-26       | 500          | 335     | 2.20      | 2.28        | 2.35            | 2.79       | −3.07 / +4.02         |
+| 2025-26       | 1,000        | 252     | 2.15      | 2.27        | 2.33            | 2.75       | −2.50 / +4.15         |
+
+**Read:** the age curve cuts the error by about 4% (5% at 1,000+ minutes), more than the rest of the model gained over repeating last season. It helps most at the ends. Among players with a birth date, the average miss for those under 24 drops from 1.47 too low to 0.99, and for those 30 and over from 0.94 too high to 0.43. Errors still skew positive.
+
+**Limits:**
+
+- One held-out season.
+- Only players who played the next season are in the curve, so it's likely kind to older players.
+- The curve moves Game Score only; points, rebounds and assists stay unadjusted.
