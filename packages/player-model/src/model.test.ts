@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import data from "../../../data/nba/player_seasons.json";
 import {
   backtest,
+  pooledBacktest,
   gameScore,
   leagueRates,
   project,
@@ -102,6 +103,23 @@ describe("project", () => {
     expect(p.games).toBe(80);
   });
 
+  it("takes minutes per game from his latest season: roles move faster than skill", () => {
+    // 20 mpg two years ago, 32 last season. Backtested on 2016-17 to 2025-26, last season's
+    // minutes beat the 3-2-1 average (miss 2.04 vs 2.10 Game Score; naive 2.05).
+    const p = project(
+      {
+        id: 1,
+        name: "R",
+        position: "",
+        team: "",
+        seasons: [line(2024, 1600, 0, 80), line(2025, 2560, 0, 80)],
+      },
+      2026,
+      avg,
+    )!;
+    expect(p.mpg).toBe(32);
+  });
+
   it("returns nothing for a player with no minutes in the three prior seasons", () => {
     expect(
       project(
@@ -121,5 +139,22 @@ describe("backtest on real data (BallDontLie via NBA Analytics, regular seasons)
     expect(b.p10).toBeLessThan(0);
     expect(b.p90).toBeGreaterThan(0);
     expect(b.errors).toHaveLength(b.n);
+  });
+
+  it("ranges set only from earlier seasons cover about 80% of the next season's misses", () => {
+    // Rolling origin: for each season 2018-19 to 2025-26, pool the misses of every season from
+    // 2016-17 up to the one before, then count how many of that season's misses land inside.
+    const coverage = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].map((y) => {
+      const prior = pooledBacktest(
+        players,
+        Array.from({ length: y - 2016 }, (_, i) => 2016 + i),
+      );
+      const test = backtest(players, y);
+      return test.errors.filter((e) => e >= prior.p10 && e <= prior.p90).length / test.n;
+    });
+    const mean = coverage.reduce((a, b) => a + b, 0) / coverage.length;
+    expect(mean).toBeGreaterThan(0.77);
+    expect(mean).toBeLessThan(0.83);
+    expect(Math.min(...coverage)).toBeGreaterThan(0.7);
   });
 });

@@ -1,6 +1,7 @@
 /**
- * Player projection v0 (docs/methods/nba-projections-plan.md): a weighted three-season history,
- * pulled toward league average, with minutes projected separately. The age curve is in aging.ts.
+ * Player projection v0 (docs/methods/nba-projections-plan.md): a weighted three-season history
+ * of per-minute production, pulled toward league average, times minutes per game from his latest
+ * season. The age curve is in aging.ts.
  * Value measure: Hollinger's Game Score, per game (ADR-006).
  */
 
@@ -121,7 +122,11 @@ export function project(p: PlayerHistory, season: number, league: Rates): Projec
 
   const wGp = history.reduce((a, h) => a + h.w * h.line.gp, 0);
   const wSum = history.reduce((a, h) => a + h.w, 0);
-  const mpg = wMin / wGp;
+  const last = history[0]!.line;
+  // Minutes follow his latest role, not a three-season average: coaches change roles faster than
+  // per-minute skill moves, and on 2016-17 to 2025-26 this cut the Game Score miss from 2.10 to
+  // 2.04 (repeating last season: 2.05).
+  const mpg = last.min / last.gp;
   const games = Math.min(82, wGp / wSum);
 
   const perGame = zeroRates();
@@ -130,7 +135,6 @@ export function project(p: PlayerHistory, season: number, league: Rates): Projec
     perGame[k] = ((wStat + PRIOR_MINUTES * league[k]) / (wMin + PRIOR_MINUTES)) * mpg;
   }
 
-  const last = history[0]!.line;
   return {
     id: p.id,
     name: p.name,
@@ -167,7 +171,8 @@ export interface Backtest {
   errors: number[];
 }
 
-const quantile = (xs: number[], q: number) => {
+/** Linear-interpolated quantile, q in [0, 1]. */
+export const quantile = (xs: number[], q: number) => {
   const s = [...xs].sort((a, b) => a - b);
   const i = (s.length - 1) * q;
   const lo = Math.floor(i);
@@ -184,6 +189,35 @@ export function backtest(
   minMinutes = 500,
   adjust?: (p: PlayerHistory, proj: Projection) => Projection,
 ): Backtest {
+  return summarize(season, missesIn(players, season, minMinutes, adjust));
+}
+
+/**
+ * Backtests for several seasons with the misses pooled, so a range rests on thousands of misses
+ * instead of one season's few hundred. `adjustFor(season)` gives each season its own age curve,
+ * fitted only on seasons before it.
+ */
+export function pooledBacktest(
+  players: PlayerHistory[],
+  seasons: number[],
+  minMinutes = 500,
+  adjustFor?: (season: number) => (p: PlayerHistory, proj: Projection) => Projection,
+): Backtest & { seasons: number[] } {
+  const all = { errs: [] as number[], base: [] as number[] };
+  for (const season of seasons) {
+    const m = missesIn(players, season, minMinutes, adjustFor?.(season));
+    all.errs.push(...m.errs);
+    all.base.push(...m.base);
+  }
+  return { ...summarize(Math.max(...seasons), all), seasons: [...seasons] };
+}
+
+function missesIn(
+  players: PlayerHistory[],
+  season: number,
+  minMinutes: number,
+  adjust?: (p: PlayerHistory, proj: Projection) => Projection,
+) {
   const league = leagueRates(players, [season - 1, season - 2, season - 3]);
   const errs: number[] = [];
   const base: number[] = [];
@@ -197,6 +231,10 @@ export function backtest(
     errs.push(a - proj.gameScore);
     base.push(a - raw.lastGameScore);
   }
+  return { errs, base };
+}
+
+function summarize(season: number, { errs, base }: { errs: number[]; base: number[] }): Backtest {
   const mae = (xs: number[]) => xs.reduce((s, x) => s + Math.abs(x), 0) / xs.length;
   return {
     season,
