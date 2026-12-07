@@ -204,13 +204,14 @@ function quantile(hist: number[], runs: number, q: number): number {
 /**
  * Play the rest of the season `runs` times. `shift` moves a team's strength (a trade's effect,
  * with its own uncertainty); every run draws the same numbers with or without it, so a
- * difference between two forecasts on one seed is the shift's, not the dice's.
+ * difference between two forecasts on one seed is the shift's, not the dice's. `shiftFrom`
+ * starts the shift on a date (a deal made later): games before it are played without it.
  */
 export function simulateRest(
   teams: readonly SeasonTeam[],
   upcoming: readonly Fixture[],
   model: SeasonModel,
-  opts: { runs: number; seed: number; shift?: Record<string, Strength> },
+  opts: { runs: number; seed: number; shift?: Record<string, Strength>; shiftFrom?: string },
 ): Forecast {
   const rand = rng(opts.seed);
   const normal = () => {
@@ -219,10 +220,11 @@ export function simulateRest(
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   };
   const idx = new Map(teams.map((t, i) => [t.code, i]));
-  const games = upcoming.flatMap(([, h, a]) => {
+  const from = opts.shiftFrom;
+  const games = upcoming.flatMap(([d, h, a]) => {
     const i = idx.get(h);
     const j = idx.get(a);
-    return i === undefined || j === undefined ? [] : [[i, j] as const];
+    return i === undefined || j === undefined ? [] : [[i, j, !from || d >= from] as const];
   });
   const remaining = teams.map(() => 0);
   for (const [i, j] of games) {
@@ -241,6 +243,7 @@ export function simulateRest(
   );
   const spread = teams.map((t) => Math.sqrt(t.strength.sd ** 2 + (model.drift ?? 0) ** 2));
   const strength = new Array<number>(teams.length);
+  const unshifted = new Array<number>(teams.length);
   const wins = new Array<number>(teams.length);
   const tiebreak = new Array<number>(teams.length);
 
@@ -250,11 +253,13 @@ export function simulateRest(
       const z = normal();
       const z2 = normal(); // drawn for every team so shifted and unshifted runs stay aligned
       const s = opts.shift?.[t.code];
-      strength[i] = t.strength.mean + spread[i]! * z + (s ? s.mean + s.sd * z2 : 0);
+      unshifted[i] = t.strength.mean + spread[i]! * z;
+      strength[i] = unshifted[i]! + (s ? s.mean + s.sd * z2 : 0);
       wins[i] = t.wins;
     }
-    for (const [i, j] of games) {
-      if (rand() < winProbability(strength[i]!, strength[j]!, model.edge, model.gameSd)) wins[i]!++;
+    for (const [i, j, shifted] of games) {
+      const s = shifted ? strength : unshifted;
+      if (rand() < winProbability(s[i]!, s[j]!, model.edge, model.gameSd)) wins[i]!++;
       else wins[j]!++;
     }
     for (let i = 0; i < teams.length; i++) {
