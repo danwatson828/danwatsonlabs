@@ -296,6 +296,40 @@ export function simulateRest(
   };
 }
 
+export interface RotationPlayer {
+  key: string;
+  /** Projected Game Score per game. */
+  gs: number;
+}
+
+/**
+ * What a roster change does to a team's strength (docs/evals/season-sim-v1.md, "Trades"): the
+ * change in its top-`size` projected Game Score, times `perGs` rating points per point of Game
+ * Score (the fitted slope). Players in both top groups cancel out; each player who enters or
+ * leaves the group brings a projection miss (`playerSd`), so the shift is only as sure as
+ * those projections. `pBetter` is the chance the shift is above zero.
+ */
+export function rotationShift(
+  before: readonly RotationPlayer[],
+  after: readonly RotationPlayer[],
+  opts: { perGs: number; playerSd: number; size?: number },
+): Strength & { gsBefore: number; gsAfter: number; changed: number; pBetter: number } {
+  const size = opts.size ?? 8;
+  const top = (ps: readonly RotationPlayer[]) => [...ps].sort((a, b) => b.gs - a.gs).slice(0, size);
+  const b = top(before);
+  const a = top(after);
+  const total = (ps: RotationPlayer[]) => ps.reduce((sum, p) => sum + p.gs, 0);
+  const inB = new Set(b.map((p) => p.key));
+  const inA = new Set(a.map((p) => p.key));
+  const changed = a.filter((p) => !inB.has(p.key)).length + b.filter((p) => !inA.has(p.key)).length;
+  const gsBefore = total(b);
+  const gsAfter = total(a);
+  const mean = opts.perGs * (gsAfter - gsBefore);
+  const sd = opts.perGs * opts.playerSd * Math.sqrt(changed);
+  const pBetter = sd > 0 ? normalCdf(mean / sd) : mean > 0 ? 1 : mean < 0 ? 0 : 0.5;
+  return { mean, sd, gsBefore, gsAfter, changed, pBetter };
+}
+
 /**
  * A finished season cut where the league had played `gamesPerTeam` games a team on average: the
  * results before, and the games after as fixtures and as results. For replaying the forecast.

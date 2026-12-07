@@ -5,6 +5,7 @@ import {
   homeEdge,
   normalCdf,
   records,
+  rotationShift,
   simulateRest,
   splitAt,
   srs,
@@ -267,5 +268,54 @@ describe("drift in the simulation", () => {
     const moving = simulateRest(LEAGUE, FIXTURES, { ...MODEL, drift: 3 }, opts);
     const width = (f: typeof still) => f.teams.reduce((s, t) => s + t.p90 - t.p10, 0);
     expect(width(moving)).toBeGreaterThan(width(still));
+  });
+});
+
+describe("rotationShift", () => {
+  // docs/evals/season-sim-v1.md, "Trades": strength moves by the change in the top-8 projected
+  // Game Score times the fitted rating points per Game Score, and the change is only as sure as
+  // the projections of the players who enter or leave the top 8.
+  const roster = (gs: number[]) => gs.map((g, i) => ({ key: `p${i}`, gs: g }));
+  const opts = { perGs: 0.25, playerSd: 3, size: 3 };
+
+  it("is zero, and certain, when the top group doesn't change", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = before.filter((p) => p.key !== "p3"); // the 4th man leaves
+    const s = rotationShift(before, after, opts);
+    expect(s.mean).toBe(0);
+    expect(s.sd).toBe(0);
+    expect(s.changed).toBe(0);
+  });
+
+  it("counts the gain over the player pushed out of the top group", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = [...before, { key: "new", gs: 18 }];
+    const s = rotationShift(before, after, opts);
+    // top 3 goes 20+15+10 = 45 to 20+18+15 = 53: +8 Game Score, 0.25 points each
+    expect(s.gsBefore).toBe(45);
+    expect(s.gsAfter).toBe(53);
+    expect(s.mean).toBeCloseTo(2, 10);
+    // one in (new), one out of the top 3 (p2): two projections that can miss
+    expect(s.changed).toBe(2);
+    expect(s.sd).toBeCloseTo(0.25 * 3 * Math.SQRT2, 10);
+  });
+
+  it("charges a team for a starter it sends out, and the bench player who moves up", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = before.filter((p) => p.key !== "p0");
+    const s = rotationShift(before, after, opts);
+    expect(s.mean).toBeCloseTo(0.25 * (4 - 20), 10);
+    expect(s.changed).toBe(2);
+  });
+
+  it("gives the chance the move helps, from its mean and spread", () => {
+    const before = roster([20, 15, 10]);
+    const after = [...roster([20, 15]), { key: "new", gs: 10 }];
+    const even = rotationShift(before, after, opts);
+    expect(even.mean).toBe(0);
+    expect(even.pBetter).toBeCloseTo(0.5, 6);
+    const up = rotationShift(before, [...roster([20, 15]), { key: "new", gs: 10 + 12 }], opts);
+    // +12 GS × 0.25 = +3 points; sd 0.25 × 3 × √2 ≈ 1.06: about 2.8 sd above zero
+    expect(up.pBetter).toBeCloseTo(normalCdf(3 / (0.75 * Math.SQRT2)), 6);
   });
 });
