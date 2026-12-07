@@ -391,6 +391,10 @@ importers:
         version: 5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0))
 
   packages/player-model:
+    dependencies:
+      '@dwl/cba-rules':
+        specifier: workspace:*
+        version: link:../cba-rules
     devDependencies:
       '@dwl/config':
         specifier: workspace:*
