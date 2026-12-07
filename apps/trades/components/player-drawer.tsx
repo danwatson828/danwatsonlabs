@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { PlayerCard } from "@/lib/league";
+import { DEFINE, RangeStrip } from "@/components/range-strip";
+import { TeamMark } from "@/components/team-mark";
 import { m1, one, SeasonTag, signed, WindowChip } from "@/components/ui";
 
 /**
  * Click a player anywhere and he opens here, on the right, without leaving the page. An
- * optional action (like "Add to trade") comes from whoever opened it.
+ * optional action (like "Add to the deal") comes from whoever opened it. The panel belongs to
+ * the page it was opened on: going anywhere else closes it.
  */
 
 interface Action {
@@ -22,13 +26,21 @@ export const usePlayerDrawer = () => useContext(DrawerCtx);
 
 export function PlayerDrawerProvider({
   seasons,
+  dist,
   children,
 }: {
   seasons: string[];
+  /** Every projected Game Score, sorted, for the percentile strip. */
+  dist: number[];
   children: React.ReactNode;
 }) {
-  const [state, setState] = useState<{ p: PlayerCard; action?: Action } | null>(null);
-  const open = useCallback((p: PlayerCard, action?: Action) => setState({ p, action }), []);
+  const path = usePathname();
+  const [raw, setState] = useState<{ p: PlayerCard; action?: Action; on: string } | null>(null);
+  const state = raw && raw.on === path ? raw : null;
+  const open = useCallback(
+    (p: PlayerCard, action?: Action) => setState({ p, action, on: window.location.pathname }),
+    [],
+  );
   const close = () => setState(null);
 
   useEffect(() => {
@@ -46,9 +58,15 @@ export function PlayerDrawerProvider({
           <aside
             role="dialog"
             aria-label={state.p.name}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col overflow-y-auto border-l bg-panel shadow-xl"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[22rem] flex-col overflow-y-auto border-l bg-panel shadow-xl"
           >
-            <Drawer p={state.p} seasons={seasons} action={state.action} onClose={close} />
+            <Drawer
+              p={state.p}
+              seasons={seasons}
+              dist={dist}
+              action={state.action}
+              onClose={close}
+            />
           </aside>
         </>
       )}
@@ -59,11 +77,13 @@ export function PlayerDrawerProvider({
 function Drawer({
   p,
   seasons,
+  dist,
   action,
   onClose,
 }: {
   p: PlayerCard;
   seasons: string[];
+  dist: number[];
   action?: Action;
   onClose: () => void;
 }) {
@@ -71,25 +91,11 @@ function Drawer({
   const gap = now !== undefined && p.salary ? now - p.salary : undefined;
   return (
     <>
-      <header className="flex items-start justify-between gap-3 border-b px-4 py-3">
+      <header className="flex items-start justify-between gap-3 border-b px-3 py-2.5">
         <div className="min-w-0">
-          <p className="text-footer text-muted-foreground">
-            {[
-              p.team && (
-                <Link key="t" href={`/team/${p.team}`} className="underline">
-                  {p.team}
-                </Link>
-              ),
-              p.pos,
-              p.age && `age ${p.age}`,
-            ]
-              .filter(Boolean)
-              .map((x, i) => (
-                <span key={i}>
-                  {i > 0 && " · "}
-                  {x}
-                </span>
-              ))}
+          <p className="flex items-center gap-1.5 text-footer text-muted-foreground">
+            {p.team && <TeamMark code={p.team} />}
+            {[p.pos, p.age && `age ${p.age}`].filter(Boolean).join(" · ")}
           </p>
           <h2 className="truncate text-lead font-semibold text-ink">{p.name}</h2>
         </div>
@@ -97,26 +103,48 @@ function Drawer({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="rounded border px-2 py-0.5 text-link text-muted-foreground hover:text-ink"
+          className="rounded-sm border px-1.5 text-footer text-muted-foreground hover:text-ink"
         >
           Esc
         </button>
       </header>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-b px-4 py-3">
-        <Mini
-          label="Projection"
-          value={one(p.gs)}
-          sub={p.gs !== undefined ? `${one(p.low)}–${one(p.high)} likely` : "No NBA minutes yet"}
-        />
-        <Mini
-          label="League rank"
-          value={p.rank ? `#${p.rank}` : "–"}
-          sub={p.last !== undefined ? `Last season ${one(p.last)}` : undefined}
-        />
+      {p.gs !== undefined ? (
+        <div className="flex flex-col gap-1.5 border-b px-3 py-2.5">
+          <div className="flex items-baseline justify-between">
+            <span className="label cursor-help" title={DEFINE.gs}>
+              Projection, next season ⓘ
+            </span>
+            <span className="cursor-help text-footer text-muted-foreground" title={DEFINE.rank}>
+              #{p.rank} in the league
+            </span>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-stat font-semibold tabular-nums text-ink">{one(p.gs)}</span>
+            <span className="cursor-help text-footer text-muted-foreground" title={DEFINE.range}>
+              likely {one(p.low)}–{one(p.high)} · last season {one(p.last)}
+            </span>
+          </div>
+          <RangeStrip value={p.gs} low={p.low} high={p.high} last={p.last} dist={dist} />
+          <p className="text-[0.625rem] text-muted-foreground">
+            Tick: projection · bar: likely range · ring: last season · grey: middle half of the
+            league
+          </p>
+          <p className="text-footer text-muted-foreground">
+            {one(p.pts)} pts · {one(p.reb)} reb · {one(p.ast)} ast in {one(p.mpg)} min, projected
+          </p>
+        </div>
+      ) : (
+        <p className="border-b px-3 py-2.5 text-footer text-muted-foreground">
+          No projection: no NBA minutes in the last three seasons.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-x-4 border-b px-3 py-2.5">
         <Mini label="Paid 26-27" value={p.salary ? m1(p.salary) : "–"} />
         <Mini
           label="Worth 26-27"
+          title={DEFINE.worth}
           value={now !== undefined ? m1(now) : "–"}
           sub={gap !== undefined ? `${signed(gap)} vs pay` : undefined}
           tone={gap !== undefined && gap < 0 ? "low" : undefined}
@@ -124,8 +152,8 @@ function Drawer({
       </div>
 
       {p.years.length > 0 && (
-        <div className="border-b px-4 py-3">
-          <p className="label pb-1.5">Contract vs worth</p>
+        <div className="border-b px-3 py-2.5">
+          <p className="label pb-1">Contract vs worth</p>
           <table className="dt">
             <thead>
               <tr>
@@ -155,7 +183,7 @@ function Drawer({
             </tbody>
           </table>
           {p.surplus !== undefined && (
-            <p className="pt-2 text-footer">
+            <p className="cursor-help pt-1.5 text-footer" title={DEFINE.surplus}>
               Over the deal:{" "}
               <strong className={p.surplus < 0 ? "text-low" : "text-accent"}>
                 {signed(p.surplus)}
@@ -167,7 +195,7 @@ function Drawer({
       )}
 
       {p.window && (
-        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b px-3 py-2.5">
           <div>
             <p className="label">Trade window</p>
             <p className="text-footer text-muted-foreground">
@@ -180,13 +208,7 @@ function Drawer({
         </div>
       )}
 
-      {p.gs !== undefined && (
-        <div className="border-b px-4 py-3 text-footer text-muted-foreground">
-          Projected {one(p.pts)} pts · {one(p.reb)} reb · {one(p.ast)} ast in {one(p.mpg)} min
-        </div>
-      )}
-
-      <div className="flex flex-wrap gap-2 px-4 py-3">
+      <div className="flex flex-wrap gap-2 px-3 py-2.5">
         {action && (
           <button
             type="button"
@@ -194,7 +216,7 @@ function Drawer({
               action.run(p);
               onClose();
             }}
-            className="rounded bg-accent px-3 py-1.5 text-link font-semibold text-accent-foreground"
+            className="rounded-sm bg-accent px-2.5 py-1 text-link font-semibold text-accent-foreground"
           >
             {action.label}
           </button>
@@ -202,7 +224,8 @@ function Drawer({
         {p.id && (
           <Link
             href={`/player/${p.id}`}
-            className="rounded border px-3 py-1.5 text-link font-semibold text-ink hover:bg-slot"
+            onClick={onClose}
+            className="rounded-sm border px-2.5 py-1 text-link font-semibold text-ink hover:bg-slot"
           >
             Full profile →
           </Link>
@@ -217,14 +240,16 @@ function Mini({
   value,
   sub,
   tone,
+  title,
 }: {
   label: string;
   value: string;
   sub?: string;
   tone?: "low";
+  title?: string;
 }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col" title={title}>
       <span className="label">{label}</span>
       <span
         className={`text-lead font-semibold tabular-nums ${tone === "low" ? "text-low" : "text-ink"}`}

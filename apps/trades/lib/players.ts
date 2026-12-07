@@ -27,8 +27,11 @@ const players = matchBirthDates(
   data.players as PlayerHistory[],
   contracts.teams.flatMap((t) => t.players),
 );
+/** Every player's history with birth dates matched: the model lab reruns checks on it. */
+export const HISTORY = players;
 const lastSeason = Math.max(...players.flatMap((p) => p.seasons.map((s) => s.season)));
 export const TARGET_SEASON = lastSeason + 1;
+export const LAST_STATS_SEASON = lastSeason;
 export const seasonLabel = (y: number) => `${y}-${String(y + 1).slice(2)}`;
 
 /** How the model did projecting the last finished season (two prior seasons of history), with

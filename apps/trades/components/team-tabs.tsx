@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { teamColor } from "@/lib/team-brand";
 
 const TABS = [
   { seg: "", label: "Overview" },
@@ -13,7 +14,11 @@ const TABS = [
 export function TeamTabs({ code }: { code: string }) {
   const path = usePathname();
   return (
-    <nav aria-label="Team" className="-mb-px flex gap-1 overflow-x-auto">
+    <nav
+      aria-label="Team"
+      className="-mb-px flex gap-1 overflow-x-auto"
+      style={{ "--team": teamColor(code) } as React.CSSProperties}
+    >
       {TABS.map((t) => {
         const href = `/team/${code}${t.seg}`;
         return (
@@ -21,7 +26,7 @@ export function TeamTabs({ code }: { code: string }) {
             key={t.seg}
             href={href}
             aria-current={path === href ? "page" : undefined}
-            className="whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-link font-semibold text-muted-foreground hover:text-ink aria-[current=page]:border-court aria-[current=page]:text-ink"
+            className="whitespace-nowrap border-b-2 border-transparent px-2.5 py-1.5 text-link font-semibold text-muted-foreground hover:text-ink aria-[current=page]:border-(--team) aria-[current=page]:text-ink"
           >
             {t.label}
           </Link>

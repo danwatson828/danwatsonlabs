@@ -14,9 +14,9 @@ export function Workspace({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-4 p-4 md:p-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="flex min-w-0 flex-col gap-4">{children}</div>
-      <aside className="flex flex-col gap-4 xl:sticky xl:top-14 xl:self-start">{rail}</aside>
+    <div className="grid gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="flex min-w-0 flex-col gap-3">{children}</div>
+      <aside className="flex flex-col gap-3 xl:sticky xl:top-12 xl:self-start">{rail}</aside>
     </div>
   );
 }

@@ -21,6 +21,7 @@ const TEAM_TABS = [
 const LEAGUE = [
   { href: "/", label: "Teams" },
   { href: "/players", label: "Players" },
+  { href: "/lab", label: "Model lab" },
 ];
 
 const TOOLS = [
