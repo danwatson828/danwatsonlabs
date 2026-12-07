@@ -88,9 +88,12 @@ export function fitAgingCurve(points: AgingPoint[]): AgingCurve {
     }
   }
   const c = solve3(A, r);
+  // If the fit is U-shaped, hold it at its low point past the bottom: the rise after it comes
+  // from survivors (only players still good enough keep playing), not from players improving.
+  const bottom = c[2] > 0 ? mid - c[1] / (2 * c[2]) : Infinity;
   return {
     at: (age) => {
-      const x = Math.min(maxAge, Math.max(minAge, age)) - mid;
+      const x = Math.min(maxAge, Math.max(minAge, age), bottom) - mid;
       return c[0] + c[1] * x + c[2] * x * x;
     },
     minAge,

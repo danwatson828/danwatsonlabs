@@ -1,5 +1,6 @@
 export type { ContractYear, GuaranteeStatus, OptionType, PlayerContract, Season } from "./types";
 export { expandedAddOn, LEAGUE_2026_27, type LeagueYear } from "./league";
+export { CAP_BY_SEASON } from "./cap-history";
 export {
   checkContract,
   maxSalary,

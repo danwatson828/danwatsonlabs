@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { capStatus } from "@/lib/cap-status";
 import { money } from "@/lib/format";
 import { fullName, NBA_TEAMS, teamByCode } from "@/lib/nba-teams";
+import { playerIdByName } from "@/lib/players";
 import { ageOf, CONTRACTS_SOURCE, rosterOf } from "@/lib/rosters";
 
 export const dynamicParams = false;
@@ -114,7 +115,18 @@ export default async function TeamPage({ params }: PageProps<"/team/[code]">) {
           <tbody className="divide-y">
             {[...standard, ...twoWay].map((p) => (
               <tr key={p.espnId}>
-                <td className="py-2 pr-3 text-ink">{p.name}</td>
+                <td className="py-2 pr-3 text-ink">
+                  {playerIdByName(p.name) ? (
+                    <Link
+                      href={`/player/${playerIdByName(p.name)}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {p.name}
+                    </Link>
+                  ) : (
+                    p.name
+                  )}
+                </td>
                 <td className="py-2 pr-3 text-muted-foreground">{p.position}</td>
                 <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">
                   {ageOf(p.birthDate) ?? "–"}

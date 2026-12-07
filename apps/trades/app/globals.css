@@ -9,6 +9,8 @@
   --font-sans: var(--font-public-sans), system-ui, sans-serif;
   --font-serif: var(--font-public-sans), system-ui, sans-serif;
   --color-court: var(--court);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
 }
 
 @theme {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { PlayerRow } from "@/lib/players";
 
@@ -63,7 +64,12 @@ export function PlayerList({ rows }: { rows: PlayerRow[] }) {
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-ink">
                   <span className="mr-2 tabular-nums text-muted-foreground">{r.rank}</span>
-                  <span className="font-semibold">{r.name}</span>{" "}
+                  <Link
+                    href={`/player/${r.id}`}
+                    className="font-semibold underline-offset-2 hover:underline"
+                  >
+                    {r.name}
+                  </Link>{" "}
                   <span className="text-muted-foreground">
                     {r.position} · {r.team || "no team"}
                     {r.age !== undefined && ` · age ${r.age}`}
