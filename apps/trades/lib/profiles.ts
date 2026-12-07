@@ -123,6 +123,17 @@ export const PROFILES_SOURCE = {
   absencesFrom: data.absencesFrom,
 };
 
+interface SeasonStatus {
+  season: number;
+  gamesPlayed: number;
+  /** Share of the regular season's games played so far, 0–1. */
+  progress: number;
+  complete: boolean;
+}
+const LATEST = (data as { latestSeason?: SeasonStatus }).latestSeason;
+/** The latest season if it's still under way: its stats are to date. */
+export const SEASON_IN_PROGRESS = LATEST && !LATEST.complete ? LATEST : undefined;
+
 // ---------- Headshots ----------
 
 const nbaIdByName = new Map(
@@ -424,6 +435,11 @@ const fmt = (s: Spec, v: number | undefined) =>
 
 /** Minutes to count in a season's ranks: a regular rotation, or a real playoff run. */
 export const QUALIFY = { regular: 500, playoff: 100 } as const;
+/** The minutes cutoff for a season: scaled down to the games played so far while it's under way. */
+export const qualifyFor = (season: number, type: GameType) =>
+  SEASON_IN_PROGRESS?.season === season
+    ? Math.round(QUALIFY[type] * SEASON_IN_PROGRESS.progress)
+    : QUALIFY[type];
 const lastSeason = Math.max(...PROFILES.flatMap((p) => p.lines.map((l) => l.season)));
 /** Seasons where every player who played is in the profiles, so ranks are fair: the last three. */
 export const RANKED_SEASONS = [lastSeason - 2, lastSeason - 1, lastSeason];
@@ -450,7 +466,7 @@ function poolFor(season: number, type: GameType, view: View, spec: Spec): Pool {
   const pool: Pool = { all: [], G: [], F: [], C: [] };
   for (const p of PROFILES)
     for (const l of p.lines) {
-      if (l.season !== season || l.type !== type || l.min < QUALIFY[type]) continue;
+      if (l.season !== season || l.type !== type || l.min < qualifyFor(season, type)) continue;
       if (spec.qualifies && !spec.qualifies(l)) continue;
       const v = spec.get(l, mode);
       if (v === undefined || !Number.isFinite(v)) continue;
@@ -484,6 +500,8 @@ export interface StatRow {
   poolPos?: number;
   /** Below the minutes cutoff: ranked anyway, but flagged. */
   short?: boolean;
+  /** Minutes cutoff for the players this row is ranked against. */
+  qualify?: number;
   cells: Record<string, Cell>;
 }
 
@@ -647,7 +665,8 @@ export function statTables(p: Profile, targetSeason: number): StatTables {
           label: seasonLabel(l.season),
           team: l.team,
           teams: l.teams,
-          short: ranked && l.min < QUALIFY[type],
+          short: ranked && l.min < qualifyFor(l.season, type),
+          qualify: ranked ? qualifyFor(l.season, type) : undefined,
           ...lineCells(l, view, group, ranked),
         });
       }
@@ -704,7 +723,7 @@ export function rankProfile(p: Profile) {
   const line = p.lines
     .filter((l) => l.type === "regular" && RANKED_SEASONS.includes(l.season))
     .sort((a, b) => b.season - a.season)
-    .find((l) => l.min >= QUALIFY.regular);
+    .find((l) => l.min >= qualifyFor(l.season, "regular"));
   if (!line) return undefined;
   const bars: RankBar[] = PROFILE_STATS.map(({ view, key, label }) => {
     const spec = SPECS[view].find((s) => s.key === key)!;
@@ -727,6 +746,8 @@ export function rankProfile(p: Profile) {
   return {
     season: line.season,
     bars,
+    qualify: qualifyFor(line.season, "regular"),
+    toDate: SEASON_IN_PROGRESS?.season === line.season,
     poolAll: pool.all.length,
     poolPos: group ? pool[group].length : undefined,
     groupLabel: group ? GROUP_LABEL[group] : undefined,

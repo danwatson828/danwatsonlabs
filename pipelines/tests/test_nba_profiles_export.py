@@ -1,4 +1,4 @@
-from nba.profiles_export import absences, build_lines, on_off, recent_games
+from nba.profiles_export import absences, build_lines, on_off, recent_games, season_status
 
 
 def g(
@@ -141,3 +141,13 @@ def test_recent_games_are_the_last_ten_he_played_newest_first():
     assert len(r) == 10
     assert r[0]["date"] == "2025-11-14"
     assert r[0]["pts"] == 14
+
+
+def test_season_status_reads_a_season_in_progress():
+    s = season_status(2026, 369)
+    assert s == {"season": 2026, "gamesPlayed": 369, "progress": 0.3, "complete": False}
+
+
+def test_season_status_knows_short_seasons():
+    assert season_status(2020, 1080)["complete"] is True
+    assert season_status(2025, 1230)["progress"] == 1.0
