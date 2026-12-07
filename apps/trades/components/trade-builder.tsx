@@ -37,6 +37,8 @@ interface TeamLite {
   code: string;
   name: string;
   payroll: number;
+  /** Standard contracts on the roster today; the books can also hold players since waived. */
+  roster?: number;
 }
 
 const STATUS: Record<TeamStatus, { label: string; tone: string }> = {
@@ -132,7 +134,7 @@ export function TradeBuilder({
       teamSalaryBefore: t.payroll,
       apronSalaryAfter: t.payroll - sum(o) + sum(i),
       phase: "regular_season",
-      rosterBefore: roster.length,
+      rosterBefore: t.roster ?? roster.length,
       outgoing: o.map((c) => ({ name: c.name, salary: c.salary })),
       incoming: i.map((c) => ({ name: c.name, salary: c.salary })),
     });
