@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { extraScatter, fitLine, rng, simulateLeague, type SimModel, type SimTeam } from "./sim";
+import {
+  extraScatter,
+  fitLine,
+  minutesCapped,
+  rng,
+  simulateLeague,
+  type SimModel,
+  type SimTeam,
+} from "./sim";
 
 const conf = (c: string, n: number, base: number, step: number): SimTeam[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -100,6 +108,23 @@ describe("simulateLeague", () => {
     );
     const width = (r: typeof tight) => r.teams.reduce((a, t) => a + t.p90 - t.p10, 0);
     expect(width(loose)).toBeGreaterThan(width(tight));
+  });
+});
+
+describe("minutesCapped", () => {
+  it("counts the best players first until 240 minutes a game are used up", () => {
+    // Six players at 36 minutes use 216; the seventh gets the last 24 of his 36; the eighth none.
+    const ps = [4, 10, 9, 3, 8, 7, 6, 5].map((gs) => ({ gs, mpg: 36 }));
+    expect(minutesCapped(ps)).toBeCloseTo(10 + 9 + 8 + 7 + 6 + 5 + 4 * (24 / 36), 10);
+  });
+
+  it("sums everyone when the roster is short of 240 minutes", () => {
+    expect(
+      minutesCapped([
+        { gs: 5, mpg: 30 },
+        { gs: 3, mpg: 20 },
+      ]),
+    ).toBe(8);
   });
 });
 

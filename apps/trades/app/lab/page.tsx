@@ -10,16 +10,26 @@ import {
   NET_FIT,
   NET_POINTS,
   RETRO,
+  RETRO_BY_SEASON,
   SIM_MODEL,
   SIM_TEAMS,
+  STRENGTH_TRIALS,
   TEAM_SCATTER,
   WIN_FIT,
   WIN_POINTS,
 } from "@/lib/model-lab";
-import { BACKTEST, BACKTEST_NO_AGE, seasonLabel, STATS_SOURCE } from "@/lib/players";
+import {
+  BACKTEST,
+  BACKTEST_NO_AGE,
+  RANGE,
+  ROLLING,
+  seasonLabel,
+  STATS_SOURCE,
+} from "@/lib/players";
 
 export const metadata: Metadata = { title: "Model lab · Front Office" };
 
+const LAST_SEASON = BACKTEST.season;
 const signed1 = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 
 export default function LabPage() {
@@ -30,8 +40,8 @@ export default function LabPage() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-title font-semibold tracking-tight text-ink">Model lab</h1>
         <p className="text-footer text-muted-foreground">
-          Every check reruns at build time on {STATS_SOURCE.name}, {STATS_SOURCE.seasons.join(", ")}
-          . Nothing is tuned by hand.
+          Every check reruns at build time on {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to{" "}
+          {STATS_SOURCE.seasons.at(-1)}. Every forecast is scored on a season its fit never saw.
         </p>
       </div>
 
@@ -44,9 +54,9 @@ export default function LabPage() {
         />
         <Stat
           label="80% range, out of sample"
-          value={`${Math.round(CALIBRATION.coverage * 100)}%`}
-          sub={`Range set on ${seasonLabel(CALIBRATION.fromSeason)}, tested on ${seasonLabel(CALIBRATION.onSeason)} · target 80%`}
-          tone={Math.abs(CALIBRATION.coverage - 0.8) <= 0.05 ? "good" : "low"}
+          value={`${Math.round(CALIBRATION.mean * 100)}%`}
+          sub={`Average over ${ROLLING.length} seasons, each tested on a range set before it · ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
+          tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
         />
         <Stat
           label="Wins from net rating"
@@ -56,7 +66,7 @@ export default function LabPage() {
         <Stat
           label={`Team wins, ${season} retro`}
           value={`${RETRO.mae.toFixed(1)} off`}
-          sub={`vs ${RETRO.naiveMae.toFixed(1)} guessing 41 for everyone`}
+          sub={`vs ${RETRO.naiveMae.toFixed(1)} guessing 41 · lines fitted on earlier seasons only`}
           tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
         />
       </div>
@@ -68,10 +78,11 @@ export default function LabPage() {
           <MissHistogram />
           <p className="pt-1 text-footer text-muted-foreground">
             Actual minus projected Game Score for {MISSES.length} players with 500+ minutes,
-            projected only from the seasons before. The simulator draws from exactly these misses.
-            Shaded: the 80% range set a season earlier ({signed1(CALIBRATION.low)} to{" "}
-            {signed1(CALIBRATION.high)}); {Math.round(CALIBRATION.belowShare * 100)}% fell below it
-            and {Math.round(CALIBRATION.aboveShare * 100)}% above.
+            projected only from the seasons before. Shaded: the 80% range set from every season
+            before ({signed1(CALIBRATION.low)} to {signed1(CALIBRATION.high)});{" "}
+            {Math.round(CALIBRATION.belowShare * 100)}% fell below it and{" "}
+            {Math.round(CALIBRATION.aboveShare * 100)}% above. The simulator draws from all{" "}
+            {RANGE.n.toLocaleString()} pooled misses.
           </p>
         </Panel>
 
@@ -118,18 +129,114 @@ export default function LabPage() {
         <Panel title="Roster strength → net rating" bodyClass="p-2.5">
           <Scatter />
           <p className="pt-1 text-footer text-muted-foreground">
-            Each dot is a team in {season}: its top 8 players&apos; projections made before the
-            season, against its net rating. Fit: net = {NET_FIT.b.toFixed(2)} × strength{" "}
-            {NET_FIT.a < 0 ? "−" : "+"} {Math.abs(NET_FIT.a).toFixed(1)}, R² {NET_FIT.r2.toFixed(2)}
-            , scatter ±{NET_FIT.residSd.toFixed(1)}. The scatter goes into every simulated season,
-            less the part the player misses already explain (±{TEAM_SCATTER.toFixed(1)} left): what
-            the roster sum can&apos;t see, like fit, coaching and injuries.
+            Each dot is a team-season, {NET_POINTS.length} in all ({season} in blue): its top 8
+            players&apos; projections made before the season, measured against that season&apos;s
+            league average, against its net rating. Fit: net = {NET_FIT.b.toFixed(2)} × strength, R²{" "}
+            {NET_FIT.r2.toFixed(2)}, scatter ±{NET_FIT.residSd.toFixed(1)}. The scatter goes into
+            every simulated season, less the part the player misses already explain (±
+            {TEAM_SCATTER.toFixed(1)} left): what the roster sum can&apos;t see, like fit, coaching
+            and injuries.
+          </p>
+        </Panel>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Panel title="Season by season, out of sample" bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <th>Season</th>
+                <th className="num" title="Players with 500+ minutes and a season before">
+                  Players
+                </th>
+                <th className="num" title="Mean absolute miss in Game Score per game">
+                  Player miss
+                </th>
+                <th className="num" title="Repeating last season's Game Score">
+                  Naive
+                </th>
+                <th className="num" title="80% range, set from every season before this one">
+                  80% range
+                </th>
+                <th className="num" title="Share of this season's misses inside that range">
+                  Inside
+                </th>
+                <th className="num" title="Mean absolute miss in wins, lines fitted before">
+                  Team wins miss
+                </th>
+                <th className="num">Guess 41</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROLLING.toReversed().map((r) => {
+                const retro = RETRO_BY_SEASON.find((x) => x.season === r.season);
+                return (
+                  <tr key={r.season}>
+                    <td>{seasonLabel(r.season)}</td>
+                    <td className="num text-muted-foreground">{r.n}</td>
+                    <td className={`num ${r.mae < r.naiveMae ? "text-accent" : "text-low"}`}>
+                      {r.mae.toFixed(2)}
+                    </td>
+                    <td className="num">{r.naiveMae.toFixed(2)}</td>
+                    <td className="num whitespace-nowrap text-muted-foreground">
+                      {signed1(r.low)} to {signed1(r.high)}
+                    </td>
+                    <td className={`num ${Math.abs(r.coverage - 0.8) <= 0.05 ? "" : "text-low"}`}>
+                      {Math.round(r.coverage * 100)}%
+                    </td>
+                    <td
+                      className={`num ${retro && retro.mae < retro.naiveMae ? "text-accent" : ""}`}
+                    >
+                      {retro ? retro.mae.toFixed(1) : "–"}
+                    </td>
+                    <td className="num">{retro ? retro.naiveMae.toFixed(1) : "–"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="px-2.5 py-2 text-footer text-muted-foreground">
+            Each row is scored only with what was known before it: the range from earlier
+            seasons&apos; misses, the team lines fitted on earlier seasons. Player miss here is the
+            model without the age curve (birth dates only cover today&apos;s players); green where
+            it beats repeating last season. Red range: missed 80% by more than 5 points. 2019-20 and
+            2020-21 were short seasons.
+          </p>
+        </Panel>
+
+        <Panel title="Adding up a roster: what fits best" bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <th>Strength measure</th>
+                <th className="num">R²</th>
+                <th className="num" title="Net rating scatter left over">
+                  ±Net
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {STRENGTH_TRIALS.map((t) => (
+                <tr key={t.label} className={t.inUse ? "font-semibold" : ""}>
+                  <td>{t.label}</td>
+                  <td className="num">{t.r2.toFixed(3)}</td>
+                  <td className="num">{t.residSd.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="px-2.5 py-2 text-footer text-muted-foreground">
+            Same {NET_POINTS.length} team-seasons for each, each measured against its own
+            season&apos;s league. The differences are small. The simulator keeps the top-8 sum: top
+            5 would make a trade for a sixth man count for nothing, and the minutes cap adds little.
+            Not measuring against the season&apos;s league costs the most: Game Score levels drift
+            with the era.
           </p>
         </Panel>
       </div>
 
       <Panel
-        title={`Retro check: ${season} wins, forecast from preseason projections`}
+        title={`Retro check: ${season} wins, forecast before the season`}
         bodyClass="overflow-x-auto"
       >
         <table className="dt">
@@ -152,7 +259,7 @@ export default function LabPage() {
                   </td>
                   <td className="num">{one(r.strength)}</td>
                   <td className="num">{r.predicted.toFixed(0)}</td>
-                  <td className="num">{r.wins}</td>
+                  <td className="num">{Math.round(r.wins)}</td>
                   <td className={`num ${Math.abs(r.wins - r.predicted) > 10 ? "text-low" : ""}`}>
                     {signed1(r.wins - r.predicted)}
                   </td>
@@ -161,9 +268,9 @@ export default function LabPage() {
           </tbody>
         </table>
         <p className="px-2.5 py-2 text-footer text-muted-foreground">
-          In-sample: the net-rating line was fitted on these same teams, so this flatters the model.
-          Biggest misses first. Each player counts for the team he played the most minutes for that
-          season.
+          Out of sample: both lines were fitted only on seasons before {season}. Biggest misses
+          first. Each player counts for the team he played the most minutes for that season, so
+          in-season trades are known here and not in a real preseason forecast.
         </p>
       </Panel>
 
@@ -172,16 +279,22 @@ export default function LabPage() {
         <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5">
           <li>
             Player projection: per-minute production over three seasons weighted 3-2-1, regressed
-            toward league average with 500 minutes, then one year of aging. Game Score per game
-            (Hollinger).
+            toward league average with 500 minutes, times last season&apos;s minutes per game, then
+            one year of aging. Game Score per game (Hollinger). Minutes from a 3-2-1 average instead
+            lost to simply repeating last season (2.10 vs 2.05 miss, 2016-17 to 2025-26).
           </li>
-          <li>Team strength: the top 8 projected players on today&apos;s books, summed.</li>
+          <li>
+            Team strength: the top 8 projected players on today&apos;s books, summed. Top 5, top 10
+            and a 240-minute cap were tried on the same team-seasons and fit no better (table
+            above).
+          </li>
           <li>
             One simulated season: every rotation player&apos;s level = projection + a miss drawn at
-            random from the {MISSES.length} real misses above; strength → net rating by the fitted
-            line, plus normal noise for the scatter the player misses don&apos;t explain; net rating
-            → expected wins (wins = {WIN_FIT.a.toFixed(1)} + {WIN_FIT.b.toFixed(2)} × net); 82 games
-            played as coin flips at that rate.
+            random from {RANGE.n.toLocaleString()} real misses ({seasonLabel(RANGE.seasons[0]!)} to{" "}
+            {season}); strength → net rating by the fitted line, plus normal noise for the scatter
+            the player misses don&apos;t explain; net rating → expected wins (wins ={" "}
+            {WIN_FIT.a.toFixed(1)} + {WIN_FIT.b.toFixed(2)} × net); 82 games played as coin flips at
+            that rate.
           </li>
           <li>
             Standings: by wins within each conference, ties broken at random. Seeds 1–6 playoffs,
@@ -283,18 +396,21 @@ function Scatter() {
         className="stroke-ink/60"
         strokeDasharray="3 2"
       />
-      {NET_POINTS.map((p) => (
-        <circle
-          key={p.code}
-          cx={sx(p.strength)}
-          cy={sy(p.net)}
-          r={3}
-          className="fill-series-1 stroke-panel"
-          strokeWidth={1}
-        >
-          <title>{`${p.code}: strength ${p.strength.toFixed(1)}, net ${p.net.toFixed(1)}, ${p.wins} wins`}</title>
-        </circle>
-      ))}
+      {NET_POINTS.toSorted((a, b) => a.season - b.season).map((p) => {
+        const last = p.season === LAST_SEASON;
+        return (
+          <circle
+            key={`${p.season}-${p.code}`}
+            cx={sx(p.strength)}
+            cy={sy(p.net)}
+            r={last ? 2.6 : 1.6}
+            className={last ? "fill-series-1 stroke-panel" : "fill-muted-foreground/35"}
+            strokeWidth={last ? 0.8 : 0}
+          >
+            <title>{`${p.code} ${seasonLabel(p.season)}: strength ${p.strength.toFixed(1)}, net ${p.net.toFixed(1)}, ${Math.round(p.wins)} wins`}</title>
+          </circle>
+        );
+      })}
       <text x={0} y={H + 12} className="fill-muted-foreground text-[8px]">
         weaker roster
       </text>

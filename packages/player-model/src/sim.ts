@@ -61,6 +61,23 @@ export function fitLine(xs: number[], ys: number[]): LineFit {
 }
 
 /**
+ * Roster strength with minutes as the limit: players in order of projected Game Score, each
+ * counted for the share of his projected minutes that still fit in 240 a game. An alternative
+ * to summing the top 8, checked in the model lab.
+ */
+export function minutesCapped(players: { gs: number; mpg: number }[], minutes = 240): number {
+  let left = minutes;
+  let total = 0;
+  for (const p of [...players].sort((a, b) => b.gs - a.gs)) {
+    if (left <= 0 || p.mpg <= 0) continue;
+    const used = Math.min(p.mpg, left);
+    total += p.gs * (used / p.mpg);
+    left -= used;
+  }
+  return total;
+}
+
+/**
  * The scatter left in a strength → net rating fit once player misses are accounted for. The
  * fit's residuals already contain the projection misses of the players summed into strength,
  * so a simulation that draws those misses must only add the rest, or it counts them twice:

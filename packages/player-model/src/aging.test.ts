@@ -163,8 +163,8 @@ describe("age curve on real data (BallDontLie via NBA Analytics; birth dates fro
   const people = contracts.teams.flatMap((t) => t.players);
   const players = matchBirthDates(data.players as PlayerHistory[], people);
 
-  it("fits only on seasons the target couldn't see", () => {
-    expect(agingFor(players, 2025).fromSeasons).toEqual([2023]);
+  it("fits only on the last two season pairs the target couldn't see", () => {
+    expect(agingFor(players, 2025).fromSeasons).toEqual([2022, 2023]);
     expect(agingFor(players, 2026).fromSeasons).toEqual([2023, 2024]);
   });
 
@@ -174,7 +174,7 @@ describe("age curve on real data (BallDontLie via NBA Analytics; birth dates fro
     expect(curve.at(33)).toBeLessThan(0);
   });
 
-  it("projecting 2025-26, beats the model without it (fitted on 2023-24 to 2024-25 only)", () => {
+  it("projecting 2025-26, beats the model without it (fitted on 2022-23 to 2024-25 only)", () => {
     const { adjust } = agingFor(players, 2025);
     const plain = backtest(players, 2025);
     const aged = backtest(players, 2025, 500, adjust);

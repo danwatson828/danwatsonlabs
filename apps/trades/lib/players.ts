@@ -8,9 +8,11 @@ import {
   leagueRates,
   matchBirthDates,
   perGameOf,
+  pooledBacktest,
   project,
   type PlayerHistory,
 } from "@dwl/player-model";
+import { pooledMisses } from "@dwl/player-model/stats";
 import contracts from "../../../data/nba/contracts.json";
 import data from "../../../data/nba/player_seasons.json";
 
@@ -39,6 +41,41 @@ export const seasonLabel = (y: number) => `${y}-${String(y + 1).slice(2)}`;
 export const BACKTEST = backtest(players, lastSeason, 500, agingFor(players, lastSeason).adjust);
 /** The same, without the age curve, to show what it adds. */
 export const BACKTEST_NO_AGE = backtest(players, lastSeason);
+
+/** First season with three seasons of history before it in the data. */
+export const FIRST_BACKTEST =
+  Math.min(...players.flatMap((p) => p.seasons.map((s) => s.season))) + 3;
+const backtestSeasons = (to: number) =>
+  Array.from({ length: to - FIRST_BACKTEST + 1 }, (_, i) => FIRST_BACKTEST + i);
+
+/**
+ * Ranges and simulation draws: every miss the plain model made, each season projected only from
+ * the seasons before it, pooled over every season with three seasons of history. Thousands of
+ * misses instead of one season's few hundred; the lab checks the 80% range holds out of sample.
+ */
+export const RANGE = pooledBacktest(players, backtestSeasons(lastSeason));
+/** The same pooling for each box score stat, scaled by the projection (stats.ts). */
+export const STAT_MISSES = pooledMisses(players, backtestSeasons(lastSeason));
+/** Rolling-origin check: each season's misses against the range set from the seasons before. */
+export const ROLLING = backtestSeasons(lastSeason)
+  .slice(2)
+  .map((season) => {
+    const prior = pooledBacktest(players, backtestSeasons(season - 1));
+    const test = backtest(players, season);
+    const inside = test.errors.filter((e) => e >= prior.p10 && e <= prior.p90).length;
+    return {
+      season,
+      n: test.n,
+      mae: test.modelMae,
+      naiveMae: test.baselineMae,
+      low: prior.p10,
+      high: prior.p90,
+      coverage: inside / test.n,
+      below: test.errors.filter((e) => e < prior.p10).length / test.n,
+      above: test.errors.filter((e) => e > prior.p90).length / test.n,
+      fromSeasons: prior.seasons,
+    };
+  });
 
 const aging = agingFor(players, TARGET_SEASON);
 export const AGE_CURVE = aging.curve;
@@ -84,6 +121,13 @@ export function historyOf(id: number) {
   };
 }
 
+const byId = new Map(players.map((p) => [p.id, p]));
+/** One player's projection for the target season, age-adjusted, with every box score stat. */
+export const projectionOf = (id: number) => {
+  const p = byId.get(id);
+  return p && projectAged(p);
+};
+
 /** Every player's projection for the target season, age-adjusted. */
 export const PROJECTIONS = players.flatMap((p) => projectAged(p) ?? []);
 
@@ -99,8 +143,8 @@ export const PLAYER_ROWS: PlayerRow[] = players
         position: p.position,
         team: p.team,
         gameScore: proj.gameScore,
-        low: proj.gameScore + BACKTEST.p10,
-        high: proj.gameScore + BACKTEST.p90,
+        low: proj.gameScore + RANGE.p10,
+        high: proj.gameScore + RANGE.p90,
         age: p.birthDate ? ageOn(p.birthDate, TARGET_SEASON) : undefined,
         ageAdjustment: proj.ageAdjustment,
         last: lastLine && lastLine.gp > 0 ? gameScore(perGameOf(lastLine)) : undefined,

@@ -49,18 +49,20 @@ const yearsByName = new Map<string, YearsRow>();
 for (const p of years.players as YearsRow[])
   if (p.years.length) yearsByName.set(nameKey(p.name), p);
 
+/** Every player with a projection and a 2026-27 salary: the points the market line is fitted on. */
+export const MARKET_POINTS = PLAYER_ROWS.flatMap((r) => {
+  const s = salaryByName.get(nameKey(r.name));
+  return s ? [{ id: r.id, name: r.name, gameScore: r.gameScore, salary: s.salary }] : [];
+});
+/** The salary bounds the market line works between, from the CBA (Art. II §6, Art. II §7). */
+export const MARKET_BOUNDS = {
+  minimumSalary: minimumSalary(0, L),
+  minimumCeiling: minimumSalary(10, L),
+  maximumSalary: maxSalary({ yearsOfService: 10 }, L).amount,
+};
+
 /** Market value: what a projected Game Score draws in salary this season (market.ts). */
-export const MARKET = fitMarketValue(
-  PLAYER_ROWS.flatMap((r) => {
-    const s = salaryByName.get(nameKey(r.name));
-    return s ? [{ gameScore: r.gameScore, salary: s.salary }] : [];
-  }),
-  {
-    minimumSalary: minimumSalary(0, L),
-    minimumCeiling: minimumSalary(10, L),
-    maximumSalary: maxSalary({ yearsOfService: 10 }, L).amount,
-  },
-);
+export const MARKET = fitMarketValue(MARKET_POINTS, MARKET_BOUNDS);
 
 export interface ValueSeason {
   season: string;

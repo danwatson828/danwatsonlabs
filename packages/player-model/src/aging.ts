@@ -159,16 +159,23 @@ export function matchBirthDates<P extends PlayerHistory>(
   return players.map((p) => ({ ...p, birthDate: byName.get(nameKey(p.name)) ?? undefined }));
 }
 
+/** Season pairs the age curve is fitted on: the last few before the target. */
+export const AGING_WINDOW = 2;
+
 /**
- * The age curve for projecting `target`: fitted on every season pair that ends before it, and
- * the adjustment to apply.
+ * The age curve for projecting `target`: fitted on the last AGING_WINDOW season pairs that end
+ * before it, and the adjustment to apply. Only the last few, because birth dates come from this
+ * season's contracts: further back, the only players with a known age are the ones who lasted,
+ * and a curve fitted on survivors says players age better than they do.
  */
 export function agingFor(
   players: (PlayerHistory & { birthDate?: string | null })[],
   target: number,
 ) {
   const seasons = [...new Set(players.flatMap((p) => p.seasons.map((s) => s.season)))];
-  const fromSeasons = seasons.filter((y) => y + 1 <= target - 1).sort((a, b) => a - b);
+  const fromSeasons = seasons
+    .filter((y) => y + 1 <= target - 1 && y >= target - 1 - AGING_WINDOW)
+    .sort((a, b) => a - b);
   const curve = fitAgingCurve(agingDeltas(players, fromSeasons));
   const birth = new Map(players.map((p) => [p.id, p.birthDate ?? undefined]));
   const adjust = (p: PlayerHistory, proj: Projection) => {
