@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import type { PlayerCard } from "@/lib/league";
 import { usePlayerDrawer } from "@/components/player-drawer";
+import { Tip, TipText } from "@/components/tip";
+import { nextCall } from "@/lib/contract-calls";
+import { GLOSSARY } from "@/lib/glossary";
 import { TeamMark } from "@/components/team-mark";
 import { m1, one, signed, WindowChip } from "@/components/ui";
 
@@ -26,24 +29,46 @@ export type Col =
   | "worth"
   | "surplus"
   | "thru"
+  | "next"
   | "window";
 
-const HEAD: Record<Col, { label: string; num?: boolean; title?: string }> = {
-  team: { label: "Team" },
-  pos: { label: "Pos" },
-  age: { label: "Age", num: true },
-  gs: { label: "Proj", num: true, title: "Projected Game Score per game next season" },
-  rank: { label: "Rank", num: true },
-  last: { label: "Last", num: true, title: "Game Score per game last season" },
-  pts: { label: "Pts", num: true },
-  reb: { label: "Reb", num: true },
-  ast: { label: "Ast", num: true },
-  mpg: { label: "Min", num: true },
-  salary: { label: "26-27 $", num: true },
-  worth: { label: "Worth", num: true, title: "Market value of his projection, 2026-27" },
-  surplus: { label: "Deal +/−", num: true, title: "Worth minus pay over his contract" },
-  thru: { label: "Thru" },
-  window: { label: "Trade window" },
+const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
+  team: { label: "Team", title: "Team the player is under contract with." },
+  pos: { label: "Pos", title: "Position: G guard, F forward, C center." },
+  age: { label: "Age", num: true, title: "Age today, from the birth date on the contract." },
+  gs: {
+    label: "Proj GS",
+    num: true,
+    title: `Projected Game Score per game this season. ${GLOSSARY.gameScore.short}`,
+  },
+  rank: { label: "Rank", num: true, title: "League rank by projected Game Score." },
+  last: { label: "Last GS", num: true, title: "Game Score per game last season." },
+  pts: { label: "Pts", num: true, title: "Points per game last season." },
+  reb: { label: "Reb", num: true, title: "Rebounds per game last season." },
+  ast: { label: "Ast", num: true, title: "Assists per game last season." },
+  mpg: { label: "Min", num: true, title: "Minutes per game last season." },
+  salary: { label: "Salary 26-27", num: true, title: "Salary on the books this season." },
+  worth: { label: "Worth", num: true, title: GLOSSARY.worth.short },
+  surplus: { label: "Contract value", num: true, title: GLOSSARY.surplus.short },
+  thru: { label: "Signed thru", title: "Last season of the contract, options included." },
+  next: {
+    label: "Next decision",
+    title:
+      "The next contract call and when it's due: the Jan 10 guarantee date, an option for next season, or free agency.",
+  },
+  window: {
+    label: "Trade window",
+    title:
+      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or negative (paid more than the play is worth).",
+  },
+};
+
+const CALL_ORDER: Record<string, number> = {
+  guarantee: 0,
+  teamOption: 1,
+  playerOption: 2,
+  notGuaranteedNext: 3,
+  fa: 4,
 };
 
 const value = (p: PlayerCard, c: Col): number | string | undefined => {
@@ -56,6 +81,10 @@ const value = (p: PlayerCard, c: Col): number | string | undefined => {
         : undefined;
     case "salary":
       return p.salary || undefined;
+    case "next": {
+      const call = nextCall(p);
+      return call ? CALL_ORDER[call.kind] : undefined;
+    }
     default:
       return p[c] as number | string | undefined;
   }
@@ -121,6 +150,16 @@ export function PlayerTable({
         return <TeamMark code={p.team} />;
       case "thru":
         return p.thru ? p.thru : "–";
+      case "next": {
+        const call = nextCall(p);
+        return call ? (
+          <Tip tip={call.tip} side="bottom" align="end" className="text-footer">
+            {call.short}
+          </Tip>
+        ) : (
+          "–"
+        );
+      }
       default:
         return p[c] ?? "–";
     }
@@ -135,8 +174,8 @@ export function PlayerTable({
         <thead>
           <tr>
             <th className="sticky left-0 bg-panel">Player</th>
-            {cols.map((c) => (
-              <th key={c} className={HEAD[c].num ? "num" : ""} title={HEAD[c].title}>
+            {cols.map((c, i) => (
+              <th key={c} className={HEAD[c].num ? "num" : ""}>
                 <button
                   type="button"
                   onClick={() =>
@@ -146,11 +185,14 @@ export function PlayerTable({
                         : { col: c, desc: c !== "rank" && c !== "age" && c !== "thru" },
                     )
                   }
-                  className="uppercase hover:text-ink"
+                  className="group/tip relative cursor-help uppercase underline decoration-muted-foreground/50 decoration-dotted underline-offset-[3px] hover:text-ink"
                   aria-sort={sort.col === c ? (sort.desc ? "descending" : "ascending") : undefined}
                 >
                   {HEAD[c].label}
                   {sort.col === c ? (sort.desc ? " ↓" : " ↑") : ""}
+                  <TipText side="bottom" align={i < cols.length / 2 ? "start" : "end"}>
+                    {HEAD[c].title} Click to sort.
+                  </TipText>
                 </button>
               </th>
             ))}

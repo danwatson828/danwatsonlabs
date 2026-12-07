@@ -96,3 +96,13 @@ export {
   type ProjectedLeagueYear,
 } from "./outlook";
 export { recentCapGrowth } from "./cap-history";
+export { addDays, readable } from "./dates";
+export {
+  daysBetween,
+  KEY_DATES_2026_27,
+  seasonPhase,
+  upcoming,
+  type DateKind,
+  type KeyDate,
+  type Phase,
+} from "./calendar";

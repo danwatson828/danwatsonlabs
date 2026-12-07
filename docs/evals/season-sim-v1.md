@@ -45,9 +45,15 @@ The trade lab then plays the rest of the season 2,000 times with the deal and 2,
 
 What the trade view doesn't see: fit, position, minutes beyond the top 8, and how a coach would use the new player.
 
+## Timing
+
+A deal made later helps fewer games. `simulateRest` takes `shiftFrom`, a date: games before it use the team's strength without the deal, and games on or after it use the strength with it. Both draw the same random numbers, so a deal that starts after the last game equals no deal, and one that starts before the first game equals the plain shift.
+
+The calendar page uses this to price waiting. It plays a +1 point change starting today, on Dec 15, on Jan 15 and the day after the trade deadline, 2,000 runs each, and reports the wins and top-6 odds each start adds. The forecast's miss at each date comes from the backtest (miss by games played), interpolated at the games each team will have played by then. On Dec 7, 2026, a +1 point deal for a bubble team is worth about 1.6 wins today and 0.8 at the deadline, while the forecast miss narrows from ±5.2 to ±2.7 wins. Waiting buys certainty and costs games.
+
 ## Engine tests
 
-`season.test.ts` (23 tests):
+`season.test.ts` (26 tests):
 
 - records and the home edge
 - SRS recovers exact ratings and credits a hard schedule
@@ -60,6 +66,7 @@ What the trade view doesn't see: fit, position, minutes beyond the top 8, and ho
 - drift widens the range of every team with games left
 - `splitAt`, `fitLinear` and `driftBetweenHalves` on constructed data
 - `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
+- a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
 
 ## Next
 

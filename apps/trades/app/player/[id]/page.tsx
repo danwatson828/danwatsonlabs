@@ -42,6 +42,7 @@ import {
 } from "@/lib/profiles";
 import { ordinal } from "@/lib/ranks";
 import { teamColor } from "@/lib/team-brand";
+import { Th } from "@/components/tip";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => PLAYER_ROWS.map((r) => ({ id: String(r.id) }));
@@ -380,9 +381,9 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                     <th className="num">Played</th>
                     <th className="num">Of</th>
                     <th className="num">Share</th>
-                    <th className="num" title="Longest run of straight games he sat">
+                    <Th num tip="Longest run of straight games he sat">
                       Longest out
-                    </th>
+                    </Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -645,24 +646,24 @@ function OnOffTable({ lines }: { lines: ProfileLine[] }) {
       <thead>
         <tr>
           <th>Season</th>
-          <th className="num" title="Minutes with plus-minus recorded">
+          <Th num tip="Minutes with plus-minus recorded">
             Min
-          </th>
-          <th className="num" title="Team margin per 48 minutes with him on the floor">
+          </Th>
+          <Th num tip="Team margin per 48 minutes with him on the floor">
             On
-          </th>
-          <th className="num" title="Team margin per 48 minutes with him on the bench">
+          </Th>
+          <Th num tip="Team margin per 48 minutes with him on the bench">
             Off
-          </th>
-          <th className="num" title="On minus off">
+          </Th>
+          <Th num tip="On minus off">
             Swing
-          </th>
-          <th className="num" title="Team's average margin in games he played (games)">
+          </Th>
+          <Th num tip="Team's average margin in games he played (games)">
             With
-          </th>
-          <th className="num" title="Team's average margin in games he sat (games)">
+          </Th>
+          <Th num tip="Team's average margin in games he sat (games)">
             Without
-          </th>
+          </Th>
         </tr>
       </thead>
       <tbody>

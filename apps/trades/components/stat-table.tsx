@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TeamMark } from "@/components/team-mark";
 import type { Cell, Column, GameType, StatRow, StatTables, View } from "@/lib/profiles";
 import { goodness, ordinal, shade, tone } from "@/lib/ranks";
+import { Th } from "@/components/tip";
 
 const VIEWS: { key: View; label: string }[] = [
   { key: "perGame", label: "Per game" },
@@ -85,9 +86,9 @@ export function StatTable({
               <th className="sticky left-0 z-10 bg-panel">Season</th>
               <th>Team</th>
               {cols.map((c) => (
-                <th key={c.key} className="num cursor-help" title={c.title}>
+                <Th key={c.key} num tip={c.title}>
                   {c.label}
-                </th>
+                </Th>
               ))}
             </tr>
           </thead>

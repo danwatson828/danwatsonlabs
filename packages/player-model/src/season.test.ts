@@ -271,6 +271,44 @@ describe("drift in the simulation", () => {
   });
 });
 
+describe("a shift that starts later (a deal made on a later date)", () => {
+  // docs/evals/season-sim-v1.md, "Timing": games before `shiftFrom` use the strength without the
+  // deal, so the same deal is worth less the later it's made.
+  const SPLIT: Fixture[] = FIXTURES.map(([, h, a], k) => [
+    k % 2 ? "2027-01-20" : "2026-12-10",
+    h,
+    a,
+  ]);
+  const opts = { runs: 1000, seed: 13 };
+  const e7 = (f: ReturnType<typeof simulateRest>) => f.teams.find((t) => t.code === "E7")!;
+  const shift = { E7: { mean: 3, sd: 0 } };
+
+  it("is the plain shift when it starts on or before the first game", () => {
+    const a = simulateRest(LEAGUE, SPLIT, MODEL, { ...opts, shift });
+    const b = simulateRest(LEAGUE, SPLIT, MODEL, { ...opts, shift, shiftFrom: "2026-12-10" });
+    expect(b).toEqual(a);
+  });
+
+  it("changes nothing when it starts after the last game", () => {
+    const base = simulateRest(LEAGUE, SPLIT, MODEL, opts);
+    const late = simulateRest(LEAGUE, SPLIT, MODEL, { ...opts, shift, shiftFrom: "2027-03-01" });
+    expect(late).toEqual(base);
+  });
+
+  it("moves wins less, but still some, when it starts halfway", () => {
+    const base = e7(simulateRest(LEAGUE, SPLIT, MODEL, opts)).mean;
+    const now = e7(simulateRest(LEAGUE, SPLIT, MODEL, { ...opts, shift })).mean - base;
+    const mid =
+      e7(simulateRest(LEAGUE, SPLIT, MODEL, { ...opts, shift, shiftFrom: "2027-01-01" })).mean -
+      base;
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(now);
+    // Half the games are after the date: about half the gain.
+    expect(mid / now).toBeGreaterThan(0.35);
+    expect(mid / now).toBeLessThan(0.65);
+  });
+});
+
 describe("rotationShift", () => {
   // docs/evals/season-sim-v1.md, "Trades": strength moves by the change in the top-8 projected
   // Game Score times the fitted rating points per Game Score, and the change is only as sure as

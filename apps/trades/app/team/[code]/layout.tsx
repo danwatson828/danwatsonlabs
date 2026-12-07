@@ -9,6 +9,7 @@ import { TEAMS } from "@/lib/league";
 import { pct } from "@/lib/briefing";
 import { ordinal } from "@/lib/ranks";
 import { forecastOf, standingsOf, teamNow } from "@/lib/season";
+import { Tip } from "@/components/tip";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => NBA_TEAMS.map((t) => ({ code: t.code }));
@@ -68,7 +69,11 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
                 title={`Play-in ${pct(f.playIn)}, out ${pct(f.miss)}`}
               />
             )}
-            <Fact label="Payroll 26-27" value={m1(t.payroll)} />
+            <Fact
+              label="Payroll 26-27"
+              value={m1(t.payroll)}
+              title="Team salary on the books this season, against the cap, tax and aprons."
+            />
             <div className="flex items-center">
               <CapChip position={t.position} />
             </div>
@@ -83,8 +88,16 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
 
 function Fact({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
-    <div className="flex flex-col" title={title}>
-      <dt className="label">{label}</dt>
+    <div className="flex flex-col">
+      <dt className="label">
+        {title ? (
+          <Tip tip={title} side="bottom" align="end">
+            {label}
+          </Tip>
+        ) : (
+          label
+        )}
+      </dt>
       <dd className="font-semibold tabular-nums text-ink">{value}</dd>
     </div>
   );

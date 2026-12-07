@@ -91,6 +91,25 @@ describe("checkTrade: every check, one verdict per team", () => {
     expect(v!.hardCapAfter).toBe("first");
   });
 
+  it("a 1-for-1 that takes back less than it sends adds no hard cap (row E needs the expanded exception)", () => {
+    const [v] = checkTrade(
+      {
+        tradeDate: "2027-01-10",
+        teams: [
+          team({
+            teamSalaryBefore: 203_900_000,
+            apronSalaryAfter: 203_600_000,
+            outgoing: [{ name: "Player One", salary: 30_300_000 }],
+            incoming: [{ name: "Player Two", salary: 30_000_000 }],
+          }),
+        ],
+      },
+      LEAGUE_2026_27,
+    );
+    expect(v!.status).toBe("legal");
+    expect(v!.hardCapAfter).toBeUndefined();
+  });
+
   it("fails when an outgoing player isn't tradable yet, naming him", () => {
     const [v] = checkTrade(
       {

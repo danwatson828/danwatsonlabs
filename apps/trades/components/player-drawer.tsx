@@ -7,6 +7,7 @@ import type { PlayerCard } from "@/lib/league";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { TeamMark } from "@/components/team-mark";
 import { m1, one, SeasonTag, signed, WindowChip } from "@/components/ui";
+import { Th } from "@/components/tip";
 
 /**
  * Click a player anywhere and he opens here, on the right, without leaving the page. An
@@ -157,9 +158,13 @@ function Drawer({
           <table className="dt">
             <thead>
               <tr>
-                <th>Season</th>
-                <th className="num">Paid</th>
-                <th className="num">Worth</th>
+                <Th tip="Contract season.">Season</Th>
+                <Th num tip="Salary that season.">
+                  Paid
+                </Th>
+                <Th num term="worth">
+                  Worth
+                </Th>
               </tr>
             </thead>
             <tbody>

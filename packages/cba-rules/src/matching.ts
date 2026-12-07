@@ -24,7 +24,11 @@ export type VerdictStatus = "legal" | "not_legal" | "cant_tell";
 
 export interface MatchingVerdict {
   status: VerdictStatus;
-  /** The method that allows the most incoming salary. */
+  /**
+   * The exception the team would use: the least restrictive one that fits the incoming salary
+   * (room, then standard, then aggregated, then expanded), since using the expanded exception or
+   * aggregating hard-caps the team (Art. VII §2(e)(4) rows E, H). If none fits, the most generous.
+   */
   method: MatchingMethod;
   maxIncoming: number;
   incoming: number;
@@ -47,7 +51,8 @@ const usd = (n: number) => `$${Math.floor(n).toLocaleString("en-US")}`;
 
 /**
  * Checks one team's salary matching in a simultaneous trade.
- * Each option the team may use is computed; the verdict uses the one allowing the most salary in.
+ * Each option the team may use is computed. The limit is the most generous one; the method is
+ * the least restrictive one that fits, which is the one that decides any hard cap.
  */
 export function checkSalaryMatching(side: MatchingSide, league: LeagueYear): MatchingVerdict {
   const out = side.outgoing.reduce((a, b) => a + b, 0);
@@ -92,8 +97,12 @@ export function checkSalaryMatching(side: MatchingSide, league: LeagueYear): Mat
     undefined,
   );
   const maxIncoming = best?.max ?? 0;
-  const method = best?.method ?? "none";
-  if (best) rules.unshift(best.rule);
+  const ORDER: Option["method"][] = ["room", "standard", "aggregated", "expanded"];
+  const used = ORDER.map((m) => options.find((o) => o.method === m)).find(
+    (o): o is Option => o !== undefined && side.incoming <= o.max,
+  );
+  const method = (used ?? best)?.method ?? "none";
+  if (used ?? best) rules.unshift((used ?? best)!.rule);
 
   if (side.incoming <= maxIncoming || side.incoming === 0) {
     return {
@@ -106,7 +115,7 @@ export function checkSalaryMatching(side: MatchingSide, league: LeagueYear): Mat
       explanation:
         side.incoming === 0
           ? "Takes back no salary, so there is nothing to match."
-          : `Takes in ${usd(side.incoming)}; the ${label(method)} allows up to ${usd(maxIncoming)}.`,
+          : `Takes in ${usd(side.incoming)}, within the ${label(method)} (up to ${usd(used?.max ?? maxIncoming)}).`,
     };
   }
 

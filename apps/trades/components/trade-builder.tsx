@@ -21,6 +21,7 @@ import {
   type SeasonTeam,
 } from "@dwl/player-model/season";
 import { CapBar } from "@/components/cap-bar";
+import { Th, Tip } from "@/components/tip";
 import { TradeImpact } from "@/components/trade-impact";
 import { usePlayerDrawer } from "@/components/player-drawer";
 import { CapChip, m1, one, Panel, signed } from "@/components/ui";
@@ -54,6 +55,8 @@ export interface SeasonInputs {
   perGs: number;
   playerSd: number;
   seed: number;
+  /** First day after the trade deadline: a deal made at the deadline helps from here. */
+  afterDeadline: string;
 }
 /** Enough runs that two forecasts on the same draws differ by the deal, quick in a browser. */
 const RUNS = 2000;
@@ -181,11 +184,18 @@ export function TradeBuilder({
       seed: season.seed,
       shift: shifts,
     });
+    const late = simulateRest(season.teams, season.fixtures, season.model, {
+      runs: RUNS,
+      seed: season.seed,
+      shift: shifts,
+      shiftFrom: season.afterDeadline,
+    });
     return [me, partner].map((code) => ({
       code,
       shift: shifts[code]!,
       before: base.teams.find((t) => t.code === code)!,
       after: after.teams.find((t) => t.code === code)!,
+      atDeadline: late.teams.find((t) => t.code === code)!,
     }));
   }, [ready, out, inc, mine, theirs, season, base, me, partner]);
 
@@ -261,6 +271,10 @@ export function TradeBuilder({
   const gsIn = inc.reduce((a, c) => a + (c.gs ?? 0), 0);
   const gsOut = out.reduce((a, c) => a + (c.gs ?? 0), 0);
   const after = meT.payroll - sum(out) + sum(inc);
+  const myVerdict = verdicts.find((v) => v.team === me);
+  const realCost = seasons
+    ? sum(inc) - sum(out) + seasons[0]!.afterOutlook.tax - seasons[0]!.beforeOutlook.tax
+    : 0;
   const worst = verdicts.toSorted(
     (a, b) => Object.keys(STATUS).indexOf(b.status) - Object.keys(STATUS).indexOf(a.status),
   );
@@ -466,15 +480,77 @@ export function TradeBuilder({
           </Panel>
         )}
 
+        {seasons && myVerdict && (
+          <Panel
+            title="Tax and aprons"
+            action={<CapChip position={seasons[0]!.afterOutlook.position} />}
+            bodyClass="flex flex-col gap-2 p-3 text-link"
+          >
+            <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+              <dt className="text-muted-foreground">
+                <Tip term="tax">Tax bill this season</Tip>
+              </dt>
+              <dd className="text-right tabular-nums">
+                {m1(seasons[0]!.beforeOutlook.tax)} →{" "}
+                <strong>{m1(seasons[0]!.afterOutlook.tax)}</strong>
+              </dd>
+              <dt className="text-muted-foreground">
+                <Tip tip="Salary added or shed this season plus the change in the tax bill: what the deal costs the owner.">
+                  Real cost this season
+                </Tip>
+              </dt>
+              <dd
+                className={`text-right font-semibold tabular-nums ${realCost > 0 ? "text-low" : "text-accent"}`}
+              >
+                {signed(realCost)}
+              </dd>
+              {seasons[1] && (
+                <>
+                  <dt className="text-muted-foreground">Tax bill {seasons[1].season}</dt>
+                  <dd className="text-right tabular-nums">
+                    {m1(seasons[1].beforeOutlook.tax)} → {m1(seasons[1].afterOutlook.tax)}
+                  </dd>
+                </>
+              )}
+            </dl>
+            {myVerdict.hardCapAfter ? (
+              <p className="rounded-sm border-l-2 border-low bg-low-soft px-2 py-1 text-footer text-ink">
+                <Tip term="hardCap">Hard-capped</Tip> at the {myVerdict.hardCapAfter} apron for the
+                rest of the season
+                {myVerdict.matching.method === "expanded"
+                  ? ": it takes back more salary than a straight match allows (expanded exception)."
+                  : myVerdict.matching.method === "aggregated"
+                    ? ": it combines two or more salaries to match."
+                    : "."}{" "}
+                Payroll can&apos;t go over that line again this season.
+              </p>
+            ) : (
+              <p className="text-footer text-muted-foreground">
+                No hard cap from this deal. Tax estimates use standard rates; the bill is set at the
+                last regular-season game.
+              </p>
+            )}
+          </Panel>
+        )}
+
         {seasons && (
           <Panel title="Payroll by season">
             <table className="dt">
               <thead>
                 <tr>
-                  <th>Season</th>
-                  <th className="num">Now</th>
-                  <th className="num">After</th>
-                  <th>Status</th>
+                  <Th tip="Salary Cap Year. Seasons after 2026-27 use projected lines.">Season</Th>
+                  <Th num tip="Team salary on the books without the deal.">
+                    Now
+                  </Th>
+                  <Th num tip="Team salary with the deal. Red: higher; green: lower.">
+                    After
+                  </Th>
+                  <Th num term="tax">
+                    Tax after
+                  </Th>
+                  <Th tip="Where the payroll sits after the deal: cap room, over the cap, over the tax, or over an apron.">
+                    Status
+                  </Th>
                 </tr>
               </thead>
               <tbody>
@@ -487,6 +563,7 @@ export function TradeBuilder({
                     >
                       {m1(r.after)}
                     </td>
+                    <td className="num">{r.afterOutlook.tax ? m1(r.afterOutlook.tax) : "–"}</td>
                     <td className="whitespace-nowrap">
                       <CapChip position={r.afterOutlook.position} />
                     </td>
