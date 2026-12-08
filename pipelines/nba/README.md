@@ -33,3 +33,11 @@ Box score exports from the NBA Analytics snapshot (read-only): season totals for
 ```bash
 cd pipelines && uv run python -m nba.profiles_export /path/to/nba_snapshot.duckdb
 ```
+
+## `espn_feed.py` (runs every morning)
+
+This season's results, schedule and injury report from ESPN's public site API (see its docstring). It writes `data/nba/season_games.json` (results and games to come) and `data/nba/injuries.json` (who is out, with the injury and expected return, without ESPN's write-ups). Raw responses stay in `nba/.cache/espn` (git-ignored).
+
+`.github/workflows/data-refresh.yml` runs it at 11:00 UTC daily, then saves the morning's forecast (`apps/trades/scripts/snapshot-forecast.ts` → `data/nba/forecast_history.json`), and sends all three to `main` through one pull request on `data/daily-refresh`. Why and how to switch on self-merging: [ADR-008](../../docs/adr/008-daily-data-refresh.md).
+
+By hand: `uv run python -m nba.espn_feed`, then `pnpm --filter @dwl/trades snapshot`.

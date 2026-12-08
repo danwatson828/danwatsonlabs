@@ -19,11 +19,13 @@ import {
   type Strength,
   winProbability,
 } from "@dwl/player-model/season";
+import { calibration } from "@dwl/player-model/stats";
 import {
   chalkBracket,
   gameSwing,
   scorePostseason,
   simulateSeason,
+  STAGES,
   type PostseasonTeam,
   type Stage,
 } from "@dwl/player-model/postseason";
@@ -250,6 +252,27 @@ export const CHAMPIONS = SCORED.map((season) => {
       const mine = rows.find((r) => r.code === code)!.post.title;
       return { at, title: mine, rank: 1 + rows.filter((r) => r.post.title > mine).length };
     }),
+  };
+});
+
+/**
+ * Are the postseason odds honest? Every replayed team-season's odds of reaching each round,
+ * grouped by the odds given, against how often it happened (calibration). One team counts once
+ * per round, so the rows of one team are related and the 90% ranges are a little too narrow.
+ */
+export const RELIABILITY_EDGES = [0, 0.02, 0.1, 0.25, 0.4, 0.6, 0.75, 0.9, 0.98, 1];
+export const RELIABILITY = CHECKPOINTS.filter((at) => at > 0).map((at) => {
+  const rows = REPLAY.filter((r) => r.at === at && SCORED.includes(r.season)).flatMap((r) =>
+    STAGES.map((s) => ({ p: r.post[s.stage], hit: r.reached >= s.reached })),
+  );
+  const bins = calibration(rows, RELIABILITY_EDGES);
+  return {
+    at,
+    n: rows.length,
+    teamSeasons: rows.length / STAGES.length,
+    bins,
+    /** Bins whose 90% range holds the odds given: an honest forecast misses about 1 in 10. */
+    inside: bins.filter((b) => b.predicted >= b.low && b.predicted <= b.high).length,
   };
 });
 

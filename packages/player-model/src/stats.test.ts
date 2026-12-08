@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerHistory, SeasonLine } from "./model";
 import {
+  calibration,
+  wilson,
   coverageOf,
   percentileOf,
   positionGroup,
@@ -126,5 +128,59 @@ describe("coverageOf", () => {
   it("is the share of misses inside the range", () => {
     expect(coverageOf([-3, -1, 0, 1, 3], -2, 2)).toBeCloseTo(0.6, 10);
     expect(coverageOf([], -1, 1)).toBeUndefined();
+  });
+});
+
+describe("wilson", () => {
+  // Wilson (1927), "Probable inference, the law of succession, and statistical inference",
+  // JASA 22:209-212; worked by hand: 3 of 10 at 95% (z = 1.96) is 10.8% to 60.3%.
+  it("matches the score interval worked by hand", () => {
+    const { low, high } = wilson(3, 10, 1.96);
+    expect(low).toBeCloseTo(0.1078, 4);
+    expect(high).toBeCloseTo(0.6032, 4);
+  });
+
+  it("stays inside 0 to 1 when nothing or everything happened", () => {
+    expect(wilson(0, 5).low).toBe(0);
+    expect(wilson(0, 5).high).toBeGreaterThan(0);
+    expect(wilson(5, 5).high).toBeCloseTo(1, 12);
+    expect(wilson(5, 5).low).toBeLessThan(1);
+  });
+});
+
+describe("calibration", () => {
+  it("bins forecasts by their odds and sets each bin's average against what happened", () => {
+    const rows = [
+      { p: 0.1, hit: false },
+      { p: 0.15, hit: true },
+      { p: 0.6, hit: true },
+      { p: 0.7, hit: true },
+      { p: 0.8, hit: false },
+      { p: 1, hit: true },
+    ];
+    const bins = calibration(rows, [0, 0.5, 1]);
+    expect(bins).toHaveLength(2);
+    expect(bins[0]).toMatchObject({ lo: 0, hi: 0.5, n: 2, hits: 1 });
+    expect(bins[0]!.predicted).toBeCloseTo(0.125, 12);
+    expect(bins[0]!.observed).toBe(0.5);
+    // The top edge is inside the last bin.
+    expect(bins[1]).toMatchObject({ lo: 0.5, hi: 1, n: 4, hits: 3 });
+    expect(bins[1]!.predicted).toBeCloseTo(0.775, 12);
+    expect(bins[1]!.low).toBeLessThan(0.75);
+    expect(bins[1]!.high).toBeGreaterThan(0.75);
+  });
+
+  it("leaves out bins nothing fell in", () => {
+    const bins = calibration([{ p: 0.9, hit: true }], [0, 0.5, 1]);
+    expect(bins.map((b) => b.lo)).toEqual([0.5]);
+  });
+
+  it("finds a forecast honest when its events happen at its odds", () => {
+    // 1,000 forecasts of 30% that come true 300 times: the bin's range holds 30%.
+    const rows = Array.from({ length: 1000 }, (_, i) => ({ p: 0.3, hit: i % 10 < 3 }));
+    const [b] = calibration(rows, [0, 1]);
+    expect(b!.observed).toBeCloseTo(0.3, 12);
+    expect(b!.low).toBeLessThan(0.3);
+    expect(b!.high).toBeGreaterThan(0.3);
   });
 });
