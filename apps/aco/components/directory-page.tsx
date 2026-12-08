@@ -5,7 +5,7 @@ import { count } from "@/lib/format";
 import { acosHref } from "@/lib/routes";
 import { YEARS, type Year } from "@/lib/types";
 
-/** Every ACO in a year: the chart, filters that grey it out, and a list that sorts and pages. */
+/** Every ACO in a year: a short chart, filters that grey it out, and a list that scrolls whole. */
 export function DirectoryPage({ year }: { year: Year }) {
   const all = acosIn(year);
   return (

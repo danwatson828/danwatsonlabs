@@ -84,9 +84,6 @@ const COLUMNS: { key: SortKey; label: string; wide?: true }[] = [
 ];
 const WIDE = "hidden md:table-cell";
 
-/** Rows drawn at first, and added per click: the page never draws every ACO unasked. */
-const PAGE = 25;
-
 const DEFAULT_SORT: SortKey = "earned_savings_loss";
 
 const ACTION =
@@ -95,15 +92,46 @@ const ACTION =
 const earnedText = (n: number) =>
   n === 0 ? "None" : n < 0 ? `Owes ${compactDollars(-n)}` : compactDollars(n);
 
-/** A phone has no column headers to click, so it sorts from a menu. */
-const PHONE_SORTS = [
-  { value: "earned_savings_loss:down", label: "Paid, most first" },
-  { value: "savings_rate:down", label: "Savings rate, highest first" },
-  { value: "savings_rate:up", label: "Savings rate, lowest first" },
-  { value: "upside:down", label: "Worth catching up, most first" },
-  { value: "assigned_beneficiaries:down", label: "Size, largest first" },
-  { value: "aco_name:up", label: "Name, A to Z" },
+/** One menu for every screen, so sorting stays in reach while the list scrolls. */
+const SORTS: { value: string; label: string }[] = [
+  { value: "earned_savings_loss:down", label: "Most paid" },
+  { value: "savings_rate:down", label: "Best savings rate" },
+  { value: "savings_rate:up", label: "Worst savings rate" },
+  { value: "benchmark_minus_expenditure:down", label: "Most under target" },
+  { value: "upside:down", label: "Most to gain" },
+  { value: "quality_score:down", label: "Best quality" },
+  { value: "assigned_beneficiaries:down", label: "Largest" },
+  { value: "aco_name:up", label: "A to Z" },
 ];
+
+const gain = (n: number | null) =>
+  n === null ? "–" : Math.abs(n) < 1 ? "None" : signed(compactDollars(n), n);
+
+/** On a phone each row shows the figure it's sorted by, then one more for context. */
+function phoneFigures(r: ListRow, key: SortKey): [string, string] {
+  const rate = `${percent(r.savings_rate)} saved`;
+  switch (key) {
+    case "savings_rate":
+      return [
+        percent(r.savings_rate),
+        r.earned_savings_loss < 0
+          ? earnedText(r.earned_savings_loss)
+          : `${earnedText(r.earned_savings_loss)} paid`,
+      ];
+    case "benchmark_minus_expenditure":
+      return [compactDollars(r.benchmark_minus_expenditure), rate];
+    case "upside":
+      return [gain(r.upside), r.upside_lever ?? "to gain"];
+    case "quality_score":
+      return [r.quality_score.toFixed(1), "quality"];
+    case "assigned_beneficiaries":
+      return [count(r.assigned_beneficiaries), "people"];
+    case "aco_name":
+    case "earned_savings_loss":
+    case "upside_observed":
+      return [earnedText(r.earned_savings_loss), rate];
+  }
+}
 
 /** A savings rate that opens its own history. */
 function Rate({
@@ -150,9 +178,6 @@ function Rate({
   );
 }
 
-const gain = (n: number | null) =>
-  n === null ? "–" : Math.abs(n) < 1 ? "None" : signed(compactDollars(n), n);
-
 /** The savings-rate chart, then whatever the page puts under it, then the filters and the list. */
 export function AcoList({
   rows,
@@ -169,12 +194,8 @@ export function AcoList({
   const [search, setSearch] = useState("");
   const [query, setQuery] = useQuery();
   const [picked, setPicked] = useState<string[]>([]);
-  const [limit, setLimit] = useState(PAGE);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const update = (changes: Record<string, string | null>) => {
-    setLimit(PAGE);
-    setQuery(changes);
-  };
+  const update = (changes: Record<string, string | null>) => setQuery(changes);
 
   const options = useMemo(
     () =>
@@ -250,7 +271,6 @@ export function AcoList({
   const filtered = search.trim() !== "" || Object.keys(chosen).length > 0;
   const clear = () => {
     setSearch("");
-    setLimit(PAGE);
     update(Object.fromEntries(FILTERS.map((f) => [f.key, null])));
   };
   const download = () => {
@@ -265,19 +285,22 @@ export function AcoList({
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(0, 4)));
 
-  const visible = shown.slice(0, limit);
   const active = Object.keys(chosen).length;
 
   return (
     <>
-      <section aria-labelledby="rates" className="mt-6 rounded-card bg-accent-soft p-5 md:p-8">
-        <h2 id="rates" className="font-serif text-2xl text-ink">
-          Savings rate, {year}
-        </h2>
-        <p className="mt-1 max-w-2xl text-footer text-muted-foreground">
-          Each dot is an ACO, placed by how far it came in under its spending target. Left of the
-          line, it went over. Hover or tap for a name. Filters below grey out the rest.
-        </p>
+      <section
+        aria-labelledby="rates"
+        className="mt-6 rounded-card bg-accent-soft px-5 pt-4 pb-3 md:px-6"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="rates" className="font-serif text-xl text-ink">
+            Savings rate, {year}
+          </h2>
+          <p className="text-footer text-muted-foreground">
+            One dot per ACO. Right of the line it came in under its target. Tap a dot to open it.
+          </p>
+        </div>
         <Swarm
           dots={dots}
           format={(n) => percent(n)}
@@ -288,74 +311,96 @@ export function AcoList({
             { value: 0.1, label: "10%" },
             { value: 0.15, label: "15%" },
           ]}
-          better="higher"
+          better={null}
           href={(id) => acoHref(id, year)}
-          label={`Savings rates of ${rows.length} ACOs, ${shown.length} matching the filters. The table below lists them.`}
-          height={250}
+          label={`Savings rates of ${rows.length} ACOs, ${shown.length} matching the filters. The list below has them all.`}
+          height={130}
         />
-        <p className="mt-1 text-footer text-subtle">
-          The few past either end are drawn at the edge.
-        </p>
       </section>
 
       {children}
 
-      <section aria-labelledby="every" className="mt-12">
+      <section aria-labelledby="every" className="mt-10">
         <h2 id="every" className="font-serif text-2xl text-ink">
           Every ACO
         </h2>
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="w-full text-footer font-medium text-ink sm:w-64">
-            Search
-            <Input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setLimit(PAGE);
-              }}
-              placeholder="Name or ID"
-              className="mt-1"
-            />
-          </label>
-          <button
-            type="button"
-            aria-expanded={filtersOpen}
-            aria-controls="filters"
-            onClick={() => setFiltersOpen((o) => !o)}
-            className={`h-9 rounded-md border px-3 text-sm md:hidden ${ACTION}`}
-          >
-            Filters{active > 0 ? ` (${active})` : ""}
-          </button>
-        </div>
-        <div
-          id="filters"
-          className={`${filtersOpen ? "grid" : "hidden"} mt-3 grid-cols-2 gap-3 md:flex md:flex-wrap md:items-end`}
-        >
-          {FILTERS.map((f, i) => (
-            <label key={f.key} className="text-footer font-medium text-ink">
-              {f.label}
+        <div className="sticky top-14 z-20 -mx-6 mt-3 border-b bg-background/95 px-6 py-3 backdrop-blur md:top-16 md:-mx-10 md:px-10">
+          <div className="flex items-center gap-2">
+            <label className="min-w-0 flex-1 sm:max-w-72">
+              <span className="sr-only">Search by name or ID</span>
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Name or ID"
+                className="h-9"
+              />
+            </label>
+            <label className="shrink-0">
+              <span className="sr-only">Sort by</span>
               <select
-                value={chosen[f.key] ?? ""}
-                onChange={(e) => update({ [f.key]: e.target.value || null })}
-                className="mt-1 block h-9 w-full rounded-md border bg-background px-2 text-sm text-body focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:w-auto"
+                value={`${sort.key}:${sort.down ? "down" : "up"}`}
+                onChange={(e) => {
+                  const [key, dir] = e.target.value.split(":") as [SortKey, string];
+                  update({
+                    sort: key === DEFAULT_SORT ? null : key,
+                    order: dir === "up" ? "up" : null,
+                  });
+                }}
+                className="h-9 max-w-32 rounded-md border bg-background px-1.5 text-sm text-body focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:max-w-none"
               >
-                <option value="">All</option>
-                {options[i]!.map((o) => (
-                  <option key={o}>{o}</option>
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
                 ))}
+                {!SORTS.some((s) => s.value === `${sort.key}:${sort.down ? "down" : "up"}`) && (
+                  <option value={`${sort.key}:${sort.down ? "down" : "up"}`}>
+                    {COLUMNS.find((c) => c.key === sort.key)!.label},{" "}
+                    {sort.down ? "high to low" : "low to high"}
+                  </option>
+                )}
               </select>
             </label>
-          ))}
-        </div>
-
-        <div className="mt-5 flex min-h-9 flex-wrap items-center justify-between gap-3 text-footer">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <p role="status">
-              {count(shown.length)} of {count(rows.length)} ACOs
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="filters"
+              onClick={() => setFiltersOpen((o) => !o)}
+              className={`h-9 shrink-0 rounded-md border px-2.5 text-sm ${ACTION}`}
+            >
+              Filters{active > 0 ? ` (${active})` : ""}
+            </button>
+          </div>
+          <div
+            id="filters"
+            className={`${filtersOpen ? "grid" : "hidden"} mt-3 grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7`}
+          >
+            {FILTERS.map((f, i) => (
+              <label key={f.key} className="text-footer font-medium text-ink">
+                {f.label}
+                <select
+                  value={chosen[f.key] ?? ""}
+                  onChange={(e) => update({ [f.key]: e.target.value || null })}
+                  className="mt-1 block h-9 w-full rounded-md border bg-background px-2 text-sm text-body focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <option value="">All</option>
+                  {options[i]!.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-footer">
+            <p role="status" className="text-muted-foreground">
+              {shown.length === rows.length
+                ? `All ${count(rows.length)} ACOs`
+                : `${count(shown.length)} of ${count(rows.length)} ACOs`}
             </p>
             {filtered && (
               <button type="button" onClick={clear} className={ACTION}>
-                Clear filters
+                Clear
               </button>
             )}
             {shown.length > 0 && (
@@ -363,8 +408,8 @@ export function AcoList({
                 Download CSV
               </button>
             )}
+            <span className="hidden text-subtle sm:inline">Tick up to four to compare</span>
           </div>
-          <span className="text-subtle">Tick up to four ACOs to compare them</span>
         </div>
         {picked.length > 0 && (
           <div
@@ -398,75 +443,52 @@ export function AcoList({
           </div>
         )}
 
-        <label className="mt-3 flex items-center gap-2 text-footer font-medium text-ink md:hidden">
-          Sort by
-          <select
-            value={`${sort.key}:${sort.down ? "down" : "up"}`}
-            onChange={(e) => {
-              const [key, dir] = e.target.value.split(":") as [SortKey, string];
-              update({
-                sort: key === DEFAULT_SORT ? null : key,
-                order: dir === "up" ? "up" : null,
-              });
-            }}
-            className="h-9 flex-1 rounded-md border bg-background px-2 text-sm text-body focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            {PHONE_SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-            {!PHONE_SORTS.some((s) => s.value === `${sort.key}:${sort.down ? "down" : "up"}`) && (
-              <option value={`${sort.key}:${sort.down ? "down" : "up"}`}>
-                {COLUMNS.find((c) => c.key === sort.key)!.label},{" "}
-                {sort.down ? "high to low" : "low to high"}
-              </option>
-            )}
-          </select>
-        </label>
-        <ul className="mt-3 divide-y border-y md:hidden">
-          {visible.map((r) => (
-            <li key={r.aco_id} className="flex gap-3 py-3">
-              <input
-                type="checkbox"
-                aria-label={`Compare ${r.aco_name}`}
-                checked={picked.includes(r.aco_id)}
-                disabled={picked.length >= 4 && !picked.includes(r.aco_id)}
-                onChange={() => toggle(r.aco_id)}
-                className="mt-1 accent-accent"
-              />
-              <div className="min-w-0 flex-1">
+        {/* Every row is drawn; rows off screen skip layout and paint until they scroll near. */}
+        <ul className="divide-y border-b md:hidden">
+          {shown.map((r) => {
+            const [main, more] = phoneFigures(r, sort.key);
+            return (
+              <li
+                key={r.aco_id}
+                className="flex items-center gap-3 py-2.5 [contain-intrinsic-size:auto_4rem] [content-visibility:auto]"
+              >
+                <input
+                  type="checkbox"
+                  aria-label={`Compare ${r.aco_name}`}
+                  checked={picked.includes(r.aco_id)}
+                  disabled={picked.length >= 4 && !picked.includes(r.aco_id)}
+                  onChange={() => toggle(r.aco_id)}
+                  className="size-4 shrink-0 accent-accent"
+                />
                 <Link
                   prefetch={false}
                   href={acoHref(r.aco_id, year)}
-                  className="font-medium text-ink underline-offset-4 hover:underline"
+                  className="flex min-w-0 flex-1 items-center gap-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  {r.aco_name}
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 leading-snug font-medium text-ink">
+                      {r.aco_name}
+                    </span>
+                    <span className="block truncate text-footer text-subtle">
+                      {r.aco_id} · {trackName(r.track)} ·{" "}
+                      {r.service_area_states?.join(", ") ?? "area not published"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right tabular-nums">
+                    <span
+                      className={`block font-semibold ${r.earned_savings_loss < 0 && sort.key === "earned_savings_loss" ? "text-low" : "text-ink"}`}
+                    >
+                      {main}
+                    </span>
+                    <span className="block max-w-28 truncate text-footer text-subtle">{more}</span>
+                  </span>
                 </Link>
-                <span className="block text-footer text-subtle">
-                  {r.aco_id} · {trackName(r.track)} · {r.revenue_category} revenue
-                </span>
-                <dl className="mt-2 grid grid-cols-3 gap-2 text-footer tabular-nums">
-                  <div>
-                    <dt className="text-subtle">Savings rate</dt>
-                    <dd className="text-ink">
-                      <Rate row={r} year={year} history={history} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-subtle">Paid</dt>
-                    <dd className="font-medium text-ink">{earnedText(r.earned_savings_loss)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-subtle">Catching up</dt>
-                    <dd className="text-ink">{gain(r.upside)}</dd>
-                  </div>
-                </dl>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
+          {shown.length === 0 && <li className="py-8 text-center">No ACOs match.</li>}
         </ul>
-        <div className="mt-2 relative hidden overflow-x-auto md:block">
+        <div className="relative mt-2 hidden overflow-x-auto md:block">
           <table className="w-full text-sm md:min-w-[70rem]">
             <thead>
               <tr className="border-b text-left text-footer text-muted-foreground">
@@ -501,9 +523,9 @@ export function AcoList({
               </tr>
             </thead>
             <tbody className="tabular-nums">
-              {visible.map((r) => (
-                <tr key={r.aco_id} className="border-b">
-                  <td className="py-2.5">
+              {shown.map((r) => (
+                <tr key={r.aco_id} className="border-b hover:bg-accent-soft/40">
+                  <td className="py-2">
                     <input
                       type="checkbox"
                       aria-label={`Compare ${r.aco_name}`}
@@ -513,7 +535,7 @@ export function AcoList({
                       className="accent-accent"
                     />
                   </td>
-                  <td className="py-2.5">
+                  <td className="py-2">
                     <Link
                       prefetch={false}
                       href={acoHref(r.aco_id, year)}
@@ -556,19 +578,6 @@ export function AcoList({
           </table>
           {shown.length === 0 && <p className="py-8 text-center">No ACOs match these filters.</p>}
         </div>
-        {shown.length > visible.length && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-footer">
-            <span className="text-muted-foreground">
-              Showing {count(visible.length)} of {count(shown.length)}
-            </span>
-            <button type="button" onClick={() => setLimit((l) => l + PAGE)} className={ACTION}>
-              Show {Math.min(PAGE, shown.length - visible.length)} more
-            </button>
-            <button type="button" onClick={() => setLimit(shown.length)} className={ACTION}>
-              Show all
-            </button>
-          </div>
-        )}
       </section>
     </>
   );
