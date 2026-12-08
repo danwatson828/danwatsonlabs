@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LeagueSim } from "@/components/sim";
 import { TeamMark } from "@/components/team-mark";
 import { one, Panel, Stat } from "@/components/ui";
@@ -55,7 +56,10 @@ export default function LabPage() {
         <h1 className="text-title font-semibold tracking-tight text-ink">Model lab</h1>
         <p className="text-footer text-muted-foreground">
           Every check reruns at build time on {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to{" "}
-          {STATS_SOURCE.seasons.at(-1)}. Every forecast is scored on a season its fit never saw.
+          {STATS_SOURCE.seasons.at(-1)}. Every forecast is scored on a season its fit never saw.{" "}
+          <Link href="/lab/bakeoff" className="underline">
+            Against regression, GLM and XGBoost →
+          </Link>
         </p>
       </div>
 
