@@ -154,6 +154,8 @@ export const CURRENT_SOURCE = (data as { current?: CurrentSource }).current;
 
 /** One player on the league injury report: who, where, and when he's expected back. */
 export interface ReportedInjury {
+  /** ESPN's player id, when the report carries it (the daily one does). */
+  espnId?: string;
   name: string;
   team?: string;
   status: string;

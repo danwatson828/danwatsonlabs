@@ -66,22 +66,25 @@ export function homeEdge(played: readonly Played[]): number {
 /**
  * Simple Rating System (Basketball-Reference): rating = average margin + average opponent
  * rating, here with each margin taken net of the home edge. Solved as the least-squares fit of
- * margin = home rating − away rating + edge (Gauss–Seidel), centered on zero.
+ * margin = home rating − away rating + edge (Gauss–Seidel), centered on zero. `shift`, one per
+ * game, is what else moved that margin (who sat, at fitAbsenceCost's price): taking it out
+ * rates each team at full strength.
  */
 export function srs(
   played: readonly Played[],
   edge: number,
   iterations = 1000,
+  shift?: readonly number[],
 ): Map<string, number> {
   const codes = [...new Set(played.flatMap(([, h, a]) => [h, a]))];
   const idx = new Map(codes.map((c, i) => [c, i]));
   const n = codes.map(() => 0);
   const b = codes.map(() => 0);
   const opps: number[][] = codes.map(() => []);
-  for (const [, h, a, hs, as] of played) {
+  for (const [k, [, h, a, hs, as]] of played.entries()) {
     const i = idx.get(h)!;
     const j = idx.get(a)!;
-    const m = hs - as - edge;
+    const m = hs - as - edge - (shift?.[k] ?? 0);
     n[i]!++;
     n[j]!++;
     b[i]! += m;
@@ -533,6 +536,96 @@ export function rotationShift(
   const sd = opts.perGs * opts.playerSd * Math.sqrt(changed);
   const pBetter = sd > 0 ? normalCdf(mean / sd) : mean > 0 ? 1 : mean < 0 ? 0 : 0.5;
   return { mean, sd, gsBefore, gsAfter, changed, pBetter };
+}
+
+/** Top-`size` projected Game Score a roster loses with the `out` players gone. */
+export function rotationLoss(
+  roster: readonly RotationPlayer[],
+  out: ReadonlySet<string>,
+  size = 8,
+): number {
+  const top = (ps: readonly RotationPlayer[]) =>
+    [...ps]
+      .sort((a, b) => b.gs - a.gs)
+      .slice(0, size)
+      .reduce((sum, p) => sum + p.gs, 0);
+  return top(roster) - top(roster.filter((p) => !out.has(p.key)));
+}
+
+/**
+ * One team's absences as steps simulateRest can add up: on any date, the deltas of everyone
+ * still out sum to the team's loss with all of them out together (rotationLoss × `perGs`), not
+ * the sum of each one's loss alone, which undercounts when the next men in are thin. Each
+ * step carries the player's `key`: his row is what he adds to teammates out longer.
+ */
+export function absenceSteps(
+  code: string,
+  roster: readonly RotationPlayer[],
+  out: readonly { key: string; until: string }[],
+  perGs: number,
+  size = 8,
+): (Absence & { key: string })[] {
+  // Longest first: on any date, whoever is still out is a prefix of this order.
+  const order = [...out].sort(
+    (a, b) => b.until.localeCompare(a.until) || a.key.localeCompare(b.key),
+  );
+  const steps: (Absence & { key: string })[] = [];
+  const gone = new Set<string>();
+  let before = 0;
+  for (const o of order) {
+    gone.add(o.key);
+    const loss = rotationLoss(roster, gone, size);
+    steps.push({ code, until: o.until, delta: -perGs * (loss - before), key: o.key });
+    before = loss;
+  }
+  return steps;
+}
+
+/**
+ * What a point of missing Game Score costs on the scoreboard, fitted on real games: margin =
+ * home rating − away rating + edge − cost × (home's top-8 Game Score lost − away's), each
+ * season with its own ratings, by alternating least squares (ratings from srs with the cost
+ * taken out, then the cost from what the ratings leave). `se` treats the ratings as known.
+ */
+export function fitAbsenceCost(
+  seasons: readonly { played: readonly Played[]; lost: readonly number[]; edge: number }[],
+  iterations = 100,
+): { perGs: number; se: number; n: number } {
+  let beta = 0;
+  let sse = 0;
+  let sdd = 0;
+  let n = 0;
+  let teams = 0;
+  for (let it = 0; it < iterations; it++) {
+    let num = 0;
+    sdd = 0;
+    sse = 0;
+    n = 0;
+    teams = 0;
+    for (const s of seasons) {
+      const r = srs(
+        s.played,
+        s.edge,
+        1000,
+        s.lost.map((d) => -beta * d),
+      );
+      teams += r.size;
+      for (const [k, [, h, a, hs, as]] of s.played.entries()) {
+        const d = s.lost[k]!;
+        const resid = hs - as - s.edge - (r.get(h)! - r.get(a)!);
+        num += d * resid;
+        sdd += d * d;
+        sse += (resid + beta * d) ** 2;
+        n++;
+      }
+    }
+    const next = sdd > 0 ? -num / sdd : 0;
+    const done = Math.abs(next - beta) < 1e-10;
+    beta = next;
+    if (done) break;
+  }
+  const sigma = Math.sqrt(sse / Math.max(1, n - teams - 1));
+  return { perGs: beta, se: sdd > 0 ? sigma / Math.sqrt(sdd) : Infinity, n };
 }
 
 /**
