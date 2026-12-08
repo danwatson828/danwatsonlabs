@@ -223,3 +223,62 @@ def test_live_golden_totals_match_cms(real):
     assert net == pytest.approx(2_514_662_522)
     rows = real["2024"].rows
     assert sum(r["earned_savings_loss"] for r in rows) == pytest.approx(4_122_484_301)
+
+
+# Care use, spending by setting, the clinician network and the people served. Names and meanings:
+# CMS PY2024 data dictionary (UPDATE-DD-Medicare_SSP-PY_Financial_and_Quality_Results_2024_Rerun_
+# 20250925.pdf), pages 19-25. The "P_EM_*" columns are primary care services by who gave them, not
+# all visits; CapAnn_AmbPay is ambulance spending inside Part B (CapAnn_PB), not a separate setting.
+DEEP_DIVE = {
+    "admissions_short_term": "ADM_S_Trm",
+    "admissions_long_term": "ADM_L_Trm",
+    "admissions_rehab": "ADM_Rehab",
+    "admissions_psych": "ADM_Psych",
+    "ct_events": "P_CT_VIS",
+    "mri_events": "P_MRI_VIS",
+    "primary_care_services": "P_EM_Total",
+    "primary_care_specialist": "P_EM_SP_Vis",
+    "primary_care_np_pa": "P_Nurse_Vis",
+    "primary_care_fqhc_rhc": "P_FQHC_RHC_Vis",
+    "spend_inpatient_short_term": "CapAnn_INP_S_trm",
+    "spend_inpatient_long_term": "CapAnn_INP_L_trm",
+    "spend_inpatient_rehab": "CapAnn_INP_Rehab",
+    "spend_inpatient_psych": "CapAnn_INP_Psych",
+    "spend_hospice": "CapAnn_HSP",
+    "spend_home_health": "CapAnn_HHA",
+    "spend_dme": "CapAnn_DME",
+    "spend_ambulance": "CapAnn_AmbPay",
+    "clinicians_pcp": "N_PCP",
+    "clinicians_specialist": "N_Spec",
+    "clinicians_np": "N_NP",
+    "clinicians_pa": "N_PA",
+    "clinicians_cns": "N_CNS",
+    "critical_access_hospitals": "N_CAH",
+    "fqhcs": "N_FQHC",
+    "rural_health_clinics": "N_RHC",
+    "eta_hospitals": "N_ETA",
+    "other_facilities": "N_Fac_Other",
+    "beneficiaries_male": "N_Ben_Male",
+    "beneficiaries_white": "N_Ben_Race_White",
+    "beneficiaries_black": "N_Ben_Race_Black",
+    "beneficiaries_asian": "N_Ben_Race_Asian",
+    "beneficiaries_hispanic": "N_Ben_Race_Hisp",
+    "beneficiaries_native": "N_Ben_Race_Native",
+    "beneficiaries_other_race": "N_Ben_Race_Other",
+}
+
+
+@pytest.mark.parametrize("period", schemas.PERIODS)
+def test_care_use_network_and_population_columns_are_mapped_every_period(period):
+    found = schemas.columns(period)
+    for field, column in DEEP_DIVE.items():
+        # Some years write column names in lower case; matching ignores case.
+        assert (found[field][0].lower(), found[field][1]) == (column.lower(), "number"), field
+
+
+def test_columns_cms_added_later_start_when_they_did():
+    # N_Hosp from PY2018; unknown race from PY2022; age bands and sex in every file.
+    assert "hospitals" not in schemas.columns("2017")
+    assert schemas.columns("2018")["hospitals"] == ("N_Hosp", "number")
+    assert "beneficiaries_unknown_race" not in schemas.columns("2021")
+    assert schemas.columns("2022")["beneficiaries_unknown_race"] == ("N_Ben_Race_Unknown", "number")
