@@ -8,11 +8,11 @@ import { TitleOdds } from "@/components/title-odds";
 import { TitleRaceChart } from "@/components/title-race-chart";
 import { m1, one, Panel, signed } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
+import { Freshness } from "@/components/freshness";
 import { YourTeam } from "@/components/your-team";
 import { pct, pts } from "@/lib/briefing";
 import {
   bracket,
-  comingUp,
   gamesThatMatter,
   raceOverSeason,
   stories,
@@ -23,15 +23,15 @@ import {
 import { TEAMS } from "@/lib/league";
 import { LEAGUE_YEARS } from "@/lib/player-value";
 import { seasonLabel } from "@/lib/players";
-import { CHAMPIONS, conferenceTable, postseasonOf, SEASON } from "@/lib/season";
+import { conferenceTable, postseasonOf, SEASON } from "@/lib/season";
 import { AHEAD } from "@/lib/timing";
 
 const day = (iso: string) => readable(iso).replace(/, \d{4}$/, "");
 
 /**
- * The start screen: the title race first, then your team, how the race got here and the games
- * that move it this week, the likeliest bracket and the races, what moved, the cap squeeze, and
- * how far to trust each number. Every figure links to where it's worked out.
+ * The start screen, in five blocks: the title race and your team (with how far to trust the
+ * numbers in one line), how the race got here and the games that move it this week, the playoff
+ * picture, what moved, and who the cap binds. Every figure links to where it's worked out.
  */
 export default function Home() {
   const race = titleRace();
@@ -48,8 +48,8 @@ export default function Home() {
         <section className="panel flex flex-col gap-4 p-3 md:p-5">
           <div className="flex flex-col gap-2">
             <p className="label">
-              {seasonLabel(SEASON.season)} · {t.perTeam} games in · results through{" "}
-              {day(SEASON.asOf)}
+              {seasonLabel(SEASON.season)} · {t.perTeam} games in ·{" "}
+              <Freshness asOf={SEASON.asOf} label={day(SEASON.asOf)} />
             </p>
             <h1 className="max-w-[34ch] text-hero font-semibold text-balance text-ink">
               The {fav.name} are the team to beat: {pct(fav.title)} to win the title.
@@ -73,11 +73,12 @@ export default function Home() {
             </p>
             <TitleOdds rows={race} />
             <p className="text-footer text-muted-foreground">
-              Track record: replayed on {CHAMPIONS.length} past seasons, the title odds had{" "}
-              {CHAMPIONS.filter((c) => c.byPoint.find((p) => p.at === 41)!.rank <= 3).length} of{" "}
-              {CHAMPIONS.length} champions in their top three by midseason.{" "}
+              Tested on past seasons: final wins within ±{one(t.forecastMiss)} on average{" "}
+              {t.forecastAt} games in, player projections within {t.playerMiss?.toFixed(2) ?? "–"}{" "}
+              Game Score a game, and first or tied in {t.firstOrTied} of {t.targets} races against
+              standard models.{" "}
               <Link href="/lab#forecast" className="font-semibold text-ink hover:underline">
-                See each season →
+                How often the odds were right →
               </Link>
             </p>
           </div>
@@ -86,38 +87,16 @@ export default function Home() {
         <YourTeam cards={teamCards()} />
       </div>
 
-      {/* 2. Why to trust it, in one line each. */}
-      <section
-        aria-label="How accurate the models are"
-        className="panel grid gap-x-6 gap-y-3 p-3 sm:grid-cols-3 md:px-5"
-      >
-        <Proof
-          figure={`±${one(t.forecastMiss)} wins`}
-          text={`The season forecast's average miss on final wins, ${t.forecastAt} games in, across past seasons.`}
-          href="/lab#forecast"
-        />
-        <Proof
-          figure={`${t.playerMiss?.toFixed(2) ?? "–"} GS`}
-          text={`Player projections' average miss per game, tested on ${t.playerRows.toLocaleString("en-US")} player-seasons.`}
-          href="/players"
-        />
-        <Proof
-          figure={`${t.firstOrTied} of ${t.targets}`}
-          text="Models first or tied when raced against regression, GLM, random forest and XGBoost."
-          href="/lab/bakeoff"
-        />
-      </section>
-
-      {/* 3. How the race got here, and what moves it next. */}
+      {/* 2. How the race got here, and what moves it next. */}
       <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <RaceOverSeason />
         <GamesThatMatter />
       </div>
 
-      {/* 4. The playoff picture: the likeliest bracket, then each conference's race. */}
+      {/* 3. The playoff picture: the likeliest bracket, then each conference's race. */}
       <PlayoffPicture />
 
-      {/* 5. What moved. */}
+      {/* 4. What moved. */}
       <section aria-labelledby="moving" className="flex flex-col gap-2">
         <h2 id="moving" className="text-heading font-semibold text-ink">
           What&apos;s moving
@@ -209,112 +188,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Money and the calendar. */}
-      <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <CapPressure />
-        <Panel
-          title="Coming up"
-          action={
-            <Link href="/calendar" className="text-footer text-muted-foreground hover:underline">
-              All key dates
-            </Link>
-          }
-          bodyClass="divide-y"
-        >
-          {comingUp(4).map((d) => (
-            <div key={d.id} className="grid grid-cols-[4.5rem_1fr] gap-3 px-3 py-2">
-              <div className="flex flex-col">
-                <span className="text-link font-semibold text-ink">{day(d.date)}</span>
-                <span className="text-footer tabular-nums text-muted-foreground">
-                  {d.days === 0 ? "today" : d.days === 1 ? "tomorrow" : `${d.days} days`}
-                </span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-link font-semibold text-ink">{d.label}</p>
-                <p className="line-clamp-2 text-footer text-muted-foreground">{d.what}</p>
-              </div>
-            </div>
-          ))}
-        </Panel>
-      </div>
-
-      {/* 7. Everything else in the hub. */}
-      <section aria-labelledby="tools" className="flex flex-col gap-2">
-        <h2 id="tools" className="text-heading font-semibold text-ink">
-          Everything in the hub
-        </h2>
-        <ul className="panel grid divide-y sm:grid-cols-2 sm:divide-y-0">
-          {TOOLS.map((tool, i) => (
-            <li
-              key={tool.href}
-              className={`${i >= 2 ? "sm:border-t" : ""} ${i % 2 === 1 ? "sm:border-l" : ""}`}
-            >
-              <Link
-                href={tool.href}
-                className="group flex h-full items-start justify-between gap-3 px-3 py-2.5 transition-colors hover:bg-slot/60 md:px-4"
-              >
-                <span className="flex flex-col">
-                  <span className="text-link font-semibold text-ink group-hover:underline">
-                    {tool.label}
-                  </span>
-                  <span className="text-footer text-muted-foreground">{tool.what}</span>
-                </span>
-                <span
-                  aria-hidden
-                  className="text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                >
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* 5. Who the cap binds. Key dates and every tool are in the sidebar (More, on a phone). */}
+      <CapPressure />
     </div>
-  );
-}
-
-const TOOLS = [
-  {
-    href: "/trade",
-    label: "Check a trade",
-    what: "Is it legal under the CBA, and who comes out ahead.",
-  },
-  {
-    href: "/search",
-    label: "Find a trade",
-    what: "Packages that make a deal work for both sides.",
-  },
-  {
-    href: "/draft",
-    label: "Draft and picks",
-    what: "Lottery odds, what each slot is worth, who owns what.",
-  },
-  {
-    href: "/players",
-    label: "Players",
-    what: "Projections, contracts against worth, trade windows.",
-  },
-  {
-    href: "/calendar",
-    label: "Key dates",
-    what: "When signings, guarantees and the deadline change the rules.",
-  },
-  {
-    href: "/lab",
-    label: "Model lab",
-    what: "How each forecast is built, and how often it's right.",
-  },
-];
-
-function Proof({ figure, text, href }: { figure: string; text: string; href: string }) {
-  return (
-    <Link href={href} className="group flex flex-col gap-1">
-      <span className="text-figure font-semibold tabular-nums text-ink">{figure}</span>
-      <span className="max-w-[38ch] text-footer text-muted-foreground group-hover:text-body">
-        {text} <span className="font-semibold text-ink group-hover:underline">How →</span>
-      </span>
-    </Link>
   );
 }
 
@@ -385,10 +261,13 @@ function RaceOverSeason() {
           </p>
         )}
       </div>
-      <TitleRaceChart dates={r.dates} lines={r.lines} />
+      <TitleRaceChart dates={r.dates} replayed={r.replayed} lines={r.lines} />
       <p className="text-footer text-muted-foreground">
-        Each point is the forecast replayed with only the results before that date: the same roster
-        priors and model, so a move is the games, not a change of method.{" "}
+        {r.savedFrom
+          ? `Saved each morning since ${day(r.savedFrom)}. Before that (shaded), `
+          : "Shaded dates: "}
+        the forecast replayed afterward with only the results before each date and the same model,
+        but today&apos;s rosters, so a trade made since then shows up early.{" "}
         <Link href="/lab#forecast" className="font-semibold text-ink hover:underline">
           Method →
         </Link>
@@ -439,9 +318,11 @@ function GamesThatMatter() {
       <div className="flex flex-col gap-1">
         <p className="label">Games that matter this week</p>
         <h2 className="text-title font-semibold text-balance text-ink">
-          {top
-            ? `${top.awayName} at ${top.homeName}, ${weekday(top.date)}: ${Math.round(100 * top.stakes)} points of top-6 odds ride on it.`
-            : "No games in the coming week."}
+          {!top
+            ? "No games in the coming week."
+            : games[1] && top.stakes - games[1].stakes < 0.01
+              ? `${games.length} games this week each move about ${Math.round(100 * top.stakes)} points of top-6 odds.`
+              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, moves the race most: ${Math.round(100 * top.stakes)} points of top-6 odds.`}
         </h2>
       </div>
       {top && (
@@ -470,7 +351,7 @@ function GamesThatMatter() {
                     <span className="font-semibold text-ink">{weekday(g.date)}</span> · {g.away} at{" "}
                     {g.home}
                   </span>
-                  <span className="tabular-nums">{Math.round(100 * g.stakes)} pts at stake</span>
+                  <span className="tabular-nums">moves {Math.round(100 * g.stakes)} pts</span>
                 </p>
                 <ul className="flex flex-col gap-1">
                   {side(g.away, 1 - g.homeWin, g.top6.away)}
@@ -483,8 +364,9 @@ function GamesThatMatter() {
       )}
       <p className="mt-auto text-footer text-muted-foreground">
         Each game is played out twice, once each way, over {(2000).toLocaleString("en-US")}{" "}
-        simulated seasons on the same dice, so the gap is the game&apos;s. Win: each team&apos;s
-        chance to win it. Results through {day(SEASON.asOf)}.
+        simulated seasons on the same dice, so the gap is the game&apos;s. Moves: the top-6 odds
+        that change hands across the league, rivals included. Win: each team&apos;s chance to win
+        the game. Results through {day(SEASON.asOf)}.
       </p>
     </section>
   );
@@ -501,12 +383,13 @@ function PlayoffPicture() {
           The playoff picture
         </p>
         <h2 className="text-title font-semibold text-balance text-ink">
-          If the favorites hold, the {b.championName} beat the {b.runnerUpName} in the Finals (
-          {pct(b.finalsP)}).
+          If the favorites hold, the {b.championName} meet the {b.runnerUpName} in the Finals.
         </h2>
-        <p className="text-lead text-body">
-          The closest first-round series: {c.hiSeed} {c.hi} against {c.loSeed} {c.lo}, {pct(c.p)} to{" "}
-          {pct(1 - c.p)}.
+        <p className="max-w-[70ch] text-lead text-body">
+          The {b.championName} would be {pct(b.finalsP)} to win that series, but{" "}
+          {pct(postseasonOf(b.champion)?.title ?? 0)} to win the title: first they have to get
+          there. The closest first-round series: {c.hiSeed} {c.hi} against {c.loSeed} {c.lo},{" "}
+          {pct(c.p)} to {pct(1 - c.p)}.
         </p>
       </div>
       <ViewTabs
@@ -647,9 +530,12 @@ function CapPressure() {
   ];
   const aprons = bands[0]!.teams.length + bands[1]!.teams.length;
   return (
-    <Panel title={`Cap pressure: ${aprons} teams over an apron`} bodyClass="divide-y">
+    <Panel
+      title={`Cap pressure: ${aprons} teams over an apron`}
+      bodyClass="grid divide-y sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4"
+    >
       {bands.map((b) => (
-        <div key={b.label} className="flex flex-col gap-1 px-3 py-2">
+        <div key={b.label} className="flex flex-col gap-1 px-3 py-2 sm:border-b xl:border-b-0">
           <p className="flex items-baseline justify-between gap-2 text-link">
             <span className="font-semibold text-ink">
               {b.label} <span className="font-normal text-muted-foreground">· {b.note}</span>
@@ -672,7 +558,7 @@ function CapPressure() {
           </p>
         </div>
       ))}
-      <p className="px-3 py-2 text-footer text-muted-foreground">
+      <p className="col-span-full border-t px-3 py-2 text-footer text-muted-foreground">
         {seasonLabel(SEASON.season)} payroll against the cap (${one(y.salaryCap / 1e6)}M), tax ($
         {one(y.taxLevel / 1e6)}M) and aprons (${one(y.firstApron / 1e6)}M, $
         {one(y.secondApron / 1e6)}M). Rules: CBA Art. VII.

@@ -1,4 +1,6 @@
 import "server-only";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fitLine } from "@dwl/player-model/sim";
 import {
   driftBetweenHalves,
@@ -449,28 +451,60 @@ function seasonBefore(date: string, runs: number) {
   );
 }
 
+/**
+ * Forecasts saved each morning by the daily refresh (data/nba/forecast_history.json, written by
+ * scripts/snapshot-forecast.ts). Read from disk so a fresh checkout without it still builds.
+ */
+export interface SavedForecast {
+  /** The morning the forecast was made, and the last results it had. */
+  date: string;
+  asOf: string;
+  season: number;
+  teams: Record<string, { wins: number; top6: number } & Record<Stage, number>>;
+}
+const ARCHIVE_FILE = path.resolve(process.cwd(), "../../data/nba/forecast_history.json");
+export const SAVED: SavedForecast[] = existsSync(ARCHIVE_FILE)
+  ? (JSON.parse(readFileSync(ARCHIVE_FILE, "utf8")) as { days: SavedForecast[] }).days.filter(
+      (d) => d.season === current.season,
+    )
+  : [];
+
 const OPENING = PLAYED[0]?.[0];
-/** Opening night, then every week, then today. */
+const TODAY = day(SEASON.asOf, 1);
+const FIRST_SAVED = SAVED[0]?.date ?? TODAY;
+/** Opening night and every week after it, replayed, until the first saved morning; then every
+ * saved morning; then today. */
 const RACE_DATES = OPENING
   ? [
-      ...Array.from({ length: 52 }, (_, i) => day(OPENING, 7 * i)).filter((d) => d <= SEASON.asOf),
-      day(SEASON.asOf, 1),
-    ]
+      ...new Set([
+        ...Array.from({ length: 52 }, (_, i) => day(OPENING, 7 * i)).filter(
+          (d) => d < FIRST_SAVED && d <= SEASON.asOf,
+        ),
+        ...SAVED.map((d) => d.date).filter((d) => d < TODAY),
+        TODAY,
+      ]),
+    ].sort()
   : [];
-const RACE_SIMS = RACE_DATES.map((d, i) =>
-  i === 0
-    ? PRESEASON_SIM.postseason
-    : i === RACE_DATES.length - 1
-      ? POSTSEASON
-      : seasonBefore(d, 3000).postseason,
-);
+const savedOn = (d: string) => SAVED.find((x) => x.date === d);
+const RACE_ODDS: ((code: string) => number)[] = RACE_DATES.map((d, i) => {
+  const saved = savedOn(d);
+  if (d === TODAY) return (code) => POST_BY_CODE.get(code)!.title;
+  if (saved) return (code) => saved.teams[code]?.title ?? 0;
+  const run = i === 0 ? PRESEASON_SIM.postseason : seasonBefore(d, 3000).postseason;
+  return (code) => run.find((p) => p.code === code)!.title;
+});
 
-/** Every team's title odds on each date: opening night, weekly, and this morning. */
+/**
+ * Every team's title odds on each date: replayed weekly from opening night until the daily
+ * archive starts, then as saved each morning, then today. `replayed` marks the dates that were
+ * worked out afterward with today's rosters rather than saved at the time.
+ */
 export const TITLE_RACE = {
   dates: RACE_DATES,
+  replayed: RACE_DATES.map((d) => d !== TODAY && !savedOn(d)),
   teams: TEAMS_NOW.map((t) => ({
     code: t.code,
-    title: RACE_SIMS.map((run) => run.find((p) => p.code === t.code)!.title),
+    title: RACE_ODDS.map((odds) => odds(t.code)),
   })),
 };
 
@@ -497,14 +531,14 @@ export interface GameThatMatters {
   homeWin: number;
   /** Each side's top-6 odds if it wins and if it loses. */
   top6: { home: { win: number; loss: number }; away: { win: number; loss: number } };
-  /** Points of top-6 odds the result moves, both teams together. */
+  /** Top-6 odds the result moves across the league, rivals included (gameSwing's `moved`). */
   stakes: number;
 }
 
 /**
- * The games in the coming week whose results move the playoff race most: each one played out
- * both ways on the same random draws (gameSwing). A cheap screen first (teams near the line,
- * close games) so only the likeliest few are run in full.
+ * The games in the coming week whose results move the top-6 race most, rivals included: each one
+ * played out both ways on the same random draws (gameSwing). A cheap screen first (teams near
+ * the line, close games) so only the likeliest 12 are run in full.
  */
 export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
   const first = UPCOMING[0]?.[0];
@@ -519,7 +553,7 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
       return { g, index, p, screen };
     })
     .toSorted((x, y) => y.screen - x.screen)
-    .slice(0, 10)
+    .slice(0, 12)
     .map(({ g, index, p }) => {
       const s = gameSwing(TEAMS_NOW, UPCOMING, MODEL, index, {
         runs: SWING_RUNS,
@@ -536,7 +570,7 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
           home: { win: top6(s.ifHomeWins, g[1]), loss: top6(s.ifAwayWins, g[1]) },
           away: { win: top6(s.ifAwayWins, g[2]), loss: top6(s.ifHomeWins, g[2]) },
         },
-        stakes: s.swing.home.top6 + s.swing.away.top6,
+        stakes: s.moved.top6,
       };
     })
     .toSorted((x, y) => y.stakes - x.stakes);

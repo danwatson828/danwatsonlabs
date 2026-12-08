@@ -9,6 +9,7 @@
     "start": "next start --port 3002",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "snapshot": "tsx --conditions=react-server scripts/snapshot-forecast.ts"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "eslint": "^9.39.5",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }
