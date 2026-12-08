@@ -334,3 +334,21 @@ def test_savings_sources_verdicts_match_the_write_up():
         # Within a state, money for its patients isn't what separates savers.
         assert years[y]["money_or_spending"]["within_state"]["main"] == "thrift"
     assert years["2025"]["money_or_spending"]["all"]["main"] is None
+
+
+def test_year_over_year_verdicts_match_the_write_up():
+    # docs/methods/aco-savings-sources.md, Part 4.
+    yoy = json.loads((OUT / "model_results.json").read_text())["savings_sources"]["year_over_year"]
+    assert {y: v["persist"]["rate"]["verdict"] for y, v in yoy.items()} == dict.fromkeys(
+        ("2023", "2024", "2025"), "strongly"
+    )
+    assert yoy["2025"]["persist"]["past"]["verdict"] == "weakly"
+    assert all(v["stay_on_top"]["beats_chance"] for v in yoy.values())
+    # Too few renewals in PY2023 to report Q7 or Q8.
+    assert yoy["2023"]["new_agreement"] is None
+    assert yoy["2023"]["adjustment_after_saving"] is None
+    assert not yoy["2024"]["new_agreement"]["costs_savings"]
+    assert yoy["2025"]["new_agreement"]["costs_savings"]
+    for y in ("2024", "2025"):
+        assert yoy[y]["new_agreement"]["carried_by"] == ["adjustment", "past"]
+        assert yoy[y]["adjustment_after_saving"]["low"] > 0.5

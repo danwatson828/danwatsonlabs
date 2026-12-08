@@ -257,3 +257,156 @@ def test_spearman_gives_ties_their_average_rank():
     # Swapping the two tied rows can't change it.
     p = np.array([0, 2, 1, 3])
     assert ss._spearman(a[p], b[p]) == pytest.approx(ss._spearman(a, b))
+
+
+# Part 4: year over year. Pieces are points of the target (share_*), as in Q1, so a pair's change
+# in the savings rate is its change in adjustment plus its change in past.
+
+
+def _t(rows: list[dict]) -> pl.DataFrame:
+    """A Part 1 table, cut to the columns Part 4 reads."""
+    base = {
+        "current_start_date": date(2022, 1, 1),
+        "split": True,
+        "share_adjustment": 0.01,
+        "share_risk": 0.01,
+        "share_own": 0.02,
+        "share_rest": None,
+        "adjustment_category": None,
+    }
+    out = []
+    for r in rows:
+        x = {**base, **r}
+        x["rate"] = (
+            x["share_adjustment"] + x["share_risk"] + x["share_own"]
+            if x["split"]
+            else x["share_adjustment"] + x["share_rest"]
+        )
+        out.append(x)
+    return pl.DataFrame(out, infer_schema_length=None)
+
+
+def test_pairs_join_last_year_and_mark_renewals():
+    t = _t(
+        [
+            {"aco_id": "A1", "performance_year": 2023},
+            {"aco_id": "A1", "performance_year": 2024, "current_start_date": date(2024, 1, 1)},
+            {"aco_id": "A2", "performance_year": 2023},
+            {
+                "aco_id": "A2",
+                "performance_year": 2024,
+                "split": False,
+                "share_risk": None,
+                "share_own": None,
+                "share_rest": 0.05,
+            },
+            {"aco_id": "A3", "performance_year": 2024},  # New in 2024: no pair.
+        ]
+    )
+    p = ss.pairs(t, 2024)
+    assert p["aco_id"].to_list() == ["A1", "A2"]
+    assert p["renews"].to_list() == [True, False]
+    # The past piece is own + risk with the split, and the rest without it.
+    assert p["past_before"].to_list() == pytest.approx([0.03, 0.03])
+    assert p["past"].to_list() == pytest.approx([0.03, 0.05])
+    assert (p["rate"] - p["rate_before"]).to_list() == pytest.approx([0.0, 0.02])
+
+
+def test_persistence_verdicts():
+    assert ss.persists(0.5) == "strongly"
+    assert ss.persists(0.49) == "weakly"
+    assert ss.persists(0.0) == "no"
+    assert ss.persists(-0.2) == "no"
+
+
+def _year_pair(before: list[float], after: list[float], **over) -> pl.DataFrame:
+    rows = []
+    for i, (a, b) in enumerate(zip(before, after, strict=True)):
+        rows.append({"aco_id": f"A{i:03d}", "performance_year": 2023, "share_own": a})
+        rows.append({"aco_id": f"A{i:03d}", "performance_year": 2024, "share_own": b, **over})
+    return _t(rows)
+
+
+def test_staying_on_top_counts_last_years_top_quarter():
+    # Eight pairs. The top quarter last year is A006 and A007; only A007 is still in it.
+    before = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08]
+    after = [0.01, 0.02, 0.03, 0.04, 0.05, 0.08, 0.03, 0.07]
+    q = ss.stay_on_top(ss.pairs(_year_pair(before, after), 2024))
+    assert (q["n_top"], q["stayed"]) == (2, 1)
+    assert q["share"] == pytest.approx(0.5)
+    # Two pairs can't make a case for beating chance.
+    assert not q["beats_chance"]
+
+
+def test_a_persistent_order_persists_strongly():
+    rng = np.random.default_rng(4)
+    before = rng.normal(0.03, 0.03, 200)
+    after = before + rng.normal(0, 0.005, 200)
+    out = ss.persistence(ss.pairs(_year_pair(list(before), list(after)), 2024))
+    assert out["rate"]["verdict"] == "strongly"
+    assert out["past"]["verdict"] == "strongly"
+    # Every adjustment is the same 1 point, so there's no order to keep.
+    assert out["adjustment"]["verdict"] == "no"
+
+
+def test_new_agreement_needs_twenty_renewals():
+    t = _year_pair([0.03] * 30, [0.03] * 30)
+    assert ss.new_agreement(ss.pairs(t, 2024)) is None
+    assert ss.adjustment_after_saving(ss.pairs(t, 2024)) is None
+
+
+def test_new_agreement_costs_savings_through_the_past_piece():
+    # 25 renew and lose 2 points of past; 25 continue and keep theirs. Adjustments don't move.
+    rows = []
+    for i in range(50):
+        renew = i < 25
+        rows.append({"aco_id": f"A{i:03d}", "performance_year": 2023, "share_own": 0.04})
+        rows.append(
+            {
+                "aco_id": f"A{i:03d}",
+                "performance_year": 2024,
+                "share_own": 0.02 if renew else 0.04,
+                "current_start_date": date(2024, 1, 1) if renew else date(2022, 1, 1),
+                "adjustment_category": "regional",
+            }
+        )
+    q = ss.new_agreement(ss.pairs(_t(rows), 2024))
+    assert (q["n_renew"], q["n_continue"]) == (25, 25)
+    assert q["pieces"]["rate"]["diff"] == pytest.approx(-0.02)
+    assert q["costs_savings"]
+    assert q["carried_by"] == ["past"]
+
+
+def test_adjustment_after_saving_counts_types_among_renewals():
+    rows = []
+    for i in range(24):
+        rows.append({"aco_id": f"A{i:03d}", "performance_year": 2023, "share_own": 0.01 * i})
+        rows.append(
+            {
+                "aco_id": f"A{i:03d}",
+                "performance_year": 2024,
+                "current_start_date": date(2024, 1, 1),
+                # Those that saved more before get the bigger adjustment.
+                "share_adjustment": 0.001 * i,
+                "adjustment_category": "prior_savings" if i % 2 else "regional",
+            }
+        )
+    q = ss.adjustment_after_saving(ss.pairs(_t(rows), 2024))
+    assert q["n"] == 24
+    assert q["rho"] == pytest.approx(1.0)
+    assert q["types"] == {"prior_savings": 12, "regional": 12}
+
+
+def test_files_before_2024_have_no_category_and_count_as_regional():
+    rows = []
+    for i in range(20):
+        rows.append({"aco_id": f"A{i:03d}", "performance_year": 2022})
+        rows.append(
+            {
+                "aco_id": f"A{i:03d}",
+                "performance_year": 2023,
+                "current_start_date": date(2023, 1, 1),
+            }
+        )
+    q = ss.adjustment_after_saving(ss.pairs(_t(rows), 2023))
+    assert q["types"] == {"regional": 20}

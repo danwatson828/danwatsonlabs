@@ -14934,6 +14934,219 @@
           }
         }
       }
+    },
+    "year_over_year": {
+      "2023": {
+        "pairs": 414,
+        "renew": 12,
+        "persist": {
+          "rate": {
+            "rho": 0.7625,
+            "low": 0.7072,
+            "high": 0.8092,
+            "n": 414,
+            "verdict": "strongly"
+          },
+          "adjustment": {
+            "rho": 0.9265,
+            "low": 0.8979,
+            "high": 0.9506,
+            "n": 414,
+            "verdict": "strongly"
+          },
+          "past": {
+            "rho": 0.7093,
+            "low": 0.644,
+            "high": 0.7689,
+            "n": 414,
+            "verdict": "strongly"
+          }
+        },
+        "stay_on_top": {
+          "n_top": 104,
+          "stayed": 79,
+          "share": 0.7596,
+          "low": 0.6887,
+          "high": 0.819,
+          "beats_chance": true
+        },
+        "new_agreement": null,
+        "adjustment_after_saving": null
+      },
+      "2024": {
+        "pairs": 407,
+        "renew": 71,
+        "persist": {
+          "rate": {
+            "rho": 0.7582,
+            "low": 0.7041,
+            "high": 0.809,
+            "n": 407,
+            "verdict": "strongly"
+          },
+          "adjustment": {
+            "rho": 0.8682,
+            "low": 0.8306,
+            "high": 0.9027,
+            "n": 407,
+            "verdict": "strongly"
+          },
+          "past": {
+            "rho": 0.6656,
+            "low": 0.595,
+            "high": 0.7298,
+            "n": 407,
+            "verdict": "strongly"
+          }
+        },
+        "stay_on_top": {
+          "n_top": 102,
+          "stayed": 76,
+          "share": 0.7451,
+          "low": 0.6602,
+          "high": 0.8137,
+          "beats_chance": true
+        },
+        "new_agreement": {
+          "n_renew": 71,
+          "n_continue": 336,
+          "pieces": {
+            "rate": {
+              "renew": -0.002196,
+              "continue": 0.007481,
+              "diff": -0.009677,
+              "low": -0.01418,
+              "high": 0.001905,
+              "differs": false
+            },
+            "adjustment": {
+              "renew": 0.007651,
+              "continue": -0.0006147,
+              "diff": 0.008266,
+              "low": 0.005893,
+              "high": 0.01465,
+              "differs": true
+            },
+            "past": {
+              "renew": -0.007583,
+              "continue": 0.008154,
+              "diff": -0.01574,
+              "low": -0.02488,
+              "high": -0.006059,
+              "differs": true
+            }
+          },
+          "costs_savings": false,
+          "carried_by": [
+            "adjustment",
+            "past"
+          ]
+        },
+        "adjustment_after_saving": {
+          "rho": 0.6926,
+          "low": 0.5298,
+          "high": 0.8105,
+          "n": 71,
+          "types": {
+            "prior_savings": 15,
+            "regional": 52,
+            "none": 4
+          },
+          "median_by_type": {
+            "prior_savings": 0.01154,
+            "regional": 0.03008,
+            "none": 0.0
+          }
+        }
+      },
+      "2025": {
+        "pairs": 418,
+        "renew": 172,
+        "persist": {
+          "rate": {
+            "rho": 0.6417,
+            "low": 0.5778,
+            "high": 0.7019,
+            "n": 418,
+            "verdict": "strongly"
+          },
+          "adjustment": {
+            "rho": 0.7074,
+            "low": 0.6396,
+            "high": 0.774,
+            "n": 414,
+            "verdict": "strongly"
+          },
+          "past": {
+            "rho": 0.423,
+            "low": 0.3299,
+            "high": 0.508,
+            "n": 414,
+            "verdict": "weakly"
+          }
+        },
+        "stay_on_top": {
+          "n_top": 105,
+          "stayed": 63,
+          "share": 0.6,
+          "low": 0.5333,
+          "high": 0.6917,
+          "beats_chance": true
+        },
+        "new_agreement": {
+          "n_renew": 172,
+          "n_continue": 246,
+          "pieces": {
+            "rate": {
+              "renew": -0.01193,
+              "continue": 0.009302,
+              "diff": -0.02124,
+              "low": -0.02841,
+              "high": -0.0143,
+              "differs": true
+            },
+            "adjustment": {
+              "renew": 0.01289,
+              "continue": -0.0005886,
+              "diff": 0.01348,
+              "low": 0.009709,
+              "high": 0.01576,
+              "differs": true
+            },
+            "past": {
+              "renew": -0.02667,
+              "continue": 0.01055,
+              "diff": -0.03722,
+              "low": -0.0434,
+              "high": -0.02746,
+              "differs": true
+            }
+          },
+          "costs_savings": true,
+          "carried_by": [
+            "adjustment",
+            "past"
+          ]
+        },
+        "adjustment_after_saving": {
+          "rho": 0.7202,
+          "low": 0.6327,
+          "high": 0.7922,
+          "n": 168,
+          "types": {
+            "prior_savings": 60,
+            "regional": 104,
+            "population": 4,
+            "none": 4
+          },
+          "median_by_type": {
+            "prior_savings": 0.0245,
+            "regional": 0.03365,
+            "population": null,
+            "none": 0.0
+          }
+        }
+      }
     }
   },
   "case_mix": {

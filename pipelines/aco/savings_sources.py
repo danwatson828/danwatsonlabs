@@ -214,6 +214,7 @@ def table(df: pl.DataFrame) -> pl.DataFrame:
                 "performance_year": r["performance_year"],
                 "current_start_date": r["current_start_date"],
                 "service_area_states": r.get("service_area_states"),
+                "adjustment_category": r.get("adjustment_category"),
                 **{k: r.get(k) for k in USE},
                 "updated_column": r["benchmark_updated"],
                 "bme_per_py": r["benchmark_minus_expenditure"] / r["person_years"],
@@ -383,7 +384,24 @@ def _ranks(a: np.ndarray) -> np.ndarray:
 
 
 def _spearman(a: np.ndarray, b: np.ndarray) -> float:
-    return float(np.corrcoef(_ranks(a), _ranks(b))[0, 1])
+    ra, rb = _ranks(a), _ranks(b)
+    if ra.std() == 0 or rb.std() == 0:
+        return float("nan")  # Nothing to order.
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def _spearman_ci(x: np.ndarray, y: np.ndarray) -> dict:
+    """Spearman with a bootstrap 95% interval over the rows, seeded."""
+    rho = _spearman(x, y)
+    if not np.isfinite(rho):
+        return {"rho": None, "low": None, "high": None, "n": len(x)}
+    rng = np.random.default_rng(SEED)
+    draws = []
+    for _ in range(BOOTSTRAP):
+        i = rng.integers(0, len(x), len(x))
+        draws.append(_spearman(x[i], y[i]))
+    low, high = np.nanquantile(draws, [0.025, 0.975])
+    return {"rho": _r(rho), "low": _r(low), "high": _r(high), "n": len(x)}
 
 
 def _use(d: pl.DataFrame) -> dict:
@@ -435,6 +453,140 @@ def study(t: pl.DataFrame) -> dict:
     return out
 
 
+RENEW_MIN = 20
+PAIR = ("rate", "adjustment", "past")
+
+
+def pairs(t: pl.DataFrame, year: int) -> pl.DataFrame:
+    """Part 4: ACOs in the table in both `year` - 1 and `year`, pieces as points of the target.
+    The past piece is own + risk with the split, and the rest without it."""
+    cols = [
+        pl.col("aco_id"),
+        pl.col("current_start_date"),
+        pl.col("rate"),
+        pl.col("share_adjustment").alias("adjustment"),
+        pl.when(pl.col("split"))
+        .then(pl.col("share_own") + pl.col("share_risk"))
+        .otherwise(pl.col("share_rest"))
+        .alias("past"),
+        pl.col("adjustment_category"),
+    ]
+    now = t.filter(pl.col("performance_year") == year).select(cols)
+    before = t.filter(pl.col("performance_year") == year - 1).select(cols)
+    p = now.join(before, on="aco_id", how="inner", suffix="_before")
+    return p.with_columns(
+        (pl.col("current_start_date") != pl.col("current_start_date_before")).alias("renews"),
+        # Files before 2024 carry no category: the only adjustment then was regional.
+        pl.col("adjustment_category").fill_null("regional"),
+    ).sort("aco_id")
+
+
+def persists(low: float | None) -> str:
+    """Q5's verdict from the interval's lower bound."""
+    if low is None or not low > 0:
+        return "no"
+    return "strongly" if low >= 0.5 else "weakly"
+
+
+def persistence(p: pl.DataFrame) -> dict:
+    """Q5: does last year's order hold this year?"""
+    out = {}
+    for c in PAIR:
+        k = p.filter(pl.col(c).is_not_null() & pl.col(f"{c}_before").is_not_null())
+        s = _spearman_ci(k[f"{c}_before"].to_numpy(), k[c].to_numpy())
+        out[c] = {**s, "verdict": persists(s["low"])}
+    return out
+
+
+def _stayed(before: np.ndarray, now: np.ndarray) -> tuple[int, int]:
+    top = before >= np.quantile(before, 0.75)
+    return int(top.sum()), int((top & (now >= np.quantile(now, 0.75))).sum())
+
+
+def stay_on_top(p: pl.DataFrame) -> dict:
+    """Q6: of last year's top quarter of savings rates, the share in this year's. Chance is 25%."""
+    before, now = p["rate_before"].to_numpy(), p["rate"].to_numpy()
+    n_top, stayed = _stayed(before, now)
+    rng = np.random.default_rng(SEED)
+    draws = []
+    for _ in range(BOOTSTRAP):
+        i = rng.integers(0, len(before), len(before))
+        n, s = _stayed(before[i], now[i])
+        draws.append(s / n)
+    low, high = np.quantile(draws, [0.025, 0.975])
+    return {
+        "n_top": n_top,
+        "stayed": stayed,
+        "share": _r(stayed / n_top),
+        "low": _r(low),
+        "high": _r(high),
+        "beats_chance": bool(low > 0.25),
+    }
+
+
+def new_agreement(p: pl.DataFrame) -> dict | None:
+    """Q7: the change from last year in renewing ACOs against continuing ones, medians."""
+    renew, cont = p.filter(pl.col("renews")), p.filter(~pl.col("renews"))
+    if renew.height < RENEW_MIN:
+        return None
+    rng = np.random.default_rng(SEED)
+    out: dict = {"n_renew": renew.height, "n_continue": cont.height, "pieces": {}}
+    for c in PAIR:
+        change = (pl.col(c) - pl.col(f"{c}_before")).alias("change")
+        a = renew.select(change).drop_nulls()["change"].to_numpy()
+        b = cont.select(change).drop_nulls()["change"].to_numpy()
+        diffs = [
+            np.median(a[rng.integers(0, len(a), len(a))])
+            - np.median(b[rng.integers(0, len(b), len(b))])
+            for _ in range(BOOTSTRAP)
+        ]
+        low, high = np.quantile(diffs, [0.025, 0.975])
+        out["pieces"][c] = {
+            "renew": _r(float(np.median(a))),
+            "continue": _r(float(np.median(b))),
+            "diff": _r(float(np.median(a) - np.median(b))),
+            "low": _r(float(low)),
+            "high": _r(float(high)),
+            "differs": bool(low > 0 or high < 0),
+        }
+    out["costs_savings"] = bool(out["pieces"]["rate"]["high"] < 0)
+    out["carried_by"] = [c for c in PAIR[1:] if out["pieces"][c]["differs"]]
+    return out
+
+
+def adjustment_after_saving(p: pl.DataFrame) -> dict | None:
+    """Q8: among renewing ACOs, last year's savings rate against this year's adjustment."""
+    renew = p.filter(pl.col("renews"))
+    if renew.height < RENEW_MIN:
+        return None
+    k = renew.filter(pl.col("adjustment").is_not_null())
+    types = renew.group_by("adjustment_category").agg(
+        pl.len().alias("n"), pl.col("adjustment").median().alias("median")
+    )
+    return {
+        **_spearman_ci(k["rate_before"].to_numpy(), k["adjustment"].to_numpy()),
+        "types": {r["adjustment_category"]: int(r["n"]) for r in types.iter_rows(named=True)},
+        "median_by_type": {
+            r["adjustment_category"]: _r(r["median"]) for r in types.iter_rows(named=True)
+        },
+    }
+
+
+def year_over_year(t: pl.DataFrame) -> dict:
+    out = {}
+    for year in YEARS[1:]:
+        p = pairs(t, year)
+        out[str(year)] = {
+            "pairs": p.height,
+            "renew": int(p["renews"].sum()),
+            "persist": persistence(p),
+            "stay_on_top": stay_on_top(p),
+            "new_agreement": new_agreement(p),
+            "adjustment_after_saving": adjustment_after_saving(p),
+        }
+    return out
+
+
 def run(df: pl.DataFrame) -> dict:
     t = table(df)
     return {
@@ -442,6 +594,7 @@ def run(df: pl.DataFrame) -> dict:
         "not_causal": True,
         "groups": groups(t),
         "years": study(t),
+        "year_over_year": year_over_year(t),
     }
 
 

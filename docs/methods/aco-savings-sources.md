@@ -1,6 +1,6 @@
 # Where an ACO's savings come from
 
-**Status:** Parts 1–3 run. Spending against an ACO's own trended past is the main source of the spread in savings every year. Adjustments and risk change each give the top quarter a real but smaller edge. Part 4 (year over year) is set and not yet run.
+**Status:** Parts 1–4 run. Spending against an ACO's own trended past is the main source of the spread in savings every year. Adjustments and risk change each give the top quarter a real but smaller edge. Year over year, savings persist (three in four of the top quarter stay there the next year), and a new agreement trades past savings for a larger adjustment, largest for the ACOs that saved before.
 
 Code: `pipelines/aco/savings_sources.py` (pieces, checks, study). Results: `data/aco/model_results.json` under `savings_sources`. Data for the app: `data/aco/savings_sources.json`.
 
@@ -135,7 +135,7 @@ Added on 2026-12-08, after Q1–Q4 were run and before this part was. The questi
 **Q5. Does it persist?** For each t, Spearman correlations (ties at their mean rank) between t − 1 and t of the savings rate, the adjustment piece and the past piece.
 
 - **Persists strongly** if the interval's lower bound is at least 0.5.
-- **Persists weakly** if the interval excludes zero but its lower bound is under 0.5.
+- **Persists weakly** if the lower bound is above zero but under 0.5.
 - **Doesn't persist** otherwise.
 
 **Q6. Staying on top.** Of the pairs in the top quarter of savings rates in t − 1, the share in the top quarter in t. Chance is 25%. "Top savers tend to stay on top" only if the interval's lower bound is above 25%.
@@ -210,6 +210,50 @@ Spearman correlations of the savings rate with each figure. Tied values take the
 
 Savers use somewhat less hospital, SNF and ER care, but the link is weak. Spending for how sick the patients are is the strongest correlate. Target per expected dollar barely moves with the savings rate across the program.
 
+### Q5. Does it persist?
+
+Spearman correlation between last year and this year, with 95% intervals. Pieces are points of the target, as in Q1.
+
+| PY pair   | Pairs | Savings rate        | Adjustment          | Past                        |
+| --------- | ----- | ------------------- | ------------------- | --------------------------- |
+| 2022→2023 | 414   | 0.76 (0.71 to 0.81) | 0.93 (0.90 to 0.95) | 0.71 (0.64 to 0.77)         |
+| 2023→2024 | 407   | 0.76 (0.70 to 0.81) | 0.87 (0.83 to 0.90) | 0.67 (0.60 to 0.73)         |
+| 2024→2025 | 418   | 0.64 (0.58 to 0.70) | 0.71 (0.64 to 0.77) | 0.42 (0.33 to 0.51), weakly |
+
+The savings rate **persists strongly** every year. So does the adjustment, but that is mostly the formula: it is set when an agreement starts and barely moves inside one. The past piece persists strongly through 2024 and weakly into 2025, the year 172 of the 418 pairs started a new agreement.
+
+### Q6. Staying on top
+
+| PY pair   | Top quarter last year | Still top quarter | Share (95% interval) |
+| --------- | --------------------- | ----------------- | -------------------- |
+| 2022→2023 | 104                   | 79                | 76% (69 to 82)       |
+| 2023→2024 | 102                   | 76                | 75% (66 to 81)       |
+| 2024→2025 | 105                   | 63                | 60% (53 to 69)       |
+
+Chance is 25%. **Top savers tend to stay on top**, every year.
+
+### Q7. A new agreement
+
+Median change from last year in points, renewing against continuing ACOs. PY2023 had 12 renewals, under the 20 the rule needs, so it isn't reported.
+
+| PY   | Renew / continue | Savings rate                     | Adjustment                     | Past                             |
+| ---- | ---------------- | -------------------------------- | ------------------------------ | -------------------------------- |
+| 2024 | 71 / 336         | −0.2 / +0.7; −1.0 (−1.4 to 0.2)  | +0.8 / −0.1; +0.8 (0.6 to 1.5) | −0.8 / +0.8; −1.6 (−2.5 to −0.6) |
+| 2025 | 172 / 246        | −1.2 / +0.9; −2.1 (−2.8 to −1.4) | +1.3 / −0.1; +1.3 (1.0 to 1.6) | −2.7 / +1.1; −3.7 (−4.3 to −2.7) |
+
+Each cell is renewing / continuing, then the difference with its interval. In PY2025 **a new agreement costs savings**: about 2 points. In PY2024 the interval includes zero, so the rule doesn't name a cost. Both years, both pieces move: rebasing takes 1.6 to 3.7 points from the past piece, and a larger adjustment gives back 0.8 to 1.3.
+
+### Q8. Does saving before bring a bigger adjustment?
+
+Among renewing ACOs, Spearman of last year's savings rate with this year's adjustment.
+
+| PY   | Renewing (with an adjustment) | ρ (95% interval)    | Regional: count, median | Prior savings: count, median | None | Population |
+| ---- | ----------------------------- | ------------------- | ----------------------- | ---------------------------- | ---- | ---------- |
+| 2024 | 71 (71)                       | 0.69 (0.53 to 0.81) | 52, 3.0 points          | 15, 1.2 points               | 4    | 0          |
+| 2025 | 172 (168)                     | 0.72 (0.63 to 0.79) | 104, 3.4 points         | 60, 2.5 points               | 4    | 4          |
+
+Yes, strongly: the ACOs that saved most before start their new agreement with the largest adjustments. Most of them got a regional adjustment, not the prior-savings one, and it was the larger of the two. The regional adjustment credits an ACO whose past spending sits below its region's, so the link runs mostly through ACOs that spent little for their market, saved, and had that gap written into the new target. Population-adjusted ACOs have no adjustment in this dataset (PopulationAdj isn't kept), so they're left out of ρ.
+
 ### What this means for reading one ACO
 
 Program-wide, savings are mostly about spending against an ACO's own history, and that piece mixes better care, a high-cost past and luck. The very top can be a different kind of ACO. In PY2025, the three highest savings rates (A2973, A5220, A5069) all had:
@@ -233,3 +277,5 @@ Across the ten highest savings rates of each year, two kinds stand out (target p
 - **A low target, and lower spending.** Risk scores often near the top of the program, but a target well under what those scores predict, and spending lower still. Adjustment and risk change usually add a few points (A2772 in PY2024: +0.5 and +2.9), though in PY2025 risk change took 7 to 8 points from two of them.
 
 Both kinds get most of their savings from the own-past piece. This is a description of ten ACOs a year, not a test; the app shows it on Insights → Where savings come from, computed from the same data.
+
+Year over year (Q5–Q8), saving is a habit more than a lucky year: three in four of the top quarter are still there a year later. A new agreement is where the pieces trade places. The target is rebased to recent, lower spending, so the past piece shrinks, and the adjustment grows, most for the ACOs that saved before. So for one ACO, the agreement start date matters: a high saver early in an agreement is earning against an older, higher past; the same ACO after renewing earns more of its savings from the adjustment.
