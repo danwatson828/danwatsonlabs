@@ -21,6 +21,7 @@ const nav: AppNavItem[] = [
   { label: "Overview", href: "/", icon: "home", match: ["/", "/year"] },
   { label: "ACOs", href: "/acos", icon: "list", match: ["/acos", "/aco"] },
   { label: "Compare", href: "/compare", icon: "compare", match: ["/compare"] },
+  { label: "Explore", href: "/explore", icon: "explore", match: ["/explore"] },
   {
     label: "Insights",
     href: "/insights",

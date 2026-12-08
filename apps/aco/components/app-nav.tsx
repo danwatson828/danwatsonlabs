@@ -17,6 +17,7 @@ const ICONS = {
   compare: "M4 4h6v16H4zM14 4h6v16h-6z",
   insights: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   ask: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
+  explore: "M3 21h18M3 21V3M7.5 15.5h.01M11 11h.01M15 13h.01M18.5 6.5h.01M12 7h.01",
 };
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
