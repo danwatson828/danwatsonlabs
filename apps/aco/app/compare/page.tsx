@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoSearch } from "@/components/aco-search";
+import { CompareSources, compareSummary } from "@/components/compare-sources";
 import { PercentileStrip } from "@/components/percentile-strip";
 import { YearSwitch } from "@/components/year-switch";
 import { Section } from "@/components/section";
@@ -21,6 +22,7 @@ import {
   type Row,
 } from "@/lib/performance";
 import { acoHref, acosHref, compareHref } from "@/lib/routes";
+import { sourcesRows } from "@/lib/sources-data";
 import { YEARS, type AcoYear } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Compare ACOs" };
@@ -217,6 +219,9 @@ export default async function Compare({
   }));
   const href = (key: string) =>
     `/compare?year=${year}&ids=${acos.map((a) => a.aco_id).join(",")}&against=${key}`;
+  const sourceById = new Map(sourcesRows(year).map((r) => [r.id, r]));
+  const saved = full.flatMap((c) => sourceById.get(c.aco.aco_id) ?? []);
+  const names = Object.fromEntries(acos.map((a) => [a.aco_id, a.aco_name]));
   const cell = "py-3 pl-5 align-top";
 
   return (
@@ -383,6 +388,33 @@ export default async function Compare({
           </table>
         </div>
       </Section>
+
+      {saved.length > 1 && (
+        <Section
+          title="How each one saved"
+          intro={compareSummary(saved, (id) => names[id]!)}
+          method={
+            <p>
+              Each savings rate splits exactly into the pieces of CMS&apos;s target: its own past
+              spending grown at Medicare&apos;s trend, its adjustment, and its change in risk
+              scores. Target and spending per expected dollar set each against what its patients
+              would cost nationally for their risk scores and mix. Percentiles are among all {year}{" "}
+              ACOs, the share below it; only the savings rate is scored.
+            </p>
+          }
+          source={`CMS results_${year}.csv, PY${year} (ABtotBnchmk, ABtotExp, HistBnchmk, RegAdj, PriorSavAdj, FinalAdjCat, CMS_HCC_RiskScore_*, Demog_RiskScore_*, RR_weight_*, Per_Capita_Exp_ALL_*, ADM, P_EDV_Vis). Method: docs/methods/aco-savings-sources.md.`}
+        >
+          <CompareSources rows={saved} name={names} href={(id) => acoHref(id, year, "benchmark")} />
+          <p className="mt-4 max-w-3xl text-footer text-subtle">
+            Pieces are in points of the savings rate and add up to it. Where CMS&apos;s risk
+            adjustment can&apos;t be rebuilt from the published scores (most PY2025 agreements that
+            began in 2024 or 2025), own past and risk change are shown together.{" "}
+            <Link href={`/savings?year=${year}`} className="font-semibold text-accent">
+              Where savings come from, across every ACO →
+            </Link>
+          </p>
+        </Section>
+      )}
 
       <Section
         title="Do they serve similar people?"

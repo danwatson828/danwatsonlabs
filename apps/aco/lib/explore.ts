@@ -7,6 +7,7 @@ import {
   riskScore,
   type QualityExtra,
 } from "./care";
+import { pointsOf, type Figures } from "./sources";
 import type { AcoYear } from "./types";
 
 /** Every figure the Explore page can put on an axis. All CMS public, aggregate, one ACO-year each. */
@@ -22,7 +23,9 @@ export type ExploreFormat =
   | "days"
   | "percent"
   | "per100"
-  | "risk";
+  | "risk"
+  | "points"
+  | "perDollar";
 
 export interface ExploreMetric {
   key: string;
@@ -31,7 +34,8 @@ export interface ExploreMetric {
   format: ExploreFormat;
   /** The CMS column, or what it's built from. */
   field: string;
-  of: (r: AcoYear, q: QualityExtra) => number | null;
+  /** `f` is the ACO's benchmark pieces from data/aco/savings_sources.json, filled on the server. */
+  of: (r: AcoYear, q: QualityExtra, f: Figures | null) => number | null;
 }
 
 const perPerson = (name: string) => (r: AcoYear) => {
@@ -144,8 +148,74 @@ const NETWORK_METRICS: ExploreMetric[] = NETWORK.map((n) => ({
   of: (r: AcoYear) => n.of(r),
 }));
 
+/** Its savings, split into CMS's benchmark pieces, and money and spending for its patients' risk.
+ * Method: docs/methods/aco-savings-sources.md. */
+const BENCHMARK: ExploreMetric[] = [
+  {
+    key: "past_points",
+    label: "Savings against its own past, points",
+    group: "Benchmark & risk",
+    format: "points",
+    field: "Own trended past + risk change − ABtotExp, ÷ ABtotBnchmk",
+    of: (_r, _q, f) => {
+      if (!f) return null;
+      if (!f.split) return pointsOf(f, "rest");
+      return f.own === null || f.risk === null ? null : (f.own + f.risk) / f.benchmark;
+    },
+  },
+  {
+    key: "adjustment_points",
+    label: "Adjustment, points",
+    group: "Benchmark & risk",
+    format: "points",
+    field: "RegAdj or PriorSavAdj (FinalAdjCat), trended, ÷ ABtotBnchmk",
+    of: (_r, _q, f) => (f ? pointsOf(f, "adjustment") : null),
+  },
+  {
+    key: "risk_points",
+    label: "Risk score change, points",
+    group: "Benchmark & risk",
+    format: "points",
+    field: "Capped CMS_HCC_RiskScore_* ratio, PY ÷ BY3, in the target, ÷ ABtotBnchmk",
+    of: (_r, _q, f) => (f?.split ? pointsOf(f, "risk") : null),
+  },
+  {
+    key: "target_per_expected",
+    label: "Target per expected dollar",
+    group: "Benchmark & risk",
+    format: "perDollar",
+    field: "ABtotBnchmk ÷ expected cost for CMS_HCC_RiskScore_*_PY",
+    of: (_r, _q, f) => f?.targetPerExpected ?? null,
+  },
+  {
+    key: "spend_per_expected",
+    label: "Spending per expected dollar",
+    group: "Benchmark & risk",
+    format: "perDollar",
+    field: "ABtotExp ÷ expected cost for CMS_HCC_RiskScore_*_PY",
+    of: (_r, _q, f) => f?.spendPerExpected ?? null,
+  },
+  {
+    key: "hcc_growth",
+    label: "Risk score growth since base years",
+    group: "Benchmark & risk",
+    format: "fraction",
+    field: "CMS_HCC_RiskScore_*_PY ÷ CMS_HCC_RiskScore_*_BY3 − 1",
+    of: (_r, _q, f) => f?.hccGrowth ?? null,
+  },
+  {
+    key: "beyond_demog",
+    label: "Risk score growth beyond age and enrollment",
+    group: "Benchmark & risk",
+    format: "fraction",
+    field: "HCC growth − Demog_RiskScore_* growth",
+    of: (_r, _q, f) => f?.beyondDemog ?? null,
+  },
+];
+
 export const EXPLORE_METRICS: ExploreMetric[] = [
   ...MONEY,
+  ...BENCHMARK,
   ...CARE,
   ...SPEND,
   ...PATIENTS,
@@ -171,7 +241,11 @@ export function showExplore(format: ExploreFormat, v: number): string {
                 ? v.toFixed(v < 10 ? 2 : 0)
                 : format === "risk"
                   ? v.toFixed(2)
-                  : Math.round(v).toLocaleString("en-US");
+                  : format === "points"
+                    ? (v * 100).toFixed(1)
+                    : format === "perDollar"
+                      ? `$${v.toFixed(2)}`
+                      : Math.round(v).toLocaleString("en-US");
   return s.replace("-", "−");
 }
 

@@ -12,6 +12,7 @@ import {
   strength,
   ticks,
 } from "@/lib/explore";
+import { twoPlaces } from "@/lib/sources";
 import { useWidth } from "./use-width";
 
 export interface ExploreData {
@@ -44,6 +45,9 @@ const IDEAS: { label: string; x: string; y: string }[] = [
   { label: "Dual eligible and the ER", x: "share_dual", y: "ed_not_admitted" },
   { label: "Doctor workload and the ER", x: "network_people_per_pcp", y: "ed_not_admitted" },
   { label: "Quality and savings", x: "quality_score", y: "savings_rate" },
+  { label: "A generous target and savings", x: "target_per_expected", y: "savings_rate" },
+  { label: "Spending for their risk and savings", x: "spend_per_expected", y: "savings_rate" },
+  { label: "Adjustment and savings", x: "adjustment_points", y: "savings_rate" },
 ];
 
 const trackLabel = (t: string) => t.replace("_", " ");
@@ -240,7 +244,7 @@ export function Explorer({ data, initial }: { data: ExploreData; initial: Chosen
         {stats && stats.rho !== null ? (
           <>
             {strength(stats.rho)} across {points.length} ACOs (rank correlation{" "}
-            {stats.rho.toFixed(2).replace("-", "−")}).{" "}
+            {twoPlaces(stats.rho)}).{" "}
             <span className="text-subtle">
               A link between ACOs, not proof that one causes the other.
             </span>

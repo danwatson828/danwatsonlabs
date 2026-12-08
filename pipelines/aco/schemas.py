@@ -176,6 +176,19 @@ _FIELDS: list[tuple[str, str, str, str, str]] = [
         for y in ("BY3", "PY")
     ],
     *[(f"risk_weight_{t.lower()}", "2024", "2025", f"RR_weight_{t}_PY", "number") for t in _BENE],
+    # Spending per person-year by enrollment type: the program's cost per unit of risk, and the
+    # stand-in for CMS's risk weights before 2024 (docs/methods/aco-savings-sources.md).
+    *[
+        (
+            f"spend_pc_{t.lower()}_{y.lower()}",
+            "2014",
+            "2025",
+            f"Per_Capita_Exp_ALL_{t}_{y}",
+            "number",
+        )
+        for t in _BENE
+        for y in ("BY3", "PY")
+    ],
 ]
 
 
