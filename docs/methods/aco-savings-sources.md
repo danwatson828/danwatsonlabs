@@ -1,6 +1,6 @@
 # Where an ACO's savings come from
 
-**Status:** Run. Spending against an ACO's own trended past is the main source of the spread in savings every year. Adjustments and risk change each give the top quarter a real but smaller edge.
+**Status:** Parts 1–3 run. Spending against an ACO's own trended past is the main source of the spread in savings every year. Adjustments and risk change each give the top quarter a real but smaller edge. Part 4 (year over year) is set and not yet run.
 
 Code: `pipelines/aco/savings_sources.py` (pieces, checks, study). Results: `data/aco/model_results.json` under `savings_sources`. Data for the app: `data/aco/savings_sources.json`.
 
@@ -125,6 +125,30 @@ The question is program-wide: across ACOs in a year, is the spread in savings ra
 The within-state result is the one that speaks to "more money for the same patients", and it is the one the app leads with.
 
 **Q4. Use of care.** For each PY: Spearman correlations of the savings rate with admissions, nursing-facility stays and ER visits per 1,000, and with B ÷ E and S ÷ E. Reported with 95% intervals, no thresholds. Associations only.
+
+## Part 4: year over year
+
+Added on 2026-12-08, after Q1–Q4 were run and before this part was. The question: do the ACOs that save keep saving, and does saving before bring a bigger adjustment later?
+
+**Pairs.** An ACO counts in PY t when it is in the Part 1 table in both t − 1 and t (t = 2023, 2024, 2025). Its **past piece** is own + risk where it has the three-piece split, and the rest otherwise, so every ACO has one. Bootstraps resample pairs, 1,000 times, seed 0, with rows in ACO ID order.
+
+**Q5. Does it persist?** For each t, Spearman correlations (ties at their mean rank) between t − 1 and t of the savings rate, the adjustment piece and the past piece.
+
+- **Persists strongly** if the interval's lower bound is at least 0.5.
+- **Persists weakly** if the interval excludes zero but its lower bound is under 0.5.
+- **Doesn't persist** otherwise.
+
+**Q6. Staying on top.** Of the pairs in the top quarter of savings rates in t − 1, the share in the top quarter in t. Chance is 25%. "Top savers tend to stay on top" only if the interval's lower bound is above 25%.
+
+**Q7. A new agreement.** An ACO **renews** in t when its agreement start date in t differs from the one in t − 1. CMS rebases the target at a new agreement, so the own trended past is reset to recent spending. Compare the change from t − 1 to t in the savings rate, the adjustment piece and the past piece, renewing against continuing ACOs (medians, difference with a bootstrap interval).
+
+- "A new agreement costs savings" only if the difference in the savings rate has an interval below zero.
+- A piece is named as carrying it only if its own difference's interval excludes zero.
+- Reported only where at least 20 ACOs renew.
+
+**Q8. Does saving before bring a bigger adjustment?** Among ACOs that renew in t, Spearman of the savings rate in t − 1 with the adjustment piece in t, with a bootstrap interval. Reported with the count of each adjustment type among them (from 2024, prior-savings or regional), only where at least 20 renew. The prior-savings adjustment is built from savings in earlier agreements, so a link is expected from 2024. Its size is the finding.
+
+Renewing is a choice: an ACO that expects to lose under a new target may leave, and leaving isn't in these pairs. So Q7 and Q8 describe the ACOs that stayed.
 
 Nothing here is causal. Whether a regional adjustment or a rise in risk scores is deserved is not something these files can answer. The app says what the benchmark formula credited, and leaves it there.
 
