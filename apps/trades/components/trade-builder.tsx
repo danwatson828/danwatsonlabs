@@ -13,18 +13,19 @@ import {
   type TradeTeam,
 } from "@dwl/cba-rules";
 import { compareScenario, type ScenarioPlayer } from "@dwl/cba-rules/scenario";
+import { rosterYearsAfter } from "@dwl/player-model/draft";
 import {
   rotationShift,
-  simulateRest,
   type Fixture,
   type SeasonModel,
   type SeasonTeam,
 } from "@dwl/player-model/season";
 import { CapBar } from "@/components/cap-bar";
+import { DealSim, type DraftInputs } from "@/components/deal-sim";
 import { Th, Tip } from "@/components/tip";
-import { TradeImpact } from "@/components/trade-impact";
 import { usePlayerDrawer } from "@/components/player-drawer";
 import { CapChip, m1, one, Panel, signed } from "@/components/ui";
+import { ViewTabs } from "@/components/view-tabs";
 import {
   canSwap,
   dealPicks,
@@ -73,9 +74,6 @@ export interface SeasonInputs {
   /** First day after the trade deadline: a deal made at the deadline helps from here. */
   afterDeadline: string;
 }
-/** Enough runs that two forecasts on the same draws differ by the deal, quick in a browser. */
-const RUNS = 2000;
-
 const today = () => new Date().toISOString().slice(0, 10);
 const sum = (cs: PlayerCard[]) => cs.reduce((a, c) => a + c.salary, 0);
 const live = (cs: PlayerCard[]) => cs.filter((c) => !c.dead);
@@ -94,12 +92,14 @@ export function TradeBuilder({
   teams,
   years,
   season,
+  drafts,
 }: {
   me: string;
   books: PlayerCard[];
   teams: TeamLite[];
   years: ProjectedLeagueYear[];
   season: SeasonInputs;
+  drafts: DraftInputs;
 }) {
   const params = useSearchParams();
   const router = useRouter();
@@ -108,6 +108,7 @@ export function TradeBuilder({
   const [league, setLeague] = useState<Record<string, PlayerCard[]> | null>(null);
   const [picks, setPicks] = useState<PicksData | null>(null);
   const [side, setSide] = useState<"mine" | "theirs">("mine");
+  const [view, setView] = useState("pieces");
   const partner = teams.some((t) => t.code === params.get("with") && t.code !== me)
     ? params.get("with")!
     : teams.find((t) => t.code !== me)!.code;
@@ -211,47 +212,41 @@ export function TradeBuilder({
     [ready, books, out, inc, years],
   );
 
-  // Does it make you better: each top 8 before and after, the strength change that implies,
-  // and the rest of the season with and without it on the same draws (common random numbers).
-  const base = useMemo(
-    () =>
-      simulateRest(season.teams, season.fixtures, season.model, { runs: RUNS, seed: season.seed }),
-    [season],
-  );
-  const impact = useMemo(() => {
-    if (!ready || out.length + inc.length === 0) return null;
+  // Does it make you better: each top 8 before and after and the strength change that implies,
+  // and each roster's years in the league after it. DealSim plays the seasons and drafts.
+  const moves = useMemo(() => {
+    if (!ready) return null;
     const rp = (cs: PlayerCard[]) =>
       cs.filter((c) => c.gs !== undefined).map((c) => ({ key: c.key, gs: c.gs! }));
     const outKeys = new Set(out.map((c) => c.key));
     const incKeys = new Set(inc.map((c) => c.key));
     const opts = { perGs: season.perGs, playerSd: season.playerSd };
-    const shifts = {
-      [me]: rotationShift(rp(mine), rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]), opts),
-      [partner]: rotationShift(
-        rp(theirs),
-        rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]),
-        opts,
-      ),
+    const ages = (cs: PlayerCard[]) =>
+      cs.map((c) => ({ years: c.exp ?? drafts.carryover[0]!.meanExperience, minutes: c.min ?? 0 }));
+    const now = (code: string) =>
+      drafts.experience[season.teams.findIndex((t) => t.code === code)] ?? {
+        years: drafts.carryover[0]!.meanExperience,
+        minutes: 0,
+      };
+    return {
+      shifts: {
+        [me]: rotationShift(
+          rp(mine),
+          rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]),
+          opts,
+        ),
+        [partner]: rotationShift(
+          rp(theirs),
+          rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]),
+          opts,
+        ),
+      },
+      years: {
+        [me]: rosterYearsAfter(now(me), ages(out), ages(inc)),
+        [partner]: rosterYearsAfter(now(partner), ages(inc), ages(out)),
+      },
     };
-    const after = simulateRest(season.teams, season.fixtures, season.model, {
-      runs: RUNS,
-      seed: season.seed,
-      shift: shifts,
-    });
-    const late = simulateRest(season.teams, season.fixtures, season.model, {
-      runs: RUNS,
-      seed: season.seed,
-      shift: shifts,
-      shiftFrom: season.afterDeadline,
-    });
-    return [me, partner].map((code) => ({
-      code,
-      shift: shifts[code]!,
-      before: base.teams.find((t) => t.code === code)!,
-      after: after.teams.find((t) => t.code === code)!,
-      atDeadline: late.teams.find((t) => t.code === code)!,
-    }));
-  }, [ready, out, inc, mine, theirs, season, base, me, partner]);
+  }, [ready, out, inc, mine, theirs, season, drafts, me, partner]);
 
   // Ideas: packages from every team that make your outgoing pieces work, or packages of
   // yours that make the pieces you want work.
@@ -434,316 +429,435 @@ export function TradeBuilder({
           )}
         </section>
 
-        {impact && <TradeImpact sides={impact} runs={RUNS} perGs={season.perGs} />}
-
-        {/* Ideas */}
-        {ranked.length > 0 && (
-          <Panel
-            title={out.length ? "Packages that make it work" : `What ${partner} would take`}
-            action={
-              <span className="text-footer text-muted-foreground">
-                {out.length ? "Best value back first" : "Least value given first"} · click to load
-              </span>
-            }
-            bodyClass="flex gap-px overflow-x-auto bg-border"
-          >
-            {ranked.map((i) => (
-              <button
-                key={i.team + i.keys.join()}
-                type="button"
-                onClick={() =>
-                  i.mine ? setDeal({ send: i.keys }) : setDeal({ with: i.team, get: i.keys })
-                }
-                className="flex w-52 shrink-0 flex-col gap-1 bg-panel p-3 text-left hover:bg-slot"
-              >
-                <span className="label">{i.mine ? "You send" : `From ${i.team}`}</span>
-                {i.cards.map((c) => (
-                  <span key={c.key} className="flex justify-between gap-2 text-link">
-                    <span className="truncate font-semibold text-ink">{c.name}</span>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">
-                      {m1(c.salary)}
-                    </span>
-                  </span>
-                ))}
-                <span
-                  className={`text-footer tabular-nums ${i.value < 0 ? "text-low" : "text-accent"}`}
-                >
-                  {signed(i.value)} worth vs pay
-                </span>
-              </button>
-            ))}
-          </Panel>
-        )}
-        {ready && out.length > 0 && inc.length === 0 && league && !ranked.length && (
-          <p className="text-footer text-muted-foreground">
-            No team has a package of one or two players that works for this.
-          </p>
-        )}
-        {/* Pieces: both sides on a wide screen, one at a time on a phone */}
-        <div
-          className="inline-flex self-start rounded border bg-panel p-0.5 lg:hidden"
-          role="tablist"
-          aria-label="Whose pieces"
-        >
-          {(
-            [
-              ["mine", `${me} · yours`],
-              ["theirs", `${partner} · theirs`],
-            ] as const
-          ).map(([k, l]) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={side === k}
-              onClick={() => setSide(k)}
-              className={`rounded px-3 py-1.5 text-link font-semibold ${side === k ? "bg-ink text-background" : "text-muted-foreground"}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-3 lg:grid-cols-2">
-          <Pieces
-            className={side === "mine" ? "" : "hidden lg:block"}
-            title={`${me} · your pieces`}
-            cards={mine}
-            picked={send}
-            assets={picks?.teams[me]?.assets}
-            onPickAsset={(id) => setDeal({ send: togglePick(send, id) })}
-            onPick={(k) => setDeal({ send: toggle(send, k) })}
-            onInfo={(c) =>
-              open(c, {
-                label: send.includes(c.key) ? "Take out of the deal" : "Add to the deal",
-                run: () => setDeal({ send: toggle(send, c.key) }),
-              })
-            }
-          />
-          <Pieces
-            className={side === "theirs" ? "" : "hidden lg:block"}
-            title={`${partner} · their pieces`}
-            cards={theirs}
-            picked={get}
-            loading={!league}
-            assets={picks?.teams[partner]?.assets}
-            onPickAsset={(id) => setDeal({ get: togglePick(get, id) })}
-            onPick={(k) => setDeal({ get: toggle(get, k) })}
-            onInfo={(c) =>
-              open(c, {
-                label: get.includes(c.key) ? "Take out of the deal" : "Ask for this player",
-                run: () => setDeal({ get: toggle(get, c.key) }),
-              })
-            }
-          />
-        </div>
+        <ViewTabs
+          label="Trade lab views"
+          value={view}
+          onChange={setView}
+          views={[
+            {
+              id: "pieces",
+              label: "Pieces",
+              content: (
+                <>
+                  {/* Pieces: both sides on a wide screen, one at a time on a phone */}
+                  <div
+                    className="inline-flex self-start rounded border bg-panel p-0.5 lg:hidden"
+                    role="tablist"
+                    aria-label="Whose pieces"
+                  >
+                    {(
+                      [
+                        ["mine", `${me} · yours`],
+                        ["theirs", `${partner} · theirs`],
+                      ] as const
+                    ).map(([k, l]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        role="tab"
+                        aria-selected={side === k}
+                        onClick={() => setSide(k)}
+                        className={`rounded px-3 py-1.5 text-link font-semibold ${side === k ? "bg-ink text-background" : "text-muted-foreground"}`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    <Pieces
+                      className={side === "mine" ? "" : "hidden lg:block"}
+                      title={`${me} · your pieces`}
+                      cards={mine}
+                      picked={send}
+                      assets={picks?.teams[me]?.assets}
+                      onPickAsset={(id) => setDeal({ send: togglePick(send, id) })}
+                      onPick={(k) => setDeal({ send: toggle(send, k) })}
+                      onInfo={(c) =>
+                        open(c, {
+                          label: send.includes(c.key) ? "Take out of the deal" : "Add to the deal",
+                          run: () => setDeal({ send: toggle(send, c.key) }),
+                        })
+                      }
+                    />
+                    <Pieces
+                      className={side === "theirs" ? "" : "hidden lg:block"}
+                      title={`${partner} · their pieces`}
+                      cards={theirs}
+                      picked={get}
+                      loading={!league}
+                      assets={picks?.teams[partner]?.assets}
+                      onPickAsset={(id) => setDeal({ get: togglePick(get, id) })}
+                      onPick={(k) => setDeal({ get: toggle(get, k) })}
+                      onInfo={(c) =>
+                        open(c, {
+                          label: get.includes(c.key)
+                            ? "Take out of the deal"
+                            : "Ask for this player",
+                          run: () => setDeal({ get: toggle(get, c.key) }),
+                        })
+                      }
+                    />
+                  </div>
+                </>
+              ),
+            },
+            {
+              id: "sim",
+              label: "Simulate",
+              content: moves ? (
+                <DealSim
+                  me={me}
+                  partner={partner}
+                  season={season}
+                  drafts={drafts}
+                  shifts={moves.shifts}
+                  years={moves.years}
+                  picks={picks}
+                  dealPicks={[...outPicks, ...inPicks]}
+                  active={view === "sim"}
+                />
+              ) : (
+                <p className="panel px-3 py-4 text-link text-muted-foreground">
+                  Add players or picks to the deal, then simulate the rest of the season and the
+                  next drafts with and without it.
+                </p>
+              ),
+            },
+            {
+              id: "ideas",
+              label: "Ideas",
+              content: (
+                <>
+                  {/* Ideas */}
+                  {ranked.length > 0 && (
+                    <Panel
+                      title={
+                        out.length ? "Packages that make it work" : `What ${partner} would take`
+                      }
+                      action={
+                        <span className="text-footer text-muted-foreground">
+                          {out.length ? "Best value back first" : "Least value given first"} · click
+                          to load
+                        </span>
+                      }
+                      bodyClass="flex gap-px overflow-x-auto bg-border"
+                    >
+                      {ranked.map((i) => (
+                        <button
+                          key={i.team + i.keys.join()}
+                          type="button"
+                          onClick={() =>
+                            i.mine
+                              ? setDeal({ send: i.keys })
+                              : setDeal({ with: i.team, get: i.keys })
+                          }
+                          className="flex w-52 shrink-0 flex-col gap-1 bg-panel p-3 text-left hover:bg-slot"
+                        >
+                          <span className="label">{i.mine ? "You send" : `From ${i.team}`}</span>
+                          {i.cards.map((c) => (
+                            <span key={c.key} className="flex justify-between gap-2 text-link">
+                              <span className="truncate font-semibold text-ink">{c.name}</span>
+                              <span className="shrink-0 tabular-nums text-muted-foreground">
+                                {m1(c.salary)}
+                              </span>
+                            </span>
+                          ))}
+                          <span
+                            className={`text-footer tabular-nums ${i.value < 0 ? "text-low" : "text-accent"}`}
+                          >
+                            {signed(i.value)} worth vs pay
+                          </span>
+                        </button>
+                      ))}
+                    </Panel>
+                  )}
+                  {ready && out.length > 0 && inc.length === 0 && league && !ranked.length && (
+                    <p className="text-footer text-muted-foreground">
+                      No team has a package of one or two players that works for this.
+                    </p>
+                  )}
+                  {!out.length && !inc.length && (
+                    <p className="panel px-3 py-4 text-link text-muted-foreground">
+                      Pick a player to send or to ask for, and this lists packages that make the
+                      salaries work.
+                    </p>
+                  )}
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {/* Rail: updates with every click */}
       <aside className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-12 xl:self-start">
-        <Panel
-          title={`${me} payroll`}
-          action={
-            ready ? (
-              <span className="text-footer tabular-nums">{signed(after - meT.payroll)}</span>
-            ) : undefined
-          }
-          bodyClass="flex flex-col gap-2 p-3"
-        >
-          <CapBar payroll={meT.payroll} after={ready ? after : undefined} lines={years[0]!} />
-          <div className="flex items-center justify-between text-link">
-            <span className="tabular-nums text-ink">
-              {m1(meT.payroll)}
-              {ready && ` → ${m1(after)}`}
-            </span>
-            {seasons && <CapChip position={seasons[0]!.afterOutlook.position} />}
-          </div>
-          <p className="text-footer text-muted-foreground">
-            Solid bar now, striped bar after the deal.
-          </p>
-        </Panel>
-
-        {ready && (
-          <Panel title="What changes">
-            <dl className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1 px-3 py-2 text-link">
-              <dt className="label">This season</dt>
-              <dd className="label text-right">Out</dd>
-              <dd className="label text-right">In</dd>
-              <dt className="text-muted-foreground">Salary</dt>
-              <dd className="text-right tabular-nums">{m1(sum(out))}</dd>
-              <dd className="text-right tabular-nums">{m1(sum(inc))}</dd>
-              <dt className="text-muted-foreground">Worth</dt>
-              <dd className="text-right tabular-nums">{m1(worthOut)}</dd>
-              <dd
-                className={`text-right tabular-nums ${worthIn >= worthOut ? "text-accent" : "text-low"}`}
-              >
-                {m1(worthIn)}
-              </dd>
-              <dt className="text-muted-foreground">Projected GS</dt>
-              <dd className="text-right tabular-nums">{one(gsOut)}</dd>
-              <dd
-                className={`text-right tabular-nums ${gsIn >= gsOut ? "text-accent" : "text-low"}`}
-              >
-                {one(gsIn)}
-              </dd>
-              <dt className="label col-span-3 pt-2">Over the years</dt>
-              <dt className="text-muted-foreground">
-                <Tip tip="Worth minus pay over the seasons each player is under contract.">
-                  Contract surplus
-                </Tip>
-              </dt>
-              <dd className="text-right tabular-nums">{signed(surplusOf(out))}</dd>
-              <dd className="text-right tabular-nums">{signed(surplusOf(inc))}</dd>
-              <dt className="text-muted-foreground">
-                <Tip term="pickValue">Picks</Tip>
-              </dt>
-              <dd className="text-right tabular-nums">{m1(pickSum(outPicks))}</dd>
-              <dd className="text-right tabular-nums">{m1(pickSum(inPicks))}</dd>
-              <dt className="font-semibold text-ink">Net for {me}</dt>
-              <dd
-                className={`col-span-2 text-right font-semibold tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}
-              >
-                {signed(net)}
-              </dd>
-            </dl>
-          </Panel>
-        )}
-
-        {seasons && myVerdict && (
-          <Panel
-            title="Tax and aprons"
-            action={<CapChip position={seasons[0]!.afterOutlook.position} />}
-            bodyClass="flex flex-col gap-2 p-3 text-link"
-          >
-            <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-              <dt className="text-muted-foreground">
-                <Tip term="tax">Tax bill this season</Tip>
-              </dt>
-              <dd className="text-right tabular-nums">
-                {m1(seasons[0]!.beforeOutlook.tax)} →{" "}
-                <strong>{m1(seasons[0]!.afterOutlook.tax)}</strong>
-              </dd>
-              <dt className="text-muted-foreground">
-                <Tip tip="Salary added or shed this season plus the change in the tax bill: what the deal costs the owner.">
-                  Real cost this season
-                </Tip>
-              </dt>
-              <dd
-                className={`text-right font-semibold tabular-nums ${realCost > 0 ? "text-low" : "text-accent"}`}
-              >
-                {signed(realCost)}
-              </dd>
-              {seasons[1] && (
+        <ViewTabs
+          label="Deal summary"
+          views={[
+            {
+              id: "value",
+              label: "Value",
+              content: ready ? (
+                <Panel title="What changes">
+                  <dl className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1 px-3 py-2 text-link">
+                    <dt className="label">This season</dt>
+                    <dd className="label text-right">Out</dd>
+                    <dd className="label text-right">In</dd>
+                    <dt className="text-muted-foreground">Salary</dt>
+                    <dd className="text-right tabular-nums">{m1(sum(out))}</dd>
+                    <dd className="text-right tabular-nums">{m1(sum(inc))}</dd>
+                    <dt className="text-muted-foreground">Worth</dt>
+                    <dd className="text-right tabular-nums">{m1(worthOut)}</dd>
+                    <dd
+                      className={`text-right tabular-nums ${worthIn >= worthOut ? "text-accent" : "text-low"}`}
+                    >
+                      {m1(worthIn)}
+                    </dd>
+                    <dt className="text-muted-foreground">Projected GS</dt>
+                    <dd className="text-right tabular-nums">{one(gsOut)}</dd>
+                    <dd
+                      className={`text-right tabular-nums ${gsIn >= gsOut ? "text-accent" : "text-low"}`}
+                    >
+                      {one(gsIn)}
+                    </dd>
+                    <dt className="label col-span-3 pt-2">Over the years</dt>
+                    <dt className="text-muted-foreground">
+                      <Tip tip="Worth minus pay over the seasons each player is under contract.">
+                        Contract surplus
+                      </Tip>
+                    </dt>
+                    <dd className="text-right tabular-nums">{signed(surplusOf(out))}</dd>
+                    <dd className="text-right tabular-nums">{signed(surplusOf(inc))}</dd>
+                    <dt className="text-muted-foreground">
+                      <Tip term="pickValue">Picks</Tip>
+                    </dt>
+                    <dd className="text-right tabular-nums">{m1(pickSum(outPicks))}</dd>
+                    <dd className="text-right tabular-nums">{m1(pickSum(inPicks))}</dd>
+                    <dt className="font-semibold text-ink">Net for {me}</dt>
+                    <dd
+                      className={`col-span-2 text-right font-semibold tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}
+                    >
+                      {signed(net)}
+                    </dd>
+                  </dl>
+                </Panel>
+              ) : (
+                <Panel
+                  title={`${me} payroll`}
+                  action={
+                    ready ? (
+                      <span className="text-footer tabular-nums">
+                        {signed(after - meT.payroll)}
+                      </span>
+                    ) : undefined
+                  }
+                  bodyClass="flex flex-col gap-2 p-3"
+                >
+                  <CapBar
+                    payroll={meT.payroll}
+                    after={ready ? after : undefined}
+                    lines={years[0]!}
+                  />
+                  <div className="flex items-center justify-between text-link">
+                    <span className="tabular-nums text-ink">
+                      {m1(meT.payroll)}
+                      {ready && ` → ${m1(after)}`}
+                    </span>
+                    {seasons && <CapChip position={seasons[0]!.afterOutlook.position} />}
+                  </div>
+                  <p className="text-footer text-muted-foreground">
+                    Solid bar now, striped bar after the deal.
+                  </p>
+                </Panel>
+              ),
+            },
+            {
+              id: "money",
+              label: "Payroll & tax",
+              content: (
                 <>
-                  <dt className="text-muted-foreground">Tax bill {seasons[1].season}</dt>
-                  <dd className="text-right tabular-nums">
-                    {m1(seasons[1].beforeOutlook.tax)} → {m1(seasons[1].afterOutlook.tax)}
-                  </dd>
+                  <Panel
+                    title={`${me} payroll`}
+                    action={
+                      ready ? (
+                        <span className="text-footer tabular-nums">
+                          {signed(after - meT.payroll)}
+                        </span>
+                      ) : undefined
+                    }
+                    bodyClass="flex flex-col gap-2 p-3"
+                  >
+                    <CapBar
+                      payroll={meT.payroll}
+                      after={ready ? after : undefined}
+                      lines={years[0]!}
+                    />
+                    <div className="flex items-center justify-between text-link">
+                      <span className="tabular-nums text-ink">
+                        {m1(meT.payroll)}
+                        {ready && ` → ${m1(after)}`}
+                      </span>
+                      {seasons && <CapChip position={seasons[0]!.afterOutlook.position} />}
+                    </div>
+                    <p className="text-footer text-muted-foreground">
+                      Solid bar now, striped bar after the deal.
+                    </p>
+                  </Panel>
+                  {seasons && myVerdict && (
+                    <Panel
+                      title="Tax and aprons"
+                      action={<CapChip position={seasons[0]!.afterOutlook.position} />}
+                      bodyClass="flex flex-col gap-2 p-3 text-link"
+                    >
+                      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
+                        <dt className="text-muted-foreground">
+                          <Tip term="tax">Tax bill this season</Tip>
+                        </dt>
+                        <dd className="text-right tabular-nums">
+                          {m1(seasons[0]!.beforeOutlook.tax)} →{" "}
+                          <strong>{m1(seasons[0]!.afterOutlook.tax)}</strong>
+                        </dd>
+                        <dt className="text-muted-foreground">
+                          <Tip tip="Salary added or shed this season plus the change in the tax bill: what the deal costs the owner.">
+                            Real cost this season
+                          </Tip>
+                        </dt>
+                        <dd
+                          className={`text-right font-semibold tabular-nums ${realCost > 0 ? "text-low" : "text-accent"}`}
+                        >
+                          {signed(realCost)}
+                        </dd>
+                        {seasons[1] && (
+                          <>
+                            <dt className="text-muted-foreground">Tax bill {seasons[1].season}</dt>
+                            <dd className="text-right tabular-nums">
+                              {m1(seasons[1].beforeOutlook.tax)} → {m1(seasons[1].afterOutlook.tax)}
+                            </dd>
+                          </>
+                        )}
+                      </dl>
+                      {myVerdict.hardCapAfter ? (
+                        <p className="rounded-sm border-l-2 border-low bg-low-soft px-2 py-1 text-footer text-ink">
+                          <Tip term="hardCap">Hard-capped</Tip> at the {myVerdict.hardCapAfter}{" "}
+                          apron for the rest of the season
+                          {myVerdict.matching.method === "expanded"
+                            ? ": it takes back more salary than a straight match allows (expanded exception)."
+                            : myVerdict.matching.method === "aggregated"
+                              ? ": it combines two or more salaries to match."
+                              : "."}{" "}
+                          Payroll can&apos;t go over that line again this season.
+                        </p>
+                      ) : (
+                        <p className="text-footer text-muted-foreground">
+                          No hard cap from this deal. Tax estimates use standard rates; the bill is
+                          set at the last regular-season game.
+                        </p>
+                      )}
+                    </Panel>
+                  )}
+                  {seasons && (
+                    <Panel title="Payroll by season">
+                      <table className="dt">
+                        <thead>
+                          <tr>
+                            <Th tip="Salary Cap Year. Seasons after 2026-27 use projected lines.">
+                              Season
+                            </Th>
+                            <Th num tip="Team salary on the books without the deal.">
+                              Now
+                            </Th>
+                            <Th num tip="Team salary with the deal. Red: higher; green: lower.">
+                              After
+                            </Th>
+                            <Th num term="tax">
+                              Tax after
+                            </Th>
+                            <Th tip="Where the payroll sits after the deal: cap room, over the cap, over the tax, or over an apron.">
+                              Status
+                            </Th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {seasons.map((r) => (
+                            <tr key={r.season}>
+                              <td className="whitespace-nowrap">{r.season}</td>
+                              <td className="num">{m1(r.before)}</td>
+                              <td
+                                className={`num ${r.change > 0 ? "text-low" : r.change < 0 ? "text-accent" : ""}`}
+                              >
+                                {m1(r.after)}
+                              </td>
+                              <td className="num">
+                                {r.afterOutlook.tax ? m1(r.afterOutlook.tax) : "–"}
+                              </td>
+                              <td className="whitespace-nowrap">
+                                <CapChip position={r.afterOutlook.position} />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </Panel>
+                  )}
                 </>
-              )}
-            </dl>
-            {myVerdict.hardCapAfter ? (
-              <p className="rounded-sm border-l-2 border-low bg-low-soft px-2 py-1 text-footer text-ink">
-                <Tip term="hardCap">Hard-capped</Tip> at the {myVerdict.hardCapAfter} apron for the
-                rest of the season
-                {myVerdict.matching.method === "expanded"
-                  ? ": it takes back more salary than a straight match allows (expanded exception)."
-                  : myVerdict.matching.method === "aggregated"
-                    ? ": it combines two or more salaries to match."
-                    : "."}{" "}
-                Payroll can&apos;t go over that line again this season.
-              </p>
-            ) : (
-              <p className="text-footer text-muted-foreground">
-                No hard cap from this deal. Tax estimates use standard rates; the bill is set at the
-                last regular-season game.
-              </p>
-            )}
-          </Panel>
-        )}
-
-        {seasons && (
-          <Panel title="Payroll by season">
-            <table className="dt">
-              <thead>
-                <tr>
-                  <Th tip="Salary Cap Year. Seasons after 2026-27 use projected lines.">Season</Th>
-                  <Th num tip="Team salary on the books without the deal.">
-                    Now
-                  </Th>
-                  <Th num tip="Team salary with the deal. Red: higher; green: lower.">
-                    After
-                  </Th>
-                  <Th num term="tax">
-                    Tax after
-                  </Th>
-                  <Th tip="Where the payroll sits after the deal: cap room, over the cap, over the tax, or over an apron.">
-                    Status
-                  </Th>
-                </tr>
-              </thead>
-              <tbody>
-                {seasons.map((r) => (
-                  <tr key={r.season}>
-                    <td className="whitespace-nowrap">{r.season}</td>
-                    <td className="num">{m1(r.before)}</td>
-                    <td
-                      className={`num ${r.change > 0 ? "text-low" : r.change < 0 ? "text-accent" : ""}`}
-                    >
-                      {m1(r.after)}
-                    </td>
-                    <td className="num">{r.afterOutlook.tax ? m1(r.afterOutlook.tax) : "–"}</td>
-                    <td className="whitespace-nowrap">
-                      <CapChip position={r.afterOutlook.position} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
-        )}
-
-        {verdicts.length > 0 && (
-          <Panel title="Rules check">
-            <ul className="divide-y">
-              {verdicts.map((v) => (
-                <li key={v.team} className="flex flex-col gap-0.5 px-3 py-2 text-link">
-                  <span className="flex items-center justify-between gap-2">
-                    <Link
-                      href={`/team/${v.team}`}
-                      className="font-semibold text-ink hover:underline"
-                    >
-                      {v.team}
-                    </Link>
-                    <span className={`chip ${STATUS[v.status].tone}`}>
-                      {STATUS[v.status].label}
-                    </span>
-                  </span>
-                  {v.reasons[0] && (
-                    <span className="text-footer text-muted-foreground">{v.reasons[0]}</span>
-                  )}
-                  {v.rules.length > 0 && (
-                    <span className="text-footer text-subtle">
-                      {v.rules.slice(0, 3).join(" · ")}
-                    </span>
-                  )}
-                </li>
-              ))}
-              {stepien.map((s) => (
-                <li key={`stepien-${s.team}`} className="flex flex-col gap-0.5 px-3 py-2 text-link">
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-ink">
-                      {s.team} · <Tip term="stepien">Stepien rule</Tip>
-                    </span>
-                    <span className={`chip ${STATUS[s.status].tone}`}>
-                      {STATUS[s.status].label}
-                    </span>
-                  </span>
-                  <span className="text-footer text-muted-foreground">{s.explanation}</span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
+              ),
+            },
+            {
+              id: "rules",
+              label: "Rules",
+              content: verdicts.length ? (
+                <Panel title="Rules check">
+                  <ul className="divide-y">
+                    {verdicts.map((v) => (
+                      <li key={v.team} className="flex flex-col gap-0.5 px-3 py-2 text-link">
+                        <span className="flex items-center justify-between gap-2">
+                          <Link
+                            href={`/team/${v.team}`}
+                            className="font-semibold text-ink hover:underline"
+                          >
+                            {v.team}
+                          </Link>
+                          <span className={`chip ${STATUS[v.status].tone}`}>
+                            {STATUS[v.status].label}
+                          </span>
+                        </span>
+                        {v.reasons[0] && (
+                          <span className="text-footer text-muted-foreground">{v.reasons[0]}</span>
+                        )}
+                        {v.rules.length > 0 && (
+                          <span className="text-footer text-subtle">
+                            {v.rules.slice(0, 3).join(" · ")}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                    {stepien.map((s) => (
+                      <li
+                        key={`stepien-${s.team}`}
+                        className="flex flex-col gap-0.5 px-3 py-2 text-link"
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-ink">
+                            {s.team} · <Tip term="stepien">Stepien rule</Tip>
+                          </span>
+                          <span className={`chip ${STATUS[s.status].tone}`}>
+                            {STATUS[s.status].label}
+                          </span>
+                        </span>
+                        <span className="text-footer text-muted-foreground">{s.explanation}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              ) : (
+                <p className="panel px-3 py-4 text-link text-muted-foreground">
+                  The salary match, aprons, roster limits and the Stepien rule, checked for both
+                  teams once the deal has a piece in it.
+                </p>
+              ),
+            },
+          ]}
+        />
       </aside>
 
       {/* Phone: the deal stays in reach while you scroll the pieces */}
@@ -786,97 +900,101 @@ function Tray({
   onRemove: (k: string) => void;
   onTerms: (k: string, t: DealTerms) => void;
 }) {
-  const total = sum(cards);
+  const empty = !cards.length && !picks.length;
+  const remove = (k: string, name: string) => (
+    <button
+      type="button"
+      onClick={() => onRemove(k)}
+      aria-label={`Take ${name} out of the deal`}
+      className="rounded px-1.5 text-muted-foreground hover:bg-low-soft hover:text-low"
+    >
+      ×
+    </button>
+  );
   return (
-    <div className="flex min-h-16 min-w-0 flex-col gap-1.5 px-3 py-2">
-      <div className="flex items-baseline justify-between">
+    <div className="flex min-w-0 flex-col">
+      <div className="flex items-baseline justify-between px-3 pt-2 pb-1">
         <span className="label">{title}</span>
-        {cards.length > 0 && (
-          <span className="text-footer font-semibold tabular-nums text-ink">{m1(total)}</span>
+        {!empty && (
+          <span className="text-footer tabular-nums text-muted-foreground">
+            {cards.length > 0 && `${m1(sum(cards))} salary`}
+            {cards.length > 0 && picks.length > 0 && " · "}
+            {picks.length > 0 && `${m1(picks.reduce((a, d) => a + d.value, 0))} in picks`}
+          </span>
         )}
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {cards.map((c) => (
-          <button
-            key={c.key}
-            type="button"
-            onClick={() => onRemove(c.key)}
-            className="chip min-h-8 gap-1 border-ink/20 bg-background py-0.5 text-link text-ink hover:border-low hover:text-low"
-            title="Remove"
-          >
-            {c.name} <span className="tabular-nums text-muted-foreground">{m1(c.salary)}</span> ×
-          </button>
-        ))}
-        {!cards.length && !picks.length && (
-          <span className="text-footer text-subtle">{loading ? "Loading…" : "Nothing yet"}</span>
-        )}
-      </div>
-      {picks.length > 0 && (
-        <ul className="flex flex-col gap-1.5">
-          {picks.map((d) => {
-            const editable = d.asset.open && d.asset.round === 1;
-            const value =
-              d.terms.kind === "protect" ? `t${d.terms.top}` : d.terms.kind === "swap" ? "sw" : "";
-            return (
-              <li
-                key={d.key}
-                className="flex flex-col gap-1 rounded border border-series-1/30 bg-background px-2 py-1.5"
-              >
-                <span className="flex items-start justify-between gap-2 text-link">
-                  <span className="min-w-0 font-semibold text-ink">{d.label}</span>
-                  <button
-                    type="button"
-                    onClick={() => onRemove(d.key)}
-                    aria-label={`Remove ${d.label}`}
-                    className="shrink-0 px-1 text-muted-foreground hover:text-low"
-                  >
-                    ×
-                  </button>
-                </span>
-                <span className="flex flex-wrap items-center justify-between gap-2 text-footer tabular-nums text-muted-foreground">
-                  <span>
-                    {m1(d.value)}
-                    {d.conveys < 0.995 &&
-                      ` · ${d.terms.kind === "swap" ? "happens" : "conveys"} ${Math.round(d.conveys * 100)}%`}
-                  </span>
-                  {editable && (
-                    <select
-                      value={value}
-                      aria-label={`Terms on ${d.label}`}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        onTerms(
-                          d.key,
-                          v === "sw"
-                            ? { kind: "swap" }
-                            : v
-                              ? { kind: "protect", top: Number(v.slice(1)) }
-                              : { kind: "plain" },
-                        );
-                      }}
-                      className="rounded border bg-panel px-1.5 py-1 text-footer text-ink"
-                    >
-                      <option value="">Unprotected</option>
-                      {PROTECTIONS.map((n) => (
-                        <option key={n} value={`t${n}`}>
-                          Top-{n} protected
-                        </option>
-                      ))}
-                      {swapOk(d.asset) && <option value="sw">Swap instead</option>}
-                    </select>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+      {empty ? (
+        <p className="px-3 pb-2 text-footer text-subtle">{loading ? "Loading…" : "Nothing yet"}</p>
+      ) : (
+        <table className="dt">
+          <tbody>
+            {cards.map((c) => (
+              <tr key={c.key}>
+                <td className="font-semibold text-ink">{c.name}</td>
+                <td className="text-muted-foreground">
+                  {[c.pos, c.thru && `thru ${c.thru.slice(2)}`].filter(Boolean).join(" · ")}
+                </td>
+                <td className="num">{m1(c.salary)}</td>
+                <td className="w-6 text-right">{remove(c.key, c.name)}</td>
+              </tr>
+            ))}
+            {picks.map((d) => {
+              const editable = d.asset.open && d.asset.round === 1;
+              const value =
+                d.terms.kind === "protect"
+                  ? `t${d.terms.top}`
+                  : d.terms.kind === "swap"
+                    ? "sw"
+                    : "";
+              return (
+                <tr key={d.key}>
+                  <td className="font-semibold text-ink">{d.label}</td>
+                  <td className="text-muted-foreground">
+                    {editable ? (
+                      <select
+                        value={value}
+                        aria-label={`Terms on ${d.label}`}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          onTerms(
+                            d.key,
+                            v === "sw"
+                              ? { kind: "swap" }
+                              : v
+                                ? { kind: "protect", top: Number(v.slice(1)) }
+                                : { kind: "plain" },
+                          );
+                        }}
+                        className="rounded border bg-background px-1 py-0.5 text-footer text-ink"
+                      >
+                        <option value="">Unprotected</option>
+                        {PROTECTIONS.map((n) => (
+                          <option key={n} value={`t${n}`}>
+                            Top-{n} protected
+                          </option>
+                        ))}
+                        {swapOk(d.asset) && <option value="sw">Swap instead</option>}
+                      </select>
+                    ) : d.conveys < 0.995 ? (
+                      `${d.terms.kind === "swap" ? "happens" : "conveys"} ${Math.round(d.conveys * 100)}%`
+                    ) : (
+                      "pick"
+                    )}
+                  </td>
+                  <td className="num">{m1(d.value)}</td>
+                  <td className="w-6 text-right">{remove(d.key, d.label)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
     </div>
   );
 }
 
-/** A pick's label without the year and round the tile already shows: "Own", "LAC", "worse of own and SAS's". */
-function tileLabel(label: string) {
+/** A pick's label without the year and round its row already shows: "Own", "LAC", "worse of own and SAS's". */
+function pickName(label: string) {
   const rest = label
     .replace(/^\d{4} /, "")
     .replace(/\b(first|second)s?\b,?:? ?/, "")
@@ -884,6 +1002,47 @@ function tileLabel(label: string) {
   return !rest ? "Own" : rest.startsWith("(") ? `Own ${rest}` : rest;
 }
 
+type PlayerSort = "salary" | "gs" | "surplus" | "thru";
+type PickSort = "year" | "slot" | "value";
+
+/** A sortable header cell: click to sort, click again to flip. */
+function SortTh({
+  label,
+  active,
+  desc,
+  onClick,
+  num = true,
+  tip,
+}: {
+  label: string;
+  active: boolean;
+  desc: boolean;
+  onClick: () => void;
+  num?: boolean;
+  tip?: string;
+}) {
+  return (
+    <th
+      className={num ? "num" : ""}
+      aria-sort={active ? (desc ? "descending" : "ascending") : undefined}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        title={tip}
+        className={`uppercase hover:text-ink ${active ? "text-ink" : ""}`}
+      >
+        {label}
+        {active ? (desc ? " ↓" : " ↑") : ""}
+      </button>
+    </th>
+  );
+}
+
+/**
+ * One team's pieces as a table: players or picks. Tap a row (or its box) to put it in the deal
+ * or take it out; tap a player's name for the full card.
+ */
 function Pieces({
   title,
   cards,
@@ -906,9 +1065,35 @@ function Pieces({
   onInfo: (c: PlayerCard) => void;
 }) {
   const [tab, setTab] = useState<"players" | "picks">("players");
-  const sorted = cards.filter((c) => c.salary > 0).toSorted((a, b) => b.salary - a.salary);
+  const [ps, setPs] = useState<{ col: PlayerSort; desc: boolean }>({ col: "salary", desc: true });
+  const [ks, setKs] = useState<{ col: PickSort; desc: boolean }>({ col: "year", desc: false });
   const pickIds = new Set(picked.map(pickId).filter(Boolean));
-  const tradable = (assets ?? []).filter((a) => a.p > 0);
+  const players = cards
+    .filter((c) => c.salary > 0)
+    .toSorted((a, b) => {
+      const v = (c: PlayerCard) =>
+        ps.col === "salary"
+          ? c.salary
+          : ps.col === "gs"
+            ? (c.gs ?? -99)
+            : ps.col === "surplus"
+              ? (c.surplus ?? -1e12)
+              : Number(c.thru?.slice(0, 4) ?? 0);
+      return (v(a) - v(b)) * (ps.desc ? -1 : 1);
+    });
+  const picks = (assets ?? [])
+    .filter((a) => a.p > 0)
+    .toSorted((a, b) => {
+      const v = (x: PickAsset) =>
+        ks.col === "year" ? x.year * 10 + x.round : ks.col === "slot" ? x.expectedSlot : x.value;
+      return (v(a) - v(b)) * (ks.desc ? -1 : 1) || a.year - b.year || a.round - b.round;
+    });
+  const flipP = (col: PlayerSort) =>
+    setPs((s) => (s.col === col ? { col, desc: !s.desc } : { col, desc: col !== "thru" }));
+  const flipK = (col: PickSort) =>
+    setKs((s) => (s.col === col ? { col, desc: !s.desc } : { col, desc: col === "value" }));
+  const box = "size-4 shrink-0 accent-[var(--court)]";
+
   return (
     <Panel
       className={className}
@@ -917,8 +1102,8 @@ function Pieces({
         <span className="inline-flex rounded border p-0.5" role="tablist" aria-label="Pieces">
           {(
             [
-              ["players", `Players ${sorted.length}`],
-              ["picks", `Picks ${assets ? tradable.length : "…"}`],
+              ["players", `Players ${players.length}`],
+              ["picks", `Picks ${assets ? picks.length : "…"}`],
             ] as const
           ).map(([k, l]) => (
             <button
@@ -934,85 +1119,180 @@ function Pieces({
           ))}
         </span>
       }
-      bodyClass="grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 lg:grid-cols-2 2xl:grid-cols-3"
     >
       {tab === "players" && loading && (
-        <p className="col-span-full p-2 text-footer text-muted-foreground">Loading their books…</p>
+        <p className="p-3 text-footer text-muted-foreground">Loading their books…</p>
       )}
       {tab === "picks" && !assets && (
-        <p className="col-span-full p-2 text-footer text-muted-foreground">Loading picks…</p>
+        <p className="p-3 text-footer text-muted-foreground">Loading picks…</p>
       )}
-      {tab === "picks" && assets && !tradable.length && (
-        <p className="col-span-full p-2 text-footer text-muted-foreground">
-          No picks to trade through 2033.
-        </p>
+      {tab === "picks" && assets && !picks.length && (
+        <p className="p-3 text-footer text-muted-foreground">No picks to trade through 2033.</p>
       )}
-      {tab === "picks" &&
-        tradable.map((a) => {
-          const on = pickIds.has(a.id);
-          return (
-            <button
-              key={a.id}
-              type="button"
-              disabled={!!a.blocked}
-              onClick={() => onPickAsset(a.id)}
-              aria-pressed={on}
-              title={a.blocked ?? `${a.terms} Source: ${a.source}`}
-              className={`flex min-h-14 flex-col rounded border px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-court bg-court/10" : "bg-background hover:border-ink/30"}`}
-            >
-              <span className="flex items-center gap-1 text-link font-semibold text-ink">
-                <span
-                  className={`chip px-1 ${a.round === 1 ? "border-series-1/40 bg-series-1/10 text-series-1" : "border-border bg-slot text-muted-foreground"}`}
-                >
-                  {a.round === 1 ? "1st" : "2nd"}
-                </span>
-                <span className="truncate">{a.year}</span>
-              </span>
-              <span className="line-clamp-2 text-footer text-ink">{tileLabel(a.label)}</span>
-              <span className="text-footer tabular-nums text-muted-foreground">
-                {a.blocked
-                  ? "Can't be traded"
-                  : `${m1(a.value)} · ~No. ${Math.round(a.expectedSlot - (a.round === 1 ? 0 : 30))}${a.p < 0.995 ? ` · ${Math.round(a.p * 100)}%` : ""}`}
-              </span>
-            </button>
-          );
-        })}
-      {tab === "players" &&
-        sorted.map((c) => {
-          const on = picked.includes(c.key);
-          return (
-            <div
-              key={c.key}
-              className={`group relative flex flex-col rounded border px-2 py-1.5 text-left transition-colors ${on ? "border-court bg-court/10" : "bg-background hover:border-ink/30"}`}
-            >
-              <button
-                type="button"
-                onClick={() => onPick(c.key)}
-                aria-pressed={on}
-                className="flex flex-col text-left"
-              >
-                <span className="truncate pr-4 text-link font-semibold text-ink">{c.name}</span>
-                <span className="text-footer tabular-nums text-muted-foreground">
-                  {m1(c.salary)} · {c.gs !== undefined ? `GS ${one(c.gs)}` : c.pos || "–"}
-                </span>
-                <span
-                  className={`text-footer tabular-nums ${c.surplus === undefined ? "text-subtle" : c.surplus < 0 ? "text-low" : "text-accent"}`}
-                >
-                  {c.surplus !== undefined ? signed(c.surplus) : "no projection"}
-                  {c.thru && <span className="text-subtle"> · thru {c.thru.slice(2)}</span>}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onInfo(c)}
-                aria-label={`About ${c.name}`}
-                className="absolute top-1 right-1 rounded px-1 text-footer text-subtle hover:bg-slot hover:text-ink"
-              >
-                ⓘ
-              </button>
-            </div>
-          );
-        })}
+      {tab === "players" && !loading && players.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <SortTh
+                  label="Salary"
+                  active={ps.col === "salary"}
+                  desc={ps.desc}
+                  onClick={() => flipP("salary")}
+                  tip="2026-27 salary"
+                />
+                <SortTh
+                  label="GS"
+                  active={ps.col === "gs"}
+                  desc={ps.desc}
+                  onClick={() => flipP("gs")}
+                  tip="Projected Game Score per game"
+                />
+                <SortTh
+                  label="Surplus"
+                  active={ps.col === "surplus"}
+                  desc={ps.desc}
+                  onClick={() => flipP("surplus")}
+                  tip="Worth minus pay over the rest of the contract"
+                />
+                <SortTh
+                  label="Thru"
+                  active={ps.col === "thru"}
+                  desc={ps.desc}
+                  onClick={() => flipP("thru")}
+                  tip="Last season under contract"
+                />
+              </tr>
+            </thead>
+            <tbody>
+              {players.map((c) => {
+                const on = picked.includes(c.key);
+                return (
+                  <tr
+                    key={c.key}
+                    onClick={() => onPick(c.key)}
+                    aria-selected={on}
+                    className={`cursor-pointer ${on ? "bg-court/10 hover:bg-court/15" : ""}`}
+                  >
+                    <td className="max-w-[12rem]">
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => onPick(c.key)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${on ? "Take" : "Put"} ${c.name} ${on ? "out of" : "in"} the deal`}
+                          className={box}
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onInfo(c);
+                          }}
+                          className="truncate font-semibold text-ink hover:underline"
+                        >
+                          {c.name}
+                        </button>
+                        <span className="text-muted-foreground">{c.pos}</span>
+                      </span>
+                    </td>
+                    <td className="num">{m1(c.salary)}</td>
+                    <td className="num">{c.gs !== undefined ? one(c.gs) : "–"}</td>
+                    <td
+                      className={`num ${c.surplus === undefined ? "text-subtle" : c.surplus < 0 ? "text-low" : "text-accent"}`}
+                    >
+                      {c.surplus !== undefined ? signed(c.surplus) : "–"}
+                    </td>
+                    <td className="num text-muted-foreground">{c.thru ?? "–"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {tab === "picks" && picks.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <SortTh
+                  label="Pick"
+                  num={false}
+                  active={ks.col === "year"}
+                  desc={ks.desc}
+                  onClick={() => flipK("year")}
+                />
+                <th>Terms</th>
+                <SortTh
+                  label="Likely"
+                  active={ks.col === "slot"}
+                  desc={ks.desc}
+                  onClick={() => flipK("slot")}
+                  tip="Average slot across 2,000 simulated drafts"
+                />
+                <th className="num" title="Chance this team makes the pick">
+                  Odds
+                </th>
+                <SortTh
+                  label="Value"
+                  active={ks.col === "value"}
+                  desc={ks.desc}
+                  onClick={() => flipK("value")}
+                  tip="Four seasons of surplus, weighted by the chance it conveys"
+                />
+              </tr>
+            </thead>
+            <tbody>
+              {picks.map((a) => {
+                const on = pickIds.has(a.id);
+                const blocked = !!a.blocked;
+                return (
+                  <tr
+                    key={a.id}
+                    onClick={() => !blocked && onPickAsset(a.id)}
+                    aria-selected={on}
+                    aria-disabled={blocked || undefined}
+                    title={a.blocked ?? `Source: ${a.source}`}
+                    className={`${blocked ? "text-muted-foreground" : "cursor-pointer"} ${on ? "bg-court/10 hover:bg-court/15" : ""}`}
+                  >
+                    <td>
+                      <span className="flex items-center gap-2 whitespace-nowrap">
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          disabled={blocked}
+                          onChange={() => onPickAsset(a.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${on ? "Take" : "Put"} ${a.label} ${on ? "out of" : "in"} the deal`}
+                          className={box}
+                        />
+                        <span className="font-semibold text-ink">{a.year}</span>
+                        <span
+                          className={`chip ${a.round === 1 ? "border-series-1/40 bg-series-1/10 text-series-1" : "border-border bg-slot text-muted-foreground"}`}
+                        >
+                          {a.round === 1 ? "1st" : "2nd"}
+                        </span>
+                      </span>
+                    </td>
+                    <td className="max-w-[14rem] truncate">
+                      {blocked ? "Frozen: can't be traded" : pickName(a.label)}
+                      {a.rough && <span className="ml-1 text-subtle">(rough)</span>}
+                    </td>
+                    <td className="num">
+                      ~{Math.round(a.expectedSlot - (a.round === 1 ? 0 : 30))}
+                    </td>
+                    <td className="num">{a.p >= 0.995 ? "100%" : `${Math.round(a.p * 100)}%`}</td>
+                    <td className="num font-semibold text-ink">{m1(a.value)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Panel>
   );
 }

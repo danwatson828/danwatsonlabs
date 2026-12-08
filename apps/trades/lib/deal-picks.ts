@@ -14,6 +14,8 @@ export interface PicksData {
   curve: number[];
   /** odds[team][year] = [round 1, round 2] chance of each slot for that team's own pick. */
   odds: Record<string, Record<number, [number[], number[]]>>;
+  /** Who makes each pick most often (`year-round-original`), and how often; null if no one. */
+  made: Record<string, [string, number] | null>;
   teams: Record<string, { assets: PickAsset[]; holdings: Holding[] }>;
 }
 
@@ -151,4 +153,53 @@ export function stepienFor(
       .map((d) => hold(d.asset, d.terms.kind === "protect" ? false : d.asset.sure)),
   ];
   return checkStepien(before, after, data.years);
+}
+
+/** Slot odds by team and year, as the draft simulation returns them. */
+export type SlotOdds = PicksData["odds"];
+
+const expected = (odds: readonly number[], round: number, v: (slot: number) => number) =>
+  odds.reduce((s, p, i) => s + p * v(i + 1 + (round === 1 ? 0 : 30)), 0);
+
+/**
+ * A deal's pick priced again on other slot odds (the draft simulation after the deal). Terms put
+ * on in the deal are priced from scratch; a pick as it stands keeps its terms and is scaled by
+ * how much the pick it rides on gains or loses.
+ */
+export function repricePick(
+  d: DealPick,
+  data: PicksData,
+  before: SlotOdds,
+  after: SlotOdds,
+): number {
+  const v = (slot: number) => data.curve[slot - 1] ?? 0;
+  const own = (o: SlotOdds, t: string) => o[t]?.[d.asset.year]?.[0] ?? [];
+  if (d.terms.kind === "protect") return protectedValue(own(after, d.from), v, d.terms.top).buyer;
+  if (d.terms.kind === "swap") return swapValue(own(after, d.to), own(after, d.from), v).gain;
+  const r = d.asset.round - 1;
+  const at = (o: SlotOdds) => o[d.asset.original]?.[d.asset.year]?.[r] ?? [];
+  const b = expected(at(before), d.asset.round, v);
+  return b > 0 ? d.value * (expected(at(after), d.asset.round, v) / b) : d.value;
+}
+
+/** A team's own pick in a draft: likely slot and value, from slot odds. */
+export function ownPick(
+  odds: SlotOdds,
+  team: string,
+  year: number,
+  round: number,
+  curve: number[],
+) {
+  const o = odds[team]?.[year]?.[round - 1] ?? [];
+  return {
+    slot: o.reduce((s, p, i) => s + p * (i + 1), 0),
+    top4: o.slice(0, 4).reduce((a, b) => a + b, 0),
+    value: expected(o, round, (slot) => curve[slot - 1] ?? 0),
+  };
+}
+
+/** Who makes a team's own pick in a draft most often, and how often. */
+export function holderOf(data: PicksData, team: string, year: number, round: number) {
+  const h = data.made?.[`${year}-${round}-${team}`];
+  return h ? { team: h[0], p: h[1] } : undefined;
 }
