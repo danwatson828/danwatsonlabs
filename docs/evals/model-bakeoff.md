@@ -1,10 +1,12 @@
 # Model bake-off: the app's models against regression, GLM, random forest and XGBoost
 
 **Question:** are the trade hub's models the best this data supports, or would a standard learner do
-better? **Answer, round 2:** yes, within noise. Every app model now ranks first or is tied with the
-best challenger. Round 1 found two models losing clearly (the player projection, and future records
-two and three seasons out); both were replaced, and the draft slot curve was added as a seventh
-target and replaced too.
+better? **Answer, round 3 (2026-12-08):** all but one. With the history extended back to 2001-02,
+the team targets are scored on 16 seasons instead of 6, and a ridge regression on six inputs now
+beats the app's preseason prior. Every other app model ranks first or is tied with the best
+challenger. Round 1 found two models losing clearly (the player projection, and future records two
+and three seasons out); both were replaced, and the draft slot curve was added as a seventh target
+and replaced too.
 
 Code: `pipelines/models/` (`uv run python -m models.bakeoff`, about a minute). Results:
 `data/nba/model_bakeoff.json`. Page: `frontoffice.danwatsonlabs.com/lab/bakeoff`. Tests:
@@ -12,19 +14,46 @@ Code: `pipelines/models/` (`uv run python -m models.bakeoff`, about a minute). R
 
 ## Verdicts
 
-| Forecast                     | App's miss | Best challenger            | Its miss | Gap, 95% range         | Call     |
-| ---------------------------- | ---------: | -------------------------- | -------: | ---------------------- | -------- |
-| Player Game Score, next year |    1.81 GS | Average of app + XGBoost   |  1.80 GS | −0.01 (−0.02 to +0.00) | Tie      |
-| Team wins, preseason         |  7.60 wins | Random forest              |     7.57 | −0.02 (−0.42 to +0.37) | Tie      |
-| Team wins, in season         |  4.44 wins | Random forest              |     4.63 | +0.19 (−0.05 to +0.44) | App best |
-| Record next season           |  7.95 wins | GLM, binomial logit        |     8.01 | +0.06 (−0.13 to +0.26) | App best |
-| Record 2 seasons out         |  9.27 wins | OLS, 5 features            |     9.19 | −0.08 (−0.26 to +0.10) | Tie      |
-| Record 3 seasons out         |  9.75 wins | Average of ridge + XGBoost |     9.64 | −0.11 (−0.45 to +0.22) | Tie      |
-| Draft slot value             |  7.75 GS-s | GLM, Poisson on log(slot)  |     7.80 | +0.05 (−0.01 to +0.11) | App best |
+| Forecast                     | App's miss | Best challenger            | Its miss | Gap, 95% range         | Call        |
+| ---------------------------- | ---------: | -------------------------- | -------: | ---------------------- | ----------- |
+| Player Game Score, next year |    1.79 GS | Average of app + XGBoost   |  1.79 GS | −0.00 (−0.01 to +0.01) | Tie         |
+| Team wins, preseason         |  7.51 wins | Ridge, 6 features          |     7.38 | −0.13 (−0.26 to −0.01) | **Replace** |
+| Team wins, in season         |  4.17 wins | GLM, binomial logit        |     4.26 | +0.09 (+0.01 to +0.17) | App best    |
+| Record next season           |  7.94 wins | GLM, binomial logit        |     8.01 | +0.07 (−0.13 to +0.27) | App leads   |
+| Record 2 seasons out         |  9.23 wins | OLS, 5 features            |     9.17 | −0.06 (−0.24 to +0.11) | Tie         |
+| Record 3 seasons out         |  9.75 wins | Average of ridge + XGBoost |     9.65 | −0.09 (−0.45 to +0.25) | Tie         |
+| Draft slot value             |  7.75 GS-s | GLM, Poisson on log(slot)  |     7.80 | +0.05 (−0.01 to +0.11) | App leads   |
 
 Miss is mean absolute error. Gap is the challenger's miss minus the app's: below zero, the
 challenger is better. "Replace" needs the whole 95% range below zero **and** a gain of at least 1%
 of the app's miss; a real but smaller gain is called a tie, because it isn't worth more machinery.
+"App best" means the range sits above zero; "App leads", that the app's miss is lowest but the range
+crosses zero.
+
+## Round 3: longer history (2026-12-08)
+
+The box scores now start in 2001-02 (players) and 2004-05 (games, standings and playoffs), so the
+app's own fits train on more seasons and the team targets are scored on 16 seasons (2007-08 to
+2025-26, less 2011-12, 2019-20 and 2020-21) instead of 6. 2006-07 is replayed by the app but not
+scored here: tuned challengers hold their latest training season out, so the harness scores a season
+once there are two to train on. The player target stays on 2016-17 to 2025-26, so it compares with
+round 2; only its training history grew.
+
+- **Preseason wins: the app loses.** A ridge regression on six inputs (roster strength, last
+  season's rating, win% and margin, roster years and youth) misses by 7.38 wins against the app's
+  7.51, better in 11 of 16 seasons, with the 95% range on the gap (−0.26 to −0.01) just below zero.
+  Round 2 tried adding these inputs to the prior on six seasons and found no gain; with 16 there is
+  one. Two reasons for care: it is the best of five challengers, and roster years before 2013 are
+  rough (draft records start in 2003). Next: add the inputs to the app's prior and score it on the
+  forecast replay. Not done in this round.
+- **In season: the app is now clearly best** (+0.09, range +0.01 to +0.17 over the best challenger).
+- **Players:** more history lowers the app's miss from 1.81 to 1.79 GS on the same 3,204 rows.
+- **A bug the older seasons found.** The TypeScript ridge gave an input scale 1 only when its
+  variance was exactly zero. In the 2002-03 rows no player has a draft slot, and that column's
+  variance came out 1e-26, so the 2004-05 backtest projected 2003's top picks about 9 Game Score
+  too high (miss 2.32 vs scikit-learn's 1.96). It now uses scikit-learn's test for a constant input,
+  and the two agree to four decimals in all 22 seasons. The shipped model wasn't affected: its
+  training rows always vary.
 
 ## What changed since round 1
 
@@ -58,7 +87,7 @@ of the app's miss; a real but smaller gain is called a tie, because it isn't wor
 ## Method
 
 - **The app's models, rebuilt exactly.** The Python ridge matches the TypeScript backtest's n and
-  MAE in every season, 2016-17 to 2025-26. The in-season forecast is computed analytically (the
+  MAE in every season, 2004-05 to 2025-26. The in-season forecast is computed analytically (the
   expected final wins the simulation converges to) and matches the /lab replay at every
   checkpoint. The draft curve matches `draft.test.ts` (7.748). All three are pinned by tests, so
   the bake-off can't quietly race a weaker stand-in.
@@ -67,7 +96,8 @@ of the app's miss; a real but smaller gain is called a tie, because it isn't wor
   Each draft class is predicted from earlier classes only. The harness asserts this on every fit,
   and a test spies on it.
 - **Tuning without peeking.** Challengers' ridge penalty, tree depth, leaf size and boosting
-  rounds are tuned on the latest training season, then refitted on all training seasons.
+  rounds are tuned on the latest training season, then refitted on all training seasons. A season
+  is scored only once there are two to train on.
 - **Paired, clustered bootstrap.** Every model is scored on the same rows. The 95% range on a gap
   comes from 4,000 draws that resample whole clusters (a player's seasons, a team-season across
   its checkpoints, a draft class), so correlated rows don't count as independent evidence.
@@ -82,51 +112,52 @@ of the app's miss; a real but smaller gain is called a tie, because it isn't wor
 ## Players
 
 3,204 player-seasons, 2016-17 to 2025-26: every player with 500+ minutes in the season and in the
-season before.
+season before. Every model trains on every season before the one it predicts, back to 2002-03.
 
 | Model                      | Miss (GS) | Gap vs app             | Seasons better |
 | -------------------------- | --------: | ---------------------- | -------------: |
-| Average of app + XGBoost   |     1.798 | −0.01 (−0.02 to +0.00) |           9/10 |
-| Average of ridge + XGBoost |     1.803 | −0.01 (−0.02 to +0.01) |           5/10 |
-| **App: ridge, 47 inputs**  | **1.810** |                        |                |
-| Ridge, 33 inputs (round 1) |     1.824 | +0.01 (+0.00 to +0.03) |           2/10 |
-| XGBoost                    |     1.829 | +0.02 (−0.01 to +0.04) |           3/10 |
-| OLS, 8 features            |     1.834 | +0.02 (+0.01 to +0.04) |           1/10 |
-| Random forest              |     1.847 | +0.04 (+0.02 to +0.06) |           1/10 |
-| GLM, gamma log link        |     1.906 | +0.10 (+0.06 to +0.13) |           0/10 |
-| Old 3-2-1, recalibrated    |     2.002 | +0.19 (+0.16 to +0.23) |           0/10 |
-| Old app: 3-2-1 + prior     |     2.038 | +0.23 (+0.19 to +0.26) |           0/10 |
-| Repeat last season         |     2.047 | +0.24 (+0.20 to +0.27) |           0/10 |
+| Average of app + XGBoost   |     1.789 | −0.00 (−0.01 to +0.01) |           6/10 |
+| **App: ridge, 47 inputs**  | **1.791** |                        |                |
+| Average of ridge + XGBoost |     1.796 | +0.01 (−0.01 to +0.02) |           4/10 |
+| Ridge, 33 inputs (round 1) |     1.808 | +0.02 (+0.01 to +0.03) |           2/10 |
+| XGBoost                    |     1.814 | +0.02 (+0.00 to +0.04) |           0/10 |
+| Random forest              |     1.827 | +0.04 (+0.02 to +0.06) |           0/10 |
+| OLS, 8 features            |     1.828 | +0.04 (+0.02 to +0.06) |           1/10 |
+| GLM, gamma log link        |     1.936 | +0.14 (+0.09 to +0.21) |           1/10 |
+| Old 3-2-1, recalibrated    |     2.005 | +0.21 (+0.18 to +0.25) |           0/10 |
+| Old app: 3-2-1 + prior     |     2.038 | +0.25 (+0.21 to +0.28) |           0/10 |
+| Repeat last season         |     2.047 | +0.26 (+0.22 to +0.29) |           0/10 |
 
-- **Why not ship the blend?** It wins 9 of 10 seasons but by 0.012 GS, under 1% of the miss, and
-  the range touches zero. Shipping it means running XGBoost in the browser build or serving it
+- **Why not ship the blend?** It wins 6 of 10 seasons by 0.002 GS, and the range straddles zero.
+  (In round 2, on 2013-14 data, it won 9 of 10 by 0.012.) Shipping it means running XGBoost in the browser build or serving it
   from the API, for a gain no reader would see.
-- **Selection.** On every player with 100+ minutes (3,916 rows) the ranking holds: blend 1.90,
-  app 1.91.
-- **Bias.** The old app ran 0.41 GS low on average; ridge runs 0.03 low.
+- **Selection.** On every player with 100+ minutes (3,916 rows) the ranking holds: blend 1.89,
+  app 1.90.
+- **Bias.** The old app ran 0.41 GS low on average; ridge runs 0.08 low.
 - In the app, the miss on 2025-26 is 1.99 GS (old model 2.19, repeat last season 2.35), and the
   80% range catches 79% of players across seasons.
 
 ## Team wins
 
-180 team-seasons in the seasons the app replays (2018-19, 2021-22 to 2025-26). The in-season
-target scores each team at 10, 20, 30, 41 and 60 games (900 forecasts).
+480 team-seasons in 16 of the seasons the app replays (2007-08 to 2025-26, less the short ones).
+The in-season target scores each team at 10, 20, 30, 41 and 60 games (2,400 forecasts). Until
+round 3 this was 180 team-seasons in six seasons.
 
-**Preseason: tie.** Random forest (7.57) and XGBoost (7.64) are level with the app (7.60); the
-linear models and GLM now trail it. Six seasons can't separate them. Also tried: adding roster
-experience, youth, last season's win% or margin to the prior. None helped, so the prior is
-unchanged.
+**Preseason: a challenger wins.** Ridge on six inputs 7.38, OLS 7.43 and the binomial GLM 7.44
+against the app's 7.51; random forest (7.85) and XGBoost (7.75) trail it. Only the ridge's range
+clears zero (above). On six seasons, round 2 found random forest level with the app and no gain from
+the extra inputs.
 
 **In season: the app is best.** Its Bayesian update of a preseason prior with results so far
-leads from 20 games on and ties random forest at 10:
+leads at every checkpoint:
 
-| After    |  App | Random forest | Pace |
-| -------- | ---: | ------------: | ---: |
-| 10 games | 6.15 |          6.13 | 9.31 |
-| 20 games | 5.36 |          5.56 | 6.40 |
-| 30 games | 4.59 |          4.77 | 5.12 |
-| 41 games | 3.77 |          4.15 | 3.93 |
-| 60 games | 2.35 |          2.53 | 2.55 |
+| After    |  App | Best challenger (GLM) | Pace |
+| -------- | ---: | --------------------: | ---: |
+| 10 games | 5.91 |                  6.10 | 9.30 |
+| 20 games | 4.97 |                  4.98 | 6.43 |
+| 30 games | 4.26 |                  4.28 | 5.23 |
+| 41 games | 3.55 |                  3.66 | 3.94 |
+| 60 games | 2.17 |                  2.28 | 2.35 |
 
 The app knows the remaining schedule, home edge and opponent strength. A learner on season-level
 summaries doesn't.
@@ -137,12 +168,16 @@ Every team, scored only on seasons with at least three seasons of outcomes known
 
 | Model                          | Next season | 2 out | 3 out |
 | ------------------------------ | ----------: | ----: | ----: |
-| **App: margin + roster years** |    **7.95** |  9.27 |  9.75 |
-| OLS, 5 features                |        8.01 |  9.19 |  9.83 |
-| Ridge, 5 features              |        8.11 |  9.22 |  9.74 |
-| Average of ridge + XGBoost     |        8.12 |  9.22 |  9.64 |
+| **App: margin + roster years** |    **7.94** |  9.23 |  9.75 |
+| OLS, 5 features                |        8.01 |  9.17 |  9.84 |
+| Ridge, 5 features              |        8.11 |  9.21 |  9.74 |
+| Average of ridge + XGBoost     |        8.14 |  9.22 |  9.65 |
 | Old app: win% carried forward  |        8.13 |  9.94 | 10.26 |
 | .500 for everyone              |       10.14 | 10.15 | 10.12 |
+
+Still fitted from 2013-14 on, as in the app: before that, years in the league are unknown for
+veterans drafted before 2003. Round 3 moved these by under 0.05, because a player's first season
+in the data now reaches back to 2001-02.
 
 - The app is best next season and within noise of the best at two and three seasons out, where
   the old model was beaten with 95% confidence.
@@ -166,13 +201,14 @@ Score-seasons over the first four seasons (Game Score × share of 82 games, summ
 
 ## Caveats
 
-- One data source (BallDontLie box scores via the NBA Analytics database), 2013-14 onward. Game
-  Score is the target because it's what the app projects. It isn't a full measure of value.
-- 2019-20 and 2020-21 were short seasons. They're left out of the preseason and in-season team
-  targets. Player and future-record targets are per game or win%, so they stay in.
+- One data source (BallDontLie box scores via the NBA Analytics database), 2001-02 onward (2013-14
+  until round 3). Game Score is the target because it's what the app projects. It isn't a full
+  measure of value.
+- 2011-12, 2019-20 and 2020-21 were short seasons. They're left out of the preseason and in-season
+  team targets. Player and future-record targets are per game or win%, so they stay in.
 - **The player model was chosen with these test seasons in view.** The 14 extra inputs and the
   penalty were picked after round 1, so the app's 0.01 edge over round 1's 33-input ridge is
   partly selection. The 0.23 gain over the old model isn't: every reasonable challenger family
   gets most of it.
-- Fewer seasons for the team targets (5 to 9) make those ranges wide. "Tie" there means the data
+- Fewer seasons for the future-record targets (5 to 9) make those ranges wide. "Tie" there means the data
   can't tell, not that the models are the same.

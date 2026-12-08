@@ -26,22 +26,34 @@ TS_PLAYERS = {
 # The app's ridge projection (ridge.ts), per season: the same table ridge.test.ts checks the
 # TypeScript against.
 TS_RIDGE = {
-    2016: 1.8058,
-    2017: 1.8292,
-    2018: 1.7483,
-    2019: 1.8913,
-    2020: 1.9161,
-    2021: 1.7493,
-    2022: 1.7761,
-    2023: 1.7210,
-    2024: 1.6693,
-    2025: 1.9918,
+    2004: 1.9640,
+    2005: 1.9571,
+    2006: 1.8949,
+    2007: 1.8302,
+    2008: 1.7203,
+    2009: 1.7894,
+    2010: 1.8811,
+    2011: 1.7236,
+    2012: 1.6665,
+    2013: 1.8531,
+    2014: 1.5736,
+    2015: 1.6870,
+    2016: 1.7650,
+    2017: 1.7818,
+    2018: 1.7105,
+    2019: 1.8683,
+    2020: 1.8999,
+    2021: 1.7362,
+    2022: 1.7556,
+    2023: 1.7236,
+    2024: 1.6755,
+    2025: 1.9870,
 }
 
 # MAE in wins of the app's season forecast replayed at each checkpoint (games played per team),
 # as the trade hub's /lab page shows it to one decimal (docs/evals/season-sim-v1.md). The app
 # averages 400 simulated runs; this is the exact expectation, so allow the rounding.
-TS_REPLAY = {0: 7.6, 10: 6.1, 20: 5.4, 30: 4.6, 41: 3.8, 60: 2.3}
+TS_REPLAY = {0: 7.5, 10: 5.9, 20: 5.0, 30: 4.3, 41: 3.6, 60: 2.2}
 
 
 @pytest.fixture(scope="module")
@@ -111,6 +123,20 @@ def test_models_never_train_on_the_season_they_predict():
     )
     assert len(seen) == 8
     assert all(last < t[0] and len(t) == 1 for last, t in seen)
+
+
+def test_a_season_is_scored_once_there_are_two_to_train_on():
+    # Tuned learners hold the latest training season out: with one, they'd fit on nothing.
+    seen = []
+
+    def spy(train, test):
+        seen.append(test.season.iloc[0])
+        return np.zeros(len(test))
+
+    rolling_origin(
+        _toy(), [Model("spy", "baseline", spy)], truth="y", test_seasons=range(2011, 2020)
+    )
+    assert seen == list(range(2012, 2020))
 
 
 def test_k_ahead_targets_train_only_on_outcomes_known_at_forecast_time():

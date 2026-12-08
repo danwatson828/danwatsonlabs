@@ -27,8 +27,12 @@ RATE_STATS = [
     "fgm",
     "ftm",
 ]
-#: 2019-20 stopped for COVID-19 and 2020-21 was 72 games: the app leaves them out of season fits.
-SHORT = {2019, 2020}
+#: Short seasons the app leaves out of season fits: 2011-12 was 66 games after the lockout,
+#: 2019-20 stopped for COVID-19 and 2020-21 was 72 games.
+SHORT = {2011, 2019, 2020}
+#: First season of the roster-years fit (the app's HISTORY_FROM in experience.ts): draft records
+#: start in 2003, so years in the league are exact for most rotations only from about 2013.
+YEARS_FROM = 2013
 
 
 def game_score(d) -> np.ndarray | float:

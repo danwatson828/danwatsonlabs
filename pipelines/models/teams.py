@@ -24,6 +24,7 @@ from models import learners as L
 from models.data import (
     RATE_STATS,
     SHORT,
+    YEARS_FROM,
     drafted,
     game_score,
     games,
@@ -32,7 +33,7 @@ from models.data import (
     years_in,
 )
 from models.harness import Model, Result, rolling_origin
-from models.players import PRIOR_MINUTES, WEIGHTS, app_predictions, league_rates
+from models.players import PRIOR_MINUTES, WEIGHTS, app_predictions, first_backtest, league_rates
 
 CHECKPOINTS = [10, 20, 30, 41, 60]
 ROTATION = 8
@@ -80,12 +81,16 @@ def final_srs(season: int) -> dict[str, float]:
     return _FINAL[season]
 
 
+def recent_full(season: int) -> list[int]:
+    """The five full seasons before `season`, for the spread and the drift (the app's recentFull):
+    margins have widened with scoring."""
+    return [s for s in full_seasons() if s < season][-5:]
+
+
 def game_sd_before(season: int) -> float:
     ss = n = 0.0
     count = 0
-    for s in full_seasons():
-        if s >= season:
-            continue
+    for s in recent_full(season):
         r = final_srs(s)
         e = edge_before(s + 1)
         for _, h, a, hs, as_ in games()[s]:
@@ -117,9 +122,7 @@ def drift_before(season: int) -> float:
     sd = game_sd_before(season)
     ss = sampling = 0.0
     n = 0
-    for s in full_seasons():
-        if s >= season:
-            continue
+    for s in recent_full(season):
         before, after = split_at(games()[s], 41)
         a, b = srs(before, edge), srs(after, edge)
         n1 = 2 * len(before) / len(a)
@@ -135,10 +138,12 @@ def drift_before(season: int) -> float:
 # ── Rosters ────────────────────────────────────────────────────────────────────────────────
 
 
-def roster_strength(first: int = 2016, last: int = 2025) -> pd.DataFrame:
+def roster_strength(first: int | None = None, last: int = 2025) -> pd.DataFrame:
     """Each team-season's top-8 projected Game Score (the app's projections: ridge where a player
     had games the season before, else 3-2-1; players placed on the team they played most for that
     season), centered on the season's league average."""
+    if first is None:
+        first = first_backtest()
     lines = player_lines()
     app = app_predictions(first, last)
     by = {(r.id, r.season): r for r in lines.itertuples(index=False)}
@@ -232,6 +237,9 @@ def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
     out = []
     seasons = [s for s in full_seasons() if s in set(points.season)]
     for t in seasons:
+        # A season needs a full one before it for the home edge and one game's spread.
+        if not any(x < t for x in full_seasons()):
+            continue
         # Production needs a prior fitted on two full seasons before; earlier seasons only train
         # the challengers, which use raw inputs.
         fitted = len([s for s in seasons if s < t]) >= 2
@@ -428,7 +436,9 @@ LATER_FEATURES = ["winpct", "margin", "net", "exp", "youth"]
 
 def build_later_rows(lags=(1, 2, 3)) -> pd.DataFrame:
     ts = team_seasons().rename(columns={"abbreviation": "team"})
-    ts = ts[ts.gp > 0].assign(winpct=lambda d: d.wins / d.gp, net=lambda d: d.netRating)
+    ts = ts[(ts.gp > 0) & (ts.season >= YEARS_FROM)].assign(
+        winpct=lambda d: d.wins / d.gp, net=lambda d: d.netRating
+    )
     exp = experience()
     base = ts.merge(exp, on=["team", "season"], how="inner")[["team", "season", *LATER_FEATURES]]
     later = ts[["team", "season", "winpct"]].rename(columns={"season": "target", "winpct": "later"})

@@ -25,6 +25,9 @@ const TONE = { replace: "low", keep: "good", tie: undefined } as const;
 const two = (n: number | undefined) => (n === undefined ? "–" : n.toFixed(2));
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(2)}`;
 
+/** Targets where a challenger beats the app outright, still to replace. */
+const OPEN = BAKEOFF.filter((t) => t.verdict === "replace");
+
 export default function BakeoffPage() {
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
@@ -39,6 +42,8 @@ export default function BakeoffPage() {
           comes with a 95% range so luck can&apos;t pass for skill. The first run found the player
           projection, the draft slot curve and the multi-season record forecast losing; each was
           replaced with the winner and raced again, its old version kept as a row below.
+          {OPEN.length > 0 &&
+            ` Still open: ${OPEN.map((t) => `“${shortTitle(t)}”`).join(" and ")}. A challenger now wins there on the longer history, and replacing the app's model is the next change.`}
         </p>
       </div>
 
