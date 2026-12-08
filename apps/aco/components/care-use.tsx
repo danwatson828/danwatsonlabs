@@ -80,6 +80,12 @@ function MetricCard({
           <span className="font-semibold text-ink">{showCare(metric.format, row.expected)}</span>.
         </p>
       )}
+      {row.market !== null && (
+        <p className="mt-2 text-footer text-muted-foreground">
+          ACOs with patients and a market like its own use{" "}
+          <span className="font-semibold text-ink">{showCare(metric.format, row.market)}</span>.
+        </p>
+      )}
       {row.caveat && <p className="mt-2 text-footer text-low">{row.caveat}</p>}
       {known > 1 && (
         <div className="mt-3">

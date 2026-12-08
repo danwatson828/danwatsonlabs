@@ -87,9 +87,11 @@ describe("the case study's numbers", () => {
   });
   it("says which local market measures passed, and how narrowly two failed", () => {
     const { measures, ownShare } = marketProof;
-    expect(measures).toHaveLength(5);
+    // Part 1's five, then part 2's five settings under the same rules.
+    expect(measures).toHaveLength(10);
     expect(measures.every((m) => Object.values(m.result.rules).every(Boolean))).toBe(true);
-    expect(measures.filter((m) => m.result.shown)).toHaveLength(3);
+    expect(measures.slice(0, 5).filter((m) => m.result.shown)).toHaveLength(3);
+    expect(measures.filter((m) => m.result.shown)).toHaveLength(7);
     const kept = (k: string) => {
       const r = measures.find((m) => m.key === k)!.result;
       return (r.slope_without_itself.estimate / r.slope.estimate).toFixed(3);

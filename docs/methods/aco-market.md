@@ -125,13 +125,13 @@ Part 1 asked whether a market says anything. Owners ask something else: _against
 
 Spending by setting, from the same county file, actual (not standardized) Medicare payments per person:
 
-| ACO measure (results file)               | County measure       |
-| ---------------------------------------- | -------------------- |
+| ACO measure (results file)                | County measure       |
+| ----------------------------------------- | -------------------- |
 | Acute hospital spend (`CapAnn_INP_S_trm`) | `IP_MDCR_PYMT_PC`    |
-| Nursing-facility spend (`CapAnn_SNF`)    | `SNF_MDCR_PYMT_PC`   |
-| Hospital outpatient spend (`CapAnn_OPD`) | `OP_MDCR_PYMT_PC`    |
-| Home health spend (`CapAnn_HHA`)         | `HH_MDCR_PYMT_PC`    |
-| Hospice spend (`CapAnn_HSP`)             | `HOSPC_MDCR_PYMT_PC` |
+| Nursing-facility spend (`CapAnn_SNF`)     | `SNF_MDCR_PYMT_PC`   |
+| Hospital outpatient spend (`CapAnn_OPD`)  | `OP_MDCR_PYMT_PC`    |
+| Home health spend (`CapAnn_HHA`)          | `HH_MDCR_PYMT_PC`    |
+| Hospice spend (`CapAnn_HSP`)              | `HOSPC_MDCR_PYMT_PC` |
 
 Each runs through rules 1 to 11 above, unchanged, and is shown only if it passes them all.
 
@@ -163,27 +163,27 @@ Run once, with the rules above unchanged. Numbers: `data/aco/model_results.json`
 
 **More measures.** Four of the five settings pass rules 1 to 11.
 
-| Measure                   | Composition → with market, PY2022 / 23 / 24 | Slope | Without itself   | Verdict                                       |
-| ------------------------- | ------------------------------------------- | ----- | ---------------- | --------------------------------------------- |
-| Acute hospital spend      | 0.34 → 0.58 / 0.40 → 0.59 / 0.37 → 0.58      | 0.58  | 0.41             | Fails rule 9, like total spend                |
-| Nursing-facility spend    | 0.60 → 0.82 / 0.63 → 0.83 / 0.58 → 0.83      | 0.75  | 0.65             | Passes. No split. A year old is fine          |
-| Hospital outpatient spend | 0.24 → 0.71 / 0.25 → 0.70 / 0.23 → 0.69      | 1.09  | 0.95             | Passes. May be split. A year old is fine      |
-| Home health spend         | 0.18 → 0.75 / 0.22 → 0.72 / 0.20 → 0.82      | 0.88  | 0.83             | Passes. May be split. A year old is fine      |
-| Hospice spend             | 0.29 → 0.67 / 0.36 → 0.68 / 0.35 → 0.65      | 0.96  | 0.73             | Passes. May be split. A year old is fine      |
+| Measure                   | Composition → with market, PY2022 / 23 / 24 | Slope | Without itself | Verdict                                  |
+| ------------------------- | ------------------------------------------- | ----- | -------------- | ---------------------------------------- |
+| Acute hospital spend      | 0.34 → 0.58 / 0.40 → 0.59 / 0.37 → 0.58     | 0.58  | 0.41           | Fails rule 9, like total spend           |
+| Nursing-facility spend    | 0.60 → 0.82 / 0.63 → 0.83 / 0.58 → 0.83     | 0.75  | 0.65           | Passes. No split. A year old is fine     |
+| Hospital outpatient spend | 0.24 → 0.71 / 0.25 → 0.70 / 0.23 → 0.69     | 1.09  | 0.95           | Passes. May be split. A year old is fine |
+| Home health spend         | 0.18 → 0.75 / 0.22 → 0.72 / 0.20 → 0.82     | 0.88  | 0.83           | Passes. May be split. A year old is fine |
+| Hospice spend             | 0.29 → 0.67 / 0.36 → 0.68 / 0.35 → 0.65     | 0.96  | 0.73           | Passes. May be split. A year old is fine |
 
 Part 1's five measures came out exactly as before.
 
 **Expected for its patients and its market.** Four of seven pass.
 
-| Measure                   | R² (95% low) | Travels | Slope | Worst group, off by        | PY2025  | Verdict                     |
-| ------------------------- | ------------ | ------- | ----- | -------------------------- | ------- | --------------------------- |
-| Admissions                | 0.64 (0.55)  | 0.65    | 0.96  | under 65, 1.9%             | 0.55, passes | Shown, PY2022–25       |
-| Nursing-facility stays    | 0.75 (0.71)  | 0.75    | 0.98  | institutionalized, 4.6%    | 0.70, passes | Shown, PY2022–25       |
-| Nursing-facility days     | 0.75 (0.72)  | 0.75    | 0.99  | institutionalized, 1.1%    | Not allowed (rule 8) | Shown, PY2022–24 |
-| Outpatient spend          | 0.70 (0.65)  | 0.69    | 0.99  | institutionalized, 4.1%    | 0.67, passes | Shown, PY2022–25       |
-| Nursing-facility spend    | 0.83 (0.80)  | 0.84    | 0.99  | institutionalized, 5.2%    | —       | Fails E4 and E6             |
-| Home health spend         | 0.76 (0.69)  | 0.81    | 0.97  | institutionalized, 6.2%    | —       | Fails E4 and E6             |
-| Hospice spend             | 0.67 (0.62)  | 0.67    | 0.98  | dual, 6.7%                 | —       | Fails E4 and E6             |
+| Measure                | R² (95% low) | Travels | Slope | Worst group, off by     | PY2025               | Verdict          |
+| ---------------------- | ------------ | ------- | ----- | ----------------------- | -------------------- | ---------------- |
+| Admissions             | 0.64 (0.55)  | 0.65    | 0.96  | under 65, 1.9%          | 0.55, passes         | Shown, PY2022–25 |
+| Nursing-facility stays | 0.75 (0.71)  | 0.75    | 0.98  | institutionalized, 4.6% | 0.70, passes         | Shown, PY2022–25 |
+| Nursing-facility days  | 0.75 (0.72)  | 0.75    | 0.99  | institutionalized, 1.1% | Not allowed (rule 8) | Shown, PY2022–24 |
+| Outpatient spend       | 0.70 (0.65)  | 0.69    | 0.99  | institutionalized, 4.1% | 0.67, passes         | Shown, PY2022–25 |
+| Nursing-facility spend | 0.83 (0.80)  | 0.84    | 0.99  | institutionalized, 5.2% | —                    | Fails E4 and E6  |
+| Home health spend      | 0.76 (0.69)  | 0.81    | 0.97  | institutionalized, 6.2% | —                    | Fails E4 and E6  |
+| Hospice spend          | 0.67 (0.62)  | 0.67    | 0.98  | dual, 6.7%              | —                    | Fails E4 and E6  |
 
 The three failures are all fairness: the model's errors are not even across ACOs that serve many dual-eligible or institutionalized people. Nursing-facility spend missed by 0.2 points. It stays a failure; its county ratio is still shown.
 

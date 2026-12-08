@@ -3,7 +3,15 @@ import { calculatePayment, riskRule } from "@dwl/mssp-rules";
 import { OpportunityTab } from "@/components/opportunity-tab";
 import { engineMatches, scenarioBaseline } from "@/lib/baseline";
 import type { Closing } from "@/lib/closing";
-import { caseMixOf, ED_COST, GROSS_MODELS, models, performanceRows, upsideOf } from "@/lib/data";
+import {
+  caseMixOf,
+  ED_COST,
+  GROSS_MODELS,
+  marketOf,
+  models,
+  performanceRows,
+  upsideOf,
+} from "@/lib/data";
 import { load, tabMetadata, type AcoParams } from "../load";
 
 export const generateStaticParams = () => [];
@@ -13,6 +21,15 @@ export const generateMetadata = (props: AcoParams) =>
     "Opportunity",
     "The levers that would raise its savings, what they're worth under the program's rules, and what the work would cost.",
   );
+
+/** Part 2's expected rates, under the Opportunity tab's metric names. */
+function marketTargets(e: ReturnType<typeof marketOf>["expected"]) {
+  const out: Partial<Record<"admissions" | "snf_discharges" | "snf_length_of_stay", number>> = {};
+  if (e.admissions !== undefined) out.admissions = e.admissions;
+  if (e.snf_discharges !== undefined) out.snf_discharges = e.snf_discharges;
+  if (e.snf_length_of_stay !== undefined) out.snf_length_of_stay = e.snf_length_of_stay;
+  return out;
+}
 
 export default async function Opportunity(props: AcoParams) {
   const found = await load(props);
@@ -42,6 +59,7 @@ export default async function Opportunity(props: AcoParams) {
       yearly={models.yearly_change}
       closing={models.gap_closing as unknown as Closing}
       riskWhy={riskWhy}
+      market={marketTargets(marketOf(aco.aco_id, year).expected)}
     />
   );
 }

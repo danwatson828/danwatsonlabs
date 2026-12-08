@@ -1,5 +1,14 @@
 export type MarketKey =
-  "admissions" | "snf_discharges" | "snf_length_of_stay" | "ed_visits" | "spend_total";
+  | "admissions"
+  | "snf_discharges"
+  | "snf_length_of_stay"
+  | "ed_visits"
+  | "spend_total"
+  | "spend_inpatient_short_term"
+  | "spend_snf"
+  | "spend_outpatient"
+  | "spend_home_health"
+  | "spend_hospice";
 
 export const MARKET_LABELS: Record<MarketKey, string> = {
   admissions: "Admissions",
@@ -7,6 +16,11 @@ export const MARKET_LABELS: Record<MarketKey, string> = {
   snf_length_of_stay: "Nursing-facility length of stay",
   ed_visits: "ER visits",
   spend_total: "Total spend",
+  spend_inpatient_short_term: "Acute hospital spending",
+  spend_snf: "Nursing-facility spending",
+  spend_outpatient: "Hospital outpatient spending",
+  spend_home_health: "Home health spending",
+  spend_hospice: "Hospice spending",
 };
 
 /** The results-file columns behind each ACO rate. */
@@ -16,6 +30,36 @@ export const MARKET_FIELDS: Record<MarketKey, string> = {
   snf_length_of_stay: "SNF_LOS",
   ed_visits: "P_EDV_Vis",
   spend_total: "ABtotExp",
+  spend_inpatient_short_term: "CapAnn_INP_S_trm",
+  spend_snf: "CapAnn_SNF",
+  spend_outpatient: "CapAnn_OPD",
+  spend_home_health: "CapAnn_HHA",
+  spend_hospice: "CapAnn_HSP",
+};
+
+/** The county file's columns, for the source line. */
+export const COUNTY_FIELDS: Record<MarketKey, string> = {
+  admissions: "IP_CVRD_STAYS_PER_1000_BENES",
+  snf_discharges: "SNF_CVRD_STAYS_PER_1000_BENES",
+  snf_length_of_stay: "SNF_CVRD_DAYS_PER_1000_BENES ÷ SNF_CVRD_STAYS_PER_1000_BENES",
+  ed_visits: "ER_VISITS_PER_1000_BENES",
+  spend_total: "TOT_MDCR_PYMT_PC",
+  spend_inpatient_short_term: "IP_MDCR_PYMT_PC",
+  spend_snf: "SNF_MDCR_PYMT_PC",
+  spend_outpatient: "OP_MDCR_PYMT_PC",
+  spend_home_health: "HH_MDCR_PYMT_PC",
+  spend_hospice: "HOSPC_MDCR_PYMT_PC",
+};
+
+/** Settings with a price in the county file: paid over standardized. */
+export type PriceKey = "total" | "inpatient" | "snf" | "outpatient" | "home_health" | "hospice";
+export const PRICE_LABELS: Record<PriceKey, string> = {
+  total: "All care",
+  inpatient: "Hospital stays",
+  snf: "Nursing facilities",
+  outpatient: "Hospital outpatient",
+  home_health: "Home health",
+  hospice: "Hospice",
 };
 
 /** Why an ACO has no figure. Decided by the pipeline, worded here. */
@@ -34,7 +78,11 @@ export interface MarketYear {
   market_year: number;
   aco_id: string[];
   own_share: number[];
-  measures: Partial<Record<MarketKey, { aco: number[]; market: number[] }>>;
+  /** Null where under 90% of the ACO's person-years are in counties with that rate. */
+  measures: Partial<Record<MarketKey, { aco: (number | null)[]; market: (number | null)[] }>>;
+  /** Part 2: the rate typical of ACOs with patients and a market like its own, in its own units. */
+  expected: Partial<Record<MarketKey, (number | null)[]>>;
+  prices: Partial<Record<PriceKey, (number | null)[]>>;
   missing: Record<string, NoFigure>;
 }
 
@@ -52,6 +100,12 @@ export interface LocalMarket {
   /** Share of its counties' Original Medicare people who are the ACO's own. */
   ownShare: number | null;
   reason: NoFigure | null;
+  /** This ACO's part-2 expected rates, where they passed. */
+  expected: Partial<Record<MarketKey, number>>;
+  /** This ACO's ratios, where covered. */
+  mine: Partial<Record<MarketKey, Ratios>>;
+  /** Medicare's prices in its counties against the country: paid over standardized. */
+  prices: Partial<Record<PriceKey, number>>;
 }
 
 export function localMarket(
@@ -60,25 +114,45 @@ export function localMarket(
   nameOf: (id: string) => string,
 ): LocalMarket {
   const i = t.aco_id.indexOf(id);
+  const keys = (Object.keys(MARKET_LABELS) as MarketKey[]).filter((k) => k in t.measures);
+  const pick = <K extends string>(cols: Partial<Record<K, (number | null)[]>>) =>
+    i < 0
+      ? {}
+      : (Object.fromEntries(
+          Object.entries(cols).flatMap(([k, v]) => {
+            const x = (v as (number | null)[])[i];
+            return x == null ? [] : [[k, x]];
+          }),
+        ) as Partial<Record<K, number>>);
+  const mine: Partial<Record<MarketKey, Ratios>> = {};
+  if (i >= 0) {
+    for (const k of keys) {
+      const aco = t.measures[k]!.aco[i];
+      const market = t.measures[k]!.market[i];
+      if (aco != null && market != null) mine[k] = { aco, market };
+    }
+  }
   return {
     marketYear: t.market_year,
-    keys: (Object.keys(MARKET_LABELS) as MarketKey[]).filter((k) => k in t.measures),
+    keys,
     ids: t.aco_id,
     names: t.aco_id.map(nameOf),
     rates: t.measures,
     ownShare: i < 0 ? null : t.own_share[i]!,
     reason: i < 0 ? t.missing[id]! : null,
+    expected: pick(t.expected ?? {}),
+    mine,
+    prices: pick(t.prices ?? {}),
   };
 }
 
-/** One measure, a row an ACO. */
+/** One measure, a row an ACO, leaving out ACOs not covered for it. */
 export const ratiosOf = (m: Pick<LocalMarket, "ids" | "names" | "rates">, key: MarketKey) =>
-  m.ids.map((id, i) => ({
-    id,
-    name: m.names[i]!,
-    aco: m.rates[key]!.aco[i]!,
-    market: m.rates[key]!.market[i]!,
-  }));
+  m.ids.flatMap((id, i) => {
+    const aco = m.rates[key]!.aco[i];
+    const market = m.rates[key]!.market[i];
+    return aco == null || market == null ? [] : [{ id, name: m.names[i]!, aco, market }];
+  });
 
 interface Slope {
   estimate: number;

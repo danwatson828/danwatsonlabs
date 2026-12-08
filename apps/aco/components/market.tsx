@@ -78,8 +78,13 @@ function Panel({
     ];
     // -1 to 1, typical at 0.
     const along = (r: number, half: number) => Math.min(1, Math.max(-1, Math.log(r) / half));
-    const x = (r: number) => PAD.left + ((along(r, hx) + 1) / 2) * (width - PAD.left - PAD.right);
-    const y = (r: number) => PAD.top + ((1 - along(r, hy)) / 2) * (HEIGHT - PAD.top - PAD.bottom);
+    // Rounded: Math.log can differ in the last digits between the server and the browser,
+    // and an unrounded coordinate would then fail hydration.
+    const px = (v: number) => Math.round(v * 100) / 100;
+    const x = (r: number) =>
+      px(PAD.left + ((along(r, hx) + 1) / 2) * (width - PAD.left - PAD.right));
+    const y = (r: number) =>
+      px(PAD.top + ((1 - along(r, hy)) / 2) * (HEIGHT - PAD.top - PAD.bottom));
     // Outward from typical, so it keeps its label and the rest give way.
     const inside = (half: number, at: (r: number) => number, room: number) =>
       [TICKS.filter((t) => t > 1), TICKS.filter((t) => t < 1).reverse()].reduce<number[]>(

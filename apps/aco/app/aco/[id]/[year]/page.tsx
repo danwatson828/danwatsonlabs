@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { calculatePayment } from "@dwl/mssp-rules";
 import { Fact, History } from "@/components/fact";
+import { Focus } from "@/components/focus";
 import { Scorecard } from "@/components/scorecard";
 import { Term } from "@/components/term";
 import { engineMatches, scenarioBaseline } from "@/lib/baseline";
@@ -16,6 +17,7 @@ import {
   seriesOf,
   upsideOf,
 } from "@/lib/data";
+import { focusLevers } from "@/lib/focus";
 import { compactDollars, dollars, percent, signed } from "@/lib/format";
 import { RULE_TEXT } from "@/lib/payment-text";
 import { median } from "@/lib/peers";
@@ -139,10 +141,10 @@ export default async function Summary(props: AcoParams) {
     },
     {
       tab: "area",
-      title: "Its area",
+      title: "Its market",
       text: market.reason
         ? "There's no county comparison for this ACO."
-        : `Its own use beside the counties it serves, on ${market.keys.length} measures.`,
+        : `Against ACOs with patients and a market like its own, and its counties on ${Object.keys(market.mine).length} measures.`,
     },
   ];
 
@@ -155,7 +157,11 @@ export default async function Summary(props: AcoParams) {
           value={percent(aco.savings_rate)}
           tone={aco.savings_rate < 0 ? "low" : "plain"}
           label={<Term k="savingsRate">Savings rate</Term>}
-          context={`Typical ACO: ${percent(typicalRate)}${rank ? `. ${ordinal(rank.percentile)} percentile among peers` : ""}`}
+          context={
+            rank
+              ? `Typical peer: ${percent(median(rank.peers.map((p) => p.value))!)}. ${ordinal(rank.percentile)} percentile among ${rank.peers.length} with a similar contract`
+              : `Typical ACO: ${percent(typicalRate)}`
+          }
           history={
             <History
               title="Savings rate"
@@ -228,6 +234,22 @@ export default async function Summary(props: AcoParams) {
         Source: CMS {aco.source_file}, PY{year} (BnchmkMinExp, Sav_rate, EarnSaveLoss, QualScore,
         Met_QPS, N_AB_Year_PY). Tap a number for its history; dashed lines are the typical ACO.
       </p>
+
+      {!aco.mid_year_termination && (
+        <section className="mt-14">
+          <h2 className="font-serif text-heading text-ink">Against its own market</h2>
+          <div className="mt-4">
+            <Focus
+              compact
+              levers={focusLevers(aco, market.expected)}
+              market={market}
+              year={year}
+              detailHref={acoHref(id, year, "area")}
+              opportunityHref={acoHref(id, year, "opportunity")}
+            />
+          </div>
+        </section>
+      )}
 
       {care && (
         <Scorecard
