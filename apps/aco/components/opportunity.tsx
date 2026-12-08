@@ -43,6 +43,8 @@ export interface OpportunityProps {
   closing: Closing;
   /** Why the risk lever isn't offered, when it isn't. */
   riskWhy: string;
+  /** Rates typical of ACOs with patients and a market like its own, where that passed its tests. */
+  market: Partial<Record<MetricKey, number>>;
 }
 
 type LeverKey = "admissions" | "snfStays" | "snfLengthOfStay" | "edVisits";
@@ -69,8 +71,13 @@ const LEVERS: { key: LeverKey; metric: MetricKey; ways: string }[] = [
     ways: "Same-day and after-hours appointments and a nurse line, so minor problems don't end up in the ER.",
   },
 ];
-type Preset = "year" | 50 | 75 | 90;
+type Preset = "market" | "year" | 50 | 75 | 90;
 const PRESETS: { at: Preset; label: string; note: string }[] = [
+  {
+    at: "market",
+    label: "Its market",
+    note: "What ACOs with patients and a market like its own use",
+  },
   {
     at: "year",
     label: "One strong year",
@@ -118,9 +125,10 @@ function track(change: number, yearly: { n: number; quantiles: number[] } | unde
 
 export function Opportunity(props: OpportunityProps) {
   const { standings, peerCount, baseline, published, matches, ended, listed } = props;
-  const { ed, observed, yearly, closing, riskWhy } = props;
+  const { ed, observed, yearly, closing, riskWhy, market } = props;
+  const hasMarket = Object.keys(market).length > 0;
   const initial = baseline.payment.quality;
-  const [preset, setPreset] = useState<Preset>(75);
+  const [preset, setPreset] = useState<Preset>(hasMarket ? "market" : 75);
   const [custom, setCustom] = useState<Targets>({});
   const [quality, setQuality] = useState(initial);
   const [risk, setRisk] = useState(0);
@@ -133,13 +141,16 @@ export function Opportunity(props: OpportunityProps) {
     const rate =
       own !== undefined
         ? atPercentile(s, own)
-        : preset === "year"
-          ? s.value * (1 + (yearly[metric]?.quantiles[STRONG_YEAR] ?? 0))
-          : presetRate(s, preset);
+        : preset === "market"
+          ? // Never a target above where it already is.
+            Math.min(s.value, market[metric] ?? s.value)
+          : preset === "year"
+            ? s.value * (1 + (yearly[metric]?.quantiles[STRONG_YEAR] ?? 0))
+            : presetRate(s, preset);
     const change = Math.max(-1, Math.min(1, rate / s.value - 1));
     const target =
       own ??
-      (preset !== "year" && preset > s.percentile ? preset : null) ??
+      (typeof preset === "number" && preset > s.percentile ? preset : null) ??
       percentileRank(
         rate,
         s.peers.map((p) => p.value),
@@ -227,9 +238,9 @@ export function Opportunity(props: OpportunityProps) {
         <div
           role="group"
           aria-label="Target"
-          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
         >
-          {PRESETS.map((p) => (
+          {PRESETS.filter((p) => p.at !== "market" || hasMarket).map((p) => (
             <button
               key={p.at}
               type="button"
@@ -240,7 +251,7 @@ export function Opportunity(props: OpportunityProps) {
               <span className="block font-serif text-2xl text-ink">{p.label}</span>
               <span className="text-footer text-muted-foreground">
                 {p.note}
-                {p.at === "year" ? "" : ` of ${peerCount} peers`}
+                {typeof p.at === "number" ? ` of ${peerCount} peers` : ""}
               </span>
             </button>
           ))}
@@ -275,8 +286,16 @@ export function Opportunity(props: OpportunityProps) {
                     <strong className="text-ink">{show(r.s.metric, r.rate)}</strong> (
                     {ordinal(r.target)} percentile)
                     {r.change !== 0 && <>, {signed(percent(r.change), r.change)}</>}
-                    {r.change === 0 && preset !== "year" && preset <= r.s.percentile && (
+                    {r.change === 0 && typeof preset === "number" && preset <= r.s.percentile && (
                       <>. Already at or past the {ordinal(preset)} percentile</>
+                    )}
+                    {r.change === 0 && preset === "market" && (
+                      <>
+                        .{" "}
+                        {market[r.metric] === undefined
+                          ? "No market-based figure for this one"
+                          : `Already at or below the ${show(r.s.metric, market[r.metric]!)} its market predicts`}
+                      </>
                     )}
                   </p>
                   <input
@@ -334,7 +353,7 @@ export function Opportunity(props: OpportunityProps) {
             {preset === 75 && Object.keys(custom).length === 0 && (
               <p className="mt-3 text-footer text-subtle">
                 {listed === null
-                  ? "The ACO list shows no upside for this ACO, because no ACO serves people similar enough to compare fairly."
+                  ? "The ACO list leaves this ACO's upside blank: no ACO serves people similar enough to check this figure against. Treat it as a contract-only comparison."
                   : Math.abs(listed - result.change) < 1
                     ? "The ACO list shows the same figure."
                     : `The ACO list shows ${signed(compactDollars(listed), listed)}. It uses whichever is smaller: this against similar contracts, or against similar patients.`}

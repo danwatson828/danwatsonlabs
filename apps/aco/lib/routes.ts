@@ -11,7 +11,7 @@ export const ACO_TABS = [
   { slug: "peers", label: "Peers" },
   { slug: "payment", label: "Payment" },
   { slug: "quality", label: "Quality" },
-  { slug: "area", label: "Its area" },
+  { slug: "area", label: "Its market" },
 ] as const;
 export type AcoTab = (typeof ACO_TABS)[number]["slug"];
 

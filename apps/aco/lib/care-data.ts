@@ -15,6 +15,7 @@ import {
   acosIn,
   caseMixOf,
   findAco,
+  marketOf,
   missingReason,
   performanceRows,
   qualityHas,
@@ -48,6 +49,8 @@ export interface CareRow {
   series: SeriesPoint[];
   /** A case-mix model's prediction for people like its own, only where the model passed. */
   expected: number | null;
+  /** What ACOs with patients and a market like its own use, only where part 2 passed. */
+  market: number | null;
   caveat: string | null;
 }
 
@@ -160,6 +163,7 @@ export function careContext(id: string, year: Year): CareContext | null {
   const extras = new Map(acosIn(year).map((r) => [r.aco_id, extraOf(r.aco_id, year)]));
   const none: QualityExtra = { readmissions: null, uamcc: null };
   const expected = performanceRows(year, id).find((r) => r.id === id)?.expected ?? {};
+  const atMarket: Partial<Record<string, number>> = marketOf(id, year).expected;
 
   const statsFor = (
     of: (r: AcoYear) => number | null,
@@ -190,6 +194,7 @@ export function careContext(id: string, year: Year): CareContext | null {
         : seriesOf(id, `care:${m.key}`, (r) => m.of(r, none))
       ).filter((p) => p.period <= period),
       expected: num(expected[m.key as MetricKey]),
+      market: atMarket[m.key] ?? null,
       caveat: m.caveat?.(aco) ?? null,
     };
   });
@@ -201,6 +206,7 @@ export function careContext(id: string, year: Year): CareContext | null {
     stats: statsFor(f.of, null),
     series: [],
     expected: null,
+    market: null,
     caveat: null,
   }));
 

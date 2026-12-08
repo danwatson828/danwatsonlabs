@@ -140,11 +140,48 @@ def test_market_verdicts_match_the_write_up():
         "snf_length_of_stay": (True, True, False),
         "ed_visits": (False, False, False),
         "spend_total": (False, False, False),
+        # Part 2's spending by setting, under the same rules.
+        "spend_inpatient_short_term": (False, False, False),
+        "spend_snf": (True, False, True),
+        "spend_outpatient": (True, True, True),
+        "spend_home_health": (True, True, True),
+        "spend_hospice": (True, True, True),
     }
-    # Everything passed the rules set in advance; the added ones took two away.
+    # Everything passed the rules set in advance; the added ones took three away.
     assert all(all(v["rules"].values()) for v in got.values())
     failed = {m: [k for k, ok in v["added_rules"].items() if not ok] for m, v in got.items()}
-    assert failed["ed_visits"] == failed["spend_total"] == ["without_itself"]
+    for m in ("ed_visits", "spend_total", "spend_inpatient_short_term"):
+        assert failed[m] == ["without_itself"]
+
+
+def test_expected_for_patients_and_market_matches_the_write_up():
+    # docs/methods/aco-market.md, part 2, Results: (shown, may be a year old).
+    got = json.loads((OUT / "model_results.json").read_text())["market"]["expected"]
+    flags = {m: (v["shown"], v["may_lag"]) for m, v in got.items()}
+    assert flags == {
+        "admissions": (True, True),
+        "snf_discharges": (True, True),
+        "snf_length_of_stay": (True, False),
+        "spend_snf": (False, False),
+        "spend_outpatient": (True, True),
+        "spend_home_health": (False, False),
+        "spend_hospice": (False, False),
+    }
+    failed = {m: [k for k, ok in v["rules"].items() if not ok] for m, v in got.items()}
+    for m in ("spend_snf", "spend_home_health", "spend_hospice"):
+        assert failed[m] == ["fair_by_group", "every_split"]
+
+
+def test_market_json_holds_expected_rates_only_where_part_2_passed():
+    tables = json.loads((OUT / "market.json").read_text())
+    for year, t in tables.items():
+        allowed = {"admissions", "snf_discharges", "spend_outpatient"}
+        if year != "2025":
+            allowed.add("snf_length_of_stay")
+        assert set(t["expected"]) == allowed, year
+        for rates in t["expected"].values():
+            assert len(rates) == len(t["aco_id"])
+            assert sum(v is not None for v in rates) > 0.8 * len(rates)
 
 
 COUNTIES = pl.read_parquet(OUT / "county_spend.parquet")

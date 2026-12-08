@@ -43,8 +43,29 @@ describe("an ACO's local market", () => {
 
   // docs/methods/aco-market.md, "What the app may show".
   it.each([
-    [2024, ["admissions", "snf_discharges", "snf_length_of_stay"]],
-    [2025, ["admissions", "snf_discharges"]],
+    [
+      2024,
+      [
+        "admissions",
+        "snf_discharges",
+        "snf_length_of_stay",
+        "spend_snf",
+        "spend_outpatient",
+        "spend_home_health",
+        "spend_hospice",
+      ],
+    ],
+    [
+      2025,
+      [
+        "admissions",
+        "snf_discharges",
+        "spend_snf",
+        "spend_outpatient",
+        "spend_home_health",
+        "spend_hospice",
+      ],
+    ],
   ] as const)("PY%i shows what the method page says", (year, expected) => {
     expect(spot(acosIn(year)[0]!.aco_id, year).keys).toEqual(expected);
   });
@@ -56,9 +77,10 @@ describe("an ACO's local market", () => {
   });
 
   it("says which measures are left out, and why", () => {
-    expect(notShown(verdicts, false)).toEqual({ failed: ["ER visits", "Total spend"], stale: [] });
+    const failed = ["ER visits", "Total spend", "Acute hospital spending"];
+    expect(notShown(verdicts, false)).toEqual({ failed, stale: [] });
     expect(notShown(verdicts, true)).toEqual({
-      failed: ["ER visits", "Total spend"],
+      failed,
       stale: ["Nursing-facility length of stay"],
     });
   });
@@ -121,6 +143,11 @@ describe("what it says in words", () => {
       "nursing-facility length of stay",
       "ER visits",
       "total spend",
+      "acute hospital spending",
+      "nursing-facility spending",
+      "hospital outpatient spending",
+      "home health spending",
+      "hospice spending",
     ]);
   });
 

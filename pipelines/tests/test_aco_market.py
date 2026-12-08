@@ -22,7 +22,23 @@ def county_file(tmp_path, *rows, year="2024"):
     return path
 
 
-def rate(level, place, benes="100", ip="200", ed="600", snf="60", days="1200", spend="10000"):
+SETTINGS = ("IP", "SNF", "OP", "HH", "HOSPC")
+
+
+def rate(
+    level,
+    place,
+    benes="100",
+    ip="200",
+    ed="600",
+    snf="60",
+    days="1200",
+    spend="10000",
+    paid=None,
+    standard=None,
+):
+    """paid / standard: payments per person by setting, as paid and standardized."""
+    paid, standard = paid or {}, standard or {}
     return {
         "YEAR": "2024",
         "BENE_GEO_LVL": level,
@@ -34,6 +50,9 @@ def rate(level, place, benes="100", ip="200", ed="600", snf="60", days="1200", s
         "SNF_CVRD_STAYS_PER_1000_BENES": snf,
         "SNF_CVRD_DAYS_PER_1000_BENES": days,
         "TOT_MDCR_PYMT_PC": spend,
+        "TOT_MDCR_STDZD_PYMT_PC": standard.get("TOT", spend),
+        **{f"{k}_MDCR_PYMT_PC": paid.get(k, "1000") for k in SETTINGS},
+        **{f"{k}_MDCR_STDZD_PYMT_PC": standard.get(k, paid.get(k, "1000")) for k in SETTINGS},
     }
 
 
@@ -224,3 +243,56 @@ def test_the_wrong_year_fails(tmp_path):
 def test_aco_missing_from_the_results_file_fails(tmp_path):
     with pytest.raises(ValueError, match="A9"):
         build(tmp_path, [("A9", "OHIO", "ADAMS", "30")], [rate("County", "OH-Adams")], {"A1": 30})
+
+
+def test_spending_by_setting_is_weighted_by_where_the_acos_people_live(tmp_path):
+    out = build(
+        tmp_path,
+        [("A1", "OHIO", "ADAMS", "30"), ("A1", "OHIO", "ALLEN", "10")],
+        [
+            rate("County", "OH-Adams", paid={"SNF": "800", "HH": "300"}),
+            rate("County", "OH-Allen", paid={"SNF": "1200", "HH": "700"}),
+        ],
+        {"A1": 40},
+    )
+    assert out["market_spend_snf"].to_list() == [900.0]
+    assert out["market_spend_home_health"].to_list() == [400.0]
+
+
+def test_each_setting_maps_to_the_acos_own_spend_column():
+    # Methods, part 2: acute hospital, nursing facility, outpatient, home health, hospice.
+    assert market.MEASURES["spend_inpatient_short_term"] == ("IP_MDCR_PYMT_PC",)
+    assert market.MEASURES["spend_snf"] == ("SNF_MDCR_PYMT_PC",)
+    assert market.MEASURES["spend_outpatient"] == ("OP_MDCR_PYMT_PC",)
+    assert market.MEASURES["spend_home_health"] == ("HH_MDCR_PYMT_PC",)
+    assert market.MEASURES["spend_hospice"] == ("HOSPC_MDCR_PYMT_PC",)
+
+
+def test_price_is_paid_over_standardized_weighted_by_people_not_a_mean_of_ratios(tmp_path):
+    out = build(
+        tmp_path,
+        [("A1", "OHIO", "ADAMS", "30"), ("A1", "OHIO", "ALLEN", "10")],
+        [
+            rate("County", "OH-Adams", paid={"SNF": "1200"}, standard={"SNF": "1000"}),
+            rate("County", "OH-Allen", paid={"SNF": "450"}, standard={"SNF": "500"}),
+        ],
+        {"A1": 40},
+    )
+    # (1200*30 + 450*10) / (1000*30 + 500*10), not the mean of 1.2 and 0.9
+    assert out["price_snf"].to_list() == [pytest.approx(40500 / 35000)]
+    assert out["price_total"].to_list() == [1.0]
+
+
+def test_a_hidden_standardized_payment_lowers_that_prices_coverage_only(tmp_path):
+    out = build(
+        tmp_path,
+        [("A1", "OHIO", "ADAMS", "30"), ("A1", "OHIO", "ALLEN", "10")],
+        [
+            rate("County", "OH-Adams", paid={"HH": "500"}, standard={"HH": "400"}),
+            rate("County", "OH-Allen", paid={"HH": "*"}, standard={"HH": "*"}),
+        ],
+        {"A1": 40},
+    )
+    assert out["price_home_health"].to_list() == [1.25]
+    assert out["covered_price_home_health"].to_list() == [0.75]
+    assert out["covered_price_snf"].to_list() == [1.0]
