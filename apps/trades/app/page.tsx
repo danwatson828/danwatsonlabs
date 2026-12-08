@@ -1,13 +1,25 @@
 import { readable } from "@dwl/cba-rules";
 import Link from "next/link";
+import { Bracket } from "@/components/bracket";
 import { RangeBar } from "@/components/forecast";
 import { TeamLogo } from "@/components/team-mark";
 import { Th } from "@/components/tip";
 import { TitleOdds } from "@/components/title-odds";
+import { TitleRaceChart } from "@/components/title-race-chart";
 import { m1, one, Panel, signed } from "@/components/ui";
+import { ViewTabs } from "@/components/view-tabs";
 import { YourTeam } from "@/components/your-team";
 import { pct, pts } from "@/lib/briefing";
-import { comingUp, stories, teamCards, titleRace, trust } from "@/lib/home";
+import {
+  bracket,
+  comingUp,
+  gamesThatMatter,
+  raceOverSeason,
+  stories,
+  teamCards,
+  titleRace,
+  trust,
+} from "@/lib/home";
 import { TEAMS } from "@/lib/league";
 import { LEAGUE_YEARS } from "@/lib/player-value";
 import { seasonLabel } from "@/lib/players";
@@ -17,8 +29,9 @@ import { AHEAD } from "@/lib/timing";
 const day = (iso: string) => readable(iso).replace(/, \d{4}$/, "");
 
 /**
- * The start screen: the title race first, then your team, what moved, the races, the cap
- * squeeze, and how far to trust each number. Every figure links to where it's worked out.
+ * The start screen: the title race first, then your team, how the race got here and the games
+ * that move it this week, the likeliest bracket and the races, what moved, the cap squeeze, and
+ * how far to trust each number. Every figure links to where it's worked out.
  */
 export default function Home() {
   const race = titleRace();
@@ -95,7 +108,16 @@ export default function Home() {
         />
       </section>
 
-      {/* 3. What moved. */}
+      {/* 3. How the race got here, and what moves it next. */}
+      <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <RaceOverSeason />
+        <GamesThatMatter />
+      </div>
+
+      {/* 4. The playoff picture: the likeliest bracket, then each conference's race. */}
+      <PlayoffPicture />
+
+      {/* 5. What moved. */}
       <section aria-labelledby="moving" className="flex flex-col gap-2">
         <h2 id="moving" className="text-heading font-semibold text-ink">
           What&apos;s moving
@@ -187,14 +209,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. The races. */}
-      <div className="grid gap-3 md:gap-4 xl:grid-cols-2">
-        {(["West", "East"] as const).map((c) => (
-          <Race key={c} conference={c} />
-        ))}
-      </div>
-
-      {/* 5. Money and the calendar. */}
+      {/* 6. Money and the calendar. */}
       <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <CapPressure />
         <Panel
@@ -223,7 +238,7 @@ export default function Home() {
         </Panel>
       </div>
 
-      {/* 6. Everything else in the hub. */}
+      {/* 7. Everything else in the hub. */}
       <section aria-labelledby="tools" className="flex flex-col gap-2">
         <h2 id="tools" className="text-heading font-semibold text-ink">
           Everything in the hub
@@ -346,6 +361,177 @@ function Story({
         {cta} →
       </span>
     </Link>
+  );
+}
+
+/** Title odds week by week since opening night, replayed from each week's results. */
+function RaceOverSeason() {
+  const r = raceOverSeason();
+  const last = r.dates.length - 1;
+  const opened = r.since === 0;
+  return (
+    <section className="panel flex flex-col gap-3 p-3 md:p-4">
+      <div className="flex flex-col gap-1">
+        <p className="label">How the title race got here</p>
+        <h2 className="text-title font-semibold text-balance text-ink">
+          {opened
+            ? `The ${r.leader.name} have led since opening night: ${pct(r.leader.title[0]!)} then, ${pct(r.leader.title[last]!)} now.`
+            : `The ${r.leader.name} took the lead the week of ${day(r.sinceDate)}, up from ${pct(r.leader.title[0]!)} on opening night.`}
+        </h2>
+        {r.climber.code !== r.leader.code && r.gain > 0.005 && (
+          <p className="text-lead text-body">
+            The {r.climber.name} have climbed most among the contenders: up{" "}
+            {Math.round(100 * r.gain)} points since opening night.
+          </p>
+        )}
+      </div>
+      <TitleRaceChart dates={r.dates} lines={r.lines} />
+      <p className="text-footer text-muted-foreground">
+        Each point is the forecast replayed with only the results before that date: the same roster
+        priors and model, so a move is the games, not a change of method.{" "}
+        <Link href="/lab#forecast" className="font-semibold text-ink hover:underline">
+          Method →
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+/** This week's games that move the top-6 race most, each played out both ways. */
+function GamesThatMatter() {
+  const games = gamesThatMatter(4);
+  const top = games[0];
+  const weekday = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  const side = (code: string, win: number, odds: { win: number; loss: number }) => (
+    <li className="grid grid-cols-[1.25rem_2.25rem_2.5rem_minmax(0,1fr)_4.75rem] items-center gap-2">
+      <TeamLogo code={code} size={18} />
+      <Link href={`/team/${code}`} className="text-link font-semibold text-ink hover:underline">
+        {code}
+      </Link>
+      <span className="text-right text-footer tabular-nums text-muted-foreground">{pct(win)}</span>
+      <span className="relative h-2 rounded-full bg-slot" aria-hidden>
+        <span
+          className="absolute inset-y-0 rounded-full bg-series-1/30"
+          style={{ left: `${100 * odds.loss}%`, width: `${100 * (odds.win - odds.loss)}%` }}
+        />
+        <span
+          className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground ring-2 ring-panel"
+          style={{ left: `${100 * odds.loss}%` }}
+        />
+        <span
+          className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-series-1 ring-2 ring-panel"
+          style={{ left: `${100 * odds.win}%` }}
+        />
+      </span>
+      <span className="text-right text-footer tabular-nums text-ink">
+        {pct(odds.loss)} → <span className="font-semibold">{pct(odds.win)}</span>
+      </span>
+    </li>
+  );
+  return (
+    <section className="panel flex flex-col gap-3 p-3 md:p-4">
+      <div className="flex flex-col gap-1">
+        <p className="label">Games that matter this week</p>
+        <h2 className="text-title font-semibold text-balance text-ink">
+          {top
+            ? `${top.awayName} at ${top.homeName}, ${weekday(top.date)}: ${Math.round(100 * top.stakes)} points of top-6 odds ride on it.`
+            : "No games in the coming week."}
+        </h2>
+      </div>
+      {top && (
+        <>
+          <p className="grid grid-cols-[1.25rem_2.25rem_2.5rem_minmax(0,1fr)_4.75rem] gap-2 text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase">
+            <span className="col-span-2">Team</span>
+            <span className="text-right">Win</span>
+            <span className="flex justify-between">
+              <span className="max-sm:hidden">Top-6 odds</span>
+              <span className="flex items-center gap-2 normal-case tracking-normal font-normal">
+                <span className="flex items-center gap-1">
+                  <span className="size-2 rounded-full bg-muted-foreground" /> lose
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="size-2 rounded-full bg-series-1" /> win
+                </span>
+              </span>
+            </span>
+            <span className="text-right">Lose → win</span>
+          </p>
+          <ol className="flex flex-col divide-y">
+            {games.map((g) => (
+              <li key={g.date + g.home} className="flex flex-col gap-1.5 py-2 first:pt-0 last:pb-0">
+                <p className="flex justify-between gap-2 text-footer text-muted-foreground">
+                  <span>
+                    <span className="font-semibold text-ink">{weekday(g.date)}</span> · {g.away} at{" "}
+                    {g.home}
+                  </span>
+                  <span className="tabular-nums">{Math.round(100 * g.stakes)} pts at stake</span>
+                </p>
+                <ul className="flex flex-col gap-1">
+                  {side(g.away, 1 - g.homeWin, g.top6.away)}
+                  {side(g.home, g.homeWin, g.top6.home)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <p className="mt-auto text-footer text-muted-foreground">
+        Each game is played out twice, once each way, over {(2000).toLocaleString("en-US")}{" "}
+        simulated seasons on the same dice, so the gap is the game&apos;s. Win: each team&apos;s
+        chance to win it. Results through {day(SEASON.asOf)}.
+      </p>
+    </section>
+  );
+}
+
+/** The likeliest bracket, with each conference's race a tab away. */
+function PlayoffPicture() {
+  const b = bracket();
+  const c = b.closest;
+  return (
+    <section aria-labelledby="picture" className="panel flex flex-col gap-3 p-3 md:p-4">
+      <div className="flex flex-col gap-1">
+        <p id="picture" className="label">
+          The playoff picture
+        </p>
+        <h2 className="text-title font-semibold text-balance text-ink">
+          If the favorites hold, the {b.championName} beat the {b.runnerUpName} in the Finals (
+          {pct(b.finalsP)}).
+        </h2>
+        <p className="text-lead text-body">
+          The closest first-round series: {c.hiSeed} {c.hi} against {c.loSeed} {c.lo}, {pct(c.p)} to{" "}
+          {pct(1 - c.p)}.
+        </p>
+      </div>
+      <ViewTabs
+        label="Playoff picture"
+        views={[
+          {
+            id: "bracket",
+            label: "Likeliest bracket",
+            content: (
+              <>
+                <Bracket conferences={b.conferences} finals={b.finals} />
+                <p className="text-footer text-muted-foreground">
+                  Seeds by forecast wins (7 and 8 come through the play-in). Each side&apos;s chance
+                  to win the series at today&apos;s strengths, home court to the better seed; the
+                  favorite goes through. One path, not the odds: those are in the title table and
+                  the races.
+                </p>
+              </>
+            ),
+          },
+          { id: "west", label: "West race", content: <Race conference="West" /> },
+          { id: "east", label: "East race", content: <Race conference="East" /> },
+        ]}
+      />
+    </section>
   );
 }
 

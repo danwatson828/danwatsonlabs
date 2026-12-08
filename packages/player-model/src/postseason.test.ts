@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { bestOfSeven, playPostseason, scorePostseason, simulateSeason, STAGES } from "./postseason";
+import {
+  bestOfSeven,
+  chalkBracket,
+  gameSwing,
+  playPostseason,
+  scorePostseason,
+  simulateSeason,
+  STAGES,
+} from "./postseason";
 import { rng } from "./sim";
-import { simulateRest, type Fixture, type SeasonModel, type SeasonTeam } from "./season";
+import {
+  simulateRest,
+  winProbability,
+  type Fixture,
+  type SeasonModel,
+  type SeasonTeam,
+} from "./season";
 
 // Format (NBA Operations, "Play-In Tournament", 2021, permanent from 2023; playoff series
 // 2-2-1-1-1, used in every round since the 2014 Finals):
@@ -200,5 +214,73 @@ describe("scorePostseason", () => {
     expect(title.brier).toBeCloseTo(0.1, 12);
     expect(title.skill).toBeCloseTo(1 - 0.1 / 0.25, 12);
     expect(title.n).toBe(2);
+  });
+});
+
+describe("chalkBracket", () => {
+  // Seeds by projected wins; the better seed has home court; the favorite wins every series.
+  const teams = ["East", "West"].flatMap((conference, c) =>
+    CODES.map((x, i) => ({
+      code: `${conference[0]}${x}`,
+      conference,
+      wins: 60 - 2 * i - c,
+      strength: 8 - i - c / 2,
+    })),
+  );
+  const b = chalkBracket(teams, MODEL);
+  const east = b.conferences.find((c) => c.conference === "East")!;
+
+  it("pairs round 1 as 1 v 8, 4 v 5, 3 v 6, 2 v 7", () => {
+    expect(east.rounds[0]!.map((s) => [s.hiSeed, s.loSeed])).toEqual([
+      [1, 8],
+      [4, 5],
+      [3, 6],
+      [2, 7],
+    ]);
+  });
+
+  it("gives each series its best-of-seven odds at today's strengths", () => {
+    const s = east.rounds[0]![0]!;
+    const hi = teams.find((t) => t.code === s.hi)!.strength;
+    const lo = teams.find((t) => t.code === s.lo)!.strength;
+    const home = winProbability(hi, lo, MODEL.edge, MODEL.gameSd);
+    const away = 1 - winProbability(lo, hi, MODEL.edge, MODEL.gameSd);
+    expect(s.p).toBeCloseTo(bestOfSeven(home, away), 12);
+  });
+
+  it("advances the favorite each round, down to one champion", () => {
+    expect(east.rounds.map((r) => r.length)).toEqual([4, 2, 1]);
+    expect(east.rounds[1]![0]!.hi).toBe("EA");
+    expect(b.finals.hi).toBe("EA"); // more projected wins than the West's best
+    expect(b.champion).toBe("EA");
+  });
+});
+
+describe("gameSwing", () => {
+  const teams = league((i) => 6 - i, 2);
+  const fixtures: Fixture[] = teams.flatMap((h, i) =>
+    teams
+      .filter((_, j) => j !== i && (i + j) % 5 === 0)
+      .map((a) => ["2027-01-02", h.code, a.code] as const),
+  );
+  // A game between two East teams in the middle of the race.
+  const index = fixtures.findIndex(([, h, a]) => h === "EE" && a === "EG");
+
+  it("banks the result it's given and plays the rest", () => {
+    const s = gameSwing(teams, fixtures, MODEL, index, { runs: 500, seed: 2 });
+    expect(s.home).toBe("EE");
+    expect(s.away).toBe("EG");
+    expect(s.ifHomeWins.forecast.teams.find((t) => t.code === "EE")!.wins).toBe(
+      teams.find((t) => t.code === "EE")!.wins + 1,
+    );
+    expect(s.ifAwayWins.forecast.teams.find((t) => t.code === "EG")!.wins).toBe(
+      teams.find((t) => t.code === "EG")!.wins + 1,
+    );
+  });
+
+  it("helps a team's odds when it wins", () => {
+    const s = gameSwing(teams, fixtures, MODEL, index, { runs: 2000, seed: 4 });
+    expect(s.swing.home.top6).toBeGreaterThan(0);
+    expect(s.swing.away.top6).toBeGreaterThan(0);
   });
 });
