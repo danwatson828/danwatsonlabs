@@ -41,7 +41,7 @@ jobs:
 
       # Final games' box scores never change, so they're fetched once and kept between runs.
       - name: Restore ESPN responses
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: pipelines/nba/.cache/espn
           key: espn-${{ github.run_id }}
