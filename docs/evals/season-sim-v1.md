@@ -14,6 +14,12 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
 3. **Drift.** True strength moves during a season: injuries, trades, minutes. Drift is measured as how far ratings move between halves beyond what sampling explains (±2.3), and is added to each team's uncertainty for the rest of the season. Without it, the ranges held only 66–77% of the time.
 4. **Games.** Each run draws every team's strength once, then plays each remaining game: the home team wins with probability Φ((home − away + 1.84) / 12.9). The home edge comes from the three seasons before; it has shrunk since the 2010s.
 5. **Seeds** are by wins within each conference, with ties broken at random. Seeds 1–6 make the playoffs and 7–10 the play-in. There are 10,000 runs and the generator is seeded.
+6. **Playoffs** (from 2026-12-07; `packages/player-model/src/postseason.ts`). After each run's regular season, the postseason is played with the strengths that run drew:
+   - Play-in: 7 hosts 8 and the winner is the 7 seed; 9 hosts 10; the loser of 7-8 hosts the winner of 9-10 for the 8 seed. One game each.
+   - Four rounds of best-of-seven, 2-2-1-1-1, home court to the better seed (the better record in the Finals). A series is decided by its exact win chance from the same game model, not game by game.
+   - The postseason draws from its own random stream, so the regular-season numbers are unchanged (pinned by a test).
+
+   The start screen leads with the resulting title odds, and each conference table shows them. They are **not backtested**: the data has no playoff games yet. Playoff rotations tighten and stars play more minutes. The model doesn't know that, so it may understate teams built around a few stars.
 
 ## Checks (all out of sample)
 
@@ -67,6 +73,8 @@ The calendar page uses this to price waiting. It plays a +1 point change startin
 - `splitAt`, `fitLinear` and `driftBetweenHalves` on constructed data
 - `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
 - a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
+
+`postseason.test.ts` (10 tests): best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, the 7-8 loser's second chance, a team that wins every game always wins the title, and odds that shrink round by round and sum to the slots in each.
 
 ## Next
 

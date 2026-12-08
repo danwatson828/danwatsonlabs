@@ -16,6 +16,7 @@ import {
   type SeasonTeam,
   type Strength,
 } from "@dwl/player-model/season";
+import { simulateSeason, type PostseasonTeam } from "@dwl/player-model/postseason";
 import history from "../../../data/nba/games.json";
 import current from "../../../data/nba/season_games.json";
 import { NBA_TEAMS } from "@/lib/nba-teams";
@@ -281,22 +282,32 @@ for (const t of TEAMS_NOW) {
 export const FIXTURES = UPCOMING;
 export const FORECAST_RUNS = 10_000;
 export const FORECAST_SEED = 2026;
-export const FORECAST: Forecast = simulateRest(TEAMS_NOW, UPCOMING, MODEL, {
+// The regular season is exactly simulateRest's; each run also plays the postseason out.
+const SEASON_SIM = simulateSeason(TEAMS_NOW, UPCOMING, MODEL, {
   runs: FORECAST_RUNS,
   seed: FORECAST_SEED,
 });
+export const FORECAST: Forecast = SEASON_SIM.forecast;
 const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
 
 /** What the roster alone said before the season: every game simulated from the prior. */
-export const PRESEASON: Forecast = simulateRest(
+const PRESEASON_SIM = simulateSeason(
   TEAMS_NOW.map((t) => ({ ...t, wins: 0, losses: 0, strength: t.prior })),
   [...PLAYED.map(([d, h, a]) => [d, h, a] as const), ...UPCOMING],
   { edge: EDGE, gameSd: GAME_SD },
   { runs: FORECAST_RUNS, seed: FORECAST_SEED },
 );
+export const PRESEASON: Forecast = PRESEASON_SIM.forecast;
 const PRE_BY_CODE = new Map(PRESEASON.teams.map((t) => [t.code, t]));
 export const preseasonOf = (code: string) => PRE_BY_CODE.get(code);
 export const forecastOf = (code: string) => BY_CODE.get(code);
+
+/** Playoff and title odds, now and before opening night. */
+export const POSTSEASON: PostseasonTeam[] = SEASON_SIM.postseason;
+const POST_BY_CODE = new Map(POSTSEASON.map((t) => [t.code, t]));
+const PRE_POST_BY_CODE = new Map(PRESEASON_SIM.postseason.map((t) => [t.code, t]));
+export const postseasonOf = (code: string) => POST_BY_CODE.get(code);
+export const preseasonPostseasonOf = (code: string) => PRE_POST_BY_CODE.get(code);
 export const teamNow = (code: string) => NOW.get(code);
 
 /** Rank 1 = best, among all 30, by a number. */

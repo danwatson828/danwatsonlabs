@@ -15,7 +15,14 @@
 }
 
 @theme {
-  /* A working tool, not a brochure: small titles, dense data, numbers that line up. */
+  /* A working tool, not a brochure: small titles, dense data, numbers that line up. The start
+     screen alone gets a larger headline and figures, so its one finding reads first. */
+  --text-hero: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
+  --text-hero--line-height: 1.15;
+  --text-hero--letter-spacing: -0.02em;
+  --text-figure: 1.625rem;
+  --text-figure--line-height: 1.05;
+  --text-figure--letter-spacing: -0.01em;
   --text-title: 1.25rem;
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.01em;
