@@ -164,7 +164,7 @@ export function OverviewPage({ year }: { year: Year }) {
             dots={all.map((r) => ({ id: r.aco_id, name: r.aco_name, value: r.savings_rate }))}
             year={year}
             label={`Savings rates of ${all.length} ACOs in ${year}.`}
-            height={230}
+            height={150}
           />
           <p className="mt-1 text-footer text-subtle">The few past either end sit at the edge.</p>
         </section>

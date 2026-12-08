@@ -45,7 +45,9 @@ export function Swarm({ dots, me, format, marks = [], better, href, label, heigh
     const span = high - low || 1;
     const inner = width - PAD * 2;
     const x = (v: number) => PAD + Math.min(1, Math.max(0, (v - low) / span)) * inner;
-    const r = dots.length > 250 ? 4 : dots.length > 100 ? 4.5 : dots.length > 50 ? 5.5 : 6.5;
+    const base = dots.length > 250 ? 4 : dots.length > 100 ? 4.5 : dots.length > 50 ? 5.5 : 6.5;
+    // A short chart gets smaller dots, so the crowd in the middle still reads as a shape.
+    const r = Math.min(base, Math.max(2.5, height / 40));
     const gap = r * 2 + 0.8;
     const placed: { x: number; y: number; dot: Dot }[] = [];
     let start = 0;
