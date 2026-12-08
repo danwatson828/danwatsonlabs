@@ -7,6 +7,7 @@ import {
   payrollOf,
   scenarioOf,
   SEASONS,
+  strengthOf,
   TEAMS,
   type PlayerCard,
 } from "@/lib/league";
@@ -116,13 +117,12 @@ export function teamView(code: string) {
 
 export type TeamView = NonNullable<ReturnType<typeof teamView>>;
 
-/** Rotation strength: summed projections of each team's top players, ranked. */
+/** Rotation strength: summed projections of each team's top players (rookies at their slot), ranked. */
 export const ROTATION_RANK: Map<string, { total: number; rank: number }> = (() => {
   const totals = TEAMS.map((t) => ({
     code: t.code,
     total: booksOf(t.code)
-      .filter((c) => !c.dead && c.gs !== undefined)
-      .map((c) => c.gs!)
+      .flatMap((c) => (c.dead ? [] : (strengthOf(c) ?? [])))
       .sort((a, b) => b - a)
       .slice(0, ROTATION)
       .reduce((a, b) => a + b, 0),

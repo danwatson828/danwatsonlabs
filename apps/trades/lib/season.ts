@@ -8,9 +8,11 @@ import {
   homeEdge,
   records,
   simulateRest,
+  rotationShift,
   splitAt,
   srs,
   updateStrength,
+  type Absence,
   type Fixture,
   type Forecast,
   type Played,
@@ -32,9 +34,12 @@ import {
 import history from "../../../data/nba/games.json";
 import playoffs from "../../../data/nba/playoffs.json";
 import current from "../../../data/nba/season_games.json";
+import { sameName } from "@dwl/player-model";
+import { booksOf, strengthOf } from "@/lib/league";
 import { NBA_TEAMS } from "@/lib/nba-teams";
 import { SIM_TEAMS, TEAM_POINTS } from "@/lib/model-lab";
 import { RANGE } from "@/lib/players";
+import { INJURY_REPORT } from "@/lib/profiles";
 
 /**
  * The in-season forecast (docs/evals/season-sim-v1.md), fitted and checked at build time:
@@ -44,6 +49,8 @@ import { RANGE } from "@/lib/players";
  */
 
 const CONFERENCE = new Map(NBA_TEAMS.map((t) => [t.code, t.conference as string]));
+/** Divisions, for the tiebreakers: division leaders and division records. */
+const DIVISION = new Map(NBA_TEAMS.map((t) => [t.code, t.division as string]));
 const SEASONS = history.seasons as unknown as Record<string, Played[]>;
 const seasonGames = (s: number) => SEASONS[String(s)] ?? [];
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
@@ -176,6 +183,7 @@ function replay(season: number, at: number): ReplayRow[] {
     return {
       code: p.code,
       conference: CONFERENCE.get(p.code)!,
+      division: DIVISION.get(p.code),
       wins: rec.wins,
       losses: rec.losses,
       strength: updateStrength(
@@ -189,6 +197,7 @@ function replay(season: number, at: number): ReplayRow[] {
   const run = simulateSeason(teams, cut.after, model, {
     runs: REPLAY_RUNS,
     seed: season * 100 + at,
+    played: cut.before,
   });
   const f = run.forecast;
   const preseason = simulateRest(
@@ -240,6 +249,49 @@ export const POSTSEASON_BACKTEST = CHECKPOINTS.map((at) => ({
     })),
   ),
 }));
+
+/**
+ * Do top-heavy teams beat their playoff odds? Playoff rotations shorten and stars play more
+ * minutes, so a team whose strength sits in its top 3 could do better than odds built on the
+ * regular season. Tested on the replayed seasons from 60 games in: each playoff team's rounds
+ * won against the rounds its odds expected, set against its top-3 share of its top-8 projected
+ * Game Score. A slope near zero, inside its noise, means the forecast needs no playoff term.
+ */
+export const ROTATION_CHECK = (() => {
+  const at = CHECKPOINTS.at(-1)!;
+  const rows = REPLAY.filter((r) => r.at === at && SCORED.includes(r.season) && r.reached >= 1).map(
+    (r) => {
+      const p = r.post;
+      const expected = (p.round2 + p.confFinals + p.finals + p.title) / Math.max(p.playoffs, 1e-9);
+      const star = TEAM_POINTS.find((t) => t.season === r.season && t.code === r.code)?.star;
+      return { season: r.season, code: r.code, star, beat: r.reached - 1 - expected };
+    },
+  );
+  const has = rows.filter((r): r is typeof r & { star: number } => r.star !== undefined);
+  const fit = fitLine(
+    has.map((r) => r.star),
+    has.map((r) => r.beat),
+  );
+  const mx = mean(has.map((r) => r.star));
+  const se = fit.residSd / Math.sqrt(has.reduce((a, r) => a + (r.star - mx) ** 2, 0));
+  const sorted = has.toSorted((a, b) => b.star - a.star);
+  const third = Math.round(sorted.length / 3);
+  return {
+    at,
+    n: has.length,
+    seasons: SCORED.length,
+    /** Rounds above odds per 10 points of top-3 share, with its standard error. */
+    per10: fit.b / 10,
+    se10: se / 10,
+    /** Rounds above odds, on average: the most top-heavy third against the least. */
+    heavy: mean(sorted.slice(0, third).map((r) => r.beat)),
+    flat: mean(sorted.slice(-third).map((r) => r.beat)),
+    share: {
+      heavy: mean(sorted.slice(0, third).map((r) => r.star)),
+      flat: mean(sorted.slice(-third).map((r) => r.star)),
+    },
+  };
+})();
 
 /** Each replayed season's champion: its title odds and rank among the 30 at each point. */
 export const CHAMPIONS = SCORED.map((season) => {
@@ -344,6 +396,7 @@ export const TEAMS_NOW: TeamNow[] = SIM_TEAMS.map((t) => {
   return {
     code: t.code,
     conference: t.conference,
+    division: DIVISION.get(t.code),
     wins: rec.wins,
     losses: rec.losses,
     pointsFor: rec.pointsFor,
@@ -361,6 +414,49 @@ for (const t of TEAMS_NOW) {
   t.schedule = mean(opps.map((o) => NOW.get(o)!.strength.mean));
 }
 
+/**
+ * Who's out, and what it costs (docs/evals/season-sim-v1.md, "Injuries"): each player on the
+ * latest injury report listed Out or suspended takes his team's change in strength with him
+ * gone (rotationShift: its top-8 projected Game Score drops and the next man in takes his place)
+ * off every game before his expected return. Day-to-day players are left in: most of them play.
+ * Each absence is costed alone, so two starters out at once cost a little less than they should.
+ */
+export const ABSENCES: (Absence & { name: string; injury: string | null; status: string })[] =
+  INJURY_REPORT.players.flatMap((r) => {
+    if ((r.status !== "Out" && r.status !== "Suspension") || !r.returnDate) return [];
+    if (r.returnDate <= (UPCOMING[0]?.[0] ?? SEASON.asOf)) return [];
+    const teams = [r.team, ...NBA_TEAMS.map((t) => t.code).filter((c) => c !== r.team)];
+    for (const code of teams) {
+      if (!code) continue;
+      const live = booksOf(code).filter((c) => !c.dead);
+      const him = live.find((c) => sameName(c.name, r.name));
+      if (!him) continue;
+      const roster = live.flatMap((c) => {
+        const gs = strengthOf(c);
+        return gs === undefined ? [] : [{ key: c.key, gs }];
+      });
+      const shift = rotationShift(
+        roster,
+        roster.filter((p) => p.key !== him.key),
+        { perGs: PER_GS, playerSd: PLAYER_SD },
+      );
+      return shift.mean < 0
+        ? [
+            {
+              code,
+              until: r.returnDate,
+              delta: shift.mean,
+              name: him.name,
+              injury: r.injury,
+              status: r.status,
+            },
+          ]
+        : [];
+    }
+    return [];
+  });
+export const INJURIES_AS_OF = INJURY_REPORT.asOf;
+
 export const FIXTURES = UPCOMING;
 export const FORECAST_RUNS = 10_000;
 export const FORECAST_SEED = 2026;
@@ -368,6 +464,8 @@ export const FORECAST_SEED = 2026;
 const SEASON_SIM = simulateSeason(TEAMS_NOW, UPCOMING, MODEL, {
   runs: FORECAST_RUNS,
   seed: FORECAST_SEED,
+  played: PLAYED,
+  absences: ABSENCES,
 });
 export const FORECAST: Forecast = SEASON_SIM.forecast;
 const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
@@ -434,6 +532,7 @@ function seasonBefore(date: string, runs: number) {
     return {
       code: t.code,
       conference: t.conference,
+      division: t.division,
       wins: rec.wins,
       losses: rec.losses,
       strength: { mean: post.mean, sd: post.sd },
@@ -447,7 +546,8 @@ function seasonBefore(date: string, runs: number) {
     teams,
     left,
     { edge: EDGE, gameSd: GAME_SD, drift: before.length ? DRIFT : 0 },
-    { runs, seed: FORECAST_SEED },
+    // No injury report from back then: the replayed dates run without absences.
+    { runs, seed: FORECAST_SEED, played: before },
   );
 }
 
@@ -558,6 +658,8 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
       const s = gameSwing(TEAMS_NOW, UPCOMING, MODEL, index, {
         runs: SWING_RUNS,
         seed: FORECAST_SEED,
+        played: PLAYED,
+        absences: ABSENCES,
       });
       const top6 = (run: typeof s.ifHomeWins, code: string) =>
         run.forecast.teams.find((t) => t.code === code)!.playoff;

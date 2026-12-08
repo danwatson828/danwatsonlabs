@@ -19,6 +19,7 @@ import {
   playoffTeams,
   protectedValue,
   simulateDrafts,
+  slotGameScore,
   swapValue,
   type HistoryPick,
   type SeasonRun,
@@ -179,6 +180,46 @@ describe("draftValueCurve: four seasons at market value, net of salary", () => {
       expect(c[i]!.surplus).toBeLessThanOrEqual(c[i - 1]!.surplus + 1e-6);
     for (let i = 31; i < 60; i++)
       expect(c[i]!.surplus).toBeLessThanOrEqual(c[i - 1]!.surplus + 1e-6);
+  });
+});
+
+// The rookie prior: a first-year player has no seasons to project from, so the forecast gives
+// him what players taken at his slot averaged as rookies (docs/evals/season-sim-v1.md).
+describe("slotGameScore: what a slot's players averaged in a season of their careers", () => {
+  const picks = draftData.picks as unknown as HistoryPick[];
+
+  it("is the same line draftValueCurve draws for each season", () => {
+    const curve = draftValueCurve(picks, {
+      worth: () => 0,
+      salary: () => 0,
+      guaranteed: () => false,
+      starter: 10,
+      rotation: 6,
+    });
+    for (const y of [0, 3])
+      expect(slotGameScore(picks, y)).toEqual(curve.map((c) => c.gameScore[y]));
+  });
+
+  it("never rises within a round, and a top pick is worth more than the last first-rounder", () => {
+    const gs = slotGameScore(picks, 0);
+    for (let i = 1; i < 30; i++) expect(gs[i]!).toBeLessThanOrEqual(gs[i - 1]!);
+    for (let i = 31; i < 60; i++) expect(gs[i]!).toBeLessThanOrEqual(gs[i - 1]!);
+    expect(gs[0]!).toBeGreaterThan(2 * gs[29]!);
+  });
+
+  it("out of sample, it misses a rookie's season by less than one average for every slot", () => {
+    const miss = { slot: 0, flat: 0, n: 0 };
+    for (let year = 2010; year <= 2022; year++) {
+      const before = picks.filter((p) => p.year < year);
+      const line = slotGameScore(before, 0);
+      const flat = before.reduce((a, p) => a + p.seasons[0]![1], 0) / before.length;
+      for (const p of picks.filter((x) => x.year === year)) {
+        miss.slot += Math.abs(p.seasons[0]![1] - line[p.pick - 1]!);
+        miss.flat += Math.abs(p.seasons[0]![1] - flat);
+        miss.n++;
+      }
+    }
+    expect(miss.slot / miss.n).toBeLessThan(0.8 * (miss.flat / miss.n));
   });
 });
 

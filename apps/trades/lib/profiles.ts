@@ -1,4 +1,6 @@
 import "server-only";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { gameScore, nameKey } from "@dwl/player-model";
 import {
   percentileOf,
@@ -149,6 +151,51 @@ interface CurrentSource {
  * are estimated from the box scores; ratings, which need lineups, are missing.
  */
 export const CURRENT_SOURCE = (data as { current?: CurrentSource }).current;
+
+/** One player on the league injury report: who, where, and when he's expected back. */
+export interface ReportedInjury {
+  name: string;
+  team?: string;
+  status: string;
+  injury: string | null;
+  returnDate: string | null;
+}
+const DAILY_REPORT = path.resolve(process.cwd(), "../../data/nba/injuries.json");
+/**
+ * The latest injury report (ESPN): the daily refresh's (data/nba/injuries.json,
+ * docs/adr/008-daily-data-refresh.md) when there is one, else the one the profiles were built
+ * with. When it was taken: `asOf`.
+ */
+export const INJURY_REPORT: { asOf: string | null; players: ReportedInjury[] } = existsSync(
+  DAILY_REPORT,
+)
+  ? (() => {
+      const r = JSON.parse(readFileSync(DAILY_REPORT, "utf8")) as {
+        fetchedAt?: string;
+        asOf?: string;
+        players: ReportedInjury[];
+      };
+      return { asOf: r.fetchedAt ?? r.asOf ?? null, players: r.players };
+    })()
+  : {
+      asOf: CURRENT_SOURCE?.injuriesUpdated ?? null,
+      players: PROFILES.flatMap((p) =>
+        p.injury
+          ? [
+              {
+                name: p.name,
+                team: p.lines
+                  .filter((l) => l.type === "regular")
+                  .toSorted((a, b) => a.season - b.season)
+                  .at(-1)?.team,
+                status: p.injury.status,
+                injury: p.injury.injury,
+                returnDate: p.injury.returnDate,
+              },
+            ]
+          : [],
+      ),
+    };
 
 interface SeasonStatus {
   season: number;

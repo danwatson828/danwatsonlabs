@@ -1,14 +1,20 @@
 import "server-only";
-import { capPosition, type CapPosition } from "@dwl/cba-rules";
+import { capPosition, rookieScalePick, type CapPosition } from "@dwl/cba-rules";
 import type { ScenarioPlayer } from "@dwl/cba-rules/scenario";
-import { nameKey } from "@dwl/player-model";
+import { nameKey, sameName } from "@dwl/player-model";
 import { tradeWindow } from "@dwl/player-model/window";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
 import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
 import { yearsOf } from "@/lib/experience";
-import { PLAYER_ROWS, playerIdByName } from "@/lib/players";
+import {
+  draftSlotByName,
+  PLAYER_ROWS,
+  playerIdByName,
+  rookieGameScore,
+  TARGET_SEASON,
+} from "@/lib/players";
 import { ageOf } from "@/lib/rosters";
 import { TEAM_ROWS } from "@/lib/teams";
 
@@ -53,6 +59,11 @@ export interface PlayerCard {
   window?: { verdict: string; peak: string; now: number };
   thru?: string;
   freeAgency?: { season: string; type: string };
+  /**
+   * A player with no NBA seasons to project from: his draft slot and what rookies taken there
+   * averaged, the forecast's stand-in for a projection. `from` says how the slot is known.
+   */
+  rookie?: { year: number; pick: number; gs: number; from: "draft" | "contract" };
   /** Years in the league this season, and regular-season minutes so far (roster experience). */
   exp?: number;
   min?: number;
@@ -99,6 +110,7 @@ function card(
           }),
         )
       : undefined;
+  const rookie = dead || row ? undefined : rookiePrior(name, cells);
   const meta = POSITION.get(nameKey(name));
   const seen = dead ? undefined : yearsOf(name);
   return {
@@ -109,6 +121,7 @@ function card(
     pos: row?.position || meta?.pos || "",
     age: row?.age ?? meta?.age,
     gs: row?.gameScore,
+    rookie,
     low: row?.low,
     high: row?.high,
     rank: row?.rank,
@@ -137,18 +150,29 @@ function card(
   };
 }
 
-/** Known nicknames the sources use in place of a first name. */
-const NICKNAMES: Record<string, string> = { bones: "nahshon" };
-const first = (k: string) => {
-  const f = k.split(" ")[0] ?? "";
-  return NICKNAMES[f] ?? f;
-};
-/** Two name keys for one person: same last name, one first name a short form of the other. */
-function samePlayer(a: string, b: string) {
-  if (a.split(" ").at(-1) !== b.split(" ").at(-1)) return false;
-  const [x, y] = [first(a), first(b)];
-  return x.startsWith(y) || y.startsWith(x);
+/**
+ * A player with no NBA seasons to project from gets the rookie average at his draft slot. The
+ * slot comes from the draft data (drafts through last June) or, for this June's picks, from his
+ * contract: a rookie-scale deal runs two guaranteed seasons then two team options (Art. VIII
+ * §1(a)), and its first-year salary reads back to the slot (rookieScalePick). Second-round and
+ * undrafted players have no such deal, and get no stand-in.
+ */
+function rookiePrior(name: string, cells: PlayerCard["years"]): PlayerCard["rookie"] {
+  const known = draftSlotByName(name, TARGET_SEASON - 3);
+  // Four seasons from this one, the third a team option. The data sometimes lists a 4th-year
+  // option as guaranteed already; a second-round deal guarantees the third season instead.
+  const shape = cells.map((c) => c.status).join(",");
+  const first = cells[0];
+  const rookieDeal = first?.season === SEASONS[0] && /^guaranteed,guaranteed,team,\w+$/.test(shape);
+  const signed =
+    !known && first && rookieDeal ? rookieScalePick(first.salary, 1, LEAGUE_YEARS[0]!) : undefined;
+  const slot = known ?? (signed && { year: TARGET_SEASON, pick: signed.pick });
+  const gs = slot ? rookieGameScore(slot.pick, TARGET_SEASON) : undefined;
+  return slot && gs !== undefined ? { ...slot, gs, from: known ? "draft" : "contract" } : undefined;
 }
+
+/** What the forecast counts a player for: his projection, or a rookie's slot average. */
+export const strengthOf = (c: PlayerCard) => c.gs ?? c.rookie?.gs;
 
 const BOOKS = new Map<string, PlayerCard[]>();
 for (const t of NBA_TEAMS) {
@@ -174,7 +198,7 @@ for (const t of NBA_TEAMS) {
       p.standard &&
       p.salary &&
       !have.has(nameKey(p.name)) &&
-      !live.some((k) => samePlayer(k, nameKey(p.name)))
+      !live.some((k) => sameName(k, p.name))
     )
       cards.push(
         card(t.code, p.name, [{ season: SEASONS[0]!, salary: p.salary, status: "guaranteed" }]),

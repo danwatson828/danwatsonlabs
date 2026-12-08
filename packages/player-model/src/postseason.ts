@@ -19,8 +19,10 @@ import { rng } from "./sim";
 import {
   simulateRest,
   winProbability,
+  type Absence,
   type Fixture,
   type Forecast,
+  type Played,
   type SeasonModel,
   type SeasonTeam,
 } from "./season";
@@ -147,7 +149,7 @@ export function simulateSeason(
   teams: readonly SeasonTeam[],
   upcoming: readonly Fixture[],
   model: SeasonModel,
-  opts: { runs: number; seed: number },
+  opts: { runs: number; seed: number; played?: readonly Played[]; absences?: readonly Absence[] },
 ): { forecast: Forecast; postseason: PostseasonTeam[] } {
   const rand = rng(opts.seed ^ 0x9e3779b9);
   const counts = teams.map(() => [0, 0, 0, 0, 0, 0]);
@@ -293,9 +295,9 @@ export function gameSwing(
   upcoming: readonly Fixture[],
   model: SeasonModel,
   index: number,
-  opts: { runs: number; seed: number },
+  opts: Parameters<typeof simulateSeason>[3],
 ) {
-  const [, home, away] = upcoming[index]!;
+  const [date, home, away] = upcoming[index]!;
   const rest = upcoming.filter((_, i) => i !== index);
   const bank = (winner: string, loser: string) =>
     teams.map((t) =>
@@ -305,8 +307,13 @@ export function gameSwing(
           ? { ...t, losses: t.losses + 1 }
           : t,
     );
-  const ifHomeWins = simulateSeason(bank(home, away), rest, model, opts);
-  const ifAwayWins = simulateSeason(bank(away, home), rest, model, opts);
+  // The banked game counts in head-to-head and division records too.
+  const result = (winner: string, loser: string) => ({
+    ...opts,
+    played: [...(opts.played ?? []), [date, winner, loser, 1, 0] as const],
+  });
+  const ifHomeWins = simulateSeason(bank(home, away), rest, model, result(home, away));
+  const ifAwayWins = simulateSeason(bank(away, home), rest, model, result(away, home));
   const odds = (run: typeof ifHomeWins, code: string): StageOdds => {
     const f = run.forecast.teams.find((t) => t.code === code)!;
     const p = run.postseason.find((t) => t.code === code)!;

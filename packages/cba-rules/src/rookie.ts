@@ -93,3 +93,23 @@ export function rookieContract(pick: number, league: LeagueYear, percent = 120):
 export function rookieCapHold(pick: number, league: LeagueYear): number {
   return Math.round(rookieScale(pick, league).scale[0] * 1.2);
 }
+
+/**
+ * The first-round slot a rookie-scale salary was signed at, read back from Exhibit B: the pick
+ * whose 120% deal (what nearly every first-rounder signs for, Art. VIII §1(c)(i)) pays nearest
+ * `salary` in contract year `year` (1–4), on the scale of `drafted`, the season he was drafted.
+ * `exact` when it is that deal to within $1. Undefined when no 80–120% deal at any slot pays it.
+ */
+export function rookieScalePick(
+  salary: number,
+  year: number,
+  drafted: LeagueYear,
+): { pick: number; exact: boolean } | undefined {
+  const i = year - 1;
+  const at = (pick: number, percent: number) => rookieContract(pick, drafted, percent).salaries[i]!;
+  if (salary < at(30, 80) - 1 || salary > at(1, 120) + 1) return undefined;
+  let best = 1;
+  for (let p = 2; p <= 30; p++)
+    if (Math.abs(at(p, 120) - salary) < Math.abs(at(best, 120) - salary)) best = p;
+  return { pick: best, exact: Math.abs(at(best, 120) - salary) <= 1 };
+}

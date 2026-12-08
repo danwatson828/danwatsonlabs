@@ -357,3 +357,130 @@ describe("rotationShift", () => {
     expect(up.pBetter).toBeCloseTo(normalCdf(3 / (0.75 * Math.SQRT2)), 6);
   });
 });
+
+/**
+ * Ties for a seed, broken the NBA's way (NBA tiebreaker procedures, 2024-25: two teams — head-
+ * to-head, division leader, division record if in one division, conference record; three or
+ * more — division leader, head-to-head among all, division record, conference record). Records
+ * against playoff teams and point differential come next in the NBA's list and aren't modeled:
+ * the rest is a coin flip. Every test banks the whole season, so the order is fixed.
+ */
+describe("tiebreakers", () => {
+  const MODEL: SeasonModel = { edge: 0, gameSd: 12 };
+  const team = (code: string, wins: number, division: string): SeasonTeam => ({
+    code,
+    conference: "East",
+    division,
+    wins,
+    losses: 82 - wins,
+    strength: { mean: 0, sd: 0 },
+  });
+  /** `n` games that `w` won against `l`. */
+  const beat = (w: string, l: string, n: number): Played[] =>
+    Array.from(
+      { length: n },
+      (_, k) => [`2026-11-${String(k + 1).padStart(2, "0")}`, w, l, 110, 100] as const,
+    );
+  const order = (teams: SeasonTeam[], played: Played[]) => {
+    const f = simulateRest(teams, [], MODEL, { runs: 50, seed: 1, played });
+    return f.teams
+      .map((t) => ({ code: t.code, seed: t.seeds.findIndex((s) => s === 1) }))
+      .sort((a, b) => a.seed - b.seed)
+      .map((t) => t.code);
+  };
+
+  it("two teams: head-to-head first", () => {
+    const teams = [team("B", 40, "Y"), team("A", 40, "X")];
+    expect(order(teams, [...beat("A", "B", 3), ...beat("B", "A", 1)])).toEqual(["A", "B"]);
+  });
+
+  it("two teams: a division leader over a team that doesn't lead its division", () => {
+    // A leads division X; B trails L in division Y. Head-to-head is even.
+    const teams = [team("L", 45, "Y"), team("B", 40, "Y"), team("A", 40, "X")];
+    const played = [...beat("A", "B", 2), ...beat("B", "A", 2)];
+    expect(order(teams, played)).toEqual(["L", "A", "B"]);
+  });
+
+  it("two teams in one division: division record before conference record", () => {
+    // A: 6-2 in the division but 6-6 in the conference; B: 4-4 and 8-4.
+    const teams = [team("L", 45, "X"), team("B", 40, "X"), team("A", 40, "X"), team("D", 30, "Y")];
+    const played = [
+      ...beat("A", "B", 2),
+      ...beat("B", "A", 2),
+      ...beat("A", "L", 4),
+      ...beat("B", "L", 2),
+      ...beat("L", "B", 2),
+      ...beat("B", "D", 4),
+      ...beat("D", "A", 4),
+    ];
+    expect(order(teams, played)).toEqual(["L", "A", "B", "D"]);
+  });
+
+  it("two teams in different divisions, neither leading: conference record", () => {
+    const teams = [
+      team("LX", 50, "X"),
+      team("LY", 49, "Y"),
+      team("B", 40, "Y"),
+      team("A", 40, "X"),
+    ];
+    const played = [
+      ...beat("A", "B", 2),
+      ...beat("B", "A", 2),
+      ...beat("A", "LX", 3),
+      ...beat("LX", "A", 1),
+      ...beat("B", "LY", 1),
+      ...beat("LY", "B", 3),
+    ];
+    expect(order(teams, played)).toEqual(["LX", "LY", "A", "B"]);
+  });
+
+  it("three teams: the division leader first, then head-to-head for the other two", () => {
+    // B swept A, but A leads division X. Between B and C, C won the season series.
+    const teams = [team("L", 50, "Y"), team("B", 40, "Y"), team("C", 40, "Y"), team("A", 40, "X")];
+    const played = [...beat("B", "A", 4), ...beat("C", "B", 3), ...beat("B", "C", 1)];
+    expect(order(teams, played)).toEqual(["L", "A", "C", "B"]);
+  });
+
+  it("is a coin flip when nothing separates them", () => {
+    const teams = [
+      { ...team("A", 40, "X"), division: undefined },
+      { ...team("B", 40, "Y"), division: undefined },
+    ];
+    const f = simulateRest(teams, [], MODEL, { runs: 4000, seed: 3 });
+    expect(f.teams[0]!.seeds[0]).toBeGreaterThan(0.45);
+    expect(f.teams[0]!.seeds[0]).toBeLessThan(0.55);
+  });
+});
+
+describe("absences", () => {
+  const MODEL: SeasonModel = { edge: 0, gameSd: 12 };
+  const teams: SeasonTeam[] = ["A", "B"].map((code) => ({
+    code,
+    conference: "East",
+    wins: 0,
+    losses: 0,
+    strength: { mean: 0, sd: 0 },
+  }));
+  const fixtures: Fixture[] = Array.from({ length: 40 }, (_, k) => [
+    `2026-12-${String(1 + (k % 28)).padStart(2, "0")}`,
+    k % 2 ? "A" : "B",
+    k % 2 ? "B" : "A",
+  ]);
+  const run = (absences?: { code: string; until: string; delta: number }[]) =>
+    simulateRest(teams, fixtures, MODEL, { runs: 3000, seed: 5, absences }).teams[0]!.mean;
+
+  it("costs a team wins in the games before its player is back", () => {
+    expect(run([{ code: "A", until: "2026-12-29", delta: -6 }])).toBeLessThan(run() - 3);
+  });
+
+  it("changes nothing once the player is back before the first game", () => {
+    expect(run([{ code: "A", until: "2026-12-01", delta: -6 }])).toBe(run());
+  });
+
+  it("costs less when the player is back halfway", () => {
+    const all = run([{ code: "A", until: "2026-12-29", delta: -6 }]);
+    const half = run([{ code: "A", until: "2026-12-15", delta: -6 }]);
+    expect(half).toBeGreaterThan(all);
+    expect(half).toBeLessThan(run());
+  });
+});

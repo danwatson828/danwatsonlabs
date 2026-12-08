@@ -8,14 +8,16 @@ import {
   type SimTeam,
 } from "@dwl/player-model/sim";
 import data from "../../../data/nba/team_seasons.json";
-import { booksOf, TEAMS } from "@/lib/league";
+import { booksOf, strengthOf, TEAMS } from "@/lib/league";
 import {
+  DRAFT_SLOT,
   FIRST_BACKTEST,
   HISTORY,
   LAST_STATS_SEASON,
   projectionFor,
   RANGE,
   ROLLING,
+  rookieGameScore,
 } from "@/lib/players";
 import type { TeamSeason } from "@/lib/teams";
 import { ROTATION } from "@/lib/team-view";
@@ -121,6 +123,8 @@ interface TeamPoint {
   /** Top-8 sum minus that season's league average: net rating is relative, so strength is too. */
   strength: number;
   raw: number;
+  /** Share of the top-8 sum in the top 3: how top-heavy the rotation is (not centered). */
+  star: number;
   /** Alternatives to the top-8 sum, kept for the comparison table. */
   top5: number;
   top10: number;
@@ -143,9 +147,15 @@ export const TEAM_POINTS: TeamPoint[] = seasonsFrom(FIRST_BACKTEST, LAST).flatMa
   const byTeam = new Map<string, { gs: number; mpg: number }[]>();
   for (const p of HISTORY) {
     const team = seasonTeam(p, season);
-    const proj = team ? projectionFor(p, season, league) : undefined;
-    if (team && proj)
-      byTeam.set(team, [...(byTeam.get(team) ?? []), { gs: proj.gameScore, mpg: proj.mpg }]);
+    if (!team) continue;
+    // A rookie has nothing to project from: he counts for his slot's rookie average, as he does
+    // in the forecast. His minutes aren't known, so the minutes-capped sum leaves him out.
+    const proj = projectionFor(p, season, league);
+    const slot = proj ? undefined : DRAFT_SLOT.get(p.id);
+    const gs =
+      proj?.gameScore ?? (slot?.year === season ? rookieGameScore(slot.pick, season) : undefined);
+    if (gs !== undefined)
+      byTeam.set(team, [...(byTeam.get(team) ?? []), { gs, mpg: proj?.mpg ?? 0 }]);
   }
   const rows = TEAM_SEASONS.filter((t) => t.season === season && byTeam.has(t.abbreviation)).map(
     (t) => {
@@ -161,6 +171,7 @@ export const TEAM_POINTS: TeamPoint[] = seasonsFrom(FIRST_BACKTEST, LAST).flatMa
         wins: (t.wins / t.gp) * 82,
         strength: top(ROTATION),
         raw: top(ROTATION),
+        star: top(3) / top(ROTATION),
         top5: top(5),
         top10: top(10),
         capped: minutesCapped(byTeam.get(t.abbreviation)!),
@@ -248,8 +259,7 @@ export const SIM_TEAMS: SimTeam[] = TEAMS.map((t) => ({
   code: t.code,
   conference: t.conference,
   rotation: booksOf(t.code)
-    .filter((c) => !c.dead && c.gs !== undefined)
-    .map((c) => c.gs!)
+    .flatMap((c) => (c.dead ? [] : (strengthOf(c) ?? [])))
     .sort((a, b) => b - a)
     .slice(0, ROTATION),
 }));

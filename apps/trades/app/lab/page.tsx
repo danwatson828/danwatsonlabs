@@ -21,7 +21,9 @@ import {
   WIN_POINTS,
 } from "@/lib/model-lab";
 import { BACKTEST, BACKTEST_V0, RANGE, ROLLING, seasonLabel, STATS_SOURCE } from "@/lib/players";
+import { booksOf, TEAMS } from "@/lib/league";
 import {
+  ABSENCES,
   BACKTEST as SEASON_BACKTEST,
   CHAMPIONS,
   DRIFT,
@@ -35,6 +37,7 @@ import {
   RELIABILITY,
   PRIOR_SD,
   REPLAY_SEASONS,
+  ROTATION_CHECK,
   SEASON,
 } from "@/lib/season";
 import { Th } from "@/components/tip";
@@ -621,7 +624,95 @@ function InSeason() {
       </div>
       <PlayoffTrack />
       <Calibration />
+      <ModelGaps />
     </section>
+  );
+}
+
+const shortDate = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
+/** Injuries, tiebreakers, rookies and playoff rotations: what each does, or why it isn't in. */
+function ModelGaps() {
+  const out = ABSENCES.toSorted((a, b) => a.delta - b.delta);
+  const rookies = TEAMS.flatMap((t) => booksOf(t.code)).filter((c) => !c.dead && c.rookie);
+  const top = rookies.toSorted((a, b) => b.rookie!.gs - a.rookie!.gs).slice(0, 3);
+  const r = ROTATION_CHECK;
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-heading font-semibold text-ink">
+        Injuries, tiebreakers and rookies are in; playoff rotations tested and left out
+      </h3>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel title={`Who's out: ${out.length} players`} bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <Th tip="Listed Out or suspended on the latest ESPN injury report.">Player</Th>
+                <Th
+                  num
+                  tip="Points of rating his team loses per game: its top 8 without him, at the trade slope."
+                >
+                  Cost
+                </Th>
+                <Th num tip="Expected return, from the injury report.">
+                  Back
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {out.slice(0, 5).map((a) => (
+                <tr key={`${a.code}:${a.name}`}>
+                  <td className="whitespace-nowrap">
+                    <TeamMark code={a.code} /> <span className="ml-1">{a.name}</span>
+                  </td>
+                  <td className="num">−{one(-a.delta)}</td>
+                  <td className="num whitespace-nowrap">{shortDate(a.until)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
+            Each player listed Out takes his team&apos;s top 8 without him off every game before his
+            return date. Day-to-day players are left in. Not backtested: there&apos;s no injury
+            report saved for past seasons.
+          </p>
+        </Panel>
+        <Panel title="And the rest" bodyClass="flex flex-col gap-2 p-2.5 text-link text-body">
+          <p>
+            <span className="font-semibold text-ink">Tiebreakers.</span> Teams level on wins are
+            seeded by the NBA&apos;s steps: head-to-head, division leader, division record,
+            conference record, then a coin flip. Banked games count toward head-to-head.
+          </p>
+          <p>
+            <span className="font-semibold text-ink">Rookies.</span> {rookies.length} players with
+            no NBA seasons count for what players taken at their draft slot averaged as rookies (
+            {top.map((c, i) => (
+              <span key={c.key}>
+                {i > 0 ? ", " : ""}
+                {c.name} No. {c.rookie!.pick}: {one(c.rookie!.gs)}
+              </span>
+            ))}{" "}
+            Game Score). Few reach a top 8, so the replays barely move.
+          </p>
+          <p>
+            <span className="font-semibold text-ink">Playoff rotations: tested, left out.</span>{" "}
+            Stars play more minutes in the playoffs, so top-heavy teams might beat their odds. On{" "}
+            {r.n} playoff teams in {r.seasons} replayed seasons, the most top-heavy third won{" "}
+            {Math.abs(r.heavy).toFixed(2)} rounds {r.heavy >= 0 ? "more" : "fewer"} than their odds
+            said; the least top-heavy third, {Math.abs(r.flat).toFixed(2)}{" "}
+            {r.flat >= 0 ? "more" : "fewer"}. That leans the expected way but sits inside the noise
+            ({r.per10 >= 0 ? "+" : "−"}
+            {Math.abs(r.per10).toFixed(2)} ± {r.se10.toFixed(2)} rounds per 10 points of top-3
+            share), so the forecast has no playoff term.
+          </p>
+        </Panel>
+      </div>
+    </div>
   );
 }
 

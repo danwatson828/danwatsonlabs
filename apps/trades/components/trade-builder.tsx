@@ -216,8 +216,12 @@ export function TradeBuilder({
   // and each roster's years in the league after it. DealSim plays the seasons and drafts.
   const moves = useMemo(() => {
     if (!ready) return null;
+    // A rookie counts for his slot's rookie average, as in the forecast.
     const rp = (cs: PlayerCard[]) =>
-      cs.filter((c) => c.gs !== undefined).map((c) => ({ key: c.key, gs: c.gs! }));
+      cs.flatMap((c) => {
+        const gs = c.gs ?? c.rookie?.gs;
+        return gs === undefined ? [] : [{ key: c.key, gs }];
+      });
     const outKeys = new Set(out.map((c) => c.key));
     const incKeys = new Set(inc.map((c) => c.key));
     const opts = { perGs: season.perGs, playerSd: season.playerSd };

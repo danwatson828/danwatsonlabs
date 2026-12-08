@@ -24,6 +24,7 @@ export {
   rookieCapHold,
   rookieContract,
   rookieScale,
+  rookieScalePick,
   type RookieContract,
   type RookieScale,
 } from "./rookie";

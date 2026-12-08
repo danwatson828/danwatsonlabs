@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { LEAGUE_2026_27 as L, rookieCapHold, rookieContract, rookieScale } from "./index";
+import {
+  CAP_BY_SEASON,
+  LEAGUE_2026_27 as L,
+  rookieCapHold,
+  rookieContract,
+  rookieScale,
+  rookieScalePick,
+  type LeagueYear,
+  type Season,
+} from "./index";
 
 // Rookie scale: Art. VIII §1(a)–(c), Exhibit B, Art. I (iii) (yearly growth with the cap),
 // Art. VII §4(e)(1) (cap hold). docs/cba/rookies-and-draft.md.
@@ -41,5 +50,40 @@ describe("rookieContract (Art. VIII §1(a), (c)(i))", () => {
 describe("rookieCapHold (Art. VII §4(e)(1))", () => {
   it("is 120% of the pick's scale amount from the moment he's drafted", () => {
     expect(rookieCapHold(1, L)).toBe(14_748_000);
+  });
+});
+
+// Reading a contract back to its draft slot. Each case is a 2026-27 salary from the contract
+// data and the slot the player was taken at (NBA draft results, 2024-2026).
+describe("rookieScalePick (Exhibit B read backwards)", () => {
+  const drafted = (season: Season): LeagueYear => ({
+    ...L,
+    season,
+    salaryCap: CAP_BY_SEASON[season]!,
+  });
+
+  it("finds this year's picks from their first-year salary", () => {
+    expect(rookieScalePick(14_748_000, 1, L)).toEqual({ pick: 1, exact: true }); // AJ Dybantsa
+    expect(rookieScalePick(13_195_320, 1, L)).toEqual({ pick: 2, exact: true }); // Darryn Peterson
+    expect(rookieScalePick(11_849_760, 1, L)).toEqual({ pick: 3, exact: true }); // Cameron Boozer
+  });
+
+  it("finds earlier picks from a later contract year, on the scale of the year they were drafted", () => {
+    expect(rookieScalePick(9_523_080, 2, drafted("2025-26"))?.pick).toBe(5); // Ace Bailey
+    expect(rookieScalePick(5_701_200, 2, drafted("2025-26"))?.pick).toBe(12); // Noa Essengue
+    expect(rookieScalePick(4_643_520, 2, drafted("2025-26"))?.pick).toBe(16); // Yang Hansen
+    expect(rookieScalePick(9_069_600, 3, drafted("2024-25"))?.pick).toBe(5); // Ron Holland
+  });
+
+  it("takes a deal under 120% of scale as the nearest slot, and says it isn't exact", () => {
+    const at100 = rookieContract(10, L, 100).salaries[0];
+    const r = rookieScalePick(at100, 1, L);
+    expect(r?.exact).toBe(false);
+    expect(r!.pick).toBeGreaterThan(10);
+  });
+
+  it("finds nothing for a salary no first-round deal pays", () => {
+    expect(rookieScalePick(1_357_763, 1, L)).toBeUndefined(); // a second-round minimum
+    expect(rookieScalePick(30_000_000, 1, L)).toBeUndefined();
   });
 });
