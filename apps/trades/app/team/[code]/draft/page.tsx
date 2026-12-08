@@ -67,6 +67,10 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
   const top4 = o.slots.slice(0, 4).reduce((a, b) => a + b, 0);
   const lottery = o.slots.slice(0, 14).reduce((a, b) => a + b, 0);
   const openYears = trade.filter((t) => t.status === "open").map((t) => t.year);
+  // Terms can only go on a first the team holds outright: not one another team can swap for.
+  const termYears = openYears.filter((y) =>
+    assets.some((a) => a.open && a.year === y && a.round === 1 && a.original === code),
+  );
   const keepOwn = o.holders.find((h) => h.team === code)?.p ?? 0;
   const thisYear = assets.filter((a) => a.year === DRAFT_YEAR && a.round === 1);
 
@@ -254,7 +258,7 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
           <ProtectionTool
             me={code}
             years={YEARS}
-            open={openYears}
+            open={termYears}
             odds={Object.fromEntries(
               Object.entries(odds).map(([t, ys]) => [
                 t,

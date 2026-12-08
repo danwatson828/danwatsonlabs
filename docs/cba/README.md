@@ -28,6 +28,7 @@ Every article of the 2023 NBA–NBPA Collective Bargaining Agreement (effective 
 | [contracts.md](contracts.md)                                   | Max and minimum salary, raises, length, bonuses, options, guarantees           | v2    | Written: max, minimum, raises, length       |
 | [free-agency-and-extensions.md](free-agency-and-extensions.md) | Bird levels, re-signing, extensions, renegotiations, QOs, offer sheets, RFA    | v2    | Written: Bird levels, re-signing, cap holds |
 | [rookies-and-draft.md](rookies-and-draft.md)                   | Rookie scale, rookie options, draft rights, two-way contracts                  | v2    | Written: first-round scale and cap hold     |
+| [draft-picks.md](draft-picks.md)                               | Lottery, draft order, pick terms, Stepien rule, frozen picks                   | v3    | Written: L1–L2, P1, S1–S2, F1               |
 | [waivers-and-stretch.md](waivers-and-stretch.md)               | Waivers, stretch provision, set-off, career-ending injury exclusion            | v3    | Written: stretch provision                  |
 | [scenarios.md](scenarios.md)                                   | Payroll by season after a set of moves (waive, stretch, trade, sign, decline)  | v3    | Written: SC1–SC6                            |
 
