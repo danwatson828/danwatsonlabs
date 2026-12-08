@@ -26,7 +26,17 @@ Medicare Shared Savings Program results are public, but CMS releases them as wid
 
 ### Screens
 
-Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Opportunity, Peers, Payment, Quality, Its area. There is no history tab: headline numbers open their own history (with the ACO's peer rank each year), and jargon words open a plain definition.
+Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Care use, Opportunity, Peers, Payment, Quality, Its area. There is no history tab: headline numbers open their own history (with the ACO's peer rank each year), and jargon words open a plain definition.
+
+### Summary
+
+A scorecard, takeaway first: the money (savings rate, paid, kept by Medicare, quality), then care use at a glance (hospital stays, ER visits, ER visits ending in a stay, 30-day readmissions, nursing-facility stays, primary care from a PCP) with each one's percentile and trend since 2014, spending against its target per person and the setting furthest from the median ACO, who it serves (age, dual coverage, a risk score) and its network (doctors, specialists, patients per PCP, hospitals). Each block links to the tab with the detail.
+
+### Care use
+
+Every use figure CMS publishes per ACO, in plain words, grouped as hospital stays (all, acute, rehab, psychiatric, 30-day readmissions, and unplanned stays for people with several chronic conditions through PY2024), the ER (all visits, sent home, ending in a stay, and the shares between them), after the hospital (nursing-facility stays, per hospital stay, length and payment), primary care split by who gave it (doctor, NP or PA, specialist, health center; the four add to the total), and imaging. Then spending per person by setting, who it serves (age, sex, race and ethnicity, dual, disabled, kidney failure, nursing-home residents, and a risk score), and its network (clinicians and sites).
+
+Each figure is compared with one of four groups the reader picks: all ACOs, the 30 with the most similar patients (the case-mix match), a similar contract, or ACOs serving the same state. A percentile is judged only where lower or higher is clearly better; elsewhere it only says how many are below. Where the patient-mix model passed its tests, the figure it expects for people like the ACO's own is shown beside it. Definitions come from the CMS PY2024 data dictionary; CMS's warnings (Measure_484 for ENHANCED and BASIC E ACOs, suppressed small groups) are shown where they apply. Rates aren't adjusted for patient mix except the two CMS measures, which CMS adjusts.
 
 ### Opportunity
 
@@ -34,7 +44,7 @@ The levers (admissions, nursing-facility stays and length of stay, ER visits, pl
 
 ### ACO list
 
-Filter by performance year, track, risk model, revenue category, size, state, earned or owed, and quality standard met.
+Filter by performance year, track, risk model, revenue category, size, state, earned or owed, and quality standard met. Every ACO is in one list that scrolls, with search, sort and filters pinned above it.
 
 ### ACO detail
 

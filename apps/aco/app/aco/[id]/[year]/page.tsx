@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { calculatePayment } from "@dwl/mssp-rules";
 import { Fact, History } from "@/components/fact";
+import { Scorecard } from "@/components/scorecard";
 import { Term } from "@/components/term";
 import { engineMatches, scenarioBaseline } from "@/lib/baseline";
+import { careContext } from "@/lib/care-data";
 import {
   acosIn,
   history,
@@ -76,6 +78,7 @@ export default async function Summary(props: AcoParams) {
   const measures = qualityOf(id, year).filter((m) => m.percentile !== null);
   const sorted = [...measures].sort((a, b) => b.percentile! - a.percentile!);
   const market = marketOf(id, year);
+  const care = careContext(id, year);
 
   const rates = seriesOf(id, "savings_rate", (r) => r.savings_rate);
   const earned = seriesOf(id, "earned", (r) => r.earned_savings_loss);
@@ -225,6 +228,17 @@ export default async function Summary(props: AcoParams) {
         Source: CMS {aco.source_file}, PY{year} (BnchmkMinExp, Sav_rate, EarnSaveLoss, QualScore,
         Met_QPS, N_AB_Year_PY). Tap a number for its history; dashed lines are the typical ACO.
       </p>
+
+      {care && (
+        <Scorecard
+          ctx={care}
+          careHref={acoHref(id, year, "care")}
+          peopleHref={acoHref(id, year, "peers")}
+          assigned={aco.assigned_beneficiaries}
+          target={aco.benchmark_total / aco.person_years}
+          states={aco.service_area_states}
+        />
+      )}
 
       <h2 className="mt-14 font-serif text-heading text-ink">More on this ACO</h2>
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
