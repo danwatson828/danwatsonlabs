@@ -8,4 +8,5 @@ pipelines
 data/aco
 # Written by code, checked byte for byte
 docs/evals/aco-qa/*.json
+packages/gameto11-engine/src/__golden__/
 data/nba/

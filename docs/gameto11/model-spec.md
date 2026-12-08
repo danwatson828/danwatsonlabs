@@ -277,7 +277,7 @@ Each step is one seeded roll, written to the event log with the probability behi
    - Base, for an average pair on a contested shot (_start_): drive 55%, post 48%, floater 42%, pull-up 40%, fadeaway 37%, three 33%, putback 58%.
    - Level: open +0.35, contested 0, smothered −0.45 (logits). That puts open and smothered jumpers 17 to 19 points apart for an average shooter. The gap gets checked against public shot-tracking splits by defender distance.
    - Size: drives and putbacks −0.04 per inch of the defender's leap edge; post-ups +0.05 per inch of height edge, +0.10 per 10 lb of weight edge and +0.10 per 10 points of strength edge; floaters −0.02 per inch; pull-ups and threes −0.01 per inch of reach edge; fadeaways −0.005.
-7. **Foul.** Rolled on every attempt: logit _p_ = logit(base) + 0.25 × `foulDraw`(O) + 0.15 × `foulProne`(D). Base: drive and post 10%, floater 4%, jumpers 2%. On a miss, the offense keeps the ball and checks. On a make, the basket counts.
+7. **Foul.** Rolled on every attempt: logit _p_ = logit(base) + 0.25 × `foulDraw`(O) + 0.15 × `foulProne`(D). Base: drive, post and putback 10%, floater 4%, jumpers 2%. On a miss, the offense keeps the ball and checks. On a make, the basket counts.
 8. **Rebound** on a miss. logit _p_(offense) = logit(base) + 0.30 × (`offReb` O − `defReb` D) + 0.04 × leap edge O, in inches + _S_(O) / 2 − _S_(D) / 2. Base: rim misses 30%, floaters 25%, midrange 22%, threes 25% (long rebounds), blocked shots 20%. An offensive rebound at the rim becomes a putback 60% of the time; otherwise the offense goes back to step 3 without a check. A defensive rebound flips the ball.
 
 Every number above lives in one versioned parameter file in the engine, each with a line on where it came from. Changing any of them bumps the model version.
@@ -344,7 +344,7 @@ About 60,000 games in all, within the PRD's 8-second budget on a mid-range phone
 | Strength              | Weight and strength                                                         |
 | Quickness             | First step and lateral quickness                                            |
 | Bounce                | Vertical                                                                    |
-| Finishing             | `finishing`                                                                 |
+| Finishing             | `finishing`, `foulDraw` (getting to the rim draws the fouls)                |
 | Shooting touch        | `midrange`                                                                  |
 | Three-point range     | `three`                                                                     |
 | Shot creation         | `creation`                                                                  |
@@ -373,8 +373,8 @@ The event log is the single record of a game. The engine writes it. The animatio
 
 ### Two random streams
 
-- **Game stream:** every outcome (turnovers, moves, separation, blocks, makes, fouls, rebounds), keyed as in [section 8](#8-the-why-factor-ablation). It reuses the Mulberry32 generator in `packages/player-model/src/sim.ts`, seeded per key by a 32-bit hash.
-- **Presentation stream:** a separate seed, derived from the game seed, picks the commentary line, the spot on the court within the move's zone, and flourishes (a dunk or a layup on a made drive, depending on the player's leap). Changing the line bank or the animations can never change who scores. A test proves it.
+- **Game stream:** every outcome (turnovers, moves, separation, blocks, makes, fouls, rebounds), keyed as in [section 8](#8-the-why-factor-ablation). Each roll is a 32-bit hash of its key (a counter-based generator), so no roll depends on the ones before it.
+- **Presentation stream:** the Mulberry32 generator in `packages/player-model/src/sim.ts`, with a separate seed derived from the game seed. It picks the commentary line, the spot on the court within the move's zone, and flourishes (a dunk or a layup on a made drive, depending on the player's leap). Changing the line bank or the animations can never change who scores. A test proves it.
 
 ### Shape (fictional example)
 
@@ -441,7 +441,7 @@ The event log is the single record of a game. The engine writes it. The animatio
 | `rebound`    | After a miss                       | `by`, `offensive`, `p`                                               |
 | `end`        | Game over                          | `winner`                                                             |
 
-**Tags** are plain facts about the game the engine already knows, so commentary never has to work them out: `firstScore`, `run:N` (N straight points), `leadChange`, `tied`, `gamePoint`, `winBy2` (past 10–10), `cap` (game ends at 15), `shutoutAlive`, `signature`, `longShot` (made with _p_ under 30%), `scalabrineFactor`. "Upset" comes from the win probability, so the result screen adds it, not the log.
+**Tags** are plain facts about the game the engine already knows, so commentary never has to work them out: `firstScore`, `run:N` (N straight points, from 4), `leadChange`, `tied`, `gamePoint`, `winBy2` (past 10–10), `cap` (game ends at 15), `shutoutAlive`, `signature`, `longShot` (made with _p_ under 30%), `scalabrineFactor`. "Upset" comes from the win probability, so the result screen adds it, not the log.
 
 **Commentary** is a pure function of the log, the line bank and the presentation stream. Each line has an event type, the tags it needs, and placeholders (`{off}`, `{def}`, `{offTeam}`, `{move}`, `{pct}`, `{score}`, `{era}`). Lines use players' names, never pronouns, and never make a player the speaker. Every event type has at least three lines so repeats are rare, and the Scalabrine factor gets its own set. The play-by-play shows one line per possession, plus extras on big moments.
 
@@ -470,7 +470,7 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 
 - **Rules.** The first player picked has the first possession. The game ends exactly when a player reaches 11 with a 2-point lead, or 15. Nothing follows `end`. After a make, the same player has the ball. After a defensive rebound or steal, a `clear` comes before any shot. Threes score 2 and everything else 1. Fouls never flip the ball and never award free throws. The safety stop is never hit across 100,000 random fictional matchups.
 - **Determinism.** The same players, windows, seed and versions give a byte-identical log (golden logs for a few fictional matchups). Different seeds give different logs. Swapping the line bank or the animation flourishes changes no outcome field. Evening out a factor leaves every roll it doesn't touch unchanged.
-- **Probabilities.** Every probability stays between 3% and 97% over many generated profiles. More skill never lowers a make chance. More defender reach never raises a rim make chance. More defender quickness never makes drives more open. Better ball security never adds turnovers.
+- **Probabilities.** Every probability stays between 0.5% and 97% over many generated profiles, and every make chance between 3% and 97%. (Jumpers are blocked about 1% of the time, so the floor for other chances is lower than for makes.) More skill never lowers a make chance. More defender reach never raises a rim make chance. More defender quickness never makes drives more open. Better ball security never adds turnovers.
 - **Symmetry.** The headline win probability for (a, b) is exactly 100% minus (b, a). A mirror match lands at 50% ± 1.5 points. The first-ball effect is the difference between the two starting halves.
 - **Sanity matchups.** A 7'2" rim protector against a 5'10" shooter: the shooter makes a lower share at the rim than on jumpers, and the big makes post-ups above the base rate. Two identical bodies, one a +3 _z_ shooter and one a −1 shooter: the shooter wins more than 75%. Two players identical except quickness: the ablation credits quickness with nearly the whole edge, and the leftover is under 1 point. A strong scorer against a weak defender scores on far more than C1's 42–48% of possessions.
 - **The Scalabrine factor.** Only Scalabrine's profile has it. With it evened out, Scalabrine's matchups match the plain model exactly. Scalabrine against Scalabrine is 50% ± 1.5 points. Rolls the factor decided carry the tag, and no others do. The real-data suite checks C7: 90–97% against every featured player, peak and career.
