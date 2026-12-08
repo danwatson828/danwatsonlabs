@@ -77,6 +77,18 @@ describe("fitRidge", () => {
     expect(fit.coef[2]).toBeCloseTo(0, 12);
     expect(Number.isFinite(predictRidge(fit, [3, 3, 1]))).toBe(true);
   });
+
+  // scikit-learn's StandardScaler (_is_constant_feature): a variance inside the rounding error of
+  // the two-pass algorithm (Chan, Golub & LeVeque 1983) is a constant. The mean of 61 over these
+  // rows comes out a hair off, so the variance isn't exactly zero; it must still count as none.
+  // Seen for real: no draft slots in the 2002-03 rows (all 61), then a No. 1 pick in 2004.
+  it("gives an input constant up to rounding no weight either", () => {
+    const rows = Array.from({ length: 637 }, (_, i) => [i % 7, (i * 13) % 11, 61]);
+    const ys = rows.map(([a, b], i) => 2 * a! - b! + ((i * 7919) % 10) / 10);
+    const fit = fitRidge(rows, ys, 10);
+    expect(fit.scales[2]).toBe(1);
+    expect(predictRidge(fit, [3, 4, 1])).toBeCloseTo(predictRidge(fit, [3, 4, 61]), 9);
+  });
 });
 
 describe("ridgeFeatures", () => {

@@ -179,7 +179,14 @@ export function fitRidge(
   const scales = new Array<number>(k).fill(0);
   for (const row of X) for (let j = 0; j < k; j++) means[j]! += row[j]! / n;
   for (const row of X) for (let j = 0; j < k; j++) scales[j]! += (row[j]! - means[j]!) ** 2 / n;
-  for (let j = 0; j < k; j++) scales[j] = Math.sqrt(scales[j]!) || 1;
+  // A variance inside the rounding error of this two-pass computation is a constant input
+  // (scikit-learn's StandardScaler, after Chan, Golub & LeVeque 1983): scale 1, so it gets no
+  // weight and a new value at prediction time can't be blown up by a near-zero scale.
+  const eps = Number.EPSILON;
+  for (let j = 0; j < k; j++) {
+    const v = scales[j]!;
+    scales[j] = v <= n * eps * v + (n * means[j]! * eps) ** 2 ? 1 : Math.sqrt(v);
+  }
   const yMean = y.reduce((a, b) => a + b, 0) / n;
   const A = Array.from({ length: k }, () => new Array<number>(k + 1).fill(0));
   const z = new Array<number>(k);
