@@ -8,11 +8,11 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
 
 1. **Banked results.** Every win and loss so far counts as it happened. Only the games left on the schedule are simulated.
 2. **Strength** is a point margin per game against an average team on a neutral floor.
-   - **Prior (the roster):** final rating ≈ 0.16 × centered top-8 projected Game Score + 0.49 × last season's rating. Fitted on every finished season before this one: R² 0.44, residual ±3.5.
+   - **Prior (the roster):** final rating ≈ 0.16 × centered top-8 projected Game Score + 0.49 × last season's rating. Fitted on every finished season before this one: R² 0.43, residual ±3.5. A final rating carries the luck of its own 82 games (±1.4), which the simulation draws again, so the prior's uncertainty about true strength is ±3.2 (√(3.5² − 1.4²); see "Who wins one game").
    - **Evidence (the results):** the opponent-adjusted margin so far, computed with the Simple Rating System (least squares net of home edge).
-   - **Combined** by precision (a normal–normal update). Weight on results = (g / s²) / (1 / p² + g / s²), where g is games played, s = 13.7 is one game's spread and p = 3.5 is the prior's miss. At 23 games, results carry about three-fifths of the weight.
+   - **Combined** by precision (a normal–normal update). Weight on results = (g / s²) / (1 / p² + g / s²), where g is games played, s = 13.7 is one game's margin spread and p = 3.2 is the prior's uncertainty. At 23 games, results carry a little over half of the weight.
 3. **Drift.** True strength moves during a season: injuries, trades, minutes. Drift is measured as how far ratings move between halves beyond what sampling explains (±2.7), and is added to each team's uncertainty for the rest of the season. Without it, the ranges held only 66–77% of the time on the six seasons first replayed.
-4. **Games.** Each run draws every team's strength once, then plays each remaining game: the home team wins with probability Φ((home − away + 1.84) / 13.7). The home edge comes from the three seasons before; it has shrunk since the 2010s. The spread and the drift come from the five full seasons before: one game's spread has widened with scoring, from 11.0–11.8 points a season before 2016 to 13.8–14.2 since 2023, so pooling every season since 2004-05 would put it at 12.3 and make today's forecast too sure of itself. On the replays the window makes no measurable difference (forecast miss 4.73 vs 4.74 wins, postseason Brier 0.0788 vs 0.0786 averaged over checkpoints), so it was chosen for today's game.
+4. **Games.** Each run draws every team's strength once, then plays each remaining game: the home team wins with probability Φ((home − away + 1.84) / 12.6). The home edge comes from the three seasons before; it has shrunk since the 2010s. 12.6 is the spread that decides who wins, fitted on winners (`fitWinSd`); one game's margin spread, 13.7, is wider, because blowouts widen margins without changing who won (see "Who wins one game"). Both spreads and the drift come from the five full seasons before: the margin spread has widened with scoring, from 11.0–11.8 points a season before 2016 to 13.8–14.2 since 2023, so pooling every season since 2004-05 would put it at 12.3 and make today's forecast too sure of itself. On the replays the window made no measurable difference (forecast miss 4.73 vs 4.74 wins, postseason Brier 0.0788 vs 0.0786 averaged over checkpoints, measured before the who-wins spread), so it was chosen for today's game.
 5. **Seeds** are by wins within each conference. Ties go through the NBA's tiebreakers (NBA tiebreaker procedures, 2024-25): for two teams, head-to-head, then division leader, then division record (same division only), then conference record; for three or more, division leader first, then head-to-head among all of them, division record (all in one division), conference record. A step that splits the group restarts for each part, and whatever is still tied gets a coin flip. Banked games count toward every record. Seeds 1–6 make the playoffs and 7–10 the play-in. There are 10,000 runs and the generator is seeded.
    - Replayed with tiebreakers on the six seasons first replayed, the top-6 Brier score improves a little late in the season (0.0751 to 0.0745 at 60 games, 0.1001 to 0.0994 at 41), and earlier rows don't move.
    - Before 2015-16, division winners were seeded in the top four (top three before 2006-07). The replays seed by record throughout, so a few first-round pairings in those seasons differ from the real ones.
@@ -31,14 +31,32 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
 
    | Games in | Playoffs | Round 2 | Conf. finals | Finals | Title |
    | -------: | -------: | ------: | -----------: | -----: | ----: |
-   |        0 |      30% |     23% |          16% |    15% |   12% |
-   |       20 |      51% |     37% |          31% |    23% |   21% |
-   |       41 |      65% |     43% |          32% |    23% |   21% |
-   |       60 |      77% |     50% |          37% |    27% |   23% |
+   |        0 |      29% |     22% |          16% |    15% |   13% |
+   |       20 |      51% |     36% |          30% |    23% |   21% |
+   |       41 |      65% |     44% |          33% |    23% |   23% |
+   |       60 |      77% |     51% |          38% |    28% |   24% |
 
-   By midseason the title odds beat equal odds by about a fifth, and 13 of 17 champions were in the model's top three (all but 2010-11 Dallas, 10th; 2012-13 Miami and 2022-23 Denver, 4th; 2025-26 New York, 6th). On opening night they beat equal odds by about an eighth and had 9 of 17 in the top three: a roster alone picks a champion only loosely. On the first six seasons replayed, opening-night title odds showed no skill at all; with 17 seasons the edge is clearer.
+   By midseason the title odds beat equal odds by almost a quarter, and 13 of 17 champions were in the model's top three (all but 2010-11 Dallas, 9th; 2012-13 Miami, 4th; 2022-23 Denver, 6th; 2025-26 New York, 8th). On opening night they beat equal odds by about an eighth and had 8 of 17 in the top three: a roster alone picks a champion only loosely. On the first six seasons replayed, opening-night title odds showed no skill at all; with 17 seasons the edge is clearer.
 
-   **Playoff rotations: tested, not yet in.** Rotations shorten in the playoffs and stars play more minutes, so a team whose strength sits in its top 3 might beat odds built on the regular season (`ROTATION_CHECK`). From 60 games in, on 272 playoff teams in the 17 replayed seasons: the most top-heavy third (top 3 = 57% of top-8 Game Score) won 0.15 rounds more than their odds said, the least top-heavy third (48%) 0.08 fewer. The slope is +0.29 ± 0.14 rounds per 10 points of share, about two standard errors from zero. Holding the odds themselves fixed it is +0.24 ± 0.14 (about 1.7), so part of it may be that strong teams are top-heavy and the odds undersell them a little. On six seasons it was +0.24 ± 0.29, inside the noise. The forecast still has no playoff term: one fitted on these same replays would be scored on the seasons it was fitted to, so it needs its own out-of-sample test first.
+   **Playoff rotations: tested, not yet in.** Rotations shorten in the playoffs and stars play more minutes, so a team whose strength sits in its top 3 might beat odds built on the regular season (`ROTATION_CHECK`). From 60 games in, on 272 playoff teams in the 17 replayed seasons: the most top-heavy third (top 3 = 57% of top-8 Game Score) won 0.14 rounds more than their odds said, the least top-heavy third (48%) 0.07 fewer. The slope is +0.27 ± 0.14 rounds per 10 points of share, just under two standard errors from zero (1.99; 2.1 before games were decided at the who-wins spread). Holding the odds themselves fixed it is +0.23 ± 0.14 (about 1.7), so part of it may be that strong teams are top-heavy and the odds undersell them a little. On six seasons it was +0.24 ± 0.29, inside the noise. The forecast still has no playoff term: one fitted on these same replays would be scored on the seasons it was fitted to, so it needs its own out-of-sample test first.
+
+## Who wins one game (2026-12-08)
+
+The model bake-off (`docs/evals/model-bakeoff.md`, round 3) found a ridge regression on six season-level inputs beating the preseason forecast by 0.13 wins (7.38 vs 7.51, 95% range −0.26 to −0.01). The same six inputs in the prior gained under 0.03, so the inputs weren't the reason. The forecast's preseason wins were too close to 41: actual wins sat 1.11 times as far out (slope of actual on forecast over 16 seasons), though the prior rating itself was on target (slope 0.99 against the final rating). Two steps did it:
+
+- **Who wins is surer than the margin.** Each game was decided at Φ(gap / 13.7), the margin spread. A probit fit of every winner on the two final ratings plus the edge (`fitWinSd`, maximum likelihood, five seasons pooled) gives 12.6 today, 1.0 to 1.6 points under the margin spread in every window since 2006-07: blowouts and garbage time widen margins without changing who won. The margin spread stays where it belongs, in how much one result says about a rating (the update, the drift).
+- **The prior counted luck twice.** Its miss (±3.5) is measured against final ratings, and a final rating carries the luck of its 82 games (variance = margin spread² ÷ games, ±1.4). The simulation draws that luck again game by game. Taking it out leaves ±3.2 for true strength.
+
+Scored in the Python mirror (exact expectations; the bake-off's rows, 16 seasons from 2007-08; 95% ranges from the paired bootstrap):
+
+| Change                | Preseason miss | vs before              | In season | vs before              |
+| --------------------- | -------------: | ---------------------- | --------: | ---------------------- |
+| Before                |           7.51 |                        |      4.17 |                        |
+| Who-wins spread       |           7.44 | −0.07 (−0.13 to −0.01) |      4.15 | −0.03 (−0.06 to +0.01) |
+| Both (shipped)        |           7.44 | −0.07 (−0.14 to −0.01) |      4.14 | −0.03 (−0.06 to +0.01) |
+| Both + the six inputs |           7.37 | −0.13 (−0.24 to −0.03) |      4.14 | −0.03 (−0.07 to +0.00) |
+
+The spread alone does most of the work on the miss. The prior without the rating's luck does little to the miss (−0.01) but keeps the ranges honest: with the spread alone, the replay's 80% ranges held 83–86% and the opening-night range widened to 24.6 wins; with both, 82–86% and 23.1 (before either, 81–85% and 22.9). The six inputs on top gain another 0.06, with a range from −0.16 to +0.04 against the shipped model, inside the noise, so they aren't in. Seven variants were scored on these seasons before choosing (bake-off doc, "Selection"), so part of the gain is selection.
 
 ## Checks (all out of sample)
 
@@ -46,18 +64,18 @@ The same forecast was replayed on 17 finished seasons (2006-07 to 2025-26) from 
 
 | Games in | Forecast miss (wins) | Roster only | Record pace | 80% range held | Range width |
 | -------- | -------------------- | ----------- | ----------- | -------------- | ----------- |
-| 0        | 7.5                  | 7.5         | –           | 81%            | 22.9        |
-| 10       | 5.9                  | 7.5         | 9.4         | 82%            | 19.3        |
-| 20       | 5.0                  | 7.5         | 6.4         | 85%            | 15.7        |
-| 30       | 4.3                  | 7.5         | 5.2         | 82%            | 13.1        |
-| 41       | 3.6                  | 7.5         | 3.9         | 82%            | 10.7        |
-| 60       | 2.2                  | 7.5         | 2.4         | 84%            | 6.7         |
+| 0        | 7.4                  | 7.4         | –           | 82%            | 23.1        |
+| 10       | 5.9                  | 7.4         | 9.4         | 83%            | 20.0        |
+| 20       | 5.0                  | 7.4         | 6.4         | 86%            | 16.4        |
+| 30       | 4.3                  | 7.4         | 5.2         | 84%            | 13.6        |
+| 41       | 3.5                  | 7.4         | 3.9         | 83%            | 11.0        |
+| 60       | 2.2                  | 7.4         | 2.4         | 86%            | 6.8         |
 
 How to read it:
 
 - From 10 games in, the forecast beats both the roster alone and the record pace. Pace is today's win rate × 82, which is what most people eyeball.
 - Its edge over pace is largest early, when the record is noisiest (5.9 vs 9.4 at 10 games), and fades by midseason, as it should.
-- The 80% ranges hold 81–85% of the time: calibrated, leaning a little wide. They are about 16 wins wide at 20 games. Pages also show the likely range (the middle 50%), which is about half as wide.
+- The 80% ranges hold 82–86% of the time: calibrated, leaning a little wide. They are about 16 wins wide at 20 games. Pages also show the likely range (the middle 50%), which is about half as wide.
 - A tighter range would look more confident and miss more often. The width reflects real uncertainty: injuries, trades and the schedule.
 
 ## Trades
@@ -74,23 +92,23 @@ What the trade view doesn't see: fit, position, minutes beyond the top 8, and ho
 
 A deal made later helps fewer games. `simulateRest` takes `shiftFrom`, a date: games before it use the team's strength without the deal, and games on or after it use the strength with it. Both draw the same random numbers, so a deal that starts after the last game equals no deal, and one that starts before the first game equals the plain shift.
 
-The calendar page uses this to price waiting. It plays a +1 point change starting today, on Dec 15, on Jan 15 and the day after the trade deadline, 2,000 runs each, and reports the wins and top-6 odds each start adds. The forecast's miss at each date comes from the backtest (miss by games played), interpolated at the games each team will have played by then. On Dec 7, 2026, a +1 point deal for a bubble team is worth about 1.6 wins today and 0.8 at the deadline, while the forecast miss narrows from ±5.2 to ±2.7 wins. Waiting buys certainty and costs games.
+The calendar page uses this to price waiting. It plays a +1 point change starting today, on Dec 15, on Jan 15 and the day after the trade deadline, 2,000 runs each, and reports the wins and top-6 odds each start adds. The forecast's miss at each date comes from the backtest (miss by games played), interpolated at the games each team will have played by then. On Dec 8, 2026, a +1 point deal for a bubble team is worth about 1.6 wins today and 0.7–0.8 at the deadline, while the forecast miss narrows from ±4.8 to ±2.5 wins. Waiting buys certainty and costs games.
 
 **Calibration.** The Brier skill says the odds beat equal odds; it doesn't say a 30% call comes true 30% of the time. The replays' odds of reaching each round are grouped into nine bands and set against how often teams got there, each band with a 90% Wilson interval (`calibration`, `wilson` in `packages/player-model/src/stats.ts`; shown on `/lab#forecast`). At midseason, 510 team-seasons × 5 rounds:
 
 | Odds given | Calls | Average | Happened | Chance allows |
 | ---------: | ----: | ------: | -------: | ------------: |
-|       0–2% |  1037 |      0% |       0% |          0–0% |
-|      2–10% |   482 |      5% |       5% |          3–6% |
-|     10–25% |   333 |     17% |      16% |        13–20% |
-|     25–40% |   172 |     32% |      33% |        28–39% |
-|     40–60% |   166 |     49% |      49% |        43–56% |
-|     60–75% |    95 |     67% |      66% |        58–74% |
-|     75–90% |    94 |     83% |      84% |        77–89% |
-|     90–98% |    69 |     94% |      97% |        92–99% |
-|    98–100% |   102 |    100% |     100% |       97–100% |
+|       0–2% |  1067 |      0% |       0% |          0–1% |
+|      2–10% |   462 |      5% |       4% |          3–6% |
+|     10–25% |   316 |     16% |      16% |        13–20% |
+|     25–40% |   175 |     32% |      31% |        26–37% |
+|     40–60% |   170 |     50% |      50% |        44–56% |
+|     60–75% |    90 |     68% |      69% |        60–76% |
+|     75–90% |   100 |     83% |      83% |        76–88% |
+|     90–98% |    68 |     95% |      99% |       94–100% |
+|    98–100% |   102 |    100% |      99% |       96–100% |
 
-All 9 bands hold the odds given, at every point from 10 games in. On the first six seasons replayed, teams given 60–90% got there about 8 points less often than the odds said; with 17 seasons that lean is gone. A team counts once per round, so its five calls are related and the intervals are somewhat too narrow.
+All 9 bands hold the odds given at midseason, and 44 of 45 across the five points from 10 games in. The miss: at 10 games, teams given under 2% (0.5% on average) never got there, 0 of 780, so the earliest long shots get a little too much. An honest forecast misses about 1 band in 10. On the first six seasons replayed, teams given 60–90% got there about 8 points less often than the odds said; with 17 seasons that lean is gone. A team counts once per round, so its five calls are related and the intervals are somewhat too narrow.
 
 **On the start screen.** Three more views come from the same engine:
 
@@ -102,12 +120,13 @@ All 9 bands hold the odds given, at every point from 10 games in. On the first s
 
 ## Engine tests
 
-`season.test.ts` (35 tests):
+`season.test.ts` (39 tests):
 
 - records and the home edge
 - SRS recovers exact ratings and credits a hard schedule
 - the normal table and the normal–normal update, including before any games
 - win probability: home edge and symmetry
+- `fitWinSd`: recovers the spread winners were drawn with; comes out under the margin spread when blowouts widen margins but not who wins; stays at its floor when every favorite wins. `winSpread` uses it where fitted, else the margin spread
 - banked wins stay banked; only games left are added; same seed, same result
 - expected wins match when strength is known
 - six playoff and four play-in teams per conference
@@ -119,12 +138,13 @@ All 9 bands hold the odds given, at every point from 10 games in. On the first s
 - tiebreakers: head-to-head first for two teams; a division leader over a team that isn't; division record before conference record in one division; conference record across divisions; for three, the division leader first and then head-to-head for the other two; and a coin flip when nothing separates them
 - absences: a player out costs his team wins in the games before he's back, nothing once he's back before the first game, and less when he's back halfway
 
-`postseason.test.ts` (21 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, seeds 1–8 straight in with no play-in (before 2020-21), the 7-8 loser's second chance, a team that wins every game always wins the title, odds that shrink round by round and sum to the slots in each; the chalk bracket's 1-8, 4-5, 3-6, 2-7 pairs, its series odds from `bestOfSeven`, and the favorite advancing; and a banked result that counts once and helps both teams' top-6 odds when they win it.
+`postseason.test.ts` (23 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, seeds 1–8 straight in with no play-in (before 2020-21), the 7-8 loser's second chance, a team that wins every game always wins the title, odds that shrink round by round and sum to the slots in each; the chalk bracket's 1-8, 4-5, 3-6, 2-7 pairs, its series odds from `bestOfSeven`, and the favorite advancing; a banked result that counts once and helps both teams' top-6 odds when they win it; and every game, regular season and playoffs, and every bracket series decided at the who-wins spread, however wide the margin spread.
 
 ## Next
 
 - Absences are costed one at a time, so two starters out together cost a little less than they should. Results while a player sat still count fully in his team's rating, so a team gets nothing back when he returns.
 - Absences can't be checked against the past until the daily refresh has saved a season of injury reports.
 - Second-round and undrafted players with no NBA seasons have no stand-in.
-- Top-heavy teams beat their playoff odds by about two standard errors on 17 seasons. Next: fit a playoff term on earlier seasons only and score it on later ones.
+- Top-heavy teams beat their playoff odds by just under two standard errors on 17 seasons. Next: fit a playoff term on earlier seasons only and score it on later ones.
+- Last season's win% and margin and the roster's years and youth gain about 0.06 wins on the preseason prior, inside the noise. Worth rescoring once more seasons are in.
 - Seeding before 2015-16 gave division winners a top-four seed; the replays seed by record.

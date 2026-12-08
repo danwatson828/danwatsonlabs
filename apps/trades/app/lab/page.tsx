@@ -44,6 +44,7 @@ import {
   PLAYOFFS_SOURCE,
   RELIABILITY,
   PRIOR_SD,
+  PRIOR_STRENGTH_SD,
   REPLAY_SEASONS,
   ROTATION_CHECK,
   SEASON,
@@ -544,12 +545,12 @@ function InSeason() {
     {
       label: "One game's spread",
       value: `±${one(MODEL.gameSd)} pts`,
-      note: "How far a margin lands from the two ratings plus the edge",
+      note: `How far a margin lands from the two ratings plus the edge. Who wins is surer, ±${one(MODEL.winSd ?? MODEL.gameSd)}: blowouts widen margins, not who wins`,
     },
     {
       label: "Roster prior",
       value: `R² ${PRIOR_R2.toFixed(2)}`,
-      note: `Final rating from top-8 Game Score (${PRIOR_COEF[1]!.toFixed(2)} per point) and last season's (${PRIOR_COEF[2]!.toFixed(2)}); misses by ±${one(PRIOR_SD)}`,
+      note: `Final rating from top-8 Game Score (${PRIOR_COEF[1]!.toFixed(2)} per point) and last season's (${PRIOR_COEF[2]!.toFixed(2)}); misses by ±${one(PRIOR_SD)}, ±${one(PRIOR_STRENGTH_SD)} less the luck in a final rating`,
     },
     {
       label: "Drift",
@@ -723,10 +724,7 @@ function ModelGaps() {
             said; the least top-heavy third, {Math.abs(r.flat).toFixed(2)}{" "}
             {r.flat >= 0 ? "more" : "fewer"} ({r.per10 >= 0 ? "+" : "−"}
             {Math.abs(r.per10).toFixed(2)} ± {r.se10.toFixed(2)} rounds per 10 points of top-3
-            share).{" "}
-            {Math.abs(r.per10) >= 2 * r.se10
-              ? "That is about two standard errors from zero, so a playoff term is worth fitting; until it is tested on seasons it didn't see, the forecast has none."
-              : "That sits inside the noise, so the forecast has no playoff term."}
+            share). {rotationVerdict(Math.abs(r.per10) / r.se10)}
           </p>
         </Panel>
       </div>
@@ -734,6 +732,13 @@ function ModelGaps() {
   );
 }
 
+/** How far the playoff-rotation slope sits from zero, in standard errors, in words. */
+const rotationVerdict = (z: number) =>
+  z >= 2
+    ? "That is two or more standard errors from zero, so a playoff term is worth fitting; until it is tested on seasons it didn't see, the forecast has none."
+    : z >= 1.5
+      ? "That is just under two standard errors from zero: a playoff term is worth fitting, but until it is tested on seasons it didn't see, the forecast has none."
+      : "That sits inside the noise, so the forecast has no playoff term.";
 const pctOf = (x: number) => `${Math.round(100 * x)}%`;
 /** Rows shown in the season-by-season tables: the latest ones, with the averages over all. */
 const ROLLING_SHOWN = 10;

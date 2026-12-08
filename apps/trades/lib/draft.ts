@@ -17,7 +17,7 @@ import {
   type PickOutlook,
   type SeasonRun,
 } from "@dwl/player-model/draft";
-import { simulateRest, winProbability } from "@dwl/player-model/season";
+import { simulateRest, winProbability, winSpread } from "@dwl/player-model/season";
 import picksData from "../../../data/nba/draft_picks.json";
 import historyData from "../../../data/nba/draft_history.json";
 import { CARRYOVER, CARRYOVER_FACTS, EXPERIENCE_NOW } from "@/lib/experience";
@@ -89,7 +89,7 @@ export function draftSim() {
     years: YEARS,
     picks: PICKS,
     value: valueAt,
-    playIn: (h, a) => winProbability(h, a, MODEL.edge, MODEL.gameSd),
+    playIn: (h, a) => winProbability(h, a, MODEL.edge, winSpread(MODEL)),
     seed: FORECAST_SEED,
   });
   return sim;
