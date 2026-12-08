@@ -55,8 +55,11 @@ const SEASONS = history.seasons as unknown as Record<string, Played[]>;
 const seasonGames = (s: number) => SEASONS[String(s)] ?? [];
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const mae = (xs: number[]) => mean(xs.map(Math.abs));
-/** 2019-20 stopped for COVID-19 and 2020-21 was 72 games: left out of fits and replays. */
-const SHORT = new Set([2019, 2020]);
+/**
+ * Short seasons, left out of fits and replays: 2011-12 was 66 games after the lockout, 2019-20
+ * stopped for COVID-19, and 2020-21 was 72 games.
+ */
+const SHORT = new Set([2011, 2019, 2020]);
 const FULL = Object.keys(SEASONS)
   .map(Number)
   .filter((s) => !SHORT.has(s))
@@ -78,9 +81,17 @@ const FINAL_SRS = new Map(
 );
 
 /**
+ * The five full seasons before `season`, for the spread and the drift: margins have widened
+ * with scoring (one game's spread was about 11.5 points before 2016 and 14 since 2023), so older
+ * seasons would make today's forecast too sure of itself.
+ */
+const recentFull = (season: number) => FULL.filter((s) => s < season).slice(-5);
+
+/**
  * One game's spread: how far margins land from the two teams' full-season ratings plus the
- * edge, pooled over full seasons before `season`. Fitted ratings sit a little closer to their
- * own games than true strengths would, so the spread is computed on n − teams degrees of freedom.
+ * edge, pooled over the five full seasons before `season`. Fitted ratings sit a little closer to
+ * their own games than true strengths would, so the spread is computed on n − teams degrees of
+ * freedom.
  */
 const RESIDUALS = new Map(
   FULL.map((s) => {
@@ -94,18 +105,14 @@ const RESIDUALS = new Map(
   }),
 );
 const gameSdBefore = (season: number) => {
-  const ss = FULL.filter((s) => s < season);
+  const ss = recentFull(season);
   const sum = ss.reduce((a, s) => a + RESIDUALS.get(s)!.ss, 0);
   const n = ss.reduce((a, s) => a + RESIDUALS.get(s)!.n, 0);
   return Math.sqrt(sum / (n - 30 * ss.length));
 };
-/** How far strength moves within a season, from full seasons before `season`. */
+/** How far strength moves within a season, from the five full seasons before `season`. */
 const driftBefore = (season: number) =>
-  driftBetweenHalves(
-    FULL.filter((s) => s < season).map(seasonGames),
-    edgeBefore(season),
-    gameSdBefore(season),
-  );
+  driftBetweenHalves(recentFull(season).map(seasonGames), edgeBefore(season), gameSdBefore(season));
 
 /**
  * The preseason prior, fitted only on seasons before `before`: each team's final rating from its
@@ -154,6 +161,8 @@ interface ReplayRow {
   reached: number;
 }
 
+/** The play-in began in 2020-21; before it, seeds 7 and 8 went straight to the first round. */
+const PLAY_IN_FROM = 2020;
 const REACHED = playoffs.seasons as Record<string, Record<string, number>>;
 export const PLAYOFFS_SOURCE = {
   name: playoffs.source,
@@ -177,7 +186,12 @@ function replay(season: number, at: number): ReplayRow[] {
     const p = priors.find((x) => x.code === code)!;
     return { mean: fit.predict(p.strength, last.get(code)!), sd: fit.residSd };
   };
-  const model: SeasonModel = { edge, gameSd, drift: at ? driftBefore(season) : 0 };
+  const model: SeasonModel = {
+    edge,
+    gameSd,
+    drift: at ? driftBefore(season) : 0,
+    playIn: season >= PLAY_IN_FROM,
+  };
   const teams: SeasonTeam[] = priors.map((p) => {
     const rec = sofar.get(p.code) ?? { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
     return {
@@ -225,10 +239,11 @@ function replay(season: number, at: number): ReplayRow[] {
   });
 }
 
+/** Seasons with roster projections: the data's first three seasons only feed them. */
+const PROJECTED = new Set(TEAM_POINTS.map((p) => p.season));
 /** Seasons the replay runs on: every full season with a prior fitted on two before it. */
 export const REPLAY_SEASONS = FULL.filter(
-  (s) =>
-    TEAM_POINTS.some((p) => p.season === s) && FULL.filter((x) => x < s && x >= 2016).length >= 2,
+  (s) => PROJECTED.has(s) && FULL.filter((x) => x < s && PROJECTED.has(x)).length >= 2,
 );
 const REPLAY = REPLAY_SEASONS.flatMap((s) => CHECKPOINTS.map((at) => replay(s, at))).flat();
 

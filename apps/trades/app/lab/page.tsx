@@ -20,7 +20,15 @@ import {
   WIN_FIT,
   WIN_POINTS,
 } from "@/lib/model-lab";
-import { BACKTEST, BACKTEST_V0, RANGE, ROLLING, seasonLabel, STATS_SOURCE } from "@/lib/players";
+import {
+  BACKTEST,
+  BACKTEST_V0,
+  PROJECTION_BY_SEASON,
+  RANGE,
+  ROLLING,
+  seasonLabel,
+  STATS_SOURCE,
+} from "@/lib/players";
 import { booksOf, TEAMS } from "@/lib/league";
 import {
   ABSENCES,
@@ -212,35 +220,37 @@ export default function LabPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {ROLLING.toReversed().map((r) => {
-                          const retro = RETRO_BY_SEASON.find((x) => x.season === r.season);
-                          return (
-                            <tr key={r.season}>
-                              <td>{seasonLabel(r.season)}</td>
-                              <td className="num text-muted-foreground">{r.n}</td>
-                              <td
-                                className={`num ${r.mae < r.naiveMae ? "text-accent" : "text-low"}`}
-                              >
-                                {r.mae.toFixed(2)}
-                              </td>
-                              <td className="num">{r.naiveMae.toFixed(2)}</td>
-                              <td className="num whitespace-nowrap text-muted-foreground">
-                                {signed1(r.low)} to {signed1(r.high)}
-                              </td>
-                              <td
-                                className={`num ${Math.abs(r.coverage - 0.8) <= 0.05 ? "" : "text-low"}`}
-                              >
-                                {Math.round(r.coverage * 100)}%
-                              </td>
-                              <td
-                                className={`num ${retro && retro.mae < retro.naiveMae ? "text-accent" : ""}`}
-                              >
-                                {retro ? retro.mae.toFixed(1) : "–"}
-                              </td>
-                              <td className="num">{retro ? retro.naiveMae.toFixed(1) : "–"}</td>
-                            </tr>
-                          );
-                        })}
+                        {ROLLING.toReversed()
+                          .slice(0, ROLLING_SHOWN)
+                          .map((r) => {
+                            const retro = RETRO_BY_SEASON.find((x) => x.season === r.season);
+                            return (
+                              <tr key={r.season}>
+                                <td>{seasonLabel(r.season)}</td>
+                                <td className="num text-muted-foreground">{r.n}</td>
+                                <td
+                                  className={`num ${r.mae < r.naiveMae ? "text-accent" : "text-low"}`}
+                                >
+                                  {r.mae.toFixed(2)}
+                                </td>
+                                <td className="num">{r.naiveMae.toFixed(2)}</td>
+                                <td className="num whitespace-nowrap text-muted-foreground">
+                                  {signed1(r.low)} to {signed1(r.high)}
+                                </td>
+                                <td
+                                  className={`num ${Math.abs(r.coverage - 0.8) <= 0.05 ? "" : "text-low"}`}
+                                >
+                                  {Math.round(r.coverage * 100)}%
+                                </td>
+                                <td
+                                  className={`num ${retro && retro.mae < retro.naiveMae ? "text-accent" : ""}`}
+                                >
+                                  {retro ? retro.mae.toFixed(1) : "–"}
+                                </td>
+                                <td className="num">{retro ? retro.naiveMae.toFixed(1) : "–"}</td>
+                              </tr>
+                            );
+                          })}
                       </tbody>
                     </table>
                     <p className="px-2.5 py-2 text-footer text-muted-foreground">
@@ -248,7 +258,8 @@ export default function LabPage() {
                       seasons&apos; misses, the team lines fitted on earlier seasons. Player miss
                       here is the ridge projection, refitted each season on the seasons before it;
                       green where it beats repeating last season. Red range: missed 80% by more than
-                      5 points. 2019-20 and 2020-21 were short seasons.
+                      5 points. 2011-12, 2019-20 and 2020-21 were short seasons. Showing the last{" "}
+                      {ROLLING_SHOWN} of {ROLLING.length}.
                     </p>
                   </Panel>
 
@@ -364,7 +375,11 @@ export default function LabPage() {
                     Player projection: Game Score per game (Hollinger) from a ridge regression on 47
                     inputs: the 3-2-1 weighted history pulled toward league average, each of the
                     last three seasons, minutes, the shape of the box score, years in the league and
-                    draft slot. It beat the 3-2-1 projection in every season from 2016-17 to 2025-26
+                    draft slot. It beat the 3-2-1 projection in {RIDGE_WON.length} of{" "}
+                    {PROJECTION_BY_SEASON.length} seasons from{" "}
+                    {seasonLabel(PROJECTION_BY_SEASON[0]!.season)} to {season}
+                    {RIDGE_LOST.length > 0 &&
+                      ` (not ${RIDGE_LOST.map(seasonLabel).join(" or ")}${RIDGE_LOST.every((x) => x < DRAFT_RECORDS_FROM + 5) ? ": fitted before the draft records in the data, from 2003, cover most veterans" : ""})`}{" "}
                     and tied an XGBoost blend (model bake-off). Players who missed last season keep
                     the 3-2-1 projection with one year of aging.
                   </li>
@@ -559,11 +574,12 @@ function InSeason() {
         Results so far are banked. Each team&apos;s strength is the roster projection updated with
         its opponent-adjusted margin, each weighted by how far it can be trusted; then the{" "}
         {SEASON.upcoming} games left are played 10,000 times. To check it, the same forecast was
-        replayed on {REPLAY_SEASONS.length} finished seasons (
-        {REPLAY_SEASONS.map((s) => seasonLabel(s)).join(", ")}) from fixed points in the schedule,
-        with every number fitted only on seasons before, and scored on how each season ended. Each
-        run then plays the play-in and four best-of-seven rounds with the same game model, which
-        gives the playoff and title odds; those are replayed and scored below.
+        replayed on {REPLAY_SEASONS.length} finished seasons ({seasonLabel(REPLAY_SEASONS[0]!)} to{" "}
+        {seasonLabel(REPLAY_SEASONS.at(-1)!)}, less the three short ones) from fixed points in the
+        schedule, with every number fitted only on seasons before, and scored on how each season
+        ended. Each run then plays the play-in (from 2020-21; before it, seeds 7 and 8 went straight
+        in) and four best-of-seven rounds with the same game model, which gives the playoff and
+        title odds; those are replayed and scored below.
       </p>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
@@ -645,7 +661,7 @@ function ModelGaps() {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-heading font-semibold text-ink">
-        Injuries, tiebreakers and rookies are in; playoff rotations tested and left out
+        Injuries, tiebreakers and rookies are in; playoff rotations tested, not yet in
       </h3>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title={`Who's out: ${out.length} players`} bodyClass="overflow-x-auto">
@@ -700,15 +716,17 @@ function ModelGaps() {
             Game Score). Few reach a top 8, so the replays barely move.
           </p>
           <p>
-            <span className="font-semibold text-ink">Playoff rotations: tested, left out.</span>{" "}
+            <span className="font-semibold text-ink">Playoff rotations: tested, not yet in.</span>{" "}
             Stars play more minutes in the playoffs, so top-heavy teams might beat their odds. On{" "}
             {r.n} playoff teams in {r.seasons} replayed seasons, the most top-heavy third won{" "}
             {Math.abs(r.heavy).toFixed(2)} rounds {r.heavy >= 0 ? "more" : "fewer"} than their odds
             said; the least top-heavy third, {Math.abs(r.flat).toFixed(2)}{" "}
-            {r.flat >= 0 ? "more" : "fewer"}. That leans the expected way but sits inside the noise
-            ({r.per10 >= 0 ? "+" : "−"}
+            {r.flat >= 0 ? "more" : "fewer"} ({r.per10 >= 0 ? "+" : "−"}
             {Math.abs(r.per10).toFixed(2)} ± {r.se10.toFixed(2)} rounds per 10 points of top-3
-            share), so the forecast has no playoff term.
+            share).{" "}
+            {Math.abs(r.per10) >= 2 * r.se10
+              ? "That is about two standard errors from zero, so a playoff term is worth fitting; until it is tested on seasons it didn't see, the forecast has none."
+              : "That sits inside the noise, so the forecast has no playoff term."}
           </p>
         </Panel>
       </div>
@@ -717,18 +735,29 @@ function ModelGaps() {
 }
 
 const pctOf = (x: number) => `${Math.round(100 * x)}%`;
+/** Rows shown in the season-by-season tables: the latest ones, with the averages over all. */
+const ROLLING_SHOWN = 10;
+const CHAMPIONS_SHOWN = 10;
+const RIDGE_WON = PROJECTION_BY_SEASON.filter((r) => r.ridge < r.v0);
+/** First draft in the data: before about five years on, most veterans' draft slot is unknown. */
+const DRAFT_RECORDS_FROM = 2003;
+const RIDGE_LOST = PROJECTION_BY_SEASON.filter((r) => r.ridge >= r.v0).map((r) => r.season);
 const SHOWN_AT = [0, 20, 41, 60];
 
 /** The title odds, replayed: how much better than equal odds, and where each champion stood. */
 function PlayoffTrack() {
   const at41 = POSTSEASON_BACKTEST.find((r) => r.at === 41)!;
   const title41 = at41.stages.find((s) => s.stage === "title")!;
+  const title0 = POSTSEASON_BACKTEST.find((r) => r.at === 0)!.stages.find(
+    (s) => s.stage === "title",
+  )!;
+  const shown = CHAMPIONS.toReversed().slice(0, CHAMPIONS_SHOWN);
   const topThree = CHAMPIONS.filter((c) => c.byPoint.find((p) => p.at === 41)!.rank <= 3).length;
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-heading font-semibold text-ink">
-        Title odds: {pctOf(title41.skill)} better than equal odds by midseason, none on opening
-        night
+        Title odds: {pctOf(title41.skill)} better than equal odds by midseason,{" "}
+        {pctOf(title0.skill)} on opening night
       </h3>
       <p className="max-w-3xl text-link text-body">
         The same replays play the postseason too, and are scored on how far each team really got (
@@ -736,8 +765,8 @@ function PlayoffTrack() {
         score: the average squared gap between the odds and what happened. Below, it&apos;s shown as
         how much smaller that gap is than giving every team the same odds. At midseason, {topThree}{" "}
         of {CHAMPIONS.length} champions were in the top three for the title. On opening night the
-        title odds are no better than equal odds: a roster alone can&apos;t pick a champion. Six
-        seasons is a small sample, so read these as a first check.
+        odds already beat equal odds, but by much less: a roster alone picks a champion only
+        loosely.
       </p>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title="Better than equal odds, by stage" bodyClass="overflow-x-auto">
@@ -776,8 +805,9 @@ function PlayoffTrack() {
             </tbody>
           </table>
           <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
-            0% would be no better than equal odds; 100% would be certain and right. 2018-19 had no
-            play-in, which the replay plays anyway.
+            0% would be no better than equal odds; 100% would be certain and right. Before 2015-16,
+            division winners were seeded in the top four (top three before 2006-07); the replay
+            seeds by record, so a few first-round pairings differ.
           </p>
         </Panel>
         <Panel title="Each champion's title odds, and rank" bodyClass="overflow-x-auto">
@@ -797,7 +827,7 @@ function PlayoffTrack() {
               </tr>
             </thead>
             <tbody>
-              {CHAMPIONS.map((c) => (
+              {shown.map((c) => (
                 <tr key={c.season}>
                   <td className="whitespace-nowrap">
                     <span className="mr-1.5 text-muted-foreground tabular-nums">
@@ -817,6 +847,9 @@ function PlayoffTrack() {
               ))}
             </tbody>
           </table>
+          <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
+            The {shown.length} latest of {CHAMPIONS.length} champions; the scores cover all of them.
+          </p>
         </Panel>
       </div>
     </div>
