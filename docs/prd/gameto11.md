@@ -109,7 +109,7 @@ Era badges label each player card and work as a search filter. They follow real 
 
 ## Names, likeness and teams
 
-**Decision (Dan, 2026-12-08):** the app uses real player names, team names, team colors, jersey numbers and caricatures, with no disclaimer. It's the same call as for the data sources ([stats source](../data/stats-source.md)): the owner's, made knowingly.
+**Decision (Dan, 2026-12-08; [ADR-011](../adr/011-gameto11-names-likeness-teams.md)):** the app uses real player names, team names, team colors, jersey numbers and caricatures, with no disclaimer. It's the same call as for the data sources ([stats source](../data/stats-source.md)): the owner's, made knowingly.
 
 | What            | How it's done                                                                                                                                                                                                                                                                       |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -153,12 +153,12 @@ Era badges label each player card and work as a search filter. They follow real 
 2. **v2: the argument goes deeper.** Pick one season. AI recaps (replay by default, bring-your-own-key for live). Best-of-seven and brackets. The time-machine switch and era-strength slider. Shapley values for the "why" if the simple method leaves too much unexplained ([model spec](../gameto11/model-spec.md#8-the-why-factor-ablation)).
 3. **Later.** Sound, 2-on-2, other leagues.
 
-## Decisions that get an ADR before the build
+## Decisions recorded as ADRs
 
-- Skills measured against each player's own era; bodies measured absolutely.
-- The game rules and what counts as a possession.
-- Names, likeness and teams (the decision above).
-- What an old share link shows after the model changes.
+- [ADR-009](../adr/009-gameto11-era-relative-ratings.md): skills measured against each player's own era; bodies measured as they are.
+- [ADR-010](../adr/010-gameto11-game-rules.md): the game rules and what counts as a possession.
+- [ADR-011](../adr/011-gameto11-names-likeness-teams.md): names, likeness and teams (the decision above).
+- [ADR-012](../adr/012-gameto11-share-links-and-versions.md): links recreate games, and old links replay on the current model.
 
 ## Decided (2026-12-08)
 

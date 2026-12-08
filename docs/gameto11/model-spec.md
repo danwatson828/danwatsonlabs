@@ -1,6 +1,7 @@
 # Game to 11: model spec
 
 **Status:** Draft, no code yet · **PRD:** [Game to 11](../prd/gameto11.md) · **Data:** [stats source](../data/stats-source.md) · **Engine:** `packages/gameto11-engine` (planned)
+**ADRs:** [009 era-relative ratings](../adr/009-gameto11-era-relative-ratings.md) · [010 game rules](../adr/010-gameto11-game-rules.md) · [012 share links and versions](../adr/012-gameto11-share-links-and-versions.md)
 
 ## In short
 
