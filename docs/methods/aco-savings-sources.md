@@ -175,7 +175,7 @@ Share of the spread in log(B ÷ S) from target per expected dollar ("money") and
 
 ### Q4. Use of care
 
-Spearman correlations of the savings rate with each figure.
+Spearman correlations of the savings rate with each figure. Tied values take their mean rank, so the result doesn't depend on row order or machine.
 
 | PY   | Admissions | SNF stays | ER visits | Target per expected $ | Spending per expected $ |
 | ---- | ---------- | --------- | --------- | --------------------- | ----------------------- |

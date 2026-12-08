@@ -375,10 +375,15 @@ def _top_quarter(d: pl.DataFrame) -> dict:
     return out
 
 
+def _ranks(a: np.ndarray) -> np.ndarray:
+    """Ranks from 0, with tied values at their mean rank, so the order of ties can't matter."""
+    _, inverse, counts = np.unique(a, return_inverse=True, return_counts=True)
+    start = np.cumsum(counts) - counts
+    return (start + (counts - 1) / 2)[inverse]
+
+
 def _spearman(a: np.ndarray, b: np.ndarray) -> float:
-    ra = np.argsort(np.argsort(a))
-    rb = np.argsort(np.argsort(b))
-    return float(np.corrcoef(ra, rb)[0, 1])
+    return float(np.corrcoef(_ranks(a), _ranks(b))[0, 1])
 
 
 def _use(d: pl.DataFrame) -> dict:
@@ -401,7 +406,8 @@ def _use(d: pl.DataFrame) -> dict:
 def study(t: pl.DataFrame) -> dict:
     out = {}
     for year in YEARS:
-        y = t.filter(pl.col("performance_year") == year)
+        # A fixed row order: bootstrap draws index rows, and upstream group_bys don't keep order.
+        y = t.filter(pl.col("performance_year") == year).sort("aco_id")
         s = y.filter(pl.col("split"))
         m = y.filter(pl.col("expected_cost").is_not_null()).with_columns(
             (pl.col("benchmark") / pl.col("spending")).log().alias("log_saving"),

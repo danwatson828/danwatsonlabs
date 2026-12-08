@@ -242,3 +242,18 @@ def test_within_state_drops_multi_state_and_lonely_acos():
     w = ss.within_state(pl.DataFrame(rows), ["x"])
     assert w.height == 4
     assert w["x"].sum() == pytest.approx(0)
+
+
+def test_spearman_gives_ties_their_average_rank():
+    """Spearman's rho with tied values ranked at their mean, worked by hand.
+
+    Admissions per 1,000 repeat across ACOs. Ranking ties by sort order made rho depend on the
+    machine: numpy orders ties differently on ARM and x86, so CI and a laptop disagreed.
+    Ranks of a are 0, 1.5, 1.5, 3 and of b 0, 2, 1, 3; rho = 4.5 / sqrt(4.5 × 5) = sqrt(0.9).
+    """
+    a = np.array([1.0, 2.0, 2.0, 3.0])
+    b = np.array([1.0, 3.0, 2.0, 4.0])
+    assert ss._spearman(a, b) == pytest.approx(np.sqrt(0.9))
+    # Swapping the two tied rows can't change it.
+    p = np.array([0, 2, 1, 3])
+    assert ss._spearman(a[p], b[p]) == pytest.approx(ss._spearman(a, b))
