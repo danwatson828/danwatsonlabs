@@ -5,24 +5,26 @@
 ## In short
 
 - **Skills are measured against the player's own era. Bodies are measured in inches.** A center who blocked shots at two standard deviations above the league in 1965 gets the same rim-protection rating as one who did it in 2015. But a 6'9" center is still 6'9" against a 7-footer.
+- **Peak or career.** Each player can be rated on their best three seasons (the default) or their whole career.
 - **The game is played one possession at a time.** Each possession asks the same questions in order: is the ball lost, which move, how open, blocked or not, in or out, who gets the rebound.
 - **One game for the show, 10,000 for the answer.** The game on screen uses the seed in the link. The win probability comes from 10,000 games on a fixed seed for the matchup, so it doesn't change between visits.
 - **The "why" comes from evening things out.** Rerun the games with one factor made equal (both players get the same quickness, say) and see how far the win probability moves.
 - **Thin data shows up as a wider range, never as false precision.** Stats that early box scores didn't record are estimated, tagged, and their uncertainty widens the win probability's range.
 - **Nothing here is fitted to real 1-on-1 games, because there are none.** The model is calibrated so it reproduces what real box scores do show (see [Calibration](#6-calibration)), and the app says so.
+- **One deliberate exception: Brian Scalabrine almost always wins.** It's a named factor that shows up in the "why", not a hidden fudge ([The Scalabrine factor](#the-scalabrine-factor)).
 
 Notation, used throughout: _z_ is an era-relative rating (0 is average for the player's seasons, +1 is one standard deviation better). σ(x) = 1 / (1 + e^−x), and logit is its inverse. Athletic ratings run 0–100; body sizes are in inches and pounds. Every number marked _start_ is a starting value that calibration may change.
 
 ## 1. Game rules
 
-| Rule         | v1 default                                                                                                                    |
+| Rule         | v1                                                                                                                            |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | Scoring      | 1 point inside the arc, 2 beyond it. Everyone plays on a modern court with an arc, whatever their era.                        |
 | Target       | First to 11, win by 2. The game ends at 15 no matter the margin.                                                              |
+| Who starts   | The first player picked (`a` in the link) starts with the ball.                                                               |
 | After a make | Make-it-take-it: the scorer keeps the ball and checks it at the top.                                                          |
 | After a stop | A defensive rebound or a steal flips the ball. The new offense must clear it past the arc before scoring (logged as `clear`). |
 | Fouls        | No free throws. A foul on a miss gives the ball back to the offense for a new check. A make through contact counts.           |
-| Who starts   | Shoot for the ball: both take a long two from the top, round after round, until exactly one makes it. The maker starts.       |
 | Not modeled  | Shot clock, out of bounds, timeouts, fatigue, injuries.                                                                       |
 | Safety stop  | 400 possessions. If a game ever hits it, the leader wins and the log says so. A test proves real games never come close.      |
 
@@ -36,22 +38,22 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `db`          | Recorded in the NBA Analytics database (box scores from 1946-47 to 2025-26; see [stats source](../data/stats-source.md)).                               |
 | `db-est`      | Computed from the database's box scores by a published formula. Advanced stats before 1996-97 use `estimate_advanced` in `pipelines/nba/espn_feed.py`.  |
-| `curated`     | Entered by hand with a cited source (combine measurements, award records, published shot charts).                                                       |
+| `curated`     | Entered by hand with a cited source (combine measurements, award records, published shot charts, team histories).                                       |
 | `curated-est` | Entered by hand as an estimate, with the reasoning written next to it.                                                                                  |
 | `imputed`     | Filled by the imputation model ([section 4](#4-era-relative-ratings-and-missing-stats)) because the stat wasn't recorded, or the player isn't featured. |
 
 **Identity**
 
-| Field        | What it is                               | Source                                   | When missing                                                       |
-| ------------ | ---------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| `slug`       | URL key, e.g. `jordan`                   | curated (featured) or generated          | Generated as `first-last` (rules in [section 10](#10-share-links)) |
-| `aliases`    | Other URL keys, e.g. `mj`                | curated                                  | None                                                               |
-| `dbPlayerId` | Database player id                       | `db`                                     | Not in the pool                                                    |
-| `name`       | Display name                             | `db`                                     | n/a                                                                |
-| `years`      | First and last season                    | `db`                                     | n/a                                                                |
-| `position`   | G, F, C or a pair (G-F, F-C)             | `db` (`v_players.position`)              | Inferred from height and rebounding; 55 players lack it            |
-| `window`     | The three seasons the ratings come from  | computed ([section 3](#3-rating-window)) | n/a                                                                |
-| `era`        | Era badge for the window's middle season | computed                                 | n/a                                                                |
+| Field        | What it is                                | Source                          | When missing                                                       |
+| ------------ | ----------------------------------------- | ------------------------------- | ------------------------------------------------------------------ |
+| `slug`       | URL key, e.g. `jordan`                    | curated (featured) or generated | Generated as `first-last` (rules in [section 10](#10-share-links)) |
+| `aliases`    | Other URL keys, e.g. `mj`                 | curated                         | None                                                               |
+| `dbPlayerId` | Database player id                        | `db`                            | Not in the pool                                                    |
+| `name`       | Display name                              | `db`                            | n/a                                                                |
+| `years`      | First and last season                     | `db`                            | n/a                                                                |
+| `position`   | G, F, C or a pair (G-F, F-C)              | `db` (`v_players.position`)     | Inferred from height and rebounding; 55 players lack it            |
+| `era`        | Era badge for each window's middle season | computed                        | n/a                                                                |
+| `featured`   | One of the ~100 fully curated players     | curated                         | false                                                              |
 
 **Body.** Absolute, never era-relative.
 
@@ -62,6 +64,16 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 | `wingspanIn`                                            | Fingertip to fingertip                         | `curated` from combine measurements (2000 on) or cited reports                                        | `imputed`: height plus the average wingspan gap for the position, ±2.5 in                       |
 | `standingReachIn`                                       | Standing reach                                 | `curated` from combine measurements                                                                   | `imputed` from height and wingspan                                                              |
 | `firstStep`, `lateralQuickness`, `vertical`, `strength` | 0–100 on one all-time scale                    | `curated` from combine sprint, lane agility, vertical and bench tests (2000 on); `curated-est` before | `imputed` from stats and size (section 4), with a wide range                                    |
+
+**Team and look.** For the jersey, the cards and team search.
+
+| Field                   | What it is                                                                       | Source                                                                                                                                           | When missing                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `teams`                 | Every franchise played for, with seasons and games                               | `db` (team on each game). The database files old games under today's franchise (Wilt Chamberlain's 1960 games sit under GSW)                     | n/a                                                                                            |
+| `windowTeam`            | The team with the most games in the window (peak or career)                      | computed                                                                                                                                         | n/a                                                                                            |
+| Team name, city, colors | As they were in those seasons ("Philadelphia Warriors", not today's name)        | `curated` franchise-history table (`data/gameto11/teams.csv`), keyed by franchise and season. The database's 10 early defunct teams are included | Today's name and colors, flagged in the export                                                 |
+| `jerseyNumber`          | The number worn for `windowTeam`                                                 | `curated` for featured players                                                                                                                   | `db` (`v_players.jersey_number`): one number per career, which may not match that team; tagged |
+| `look`                  | Caricature parts: face, hair, skin tone, accessories (goggles, headband, sleeve) | `curated` for featured players, drawn for this app                                                                                               | A generic cartoon face (skin tone: [open question P18](../prd/gameto11.md#open-questions))     |
 
 **Production.** From the rating window, regular season only. All `db`.
 
@@ -79,13 +91,14 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 
 **Style.** Curated.
 
-| Field                | What it is                                                                                                                                                    | Source                                                          | When missing                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
-| `shotMix`            | Shares of rim, post, floater, midrange and three. Sums to 1. The three share is pinned within 0.02 of the database's 3PA/FGA wherever threes were recorded.   | `curated` from published shot charts (1996 on) or `curated-est` | `imputed` from position, height, 3PA rate and FT rate |
-| `signatureMoves`     | Up to three, each a move from the fixed list in [section 5](#5-one-possession) with a plain label ("baseline fadeaway"), never a nickname tied to the player. | `curated`                                                       | None. The player uses the plain move list             |
-| `allDefense`, `dpoy` | All-Defensive selections (from 1968-69) and Defensive Player of the Year awards (from 1982-83)                                                                | `curated` from public award records                             | 0                                                     |
+| Field                | What it is                                                                                                                                                  | Source                                                          | When missing                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
+| `shotMix`            | Shares of rim, post, floater, midrange and three. Sums to 1. The three share is pinned within 0.02 of the database's 3PA/FGA wherever threes were recorded. | `curated` from published shot charts (1996 on) or `curated-est` | `imputed` from position, height, 3PA rate and FT rate |
+| `signatureMoves`     | Up to three, each a move from the fixed list in [section 5](#5-one-possession) with a label ([open question P17](../prd/gameto11.md#open-questions))        | `curated`                                                       | None. The player uses the plain move list             |
+| `allDefense`, `dpoy` | All-Defensive selections (from 1968-69) and Defensive Player of the Year awards (from 1982-83)                                                              | `curated` from public award records                             | 0                                                     |
+| `scalabrineFactor`   | The Scalabrine factor, in logits ([section 5](#the-scalabrine-factor))                                                                                      | `curated`, Brian Scalabrine only                                | 0 for everyone else                                   |
 
-**Ratings the engine uses.** Built by the export from the fields above. Era-relative _z_ unless noted. The weights are _start_ values, set in calibration.
+**Ratings the engine uses.** Built by the export from the fields above, once for the peak window and once for the career. Era-relative _z_ unless noted. The weights are _start_ values, set in calibration.
 
 | Rating             | Built from                                                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -105,7 +118,7 @@ Every rating carries a value, a standard deviation (`sd`, its uncertainty) and a
 
 ### Example profile (fictional)
 
-Per the repo's data-honesty rule, examples are made up.
+Per the repo's data-honesty rule, examples are made up. A real profile has a `peak` and a `career` block of the same shape; this one shows `peak`.
 
 ```json
 {
@@ -115,8 +128,7 @@ Per the repo's data-honesty rule, examples are made up.
   "name": "Example Wing (fictional)",
   "years": [1988, 2001],
   "position": "G-F",
-  "window": [1991, 1993],
-  "era": "three-point-line",
+  "featured": true,
   "body": {
     "heightIn": { "v": 78, "src": "db" },
     "weightLb": { "v": 215, "src": "db" },
@@ -127,19 +139,33 @@ Per the repo's data-honesty rule, examples are made up.
     "vertical": { "v": 92, "sd": 5, "src": "curated-est", "note": "fictional example" },
     "strength": { "v": 70, "sd": 8, "src": "curated-est", "note": "fictional example" }
   },
-  "ratings": {
-    "finishing": { "z": 1.9, "sd": 0.15, "src": "db" },
-    "midrange": { "z": 1.6, "sd": 0.15, "src": "db" },
-    "three": { "z": 0.4, "sd": 0.35, "src": "db" },
-    "creation": { "z": 2.4, "sd": 0.1, "src": "db-est" },
-    "ballSecurity": { "z": 0.8, "sd": 0.2, "src": "db" },
-    "offReb": { "z": 0.5, "sd": 0.2, "src": "db" },
-    "defReb": { "z": 0.3, "sd": 0.2, "src": "db" },
-    "hands": { "z": 2.1, "sd": 0.2, "src": "db" },
-    "rimProtection": { "z": 0.9, "sd": 0.2, "src": "db" },
-    "onBallDefense": { "z": 1.8, "sd": 0.3, "src": "db-est" },
-    "foulDraw": { "z": 1.2, "sd": 0.15, "src": "db" },
-    "foulProne": { "z": -0.4, "sd": 0.2, "src": "db" }
+  "look": {
+    "face": "example-wing-01",
+    "skinTone": 4,
+    "hair": "short",
+    "accessories": ["headband"]
+  },
+  "peak": {
+    "seasons": [1991, 1993],
+    "era": "three-point-line",
+    "team": { "franchise": "EXA", "name": "Example City Comets", "colors": ["#1B3FA0", "#F2C230"] },
+    "jerseyNumber": { "v": "8", "src": "curated" },
+    "ratings": {
+      "finishing": { "z": 1.9, "sd": 0.15, "src": "db" },
+      "midrange": { "z": 1.6, "sd": 0.15, "src": "db" },
+      "three": { "z": 0.4, "sd": 0.35, "src": "db" },
+      "creation": { "z": 2.4, "sd": 0.1, "src": "db-est" },
+      "ballSecurity": { "z": 0.8, "sd": 0.2, "src": "db" },
+      "offReb": { "z": 0.5, "sd": 0.2, "src": "db" },
+      "defReb": { "z": 0.3, "sd": 0.2, "src": "db" },
+      "hands": { "z": 2.1, "sd": 0.2, "src": "db" },
+      "rimProtection": { "z": 0.9, "sd": 0.2, "src": "db" },
+      "onBallDefense": { "z": 1.8, "sd": 0.3, "src": "db-est" },
+      "foulDraw": { "z": 1.2, "sd": 0.15, "src": "db" },
+      "foulProne": { "z": -0.4, "sd": 0.2, "src": "db" }
+    },
+    "coverage": { "fga": 1, "minutes": 1, "oreb": 1, "stl": 1, "blk": 1, "tov": 1, "fg3a": 1 },
+    "confidence": "solid"
   },
   "shotMix": {
     "rim": 0.32,
@@ -152,19 +178,22 @@ Per the repo's data-honesty rule, examples are made up.
   "signatureMoves": [{ "move": "fadeaway", "label": "baseline fadeaway" }],
   "allDefense": { "v": 6, "src": "curated" },
   "dpoy": { "v": 1, "src": "curated" },
-  "coverage": { "fga": 1, "minutes": 1, "oreb": 1, "stl": 1, "blk": 1, "tov": 1, "fg3a": 1 },
-  "confidence": "solid",
+  "scalabrineFactor": 0,
   "asOf": "2026-12-08",
   "sha256": "…"
 }
 ```
 
-## 3. Rating window
+## 3. Peak or career
 
-- **A player is rated on their best three consecutive seasons**, by era-relative Game Score per 36 (Hollinger's Game Score, the measure in [ADR-006](../adr/006-player-value-v0.md)). Per game stands in where minutes are recorded in under 80% of the player's games.
-- A season counts if the player played at least 40 games (or half the schedule in a short season).
+Each player has two rating windows, and the link says which one each side uses (`aw`, `bw`; see [section 10](#10-share-links)).
+
+- **Peak (default): the best three consecutive seasons**, by era-relative Game Score per 36 (Hollinger's Game Score, the measure in [ADR-006](../adr/006-player-value-v0.md)). Per game stands in where minutes are recorded in under 80% of the player's games.
+- **Career: every qualifying season**, weighted by minutes, so rookie and late-career seasons count. A long decline pulls a career rating down; that's the honest difference from peak.
+- A season qualifies with at least 40 games (or half the schedule in a short season).
 - Game Score terms that weren't recorded that season (steals, blocks, turnovers, the rebound split) are left out, and the _z_ is taken within the season, so seasons on either side of a recording change still compare fairly.
-- Fewer than three qualifying seasons: all of them. Ratings inside the window are weighted by minutes (by games where minutes are thin).
+- Fewer than three qualifying seasons: peak uses all of them, the same as career. Ratings inside a window are weighted by minutes (by games where minutes are thin).
+- The jersey follows the window: the team with the most games in it, in that team's colors of those seasons.
 - Regular season only.
 
 ## 4. Era-relative ratings and missing stats
@@ -216,7 +245,7 @@ Coverage also varies by player within an era. Rebounds are recorded in 8% of Geo
 | **Some gaps** | At least one rating has _w_ < 0.8 or a body field is estimated, but `finishing`, `midrange`, height and weight are measured. | "Data: some gaps. Steals and blocks weren't recorded before 1973-74." |
 | **Thin**      | `finishing` or `midrange` has _w_ < 0.5, or three or more ratings are mostly imputed.                                        | "Data: thin. 1950s box scores rarely recorded rebounds or minutes."   |
 
-A matchup takes the weaker of its two tags. The [data range](#data-range) shows what the tag means in win probability.
+A tag belongs to a window, so a player's peak and career can differ. A matchup takes the weaker of its two tags. The [data range](#data-range) shows what the tag means in win probability.
 
 ## 5. One possession
 
@@ -236,25 +265,38 @@ A matchup takes the weaker of its two tags. The [data range](#data-range) shows 
 
 ### Steps
 
-Each step is one seeded roll, written to the event log with the probability behind it.
+Each step is one seeded roll, written to the event log with the probability behind it. O is the player with the ball, D the defender. _S_ is the Scalabrine factor (0 unless Scalabrine is playing).
 
 1. **Check** (or **clear** after a change of possession).
-2. **Turnover.** logit _p_ = logit(0.08) − 0.30 × `ballSecurity`(O) + 0.20 × `hands`(D) + 0.15 × (lateral quickness D − first step O) / 10. A turnover flips the ball, and the new offense clears.
+2. **Turnover.** logit _p_ = logit(0.08) − 0.30 × `ballSecurity`(O) + 0.20 × `hands`(D) + 0.15 × (lateral quickness D − first step O) / 10 − _S_(O) / 2 + _S_(D) / 2. A turnover flips the ball, and the new offense clears.
 3. **Move choice.** Each move's weight is its `shotMix` share × (1 + 0.5 for a signature move) × a matchup lean, then the weights are scaled to sum to 1. The lean is exp(0.3 × edge), held between 0.67 and 1.5, so players use what works without abandoning their game. The edge for `drive` is first step O − lateral quickness D (in tens of points). For `post` it's (height edge / 2) + (weight edge / 20). For jumpers it's the shooter's skill on that move minus the defender's reach edge / 4. The floater has no lean.
 4. **Separation.** How open the shot is: open, contested or smothered, from an ordered logit on _q_ = 0.35 × (first step O − lateral quickness D) / 10 + 0.20 × `creation`(O) − 0.25 × `onBallDefense`(D) − 0.05 × (reach D − reach O). The quickness term applies to drives, pull-ups, threes and floaters. Cut points are set so an average pair is open 30%, contested 50% and smothered 20% of the time (_start_). Putbacks skip this step.
 5. **Block.** For drives, post-ups, floaters and putbacks (jumpers at a tenth of the rate): logit _p_ = logit(base) + 0.35 × `rimProtection`(D) + 0.06 × leap edge D, in inches + level (smothered +0.4, open −0.6). Leap edge = reach difference + 0.15 × vertical difference. Base: drive 0.08, post 0.07, floater 0.05, putback 0.10. A block is a miss that the defender is likelier to rebound.
-6. **Make.** logit _p_ = logit(base for the move) + 0.30 × skill + level + size + 0.25 for a signature move + 0.10 × `creation` on jumpers. Held between 3% and 97%.
+6. **Make.** logit _p_ = logit(base for the move) + 0.30 × skill + level + size + 0.25 for a signature move + 0.10 × `creation` on jumpers + _S_(O) − _S_(D). Held between 3% and 97%.
    - Base, for an average pair on a contested shot (_start_): drive 55%, post 48%, floater 42%, pull-up 40%, fadeaway 37%, three 33%, putback 58%.
    - Level: open +0.35, contested 0, smothered −0.45 (logits). That puts open and smothered jumpers 17 to 19 points apart for an average shooter. The gap gets checked against public shot-tracking splits by defender distance.
    - Size: drives and putbacks −0.04 per inch of the defender's leap edge; post-ups +0.05 per inch of height edge, +0.10 per 10 lb of weight edge and +0.10 per 10 points of strength edge; floaters −0.02 per inch; pull-ups and threes −0.01 per inch of reach edge; fadeaways −0.005.
 7. **Foul.** Rolled on every attempt: logit _p_ = logit(base) + 0.25 × `foulDraw`(O) + 0.15 × `foulProne`(D). Base: drive and post 10%, floater 4%, jumpers 2%. On a miss, the offense keeps the ball and checks. On a make, the basket counts.
-8. **Rebound** on a miss. logit _p_(offense) = logit(base) + 0.30 × (`offReb` O − `defReb` D) + 0.04 × leap edge O, in inches. Base: rim misses 30%, floaters 25%, midrange 22%, threes 25% (long rebounds), blocked shots 20%. An offensive rebound at the rim becomes a putback 60% of the time; otherwise the offense goes back to step 3 without a check. A defensive rebound flips the ball.
+8. **Rebound** on a miss. logit _p_(offense) = logit(base) + 0.30 × (`offReb` O − `defReb` D) + 0.04 × leap edge O, in inches + _S_(O) / 2 − _S_(D) / 2. Base: rim misses 30%, floaters 25%, midrange 22%, threes 25% (long rebounds), blocked shots 20%. An offensive rebound at the rim becomes a putback 60% of the time; otherwise the offense goes back to step 3 without a check. A defensive rebound flips the ball.
 
 Every number above lives in one versioned parameter file in the engine, each with a line on where it came from. Changing any of them bumps the model version.
+
+### The Scalabrine factor
+
+**Brian Scalabrine almost always wins.** It's a bit, and the model treats it as one: a single named number, applied in the open.
+
+- `scalabrineFactor` (_S_) is a number of logits on Brian Scalabrine's profile, and 0 on every other profile. A test checks no one else has it.
+- It's added to Scalabrine's make chances and taken off the opponent's, and half of it shifts turnovers and offensive rebounds toward Scalabrine (steps 2, 6 and 8).
+- _S_ is tuned so Scalabrine wins 90–97% of games against every featured player, the best ones included (calibration target C7). Not 100%: the rare loss is part of the joke.
+- In the "why" it's its own factor group, so the scorecard puts a number on the joke. Evening it out gives both players _S_ / 2, which cancels, so the rest of the scorecard shows how the plain model sees the matchup.
+- When a roll goes Scalabrine's way only because of the factor (the roll falls between the probability with and without it), the event gets the tag `scalabrineFactor`, and the commentary reacts.
+- Scalabrine against Scalabrine: the factors cancel, and it's 50-50.
 
 ## 6. Calibration
 
 No one has played 1-on-1 games between NBA players under recorded conditions, so the model can't be fitted to the thing it predicts. Instead its parameters are tuned until the simulation reproduces things real box scores do show. A coordinate search over the _start_ values minimizes the misses on these targets. Results go in `docs/evals/gameto11-v0.md`.
+
+These targets pin down the model at a few reference points. Everywhere else, the model says what happens: a great scorer against a weak defender scores far more often than C1's average, and that's the point.
 
 | Target                     | What has to hold                                                                                                                                                                                                |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -264,49 +306,63 @@ No one has played 1-on-1 games between NBA players under recorded conditions, so
 | **C4. Size**               | Simulated blocks per rim attempt rise with the defender's reach edge, and the slope has the same sign and rough size as the real link between height and block rate in the database.                            |
 | **C5. Ball security**      | Simulated turnovers per possession against an average defender rank like real turnover ratios (Spearman 0.7 or better).                                                                                         |
 | **C6. Isolation check**    | Optional. For players since 2015-16, simulated efficiency against an average defender is compared with NBA.com's published isolation points per possession, if that source can be read. Reported, not required. |
+| **C7. Scalabrine**         | Brian Scalabrine wins 90–97% against every featured player, peak and career. Tuned last, after C1–C5, so it can't bend the rest of the model.                                                                   |
 
 ## 7. Win probability
 
-- **10,000 games per matchup, in a Web Worker.** Each game includes the shoot for the ball, as the real game would.
-- **A fixed seed per matchup.** It's a hash of the model version, the data version and the two slugs in alphabetical order, and it's independent of the seed in the link. So the win probability is the same on every visit, and Jordan vs LeBron is exactly 100% minus LeBron vs Jordan.
-- **Output:** the first player's win probability with its sampling band (about ±1 point at 10,000 games), the average final score, how often each player wins 11–0, possessions per game, and each player's make rate by move. That last one backs lines like "Makes 58% of drives against this defender."
-- **Upsets.** When the game on screen goes to the player with under 40% win probability, the result says "Upset". Under 20%, "Stunner".
+- **10,000 games per matchup, in a Web Worker,** half with each player starting with the ball. The headline number averages the two, so it answers "who's better" without depending on who was picked first.
+- **What the first ball is worth** comes free from the same runs: the first player's win probability when starting, minus when not. The result screen shows it ("Having the ball first was worth 6 points here.").
+- **A fixed seed per matchup.** It's a hash of the model version, the data version, the two slugs in alphabetical order and their windows (peak or career). It's independent of the seed in the link. So the win probability is the same on every visit, and Jordan vs LeBron is exactly 100% minus LeBron vs Jordan.
+- **Output:** the headline win probability with its sampling band (about ±1 point at 10,000 games), the first-ball effect, the average final score, how often each player wins 11–0, possessions per game, and each player's make rate by move. That last one backs lines like "Makes 58% of drives against this defender."
+- **Upsets.** The game on screen always has the first player picked starting, so an upset is judged against the chances with that same start. Under 40% reads "Upset", under 20% "Stunner".
 
 ### Data range
 
-The sampling band only covers luck. The data range covers what we don't know about the players. Run 20 versions of the matchup, each drawing every uncertain field from its value and `sd`, 500 games each, with the same 500 game seeds in every version so the spread reflects the data, not luck. Report the 10th to 90th percentile of the 20 win probabilities: "Jordan 63% (range 58–68%)". A solid-data matchup shows a narrow range (about ±3 points, most of it the 500-game noise). A thin-data one shows a wide range, which is the point.
+The sampling band only covers luck. The data range covers what we don't know about the players. Run 20 versions of the matchup, each drawing every uncertain field from its value and `sd`, 1,000 games each, with the same 1,000 game seeds in every version so the spread reflects the data, not luck. Report the 10th to 90th percentile of the 20 win probabilities: "Jordan 63% (range 58–68%)". A solid-data matchup shows a narrow range (about ±2 points, most of it the 1,000-game noise). A thin-data one shows a wide range, which is the point.
 
-**Speed.** About 34,000 games per matchup in total (10,000 for the win probability, 14,000 for the "why", 10,000 for the data range). The win probability shows first, then the "why" and the range fill in. The featured matchups on the start screen are computed at build time. The run counts get tuned in the build to meet the PRD's speed budget.
+### Warm-up and speed
+
+The PRD's warm-up shows the engine's real stages, each with a progress bar fed by the worker:
+
+| Warm-up step | Engine stage                                | Games      |
+| ------------ | ------------------------------------------- | ---------- |
+| Lacing up    | Load both profiles                          | none       |
+| Stretching   | Win probability                             | 10,000     |
+| Shootaround  | The "why" (baseline, 13 groups, all evened) | 15 × 2,000 |
+| Film study   | Data range                                  | 20 × 1,000 |
+
+About 60,000 games in all, within the PRD's 8-second budget on a mid-range phone. If it runs long on slow phones, the "why" and the range drop to fewer games before the win probability does, and the eval reports the noise that costs. "Run it back" reuses every result, so it starts at once. The featured matchups on the start screen are computed at build time.
 
 ## 8. The "why": factor ablation
 
 **The idea:** a factor matters as much as the win probability moves when you take it away. "Take it away" means give both players the same value, their average, so the gap disappears but the matchup stays realistic.
 
-| Factor group      | What gets evened out                                                        |
-| ----------------- | --------------------------------------------------------------------------- |
-| Size and length   | Height, wingspan and standing reach, moved together so bodies stay possible |
-| Strength          | Weight and strength                                                         |
-| Quickness         | First step and lateral quickness                                            |
-| Bounce            | Vertical                                                                    |
-| Finishing         | `finishing`                                                                 |
-| Shooting touch    | `midrange`                                                                  |
-| Three-point range | `three`                                                                     |
-| Shot creation     | `creation`                                                                  |
-| Ball security     | `ballSecurity`                                                              |
-| Rebounding        | `offReb`, `defReb`                                                          |
-| Defense           | `onBallDefense`, `hands`, `rimProtection`, `foulProne`                      |
-| Signature moves   | Both players lose their signature boosts                                    |
+| Factor group          | What gets evened out                                                        |
+| --------------------- | --------------------------------------------------------------------------- |
+| Size and length       | Height, wingspan and standing reach, moved together so bodies stay possible |
+| Strength              | Weight and strength                                                         |
+| Quickness             | First step and lateral quickness                                            |
+| Bounce                | Vertical                                                                    |
+| Finishing             | `finishing`                                                                 |
+| Shooting touch        | `midrange`                                                                  |
+| Three-point range     | `three`                                                                     |
+| Shot creation         | `creation`                                                                  |
+| Ball security         | `ballSecurity`                                                              |
+| Rebounding            | `offReb`, `defReb`                                                          |
+| Defense               | `onBallDefense`, `hands`, `rimProtection`, `foulProne`                      |
+| Signature moves       | Both players lose their signature boosts                                    |
+| The Scalabrine factor | `scalabrineFactor` (only matters when Scalabrine plays)                     |
 
-Shot mix is style, not ability, so it's never evened out and never credited.
+Shot mix is style, not ability, so it's never evened out and never credited. Who starts with the ball isn't a factor either; its effect is reported on its own ([section 7](#7-win-probability)).
 
 **Method:**
 
-1. Run the baseline: 1,000 games with the real profiles, giving _p_₀.
-2. For each group, run the same 1,000 games with that group evened out, giving _p_g. The effect is _p_₀ − _p_g: the points of win probability that factor is worth to the first player. Positive favors the first player, negative the second.
-3. **Common random numbers.** Each roll draws from a stream keyed by (game seed, possession, attempt within the possession, roll type). So evening out one factor changes only the rolls that factor touches, and the effects come out precise from 1,000 games instead of needing far more.
+1. Run the baseline: 2,000 games with the real profiles, half with each player starting, giving _p_₀.
+2. For each group, run the same 2,000 games with that group evened out, giving _p_g. The effect is _p_₀ − _p_g: the points of win probability that factor is worth to the first player. Positive favors the first player, negative the second.
+3. **Common random numbers.** Each roll draws from a stream keyed by (game seed, possession, attempt within the possession, roll type). So evening out one factor changes only the rolls that factor touches, and the effects come out precise from 2,000 games instead of needing far more.
 4. **Run everything evened at once** too (styles kept), giving _p_all. The leftover, (_p_₀ − _p_all) − the sum of the effects, is what the factors do together. Effects overlap: size helps blocks, and blocks help rebounds.
 
-**On screen:** the top three effects by size ("Quickness: Jordan +9"), then "Everything else: +2". Effects under 2 points read "about even". When the leftover is over 5 points, a note says "These factors work together; the parts don't add up to the whole." The barstool line comes from a template: "{winner} wins {p} of 100. {top factor} is the difference, worth {x} points. {other player}'s {best counter} gets {y} back."
+**On screen:** the top three effects by size ("Quickness: Jordan +9"), then "Everything else: +2". Effects under 2 points read "about even". When the leftover is over 5 points, a note says "These factors work together; the parts don't add up to the whole." The barstool line comes from a template: "{winner} wins {p} of 100. {top factor} is the difference, worth {x} points. {other player}'s {best counter} gets {y} back." When Scalabrine plays, the Scalabrine factor is always shown, whatever its rank.
 
 **Why not Shapley values?** They split shared credit fairly but need far more runs (every combination of groups). v1 uses one-at-a-time evening out and shows the leftover honestly. If the eval finds the leftover over 5 points in more than a quarter of a benchmark set of matchups, v2 adds sampled Shapley values.
 
@@ -325,32 +381,14 @@ The event log is the single record of a game. The engine writes it. The animatio
 {
   "modelVersion": "0.1.0",
   "dataVersion": "2026-12-08.3f9a1c",
-  "a": "example-wing",
-  "b": "example-big",
+  "a": { "slug": "example-wing", "window": "peak" },
+  "b": { "slug": "example-big", "window": "career" },
   "seed": 42,
-  "rules": { "to": 11, "winBy": 2, "cap": 15, "inside": 1, "outside": 2 },
+  "rules": { "to": 11, "winBy": 2, "cap": 15, "inside": 1, "outside": 2, "firstBall": "a" },
   "events": [
-    {
-      "i": 0,
-      "poss": 0,
-      "type": "shootForBall",
-      "by": "a",
-      "made": true,
-      "p": 0.38,
-      "score": [0, 0]
-    },
+    { "i": 0, "poss": 1, "off": "a", "type": "check", "score": [0, 0] },
     {
       "i": 1,
-      "poss": 0,
-      "type": "shootForBall",
-      "by": "b",
-      "made": false,
-      "p": 0.31,
-      "score": [0, 0]
-    },
-    { "i": 2, "poss": 1, "off": "a", "type": "check", "score": [0, 0] },
-    {
-      "i": 3,
       "poss": 1,
       "off": "a",
       "type": "move",
@@ -362,7 +400,7 @@ The event log is the single record of a game. The engine writes it. The animatio
       "score": [0, 0]
     },
     {
-      "i": 4,
+      "i": 2,
       "poss": 1,
       "off": "a",
       "type": "separation",
@@ -371,7 +409,7 @@ The event log is the single record of a game. The engine writes it. The animatio
       "score": [0, 0]
     },
     {
-      "i": 5,
+      "i": 3,
       "poss": 1,
       "off": "a",
       "type": "shot",
@@ -391,21 +429,20 @@ The event log is the single record of a game. The engine writes it. The animatio
 }
 ```
 
-| Event          | When                               | Fields beyond `i`, `poss`, `off`, `score`, `tags`                    |
-| -------------- | ---------------------------------- | -------------------------------------------------------------------- |
-| `shootForBall` | Before the game                    | `by`, `made`, `p`                                                    |
-| `check`        | Start of a possession at the top   | none                                                                 |
-| `clear`        | After a defensive rebound or steal | none                                                                 |
-| `turnover`     | The ball is lost                   | `kind` (strip, lost handle, travel, charge), `p`                     |
-| `move`         | A move is chosen                   | `move`, `signature`, `p`, `x`, `y` (feet from the basket)            |
-| `separation`   | How open the shot is               | `level`, `p`                                                         |
-| `shot`         | The attempt and its result         | `move`, `pBlock`, `blocked`, `pFoul`, `foul`, `pMake`, `made`, `pts` |
-| `rebound`      | After a miss                       | `by`, `offensive`, `p`                                               |
-| `end`          | Game over                          | `winner`                                                             |
+| Event        | When                               | Fields beyond `i`, `poss`, `off`, `score`, `tags`                    |
+| ------------ | ---------------------------------- | -------------------------------------------------------------------- |
+| `check`      | Start of a possession at the top   | none                                                                 |
+| `clear`      | After a defensive rebound or steal | none                                                                 |
+| `turnover`   | The ball is lost                   | `kind` (strip, lost handle, travel, charge), `p`                     |
+| `move`       | A move is chosen                   | `move`, `signature`, `p`, `x`, `y` (feet from the basket)            |
+| `separation` | How open the shot is               | `level`, `p`                                                         |
+| `shot`       | The attempt and its result         | `move`, `pBlock`, `blocked`, `pFoul`, `foul`, `pMake`, `made`, `pts` |
+| `rebound`    | After a miss                       | `by`, `offensive`, `p`                                               |
+| `end`        | Game over                          | `winner`                                                             |
 
-**Tags** are plain facts about the game the engine already knows, so commentary never has to work them out: `firstScore`, `run:N` (N straight points), `leadChange`, `tied`, `gamePoint`, `winBy2` (past 10–10), `cap` (game ends at 15), `shutoutAlive`, `signature`, `longShot` (made with _p_ under 30%). "Upset" comes from the win probability, so the result screen adds it, not the log.
+**Tags** are plain facts about the game the engine already knows, so commentary never has to work them out: `firstScore`, `run:N` (N straight points), `leadChange`, `tied`, `gamePoint`, `winBy2` (past 10–10), `cap` (game ends at 15), `shutoutAlive`, `signature`, `longShot` (made with _p_ under 30%), `scalabrineFactor`. "Upset" comes from the win probability, so the result screen adds it, not the log.
 
-**Commentary** is a pure function of the log, the line bank and the presentation stream. Each line has an event type, the tags it needs, and placeholders (`{off}`, `{def}`, `{move}`, `{pct}`, `{score}`, `{era}`). Lines use players' names, never pronouns, and never make a player the speaker. Every event type has at least three lines so repeats are rare. The play-by-play shows one line per possession, plus extras on big moments.
+**Commentary** is a pure function of the log, the line bank and the presentation stream. Each line has an event type, the tags it needs, and placeholders (`{off}`, `{def}`, `{offTeam}`, `{move}`, `{pct}`, `{score}`, `{era}`). Lines use players' names, never pronouns, and never make a player the speaker. Every event type has at least three lines so repeats are rare, and the Scalabrine factor gets its own set. The play-by-play shows one line per possession, plus extras on big moments.
 
 **Animation** reads each event's position and type. Each event has a set duration. Skip-to-end just draws the final state, and reduced motion shows the text play-by-play only.
 
@@ -413,32 +450,35 @@ A game is about 30–40 possessions and a few hundred events, a few kilobytes. L
 
 ## 10. Share links
 
-`https://gameto11.danwatsonlabs.com/?a=jordan&b=lebron&seed=42&v=0.1-3f9a1c`
+`https://gameto11.danwatsonlabs.com/?a=jordan&b=lebron&seed=42`, or with a window and version: `…&bw=career&v=0.1-3f9a1c`.
 
-- **`a` and `b`** are slugs. Featured players get a short curated slug (`jordan`, `lebron`). Everyone else gets `first-last`, with the debut season added when two players share a name (`bobby-jones-1974`). Letters, digits and hyphens, lowercase. A slug is never changed or reused. Aliases (`mj`, `michael-jordan`) resolve to the slug. `a` plays on the left; the order doesn't change the win probability.
-- **`a` equal to `b`** is allowed: a mirror match.
+- **`a` and `b`** are slugs. Featured players get a short curated slug (`jordan`, `lebron`). Everyone else gets `first-last`, with the debut season added when two players share a name (`bobby-jones-1974`). Letters, digits and hyphens, lowercase. A slug is never changed or reused. Aliases (`mj`, `michael-jordan`) resolve to the slug. `a` plays on the left and starts with the ball.
+- **`aw` and `bw`** are each side's window: `peak` (the default) or `career`. Anything else reads as `peak`.
+- **`a` equal to `b`** is allowed: a mirror match, even peak against career.
 - **Unknown slug:** the picker opens with that side empty, a "Couldn't find 'xyz'" note and the closest matches.
 - **`seed`** is a whole number from 0 to 4,294,967,295. Leading zeros are dropped. Missing, empty, negative, too big or not a whole number: the app picks a random seed and writes it into the address bar (replacing, not adding, a history entry), so whatever game is on screen can always be shared.
 - **`v`** is the model version (major.minor) and the first six characters of the data hash. The Share button adds it. If it matches, the game replays exactly. If it's older, the app replays the same matchup and seed on the current model with a note: "This game was first played on an older version of the model." Old engines aren't kept. No `v` means current.
-- **"Run it back"** keeps `a` and `b` and picks a new seed (a new history entry).
+- **"Run it back"** keeps the players and windows and picks a new seed (a new history entry).
 - Other parameters are ignored.
 
 ## 11. Tests
 
-Tests come before the code they cover, as in the other rules packages. Every fixture uses fictional players. The real-data calibration runs as a separate, slower suite.
+Tests come before the code they cover, as in the other rules packages. Every fixture uses fictional players, except the Scalabrine target, which is about one real player by design. The real-data calibration runs as a separate, slower suite.
 
 **Engine** (`packages/gameto11-engine`, Vitest)
 
-- **Rules.** The game ends exactly when a player reaches 11 with a 2-point lead, or 15. Nothing follows `end`. After a make, the same player has the ball. After a defensive rebound or steal, a `clear` comes before any shot. Threes score 2 and everything else 1. Fouls never flip the ball and never award free throws. The safety stop is never hit across 100,000 random fictional matchups.
-- **Determinism.** The same players, seed and versions give a byte-identical log (golden logs for a few fictional matchups). Different seeds give different logs. Swapping the line bank or the animation flourishes changes no outcome field. Evening out a factor leaves every roll it doesn't touch unchanged.
+- **Rules.** The first player picked has the first possession. The game ends exactly when a player reaches 11 with a 2-point lead, or 15. Nothing follows `end`. After a make, the same player has the ball. After a defensive rebound or steal, a `clear` comes before any shot. Threes score 2 and everything else 1. Fouls never flip the ball and never award free throws. The safety stop is never hit across 100,000 random fictional matchups.
+- **Determinism.** The same players, windows, seed and versions give a byte-identical log (golden logs for a few fictional matchups). Different seeds give different logs. Swapping the line bank or the animation flourishes changes no outcome field. Evening out a factor leaves every roll it doesn't touch unchanged.
 - **Probabilities.** Every probability stays between 3% and 97% over many generated profiles. More skill never lowers a make chance. More defender reach never raises a rim make chance. More defender quickness never makes drives more open. Better ball security never adds turnovers.
-- **Symmetry.** The win probability for (a, b) is exactly 100% minus (b, a). A mirror match lands at 50% ± 1.5 points.
-- **Sanity matchups.** A 7'2" rim protector against a 5'10" shooter: the shooter makes a lower share at the rim than on jumpers, and the big makes post-ups above the base rate. Two identical bodies, one a +3 _z_ shooter and one a −1 shooter: the shooter wins more than 75%. Two players identical except quickness: the ablation credits quickness with nearly the whole edge, and the leftover is under 1 point.
+- **Symmetry.** The headline win probability for (a, b) is exactly 100% minus (b, a). A mirror match lands at 50% ± 1.5 points. The first-ball effect is the difference between the two starting halves.
+- **Sanity matchups.** A 7'2" rim protector against a 5'10" shooter: the shooter makes a lower share at the rim than on jumpers, and the big makes post-ups above the base rate. Two identical bodies, one a +3 _z_ shooter and one a −1 shooter: the shooter wins more than 75%. Two players identical except quickness: the ablation credits quickness with nearly the whole edge, and the leftover is under 1 point. A strong scorer against a weak defender scores on far more than C1's 42–48% of possessions.
+- **The Scalabrine factor.** Only Scalabrine's profile has it. With it evened out, Scalabrine's matchups match the plain model exactly. Scalabrine against Scalabrine is 50% ± 1.5 points. Rolls the factor decided carry the tag, and no others do. The real-data suite checks C7: 90–97% against every featured player, peak and career.
 - **Ablation.** Effects of untouched groups are near zero. Common random numbers shrink the effects' standard error compared with fresh seeds (the size of the gain goes in the eval).
 - **Confidence.** A profile with imputed core ratings is tagged thin. The matchup takes the weaker tag. A thin-data pair gets a wider data range than a solid pair with the same values.
-- **Links.** A table of cases: valid, alias, unknown slug, mirror, missing seed, `abc`, `-1`, `4294967296`, `042`, `4.2`, old `v`, extra parameters.
+- **Links.** A table of cases: valid, alias, unknown slug, mirror, peak against career, a bad window value, missing seed, `abc`, `-1`, `4294967296`, `042`, `4.2`, old `v`, extra parameters.
 - **Event log.** Every event matches the schema. Each event's score equals the points so far. Tags are right on hand-built logs.
-- **IP lint.** No commentary line makes a player the speaker. No team name, nickname or abbreviation (from the database's teams table), and no "NBA" outside the disclaimer, in the line bank, the UI copy or the exported data. The character builder's input has body fields only.
+- **Commentary.** No line makes a player the speaker. Every event type has at least three lines.
+- **Progress.** The worker reports each warm-up stage in order and ends at 100%.
 
 **Pipeline** (`pipelines/tests/test_gameto11_export.py`, pytest)
 
@@ -446,39 +486,53 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 - **Coverage.** A zero in minutes and a null steal both count as missing, not as zero. Coverage boundaries match the database's own (`v_stat_first_tracked`).
 - **Imputation.** The backcast on 1983–1990 players lands near 68% within ±1 `sd`.
 - **Three-point shooting.** Low-volume shooters are pulled toward their FT%-predicted 3P%, high-volume shooters barely move, and pre-1979 players get the FT%-predicted value with its `sd`.
-- **Rating window.** It picks the best three-season stretch and handles short careers, short seasons and seasons under 40 games.
-- **Curated file.** Every row has a source. Each shot mix sums to 1, and the three share is within 0.02 of the database's 3PA/FGA where threes were recorded. Move labels come from the fixed list. Values are in range.
+- **Windows.** Peak picks the best three-season stretch. Career weights every qualifying season by minutes. Both handle short careers, short seasons and seasons under 40 games.
+- **Teams.** Each window's team is the one with the most games in it. Names, cities and colors come from the franchise-history table for those seasons (a moved franchise shows its old name). Every franchise-season in the database has a row in the table.
+- **Curated files.** Every row has a source. Each shot mix sums to 1, and the three share is within 0.02 of the database's 3PA/FGA where threes were recorded. Move labels come from the fixed list. Values are in range. `scalabrineFactor` is non-zero on one profile only.
 - **Export.** The output is byte-identical across runs and carries `asOf` and SHA-256, like the other `data/nba` exports.
 
 **App** (`apps/gameto11`)
 
 - A whole game renders from a log fixture alone, with no engine call.
+- Search finds players by name and by team, and the era and position filters narrow it.
 - Reduced motion shows the text play-by-play only.
 - A share link opened fresh shows the same final score and events.
-- The disclaimer is on every route and on the share image.
-- Checked at 375px, with AA contrast, and the play-by-play in a polite live region.
+- Jersey text meets AA contrast on every team's colors.
+- Checked at 375px, with the play-by-play in a polite live region.
 
-## 12. Assumptions to confirm
+## 12. Decisions and open questions
 
-Answer by number. The product's assumptions are in the [PRD](../prd/gameto11.md#assumptions-to-confirm).
+The product's decisions and questions are in the [PRD](../prd/gameto11.md#decided-2026-12-08).
 
-- **M1. Era-relative skills, absolute bodies.**
-- **M2. No era-strength adjustment in v1.** An average player in 1955 counts the same as an average player in 2025.
-- **M3. Rating window.** The best three straight seasons with 40+ games, by era-relative Game Score. Regular season only.
-- **M4. Game rules.** 1s and 2s, to 11, win by 2, ends at 15, no free throws, shoot for the ball to start.
-- **M5. Everyone plays with the arc.** Players from before 1979-80 take few deep shots (curated), and their deep-shot skill comes from FT%.
-- **M6. Players lean toward their edges,** held between two-thirds and one and a half times a move's usual share.
-- **M7. No hot hand.** Each shot is independent of the last. Commentary can still call a streak.
-- **M8. No fatigue, shot clock or out of bounds.**
-- **M9. Calibration target C1.** Two average players score on 42–48% of possessions.
-- **M10. Calibrated, not fitted.** Base rates, contest effects and size effects are tuned to the targets in section 6, because no 1-on-1 data exists. The app says so.
-- **M11. Athletic ratings.** One all-time 0–100 scale, with combine numbers from 2000 on and cited reports or tagged estimates before. I draft them; you review.
-- **M12. Heights as listed,** with no shoe adjustment, using a curated barefoot measurement where there is one. One weight per career.
-- **M13. The database only, in v1.** Official season totals exist elsewhere for some stats the database's early box scores lack (season field-goal attempts and rebounds from the 1950s, for example). Add a second source later if too many featured legends come out "thin".
-- **M14. About 100 featured players fully curated.** The other ~2,000 get imputed athletic ratings and wingspan, no signature moves, and a tag that says so.
-- **M15. Defensive awards** are used only as a prior for on-ball defense, which matters most before steals and blocks were recorded.
-- **M16. Run counts.** 10,000 games for the win probability, 14 × 1,000 for the "why", 20 × 500 for the data range. Tuned to the speed budget in the build. Start-screen matchups computed at build time.
-- **M17. Display thresholds.** Effects under 2 points read "about even". A leftover over 5 points gets a note. Upset under 40%, stunner under 20%.
-- **M18. Old links** replay on the current model with a note, rather than keeping old engines.
-- **M19. Slugs.** Short curated slugs for featured players, `first-last` for the rest, debut season added on a clash, never reused.
-- **M20. Active players** are rated on completed seasons only, through 2025-26.
+### Decided (2026-12-08)
+
+| #   | Decision                                                                                                                                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Era-relative skills, absolute bodies.                                                                                                                            |
+| M2  | No era-strength adjustment in v1. An average player in 1955 counts the same as an average player in 2025.                                                        |
+| M3  | Peak is the best three straight seasons with 40+ games, by era-relative Game Score. Career is every qualifying season (Dan's answer to P3). Regular season only. |
+| M4  | **Game rules:** 1s and 2s, to 11, win by 2, ends at 15, no free throws. **The first player picked starts with the ball** (Dan).                                  |
+| M5  | Everyone plays with the arc. Players from before 1979-80 take few deep shots (curated), and their deep-shot skill comes from FT%.                                |
+| M6  | Players lean toward their edges, held between two-thirds and one and a half times a move's usual share.                                                          |
+| M7  | No hot hand. Each shot is independent of the last. Commentary can still call a streak.                                                                           |
+| M8  | No fatigue, shot clock or out of bounds.                                                                                                                         |
+| M9  | **C1 (42–48%) is a reference point for two average players only.** Mismatches score whatever the model says: LeBron against a weak guard scores far more (Dan).  |
+| M10 | Calibrated, not fitted. Base rates, contest effects and size effects are tuned to the targets in section 6, because no 1-on-1 data exists. The app says so.      |
+| M11 | Athletic ratings on one all-time 0–100 scale, with combine numbers from 2000 on and cited reports or tagged estimates before. I draft them; Dan reviews.         |
+| M12 | Heights as listed, with no shoe adjustment, using a curated barefoot measurement where there is one. One weight per career.                                      |
+| M13 | The database only, in v1. Add a second source later if too many featured legends come out "thin".                                                                |
+| M14 | About 100 featured players fully curated. The other ~2,000 get imputed athletic ratings and wingspan, no signature moves, and a tag that says so.                |
+| M15 | Defensive awards are used only as a prior for on-ball defense.                                                                                                   |
+| M16 | **Slower is fine if it's better** (Dan's answer to P11): about 60,000 games per matchup behind the warm-up, within 8 seconds on a mid-range phone.               |
+| M17 | Effects under 2 points read "about even". A leftover over 5 points gets a note. Upset under 40%, stunner under 20%.                                              |
+| M18 | Old links replay on the current model with a note, rather than keeping old engines.                                                                              |
+| M19 | Slugs: short curated slugs for featured players, `first-last` for the rest, debut season added on a clash, never reused.                                         |
+| M20 | Merged into the PRD's P9 (completed seasons only).                                                                                                               |
+| —   | **New: the Scalabrine factor** (Dan): Brian Scalabrine almost always wins, comically, even against Jordan, LeBron and Wilt.                                      |
+
+### Open questions
+
+- **M21. The headline number.** The game on screen has the first player picked starting, but the headline win probability averages both starts, so it doesn't change with pick order. What the first ball was worth is shown on its own. Or should the headline match the game as shown?
+- **M22. How often Scalabrine wins.** 90–97% against everyone. Higher, lower, or exactly one loss in a hundred?
+- **M23. Jersey numbers for players who aren't featured.** The database keeps one number per career, which can be wrong for a given team. Use it with a tag, or show no number for them?
+- **M24. Career window.** Every qualifying season counts, rookie years and late decline included. Keep that, or drop seasons well below the player's own norm?
