@@ -53,7 +53,13 @@ TS_RIDGE = {
 # MAE in wins of the app's season forecast replayed at each checkpoint (games played per team),
 # as the trade hub's /lab page shows it to one decimal (docs/evals/season-sim-v1.md). The app
 # averages 400 simulated runs; this is the exact expectation, so allow the rounding.
-TS_REPLAY = {0: 7.5, 10: 5.9, 20: 5.0, 30: 4.3, 41: 3.6, 60: 2.2}
+TS_REPLAY = {0: 7.4, 10: 5.9, 20: 5.0, 30: 4.3, 41: 3.5, 60: 2.2}
+
+# The forecast's fitted spreads for 2026-27 in apps/trades/lib/season.ts: one game's margin
+# (MODEL.gameSd), who wins one game (MODEL.winSd), and the luck in a final rating that the prior's
+# uncertainty leaves out (PRIOR_SD² − PRIOR_STRENGTH_SD²). The prior's miss itself differs here in
+# the third decimal, because the roster strengths are rebuilt from the box scores.
+TS_SPREADS_2026 = {"game_sd": 13.709165, "win_sd": 12.589785, "luck": 1.86358}
 
 
 @pytest.fixture(scope="module")
@@ -88,6 +94,25 @@ def test_season_forecast_matches_the_app(season_rows):
     got = scored.assign(e=(scored.production - scored.actual).abs()).groupby("checkpoint").e.mean()
     for at, mae in TS_REPLAY.items():
         assert got[at] == pytest.approx(mae, abs=0.06), at
+
+
+def test_spreads_match_the_app():
+    assert teams.game_sd_before(2026) == pytest.approx(TS_SPREADS_2026["game_sd"], abs=1e-5)
+    assert teams.win_sd_before(2026) == pytest.approx(TS_SPREADS_2026["win_sd"], abs=1e-4)
+    pts = teams.prior_points()
+    train = pts[(pts.season < 2026) & ~pts.season.isin(teams.SHORT)].dropna(subset=["last_srs"])
+    luck = np.mean([teams.rating_noise(s) for s in train.season])
+    assert luck == pytest.approx(TS_SPREADS_2026["luck"], abs=1e-4)
+
+
+def test_win_sd_is_recovered_and_under_the_margin_spread():
+    # Winners drawn at a spread of 11 give back about 11 (player-model's fitWinSd test).
+    rng = np.random.default_rng(7)
+    gaps = rng.uniform(-20, 20, 20_000)
+    won = rng.uniform(size=gaps.size) < teams.phi(gaps / 11)
+    assert teams.fit_win_sd(gaps, won) == pytest.approx(11, abs=0.4)
+    # Real seasons: who won is surer than the margins say.
+    assert teams.win_sd_before(2026) < teams.game_sd_before(2026) - 0.5
 
 
 def test_draft_curve_matches_the_app():

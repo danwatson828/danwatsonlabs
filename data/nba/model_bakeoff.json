@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-08T20:14:51Z",
- "seconds": 160,
+ "generatedAt": "2026-12-08T20:56:13Z",
+ "seconds": 154,
  "sources": {
   "players": {
    "source": "BallDontLie API box scores, via Dan Watson's NBA Analytics database",
@@ -447,15 +447,15 @@
    ],
    "production": "Production (roster + last rating, simulated)",
    "verdict": {
-    "call": "replace",
+    "call": "tie",
     "challenger": "Ridge, 6 features",
-    "text": "Ridge, 6 features beats the app by 0.13 (95% interval 0.01 to 0.26), better in 11 of 16 seasons.",
+    "text": "Ridge, 6 features differs from the app by -0.06, but the 95% interval (-0.17 to +0.05) includes zero: no better than noise.",
     "comparison": {
-     "diff": -0.132,
-     "lo": -0.258,
-     "hi": -0.009,
-     "p": 0.034,
-     "seasons_won": 11,
+     "diff": -0.06,
+     "lo": -0.174,
+     "hi": 0.048,
+     "p": 0.299,
+     "seasons_won": 8,
      "seasons": 16
     }
    },
@@ -486,11 +486,11 @@
       "2025": 8.373
      },
      "vsApp": {
-      "diff": -0.132,
-      "lo": -0.258,
-      "hi": -0.009,
-      "p": 0.034,
-      "seasons_won": 11,
+      "diff": -0.06,
+      "lo": -0.174,
+      "hi": 0.048,
+      "p": 0.299,
+      "seasons_won": 8,
       "seasons": 16
      }
     },
@@ -520,10 +520,10 @@
       "2025": 8.278
      },
      "vsApp": {
-      "diff": -0.083,
-      "lo": -0.264,
-      "hi": 0.098,
-      "p": 0.372,
+      "diff": -0.011,
+      "lo": -0.174,
+      "hi": 0.143,
+      "p": 0.89,
       "seasons_won": 10,
       "seasons": 16
      }
@@ -554,11 +554,11 @@
       "2025": 8.389
      },
      "vsApp": {
-      "diff": -0.073,
-      "lo": -0.254,
-      "hi": 0.106,
-      "p": 0.426,
-      "seasons_won": 11,
+      "diff": -0.001,
+      "lo": -0.162,
+      "hi": 0.153,
+      "p": 0.978,
+      "seasons_won": 10,
       "seasons": 16
      }
     },
@@ -566,26 +566,26 @@
      "name": "Production (roster + last rating, simulated)",
      "family": "production",
      "note": "In the app today",
-     "mae": 7.508,
-     "rmse": 9.422,
+     "mae": 7.436,
+     "rmse": 9.382,
      "bias": 0.0,
      "bySeason": {
-      "2007": 9.19,
-      "2008": 8.35,
-      "2009": 7.491,
-      "2010": 7.715,
-      "2012": 6.701,
-      "2013": 9.148,
-      "2014": 8.435,
-      "2015": 7.398,
-      "2016": 4.752,
-      "2017": 5.686,
-      "2018": 6.666,
-      "2021": 7.94,
-      "2022": 5.372,
-      "2023": 8.804,
-      "2024": 7.65,
-      "2025": 8.829
+      "2007": 9.219,
+      "2008": 8.342,
+      "2009": 7.316,
+      "2010": 7.573,
+      "2012": 6.493,
+      "2013": 9.058,
+      "2014": 8.234,
+      "2015": 7.35,
+      "2016": 4.631,
+      "2017": 5.539,
+      "2018": 6.71,
+      "2021": 8.107,
+      "2022": 5.441,
+      "2023": 8.647,
+      "2024": 7.639,
+      "2025": 8.676
      },
      "vsApp": null
     },
@@ -615,11 +615,11 @@
       "2025": 9.488
      },
      "vsApp": {
-      "diff": 0.239,
-      "lo": -0.017,
-      "hi": 0.501,
-      "p": 0.066,
-      "seasons_won": 4,
+      "diff": 0.311,
+      "lo": 0.053,
+      "hi": 0.573,
+      "p": 0.019,
+      "seasons_won": 5,
       "seasons": 16
      }
     },
@@ -649,11 +649,11 @@
       "2025": 9.373
      },
      "vsApp": {
-      "diff": 0.346,
-      "lo": 0.099,
-      "hi": 0.597,
-      "p": 0.004,
-      "seasons_won": 3,
+      "diff": 0.418,
+      "lo": 0.171,
+      "hi": 0.665,
+      "p": 0.0,
+      "seasons_won": 4,
       "seasons": 16
      }
     },
@@ -683,11 +683,11 @@
       "2025": 10.4
      },
      "vsApp": {
-      "diff": 1.046,
-      "lo": 0.568,
-      "hi": 1.529,
+      "diff": 1.118,
+      "lo": 0.666,
+      "hi": 1.57,
       "p": 0.0,
-      "seasons_won": 1,
+      "seasons_won": 2,
       "seasons": 16
      }
     },
@@ -717,9 +717,9 @@
       "2025": 11.6
      },
      "vsApp": {
-      "diff": 2.973,
-      "lo": 2.395,
-      "hi": 3.532,
+      "diff": 3.045,
+      "lo": 2.427,
+      "hi": 3.653,
       "p": 0.0,
       "seasons_won": 0,
       "seasons": 16
@@ -756,13 +756,13 @@
    "verdict": {
     "call": "keep",
     "challenger": "GLM, binomial logit",
-    "text": "The app beats the best challenger, GLM, binomial logit, by 0.09 (95% interval 0.01 to 0.17).",
+    "text": "The app beats the best challenger, GLM, binomial logit, by 0.12 (95% interval 0.04 to 0.19).",
     "comparison": {
-     "diff": 0.089,
-     "lo": 0.008,
-     "hi": 0.168,
-     "p": 0.034,
-     "seasons_won": 4,
+     "diff": 0.116,
+     "lo": 0.044,
+     "hi": 0.188,
+     "p": 0.001,
+     "seasons_won": 3,
      "seasons": 16
     }
    },
@@ -771,26 +771,26 @@
      "name": "Production (prior + results, simulated)",
      "family": "production",
      "note": "In the app today",
-     "mae": 4.17,
-     "rmse": 5.413,
+     "mae": 4.144,
+     "rmse": 5.408,
      "bias": 0.0,
      "bySeason": {
-      "2007": 4.093,
-      "2008": 3.292,
-      "2009": 4.137,
-      "2010": 4.043,
-      "2012": 3.644,
-      "2013": 4.987,
-      "2014": 4.128,
-      "2015": 3.385,
-      "2016": 4.034,
-      "2017": 4.126,
-      "2018": 3.895,
-      "2021": 5.149,
-      "2022": 4.271,
-      "2023": 4.34,
-      "2024": 4.607,
-      "2025": 4.589
+      "2007": 4.149,
+      "2008": 3.319,
+      "2009": 4.031,
+      "2010": 4.021,
+      "2012": 3.592,
+      "2013": 4.93,
+      "2014": 4.11,
+      "2015": 3.227,
+      "2016": 4.073,
+      "2017": 4.084,
+      "2018": 3.885,
+      "2021": 5.207,
+      "2022": 4.247,
+      "2023": 4.314,
+      "2024": 4.538,
+      "2025": 4.57
      },
      "vsApp": null
     },
@@ -820,11 +820,11 @@
       "2025": 4.545
      },
      "vsApp": {
-      "diff": 0.089,
-      "lo": 0.008,
-      "hi": 0.168,
-      "p": 0.034,
-      "seasons_won": 4,
+      "diff": 0.116,
+      "lo": 0.044,
+      "hi": 0.188,
+      "p": 0.001,
+      "seasons_won": 3,
       "seasons": 16
      }
     },
@@ -854,11 +854,11 @@
       "2025": 4.451
      },
      "vsApp": {
-      "diff": 0.102,
-      "lo": 0.015,
-      "hi": 0.19,
-      "p": 0.024,
-      "seasons_won": 5,
+      "diff": 0.128,
+      "lo": 0.042,
+      "hi": 0.215,
+      "p": 0.003,
+      "seasons_won": 4,
       "seasons": 16
      }
     },
@@ -888,11 +888,11 @@
       "2025": 4.637
      },
      "vsApp": {
-      "diff": 0.103,
-      "lo": 0.022,
-      "hi": 0.182,
-      "p": 0.015,
-      "seasons_won": 3,
+      "diff": 0.129,
+      "lo": 0.059,
+      "hi": 0.2,
+      "p": 0.001,
+      "seasons_won": 2,
       "seasons": 16
      }
     },
@@ -922,11 +922,11 @@
       "2025": 4.638
      },
      "vsApp": {
-      "diff": 0.117,
-      "lo": 0.035,
-      "hi": 0.197,
-      "p": 0.009,
-      "seasons_won": 3,
+      "diff": 0.143,
+      "lo": 0.069,
+      "hi": 0.217,
+      "p": 0.0,
+      "seasons_won": 2,
       "seasons": 16
      }
     },
@@ -956,11 +956,11 @@
       "2025": 4.542
      },
      "vsApp": {
-      "diff": 0.228,
-      "lo": 0.115,
-      "hi": 0.342,
+      "diff": 0.254,
+      "lo": 0.142,
+      "hi": 0.372,
       "p": 0.0,
-      "seasons_won": 5,
+      "seasons_won": 6,
       "seasons": 16
      }
     },
@@ -990,9 +990,9 @@
       "2025": 4.429
      },
      "vsApp": {
-      "diff": 0.254,
-      "lo": 0.128,
-      "hi": 0.384,
+      "diff": 0.28,
+      "lo": 0.153,
+      "hi": 0.413,
       "p": 0.0,
       "seasons_won": 4,
       "seasons": 16
@@ -1024,9 +1024,9 @@
       "2025": 5.513
      },
      "vsApp": {
-      "diff": 1.279,
-      "lo": 1.026,
-      "hi": 1.531,
+      "diff": 1.306,
+      "lo": 1.055,
+      "hi": 1.553,
       "p": 0.0,
       "seasons_won": 0,
       "seasons": 16
@@ -1037,7 +1037,7 @@
     {
      "at": 10,
      "Pace (record so far, scaled to 82)": 9.3,
-     "Production (prior + results, simulated)": 5.91,
+     "Production (prior + results, simulated)": 5.86,
      "OLS, 11 features": 6.14,
      "Ridge, 11 features": 6.12,
      "GLM, binomial logit": 6.1,
@@ -1048,7 +1048,7 @@
     {
      "at": 20,
      "Pace (record so far, scaled to 82)": 6.43,
-     "Production (prior + results, simulated)": 4.97,
+     "Production (prior + results, simulated)": 4.95,
      "OLS, 11 features": 5.01,
      "Ridge, 11 features": 4.98,
      "GLM, binomial logit": 4.98,
@@ -1059,7 +1059,7 @@
     {
      "at": 30,
      "Pace (record so far, scaled to 82)": 5.23,
-     "Production (prior + results, simulated)": 4.26,
+     "Production (prior + results, simulated)": 4.24,
      "OLS, 11 features": 4.31,
      "Ridge, 11 features": 4.3,
      "GLM, binomial logit": 4.28,
@@ -1070,7 +1070,7 @@
     {
      "at": 41,
      "Pace (record so far, scaled to 82)": 3.94,
-     "Production (prior + results, simulated)": 3.55,
+     "Production (prior + results, simulated)": 3.52,
      "OLS, 11 features": 3.68,
      "Ridge, 11 features": 3.68,
      "GLM, binomial logit": 3.66,
@@ -1081,7 +1081,7 @@
     {
      "at": 60,
      "Pace (record so far, scaled to 82)": 2.35,
-     "Production (prior + results, simulated)": 2.17,
+     "Production (prior + results, simulated)": 2.15,
      "OLS, 11 features": 2.29,
      "Ridge, 11 features": 2.29,
      "GLM, binomial logit": 2.28,

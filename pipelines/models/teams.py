@@ -6,7 +6,8 @@
 
 Production for 2 and 3 is apps/trades/lib/season.ts: a preseason prior (OLS of final rating on
 roster strength and last season's rating), updated with the opponent-adjusted margin so far by
-precision, and the rest of the schedule played out. The app plays it 400 times; here the same
+precision, and the rest of the schedule played out, each game decided at the spread fitted on
+who won (win_sd_before). The app plays it 400 times; here the same
 expectation is computed exactly (sum over remaining games of the win probability with each
 team's strength uncertainty folded in), so there's no simulation noise. Production for 4 is the
 win% carryover in apps/trades/lib/draft.ts on main.
@@ -98,6 +99,61 @@ def game_sd_before(season: int) -> float:
             n += 1
         count += 1
     return sqrt(ss / (n - 30 * count))
+
+
+def _season_sd2(season: int) -> float:
+    """One game's margin spread around that season's final ratings, squared (n - 30 dof)."""
+    r, e = final_srs(season), edge_before(season + 1)
+    played = games()[season]
+    ss = sum((hs - as_ - (r[h] - r[a] + e)) ** 2 for _, h, a, hs, as_ in played)
+    return ss / (len(played) - 30)
+
+
+def rating_noise(season: int) -> float:
+    """The luck in one final rating, as a variance: that season's margin spread over the games
+    each team played (the app's ratingNoise)."""
+    return _season_sd2(season) / (2 * len(games()[season]) / 30)
+
+
+WIN_SD_RANGE = (4.0, 30.0)
+
+
+def fit_win_sd(gaps: np.ndarray, home_won: np.ndarray) -> float:
+    """player-model's fitWinSd: the probit scale s in P(home wins) = Phi(gap / s), by maximum
+    likelihood, golden-section search on 4-30 points (the log-likelihood is concave in 1 / s)."""
+
+    def loglik(s: float) -> float:
+        p = phi(gaps / s)
+        return float(np.sum(np.log(np.maximum(1e-300, np.where(home_won, p, 1 - p)))))
+
+    lo, hi = WIN_SD_RANGE
+    r = (sqrt(5) - 1) / 2
+    x1, x2 = hi - r * (hi - lo), lo + r * (hi - lo)
+    f1, f2 = loglik(x1), loglik(x2)
+    while hi - lo > 1e-6:
+        if f1 < f2:
+            lo, x1, f1 = x1, x2, f2
+            x2 = lo + r * (hi - lo)
+            f2 = loglik(x2)
+        else:
+            hi, x2, f2 = x2, x1, f1
+            x1 = hi - r * (hi - lo)
+            f1 = loglik(x1)
+    return (lo + hi) / 2
+
+
+def win_sd_before(season: int) -> float:
+    """The spread that decides who wins one game (the app's winSdBefore): a probit fit of every
+    winner on the two teams' final ratings plus the edge, pooled over the five full seasons
+    before `season`. Blowouts widen margins without changing winners, so it's under
+    game_sd_before."""
+    gaps, won = [], []
+    for s in recent_full(season):
+        r, e = final_srs(s), edge_before(s + 1)
+        for _, h, a, hs, as_ in games()[s]:
+            gaps.append(r[h] - r[a] + e)
+            won.append(hs > as_)
+    return fit_win_sd(np.array(gaps), np.array(won))
 
 
 def split_at(played, per_team: int):
@@ -204,15 +260,20 @@ PRIOR = ("strength", "last_srs")
 
 
 def _prior_fit(points: pd.DataFrame, season: int, cols=PRIOR):
+    """Coefficients and the strength's uncertainty: the miss against final ratings with the
+    luck in a final rating taken out (the simulation draws that luck again, game by game)."""
     tr = points[(points.season < season) & ~points.season.isin(SHORT)].dropna(subset=list(cols))
     X = np.column_stack([np.ones(len(tr)), *[tr[c] for c in cols]])
     coef, *_ = np.linalg.lstsq(X, tr.final_srs, rcond=None)
     resid = tr.final_srs - X @ coef
-    return coef, float(np.sqrt((resid**2).sum() / (len(tr) - X.shape[1])))
+    miss2 = float((resid**2).sum() / (len(tr) - X.shape[1]))
+    luck = float(np.mean([rating_noise(s) for s in tr.season]))
+    return coef, sqrt(miss2 - luck)
 
 
-def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
-    """One row per team, season and checkpoint (0 = preseason), with the production forecast."""
+def prior_points() -> pd.DataFrame:
+    """One row per team-season: roster strength, final and last ratings, and last season's record
+    and experience (the prior's inputs and the challengers')."""
     strength = roster_strength()
     ts = team_seasons()
     exp = experience()
@@ -230,10 +291,14 @@ def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
     exp_last = exp.assign(season=exp.season + 1).rename(
         columns={"exp": "last_exp", "youth": "last_youth"}
     )
-    points = strength.merge(last, on=["team", "season"], how="left").merge(
+    return strength.merge(last, on=["team", "season"], how="left").merge(
         exp_last, on=["team", "season"], how="left"
     )
 
+
+def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
+    """One row per team, season and checkpoint (0 = preseason), with the production forecast."""
+    points = prior_points()
     out = []
     seasons = [s for s in full_seasons() if s in set(points.season)]
     for t in seasons:
@@ -247,6 +312,7 @@ def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
             _prior_fit(points, t, prior_cols) if fitted else (np.zeros(len(prior_cols) + 1), 10.0)
         )
         edge, gsd, drift = edge_before(t), game_sd_before(t), drift_before(t)
+        wsd = win_sd_before(t)
         played = games()[t]
         pts = points[points.season == t].set_index("team")
         final_wins = defaultdict(int)
@@ -291,7 +357,7 @@ def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
             home = defaultdict(int)
             for _, h, a, *_r in after:
                 p = float(
-                    phi((post[h][0] - post[a][0] + edge) / sqrt(gsd**2 + spread[h] + spread[a]))
+                    phi((post[h][0] - post[a][0] + edge) / sqrt(wsd**2 + spread[h] + spread[a]))
                 )
                 exp_rest[h] += p
                 exp_rest[a] += 1 - p
