@@ -33,10 +33,13 @@ const PAD = { top: 10, right: 64, bottom: 22, left: 30 };
  */
 export function TitleRaceChart({
   dates,
+  replayed,
   lines,
   top = 6,
 }: {
   dates: string[];
+  /** Dates worked out afterward rather than saved at the time: drawn over a shaded band. */
+  replayed: boolean[];
   lines: RaceLine[];
   top?: number;
 }) {
@@ -46,7 +49,8 @@ export function TitleRaceChart({
     () => undefined,
   );
   const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(600);
+  // Unknown until measured: the chart draws at the width it will keep, so nothing jumps.
+  const [width, setWidth] = useState<number | null>(null);
   const [at, setAt] = useState<number | null>(null);
   useEffect(() => {
     const el = box.current;
@@ -87,8 +91,12 @@ export function TitleRaceChart({
 
   const max = Math.max(0.1, ...drawn.flatMap((l) => l.title));
   const ceil = Math.ceil(max * 10) / 10;
-  const w = Math.max(280, width);
-  const x = (i: number) => PAD.left + (i / Math.max(1, last)) * (w - PAD.left - PAD.right);
+  const w = Math.max(280, width ?? 0);
+  // Spaced by date, so weekly replays and daily saves sit at their true distance apart.
+  const t = dates.map((d) => Date.parse(`${d}T12:00:00Z`));
+  const span = Math.max(1, t[last]! - t[0]!);
+  const x = (i: number) => PAD.left + ((t[i]! - t[0]!) / span) * (w - PAD.left - PAD.right);
+  const lastReplayed = replayed.lastIndexOf(true);
   const y = (v: number) => PAD.top + (1 - v / ceil) * (H - PAD.top - PAD.bottom);
   const grid = Array.from({ length: Math.round(ceil * 10) + 1 }, (_, k) => k / 10).filter(
     (_, k, all) => all.length <= 6 || k % 2 === 0,
@@ -117,8 +125,9 @@ export function TitleRaceChart({
   const pick = (clientX: number) => {
     const r = box.current!.getBoundingClientRect();
     const px = clientX - r.left;
-    const i = Math.round(((px - PAD.left) / (w - PAD.left - PAD.right)) * last);
-    setAt(Math.min(last, Math.max(0, i)));
+    let best = 0;
+    for (let i = 1; i <= last; i++) if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
+    setAt(best);
   };
   const tipRows = hover === null ? [] : drawn.toSorted((a, b) => b.title[hover]! - a.title[hover]!);
   const tipLeft = hover === null ? 0 : x(hover);
@@ -128,11 +137,13 @@ export function TitleRaceChart({
       <div
         ref={box}
         className="relative touch-pan-y outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ height: H }}
         tabIndex={0}
-        role="img"
-        aria-label={`Title odds by week, ${short(dates[0]!)} to ${short(dates[last]!)}. ${shown
+        role="group"
+        aria-roledescription="chart"
+        aria-label={`Title odds by date, ${short(dates[0]!)} to ${short(dates[last]!)}: ${shown
           .map((l) => `${l.name} ${pct(l.title[0]!)} to ${pct(l.title[last]!)}`)
-          .join("; ")}.`}
+          .join("; ")}. Left and right arrows step through the dates.`}
         onPointerMove={(e) => pick(e.clientX)}
         onPointerDown={(e) => pick(e.clientX)}
         onPointerLeave={() => setAt(null)}
@@ -145,99 +156,122 @@ export function TitleRaceChart({
           } else if (e.key === "Escape") setAt(null);
         }}
       >
-        <svg width={w} height={H} className="block max-w-full overflow-visible" aria-hidden>
-          {grid.map((g) => (
-            <g key={g}>
+        {width !== null && (
+          <svg width={w} height={H} className="block max-w-full overflow-visible" aria-hidden>
+            {lastReplayed >= 0 && (
+              <g>
+                <rect
+                  x={PAD.left}
+                  y={PAD.top}
+                  width={Math.max(0, x(lastReplayed) - PAD.left)}
+                  height={H - PAD.top - PAD.bottom}
+                  className="fill-slot/70"
+                />
+                <text
+                  x={PAD.left + 4}
+                  y={PAD.top + 10}
+                  className="fill-muted-foreground text-[10px] italic"
+                >
+                  Replayed
+                </text>
+              </g>
+            )}
+            {grid.map((g) => (
+              <g key={g}>
+                <line
+                  x1={PAD.left}
+                  x2={w - PAD.right}
+                  y1={y(g)}
+                  y2={y(g)}
+                  className={g === 0 ? "stroke-border" : "stroke-border/60"}
+                  strokeDasharray={g === 0 ? undefined : "2 3"}
+                />
+                <text
+                  x={PAD.left - 6}
+                  y={y(g)}
+                  dy="0.32em"
+                  textAnchor="end"
+                  className="fill-muted-foreground text-[10px] tabular-nums"
+                >
+                  {pct(g)}
+                </text>
+              </g>
+            ))}
+            {dates.map((d, i) =>
+              ticks.includes(i) ? (
+                <text
+                  key={d}
+                  x={x(i)}
+                  y={H - 6}
+                  textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"}
+                  className="fill-muted-foreground text-[10px]"
+                >
+                  {i === 0 ? "Opening" : i === last ? "Today" : short(d)}
+                </text>
+              ) : null,
+            )}
+            {hover !== null && (
               <line
-                x1={PAD.left}
-                x2={w - PAD.right}
-                y1={y(g)}
-                y2={y(g)}
-                className={g === 0 ? "stroke-border" : "stroke-border/60"}
-                strokeDasharray={g === 0 ? undefined : "2 3"}
+                x1={x(hover)}
+                x2={x(hover)}
+                y1={PAD.top}
+                y2={H - PAD.bottom}
+                className="stroke-ink/30"
               />
-              <text
-                x={PAD.left - 6}
-                y={y(g)}
-                dy="0.32em"
-                textAnchor="end"
-                className="fill-muted-foreground text-[10px] tabular-nums"
-              >
-                {pct(g)}
-              </text>
-            </g>
-          ))}
-          {dates.map((d, i) =>
-            ticks.includes(i) ? (
-              <text
-                key={d}
-                x={x(i)}
-                y={H - 6}
-                textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"}
-                className="fill-muted-foreground text-[10px]"
-              >
-                {i === 0 ? "Opening" : i === last ? "Today" : short(d)}
-              </text>
-            ) : null,
-          )}
-          {hover !== null && (
-            <line
-              x1={x(hover)}
-              x2={x(hover)}
-              y1={PAD.top}
-              y2={H - PAD.bottom}
-              className="stroke-ink/30"
-            />
-          )}
-          {/* Gray first, so the colored lines sit on top. */}
-          {drawn
-            .toSorted(
-              (a, b) => (role(a.code) === "rest" ? 0 : 1) - (role(b.code) === "rest" ? 0 : 1),
-            )
-            .map((l) => {
+            )}
+            {/* Gray first, so the colored lines sit on top. */}
+            {drawn
+              .toSorted(
+                (a, b) => (role(a.code) === "rest" ? 0 : 1) - (role(b.code) === "rest" ? 0 : 1),
+              )
+              .map((l) => {
+                const r = role(l.code);
+                return (
+                  <g key={l.code}>
+                    <path
+                      d={l.title.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("")}
+                      fill="none"
+                      strokeWidth={r === "rest" ? 1.5 : 2}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                      className={STROKE[r]}
+                    />
+                    <circle
+                      cx={x(hover ?? last)}
+                      cy={y(l.title[hover ?? last]!)}
+                      r={r === "rest" ? 3 : 4}
+                      strokeWidth={2}
+                      className={`${FILL[r]} stroke-panel`}
+                    />
+                  </g>
+                );
+              })}
+            {ends.map(({ l, y: ly }) => {
               const r = role(l.code);
               return (
-                <g key={l.code}>
-                  <path
-                    d={l.title.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("")}
-                    fill="none"
-                    strokeWidth={r === "rest" ? 1.5 : 2}
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    className={STROKE[r]}
-                  />
-                  <circle
-                    cx={x(hover ?? last)}
-                    cy={y(l.title[hover ?? last]!)}
-                    r={r === "rest" ? 3 : 4}
-                    strokeWidth={2}
-                    className={`${FILL[r]} stroke-panel`}
-                  />
-                </g>
+                <text
+                  key={l.code}
+                  x={w - PAD.right + 8}
+                  y={ly}
+                  dy="0.32em"
+                  className={`text-[10.5px] tabular-nums ${r === "rest" ? "fill-muted-foreground" : "fill-ink font-semibold"}`}
+                >
+                  {l.code} {pct(l.title[last]!)}
+                </text>
               );
             })}
-          {ends.map(({ l, y: ly }) => {
-            const r = role(l.code);
-            return (
-              <text
-                key={l.code}
-                x={w - PAD.right + 8}
-                y={ly}
-                dy="0.32em"
-                className={`text-[10.5px] tabular-nums ${r === "rest" ? "fill-muted-foreground" : "fill-ink font-semibold"}`}
-              >
-                {l.code} {pct(l.title[last]!)}
-              </text>
-            );
-          })}
-        </svg>
-        {hover !== null && (
+          </svg>
+        )}
+        {width !== null && hover !== null && (
           <div
             className="pointer-events-none absolute top-1 z-10 min-w-36 rounded-md border bg-panel px-2.5 py-2 text-footer text-body shadow-md"
             style={tipLeft > w / 2 ? { right: w - tipLeft + 10 } : { left: tipLeft + 10 }}
           >
             <p className="mb-1 font-semibold text-ink">
               {hover === 0 ? "Opening night" : hover === last ? "Today" : short(dates[hover]!)}
+              {replayed[hover] ? (
+                <span className="font-normal text-muted-foreground"> · replayed</span>
+              ) : null}
             </p>
             <ul className="flex flex-col gap-0.5">
               {tipRows.map((l) => (
@@ -277,6 +311,12 @@ export function TitleRaceChart({
           />
           Other top-{top} teams
         </li>
+        {lastReplayed >= 0 && (
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden className="inline-block size-2.5 rounded-[2px] border bg-slot" />
+            Replayed afterward
+          </li>
+        )}
       </ul>
       <table className="sr-only">
         <caption>Title odds by date</caption>
