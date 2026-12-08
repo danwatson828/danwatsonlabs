@@ -215,8 +215,8 @@ function Spending({ ctx, basis }: { ctx: CareContext; basis: BasisKey }) {
         Bars: this ACO. Line: the median of the group above.{" "}
         {spend.ambulance !== null &&
           `Ambulance rides, ${dollars(spend.ambulance)} a person, are inside doctors, labs, tests, drugs. `}
-        CMS caps each setting&apos;s outliers on its own, so the settings add to within a few percent of
-        the total, not exactly.
+        CMS caps each setting&apos;s outliers on its own, so the settings add to within a few
+        percent of the total, not exactly.
       </p>
     </div>
   );
