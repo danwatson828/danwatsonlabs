@@ -97,7 +97,7 @@ export const GLOSSARY = {
   projection: {
     term: "Projection",
     short:
-      "Next-season Game Score per game from the last three seasons (weighted 3-2-1), regressed to the mean and aged. Backtested out of sample.",
+      "Next-season Game Score per game from a ridge regression on the last three seasons, minutes, box-score shape, years in the league and draft slot. Backtested out of sample.",
     group: "Players",
   },
   worth: {

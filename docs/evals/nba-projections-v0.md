@@ -30,3 +30,16 @@ For the 2025-26 backtest, the curve is fitted only on 2023-24 to 2024-25 pairs (
 - Only players who played the next season are in the curve, so it's likely kind to older players.
 - That survivor effect bent the fitted curve back up after its low point: in the 2026-27 fit, −0.37 at 34 but −0.17 at 38. Since 2026-12-07 the curve holds at its low point past the bottom, so an older player never declines more slowly than a 34-year-old. The backtest above is unchanged; it matters for projections several seasons out, on the player page.
 - The curve moves Game Score only; points, rebounds and assists stay unadjusted.
+
+## v2: ridge regression (2026-12-07)
+
+The 3-2-1 average with an age curve lost to every standard learner in the model bake-off (`docs/evals/model-bakeoff.md`), in every season. It's replaced by ridge regression on 47 inputs (`packages/player-model/src/ridge.ts`, tests in `ridge.test.ts`): last three seasons' Game Score, minutes and starts, years in the league, draft slot, age, the shape of the box score, plus squares, products and trends of the strongest ones. Inputs are standardized and the penalty is 10, as scikit-learn fits it.
+
+The app fits it at build time on every player with 500+ minutes and a season before, refitting for each target season on earlier seasons only. Age is an input, so the separate age curve isn't applied on top. Players with no games last season keep the 3-2-1 projection with the age curve.
+
+| Target season              | Players | Ridge MAE | 3-2-1 + age (v1) | Last-season MAE |
+| -------------------------- | ------- | --------- | ---------------- | --------------- |
+| 2025-26                    | 335     | 1.99      | 2.19             | 2.35            |
+| 2016-17 to 2025-26, pooled | 3,204   | 1.81      | 2.04             | 2.05            |
+
+**Read:** about 9% less error than v1 in the latest season and 11% across ten, beating it in all ten. The 80% range, set from the spread of past misses, caught 79% of players on average. The per-season misses match the Python rebuild in `pipelines/models/players.py`, pinned by tests on both sides. The stat line on the player page (points, rebounds, assists) is still the 3-2-1 average.

@@ -32,7 +32,7 @@ from models.data import (
     years_in,
 )
 from models.harness import Model, Result, rolling_origin
-from models.players import PRIOR_MINUTES, WEIGHTS, league_rates
+from models.players import PRIOR_MINUTES, WEIGHTS, app_predictions, league_rates
 
 CHECKPOINTS = [10, 20, 30, 41, 60]
 ROTATION = 8
@@ -136,9 +136,11 @@ def drift_before(season: int) -> float:
 
 
 def roster_strength(first: int = 2016, last: int = 2025) -> pd.DataFrame:
-    """Each team-season's top-8 projected Game Score (production projections, players placed on
-    the team they played most for that season), centered on the season's league average."""
+    """Each team-season's top-8 projected Game Score (the app's projections: ridge where a player
+    had games the season before, else 3-2-1; players placed on the team they played most for that
+    season), centered on the season's league average."""
     lines = player_lines()
+    app = app_predictions(first, last)
     by = {(r.id, r.season): r for r in lines.itertuples(index=False)}
     out = []
     for t in range(first, last + 1):
@@ -159,7 +161,7 @@ def roster_strength(first: int = 2016, last: int = 2025) -> pd.DataFrame:
                 / (w_min + PRIOR_MINUTES)
                 for k in RATE_STATS
             }
-            team_gs[r.team].append(float(game_score(per_min)) * mpg)
+            team_gs[r.team].append(app.get((r.id, t), float(game_score(per_min)) * mpg))
         rows = [
             {"season": t, "team": code, "strength": sum(sorted(gs, reverse=True)[:ROTATION])}
             for code, gs in team_gs.items()
@@ -192,15 +194,19 @@ def experience() -> pd.DataFrame:
 # ── Target 2 and 3: wins this season ───────────────────────────────────────────────────────
 
 
-def _prior_fit(points: pd.DataFrame, season: int):
-    tr = points[(points.season < season) & ~points.season.isin(SHORT) & points.last_srs.notna()]
-    X = np.column_stack([np.ones(len(tr)), tr.strength, tr.last_srs])
+#: The app's preseason prior: final rating on roster strength and last season's rating.
+PRIOR = ("strength", "last_srs")
+
+
+def _prior_fit(points: pd.DataFrame, season: int, cols=PRIOR):
+    tr = points[(points.season < season) & ~points.season.isin(SHORT)].dropna(subset=list(cols))
+    X = np.column_stack([np.ones(len(tr)), *[tr[c] for c in cols]])
     coef, *_ = np.linalg.lstsq(X, tr.final_srs, rcond=None)
     resid = tr.final_srs - X @ coef
-    return coef, float(np.sqrt((resid**2).sum() / (len(tr) - 3)))
+    return coef, float(np.sqrt((resid**2).sum() / (len(tr) - X.shape[1])))
 
 
-def build_season_rows() -> pd.DataFrame:
+def build_season_rows(prior_cols=PRIOR) -> pd.DataFrame:
     """One row per team, season and checkpoint (0 = preseason), with the production forecast."""
     strength = roster_strength()
     ts = team_seasons()
@@ -229,15 +235,23 @@ def build_season_rows() -> pd.DataFrame:
         # Production needs a prior fitted on two full seasons before; earlier seasons only train
         # the challengers, which use raw inputs.
         fitted = len([s for s in seasons if s < t]) >= 2
-        coef, prior_sd = _prior_fit(points, t) if fitted else (np.array([0.0, 0.0, 0.0]), 10.0)
+        coef, prior_sd = (
+            _prior_fit(points, t, prior_cols) if fitted else (np.zeros(len(prior_cols) + 1), 10.0)
+        )
         edge, gsd, drift = edge_before(t), game_sd_before(t), drift_before(t)
         played = games()[t]
         pts = points[points.season == t].set_index("team")
         final_wins = defaultdict(int)
         for _, h, a, hs, as_ in played:
             final_wins[h if hs > as_ else a] += 1
+        fill = points[list(prior_cols)].mean()
         prior = {
-            c: coef[0] + coef[1] * r.strength + coef[2] * r.last_srs for c, r in pts.iterrows()
+            c: coef[0]
+            + sum(
+                k * (fill[f] if pd.isna(r[f]) else r[f])
+                for k, f in zip(coef[1:], prior_cols, strict=True)
+            )
+            for c, r in pts.iterrows()
         }
         for at in [0, *CHECKPOINTS]:
             if at:
@@ -428,6 +442,9 @@ def build_later_rows(lags=(1, 2, 3)) -> pd.DataFrame:
     return df
 
 
+LATER_APP = "Margin + roster years (the app)"
+
+
 def later_models() -> list[Model]:
     def persistence(train, test):
         x = train.winpct - 0.5
@@ -444,8 +461,13 @@ def later_models() -> list[Model]:
     xgb = L.xgboost("XGBoost", LATER_FEATURES, "later", season="target")
     return [
         Model(".500 for everyone", "baseline", lambda _tr, te: np.full(len(te), 0.5)),
-        Model("Win% carryover (in the app)", "production", persistence, "In the app today"),
-        Model("Margin + roster years (PR #81)", "linear", margin_exp, "Proposed, not yet live"),
+        Model(
+            "Win% carried forward (old app)",
+            "previous",
+            persistence,
+            "The app's model until the draft update",
+        ),
+        Model(LATER_APP, "production", margin_exp, "In the app today"),
         L.ols("OLS, 5 features", LATER_FEATURES, "later", season="target"),
         ridge,
         L.binomial_glm("GLM, binomial logit", LATER_FEATURES, "later", "games"),

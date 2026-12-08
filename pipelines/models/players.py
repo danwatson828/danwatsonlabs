@@ -1,9 +1,11 @@
 """Target 1: a player's Game Score per game next season.
 
-Production (packages/player-model/src/model.ts ``project``): per-minute production over the last
-three seasons weighted 3-2-1, pulled toward the league with 500 minutes of league-average play,
-times last season's minutes per game. Rebuilt here line for line; tests check it reproduces the
-app's backtest on every season.
+The app's model (packages/player-model/src/ridge.ts): ridge, alpha 10, on the 47 inputs in
+``APP_FEATURES``, fitted on every 500+ minute season before the one it predicts. Its first input,
+``production``, is the 3-2-1 projection it replaced (model.ts ``project``): per-minute production
+over the last three seasons weighted 3-2-1, pulled toward the league with 500 minutes of
+league-average play, times last season's minutes per game. Both are rebuilt here line for line;
+tests check they reproduce the app's backtests season by season.
 
 Rows: every player with 500+ minutes in the target season and a season just before it, the same
 players the app's backtest scores.
@@ -13,6 +15,9 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from models import learners as L
 from models.data import RATE_STATS, drafted, game_score, player_lines, years_in
@@ -57,7 +62,9 @@ def build_rows(first: int = 2014, last: int = 2025, min_minutes: int = MIN_MINUT
                 "id": r.id,
                 "name": r.name,
                 "season": t,
-                "actual": float(game_score({k: getattr(r, k) / r.gp for k in RATE_STATS})),
+                "actual": float(game_score({k: getattr(r, k) / r.gp for k in RATE_STATS}))
+                if r.gp > 0
+                else np.nan,
                 "production": prod,
                 "prod36": prod / mpg * 36 if mpg > 0 else 0.0,
             }
@@ -109,6 +116,65 @@ FEATURES = [
 ]
 SIMPLE = ["production", "gs1", "gs2", "gs3", "mpg1", "has2", "has3", "years"]
 
+#: Curvature and career-stage terms the app's ridge adds to FEATURES (ridge.ts RIDGE_FEATURES).
+EXTRA = [
+    "gs1_sq",
+    "production_sq",
+    "mpg1_sq",
+    "years_sq",
+    "prod36_sq",
+    "prod_x_years",
+    "gs1_x_years",
+    "mpg1_x_years",
+    "lgp1",
+    "prod_x_has2",
+    "dmpg",
+    "dgs",
+    "young",
+    "old",
+]
+APP_FEATURES = FEATURES + EXTRA
+APP_ALPHA = 10
+
+
+def with_extra(rows: pd.DataFrame) -> pd.DataFrame:
+    df = rows.copy()
+    for c in ("gs1", "production", "mpg1", "years", "prod36"):
+        df[f"{c}_sq"] = df[c] ** 2
+    df["prod_x_years"] = df.production * df.years
+    df["gs1_x_years"] = df.gs1 * df.years
+    df["mpg1_x_years"] = df.mpg1 * df.years
+    df["lgp1"] = np.log1p(df.gp1)
+    df["prod_x_has2"] = df.production * df.has2
+    df["dmpg"] = df.mpg1 - df.mpg2 * df.has2
+    df["dgs"] = df.gs1 - df.gs2 * df.has2
+    df["young"] = (df.years <= 2).astype(float)
+    df["old"] = np.maximum(0, df.years - 7.0)
+    return df
+
+
+def app_fit(train: pd.DataFrame):
+    return make_pipeline(StandardScaler(), Ridge(alpha=APP_ALPHA)).fit(
+        train[APP_FEATURES], train.actual
+    )
+
+
+def app_predictions(first: int = 2016, last: int = 2025) -> dict[tuple[int, int], float]:
+    """The app's projection of every player with games the season before, for each season, from
+    a fit on the 500+ minute seasons before it: what roster strength sums."""
+    rows = with_extra(build_rows(first=2014, last=last, min_minutes=0))
+    minutes = player_lines().set_index(["id", "season"])["min"]
+    rows["target_min"] = [
+        minutes.get((i, s), 0.0) for i, s in zip(rows.id, rows.season, strict=True)
+    ]
+    out: dict[tuple[int, int], float] = {}
+    for t in range(first, last + 1):
+        train = rows[(rows.season < t) & (rows.target_min >= MIN_MINUTES)]
+        test = rows[rows.season == t]
+        for i, p in zip(test.id, app_fit(train).predict(test[APP_FEATURES]), strict=True):
+            out[(int(i), t)] = float(p)
+    return out
+
 
 def models() -> list[Model]:
     def col(c):
@@ -120,10 +186,16 @@ def models() -> list[Model]:
         "baseline",
         "Game Score per game last season",
     )
-    prod = col("production")
-    prod.name, prod.family, prod.note = (
-        "Production (3-2-1 + prior)",
+    old = col("production")
+    old.name, old.family, old.note = (
+        "3-2-1 + prior (old app)",
+        "previous",
+        "The app's projection until the bake-off",
+    )
+    app = Model(
+        APP,
         "production",
+        lambda train, test: app_fit(train).predict(test[APP_FEATURES]),
         "In the app today",
     )
     recal = L.ols(
@@ -143,11 +215,15 @@ def models() -> list[Model]:
     rf = L.forest("Random forest", FEATURES, "actual")
     xgb = L.xgboost("XGBoost", FEATURES, "actual")
     ens = L.average("Average of ridge and XGBoost", [ridge, xgb])
-    return [naive, prod, recal, ols_small, ridge, glm, rf, xgb, ens]
+    ens47 = L.average("Average of the app and XGBoost", [app, xgb])
+    return [naive, old, app, recal, ols_small, ridge, glm, rf, xgb, ens, ens47]
+
+
+APP = "Ridge, 47 inputs (the app)"
 
 
 def run(rows: pd.DataFrame | None = None) -> Result:
-    rows = build_rows() if rows is None else rows
+    rows = with_extra(build_rows() if rows is None else rows)
     return rolling_origin(
         rows,
         models(),

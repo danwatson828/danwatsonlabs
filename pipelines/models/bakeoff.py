@@ -15,20 +15,26 @@ from datetime import UTC, datetime
 import numpy as np
 import pandas as pd
 
-from models import players, teams
+from models import draft, players, teams
 from models.data import ROOT, source
 from models.harness import Result, paired, summary
 
 ALPHA = 0.05
+#: Smallest gain worth shipping a change for: 1% of the app's miss.
+PRACTICAL = 0.01
 
 
 def verdict(r: Result, s: pd.DataFrame, production: str) -> dict:
-    """Replace, keep or tie: the best challenger (not the app, not a baseline) against the app,
-    called on the 95% interval of the paired difference in miss."""
-    challenger = next(m.model for m in s.itertuples() if m.family not in ("production", "baseline"))
+    """Replace, keep or tie: the best challenger (not the app, an old app or a baseline) against
+    the app, called on the 95% interval of the paired difference in miss. Replace needs the gain
+    to be real (interval below zero) and worth shipping (at least 1% of the app's miss)."""
+    challenger = next(
+        m.model for m in s.itertuples() if m.family not in ("production", "baseline", "previous")
+    )
     c = paired(r, challenger, production)
     d, lo, hi = c["diff"], c["lo"], c["hi"]
-    if hi < 0:
+    app_mae = float(s[s.model == production].mae.iloc[0])
+    if hi < 0 and -d >= PRACTICAL * app_mae:
         call = "replace"
         text = (
             f"{challenger} beats the app by {-d:.2f} (95% interval {-hi:.2f} to {-lo:.2f}), "
@@ -39,6 +45,12 @@ def verdict(r: Result, s: pd.DataFrame, production: str) -> dict:
         text = (
             f"The app beats the best challenger, {challenger}, by {d:.2f} "
             f"(95% interval {lo:.2f} to {hi:.2f})."
+        )
+    elif hi < 0:
+        call = "tie"
+        text = (
+            f"{challenger} beats the app by {-d:.3f} (95% interval {-hi:.3f} to {-lo:.3f}): real, "
+            f"but under 1% of the app's miss, not worth the change."
         )
     else:
         call = "tie"
@@ -126,7 +138,7 @@ def main() -> dict:
             title="Player Game Score next season",
             question="How well does a player play next season, per game?",
             unit="Game Score per game",
-            production="Production (3-2-1 + prior)",
+            production=players.APP,
             rows_note="Players with 500+ minutes in the season and a season just before it, "
             "as the app scores them.",
             extra={
@@ -134,7 +146,9 @@ def main() -> dict:
                     "note": "Same models on every player with 100+ minutes.",
                     "rows": int(len(wr.rows)),
                     "models": [{"name": x.model, "mae": round(x.mae, 3)} for x in ws.itertuples()],
-                    "comparison": brief(paired(wr, ws.model[0], "Production (3-2-1 + prior)")),
+                    "comparison": brief(
+                        paired(wr, next(m for m in ws.model if m != players.APP), players.APP)
+                    ),
                 },
             },
         )
@@ -179,11 +193,25 @@ def main() -> dict:
                 question=f"What will a team's record be {k} season{'s' if k > 1 else ''} from now? "
                 "It sets where its later draft picks land.",
                 unit="wins (win% × 82)",
-                production="Win% carryover (in the app)",
+                production=teams.LATER_APP,
                 rows_note="Every team, scored only on seasons with three seasons of outcomes "
                 "known at forecast time.",
             )
         )
+
+    dr = draft.run()
+    targets.append(
+        pack(
+            dr,
+            id="draft",
+            title="What a draft slot produces",
+            question="How much will the player taken at a slot produce on his rookie deal?",
+            unit="Game Score-seasons, first four seasons",
+            production=draft.APP,
+            rows_note="Every pick 1-60, each class from 2009 to 2022 predicted from the "
+            "classes before it.",
+        )
+    )
 
     out = {
         "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),

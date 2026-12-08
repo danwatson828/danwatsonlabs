@@ -19,14 +19,7 @@ import {
   WIN_FIT,
   WIN_POINTS,
 } from "@/lib/model-lab";
-import {
-  BACKTEST,
-  BACKTEST_NO_AGE,
-  RANGE,
-  ROLLING,
-  seasonLabel,
-  STATS_SOURCE,
-} from "@/lib/players";
+import { BACKTEST, BACKTEST_V0, RANGE, ROLLING, seasonLabel, STATS_SOURCE } from "@/lib/players";
 import {
   BACKTEST as SEASON_BACKTEST,
   DRIFT,
@@ -67,7 +60,7 @@ export default function LabPage() {
         <Stat
           label={`Player miss, ${season}`}
           value={`${BACKTEST.modelMae.toFixed(2)} GS`}
-          sub={`vs ${BACKTEST.baselineMae.toFixed(2)} repeating last season (${Math.round(gain * 100)}% better)`}
+          sub={`vs ${BACKTEST.baselineMae.toFixed(2)} repeating last season (${Math.round(gain * 100)}% better), ${BACKTEST_V0.modelMae.toFixed(2)} the old 3-2-1 model`}
           tone="good"
         />
         <Stat
@@ -155,9 +148,9 @@ export default function LabPage() {
                       </tbody>
                     </table>
                     <p className="px-2.5 py-2 text-footer text-muted-foreground">
-                      Without the age curve the overall miss was{" "}
-                      {BACKTEST_NO_AGE.modelMae.toFixed(2)}. Green: the model beats repeating last
-                      season for that group.
+                      Ridge projection, fitted only on seasons before. The 3-2-1 projection with the
+                      age curve it replaced missed by {BACKTEST_V0.modelMae.toFixed(2)}. Green: the
+                      model beats repeating last season for that group.
                     </p>
                   </Panel>
 
@@ -245,9 +238,9 @@ export default function LabPage() {
                     <p className="px-2.5 py-2 text-footer text-muted-foreground">
                       Each row is scored only with what was known before it: the range from earlier
                       seasons&apos; misses, the team lines fitted on earlier seasons. Player miss
-                      here is the model without the age curve (birth dates only cover today&apos;s
-                      players); green where it beats repeating last season. Red range: missed 80% by
-                      more than 5 points. 2019-20 and 2020-21 were short seasons.
+                      here is the ridge projection, refitted each season on the seasons before it;
+                      green where it beats repeating last season. Red range: missed 80% by more than
+                      5 points. 2019-20 and 2020-21 were short seasons.
                     </p>
                   </Panel>
 
@@ -360,11 +353,12 @@ export default function LabPage() {
               <Panel title="Method and limits" bodyClass="p-3">
                 <ol className="flex max-w-3xl list-decimal flex-col gap-1 pl-5 text-footer text-muted-foreground">
                   <li>
-                    Player projection: per-minute production over three seasons weighted 3-2-1,
-                    regressed toward league average with 500 minutes, times last season&apos;s
-                    minutes per game, then one year of aging. Game Score per game (Hollinger).
-                    Minutes from a 3-2-1 average instead lost to simply repeating last season (2.10
-                    vs 2.05 miss, 2016-17 to 2025-26).
+                    Player projection: Game Score per game (Hollinger) from a ridge regression on 47
+                    inputs: the 3-2-1 weighted history pulled toward league average, each of the
+                    last three seasons, minutes, the shape of the box score, years in the league and
+                    draft slot. It beat the 3-2-1 projection in every season from 2016-17 to 2025-26
+                    and tied an XGBoost blend (model bake-off). Players who missed last season keep
+                    the 3-2-1 projection with one year of aging.
                   </li>
                   <li>
                     Team strength: the top 8 projected players on today&apos;s books, summed. Top 5,

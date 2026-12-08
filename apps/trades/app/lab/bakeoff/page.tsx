@@ -36,7 +36,9 @@ export default function BakeoffPage() {
         <p className="max-w-prose text-blurb text-muted-foreground">
           Every model the hub uses, raced against regression, GLM, random forest and XGBoost on the
           same forecasts. Each season is predicted only by fits that never saw it, and every gap
-          comes with a 95% range so luck can&apos;t pass for skill.
+          comes with a 95% range so luck can&apos;t pass for skill. The first run found the player
+          projection, the draft slot curve and the multi-season record forecast losing; each was
+          replaced with the winner and raced again, its old version kept as a row below.
         </p>
       </div>
 
@@ -45,7 +47,9 @@ export default function BakeoffPage() {
           <Stat
             key={t.id}
             label={shortTitle(t)}
-            value={CALL[t.verdict]}
+            value={
+              t.verdict === "tie" && t.challenger.mae >= t.app.mae ? "App leads" : CALL[t.verdict]
+            }
             tone={TONE[t.verdict]}
             sub={`${two(t.challenger.mae)} vs app ${two(t.app.mae)} ${unitShort(t)}`}
           />
@@ -93,6 +97,10 @@ function takeaway(t: BakeoffTarget): string {
   if (t.verdict === "keep") {
     return `The app's model is best at ${two(app.mae)} ${u}. The closest challenger, ${name}, misses by ${two(c.diff)} more, and the 95% range on the gap (${signed(c.lo)} to ${signed(c.hi)}) stays above zero.`;
   }
+  if (ch.mae >= app.mae)
+    return `The app's model has the lowest miss, ${two(app.mae)} ${u}. The closest challenger, ${name}, misses by ${two(c.diff)} more, but the 95% range on the gap (${signed(c.lo)} to ${signed(c.hi)}) crosses zero, so the lead could be luck.`;
+  if (c.hi < 0)
+    return `${name} edges the app, ${two(ch.mae)} vs ${two(app.mae)} ${u}. The gap is real (95% range ${signed(c.lo)} to ${signed(c.hi)}) but under 1% of the app's miss: not worth the change.`;
   return `${name} edges the app, ${two(ch.mae)} vs ${two(app.mae)} ${u}, but the 95% range on the gap (${signed(c.lo)} to ${signed(c.hi)}) crosses zero. Over ${t.testSeasons.length} seasons that is too close to call.`;
 }
 
@@ -159,7 +167,7 @@ function Target({ t }: { t: BakeoffTarget }) {
       <p className="px-2.5 py-2 text-footer text-muted-foreground">
         {t.rowsNote}
         {recal &&
-          ` Refitting the app's own formula only gets it to ${two(recal.mae)}, so the gain comes from the extra inputs, not from fixing the formula's level.`}
+          ` Refitting the old 3-2-1 formula only gets it to ${two(recal.mae)}, so ridge's gain comes from its extra inputs, not from fixing the formula's level.`}
         {wide &&
           wideBest &&
           ` On all ${wide.rows.toLocaleString()} players with 100+ minutes: ${displayName(wideBest.name)} ${two(wideBest.mae)}, app ${two(wideApp?.mae)}.`}{" "}

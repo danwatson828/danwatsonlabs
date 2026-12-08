@@ -8,12 +8,23 @@ import {
   leagueRates,
   matchBirthDates,
   perGameOf,
-  pooledBacktest,
+  careers,
+  fitRidgeRows,
+  pooledRidgeBacktest,
+  predictRidge,
   project,
+  RIDGE_FEATURES,
+  ridgeBacktest,
+  ridgeFeatures,
+  ridgeRows,
   type PlayerHistory,
+  type Projection,
+  type Rates,
+  type RidgeFit,
 } from "@dwl/player-model";
 import { pooledMisses } from "@dwl/player-model/stats";
 import contracts from "../../../data/nba/contracts.json";
+import drafts from "../../../data/nba/draft_history.json";
 import data from "../../../data/nba/player_seasons.json";
 
 /** Real data: BallDontLie API box scores via Dan Watson's NBA Analytics database. */
@@ -36,32 +47,98 @@ export const TARGET_SEASON = lastSeason + 1;
 export const LAST_STATS_SEASON = lastSeason;
 export const seasonLabel = (y: number) => `${y}-${String(y + 1).slice(2)}`;
 
-/** How the model did projecting the last finished season (two prior seasons of history), with
- * the age curve fitted only on seasons before it. */
-export const BACKTEST = backtest(players, lastSeason, 500, agingFor(players, lastSeason).adjust);
-/** The same, without the age curve, to show what it adds. */
-export const BACKTEST_NO_AGE = backtest(players, lastSeason);
-
+/** First season in the data: 2013 is 2013-14. */
+const DATA_FROM = Math.min(...players.flatMap((p) => p.seasons.map((s) => s.season)));
 /** First season with three seasons of history before it in the data. */
-export const FIRST_BACKTEST =
-  Math.min(...players.flatMap((p) => p.seasons.map((s) => s.season))) + 3;
+export const FIRST_BACKTEST = DATA_FROM + 3;
 const backtestSeasons = (to: number) =>
   Array.from({ length: to - FIRST_BACKTEST + 1 }, (_, i) => FIRST_BACKTEST + i);
 
 /**
- * Ranges and simulation draws: every miss the plain model made, each season projected only from
- * the seasons before it, pooled over every season with three seasons of history. Thousands of
+ * The player projection (docs/evals/model-bakeoff.md): ridge on the 3-2-1 projection, the last
+ * three seasons, box-score shape and career stage, fitted on every 500+ minute season with a
+ * season before it. Each season's fit uses only the seasons before it.
+ */
+const CAREERS = careers(
+  players,
+  drafts.picks as { id: number | null; year: number; pick: number }[],
+);
+const RIDGE_ROWS = ridgeRows(
+  players,
+  Array.from({ length: lastSeason - DATA_FROM }, (_, i) => DATA_FROM + 1 + i),
+  CAREERS,
+  DATA_FROM,
+);
+const fits = new Map<number, RidgeFit>();
+const ridgeFitFor = (season: number) => {
+  let fit = fits.get(season);
+  if (!fit) {
+    fit = fitRidgeRows(RIDGE_ROWS.filter((r) => r.season < season));
+    fits.set(season, fit);
+  }
+  return fit;
+};
+
+/**
+ * A player's projected season, made only from seasons before it: ridge's Game Score where he
+ * played last season (`aged` 0, since ridge has career stage built in), else the 3-2-1
+ * projection with the age curve. The box-score line is the 3-2-1 one either way.
+ */
+export function projectionFor(
+  p: (typeof players)[number],
+  season: number,
+  league: Rates,
+  ageAdjust?: (p: PlayerHistory, proj: Projection) => Projection & { ageAdjustment: number },
+): (Projection & { ageAdjustment: number; ridge: boolean }) | undefined {
+  const base = project(p, season, league);
+  if (!base) return undefined;
+  const f = ridgeFeatures(p, season, league, CAREERS.get(p.id), DATA_FROM);
+  if (f)
+    return {
+      ...base,
+      gameScore: predictRidge(
+        ridgeFitFor(season),
+        RIDGE_FEATURES.map((k) => f[k]!),
+      ),
+      ageAdjustment: 0,
+      ridge: true,
+    };
+  const aged = ageAdjust ? ageAdjust(p, base) : { ...base, ageAdjustment: 0 };
+  return { ...aged, ridge: false };
+}
+
+/** How the model did projecting the last finished season, fitted only on the seasons before it. */
+export const BACKTEST = ridgeBacktest(RIDGE_ROWS, lastSeason);
+/** The model it replaced, on the same players: the 3-2-1 projection with the age curve. */
+export const BACKTEST_V0 = backtest(players, lastSeason, 500, agingFor(players, lastSeason).adjust);
+/** Ridge against the 3-2-1 projection (with its age curve), season by season, out of sample. */
+export const PROJECTION_BY_SEASON = backtestSeasons(lastSeason).map((season) => {
+  const r = ridgeBacktest(RIDGE_ROWS, season);
+  const v0 = backtest(players, season, 500, agingFor(players, season).adjust);
+  return {
+    season,
+    n: r.n,
+    ridge: r.modelMae,
+    v0: v0.modelMae,
+    plain: r.production,
+    naive: r.baselineMae,
+  };
+});
+
+/**
+ * Ranges and simulation draws: every miss the model made, each season projected only from the
+ * seasons before it, pooled over every season with three seasons of history. Thousands of
  * misses instead of one season's few hundred; the lab checks the 80% range holds out of sample.
  */
-export const RANGE = pooledBacktest(players, backtestSeasons(lastSeason));
+export const RANGE = pooledRidgeBacktest(RIDGE_ROWS, backtestSeasons(lastSeason));
 /** The same pooling for each box score stat, scaled by the projection (stats.ts). */
 export const STAT_MISSES = pooledMisses(players, backtestSeasons(lastSeason));
 /** Rolling-origin check: each season's misses against the range set from the seasons before. */
 export const ROLLING = backtestSeasons(lastSeason)
   .slice(2)
   .map((season) => {
-    const prior = pooledBacktest(players, backtestSeasons(season - 1));
-    const test = backtest(players, season);
+    const prior = pooledRidgeBacktest(RIDGE_ROWS, backtestSeasons(season - 1));
+    const test = ridgeBacktest(RIDGE_ROWS, season);
     const inside = test.errors.filter((e) => e >= prior.p10 && e <= prior.p90).length;
     return {
       season,
@@ -91,8 +168,10 @@ export interface PlayerRow {
   high: number;
   /** Age on Feb 1 of the projected season, if his birth date matched. */
   age?: number;
-  /** Game Score per game the age curve added (or took away). */
+  /** Game Score per game the age curve added (or took away): only without a season last year. */
   ageAdjustment: number;
+  /** Projected by the ridge model (he played last season); else the 3-2-1 projection. */
+  ridge: boolean;
   /** Last season's Game Score per game, if he played. */
   last?: number;
   mpg: number;
@@ -105,10 +184,8 @@ export interface PlayerRow {
 
 const league = leagueRates(players, [lastSeason, lastSeason - 1, lastSeason - 2]);
 
-const projectAged = (p: (typeof players)[number]) => {
-  const proj = project(p, TARGET_SEASON, league);
-  return proj && aging.adjust(p, proj);
-};
+const projectAged = (p: (typeof players)[number]) =>
+  projectionFor(p, TARGET_SEASON, league, aging.adjust);
 
 /** A player's season lines, most recent first, and his age last season if known. */
 export function historyOf(id: number) {
@@ -147,6 +224,7 @@ export const PLAYER_ROWS: PlayerRow[] = players
         high: proj.gameScore + RANGE.p90,
         age: p.birthDate ? ageOn(p.birthDate, TARGET_SEASON) : undefined,
         ageAdjustment: proj.ageAdjustment,
+        ridge: proj.ridge,
         last: lastLine && lastLine.gp > 0 ? gameScore(perGameOf(lastLine)) : undefined,
         mpg: proj.mpg,
         games: proj.games,
