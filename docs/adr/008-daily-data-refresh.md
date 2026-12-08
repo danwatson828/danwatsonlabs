@@ -20,6 +20,7 @@ Constraints:
 
 - **A scheduled workflow, `.github/workflows/data-refresh.yml`, runs at 11:00 UTC every day** (6 a.m. Eastern, after the night's games are final), and on demand.
   - It runs the ESPN feed, which writes this season's results and schedule (`data/nba/season_games.json`) and, new, the injury report as facts only: team, status, injury and expected return, without ESPN's write-ups (`data/nba/injuries.json`).
+  - It brings the player pages' season under way up to date from the same box scores (`profiles_export.py --refresh`, added 2026-12-08): this season's lines, missed stretches, last 10 games and injury status in `data/nba/player_profiles.json`. Earlier seasons come from the last full export, which needs the database. On the same data the refresh writes exactly what the full export does (checked on all 777 profiles). A database player who passes 100 minutes this season without a profile waits for the next full export; the refresh prints how many.
   - It runs `apps/trades/scripts/snapshot-forecast.ts`, which appends the morning's forecast to `data/nba/forecast_history.json`: each team's mean wins, top-6 odds and odds of reaching each round, from the same `lib/season.ts` the site builds from. Each morning gets one entry, so the chart can show the forecast as it stood each day.
   - ESPN's responses are cached between runs (`actions/cache`), so a final game's box score is fetched once.
 - **It goes to `main` the same way as any other change.** The refresh is force-pushed to one branch, `data/daily-refresh`. The workflow opens a pull request if none is open, then dispatches CI on the branch (`ci.yml` gained `workflow_dispatch` for this), so the new numbers are built and tested before they can merge.
@@ -35,4 +36,4 @@ Constraints:
 - From the first run, the title-race chart draws saved mornings as they were. Earlier dates stay replayed, and the chart shades them.
 - Each refresh that merges is one Vercel production deploy a day, well inside the free plan's limit.
 - If ESPN refuses scripted requests (HTTP 401 or 403), the workflow fails and the data stops at its last good day; per the data rule, the source is then dropped, not worked around. The start screen shows the results' age either way.
-- Player projections and contracts still refresh by hand: they need the local NBA database snapshot.
+- Player projections, contracts and past seasons on the player pages still refresh by hand: they need the local NBA database snapshot.
