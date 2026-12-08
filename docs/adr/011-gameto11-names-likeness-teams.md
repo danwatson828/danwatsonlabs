@@ -10,7 +10,7 @@ The first draft of the [PRD](../prd/gameto11.md) played it safe: original cartoo
 
 - **Real player names and team names everywhere:** search, cards, scoreboard, commentary, share image. Team names are the ones the player played under ("Philadelphia Warriors"), from a curated franchise-history table, because the database files old games under today's franchise.
 - **Caricatures for featured players:** face, hair, skin tone, build and signature look. Everyone else gets a generic cartoon face on a body built from their measurements. Caricatures are drawn for this app, not traced from photos, which belong to their photographers.
-- **Jerseys:** the team's colors from the player's window, the team name in the app's own lettering, and the number worn there. **No logos**, league or team (open question P16).
+- **Jerseys:** the team's colors from the player's window, the team name in the app's own lettering, and the number worn there. **No logos**, league or team (P16).
 - **No player quotes, real or invented.** Every line belongs to the app's fictional commentator. A test fails any line that makes a player the speaker.
 - **No real broadcasters'** voices or catchphrases.
 - **No disclaimer.** Results still read as simulations ("In 10,000 simulated games…").

@@ -74,7 +74,7 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 | `windowTeam`            | The team with the most games in the window (peak or career)                      | computed                                                                                                                                         | n/a                                                                                            |
 | Team name, city, colors | As they were in those seasons ("Philadelphia Warriors", not today's name)        | `curated` franchise-history table (`data/gameto11/teams.csv`), keyed by franchise and season. The database's 10 early defunct teams are included | Today's name and colors, flagged in the export                                                 |
 | `jerseyNumber`          | The number worn for `windowTeam`                                                 | `curated` for featured players                                                                                                                   | `db` (`v_players.jersey_number`): one number per career, which may not match that team; tagged |
-| `look`                  | Caricature parts: face, hair, skin tone, accessories (goggles, headband, sleeve) | `curated` for featured players, drawn for this app                                                                                               | A generic cartoon face (skin tone: [open question P18](../prd/gameto11.md#open-questions))     |
+| `look`                  | Caricature parts: face, hair, skin tone, accessories (goggles, headband, sleeve) | `curated` for featured players, drawn for this app                                                                                               | A generic cartoon face in one neutral cartoon shade (PRD P18)                                  |
 
 **Production.** From the rating window, regular season only. All `db`.
 
@@ -95,7 +95,7 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 | Field                | What it is                                                                                                                                                  | Source                                                          | When missing                                          |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- |
 | `shotMix`            | Shares of rim, post, floater, midrange and three. Sums to 1. The three share is pinned within 0.02 of the database's 3PA/FGA wherever threes were recorded. | `curated` from published shot charts (1996 on) or `curated-est` | `imputed` from position, height, 3PA rate and FT rate |
-| `signatureMoves`     | Up to three, each a move from the fixed list in [section 5](#5-one-possession) with a label ([open question P17](../prd/gameto11.md#open-questions))        | `curated`                                                       | None. The player uses the plain move list             |
+| `signatureMoves`     | Up to three, each a move from the fixed list in [section 5](#5-one-possession) with a plain label ("baseline fadeaway"; PRD P17)                            | `curated`                                                       | None. The player uses the plain move list             |
 | `allDefense`, `dpoy` | All-Defensive selections (from 1968-69) and Defensive Player of the Year awards (from 1982-83)                                                              | `curated` from public award records                             | 0                                                     |
 | `scalabrineFactor`   | The Scalabrine factor, in logits ([section 5](#the-scalabrine-factor))                                                                                      | `curated`, Brian Scalabrine only                                | 0 for everyone else                                   |
 
@@ -501,9 +501,9 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 - Jersey text meets AA contrast on every team's colors.
 - Checked at 375px, with the play-by-play in a polite live region.
 
-## 12. Decisions and open questions
+## 12. Decisions
 
-The product's decisions and questions are in the [PRD](../prd/gameto11.md#decided-2026-12-08).
+The product's decisions are in the [PRD](../prd/gameto11.md#decided-2026-12-08). M21–M24 are my defaults, which Dan approved on 2026-12-08.
 
 ### Decided (2026-12-08)
 
@@ -530,10 +530,7 @@ The product's decisions and questions are in the [PRD](../prd/gameto11.md#decide
 | M19 | Slugs: short curated slugs for featured players, `first-last` for the rest, debut season added on a clash, never reused.                                         |
 | M20 | Merged into the PRD's P9 (completed seasons only).                                                                                                               |
 | —   | **New: the Scalabrine factor** (Dan): Brian Scalabrine almost always wins, comically, even against Jordan, LeBron and Wilt.                                      |
-
-### Open questions
-
-- **M21. The headline number.** The game on screen has the first player picked starting, but the headline win probability averages both starts, so it doesn't change with pick order. What the first ball was worth is shown on its own. Or should the headline match the game as shown?
-- **M22. How often Scalabrine wins.** 90–97% against everyone. Higher, lower, or exactly one loss in a hundred?
-- **M23. Jersey numbers for players who aren't featured.** The database keeps one number per career, which can be wrong for a given team. Use it with a tag, or show no number for them?
-- **M24. Career window.** Every qualifying season counts, rookie years and late decline included. Keep that, or drop seasons well below the player's own norm?
+| M21 | **The headline win probability averages both starting orders**, so it doesn't change with pick order. What the first ball was worth is shown on its own.         |
+| M22 | **Scalabrine wins 90–97%** against every featured player, peak and career.                                                                                       |
+| M23 | **Players who aren't featured wear the database's jersey number**, tagged, since it's one number per career and can be wrong for a given team.                   |
+| M24 | **Career counts every qualifying season**, rookie years and decline included.                                                                                    |

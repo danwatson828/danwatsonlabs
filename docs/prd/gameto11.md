@@ -121,7 +121,7 @@ Era badges label each player card and work as a search filter. They follow real 
 | The commentator | An original character with an original name, not a sound-alike. No real announcers' catchphrases.                                                                                                                                                                                   |
 | Results         | They read as simulations: "In 10,000 simulated games, Jordan wins 63%."                                                                                                                                                                                                             |
 
-**The commentator.** An original character: a retired gym teacher with a clipboard, a whistle and a stat for everything, who has watched every era and still holds grudges about some of them. Working name **Gus Glass** (as in "off the glass"). Other options: **Buzz Baxter**, **Sid Swish**. Gus supplies the sports-science voice ("That's a 31% shot. Didn't matter."), the barstool voice ("I've been saying it since 1987."), and the history ("Last time a hook shot looked this good, the shot clock was brand new."). Gus refers to players by name, not pronoun.
+**The commentator.** An original character: a retired gym teacher with a clipboard, a whistle and a stat for everything, who has watched every era and still holds grudges about some of them. Name: **Gus Glass** (as in "off the glass"). Gus supplies the sports-science voice ("That's a 31% shot. Didn't matter."), the barstool voice ("I've been saying it since 1987."), and the history ("Last time a hook shot looked this good, the shot clock was brand new."). Gus refers to players by name, not pronoun.
 
 ## How it's built
 
@@ -162,7 +162,7 @@ Era badges label each player card and work as a search filter. They follow real 
 
 ## Decided (2026-12-08)
 
-The model's decisions and open questions are in the [model spec](../gameto11/model-spec.md#12-decisions-and-open-questions).
+The model's decisions are in the [model spec](../gameto11/model-spec.md#12-decisions). P15–P18 are my defaults, which Dan approved on 2026-12-08.
 
 | #   | Decision                                                                                                                                                             |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,7 +170,7 @@ The model's decisions and open questions are in the [model spec](../gameto11/mod
 | P2  | I draft the featured list and every curated field with a source on each row. Dan reviews before launch.                                                              |
 | P3  | **Peak or career, picked per player.** Peak (best three seasons) is the default. One specific season waits for v2.                                                   |
 | P4  | **Caricatures** with faces, skin tones and signature looks for well-known (featured) players, in team colors and numbers. Generic faces for the rest.                |
-| P5  | **The commentator idea stays; the name "Chalky" is out.** Working name Gus Glass (see P15).                                                                          |
+| P5  | **The commentator idea stays; the name "Chalky" is out.** The commentator is Gus Glass (P15).                                                                        |
 | P6  | **No disclaimer.**                                                                                                                                                   |
 | P7  | **Player names and team names everywhere.**                                                                                                                          |
 | P8  | **Era badges label cards and filter search.** Search covers players and teams, with team, era, position and featured browsing.                                       |
@@ -181,10 +181,7 @@ The model's decisions and open questions are in the [model spec](../gameto11/mod
 | P13 | The share image shows the two caricatures, the final score and the win probability.                                                                                  |
 | P14 | Its own Vercel project, dev port 3003, case study at danwatsonlabs.com/projects/gameto11.                                                                            |
 | —   | **New: the Scalabrine rule** (above).                                                                                                                                |
-
-## Open questions
-
-- **P15. The commentator's name.** Gus Glass, Buzz Baxter, Sid Swish, or yours?
-- **P16. Logos.** Still out: jerseys show colors, name and number. Logos are the one team mark the app skips. Keep it that way?
-- **P17. Move names.** Signature moves use plain descriptions ("baseline fadeaway") by default. Use the famous nicknames instead, the same call as team names?
-- **P18. Skin tone for players who aren't featured.** Their faces are generic. Curate skin tone for all ~2,000 (a big hand-entry job), or use one neutral cartoon shade for generic faces?
+| P15 | **The commentator is Gus Glass.**                                                                                                                                    |
+| P16 | **No logos**, league or team. Jerseys show team colors, the team name in the app's own lettering, and the number.                                                    |
+| P17 | **Plain move names** ("baseline fadeaway"). Labels are data, so famous nicknames can be swapped in later.                                                            |
+| P18 | **One neutral cartoon shade for generic faces.** Skin tones are curated only for the ~100 featured caricatures, not guessed for 2,000 players.                       |
