@@ -1,0 +1,105 @@
+name: Daily data refresh
+
+# Every morning: this season's results, schedule and injury report from ESPN's public site API,
+# and the forecast saved as it stands (docs/adr/008-daily-data-refresh.md). main takes changes
+# only through pull requests, so the refresh goes to one branch, data/daily-refresh, and one pull
+# request, checked by CI like any other. It merges itself only if the repository variable
+# DATA_AUTOMERGE is "true"; otherwise it waits for a person.
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # 6 a.m. Eastern (7 in summer time): the night's games are final
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+env:
+  BRANCH: data/daily-refresh
+
+jobs:
+  refresh:
+    name: Refresh NBA data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: pipelines/uv.lock
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Final games' box scores never change, so they're fetched once and kept between runs.
+      - name: Restore ESPN responses
+        uses: actions/cache@v4
+        with:
+          path: pipelines/nba/.cache/espn
+          key: espn-${{ github.run_id }}
+          restore-keys: espn-
+
+      - name: Results, schedule and injuries from ESPN
+        working-directory: pipelines
+        run: |
+          uv sync --locked
+          uv run python -m nba.espn_feed
+
+      - name: Save the morning's forecast
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @dwl/trades run --if-present snapshot
+
+      - name: Push the refresh and open its pull request
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- data)" ]; then
+            echo "No new results, injuries or forecast."
+            exit 0
+          fi
+          asof=$(jq -r .asOf data/nba/season_games.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add data/nba
+          git commit -m "data(nba): results through $asof, the injury report, and the morning's forecast"
+          git push --force origin "$BRANCH"
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            body="Results through $asof, the injury report, and the forecast as it stood this morning, from the daily refresh (.github/workflows/data-refresh.yml). Data only: CI checks that the site still builds and its tests pass on the new numbers."
+            if ! pr=$(gh pr create --base main --head "$BRANCH" \
+                --title "Daily data: results through $asof" --body "$body" | grep -o '[0-9]*$'); then
+              echo "::warning::Pushed $BRANCH but couldn't open a pull request. Allow it under Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open one from the branch."
+              pr=""
+            fi
+          fi
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          # A push made with this workflow's token doesn't start other workflows; a dispatch does.
+          gh workflow run ci.yml --ref "$BRANCH"
+
+      - name: Merge once CI passes (only with DATA_AUTOMERGE)
+        if: steps.push.outputs.pr != '' && vars.DATA_AUTOMERGE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.push.outputs.pr }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for _ in $(seq 1 30); do
+            run=$(gh run list --workflow ci.yml --branch "$BRANCH" --commit "$sha" --limit 1 \
+              --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run" ] && break
+            sleep 10
+          done
+          [ -n "$run" ] || { echo "::error::CI never started on $sha"; exit 1; }
+          gh run watch "$run" --exit-status
+          gh pr merge "$PR" --squash

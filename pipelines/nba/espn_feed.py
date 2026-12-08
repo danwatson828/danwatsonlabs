@@ -389,6 +389,7 @@ def parse_injuries(report: dict) -> dict[str, dict]:
             details = i.get("details") or {}
             out[aid] = {
                 "name": a.get("displayName"),
+                "team": nba_code((a.get("team") or {}).get("abbreviation") or "") or None,
                 "status": i.get("status"),
                 "injury": injury_text(details),
                 "returnDate": details.get("returnDate"),
@@ -480,6 +481,38 @@ def collect(through: date, *, refresh_schedule: bool = False) -> dict:
 
 #: Committed: this season's results and schedule, for the standings and the forecast.
 GAMES_OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "season_games.json"
+#: Committed: who is out and until when, for the forecast. Facts only, not ESPN's write-ups.
+INJURIES_OUT = GAMES_OUT.with_name("injuries.json")
+
+
+def injury_facts(season: dict) -> dict:
+    """The injury report as committed: each player's team, status, injury and expected return,
+    sorted by team and name. ESPN's comments are left out: they are its writing, not facts."""
+    players = sorted(
+        (
+            {
+                "espnId": aid,
+                "name": i["name"],
+                "team": i["team"],
+                "status": i["status"],
+                "injury": i["injury"],
+                "returnDate": (i["returnDate"] or "")[:10] or None,
+                "updated": i["updated"],
+            }
+            for aid, i in season["injuries"].items()
+            if i.get("team")
+        ),
+        key=lambda p: (p["team"], p["name"] or ""),
+    )
+    updated = season.get("injuriesUpdated")
+    return {
+        "source": SOURCE,
+        "sourceUrl": f"{BASE}/injuries",
+        "season": season["season"],
+        "asOf": local_date(updated) if updated else None,
+        "fetchedAt": season["fetchedAt"],
+        "players": players,
+    }
 
 
 def main(argv: list[str]) -> None:
@@ -510,6 +543,7 @@ def main(argv: list[str]) -> None:
         )
         + "\n"
     )
+    INJURIES_OUT.write_text(json.dumps(injury_facts(season), indent=1) + "\n")
     print(
         f"wrote {season['games']} games, {len(season['rows'])} player rows and "
         f"{len(season['injuries'])} injuries for {season['season']} through {season['asOf']} "

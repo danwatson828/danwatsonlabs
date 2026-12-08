@@ -5,6 +5,7 @@ from nba.espn_feed import (
     estimate_advanced,
     fetch_json,
     game_type,
+    injury_facts,
     injury_text,
     local_date,
     name_key,
@@ -430,6 +431,7 @@ def test_parse_injuries_reads_the_league_report():
                             "id": None,
                             "displayName": "Lu Dort",
                             "links": [{"href": "https://www.espn.com/nba/player/_/id/4397020/x"}],
+                            "team": {"abbreviation": "OKC"},
                         },
                     }
                 ],
@@ -439,6 +441,7 @@ def test_parse_injuries_reads_the_league_report():
     assert parse_injuries(report) == {
         "4397020": {
             "name": "Lu Dort",
+            "team": "OKC",
             "status": "Out",
             "injury": "Left shoulder (sprain)",
             "returnDate": "2026-12-17",
@@ -475,3 +478,53 @@ def test_fetch_json_reads_the_cache_and_waits_between_requests(tmp_path):
     assert len(waits) == 1
     fetch_json("https://x/a", path, get=get, wait=waits.append, refresh=True)
     assert len(calls) == 2
+
+
+def test_injury_facts_keeps_facts_and_drops_espns_writing():
+    season = {
+        "season": 2026,
+        "fetchedAt": "2026-12-08T15:00:00+00:00",
+        "injuriesUpdated": "2026-12-08T03:30Z",
+        "injuries": {
+            "2": {
+                "name": "B Player",
+                "team": "GSW",
+                "status": "Day-To-Day",
+                "injury": "Ankle",
+                "returnDate": "2026-12-10",
+                "comment": "Questionable for Wednesday.",
+                "updated": "2026-12-07",
+            },
+            "1": {
+                "name": "A Player",
+                "team": "BOS",
+                "status": "Out",
+                "injury": "Left shoulder (sprain)",
+                "returnDate": None,
+                "comment": "Out indefinitely.",
+                "updated": "2026-12-06",
+            },
+            "3": {
+                "name": "No Team",
+                "team": None,
+                "status": "Out",
+                "injury": None,
+                "returnDate": None,
+                "comment": None,
+                "updated": None,
+            },
+        },
+    }
+    facts = injury_facts(season)
+    assert facts["asOf"] == "2026-12-07"  # 10:30 p.m. Eastern
+    assert [p["name"] for p in facts["players"]] == ["A Player", "B Player"]
+    assert facts["players"][1] == {
+        "espnId": "2",
+        "name": "B Player",
+        "team": "GSW",
+        "status": "Day-To-Day",
+        "injury": "Ankle",
+        "returnDate": "2026-12-10",
+        "updated": "2026-12-07",
+    }
+    assert all("comment" not in p for p in facts["players"])
