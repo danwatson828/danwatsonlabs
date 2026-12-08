@@ -283,7 +283,10 @@ export interface StageOdds {
 /**
  * What one game is worth: the season played out twice from today, once with each result banked,
  * on the same random draws, so the difference is the game's and not the dice's. `swing` is each
- * team's odds if it wins minus its odds if it loses.
+ * team's odds if it wins minus its odds if it loses. `moved` is how much the result moves the
+ * whole league: half the sum, over every team, of the gap between the two outcomes. It counts the
+ * rivals too (a 6-7 game also moves the 5 and 8 seeds), so it ranks games better than the two
+ * teams' swings alone.
  */
 export function gameSwing(
   teams: readonly SeasonTeam[],
@@ -314,11 +317,20 @@ export function gameSwing(
     postseason: w.postseason - l.postseason,
     title: w.title - l.title,
   });
+  const moved: StageOdds = { top6: 0, postseason: 0, title: 0 };
+  for (const t of teams) {
+    const w = odds(ifHomeWins, t.code);
+    const l = odds(ifAwayWins, t.code);
+    moved.top6 += Math.abs(w.top6 - l.top6) / 2;
+    moved.postseason += Math.abs(w.postseason - l.postseason) / 2;
+    moved.title += Math.abs(w.title - l.title) / 2;
+  }
   return {
     home,
     away,
     ifHomeWins,
     ifAwayWins,
+    moved,
     swing: {
       home: diff(odds(ifHomeWins, home), odds(ifAwayWins, home)),
       away: diff(odds(ifAwayWins, away), odds(ifHomeWins, away)),

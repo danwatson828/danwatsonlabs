@@ -283,4 +283,20 @@ describe("gameSwing", () => {
     expect(s.swing.home.top6).toBeGreaterThan(0);
     expect(s.swing.away.top6).toBeGreaterThan(0);
   });
+
+  it("counts what the result does to everyone, at least the two teams' own swings", () => {
+    const s = gameSwing(teams, fixtures, MODEL, index, { runs: 2000, seed: 4 });
+    // Six top-6 places per conference: what one team gains, others lose, so half the total
+    // movement is at least the average of the two teams' own swings.
+    expect(s.moved.top6).toBeGreaterThanOrEqual((s.swing.home.top6 + s.swing.away.top6) / 2);
+    // Both teams are East: the West can't move on an East game except through the Finals.
+    const westMoved = teams
+      .filter((t) => t.conference === "West")
+      .reduce((a, t) => {
+        const w = s.ifHomeWins.forecast.teams.find((x) => x.code === t.code)!.playoff;
+        const l = s.ifAwayWins.forecast.teams.find((x) => x.code === t.code)!.playoff;
+        return a + Math.abs(w - l);
+      }, 0);
+    expect(westMoved).toBe(0);
+  });
 });

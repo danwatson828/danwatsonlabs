@@ -12,6 +12,7 @@ import {
   GAMES_THAT_MATTER,
   POSTSEASON,
   preseasonPostseasonOf,
+  SAVED,
   SEASON,
   standingsOf,
   teamNow,
@@ -169,7 +170,17 @@ export function raceOverSeason(top = 6) {
   const contenders = lines.toSorted((a, b) => b.title[last]! - a.title[last]!).slice(0, top);
   const gain = (l: (typeof lines)[number]) => l.title[last]! - l.title[0]!;
   const climber = contenders.toSorted((a, b) => gain(b) - gain(a))[0]!;
-  return { dates, lines, leader, since, sinceDate: dates[since]!, climber, gain: gain(climber) };
+  return {
+    dates,
+    replayed: TITLE_RACE.replayed,
+    savedFrom: SAVED[0]?.date,
+    lines,
+    leader,
+    since,
+    sinceDate: dates[since]!,
+    climber,
+    gain: gain(climber),
+  };
 }
 
 /** This week's games that move the top-6 race most, with both teams' names. */
