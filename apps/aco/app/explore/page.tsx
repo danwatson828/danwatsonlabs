@@ -3,6 +3,7 @@ import { Explorer, type ExploreData } from "@/components/explorer";
 import { YearSwitch } from "@/components/year-switch";
 import { acosIn, qualityValue } from "@/lib/data";
 import { EXPLORE_METRICS, exploreMetric } from "@/lib/explore";
+import { figuresOf } from "@/lib/sources-data";
 import { YEARS, type Year } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ type Search = Record<string, string | string[] | undefined>;
 
 function dataFor(year: Year): ExploreData {
   const rows = acosIn(year).filter((r) => !r.mid_year_termination);
+  const figures = rows.map((r) => figuresOf(r.aco_id, year));
   const extras = rows.map((r) => ({
     readmissions: qualityValue(r.aco_id, year, "Measure_479"),
     uamcc: qualityValue(r.aco_id, year, "Measure_484"),
@@ -28,7 +30,7 @@ function dataFor(year: Year): ExploreData {
       EXPLORE_METRICS.map((m) => [
         m.key,
         rows.map((r, i) => {
-          const v = m.of(r, extras[i]!);
+          const v = m.of(r, extras[i]!, figures[i]!);
           return v === null || !Number.isFinite(v) ? null : Number(v.toPrecision(5));
         }),
       ]),
