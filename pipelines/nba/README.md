@@ -28,16 +28,24 @@ cd pipelines && uv run python -m nba.contracts_export
 
 ## `stats_export.py`, `team_export.py`, `profiles_export.py`
 
-Box score exports from the NBA Analytics snapshot (read-only): season totals for the model, team-seasons, and player profiles for the player pages. Source, limits and checks: `docs/data/stats-source.md`.
+Box score exports from the NBA Analytics snapshot (read-only): season totals for the model, team-seasons, and player profiles for the player pages. Source, limits and checks: `docs/data/stats-source.md`. The daily refresh keeps the profiles' season under way current without the snapshot: `uv run python -m nba.profiles_export --refresh nba/.cache/espn/season.json`.
 
 ```bash
 cd pipelines && uv run python -m nba.profiles_export /path/to/nba_snapshot.duckdb
 ```
 
+## `games_missed_export.py`
+
+Who sat each game, 2016-17 to 2025-26, for the forecast's injury cost and its backtest (`data/nba/games_missed.json`). Box scores list who was out only from 2022-23, so a game missed is a team game in a rotation player's stretch with the team that he didn't play. Source and limits: `docs/data/stats-source.md`.
+
+```bash
+cd pipelines && uv run python -m nba.games_missed_export /path/to/nba_snapshot.duckdb
+```
+
 ## `espn_feed.py` (runs every morning)
 
-This season's results, schedule and injury report from ESPN's public site API (see its docstring). It writes `data/nba/season_games.json` (results and games to come) and `data/nba/injuries.json` (who is out, with the injury and expected return, without ESPN's write-ups). Raw responses stay in `nba/.cache/espn` (git-ignored).
+This season's results, schedule and injury report from ESPN's public site API (see its docstring). It writes `data/nba/season_games.json` (results and games to come), `data/nba/injuries.json` (who is out, with the injury and expected return, without ESPN's write-ups) and `data/nba/season_played.json` (which games each player played). Raw responses stay in `nba/.cache/espn` (git-ignored).
 
-`.github/workflows/data-refresh.yml` runs it at 11:00 UTC daily, then saves the morning's forecast (`apps/trades/scripts/snapshot-forecast.ts` → `data/nba/forecast_history.json`), and sends all three to `main` through one pull request on `data/daily-refresh`. Why and how to switch on self-merging: [ADR-008](../../docs/adr/008-daily-data-refresh.md).
+`.github/workflows/data-refresh.yml` runs it at 11:00 UTC daily, then saves the morning's forecast (`apps/trades/scripts/snapshot-forecast.ts` → `data/nba/forecast_history.json`), and sends them all to `main` through one pull request on `data/daily-refresh`. Why and how to switch on self-merging: [ADR-008](../../docs/adr/008-daily-data-refresh.md).
 
 By hand: `uv run python -m nba.espn_feed`, then `pnpm --filter @dwl/trades snapshot`.

@@ -13,7 +13,16 @@ import polars as pl
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-from aco import benchmarks, casemix, casemix_proof, closing, market_proof, quality, returning
+from aco import (
+    benchmarks,
+    casemix,
+    casemix_proof,
+    closing,
+    market_proof,
+    quality,
+    returning,
+    savings_sources,
+)
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "aco"
 YEARS = [2022, 2023, 2024, 2025]
@@ -378,6 +387,7 @@ def run() -> dict:
         "market": market_proof.run(df, pl.read_parquet(OUT / "aco_market.parquet")),
         "returning_care": returning.run(df, pl.read_parquet(OUT / "county_spend.parquet")),
         "gap_closing": closing.run(df, json.loads((OUT / "case_mix.json").read_text())),
+        "savings_sources": savings_sources.run(df),
     }
 
 
@@ -388,7 +398,9 @@ def main() -> int:
     results = {**run(), "case_mix": proof}
     (OUT / "model_results.json").write_text(json.dumps(results, indent=2) + "\n")
     (OUT / "market.json").write_text(market_tables(results["market"]))
-    print(f"wrote model_results.json, case_mix.json and market.json to {OUT}")
+    sources = savings_sources.export(pl.read_parquet(OUT / "aco_year.parquet"))
+    (OUT / "savings_sources.json").write_text(json.dumps(sources, separators=(",", ":")) + "\n")
+    print(f"wrote model_results.json, case_mix.json, market.json and savings_sources.json to {OUT}")
     return 0
 
 

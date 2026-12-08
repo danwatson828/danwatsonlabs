@@ -6,6 +6,7 @@ export const acosHref = (year: Year) => (year === YEARS[0] ? "/acos" : `/acos/${
 
 export const ACO_TABS = [
   { slug: "", label: "Summary" },
+  { slug: "benchmark", label: "Benchmark & risk" },
   { slug: "care", label: "Care use" },
   { slug: "opportunity", label: "Opportunity" },
   { slug: "peers", label: "Peers" },

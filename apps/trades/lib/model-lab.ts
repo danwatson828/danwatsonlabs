@@ -142,21 +142,36 @@ const centered = <T extends Record<K, number>, K extends string>(rows: T[], keys
     ...Object.fromEntries(keys.map((k) => [k, r[k] - means[k]!])),
   }));
 };
-export const TEAM_POINTS: TeamPoint[] = seasonsFrom(FIRST_BACKTEST, LAST).flatMap((season) => {
+/**
+ * Each season's rosters as the prior sees them: every player with a projection made before the
+ * season, on the team he played the most minutes for, keyed by player id. A rookie has nothing
+ * to project from: he counts for his slot's rookie average, as he does in the forecast. His
+ * minutes aren't known, so the minutes-capped sum leaves him out.
+ */
+function rostersFor(season: number) {
   const league = leagueRates(HISTORY, [season - 1, season - 2, season - 3]);
-  const byTeam = new Map<string, { gs: number; mpg: number }[]>();
+  const byTeam = new Map<string, { key: string; gs: number; mpg: number }[]>();
   for (const p of HISTORY) {
     const team = seasonTeam(p, season);
     if (!team) continue;
-    // A rookie has nothing to project from: he counts for his slot's rookie average, as he does
-    // in the forecast. His minutes aren't known, so the minutes-capped sum leaves him out.
     const proj = projectionFor(p, season, league);
     const slot = proj ? undefined : DRAFT_SLOT.get(p.id);
     const gs =
       proj?.gameScore ?? (slot?.year === season ? rookieGameScore(slot.pick, season) : undefined);
     if (gs !== undefined)
-      byTeam.set(team, [...(byTeam.get(team) ?? []), { gs, mpg: proj?.mpg ?? 0 }]);
+      byTeam.set(team, [
+        ...(byTeam.get(team) ?? []),
+        { key: String(p.id), gs, mpg: proj?.mpg ?? 0 },
+      ]);
   }
+  return byTeam;
+}
+export const SEASON_ROSTERS = new Map(
+  seasonsFrom(FIRST_BACKTEST, LAST).map((season) => [season, rostersFor(season)] as const),
+);
+
+export const TEAM_POINTS: TeamPoint[] = seasonsFrom(FIRST_BACKTEST, LAST).flatMap((season) => {
+  const byTeam = SEASON_ROSTERS.get(season)!;
   const rows = TEAM_SEASONS.filter((t) => t.season === season && byTeam.has(t.abbreviation)).map(
     (t) => {
       const gs = byTeam

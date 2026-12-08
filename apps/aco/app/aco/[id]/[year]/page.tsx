@@ -23,6 +23,8 @@ import { RULE_TEXT } from "@/lib/payment-text";
 import { median } from "@/lib/peers";
 import { choosePeers, DEFAULT_CRITERIA, metricOf, ordinal, standing } from "@/lib/performance";
 import { acoHref, type AcoTab } from "@/lib/routes";
+import { pieceLabel, piecesOf, pointsOf, signedPoints } from "@/lib/sources";
+import { sourcesContext, type SourcesContext } from "@/lib/sources-data";
 import type { AcoYear } from "@/lib/types";
 import { load, type AcoParams } from "./load";
 
@@ -81,6 +83,7 @@ export default async function Summary(props: AcoParams) {
   const sorted = [...measures].sort((a, b) => b.percentile! - a.percentile!);
   const market = marketOf(id, year);
   const care = careContext(id, year);
+  const sources = sourcesContext(id, year);
 
   const rates = seriesOf(id, "savings_rate", (r) => r.savings_rate);
   const earned = seriesOf(id, "earned", (r) => r.earned_savings_loss);
@@ -235,6 +238,8 @@ export default async function Summary(props: AcoParams) {
         Met_QPS, N_AB_Year_PY). Tap a number for its history; dashed lines are the typical ACO.
       </p>
 
+      {sources && <HowItSaved ctx={sources} href={acoHref(id, year, "benchmark")} />}
+
       {!aco.mid_year_termination && (
         <section className="mt-14">
           <h2 className="font-serif text-heading text-ink">Against its own market</h2>
@@ -285,5 +290,60 @@ export default async function Summary(props: AcoParams) {
         ))}
       </ul>
     </>
+  );
+}
+
+const pctl = (p: number | null | undefined) => (p == null ? "" : `${ordinal(p)} percentile`);
+const signedPct = (v: number) => `${signedPoints(v)}%`;
+
+/** The summary's short answer to "how did it save": the headline, then where it sits on money and risk. */
+function HowItSaved({ ctx, href }: { ctx: SourcesContext; href: string }) {
+  const main = piecesOf(ctx.me)
+    .map((p) => ({ p, v: pointsOf(ctx.me, p)! }))
+    .sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
+  const at = (k: "targetPerExpected" | "hccPy" | "hccGrowth") => ctx.stats[k].all?.percentile;
+  const { me } = ctx;
+  const facts = [
+    main && {
+      label: "Largest piece",
+      value: `${signedPoints(main.v)} pts`,
+      note: pieceLabel(main.p, ctx.kind),
+    },
+    me.targetPerExpected !== null && {
+      label: "Target per expected dollar",
+      value: `$${me.targetPerExpected.toFixed(2)}`,
+      note: pctl(at("targetPerExpected")),
+    },
+    me.hccPy !== null && {
+      label: "Risk score",
+      value: me.hccPy.toFixed(2),
+      note: pctl(at("hccPy")),
+    },
+    me.hccGrowth !== null && {
+      label: "Risk change since base years",
+      value: signedPct(me.hccGrowth),
+      note: pctl(at("hccGrowth")),
+    },
+  ].filter((f): f is { label: string; value: string; note: string } => !!f);
+  return (
+    <section className="mt-14">
+      <h2 className="font-serif text-heading text-ink">How it saved</h2>
+      <p className="mt-2 max-w-3xl">{ctx.headlines.all}</p>
+      <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {facts.map((f) => (
+          <div key={f.label} className="rounded-card border p-4">
+            <dt className="text-footer text-muted-foreground">{f.label}</dt>
+            <dd className="mt-1 font-serif text-xl text-ink tabular-nums">{f.value}</dd>
+            {f.note && <dd className="text-footer text-subtle">{f.note}</dd>}
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-footer text-subtle">
+        Percentiles among all ACOs in {ctx.year}: the share below it.{" "}
+        <Link href={href} className="font-semibold text-accent">
+          Its target, adjustment and risk against similar ACOs →
+        </Link>
+      </p>
+    </section>
   );
 }

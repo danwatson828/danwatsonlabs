@@ -3,13 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fitLine } from "@dwl/player-model/sim";
 import {
+  absenceSteps,
   driftBetweenHalves,
+  fitAbsenceCost,
   fitLinear,
   fitWinSd,
   homeEdge,
   records,
   simulateRest,
-  rotationShift,
   splitAt,
   srs,
   updateStrength,
@@ -36,9 +37,17 @@ import history from "../../../data/nba/games.json";
 import playoffs from "../../../data/nba/playoffs.json";
 import current from "../../../data/nba/season_games.json";
 import { sameName } from "@dwl/player-model";
+import {
+  bookIds,
+  currentAbsences,
+  MISSED_SEASONS,
+  outsBefore,
+  pastAbsences,
+  type BookPlayer,
+} from "@/lib/absences";
 import { booksOf, strengthOf } from "@/lib/league";
 import { NBA_TEAMS } from "@/lib/nba-teams";
-import { SIM_TEAMS, TEAM_POINTS } from "@/lib/model-lab";
+import { SEASON_ROSTERS, SIM_TEAMS, TEAM_POINTS } from "@/lib/model-lab";
 import { RANGE } from "@/lib/players";
 import { INJURY_REPORT } from "@/lib/profiles";
 
@@ -74,11 +83,64 @@ const edgeBefore = (season: number) =>
       .flatMap(seasonGames),
   );
 
+/**
+ * Who sat, in past seasons (docs/evals/season-sim-v1.md, "Injuries"): for every game, the
+ * rotation players each side was missing and the top-8 projected Game Score that cost it
+ * (pastAbsences), and the gap between the two sides, home minus away.
+ */
+const SAT = new Map(
+  MISSED_SEASONS.filter((s) => SEASONS[String(s)] && SEASON_ROSTERS.has(s)).map((s) => {
+    const sides = pastAbsences(s, seasonGames(s), SEASON_ROSTERS.get(s)!);
+    return [s, { sides, gap: sides.map((g) => g.home.lost - g.away.lost) }] as const;
+  }),
+);
+
+/**
+ * Rating points a point of top-8 Game Score sitting out costs, fitted on real margins
+ * (fitAbsenceCost) from the full seasons through `season` only, so no forecast uses a cost
+ * fitted on the games it forecasts.
+ */
+const COSTS = new Map<number, ReturnType<typeof fitAbsenceCost>>();
+function costThrough(season: number) {
+  let cost = COSTS.get(season);
+  if (!cost) {
+    cost = fitAbsenceCost(
+      FULL.filter((s) => s <= season && SAT.has(s)).map((s) => ({
+        played: seasonGames(s),
+        lost: SAT.get(s)!.gap,
+        edge: edgeBefore(s + 1),
+      })),
+    );
+    COSTS.set(season, cost);
+  }
+  return cost;
+}
+/** What who sat moved each of a season's first `count` margins: srs takes it back out. */
+const shiftOf = (season: number, perGs: number, count = Infinity) =>
+  SAT.get(season)
+    ?.gap.slice(0, count)
+    .map((d) => -perGs * d);
+
 /** Final opponent-adjusted margin of every team, every season (short ones too: a prior input). */
 const FINAL_SRS = new Map(
   Object.keys(SEASONS)
     .map(Number)
     .map((s) => [s, srs(seasonGames(s), edgeBefore(s + 1))] as const),
+);
+/**
+ * The same net of who sat, at the cost fitted through that season: each team at full strength,
+ * as if its stars had played every game. Tested and left out of the forecast (ABSENCE_CHECK).
+ */
+const NET_SRS = new Map(
+  Object.keys(SEASONS)
+    .map(Number)
+    .map(
+      (s) =>
+        [
+          s,
+          srs(seasonGames(s), edgeBefore(s + 1), 1000, shiftOf(s, costThrough(s).perGs)),
+        ] as const,
+    ),
 );
 
 /**
@@ -161,13 +223,13 @@ const ratingNoise = (season: number) => {
  * games, which the simulation draws again game by game, so the strength's uncertainty (`sd`) is
  * that miss with the rating's luck taken out (docs/evals/season-sim-v1.md, "Who wins one game").
  */
-function priorFit(before: number) {
+function priorFit(before: number, final = FINAL_SRS) {
   const pts = TEAM_POINTS.filter(
-    (p) => p.season < before && FULL.includes(p.season) && FINAL_SRS.has(p.season - 1),
+    (p) => p.season < before && FULL.includes(p.season) && final.has(p.season - 1),
   );
   const fit = fitLinear(
-    pts.map((p) => [1, p.strength, FINAL_SRS.get(p.season - 1)!.get(p.code)!]),
-    pts.map((p) => FINAL_SRS.get(p.season)!.get(p.code)!),
+    pts.map((p) => [1, p.strength, final.get(p.season - 1)!.get(p.code)!]),
+    pts.map((p) => final.get(p.season)!.get(p.code)!),
   );
   const luck = mean(pts.map((p) => ratingNoise(p.season)));
   return {
@@ -213,23 +275,50 @@ export const PLAYOFFS_SOURCE = {
   asOf: playoffs.asOf,
 };
 
-/** The forecast run on a finished season from the point where teams had played `at` games. */
-function replay(season: number, at: number): ReplayRow[] {
-  const fit = priorFit(season);
+/** Out for the rest of the season: later than any game. */
+const SEASON_END = "9999-12-31";
+
+/**
+ * Every team's strength where teams had played `at` games of a finished season: its preseason
+ * prior moved by the results so far, as played (the forecast), or with `net` every rating net
+ * of who sat, at the cost fitted on the seasons before (tested, left out: ABSENCE_CHECK).
+ */
+function strengthsAt(season: number, at: number, net: boolean) {
   const gameSd = gameSdBefore(season);
   const winSd = winSdBefore(season);
   const edge = edgeBefore(season);
   const games = seasonGames(season);
-  const final = records(games);
   const cut = splitAt(games, at);
+  if (cut.before.some((g, i) => g !== games[i])) throw new Error(`${season}: games out of order`);
+  const cost = costThrough(season - 1).perGs;
+  const final = net ? NET_SRS : FINAL_SRS;
+  const fit = priorFit(season, final);
+  const last = final.get(season - 1)!;
+  const rating = srs(
+    cut.before,
+    edge,
+    1000,
+    net ? shiftOf(season, cost, cut.before.length) : undefined,
+  );
   const sofar = records(cut.before);
-  const rating = srs(cut.before, edge);
-  const last = FINAL_SRS.get(season - 1)!;
-  const priors = TEAM_POINTS.filter((p) => p.season === season);
-  const priorOf = (code: string) => {
-    const p = priors.find((x) => x.code === code)!;
-    return { mean: fit.predict(p.strength, last.get(code)!), sd: fit.sd };
-  };
+  const teams = TEAM_POINTS.filter((p) => p.season === season).map((p) => {
+    const rec = sofar.get(p.code) ?? { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
+    const prior = { mean: fit.predict(p.strength, last.get(p.code)!), sd: fit.sd };
+    return {
+      code: p.code,
+      rec,
+      prior,
+      strength: updateStrength(prior, rating.get(p.code) ?? 0, rec.wins + rec.losses, gameSd),
+    };
+  });
+  return { gameSd, winSd, edge, games, cut, cost, teams };
+}
+
+/** The forecast run on a finished season from the point where teams had played `at` games. */
+function replay(season: number, at: number): ReplayRow[] {
+  const { gameSd, winSd, edge, games, cut, cost, teams: now } = strengthsAt(season, at, false);
+  const final = records(games);
+  const priorOf = (code: string) => now.find((t) => t.code === code)!.prior;
   const model: SeasonModel = {
     edge,
     gameSd,
@@ -237,26 +326,27 @@ function replay(season: number, at: number): ReplayRow[] {
     drift: at ? driftBefore(season) : 0,
     playIn: season >= PLAY_IN_FROM,
   };
-  const teams: SeasonTeam[] = priors.map((p) => {
-    const rec = sofar.get(p.code) ?? { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
-    return {
-      code: p.code,
-      conference: CONFERENCE.get(p.code)!,
-      division: DIVISION.get(p.code),
-      wins: rec.wins,
-      losses: rec.losses,
-      strength: updateStrength(
-        priorOf(p.code),
-        rating.get(p.code) ?? 0,
-        rec.wins + rec.losses,
-        gameSd,
-      ),
-    };
-  });
+  const teams: SeasonTeam[] = now.map((t) => ({
+    code: t.code,
+    conference: CONFERENCE.get(t.code)!,
+    division: DIVISION.get(t.code),
+    wins: t.rec.wins,
+    losses: t.rec.losses,
+    strength: t.strength,
+  }));
+  // Who was out at the cut, back the day he next played (out for good if he never did): as if
+  // the injury report had every return date right. Players out together are costed together.
+  const sat = SAT.get(season);
+  const rosters = SEASON_ROSTERS.get(season)!;
+  const outs = sat ? outsBefore(games, sat.sides, cut.before.length, () => SEASON_END) : new Map();
+  const absences = [...outs].flatMap(([code, list]) =>
+    absenceSteps(code, rosters.get(code) ?? [], list, cost),
+  );
   const run = simulateSeason(teams, cut.after, model, {
     runs: REPLAY_RUNS,
     seed: season * 100 + at,
     played: cut.before,
+    absences,
   });
   const f = run.forecast;
   const preseason = simulateRest(
@@ -402,6 +492,82 @@ export const BACKTEST = CHECKPOINTS.map((at) => {
   };
 });
 
+/**
+ * Does knowing who sits make better forecasts? Every game after each cut in the replayed
+ * seasons, called three ways from the strengths at the cut: ratings as played, no one out; the
+ * same with who actually sat that game taken off each side at the fitted cost (what a game-day
+ * injury report gives); and with every rating net of who sat as well, so a team isn't marked
+ * down for games its stars missed. Scored by log loss and Brier score (lower is better). The
+ * cost is fitted only on seasons before the one it's tested on. The second call is the
+ * forecast's; the third adds nothing to it, so the forecast's ratings stay as played.
+ */
+export const ABSENCE_CHECK = (() => {
+  const ways = 3;
+  const cuts = CHECKPOINTS.filter((at) => at >= 20);
+  const byCut = cuts.map((at) => {
+    const logLoss = Array<number>(ways).fill(0);
+    const brier = Array<number>(ways).fill(0);
+    let n = 0;
+    for (const season of REPLAY_SEASONS) {
+      const sat = SAT.get(season);
+      if (!sat) continue;
+      const played = strengthsAt(season, at, false);
+      const net = strengthsAt(season, at, true);
+      const { games, cut, cost, edge, winSd } = net;
+      const of = (run: typeof net, code: string) => run.teams.find((t) => t.code === code)!;
+      for (let i = cut.before.length; i < games.length; i++) {
+        const [, h, a, hs, as] = games[i]!;
+        const won = hs > as ? 1 : 0;
+        const side = sat.sides[i]!;
+        const call = (run: typeof net, out: boolean) => {
+          const sh = of(run, h).strength;
+          const sa = of(run, a).strength;
+          const off = out ? cost * (side.home.lost - side.away.lost) : 0;
+          return winProbability(sh.mean - off, sa.mean, edge, Math.hypot(winSd, sh.sd, sa.sd));
+        };
+        const ps = [call(played, false), call(played, true), call(net, true)];
+        ps.forEach((p, k) => {
+          const q = Math.min(Math.max(p, 1e-9), 1 - 1e-9);
+          logLoss[k]! -= won ? Math.log(q) : Math.log(1 - q);
+          brier[k]! += (p - won) ** 2;
+        });
+        n++;
+      }
+    }
+    return { at, games: n, logLoss: logLoss.map((x) => x / n), brier: brier.map((x) => x / n) };
+  });
+  const seasons = REPLAY_SEASONS.filter((s) => SAT.has(s));
+  // Why the ratings stay as played: a team's Game Score lost to absences in its first 41 games
+  // against its last 41, over every full season, as a correlation.
+  const halves = FULL.filter((s) => SAT.has(s)).flatMap((s) => {
+    const by = new Map<string, [number[], number[]]>();
+    seasonGames(s).forEach(([, h, a], i) => {
+      const g = SAT.get(s)!.sides[i]!;
+      for (const [team, side] of [
+        [h, g.home],
+        [a, g.away],
+      ] as const) {
+        const e = by.get(team) ?? [[], []];
+        e[side.n <= 41 ? 0 : 1].push(side.lost);
+        by.set(team, e);
+      }
+    });
+    return [...by.values()].map(([x, y]) => [mean(x), mean(y)] as const);
+  });
+  const mx = mean(halves.map(([x]) => x));
+  const my = mean(halves.map(([, y]) => y));
+  const sxy = halves.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0);
+  const sxx = halves.reduce((a, [x]) => a + (x - mx) ** 2, 0);
+  const syy = halves.reduce((a, [, y]) => a + (y - my) ** 2, 0);
+  return {
+    seasons: seasons.length,
+    byCut,
+    persistence: { teamSeasons: halves.length, r: sxy / Math.sqrt(sxx * syy) },
+    /** The cost each replayed season used, fitted on the seasons before it. */
+    costs: seasons.map((s) => ({ season: s, ...costThrough(s - 1) })),
+  };
+})();
+
 // ---------- The season under way ----------
 
 const PLAYED = current.played as unknown as Played[];
@@ -439,6 +605,27 @@ export const PRIOR_COEF = PRIOR_FIT.coef;
 const LAST_SRS = FINAL_SRS.get(current.season - 1)!;
 const LEAGUE_STRENGTH = mean(SIM_TEAMS.map((t) => t.rotation.reduce((a, b) => a + b, 0)));
 const RECORDS = records(PLAYED);
+
+/** Today's books: every live contract with a projection, or a rookie's draft-slot stand-in. */
+export const BOOKS = new Map(
+  NBA_TEAMS.map(
+    (t) =>
+      [
+        t.code,
+        booksOf(t.code)
+          .filter((c) => !c.dead)
+          .flatMap((c): BookPlayer[] => {
+            const gs = strengthOf(c);
+            return gs === undefined ? [] : [{ key: c.key, gs, name: c.name }];
+          }),
+      ] as const,
+  ),
+);
+/** What a point of top-8 Game Score sitting out costs, fitted on every finished full season. */
+const COST = costThrough(current.season - 1);
+export const ABSENCE_COST = COST;
+/** This season's games with who sat, against today's books (currentAbsences). */
+const CURRENT_SAT = currentAbsences(PLAYED, BOOKS);
 const RATING = srs(PLAYED, EDGE);
 
 export interface TeamNow extends SeasonTeam {
@@ -482,47 +669,60 @@ for (const t of TEAMS_NOW) {
   t.schedule = mean(opps.map((o) => NOW.get(o)!.strength.mean));
 }
 
-/**
- * Who's out, and what it costs (docs/evals/season-sim-v1.md, "Injuries"): each player on the
- * latest injury report listed Out or suspended takes his team's change in strength with him
- * gone (rotationShift: its top-8 projected Game Score drops and the next man in takes his place)
- * off every game before his expected return. Day-to-day players are left in: most of them play.
- * Each absence is costed alone, so two starters out at once cost a little less than they should.
- */
-export const ABSENCES: (Absence & { name: string; injury: string | null; status: string })[] =
+/** Card key and team of everyone on today's books, by ESPN id. */
+const BY_ESPN = new Map(
+  [...bookIds(BOOKS)].map(([key, id]) => {
+    const team = [...BOOKS].find(([, ps]) => ps.some((p) => p.key === key))![0];
+    return [id, { key, team }] as const;
+  }),
+);
+/** A reported player on today's books: by ESPN id, else by name, his listed team first. */
+function onBooks(r: { espnId?: string | null; name: string; team?: string | null }) {
+  const byId = r.espnId ? BY_ESPN.get(r.espnId) : undefined;
+  if (byId) return byId;
+  const teams = [r.team, ...NBA_TEAMS.map((t) => t.code).filter((c) => c !== r.team)];
+  for (const team of teams) {
+    const him = team ? BOOKS.get(team)?.find((p) => sameName(p.name, r.name)) : undefined;
+    if (him && team) return { key: him.key, team };
+  }
+  return undefined;
+}
+/** Expected return of each player listed Out or suspended, by card key. */
+const REPORTED_OUT = new Map(
   INJURY_REPORT.players.flatMap((r) => {
     if ((r.status !== "Out" && r.status !== "Suspension") || !r.returnDate) return [];
-    if (r.returnDate <= (UPCOMING[0]?.[0] ?? SEASON.asOf)) return [];
-    const teams = [r.team, ...NBA_TEAMS.map((t) => t.code).filter((c) => c !== r.team)];
-    for (const code of teams) {
-      if (!code) continue;
-      const live = booksOf(code).filter((c) => !c.dead);
-      const him = live.find((c) => sameName(c.name, r.name));
-      if (!him) continue;
-      const roster = live.flatMap((c) => {
-        const gs = strengthOf(c);
-        return gs === undefined ? [] : [{ key: c.key, gs }];
-      });
-      const shift = rotationShift(
-        roster,
-        roster.filter((p) => p.key !== him.key),
-        { perGs: PER_GS, playerSd: PLAYER_SD },
-      );
-      return shift.mean < 0
-        ? [
-            {
-              code,
-              until: r.returnDate,
-              delta: shift.mean,
-              name: him.name,
-              injury: r.injury,
-              status: r.status,
-            },
-          ]
-        : [];
-    }
-    return [];
-  });
+    const at = onBooks(r);
+    return at ? [[at.key, { ...at, until: r.returnDate, report: r }] as const] : [];
+  }),
+);
+
+/**
+ * Who's out, and what it costs (docs/evals/season-sim-v1.md, "Injuries"): every player on the
+ * latest injury report listed Out or suspended is off his team's games before his expected
+ * return. A team's players out together cost the drop in its top 8 with all of them gone
+ * (absenceSteps), at the cost per point of Game Score fitted on past games; each player's row is
+ * what he adds to teammates out longer (zero for one outside the top 8 alone). Day-to-day
+ * players are left in: most of them play.
+ */
+export const ABSENCES: (Absence & {
+  key: string;
+  name: string;
+  injury: string | null;
+  status: string;
+})[] = (() => {
+  const first = UPCOMING[0]?.[0] ?? SEASON.asOf;
+  const byTeam = new Map<string, { key: string; until: string }[]>();
+  for (const o of REPORTED_OUT.values())
+    if (o.until > first) byTeam.set(o.team, [...(byTeam.get(o.team) ?? []), o]);
+  return [...byTeam].flatMap(([code, outs]) =>
+    absenceSteps(code, BOOKS.get(code)!, outs, COST.perGs).map((step) => {
+      // A player outside the top 8 costs nothing alone, but stays: with him out too, the next
+      // man in for a starter is one further down.
+      const r = REPORTED_OUT.get(step.key)!.report;
+      return { ...step, name: r.name, injury: r.injury, status: r.status };
+    }),
+  );
+})();
 export const INJURIES_AS_OF = INJURY_REPORT.asOf;
 
 export const FIXTURES = UPCOMING;
@@ -591,9 +791,18 @@ const day = (iso: string, n: number) => {
  * results before that day. Replays the season under way; nothing here was saved at the time.
  */
 function seasonBefore(date: string, runs: number) {
-  const before = PLAYED.filter(([d]) => d < date);
+  const cut = PLAYED.findIndex(([d]) => d >= date);
+  const k = cut < 0 ? PLAYED.length : cut;
+  const before = PLAYED.slice(0, k);
   const recs = records(before);
   const rating = srs(before, EDGE);
+  // Who was out that morning (sat his team's last game), back the day he next played, or on the
+  // return date the injury report gives now. Like the priors, this uses today's books: a player
+  // not yet on the team then counts as out until his first game for it.
+  const outs = outsBefore(PLAYED, CURRENT_SAT, k, (_, key) => REPORTED_OUT.get(key)?.until);
+  const absences = [...outs].flatMap(([code, list]) =>
+    absenceSteps(code, BOOKS.get(code) ?? [], list, COST.perGs),
+  );
   const teams: SeasonTeam[] = TEAMS_NOW.map((t) => {
     const rec = recs.get(t.code) ?? { wins: 0, losses: 0 };
     const post = updateStrength(t.prior, rating.get(t.code) ?? 0, rec.wins + rec.losses, GAME_SD);
@@ -614,8 +823,7 @@ function seasonBefore(date: string, runs: number) {
     teams,
     left,
     { edge: EDGE, gameSd: GAME_SD, winSd: WIN_SD, drift: before.length ? DRIFT : 0 },
-    // No injury report from back then: the replayed dates run without absences.
-    { runs, seed: FORECAST_SEED, played: before },
+    { runs, seed: FORECAST_SEED, played: before, absences },
   );
 }
 

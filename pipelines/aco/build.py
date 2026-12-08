@@ -18,7 +18,7 @@ from aco.results import read_results
 from aco.sources import Source, load_sources
 
 OUT = Path(__file__).parents[2] / "data" / "aco"
-ANALYZE_OUTPUTS = ("model_results.json", "case_mix.json", "market.json")
+ANALYZE_OUTPUTS = ("model_results.json", "case_mix.json", "market.json", "savings_sources.json")
 SERVICE_AREA_YEARS = ("2022", "2023", "2024", "2025")  # results files carry no state from 2022
 Missing = dict[tuple[str, str, str], str]  # (period, aco_id, field) -> reason
 

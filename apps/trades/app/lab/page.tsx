@@ -31,6 +31,8 @@ import {
 } from "@/lib/players";
 import { booksOf, TEAMS } from "@/lib/league";
 import {
+  ABSENCE_CHECK,
+  ABSENCE_COST,
   ABSENCES,
   BACKTEST as SEASON_BACKTEST,
   CHAMPIONS,
@@ -659,20 +661,29 @@ function ModelGaps() {
   const rookies = TEAMS.flatMap((t) => booksOf(t.code)).filter((c) => !c.dead && c.rookie);
   const top = rookies.toSorted((a, b) => b.rookie!.gs - a.rookie!.gs).slice(0, 3);
   const r = ROTATION_CHECK;
+  const check = ABSENCE_CHECK;
+  const mid = check.byCut.find((c) => c.at === 41)!;
+  const sharper = 1 - mid.brier[1]! / mid.brier[0]!;
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-heading font-semibold text-ink">
-        Injuries, tiebreakers and rookies are in; playoff rotations tested, not yet in
+        Knowing who&apos;s out makes game calls {pctOf(sharper)} sharper by midseason; tiebreakers
+        and rookies are in too
       </h3>
+      <p className="max-w-3xl text-link text-body">
+        A point of top-8 Game Score sitting out costs {ABSENCE_COST.perGs.toFixed(2)} ±{" "}
+        {ABSENCE_COST.se.toFixed(2)} points a game, fitted on {ABSENCE_COST.n.toLocaleString()}{" "}
+        games of who actually sat. Each replayed season used only the cost fitted before it.
+      </p>
       <div className="grid gap-3 lg:grid-cols-2">
-        <Panel title={`Who's out: ${out.length} players`} bodyClass="overflow-x-auto">
+        <Panel title={`Who's out now: ${out.length} players`} bodyClass="overflow-x-auto">
           <table className="dt">
             <thead>
               <tr>
                 <Th tip="Listed Out or suspended on the latest ESPN injury report.">Player</Th>
                 <Th
                   num
-                  tip="Points of rating his team loses per game: its top 8 without him, at the trade slope."
+                  tip="Points a game his team loses while he's out, on top of teammates out longer: its top 8 with all of them gone, at the fitted cost."
                 >
                   Cost
                 </Th>
@@ -694,12 +705,61 @@ function ModelGaps() {
             </tbody>
           </table>
           <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
-            Each player listed Out takes his team&apos;s top 8 without him off every game before his
-            return date. Day-to-day players are left in. Not backtested: there&apos;s no injury
-            report saved for past seasons.
+            Each player listed Out comes off his team&apos;s games before his return date. Teammates
+            out together cost what they cost together: the next men in get thinner. Day-to-day
+            players are left in.
           </p>
         </Panel>
-        <Panel title="And the rest" bodyClass="flex flex-col gap-2 p-2.5 text-link text-body">
+        <Panel title="Game calls, with and without who sat" bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <Th num tip="Average games played per team when the calls were made.">
+                  Games in
+                </Th>
+                <Th num tip="Ratings as played, no one out.">
+                  Before
+                </Th>
+                <Th
+                  num
+                  tip="Who actually sat each game taken off his team, at the fitted cost: what a game-day injury report gives."
+                >
+                  Who sat
+                </Th>
+                <Th num tip="Also rating every team as if its stars had played every game so far.">
+                  Full strength
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {check.byCut
+                .filter((c) => SHOWN_AT.includes(c.at))
+                .map((c) => (
+                  <tr key={c.at}>
+                    <td className="num">{c.at}</td>
+                    {c.brier.map((b, i) => (
+                      <td key={i} className="num">
+                        {b.toFixed(3)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
+            Every game left after each point in {check.seasons} replayed seasons, called from the
+            strengths then. Brier score: the average squared gap between the call and the result,
+            lower is better. Rating teams at full strength adds nothing, so the forecast keeps
+            ratings as played: teams that lose players keep losing them (first-half injury load
+            against second-half, r = {check.persistence.r.toFixed(2)} over{" "}
+            {check.persistence.teamSeasons} team-seasons).
+          </p>
+        </Panel>
+        <Panel
+          title="And the rest"
+          className="lg:col-span-2"
+          bodyClass="flex flex-col gap-2 p-2.5 text-link text-body"
+        >
           <p>
             <span className="font-semibold text-ink">Tiebreakers.</span> Teams level on wins are
             seeded by the NBA&apos;s steps: head-to-head, division leader, division record,

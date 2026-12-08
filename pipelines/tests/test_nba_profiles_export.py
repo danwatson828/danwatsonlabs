@@ -1,10 +1,13 @@
 from nba.profiles_export import (
+    MIN_MINUTES,
     absences,
     build_lines,
+    build_profile,
     match_ids,
     merge_current,
     on_off,
     recent_games,
+    refresh,
     season_status,
 )
 
@@ -218,3 +221,112 @@ def test_merge_current_replaces_the_season_with_espn_games_and_keeps_history():
     assert bios[-12]["full_name"] == "Rookie"
     assert bios[-12]["position"] == "G"
     assert 1 not in bios
+
+
+def _espn(row, espn_id, name="A", position="C"):
+    return row | {"espn_id": espn_id, "name": name, "position": position}
+
+
+def _export(history, current, database):
+    """What the full export writes, for a small league: one profile per database player."""
+    ids = match_ids({r["espn_id"]: r["name"] for r in current["rows"]}, database)
+    games, _ = merge_current(history, current["rows"], ids)
+    by_id = {pid: eid for eid, pid in ids.items()}
+    return {
+        "databaseNames": [list(x) for x in database],
+        "players": [
+            {
+                **build_profile(
+                    {"player_id": pid, "full_name": name, "position": "C"}
+                    | dict.fromkeys(
+                        (
+                            "height_raw",
+                            "height_inches",
+                            "weight_lbs",
+                            "jersey_number",
+                            "college",
+                            "country",
+                            "draft_year",
+                            "draft_round",
+                            "draft_number",
+                        )
+                    ),
+                    games.get(pid, []),
+                ),
+                "injury": None,
+                "espnId": by_id.get(pid),
+            }
+            for pid, name in database
+        ],
+    }
+
+
+def _current(rows, injuries=None):
+    return {
+        "season": 2026,
+        "asOf": max(r["date"] for r in rows),
+        "rows": rows,
+        "injuries": injuries or {},
+        **dict.fromkeys(
+            ("source", "sourceUrl", "games", "injuriesUpdated", "estimated", "notEstimated")
+        ),
+    }
+
+
+def test_refresh_brings_the_season_under_way_up_to_date_and_keeps_history():
+    history = {1: [g("2025-03-01", season=2025, pts=20)]}
+    database = [(1, "Star Player")]
+    first = _current([_espn(g("2026-11-01", season=2026, pts=31), "10", "Star Player")])
+    data = _export(history, first, database)
+    later = _current(
+        [
+            _espn(g("2026-11-01", season=2026, pts=31), "10", "Star Player"),
+            _espn(g("2026-11-03", season=2026, pts=0, dnp=True), "10", "Star Player"),
+            _espn(g("2026-11-05", season=2026, pts=0, dnp=True), "10", "Star Player"),
+            _espn(g("2026-11-07", season=2026, pts=0, dnp=True), "10", "Star Player"),
+        ],
+        {"10": {"name": "Star Player", "status": "Out", "comment": "a note", "returnDate": None}},
+    )
+    out, pending = refresh(data, later)
+    p = out["players"][0]
+    lines = [(x["season"], x["gp"], x["rostered"]) for x in p["lines"]]
+    assert lines == [(2025, 1, 1), (2026, 1, 4)]
+    assert [(a["from"], a["games"]) for a in p["absences"]] == [("2026-11-03", 3)]
+    assert [r["date"] for r in p["recent"]] == ["2026-11-01", "2025-03-01"]
+    # The report's facts only: ESPN's written note and the name stay out.
+    assert p["injury"] == {"status": "Out", "returnDate": None}
+    assert p["espnId"] == "10"
+    assert out["latestSeason"]["season"] == 2026
+    assert pending == 0
+
+
+def test_refresh_is_what_the_full_export_would_write():
+    history = {1: [g("2025-03-01", season=2025)], 2: [g("2025-03-02", season=2025, team="BOS")]}
+    database = [(1, "Star Player"), (2, "Other Guy")]
+    rows = [
+        _espn(g("2026-11-01", season=2026, pts=31), "10", "Star Player"),
+        _espn(g("2026-11-02", season=2026, team="BOS"), "20", "Other Guy"),
+    ]
+    full = _export(history, _current(rows), database)
+    out, _ = refresh(_export(history, _current(rows[:1]), database), _current(rows))
+    assert out["players"] == full["players"]
+
+
+def test_refresh_adds_rookies_past_the_minutes_bar_and_leaves_database_players_for_later():
+    database = [(1, "Star Player"), (2, "Bench Veteran")]
+    star = _espn(g("2026-11-01", season=2026), "10", "Star Player")
+    data = _export({}, _current([star]), database)
+    data["players"] = data["players"][:1]  # the veteran had no profile: too few minutes before
+    games = MIN_MINUTES // 30 + 1
+    rows = [
+        _espn(g(f"2026-11-{d:02d}", season=2026), eid, name, "G")
+        for d in range(1, games + 1)
+        for eid, name in (("30", "New Rookie"), ("20", "Bench Veteran"))
+    ]
+    out, pending = refresh(data, _current(rows))
+    ids = [p["id"] for p in out["players"]]
+    assert ids == [-30, 1]
+    rookie = out["players"][0]
+    assert (rookie["name"], rookie["position"], rookie["espnId"]) == ("New Rookie", "G", "30")
+    # The veteran has seasons only the database knows: he waits for the next full export.
+    assert pending == 1

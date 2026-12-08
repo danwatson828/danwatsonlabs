@@ -1,6 +1,6 @@
 # Season simulation v1: the forecast during the season
 
-v0 ([season-sim-v0.md](season-sim-v0.md)) simulates a season from rosters alone. It worked before opening night, but once games had been played it ignored them, and its ranges ran about 40 wins wide. v1 keeps what has happened and updates each team's strength with its results. It then plays only the games that are left. The live numbers are on `/lab#forecast` and are rebuilt from data on every deploy. The numbers below come from the build of 2026-12-08: ESPN box scores through 2026-12-07, with player history from 2001-02 and games and playoffs from 2004-05 to 2025-26.
+v0 ([season-sim-v0.md](season-sim-v0.md)) simulates a season from rosters alone. It worked before opening night, but once games had been played it ignored them, and its ranges ran about 40 wins wide. v1 keeps what has happened and updates each team's strength with its results. It then plays only the games that are left. The live numbers are on `/lab#forecast` and are rebuilt from data on every deploy. The numbers below come from the build of 2026-12-08: ESPN box scores through 2026-12-07 (340 games played, 890 left), with player history from 2001-02 and games and playoffs from 2004-05 to 2025-26. `pnpm --filter @dwl/trades eval` prints every one of them from the same code the site builds from (`apps/trades/scripts/eval-tables.ts`).
 
 ## Model
 
@@ -16,7 +16,33 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
 5. **Seeds** are by wins within each conference. Ties go through the NBA's tiebreakers (NBA tiebreaker procedures, 2024-25): for two teams, head-to-head, then division leader, then division record (same division only), then conference record; for three or more, division leader first, then head-to-head among all of them, division record (all in one division), conference record. A step that splits the group restarts for each part, and whatever is still tied gets a coin flip. Banked games count toward every record. Seeds 1–6 make the playoffs and 7–10 the play-in. There are 10,000 runs and the generator is seeded.
    - Replayed with tiebreakers on the six seasons first replayed, the top-6 Brier score improves a little late in the season (0.0751 to 0.0745 at 60 games, 0.1001 to 0.0994 at 41), and earlier rows don't move.
    - Before 2015-16, division winners were seeded in the top four (top three before 2006-07). The replays seed by record throughout, so a few first-round pairings in those seasons differ from the real ones.
-6. **Injuries** (from 2026-12-08). Each player listed Out or suspended on the latest ESPN injury report (`data/nba/injuries.json` from the daily refresh, else the report in `player_profiles.json`) lowers his team's strength in every game before his expected return. The amount is `rotationShift` with him gone: the drop in the top-8 projected Game Score (the next man in takes his place) at the trade slope (see Trades). A star out costs about 2–3.6 points a game. Day-to-day players are left in, since most of them play. It can't be backtested: no injury report was saved for past seasons.
+6. **Injuries** (from 2026-12-08). A player who's out comes off his team's games until he's back, at a price fitted on real games.
+   - **Who sat.** Past seasons: every team game each rotation player (12+ minutes a game when he played) missed, 2016-17 to 2025-26 (`pipelines/nba/games_missed_export.py`, `data/nba/games_missed.json`). The box scores list who was out only from 2022-23, so a game missed is one inside his stretch with the team that he didn't play: the whole season with one team, first to last game with each after a trade. This season: which games each player played (`data/nba/season_played.json`, from the daily ESPN box scores).
+   - **What a game missed costs** is the drop in the team's top-8 projected Game Score with everyone who sat gone (`rotationLoss`; the next men in take their places), times a price per point. The price is fitted on real margins: margin = home rating − away rating + edge − price × (Game Score the home side lost − the away side's), with each season's ratings fitted alongside (`fitAbsenceCost`). On 9,840 games (the full seasons, 2016-17 to 2025-26) it's 0.233 ± 0.011 rating points per point of Game Score. Fitted only on the seasons before each replayed one, it runs 0.225 to 0.251, so it holds steady (2016-17, with no season before it, gets none). The trade slope (see Trades) comes from a different fit, whole rosters against season ratings, and lands close at 0.27.
+   - **In the forecast.** Each player listed Out or suspended on the latest ESPN injury report (`data/nba/injuries.json` from the daily refresh, else the report in `player_profiles.json`) comes off his team's games before his expected return. Players out together cost the drop with all of them gone (`absenceSteps`), which is more than adding each alone when the next men in are thin. Day-to-day players are left in, since most of them play. The replays do the same with whoever sat each team's last game before the cut, back on the day he next played. That treats the report's return dates as right, so the replays flatter the live forecast a little.
+   - **Checked game by game** (`ABSENCE_CHECK`, on `/lab#forecast`): every game left after each point in the eight replayed seasons with who-sat data (2016-17 on), called from the strengths at that point, with each price fitted only on earlier seasons. Brier score (lower is better):
+
+     | Games in | Games | Before | Who sat taken off | Also full-strength ratings |
+     | -------: | ----: | -----: | ----------------: | -------------------------: |
+     |       20 | 7,461 |  0.222 |             0.215 |                      0.215 |
+     |       41 | 4,955 |  0.218 |             0.209 |                      0.209 |
+     |       60 | 2,679 |  0.213 |             0.202 |                      0.202 |
+
+     Taking off who sat cuts the Brier score by 3–5% and the log loss by 3–4%. That's what a game-day injury report is worth.
+
+   - **Checked over whole seasons** (one-off replays on the six seasons 2018-19 and 2021-22 on, before the longer history and the who-wins spread). With who was out at each cut, the forecast's final-wins miss drops at every point but one, where it ties: 7.63 to 7.59 on opening night, 3.76 to 3.66 at midseason, 2.35 to 2.29 at 60 games. The top-6 Brier score at 60 games drops from 0.0745 to 0.0711.
+   - **Full-strength ratings: tested, left out.** A team whose star missed half the season could be rated as if he hadn't, and credited when he returns. It adds nothing to the game calls (last column above), and over whole seasons it misses final wins by more. These are one-off replays with the switch flipped; the lab reruns only the game-by-game check:
+
+     | Ratings                             | Opening night | 20 games | 41 games | 60 games | Top-6 Brier, 60 games |
+     | ----------------------------------- | ------------: | -------: | -------: | -------: | --------------------: |
+     | As played, no one out (before)      |          7.63 |     5.36 |     3.76 |     2.35 |                0.0745 |
+     | As played, who's out (the forecast) |          7.59 |     5.34 |     3.66 |     2.29 |                0.0711 |
+     | Full strength, who's out            |          7.64 |     5.41 |     3.69 |     2.34 |                0.0675 |
+     | Full strength, no one out           |          7.67 |     5.47 |     3.86 |     2.48 |                0.0723 |
+     | Last season's at full strength only |          7.64 |     5.36 |     3.67 |     2.30 |                0.0715 |
+
+     The likely reason: teams that lose players keep losing them. A team's Game Score lost in its first 41 games against its last 41 correlates at r = 0.59 (240 team-seasons). Ratings as played carry that load forward; full-strength ratings throw it away. Full strength with who's out does have the best top-6 Brier score, but it misses final wins by more at every point, so it stays out.
+
 7. **Rookies** (from 2026-12-08). A player with no NBA seasons has nothing to project from, so he counts for what players taken at his slot averaged as rookies (`slotGameScore`: a line in log(slot) for each round, from drafts before the season, zeros for picks who didn't play): 10.1 Game Score at No. 1, 6.6 at No. 5, 2.8 at No. 30. The slot comes from the draft data (`draft_history.json`, `recent` for drafts since 2023) or, for this June's picks, from the rookie-scale salary read back to its slot (`rookieScalePick`, Exhibit B). Second-round and undrafted players with no NBA seasons get nothing.
    - Out of sample (drafts 2010–2022, each from earlier drafts), the slot misses a rookie season by 1.95 Game Score against 2.51 for one average for everyone, and 2.82 against 4.38 for the top 10 picks.
    - The replays add each season's rookies the same way. Few rookies reach a top 8, so the replays barely moved: 7.61 to 7.63 wins of miss on opening night on the six seasons first replayed, the same after.
@@ -31,14 +57,14 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
 
    | Games in | Playoffs | Round 2 | Conf. finals | Finals | Title |
    | -------: | -------: | ------: | -----------: | -----: | ----: |
-   |        0 |      29% |     22% |          16% |    15% |   13% |
-   |       20 |      51% |     36% |          30% |    23% |   21% |
-   |       41 |      65% |     44% |          33% |    23% |   23% |
-   |       60 |      77% |     51% |          38% |    28% |   24% |
+   |        0 |      30% |     23% |          17% |    16% |   12% |
+   |       20 |      51% |     37% |          30% |    24% |   21% |
+   |       41 |      66% |     43% |          32% |    23% |   22% |
+   |       60 |      78% |     51% |          38% |    28% |   24% |
 
-   By midseason the title odds beat equal odds by almost a quarter, and 13 of 17 champions were in the model's top three (all but 2010-11 Dallas, 9th; 2012-13 Miami, 4th; 2022-23 Denver, 6th; 2025-26 New York, 8th). On opening night they beat equal odds by about an eighth and had 8 of 17 in the top three: a roster alone picks a champion only loosely. On the first six seasons replayed, opening-night title odds showed no skill at all; with 17 seasons the edge is clearer.
+   By midseason the title odds beat equal odds by a little over a fifth, and 13 of 17 champions were in the model's top three (all but 2010-11 Dallas, 9th; 2012-13 Miami and 2022-23 Denver, 4th; 2025-26 New York, 6th). On opening night they beat equal odds by about an eighth and had 8 of 17 in the top three: a roster alone picks a champion only loosely. On the first six seasons replayed, opening-night title odds showed no skill at all; with 17 seasons the edge is clearer.
 
-   **Playoff rotations: tested, not yet in.** Rotations shorten in the playoffs and stars play more minutes, so a team whose strength sits in its top 3 might beat odds built on the regular season (`ROTATION_CHECK`). From 60 games in, on 272 playoff teams in the 17 replayed seasons: the most top-heavy third (top 3 = 57% of top-8 Game Score) won 0.14 rounds more than their odds said, the least top-heavy third (48%) 0.07 fewer. The slope is +0.27 ± 0.14 rounds per 10 points of share, just under two standard errors from zero (1.99; 2.1 before games were decided at the who-wins spread). Holding the odds themselves fixed it is +0.23 ± 0.14 (about 1.7), so part of it may be that strong teams are top-heavy and the odds undersell them a little. On six seasons it was +0.24 ± 0.29, inside the noise. The forecast still has no playoff term: one fitted on these same replays would be scored on the seasons it was fitted to, so it needs its own out-of-sample test first.
+   **Playoff rotations: tested, not yet in.** Rotations shorten in the playoffs and stars play more minutes, so a team whose strength sits in its top 3 might beat odds built on the regular season (`ROTATION_CHECK`). From 60 games in, on 272 playoff teams in the 17 replayed seasons: the most top-heavy third (top 3 = 57% of top-8 Game Score) won 0.14 rounds more than their odds said, the least top-heavy third (48%) 0.07 fewer. The slope is +0.27 ± 0.14 rounds per 10 points of share, just under two standard errors from zero (2.0 rounded; 2.1 before games were decided at the who-wins spread). Holding the odds themselves fixed it is +0.23 ± 0.14 (about 1.7), so part of it may be that strong teams are top-heavy and the odds undersell them a little. On six seasons it was +0.24 ± 0.29, inside the noise. The forecast still has no playoff term: one fitted on these same replays would be scored on the seasons it was fitted to, so it needs its own out-of-sample test first.
 
 ## Who wins one game (2026-12-08)
 
@@ -56,26 +82,26 @@ Scored in the Python mirror (exact expectations; the bake-off's rows, 16 seasons
 | Both (shipped)        |           7.44 | −0.07 (−0.14 to −0.01) |      4.14 | −0.03 (−0.06 to +0.01) |
 | Both + the six inputs |           7.37 | −0.13 (−0.24 to −0.03) |      4.14 | −0.03 (−0.07 to +0.00) |
 
-The spread alone does most of the work on the miss. The prior without the rating's luck does little to the miss (−0.01) but keeps the ranges honest: with the spread alone, the replay's 80% ranges held 83–86% and the opening-night range widened to 24.6 wins; with both, 82–86% and 23.1 (before either, 81–85% and 22.9). The six inputs on top gain another 0.06, with a range from −0.16 to +0.04 against the shipped model, inside the noise, so they aren't in. Seven variants were scored on these seasons before choosing (bake-off doc, "Selection"), so part of the gain is selection.
+The spread alone does most of the work on the miss. The prior without the rating's luck does little to the miss (−0.01) but keeps the ranges honest. In the app's replay (with who was out, as below), the 80% ranges held 83–86% with the spread alone, 81–86% with both, and 80–85% with neither. The postseason odds score a little better with both (Brier 0.0782 against 0.0784, averaged over the checkpoints; better at 5 of 6), and the game-by-game calls don't move. The calibration bands hold less often, 39 of 45 against 44 of 45 (see Calibration). The six inputs on top gain another 0.06, with a range from −0.16 to +0.04 against the shipped model, inside the noise, so they aren't in. Seven variants were scored on these seasons before choosing (bake-off doc, "Selection"), so part of the gain is selection.
 
 ## Checks (all out of sample)
 
-The same forecast was replayed on 17 finished seasons (2006-07 to 2025-26) from fixed points in the schedule. Every parameter was fitted only on seasons before the replayed one, and each forecast was scored on how that season ended. 2011-12 (66 games after the lockout), 2019-20 (stopped) and 2020-21 (72 games) are left out; 2004-05 and 2005-06 only feed the first fits. Each row covers 510 team-seasons. Until 2026-12-08 the replay had six seasons (2018-19 and 2021-22 on), because the box scores started in 2013-14.
+The same forecast was replayed on 17 finished seasons (2006-07 to 2025-26) from fixed points in the schedule, with who was out at each point from 2016-17 on (see Injuries; there's no who-sat data before). Every parameter was fitted only on seasons before the replayed one, and each forecast was scored on how that season ended. 2011-12 (66 games after the lockout), 2019-20 (stopped) and 2020-21 (72 games) are left out; 2004-05 and 2005-06 only feed the first fits. Each row covers 510 team-seasons. Until 2026-12-08 the replay had six seasons (2018-19 and 2021-22 on), because the box scores started in 2013-14.
 
 | Games in | Forecast miss (wins) | Roster only | Record pace | 80% range held | Range width |
 | -------- | -------------------- | ----------- | ----------- | -------------- | ----------- |
-| 0        | 7.4                  | 7.4         | –           | 82%            | 23.1        |
-| 10       | 5.9                  | 7.4         | 9.4         | 83%            | 20.0        |
+| 0        | 7.4                  | 7.4         | –           | 81%            | 23.1        |
+| 10       | 5.8                  | 7.4         | 9.4         | 83%            | 20.0        |
 | 20       | 5.0                  | 7.4         | 6.4         | 86%            | 16.4        |
 | 30       | 4.3                  | 7.4         | 5.2         | 84%            | 13.6        |
-| 41       | 3.5                  | 7.4         | 3.9         | 83%            | 11.0        |
+| 41       | 3.5                  | 7.4         | 4.0         | 84%            | 11.0        |
 | 60       | 2.2                  | 7.4         | 2.4         | 86%            | 6.8         |
 
 How to read it:
 
 - From 10 games in, the forecast beats both the roster alone and the record pace. Pace is today's win rate × 82, which is what most people eyeball.
-- Its edge over pace is largest early, when the record is noisiest (5.9 vs 9.4 at 10 games), and fades by midseason, as it should.
-- The 80% ranges hold 82–86% of the time: calibrated, leaning a little wide. They are about 16 wins wide at 20 games. Pages also show the likely range (the middle 50%), which is about half as wide.
+- Its edge over pace is largest early, when the record is noisiest (5.8 vs 9.4 at 10 games), and fades by midseason, as it should.
+- The 80% ranges hold 81–86% of the time: calibrated, leaning a little wide. They are about 16 wins wide at 20 games. Pages also show the likely range (the middle 50%), which is about half as wide.
 - A tighter range would look more confident and miss more often. The width reflects real uncertainty: injuries, trades and the schedule.
 
 ## Trades
@@ -98,17 +124,17 @@ The calendar page uses this to price waiting. It plays a +1 point change startin
 
 | Odds given | Calls | Average | Happened | Chance allows |
 | ---------: | ----: | ------: | -------: | ------------: |
-|       0–2% |  1067 |      0% |       0% |          0–1% |
-|      2–10% |   462 |      5% |       4% |          3–6% |
-|     10–25% |   316 |     16% |      16% |        13–20% |
-|     25–40% |   175 |     32% |      31% |        26–37% |
-|     40–60% |   170 |     50% |      50% |        44–56% |
-|     60–75% |    90 |     68% |      69% |        60–76% |
-|     75–90% |   100 |     83% |      83% |        76–88% |
-|     90–98% |    68 |     95% |      99% |       94–100% |
-|    98–100% |   102 |    100% |      99% |       96–100% |
+|       0–2% |  1079 |      0% |       0% |          0–1% |
+|      2–10% |   450 |      5% |       4% |          3–6% |
+|     10–25% |   319 |     16% |      16% |        13–20% |
+|     25–40% |   166 |     31% |      33% |        27–39% |
+|     40–60% |   172 |     49% |      49% |        43–56% |
+|     60–75% |    90 |     67% |      67% |        58–74% |
+|     75–90% |   104 |     83% |      83% |        76–88% |
+|     90–98% |    69 |     95% |      99% |       94–100% |
+|    98–100% |   101 |    100% |     100% |       97–100% |
 
-All 9 bands hold the odds given at midseason, and 44 of 45 across the five points from 10 games in. The miss: at 10 games, teams given under 2% (0.5% on average) never got there, 0 of 780, so the earliest long shots get a little too much. An honest forecast misses about 1 band in 10. On the first six seasons replayed, teams given 60–90% got there about 8 points less often than the odds said; with 17 seasons that lean is gone. A team counts once per round, so its five calls are related and the intervals are somewhat too narrow.
+All 9 bands hold the odds given at midseason; across the five points from 10 games in, 39 of 45 do. With 90% ranges an honest forecast misses about 1 band in 10 (4–5 of 45), so that alone isn't a warning, but the three misses at 60 games lean the same way: teams given 25–40% got there 25% of the time and teams given 60–75%, 77%, so late in the season the odds are a little timid. Drift is added on top of who's out, and part of what drift measured was absences, so the late uncertainty is likely counted twice. Next to fix. On the first six seasons replayed, teams given 60–90% got there about 8 points less often than the odds said; with 17 seasons that lean is gone. A team counts once per round, so its five calls are related and the intervals are somewhat too narrow.
 
 **On the start screen.** Three more views come from the same engine:
 
@@ -120,7 +146,7 @@ All 9 bands hold the odds given at midseason, and 44 of 45 across the five point
 
 ## Engine tests
 
-`season.test.ts` (39 tests):
+`season.test.ts` (45 tests):
 
 - records and the home edge
 - SRS recovers exact ratings and credits a hard schedule
@@ -137,14 +163,18 @@ All 9 bands hold the odds given at midseason, and 44 of 45 across the five point
 - a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
 - tiebreakers: head-to-head first for two teams; a division leader over a team that isn't; division record before conference record in one division; conference record across divisions; for three, the division leader first and then head-to-head for the other two; and a coin flip when nothing separates them
 - absences: a player out costs his team wins in the games before he's back, nothing once he's back before the first game, and less when he's back halfway
+- `rotationLoss` and `absenceSteps`: a lost player's Game Score less the next man in's; two starters out together cost more than each alone; each stretch is charged for who is still out in it
+- `srs` with who sat taken out recovers full-strength ratings, and `fitAbsenceCost` recovers a known price from margins built with it
 
 `postseason.test.ts` (23 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, seeds 1–8 straight in with no play-in (before 2020-21), the 7-8 loser's second chance, a team that wins every game always wins the title, odds that shrink round by round and sum to the slots in each; the chalk bracket's 1-8, 4-5, 3-6, 2-7 pairs, its series odds from `bestOfSeven`, and the favorite advancing; a banked result that counts once and helps both teams' top-6 odds when they win it; and every game, regular season and playoffs, and every bracket series decided at the who-wins spread, however wide the margin spread.
 
 ## Next
 
-- Absences are costed one at a time, so two starters out together cost a little less than they should. Results while a player sat still count fully in his team's rating, so a team gets nothing back when he returns.
-- Absences can't be checked against the past until the daily refresh has saved a season of injury reports.
-- Second-round and undrafted players with no NBA seasons have no stand-in.
+- Who sat counts every game a player didn't play, so a coach's decision counts as an absence. Before 2022-23 the data can't tell them apart.
+- Injury report return dates are taken at face value. The daily refresh saves each morning's report (`injuries.json` in git history), so after a season they can be checked against when players really came back.
+- A rating at full strength, less each team's own expected injury load, might beat both versions above. Not tried yet.
+- This June's second-round and undrafted players have no stand-in.
+- Late-season playoff odds lean timid (three calibration misses at 60 games, all one way). Drift likely counts some absences twice now that who's out is in; refit drift net of who sat.
 - Top-heavy teams beat their playoff odds by just under two standard errors on 17 seasons. Next: fit a playoff term on earlier seasons only and score it on later ones.
 - Last season's win% and margin and the roster's years and youth gain about 0.06 wins on the preseason prior, inside the noise. Worth rescoring once more seasons are in.
 - Seeding before 2015-16 gave division winners a top-four seed; the replays seed by record.

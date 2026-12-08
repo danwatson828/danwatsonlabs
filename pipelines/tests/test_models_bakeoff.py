@@ -52,8 +52,10 @@ TS_RIDGE = {
 
 # MAE in wins of the app's season forecast replayed at each checkpoint (games played per team),
 # as the trade hub's /lab page shows it to one decimal (docs/evals/season-sim-v1.md). The app
-# averages 400 simulated runs; this is the exact expectation, so allow the rounding.
-TS_REPLAY = {0: 7.4, 10: 5.9, 20: 5.0, 30: 4.3, 41: 3.5, 60: 2.2}
+# averages 400 simulated runs; this is the exact expectation, so allow the rounding. From 2016-17
+# the app also takes off who sat out each game, which this mirror doesn't, so it can sit a
+# few hundredths away.
+TS_REPLAY = {0: 7.4, 10: 5.8, 20: 5.0, 30: 4.3, 41: 3.5, 60: 2.2}
 
 # The forecast's fitted spreads for 2026-27 in apps/trades/lib/season.ts: one game's margin
 # (MODEL.gameSd), who wins one game (MODEL.winSd), and the luck in a final rating that the prior's

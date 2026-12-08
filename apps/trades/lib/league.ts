@@ -154,8 +154,8 @@ function card(
  * A player with no NBA seasons to project from gets the rookie average at his draft slot. The
  * slot comes from the draft data (drafts through last June) or, for this June's picks, from his
  * contract: a rookie-scale deal runs two guaranteed seasons then two team options (Art. VIII
- * §1(a)), and its first-year salary reads back to the slot (rookieScalePick). Second-round and
- * undrafted players have no such deal, and get no stand-in.
+ * §1(a)), and its first-year salary reads back to the slot (rookieScalePick). This June's
+ * second-round and undrafted players have no such deal, and get no stand-in.
  */
 function rookiePrior(name: string, cells: PlayerCard["years"]): PlayerCard["rookie"] {
   const known = draftSlotByName(name, TARGET_SEASON - 3);

@@ -13,6 +13,7 @@ from nba.espn_feed import (
     parse_game,
     parse_injuries,
     parse_scoreboard,
+    played_numbers,
     schedule,
 )
 
@@ -528,3 +529,57 @@ def test_injury_facts_keeps_facts_and_drops_espns_writing():
         "updated": "2026-12-07",
     }
     assert all("comment" not in p for p in facts["players"])
+
+
+def test_played_numbers_say_which_of_his_teams_games_each_player_played():
+    played = [
+        ["2026-10-21", "BOS", "NYK", 110, 100],
+        ["2026-10-23", "MIA", "BOS", 99, 101],
+        ["2026-10-25", "BOS", "MIA", 120, 90],
+    ]
+    rows = [
+        {
+            "date": "2026-10-21",
+            "team": "BOS",
+            "espn_id": "1",
+            "name": "A",
+            "is_dnp": False,
+            "game_type": "regular",
+        },
+        {
+            "date": "2026-10-23",
+            "team": "BOS",
+            "espn_id": "1",
+            "name": "A",
+            "is_dnp": True,
+            "game_type": "regular",
+        },
+        {
+            "date": "2026-10-25",
+            "team": "BOS",
+            "espn_id": "1",
+            "name": "A",
+            "is_dnp": False,
+            "game_type": "regular",
+        },
+        {
+            "date": "2026-10-23",
+            "team": "MIA",
+            "espn_id": "2",
+            "name": "B",
+            "is_dnp": False,
+            "game_type": "regular",
+        },
+        {
+            "date": "2026-10-28",
+            "team": "MIA",
+            "espn_id": "2",
+            "name": "B",
+            "is_dnp": False,
+            "game_type": "playoff",
+        },
+    ]
+    out = played_numbers(played, rows)
+    assert out["games"] == {"BOS": 3, "MIA": 2, "NYK": 1}
+    assert out["played"] == {"BOS": {"1": "1,3"}, "MIA": {"2": "1"}}
+    assert out["names"] == {"1": "A", "2": "B"}
