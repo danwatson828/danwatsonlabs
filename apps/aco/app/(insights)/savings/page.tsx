@@ -8,7 +8,15 @@ import { YearSwitch } from "@/components/year-switch";
 import { ordinal } from "@/lib/performance";
 import { acoHref } from "@/lib/routes";
 import { pieceLabel, signedPoints, twoPlaces } from "@/lib/sources";
-import { programSources, SOURCE_YEARS, sourcesRows, type SourcesRow } from "@/lib/sources-data";
+import {
+  programSources,
+  SOURCE_YEARS,
+  sourcesRows,
+  yearOverYear,
+  YOY_YEARS,
+  type ProgramYoY,
+  type SourcesRow,
+} from "@/lib/sources-data";
 import { YEARS, type Year } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -21,6 +29,8 @@ const share = (v: number | null | undefined) => (v == null ? "–" : `${Math.rou
 const pts = signedPoints;
 const rate = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(1)}%`;
 const two = twoPlaces;
+/** Points without a sign, for sentences that say the direction in words. */
+const size = (v: number) => Math.abs(v * 100).toFixed(1);
 const range = (s: { low: number | null; high: number | null }) =>
   s.low === null || s.high === null ? "" : `${share(s.low)} to ${share(s.high)}`;
 const WIDE = "hidden md:table-cell";
@@ -82,6 +92,18 @@ export default async function SavingsPage({
   const within = p.money_or_spending.within_state;
   const all = p.money_or_spending.all;
   const partial = p.pieces.n < p.acos * 0.8;
+  // Part 4 is about pairs of years, so it shows every pair whatever year is picked.
+  const yoy = YOY_YEARS.map((y) => ({ year: y, q: yearOverYear(y)! }));
+  const renewals = yoy.filter(
+    (
+      y,
+    ): y is {
+      year: Year;
+      q: ProgramYoY & { new_agreement: NonNullable<ProgramYoY["new_agreement"]> };
+    } => y.q.new_agreement !== null,
+  );
+  const lastRenewal = [...renewals].sort((a, b) => b.year - a.year)[0];
+  const stays = yoy.map((y) => Math.round(y.q.stay_on_top.share * 100));
 
   const headlines = [
     {
@@ -373,6 +395,99 @@ export default async function SavingsPage({
               );
             })}
           </ul>
+        </Section>
+
+        <Section
+          toc="Year over year"
+          title="Top savers mostly stay on top. A new agreement trades past savings for a bigger adjustment."
+          intro={[
+            `Of each year's top quarter of savers, ${Math.min(...stays)}% to ${Math.max(...stays)}% are still in it the next year; chance alone would keep 25%.`,
+            lastRenewal &&
+              (() => {
+                const { n_renew, pieces } = lastRenewal.q.new_agreement;
+                const past = pieces.past.renew;
+                const adj = pieces.adjustment.renew;
+                return `A new agreement resets the target to recent spending. In ${lastRenewal.year}, the ${n_renew} ACOs that renewed ${past < 0 ? "lost" : "gained"} a median ${size(past)} points against their own past and ${adj < 0 ? "lost" : "gained"} ${size(adj)} in adjustment.`;
+              })(),
+            lastRenewal?.q.adjustment_after_saving?.rho != null &&
+              `The ACOs that saved most the year before got the biggest adjustments (correlation ${two(lastRenewal.q.adjustment_after_saving.rho)}).`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          method={
+            <p>
+              Pairs are ACOs in both years. Top quarter is by savings rate among those pairs, with
+              95% ranges from 1,000 bootstrap draws. An ACO renews when its agreement start date
+              changes. Changes are medians, in points of the target; &ldquo;own past&rdquo; includes
+              risk score change. Renewing is a choice, and ACOs that left aren&apos;t here, so this
+              describes the ones that stayed. PY2023 had 12 renewals, too few to report.
+            </p>
+          }
+          source="CMS results files, PY2022–25 (Sav_rate, Current_Start_Date, HistBnchmk, RegAdj, PriorSavAdj, FinalAdjCat). Results: data/aco/model_results.json, savings_sources.year_over_year."
+        >
+          <DotRows
+            label="Share of last year's top quarter still in it"
+            rows={yoy.map(({ year: y, q }) => ({
+              label: `${y - 1} → ${y}`,
+              marks: [
+                {
+                  value: q.stay_on_top.share,
+                  low: q.stay_on_top.low,
+                  high: q.stay_on_top.high,
+                  kind: "solid" as const,
+                  name: `${y - 1} → ${y}`,
+                },
+              ],
+            }))}
+            min={0}
+            max={1}
+            format={(v) => share(v)}
+            lines={[{ value: 0.25, label: "Chance" }]}
+            legend={[{ kind: "solid", label: "Still in the top quarter, with its 95% range" }]}
+          />
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {renewals.map(({ year: y, q }) => {
+              const a = q.new_agreement;
+              const after = q.adjustment_after_saving;
+              const rows = [
+                ["Savings against its own past", a.pieces.past],
+                ["Adjustment", a.pieces.adjustment],
+                ["Savings rate", a.pieces.rate],
+              ] as const;
+              return (
+                <div key={y} className="rounded-card border p-4">
+                  <p className="font-semibold text-ink">
+                    New agreement in {y}{" "}
+                    <span className="font-normal text-subtle">
+                      ({a.n_renew} renewed, {a.n_continue} didn&apos;t)
+                    </span>
+                  </p>
+                  <dl className="mt-2 text-footer tabular-nums">
+                    <div className="flex justify-between gap-3 border-b py-2 text-subtle">
+                      <dt>Median change from {y - 1}, points</dt>
+                      <dd>Renewed · didn&apos;t</dd>
+                    </div>
+                    {rows.map(([label, c]) => (
+                      <div key={label} className="flex justify-between gap-3 border-b py-2">
+                        <dt>{label}</dt>
+                        <dd className="font-semibold text-ink">
+                          {pts(c.renew)} <span className="font-normal text-subtle">·</span>{" "}
+                          <span className="font-normal">{pts(c.continue)}</span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 text-footer">
+                    {a.costs_savings
+                      ? `Renewing cost about ${size(a.pieces.rate.diff)} points of savings rate (range ${size(a.pieces.rate.high)} to ${size(a.pieces.rate.low)}).`
+                      : "Whether renewing cost savings overall isn't clear: the range includes zero."}
+                    {after?.rho != null &&
+                      ` Saving more in ${y - 1} went with a bigger adjustment (correlation ${two(after.rho)}). ${after.types.regional ?? 0} got a regional adjustment (median ${pts(after.median_by_type.regional ?? 0)}) and ${after.types.prior_savings ?? 0} the prior-savings one (median ${pts(after.median_by_type.prior_savings ?? 0)}).`}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </Section>
 
         <Section

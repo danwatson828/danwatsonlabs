@@ -16,6 +16,7 @@ import {
   type Figures,
   type PieceKey,
   type SourcesTable,
+  yearsRead,
 } from "./sources";
 import { YEARS, type AcoYear, type Year } from "./types";
 
@@ -106,6 +107,10 @@ export interface SourcesHistory {
   hccPy: number | null;
   /** Share of that year's ACOs below its savings rate. */
   ratePercentile: number | null;
+  /** Agreement start, ISO date. */
+  start: string;
+  /** A new agreement this year; null where last year isn't in the data. */
+  renewed: boolean | null;
 }
 
 interface Share {
@@ -133,10 +138,59 @@ export interface ProgramYear {
   use: Record<string, { rho: number | null; low: number | null; high: number | null; n: number }>;
 }
 
-const PROGRAM = (models as unknown as { savings_sources: { years: Record<string, ProgramYear> } })
-  .savings_sources.years;
+interface Rho {
+  rho: number | null;
+  low: number | null;
+  high: number | null;
+  n: number;
+}
+interface Change {
+  renew: number;
+  continue: number;
+  diff: number;
+  low: number;
+  high: number;
+  differs: boolean;
+}
+type PairPiece = "rate" | "adjustment" | "past";
+/** Part 4: this year against last, for ACOs in both. */
+export interface ProgramYoY {
+  pairs: number;
+  renew: number;
+  persist: Record<PairPiece, Rho & { verdict: "strongly" | "weakly" | "no" }>;
+  stay_on_top: {
+    n_top: number;
+    stayed: number;
+    share: number;
+    low: number;
+    high: number;
+    beats_chance: boolean;
+  };
+  new_agreement: {
+    n_renew: number;
+    n_continue: number;
+    pieces: Record<PairPiece, Change>;
+    costs_savings: boolean;
+    carried_by: PairPiece[];
+  } | null;
+  adjustment_after_saving:
+    (Rho & { types: Record<string, number>; median_by_type: Record<string, number | null> }) | null;
+}
+
+const SAVINGS = (
+  models as unknown as {
+    savings_sources: {
+      years: Record<string, ProgramYear>;
+      year_over_year: Record<string, ProgramYoY>;
+    };
+  }
+).savings_sources;
+const PROGRAM = SAVINGS.years;
 
 export const programSources = (year: Year): ProgramYear | null => PROGRAM[String(year)] ?? null;
+export const yearOverYear = (year: Year): ProgramYoY | null =>
+  SAVINGS.year_over_year[String(year)] ?? null;
+export const YOY_YEARS = YEARS.filter((y) => String(y) in SAVINGS.year_over_year);
 
 export interface SourcesContext {
   year: Year;
@@ -148,7 +202,10 @@ export interface SourcesContext {
   headlines: Partial<Record<BasisKey, string>>;
   types: RiskType[];
   history: SourcesHistory[];
+  /** Year-over-year sentence for the Year by year section. */
+  historyRead: string;
   program: ProgramYear | null;
+  yoy: ProgramYoY | null;
 }
 
 function ratePercentile(id: string, year: Year): number | null {
@@ -224,15 +281,18 @@ export function sourcesContext(id: string, year: Year): SourcesContext | null {
 
   const history: SourcesHistory[] = SOURCE_YEARS.flatMap((y) => {
     const f = figuresOf(id, y);
-    if (!f || y > year) return [];
     const row = findAco(id, y);
+    if (!f || !row || y > year) return [];
+    const last = figuresOf(id, (y - 1) as Year) && findAco(id, (y - 1) as Year);
     return [
       {
         year: y,
+        start: row.current_start_date,
+        renewed: last ? last.current_start_date !== row.current_start_date : null,
         rate: rateOf(f),
         points: Object.fromEntries(piecesOf(f).map((p) => [p, pointsOf(f, p)!])),
         split: f.split,
-        kind: adjustmentKind(row?.adjustment_category, y),
+        kind: adjustmentKind(row.adjustment_category, y),
         targetPerExpected: f.targetPerExpected,
         hccPy: f.hccPy,
         ratePercentile: ratePercentile(id, y),
@@ -250,7 +310,39 @@ export function sourcesContext(id: string, year: Year): SourcesContext | null {
     headlines,
     types,
     history,
+    historyRead: yearsRead(
+      history.map((h) => ({
+        year: h.year,
+        ratePercentile: h.ratePercentile,
+        start: h.start,
+        renewed: h.renewed,
+        past: h.split
+          ? h.points.own !== undefined && h.points.risk !== undefined
+            ? h.points.own + h.points.risk
+            : null
+          : (h.points.rest ?? null),
+        adjustment: h.points.adjustment ?? null,
+      })),
+      Object.fromEntries(
+        YOY_YEARS.flatMap((y) => {
+          const q = yearOverYear(y)?.new_agreement;
+          return q
+            ? [
+                [
+                  y,
+                  {
+                    n: q.n_renew,
+                    past: q.pieces.past.renew,
+                    adjustment: q.pieces.adjustment.renew,
+                  },
+                ],
+              ]
+            : [];
+        }),
+      ),
+    ),
     program: programSources(year),
+    yoy: yearOverYear(year),
   };
 }
 

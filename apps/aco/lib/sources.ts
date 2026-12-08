@@ -113,6 +113,76 @@ export function signedPoints(v: number): string {
   return s === "0.0" ? s : `${v > 0 ? "+" : "−"}${s}`;
 }
 
+/** One of an ACO's years, for the year-over-year read. Pieces in points of the target. */
+export interface YearPoint {
+  year: number;
+  /** Share of that year's ACOs with a lower savings rate. */
+  ratePercentile: number | null;
+  /** Agreement start, ISO date. */
+  start: string;
+  /** Whether it started a new agreement this year; null where last year isn't known. */
+  renewed: boolean | null;
+  /** Own past and risk change together. */
+  past: number | null;
+  adjustment: number | null;
+}
+
+/** The median change among the program's renewing ACOs in a year (Part 4, Q7). */
+export interface RenewalNorm {
+  n: number;
+  past: number;
+  adjustment: number;
+}
+
+const monthYear = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** Whether it stays on top, and what its latest new agreement did to its pieces. */
+export function yearsRead(
+  points: YearPoint[],
+  norms: Record<number, RenewalNorm | undefined>,
+): string {
+  const scored = points.filter((p) => p.ratePercentile !== null);
+  const tops = scored.filter((p) => p.ratePercentile! >= 75).length;
+  const n = scored.length;
+  const out = [
+    tops === 0
+      ? `It wasn't in the top quarter of savings rates in ${n === 2 ? "either" : "any"} of its ${n} years.`
+      : `It was in the top quarter of savings rates in ${tops === n ? `all ${n} of its` : `${tops} of its ${n}`} years.`,
+  ];
+  // The latest renewal, whatever order the years come in.
+  const renewal = [...points].sort((a, b) => b.year - a.year).find((p) => p.renewed);
+  const before = renewal && points.find((p) => p.year === renewal.year - 1);
+  if (renewal && before) {
+    const parts = [];
+    if (before.past !== null && renewal.past !== null)
+      parts.push(
+        `its savings against its own past went from ${signedPoints(before.past)} to ${signedPoints(renewal.past)} points`,
+      );
+    if (before.adjustment !== null && renewal.adjustment !== null)
+      parts.push(
+        `${parts.length ? "its adjustment" : "its adjustment went"} from ${signedPoints(before.adjustment)} to ${signedPoints(renewal.adjustment)}${parts.length ? "" : " points"}`,
+      );
+    out.push(
+      `It started a new agreement in ${renewal.year}${parts.length ? `: ${parts.join(", and ")}` : ""}.`,
+    );
+    const norm = norms[renewal.year];
+    if (norm && parts.length === 2)
+      out.push(
+        `Across the ${norm.n} ACOs that renewed that year, the median changes were ${signedPoints(norm.past)} and ${signedPoints(norm.adjustment)}.`,
+      );
+  } else if (points.length > 1 && points.every((p) => p.start === points[0]!.start)) {
+    out.push(
+      `One agreement, started ${monthYear(points[0]!.start)}, covers every year shown, so its target is built on the same base years throughout.`,
+    );
+  }
+  return out.join(" ");
+}
+
 /** A piece in savings-rate points: its dollars over the benchmark. */
 export const pointsOf = (f: Figures, piece: PieceKey): number | null => {
   const v = f[piece];

@@ -13,6 +13,7 @@ import {
   signedPoints,
   sourcesHeadline,
   twoPlaces,
+  yearsRead,
   type Figures,
   type SourcesTable,
 } from "./sources";
@@ -136,5 +137,61 @@ describe("the pipeline's risk ratio", () => {
       }
     }
     expect(checked).toBeGreaterThan(400);
+  });
+});
+
+describe("year over year for one ACO (Part 4)", () => {
+  const year = (y: number, over: Partial<Parameters<typeof yearsRead>[0][number]> = {}) => ({
+    year: y,
+    ratePercentile: 80,
+    start: "2022-01-01",
+    renewed: y === 2022 ? null : false,
+    past: 0.05,
+    adjustment: 0.01,
+    ...over,
+  });
+
+  it("counts top-quarter years and says when one agreement covers them all", () => {
+    const s = yearsRead([year(2022), year(2023, { ratePercentile: 40 }), year(2024)], {});
+    expect(s).toBe(
+      "It was in the top quarter of savings rates in 2 of its 3 years. One agreement, started January 2022, covers every year shown, so its target is built on the same base years throughout.",
+    );
+  });
+
+  it("shows what renewing did to its pieces, beside the program's median", () => {
+    const s = yearsRead(
+      [
+        year(2023),
+        year(2024),
+        year(2025, { start: "2025-01-01", renewed: true, past: 0.012, adjustment: 0.034 }),
+      ],
+      { 2025: { n: 172, past: -0.0267, adjustment: 0.0129 } },
+    );
+    expect(s).toBe(
+      "It was in the top quarter of savings rates in all 3 of its years. It started a new agreement in 2025: its savings against its own past went from +5.0 to +1.2 points, and its adjustment from +1.0 to +3.4. Across the 172 ACOs that renewed that year, the median changes were −2.7 and +1.3.",
+    );
+  });
+
+  it("reads the latest renewal whichever order the years come in", () => {
+    const years = [
+      year(2022),
+      year(2023, { start: "2023-01-01", renewed: true }),
+      year(2024, { start: "2023-01-01" }),
+      year(2025, { start: "2025-01-01", renewed: true, past: 0.02 }),
+    ];
+    for (const order of [years, [...years].reverse()])
+      expect(yearsRead(order, {})).toContain(
+        "It started a new agreement in 2025: its savings against its own past went from +5.0 to +2.0 points",
+      );
+  });
+
+  it("says so when it never made the top quarter", () => {
+    const s = yearsRead(
+      [year(2024, { ratePercentile: 10 }), year(2025, { ratePercentile: 74.9 })],
+      {},
+    );
+    expect(
+      s.startsWith("It wasn't in the top quarter of savings rates in either of its 2 years."),
+    ).toBe(true);
   });
 });

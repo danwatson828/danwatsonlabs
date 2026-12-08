@@ -445,6 +445,9 @@ function Years({ ctx }: { ctx: SourcesContext }) {
             <tr key={h.year} className={h.year === ctx.year ? "bg-accent-soft" : ""}>
               <th scope="row" className="p-3 font-semibold text-ink">
                 {h.year}
+                {h.renewed && (
+                  <span className="block text-footer font-normal text-subtle">new agreement</span>
+                )}
               </th>
               <td className="p-3 text-right text-ink">{rate(h.rate)}</td>
               <td className="p-3 text-right">
@@ -486,9 +489,12 @@ function Program({ ctx, insightsHref }: { ctx: SourcesContext; insightsHref: str
     .sort((a, b) => b[1].share! - a[1].share!)
     .map(
       ([k, s]) =>
-        `${SHARE_LABEL[k] ?? k} ${Math.round(s.share! * 100)}%${s.share! < 0 ? " (it works against the others)" : ""}`,
+        `${SHARE_LABEL[k] ?? k} ${Math.round(s.share! * 100)
+          .toString()
+          .replace("-", "−")}%${s.share! < 0 ? " (it works against the others)" : ""}`,
     );
   const rho = p.use.target_per_expected?.rho;
+  const top = ctx.yoy?.stay_on_top;
   return (
     <div className="rounded-card bg-slot p-4 text-footer md:p-6">
       <p className="text-ink">
@@ -497,6 +503,8 @@ function Program({ ctx, insightsHref }: { ctx: SourcesContext; insightsHref: str
         each piece: {shares.join(", ")}.
         {rho != null &&
           ` A high target for how sick patients are ${Math.abs(rho) < 0.1 ? "barely moves with" : rho > 0 ? "goes with" : "goes against"} a high savings rate (correlation ${twoPlaces(rho)}).`}
+        {top &&
+          ` Of the top quarter of savers in ${ctx.year - 1}, ${Math.round(top.share * 100)}% were still in it in ${ctx.year}; chance alone would keep 25%.`}
       </p>
       <Link href={insightsHref} className="mt-2 inline-block font-semibold text-accent">
         Where savings come from, across every ACO →
@@ -610,7 +618,7 @@ export function Sources({
         <section id="years" className="mt-12 scroll-mt-32">
           <h2 className="font-serif text-heading text-ink">Year by year</h2>
           <p className="mt-1 max-w-3xl text-muted-foreground">
-            Whether the same piece carries it every year.
+            Whether the same piece carries it every year. {ctx.historyRead}
           </p>
           <div className="mt-4">
             <Years ctx={ctx} />
