@@ -26,7 +26,7 @@ export const GLOSSARY = {
   range80: {
     term: "80% range",
     short:
-      "8 in 10 simulated seasons end inside it (10th to 90th percentile). Replayed on six past seasons, these ranges held 77–84% of the time.",
+      "8 in 10 simulated seasons end inside it (10th to 90th percentile). Replayed on every full season since 2006-07, these ranges held about 8 in 10 of the time.",
     group: "Forecast",
   },
   top6: {

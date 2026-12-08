@@ -1,4 +1,4 @@
-"""How far every team got in each postseason, 2013-14 to 2025-26, to backtest the title odds.
+"""How far every team got in each postseason, 2004-05 to 2025-26, to backtest the title odds.
 
 Same source as games_export.py: BallDontLie box scores via Dan Watson's NBA Analytics database,
 read-only. A series is every playoff game between two teams in a season; its winner is the team
@@ -22,8 +22,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "playoffs.json"
-#: Every postseason the data has in full.
-SEASONS = tuple(range(2013, 2026))
+#: Every postseason with 30 teams (team_export.py).
+SEASONS = tuple(range(2004, 2026))
 
 QUERY = f"""
 SELECT season, home_team_abbreviation AS home, visitor_team_abbreviation AS away,

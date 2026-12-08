@@ -34,8 +34,15 @@ def league_rates(lines: pd.DataFrame, seasons: list[int]) -> pd.Series:
     return sub[RATE_STATS].sum() / sub["min"].sum()
 
 
-def build_rows(first: int = 2014, last: int = 2025, min_minutes: int = MIN_MINUTES) -> pd.DataFrame:
+def build_rows(
+    first: int | None = None, last: int = 2025, min_minutes: int = MIN_MINUTES
+) -> pd.DataFrame:
+    """One row per player-season with a season before it, from the data's second season on (as
+    the app's ridgeRows), unless `first` says otherwise."""
     lines = player_lines()
+    data_from = int(lines.season.min())
+    if first is None:
+        first = data_from + 1
     by = {(r.id, r.season): r for r in lines.itertuples(index=False)}
     first_seen = lines.groupby("id").season.min().to_dict()
     picks = drafted()
@@ -93,7 +100,7 @@ def build_rows(first: int = 2014, last: int = 2025, min_minutes: int = MIN_MINUT
             pts = sum(w * h.pts for w, h in hist)
             row["ts"] = pts / (2 * (fga + 0.44 * fta)) if fga + fta > 0 else 0.5
             d = picks.get(r.id)
-            row["years"] = years_in(t, d[0] if d else None, first_seen.get(r.id))
+            row["years"] = years_in(t, d[0] if d else None, first_seen.get(r.id), data_from)
             row["pick"] = float(d[1]) if d else 61.0
             row["guard"] = float("G" in (r.position or ""))
             row["center"] = float("C" in (r.position or ""))
@@ -159,10 +166,17 @@ def app_fit(train: pd.DataFrame):
     )
 
 
-def app_predictions(first: int = 2016, last: int = 2025) -> dict[tuple[int, int], float]:
+def first_backtest() -> int:
+    """First season with three seasons of history before it (the app's FIRST_BACKTEST)."""
+    return int(player_lines().season.min()) + 3
+
+
+def app_predictions(first: int | None = None, last: int = 2025) -> dict[tuple[int, int], float]:
     """The app's projection of every player with games the season before, for each season, from
     a fit on the 500+ minute seasons before it: what roster strength sums."""
-    rows = with_extra(build_rows(first=2014, last=last, min_minutes=0))
+    if first is None:
+        first = first_backtest()
+    rows = with_extra(build_rows(last=last, min_minutes=0))
     minutes = player_lines().set_index(["id", "season"])["min"]
     rows["target_min"] = [
         minutes.get((i, s), 0.0) for i, s in zip(rows.id, rows.season, strict=True)

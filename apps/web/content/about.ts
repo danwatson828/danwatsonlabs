@@ -16,8 +16,8 @@ export const about = {
     heading: "Education",
     items: [
       "Master of Information and Data Science, UC Berkeley",
-      "MS in Finance",
-      "JD (law degree)",
+      "JD, Suffolk University Law School",
+      "MS in Finance and BS in Economics-Finance, Bentley",
     ],
   },
   email: { label: "Email me", href: contact.email },

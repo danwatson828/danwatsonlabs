@@ -7,6 +7,7 @@ import {
   driftBetweenHalves,
   fitAbsenceCost,
   fitLinear,
+  fitWinSd,
   homeEdge,
   records,
   simulateRest,
@@ -64,8 +65,11 @@ const SEASONS = history.seasons as unknown as Record<string, Played[]>;
 const seasonGames = (s: number) => SEASONS[String(s)] ?? [];
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
 const mae = (xs: number[]) => mean(xs.map(Math.abs));
-/** 2019-20 stopped for COVID-19 and 2020-21 was 72 games: left out of fits and replays. */
-const SHORT = new Set([2019, 2020]);
+/**
+ * Short seasons, left out of fits and replays: 2011-12 was 66 games after the lockout, 2019-20
+ * stopped for COVID-19, and 2020-21 was 72 games.
+ */
+const SHORT = new Set([2011, 2019, 2020]);
 const FULL = Object.keys(SEASONS)
   .map(Number)
   .filter((s) => !SHORT.has(s))
@@ -140,9 +144,17 @@ const NET_SRS = new Map(
 );
 
 /**
+ * The five full seasons before `season`, for the spread and the drift: margins have widened
+ * with scoring (one game's spread was about 11.5 points before 2016 and 14 since 2023), so older
+ * seasons would make today's forecast too sure of itself.
+ */
+const recentFull = (season: number) => FULL.filter((s) => s < season).slice(-5);
+
+/**
  * One game's spread: how far margins land from the two teams' full-season ratings plus the
- * edge, pooled over full seasons before `season`. Fitted ratings sit a little closer to their
- * own games than true strengths would, so the spread is computed on n − teams degrees of freedom.
+ * edge, pooled over the five full seasons before `season`. Fitted ratings sit a little closer to
+ * their own games than true strengths would, so the spread is computed on n − teams degrees of
+ * freedom.
  */
 const RESIDUALS = new Map(
   FULL.map((s) => {
@@ -156,24 +168,60 @@ const RESIDUALS = new Map(
   }),
 );
 const gameSdBefore = (season: number) => {
-  const ss = FULL.filter((s) => s < season);
+  const ss = recentFull(season);
   const sum = ss.reduce((a, s) => a + RESIDUALS.get(s)!.ss, 0);
   const n = ss.reduce((a, s) => a + RESIDUALS.get(s)!.n, 0);
   return Math.sqrt(sum / (n - 30 * ss.length));
 };
-/** How far strength moves within a season, from full seasons before `season`. */
-const driftBefore = (season: number) =>
-  driftBetweenHalves(
-    FULL.filter((s) => s < season).map(seasonGames),
-    edgeBefore(season),
-    gameSdBefore(season),
+/**
+ * The spread that decides who wins one game: a probit fit of every winner on the two teams'
+ * full-season ratings plus the edge (fitWinSd), pooled over the five full seasons before
+ * `season`. It runs about 1.2 points under the margin spread: blowouts widen margins without
+ * changing who won.
+ */
+const WIN_GAPS = new Map(
+  FULL.map((s) => {
+    const r = FINAL_SRS.get(s)!;
+    const edge = edgeBefore(s + 1);
+    const g = seasonGames(s);
+    return [
+      s,
+      {
+        gaps: g.map(([, h, a]) => r.get(h)! - r.get(a)! + edge),
+        homeWon: g.map(([, , , hs, as]) => hs > as),
+      },
+    ] as const;
+  }),
+);
+const winSdBefore = (season: number) => {
+  const ss = recentFull(season).map((s) => WIN_GAPS.get(s)!);
+  return fitWinSd(
+    ss.flatMap((x) => x.gaps),
+    ss.flatMap((x) => x.homeWon),
   );
+};
+/** How far strength moves within a season, from the five full seasons before `season`. */
+const driftBefore = (season: number) =>
+  driftBetweenHalves(recentFull(season).map(seasonGames), edgeBefore(season), gameSdBefore(season));
+
+/**
+ * The luck in one final rating, as a variance: one game's margin spread (that season, n − 30
+ * degrees of freedom) over the games each team played.
+ */
+const ratingNoise = (season: number) => {
+  const { ss, n } = RESIDUALS.get(season)!;
+  return ss / (n - 30) / ((2 * n) / 30);
+};
 
 /**
  * The preseason prior, fitted only on seasons before `before`: each team's final rating from its
  * roster projection (top 8 players' Game Score against the league that season) and its rating
  * the season before. Last season's rating carries what Game Score misses (defense, coaching,
  * fit); out of sample it cut the prior's miss in 4 of 5 seasons (docs/evals/season-sim-v1.md).
+ *
+ * `residSd` is the miss against final ratings. A final rating carries the luck of its own 82
+ * games, which the simulation draws again game by game, so the strength's uncertainty (`sd`) is
+ * that miss with the rating's luck taken out (docs/evals/season-sim-v1.md, "Who wins one game").
  */
 function priorFit(before: number, final = FINAL_SRS) {
   const pts = TEAM_POINTS.filter(
@@ -183,8 +231,10 @@ function priorFit(before: number, final = FINAL_SRS) {
     pts.map((p) => [1, p.strength, final.get(p.season - 1)!.get(p.code)!]),
     pts.map((p) => final.get(p.season)!.get(p.code)!),
   );
+  const luck = mean(pts.map((p) => ratingNoise(p.season)));
   return {
     ...fit,
+    sd: Math.sqrt(fit.residSd ** 2 - luck),
     predict: (strength: number, last: number) =>
       fit.coef[0]! + fit.coef[1]! * strength + fit.coef[2]! * last,
   };
@@ -216,6 +266,8 @@ interface ReplayRow {
   reached: number;
 }
 
+/** The play-in began in 2020-21; before it, seeds 7 and 8 went straight to the first round. */
+const PLAY_IN_FROM = 2020;
 const REACHED = playoffs.seasons as Record<string, Record<string, number>>;
 export const PLAYOFFS_SOURCE = {
   name: playoffs.source,
@@ -233,6 +285,7 @@ const SEASON_END = "9999-12-31";
  */
 function strengthsAt(season: number, at: number, net: boolean) {
   const gameSd = gameSdBefore(season);
+  const winSd = winSdBefore(season);
   const edge = edgeBefore(season);
   const games = seasonGames(season);
   const cut = splitAt(games, at);
@@ -250,7 +303,7 @@ function strengthsAt(season: number, at: number, net: boolean) {
   const sofar = records(cut.before);
   const teams = TEAM_POINTS.filter((p) => p.season === season).map((p) => {
     const rec = sofar.get(p.code) ?? { wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
-    const prior = { mean: fit.predict(p.strength, last.get(p.code)!), sd: fit.residSd };
+    const prior = { mean: fit.predict(p.strength, last.get(p.code)!), sd: fit.sd };
     return {
       code: p.code,
       rec,
@@ -258,15 +311,21 @@ function strengthsAt(season: number, at: number, net: boolean) {
       strength: updateStrength(prior, rating.get(p.code) ?? 0, rec.wins + rec.losses, gameSd),
     };
   });
-  return { gameSd, edge, games, cut, cost, teams };
+  return { gameSd, winSd, edge, games, cut, cost, teams };
 }
 
 /** The forecast run on a finished season from the point where teams had played `at` games. */
 function replay(season: number, at: number): ReplayRow[] {
-  const { gameSd, edge, games, cut, cost, teams: now } = strengthsAt(season, at, false);
+  const { gameSd, winSd, edge, games, cut, cost, teams: now } = strengthsAt(season, at, false);
   const final = records(games);
   const priorOf = (code: string) => now.find((t) => t.code === code)!.prior;
-  const model: SeasonModel = { edge, gameSd, drift: at ? driftBefore(season) : 0 };
+  const model: SeasonModel = {
+    edge,
+    gameSd,
+    winSd,
+    drift: at ? driftBefore(season) : 0,
+    playIn: season >= PLAY_IN_FROM,
+  };
   const teams: SeasonTeam[] = now.map((t) => ({
     code: t.code,
     conference: CONFERENCE.get(t.code)!,
@@ -293,7 +352,7 @@ function replay(season: number, at: number): ReplayRow[] {
   const preseason = simulateRest(
     teams.map((t) => ({ ...t, wins: 0, losses: 0, strength: priorOf(t.code) })),
     games.map(([d, h, a]) => [d, h, a] as const),
-    { edge, gameSd },
+    { edge, gameSd, winSd },
     { runs: REPLAY_RUNS, seed: season },
   );
   return f.teams.map((t) => {
@@ -315,10 +374,11 @@ function replay(season: number, at: number): ReplayRow[] {
   });
 }
 
+/** Seasons with roster projections: the data's first three seasons only feed them. */
+const PROJECTED = new Set(TEAM_POINTS.map((p) => p.season));
 /** Seasons the replay runs on: every full season with a prior fitted on two before it. */
 export const REPLAY_SEASONS = FULL.filter(
-  (s) =>
-    TEAM_POINTS.some((p) => p.season === s) && FULL.filter((x) => x < s && x >= 2016).length >= 2,
+  (s) => PROJECTED.has(s) && FULL.filter((x) => x < s && PROJECTED.has(x)).length >= 2,
 );
 const REPLAY = REPLAY_SEASONS.flatMap((s) => CHECKPOINTS.map((at) => replay(s, at))).flat();
 
@@ -453,7 +513,7 @@ export const ABSENCE_CHECK = (() => {
       if (!sat) continue;
       const played = strengthsAt(season, at, false);
       const net = strengthsAt(season, at, true);
-      const { games, cut, cost, edge, gameSd } = net;
+      const { games, cut, cost, edge, winSd } = net;
       const of = (run: typeof net, code: string) => run.teams.find((t) => t.code === code)!;
       for (let i = cut.before.length; i < games.length; i++) {
         const [, h, a, hs, as] = games[i]!;
@@ -463,7 +523,7 @@ export const ABSENCE_CHECK = (() => {
           const sh = of(run, h).strength;
           const sa = of(run, a).strength;
           const off = out ? cost * (side.home.lost - side.away.lost) : 0;
-          return winProbability(sh.mean - off, sa.mean, edge, Math.hypot(gameSd, sh.sd, sa.sd));
+          return winProbability(sh.mean - off, sa.mean, edge, Math.hypot(winSd, sh.sd, sa.sd));
         };
         const ps = [call(played, false), call(played, true), call(net, true)];
         ps.forEach((p, k) => {
@@ -521,8 +581,14 @@ export const SEASON = {
 };
 const EDGE = edgeBefore(current.season);
 const GAME_SD = gameSdBefore(current.season);
+const WIN_SD = winSdBefore(current.season);
 export const DRIFT = driftBefore(current.season);
-export const MODEL: SeasonModel = { edge: EDGE, gameSd: GAME_SD, drift: PLAYED.length ? DRIFT : 0 };
+export const MODEL: SeasonModel = {
+  edge: EDGE,
+  gameSd: GAME_SD,
+  winSd: WIN_SD,
+  drift: PLAYED.length ? DRIFT : 0,
+};
 
 /** The prior for this season, from every finished season's fit. */
 const PRIOR_FIT = priorFit(current.season);
@@ -532,6 +598,8 @@ export const PER_GS = ROSTER_FIT.b;
 /** How far one player's projected Game Score misses, as a spread: what makes a trade uncertain. */
 export const PLAYER_SD = Math.sqrt(mean(RANGE.errors.map((e) => (e - mean(RANGE.errors)) ** 2)));
 export const PRIOR_SD = PRIOR_FIT.residSd;
+/** The prior's uncertainty about true strength: its miss less the luck in a final rating. */
+export const PRIOR_STRENGTH_SD = PRIOR_FIT.sd;
 export const PRIOR_R2 = PRIOR_FIT.r2;
 export const PRIOR_COEF = PRIOR_FIT.coef;
 const LAST_SRS = FINAL_SRS.get(current.season - 1)!;
@@ -576,7 +644,7 @@ export const TEAMS_NOW: TeamNow[] = SIM_TEAMS.map((t) => {
   const strength = t.rotation.reduce((a, b) => a + b, 0) - LEAGUE_STRENGTH;
   const prior = {
     mean: PRIOR_FIT.predict(strength, LAST_SRS.get(t.code) ?? 0),
-    sd: PRIOR_FIT.residSd,
+    sd: PRIOR_FIT.sd,
   };
   const rating = RATING.get(t.code) ?? 0;
   const post = updateStrength(prior, rating, rec.wins + rec.losses, GAME_SD);
@@ -674,7 +742,7 @@ const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
 const PRESEASON_SIM = simulateSeason(
   TEAMS_NOW.map((t) => ({ ...t, wins: 0, losses: 0, strength: t.prior })),
   [...PLAYED.map(([d, h, a]) => [d, h, a] as const), ...UPCOMING],
-  { edge: EDGE, gameSd: GAME_SD },
+  { edge: EDGE, gameSd: GAME_SD, winSd: WIN_SD },
   { runs: FORECAST_RUNS, seed: FORECAST_SEED },
 );
 export const PRESEASON: Forecast = PRESEASON_SIM.forecast;
@@ -754,7 +822,7 @@ function seasonBefore(date: string, runs: number) {
   return simulateSeason(
     teams,
     left,
-    { edge: EDGE, gameSd: GAME_SD, drift: before.length ? DRIFT : 0 },
+    { edge: EDGE, gameSd: GAME_SD, winSd: WIN_SD, drift: before.length ? DRIFT : 0 },
     { runs, seed: FORECAST_SEED, played: before, absences },
   );
 }
@@ -856,7 +924,7 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
     .filter(({ g }) => g[0] <= end)
     .map(({ g, index }) => {
       const [, h, a] = g;
-      const p = winProbability(NOW.get(h)!.strength.mean, NOW.get(a)!.strength.mean, EDGE, GAME_SD);
+      const p = winProbability(NOW.get(h)!.strength.mean, NOW.get(a)!.strength.mean, EDGE, WIN_SD);
       const screen = (tight(TOP6_NOW.get(h)!) + tight(TOP6_NOW.get(a)!)) * (0.5 + tight(p));
       return { g, index, p, screen };
     })

@@ -6,7 +6,8 @@
  * Format (NBA Operations, Play-In Tournament, 2021, permanent from 2023; 2-2-1-1-1 series in
  * every round since the 2014 Finals):
  * - Play-in, per conference: 7 hosts 8, and the winner is the 7 seed. 9 hosts 10, and the loser
- *   is out. The loser of 7-8 hosts the winner of 9-10, and that winner is the 8 seed.
+ *   is out. The loser of 7-8 hosts the winner of 9-10, and that winner is the 8 seed. Seasons
+ *   before 2020-21 had none (SeasonModel.playIn false): the top eight went straight in.
  * - Round 1: 1 v 8, 4 v 5, 3 v 6, 2 v 7. Then the 1/8 winner meets the 4/5 winner, and 2/7
  *   meets 3/6. The better seed has home court in its conference, the better record in the
  *   Finals (ties at random).
@@ -19,6 +20,7 @@ import { rng } from "./sim";
 import {
   simulateRest,
   winProbability,
+  winSpread,
   type Absence,
   type Fixture,
   type Forecast,
@@ -70,12 +72,13 @@ export function playPostseason(
 ): number[] {
   const reached = teams.map(() => 0);
   const s = run.strength;
+  const sd = winSpread(model);
   const game = (home: number, away: number) =>
-    rand() < winProbability(s[home]!, s[away]!, model.edge, model.gameSd) ? home : away;
+    rand() < winProbability(s[home]!, s[away]!, model.edge, sd) ? home : away;
   // a has home court.
   const series = (a: number, b: number) => {
-    const home = winProbability(s[a]!, s[b]!, model.edge, model.gameSd);
-    const away = 1 - winProbability(s[b]!, s[a]!, model.edge, model.gameSd);
+    const home = winProbability(s[a]!, s[b]!, model.edge, sd);
+    const away = 1 - winProbability(s[b]!, s[a]!, model.edge, sd);
     return rand() < bestOfSeven(home, away) ? a : b;
   };
 
@@ -84,12 +87,17 @@ export function playPostseason(
     const bySeed = teams
       .flatMap((t, i) => (t.conference === conference ? [i] : []))
       .sort((x, y) => run.place[x]! - run.place[y]!);
-    if (bySeed.length < 10) continue;
+    const playIn = model.playIn ?? true;
+    if (bySeed.length < (playIn ? 10 : 8)) continue;
     const seed = (n: number) => bySeed[n - 1]!;
 
-    const seventh = game(seed(7), seed(8));
-    const loser78 = seventh === seed(7) ? seed(8) : seed(7);
-    const eighth = game(loser78, game(seed(9), seed(10)));
+    let seventh = seed(7);
+    let eighth = seed(8);
+    if (playIn) {
+      seventh = game(seed(7), seed(8));
+      const loser78 = seventh === seed(7) ? seed(8) : seed(7);
+      eighth = game(loser78, game(seed(9), seed(10)));
+    }
 
     // Teams in bracket order, each with its seed for home court.
     let alive: [number, number][] = [
@@ -237,8 +245,8 @@ export function chalkBracket(
     const sh = strength.get(hi[0])!;
     const sl = strength.get(lo[0])!;
     const p = bestOfSeven(
-      winProbability(sh, sl, model.edge, model.gameSd),
-      1 - winProbability(sl, sh, model.edge, model.gameSd),
+      winProbability(sh, sl, model.edge, winSpread(model)),
+      1 - winProbability(sl, sh, model.edge, winSpread(model)),
     );
     return {
       hi: hi[0],

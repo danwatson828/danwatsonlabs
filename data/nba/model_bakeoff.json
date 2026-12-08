@@ -1,18 +1,18 @@
 {
- "generatedAt": "2026-12-08T04:14:38Z",
- "seconds": 73,
+ "generatedAt": "2026-12-08T20:56:13Z",
+ "seconds": 154,
  "sources": {
   "players": {
    "source": "BallDontLie API box scores, via Dan Watson's NBA Analytics database",
    "sourceUrl": "https://api.balldontlie.io/v1",
    "asOf": "2026-04-12",
-   "exportedAt": "2026-12-07"
+   "exportedAt": "2026-12-08"
   },
   "games": {
    "source": "BallDontLie API box scores, via Dan Watson's NBA Analytics database",
    "sourceUrl": "https://api.balldontlie.io/v1",
    "asOf": "2026-04-12",
-   "exportedAt": "2026-12-07"
+   "exportedAt": "2026-12-08"
   },
   "teams": {
    "source": "BallDontLie API box scores, via Dan Watson's NBA Analytics database"
@@ -48,13 +48,13 @@
    "verdict": {
     "call": "tie",
     "challenger": "Average of the app and XGBoost",
-    "text": "Average of the app and XGBoost differs from the app by -0.01, but the 95% interval (-0.02 to +0.00) includes zero: no better than noise.",
+    "text": "Average of the app and XGBoost differs from the app by -0.00, but the 95% interval (-0.01 to +0.01) includes zero: no better than noise.",
     "comparison": {
-     "diff": -0.012,
-     "lo": -0.024,
-     "hi": 0.001,
-     "p": 0.077,
-     "seasons_won": 9,
+     "diff": -0.001,
+     "lo": -0.011,
+     "hi": 0.009,
+     "p": 0.834,
+     "seasons_won": 6,
      "seasons": 10
     }
    },
@@ -63,55 +63,27 @@
      "name": "Average of the app and XGBoost",
      "family": "ensemble",
      "note": "",
-     "mae": 1.798,
-     "rmse": 2.294,
-     "bias": -0.053,
+     "mae": 1.789,
+     "rmse": 2.281,
+     "bias": -0.09,
      "bySeason": {
-      "2016": 1.79,
-      "2017": 1.818,
-      "2018": 1.743,
-      "2019": 1.886,
-      "2020": 1.88,
-      "2021": 1.734,
-      "2022": 1.753,
-      "2023": 1.706,
+      "2016": 1.76,
+      "2017": 1.793,
+      "2018": 1.72,
+      "2019": 1.854,
+      "2020": 1.9,
+      "2021": 1.728,
+      "2022": 1.747,
+      "2023": 1.728,
       "2024": 1.687,
-      "2025": 1.986
+      "2025": 1.976
      },
      "vsApp": {
-      "diff": -0.012,
-      "lo": -0.024,
-      "hi": 0.001,
-      "p": 0.077,
-      "seasons_won": 9,
-      "seasons": 10
-     }
-    },
-    {
-     "name": "Average of ridge and XGBoost",
-     "family": "ensemble",
-     "note": "",
-     "mae": 1.803,
-     "rmse": 2.3,
-     "bias": -0.054,
-     "bySeason": {
-      "2016": 1.758,
-      "2017": 1.806,
-      "2018": 1.763,
-      "2019": 1.894,
-      "2020": 1.882,
-      "2021": 1.753,
-      "2022": 1.765,
-      "2023": 1.719,
-      "2024": 1.688,
-      "2025": 2.0
-     },
-     "vsApp": {
-      "diff": -0.007,
-      "lo": -0.022,
-      "hi": 0.008,
-      "p": 0.387,
-      "seasons_won": 5,
+      "diff": -0.001,
+      "lo": -0.011,
+      "hi": 0.009,
+      "p": 0.834,
+      "seasons_won": 6,
       "seasons": 10
      }
     },
@@ -119,47 +91,75 @@
      "name": "Ridge, 47 inputs (the app)",
      "family": "production",
      "note": "In the app today",
-     "mae": 1.81,
-     "rmse": 2.307,
-     "bias": -0.03,
+     "mae": 1.791,
+     "rmse": 2.286,
+     "bias": -0.082,
      "bySeason": {
-      "2016": 1.806,
-      "2017": 1.829,
-      "2018": 1.748,
-      "2019": 1.891,
-      "2020": 1.916,
-      "2021": 1.749,
-      "2022": 1.776,
-      "2023": 1.721,
-      "2024": 1.669,
-      "2025": 1.992
+      "2016": 1.765,
+      "2017": 1.782,
+      "2018": 1.711,
+      "2019": 1.868,
+      "2020": 1.9,
+      "2021": 1.736,
+      "2022": 1.756,
+      "2023": 1.724,
+      "2024": 1.675,
+      "2025": 1.987
      },
      "vsApp": null
+    },
+    {
+     "name": "Average of ridge and XGBoost",
+     "family": "ensemble",
+     "note": "",
+     "mae": 1.796,
+     "rmse": 2.288,
+     "bias": -0.086,
+     "bySeason": {
+      "2016": 1.758,
+      "2017": 1.782,
+      "2018": 1.727,
+      "2019": 1.858,
+      "2020": 1.91,
+      "2021": 1.748,
+      "2022": 1.742,
+      "2023": 1.743,
+      "2024": 1.692,
+      "2025": 1.996
+     },
+     "vsApp": {
+      "diff": 0.005,
+      "lo": -0.006,
+      "hi": 0.017,
+      "p": 0.332,
+      "seasons_won": 4,
+      "seasons": 10
+     }
     },
     {
      "name": "Ridge, 33 features",
      "family": "linear",
      "note": "Every feature, penalty tuned",
-     "mae": 1.824,
-     "rmse": 2.325,
-     "bias": -0.032,
+     "mae": 1.808,
+     "rmse": 2.306,
+     "bias": -0.073,
      "bySeason": {
-      "2016": 1.756,
-      "2017": 1.806,
-      "2018": 1.787,
-      "2019": 1.912,
+      "2016": 1.759,
+      "2017": 1.755,
+      "2018": 1.732,
+      "2019": 1.876,
       "2020": 1.923,
-      "2021": 1.795,
-      "2022": 1.806,
-      "2023": 1.754,
-      "2024": 1.676,
-      "2025": 2.021
+      "2021": 1.787,
+      "2022": 1.759,
+      "2023": 1.757,
+      "2024": 1.696,
+      "2025": 2.031
      },
      "vsApp": {
-      "diff": 0.014,
-      "lo": 0.001,
+      "diff": 0.018,
+      "lo": 0.009,
       "hi": 0.027,
-      "p": 0.028,
+      "p": 0.0,
       "seasons_won": 2,
       "seasons": 10
      }
@@ -168,55 +168,27 @@
      "name": "XGBoost",
      "family": "trees",
      "note": "",
-     "mae": 1.829,
-     "rmse": 2.338,
-     "bias": -0.077,
+     "mae": 1.814,
+     "rmse": 2.313,
+     "bias": -0.098,
      "bySeason": {
-      "2016": 1.828,
-      "2017": 1.861,
-      "2018": 1.785,
-      "2019": 1.93,
-      "2020": 1.895,
-      "2021": 1.749,
-      "2022": 1.762,
-      "2023": 1.726,
-      "2024": 1.741,
-      "2025": 2.017
+      "2016": 1.779,
+      "2017": 1.827,
+      "2018": 1.745,
+      "2019": 1.879,
+      "2020": 1.926,
+      "2021": 1.74,
+      "2022": 1.765,
+      "2023": 1.765,
+      "2024": 1.72,
+      "2025": 1.993
      },
      "vsApp": {
-      "diff": 0.019,
-      "lo": -0.005,
+      "diff": 0.023,
+      "lo": 0.004,
       "hi": 0.043,
-      "p": 0.124,
-      "seasons_won": 3,
-      "seasons": 10
-     }
-    },
-    {
-     "name": "OLS, 8 features",
-     "family": "linear",
-     "note": "Production, lags, minutes, years in league",
-     "mae": 1.834,
-     "rmse": 2.332,
-     "bias": 0.114,
-     "bySeason": {
-      "2016": 1.81,
-      "2017": 1.779,
-      "2018": 1.757,
-      "2019": 1.939,
-      "2020": 1.96,
-      "2021": 1.809,
-      "2022": 1.825,
-      "2023": 1.775,
-      "2024": 1.688,
-      "2025": 1.994
-     },
-     "vsApp": {
-      "diff": 0.024,
-      "lo": 0.005,
-      "hi": 0.043,
-      "p": 0.013,
-      "seasons_won": 1,
+      "p": 0.021,
+      "seasons_won": 0,
       "seasons": 10
      }
     },
@@ -224,26 +196,54 @@
      "name": "Random forest",
      "family": "trees",
      "note": "",
-     "mae": 1.847,
-     "rmse": 2.36,
-     "bias": -0.077,
+     "mae": 1.827,
+     "rmse": 2.328,
+     "bias": -0.107,
      "bySeason": {
-      "2016": 1.819,
-      "2017": 1.89,
-      "2018": 1.788,
-      "2019": 1.937,
-      "2020": 1.906,
-      "2021": 1.802,
-      "2022": 1.802,
-      "2023": 1.759,
-      "2024": 1.752,
-      "2025": 2.017
+      "2016": 1.792,
+      "2017": 1.814,
+      "2018": 1.764,
+      "2019": 1.904,
+      "2020": 1.937,
+      "2021": 1.75,
+      "2022": 1.8,
+      "2023": 1.768,
+      "2024": 1.725,
+      "2025": 2.012
      },
      "vsApp": {
-      "diff": 0.037,
-      "lo": 0.015,
-      "hi": 0.06,
-      "p": 0.002,
+      "diff": 0.036,
+      "lo": 0.016,
+      "hi": 0.056,
+      "p": 0.001,
+      "seasons_won": 0,
+      "seasons": 10
+     }
+    },
+    {
+     "name": "OLS, 8 features",
+     "family": "linear",
+     "note": "Production, lags, minutes, years in league",
+     "mae": 1.828,
+     "rmse": 2.331,
+     "bias": 0.096,
+     "bySeason": {
+      "2016": 1.772,
+      "2017": 1.781,
+      "2018": 1.753,
+      "2019": 1.919,
+      "2020": 1.96,
+      "2021": 1.804,
+      "2022": 1.812,
+      "2023": 1.775,
+      "2024": 1.703,
+      "2025": 2.001
+     },
+     "vsApp": {
+      "diff": 0.038,
+      "lo": 0.021,
+      "hi": 0.055,
+      "p": 0.0,
       "seasons_won": 1,
       "seasons": 10
      }
@@ -252,27 +252,27 @@
      "name": "GLM, gamma log link",
      "family": "glm",
      "note": "Every feature, multiplicative",
-     "mae": 1.906,
-     "rmse": 2.471,
-     "bias": -0.065,
+     "mae": 1.936,
+     "rmse": 2.579,
+     "bias": 0.104,
      "bySeason": {
-      "2016": 1.813,
-      "2017": 1.939,
-      "2018": 1.829,
-      "2019": 2.015,
-      "2020": 2.017,
-      "2021": 1.801,
-      "2022": 1.878,
-      "2023": 1.839,
-      "2024": 1.827,
-      "2025": 2.1
+      "2016": 1.765,
+      "2017": 1.956,
+      "2018": 1.817,
+      "2019": 2.009,
+      "2020": 2.049,
+      "2021": 1.851,
+      "2022": 1.9,
+      "2023": 1.916,
+      "2024": 1.954,
+      "2025": 2.134
      },
      "vsApp": {
-      "diff": 0.096,
-      "lo": 0.06,
-      "hi": 0.134,
+      "diff": 0.145,
+      "lo": 0.089,
+      "hi": 0.208,
       "p": 0.0,
-      "seasons_won": 0,
+      "seasons_won": 1,
       "seasons": 10
      }
     },
@@ -280,25 +280,25 @@
      "name": "Production, recalibrated",
      "family": "linear",
      "note": "OLS on the production number alone: fixes its level, adds nothing new",
-     "mae": 2.002,
-     "rmse": 2.536,
-     "bias": -0.164,
+     "mae": 2.005,
+     "rmse": 2.549,
+     "bias": -0.339,
      "bySeason": {
-      "2016": 1.95,
-      "2017": 1.945,
-      "2018": 1.978,
-      "2019": 2.132,
-      "2020": 2.127,
-      "2021": 1.973,
-      "2022": 1.97,
-      "2023": 1.961,
-      "2024": 1.838,
-      "2025": 2.149
+      "2016": 1.933,
+      "2017": 1.95,
+      "2018": 1.991,
+      "2019": 2.143,
+      "2020": 2.138,
+      "2021": 1.97,
+      "2022": 1.98,
+      "2023": 1.958,
+      "2024": 1.832,
+      "2025": 2.159
      },
      "vsApp": {
-      "diff": 0.193,
-      "lo": 0.158,
-      "hi": 0.229,
+      "diff": 0.215,
+      "lo": 0.177,
+      "hi": 0.253,
       "p": 0.0,
       "seasons_won": 0,
       "seasons": 10
@@ -324,9 +324,9 @@
       "2025": 2.279
      },
      "vsApp": {
-      "diff": 0.228,
-      "lo": 0.191,
-      "hi": 0.264,
+      "diff": 0.247,
+      "lo": 0.212,
+      "hi": 0.281,
       "p": 0.0,
       "seasons_won": 0,
       "seasons": 10
@@ -352,9 +352,9 @@
       "2025": 2.348
      },
      "vsApp": {
-      "diff": 0.237,
-      "lo": 0.199,
-      "hi": 0.273,
+      "diff": 0.256,
+      "lo": 0.222,
+      "hi": 0.29,
       "p": 0.0,
       "seasons_won": 0,
       "seasons": 10
@@ -367,39 +367,39 @@
     "models": [
      {
       "name": "Average of the app and XGBoost",
-      "mae": 1.904
-     },
-     {
-      "name": "Average of ridge and XGBoost",
-      "mae": 1.911
+      "mae": 1.89
      },
      {
       "name": "Ridge, 47 inputs (the app)",
-      "mae": 1.911
+      "mae": 1.895
      },
      {
-      "name": "Ridge, 33 features",
-      "mae": 1.93
+      "name": "Average of ridge and XGBoost",
+      "mae": 1.895
      },
      {
       "name": "XGBoost",
-      "mae": 1.931
+      "mae": 1.908
      },
      {
-      "name": "OLS, 8 features",
-      "mae": 1.94
+      "name": "Ridge, 33 features",
+      "mae": 1.909
      },
      {
       "name": "Random forest",
-      "mae": 1.95
+      "mae": 1.923
+     },
+     {
+      "name": "OLS, 8 features",
+      "mae": 1.931
      },
      {
       "name": "GLM, gamma log link",
-      "mae": 1.994
+      "mae": 2.021
      },
      {
       "name": "Production, recalibrated",
-      "mae": 2.063
+      "mae": 2.062
      },
      {
       "name": "3-2-1 + prior (old app)",
@@ -411,10 +411,10 @@
      }
     ],
     "comparison": {
-     "diff": -0.007,
-     "lo": -0.019,
-     "hi": 0.004,
-     "p": 0.223,
+     "diff": -0.005,
+     "lo": -0.014,
+     "hi": 0.005,
+     "p": 0.325,
      "seasons_won": 8,
      "seasons": 10
     }
@@ -425,9 +425,19 @@
    "title": "Team wins, before the season",
    "question": "How many games will a team win, from what's known on opening night?",
    "unit": "wins",
-   "rows": 180,
+   "rows": 480,
    "rowsNote": "Every team in the full seasons the app replays (2018-19, 2021-22 to 2025-26).",
    "testSeasons": [
+    2007,
+    2008,
+    2009,
+    2010,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
     2018,
     2021,
     2022,
@@ -438,56 +448,144 @@
    "production": "Production (roster + last rating, simulated)",
    "verdict": {
     "call": "tie",
-    "challenger": "Random forest",
-    "text": "Random forest differs from the app by -0.02, but the 95% interval (-0.42 to +0.37) includes zero: no better than noise.",
+    "challenger": "Ridge, 6 features",
+    "text": "Ridge, 6 features differs from the app by -0.06, but the 95% interval (-0.17 to +0.05) includes zero: no better than noise.",
     "comparison": {
-     "diff": -0.022,
-     "lo": -0.415,
-     "hi": 0.367,
-     "p": 0.919,
-     "seasons_won": 3,
-     "seasons": 6
+     "diff": -0.06,
+     "lo": -0.174,
+     "hi": 0.048,
+     "p": 0.299,
+     "seasons_won": 8,
+     "seasons": 16
     }
    },
    "models": [
     {
-     "name": "Random forest",
-     "family": "trees",
+     "name": "Ridge, 6 features",
+     "family": "linear",
      "note": "",
-     "mae": 7.574,
-     "rmse": 9.578,
-     "bias": 0.559,
+     "mae": 7.376,
+     "rmse": 9.36,
+     "bias": 0.233,
      "bySeason": {
-      "2018": 6.098,
-      "2021": 7.261,
-      "2022": 6.359,
-      "2023": 9.255,
-      "2024": 7.324,
-      "2025": 9.146
+      "2007": 9.353,
+      "2008": 8.434,
+      "2009": 7.176,
+      "2010": 7.12,
+      "2012": 6.213,
+      "2013": 9.138,
+      "2014": 8.2,
+      "2015": 7.628,
+      "2016": 4.383,
+      "2017": 5.543,
+      "2018": 6.88,
+      "2021": 7.752,
+      "2022": 5.679,
+      "2023": 8.776,
+      "2024": 7.374,
+      "2025": 8.373
      },
      "vsApp": {
-      "diff": -0.022,
-      "lo": -0.415,
-      "hi": 0.367,
-      "p": 0.919,
-      "seasons_won": 3,
-      "seasons": 6
+      "diff": -0.06,
+      "lo": -0.174,
+      "hi": 0.048,
+      "p": 0.299,
+      "seasons_won": 8,
+      "seasons": 16
+     }
+    },
+    {
+     "name": "OLS, 6 features",
+     "family": "linear",
+     "note": "",
+     "mae": 7.425,
+     "rmse": 9.456,
+     "bias": 0.084,
+     "bySeason": {
+      "2007": 10.392,
+      "2008": 8.991,
+      "2009": 7.021,
+      "2010": 7.122,
+      "2012": 6.221,
+      "2013": 9.177,
+      "2014": 8.11,
+      "2015": 7.641,
+      "2016": 4.368,
+      "2017": 5.516,
+      "2018": 6.882,
+      "2021": 7.686,
+      "2022": 5.72,
+      "2023": 8.309,
+      "2024": 7.375,
+      "2025": 8.278
+     },
+     "vsApp": {
+      "diff": -0.011,
+      "lo": -0.174,
+      "hi": 0.143,
+      "p": 0.89,
+      "seasons_won": 10,
+      "seasons": 16
+     }
+    },
+    {
+     "name": "GLM, binomial logit",
+     "family": "glm",
+     "note": "",
+     "mae": 7.435,
+     "rmse": 9.454,
+     "bias": 0.082,
+     "bySeason": {
+      "2007": 10.447,
+      "2008": 8.967,
+      "2009": 7.015,
+      "2010": 7.144,
+      "2012": 6.18,
+      "2013": 9.109,
+      "2014": 8.091,
+      "2015": 7.663,
+      "2016": 4.401,
+      "2017": 5.449,
+      "2018": 6.834,
+      "2021": 7.747,
+      "2022": 5.796,
+      "2023": 8.306,
+      "2024": 7.419,
+      "2025": 8.389
+     },
+     "vsApp": {
+      "diff": -0.001,
+      "lo": -0.162,
+      "hi": 0.153,
+      "p": 0.978,
+      "seasons_won": 10,
+      "seasons": 16
      }
     },
     {
      "name": "Production (roster + last rating, simulated)",
      "family": "production",
      "note": "In the app today",
-     "mae": 7.596,
-     "rmse": 9.599,
+     "mae": 7.436,
+     "rmse": 9.382,
      "bias": 0.0,
      "bySeason": {
-      "2018": 6.741,
-      "2021": 7.908,
-      "2022": 5.495,
-      "2023": 9.002,
-      "2024": 7.665,
-      "2025": 8.764
+      "2007": 9.219,
+      "2008": 8.342,
+      "2009": 7.316,
+      "2010": 7.573,
+      "2012": 6.493,
+      "2013": 9.058,
+      "2014": 8.234,
+      "2015": 7.35,
+      "2016": 4.631,
+      "2017": 5.539,
+      "2018": 6.71,
+      "2021": 8.107,
+      "2022": 5.441,
+      "2023": 8.647,
+      "2024": 7.639,
+      "2025": 8.676
      },
      "vsApp": null
     },
@@ -495,106 +593,88 @@
      "name": "XGBoost",
      "family": "trees",
      "note": "",
-     "mae": 7.638,
-     "rmse": 9.75,
-     "bias": 0.478,
+     "mae": 7.747,
+     "rmse": 9.74,
+     "bias": 0.142,
      "bySeason": {
-      "2018": 6.162,
-      "2021": 7.715,
-      "2022": 6.321,
-      "2023": 9.037,
-      "2024": 7.124,
-      "2025": 9.466
+      "2007": 9.574,
+      "2008": 8.979,
+      "2009": 8.071,
+      "2010": 8.039,
+      "2012": 6.339,
+      "2013": 8.933,
+      "2014": 8.477,
+      "2015": 8.058,
+      "2016": 5.637,
+      "2017": 5.689,
+      "2018": 6.911,
+      "2021": 8.049,
+      "2022": 5.978,
+      "2023": 8.624,
+      "2024": 7.106,
+      "2025": 9.488
      },
      "vsApp": {
-      "diff": 0.042,
-      "lo": -0.394,
-      "hi": 0.473,
-      "p": 0.847,
-      "seasons_won": 3,
-      "seasons": 6
+      "diff": 0.311,
+      "lo": 0.053,
+      "hi": 0.573,
+      "p": 0.019,
+      "seasons_won": 5,
+      "seasons": 16
      }
     },
     {
-     "name": "OLS, 6 features",
-     "family": "linear",
+     "name": "Random forest",
+     "family": "trees",
      "note": "",
-     "mae": 7.712,
-     "rmse": 9.657,
-     "bias": 0.491,
+     "mae": 7.854,
+     "rmse": 9.816,
+     "bias": 0.299,
      "bySeason": {
-      "2018": 7.842,
-      "2021": 7.472,
-      "2022": 6.683,
-      "2023": 8.552,
-      "2024": 7.405,
-      "2025": 8.32
+      "2007": 9.405,
+      "2008": 9.695,
+      "2009": 7.784,
+      "2010": 8.826,
+      "2012": 6.261,
+      "2013": 8.933,
+      "2014": 9.016,
+      "2015": 8.167,
+      "2016": 5.054,
+      "2017": 5.858,
+      "2018": 6.924,
+      "2021": 8.028,
+      "2022": 5.978,
+      "2023": 9.158,
+      "2024": 7.211,
+      "2025": 9.373
      },
      "vsApp": {
-      "diff": 0.116,
-      "lo": -0.218,
-      "hi": 0.455,
-      "p": 0.487,
+      "diff": 0.418,
+      "lo": 0.171,
+      "hi": 0.665,
+      "p": 0.0,
       "seasons_won": 4,
-      "seasons": 6
-     }
-    },
-    {
-     "name": "GLM, binomial logit",
-     "family": "glm",
-     "note": "",
-     "mae": 7.741,
-     "rmse": 9.687,
-     "bias": 0.512,
-     "bySeason": {
-      "2018": 7.839,
-      "2021": 7.52,
-      "2022": 6.719,
-      "2023": 8.515,
-      "2024": 7.434,
-      "2025": 8.418
-     },
-     "vsApp": {
-      "diff": 0.145,
-      "lo": -0.192,
-      "hi": 0.482,
-      "p": 0.393,
-      "seasons_won": 4,
-      "seasons": 6
-     }
-    },
-    {
-     "name": "Ridge, 6 features",
-     "family": "linear",
-     "note": "",
-     "mae": 7.863,
-     "rmse": 9.745,
-     "bias": 0.382,
-     "bySeason": {
-      "2018": 7.644,
-      "2021": 7.482,
-      "2022": 6.661,
-      "2023": 9.585,
-      "2024": 7.334,
-      "2025": 8.473
-     },
-     "vsApp": {
-      "diff": 0.267,
-      "lo": -0.039,
-      "hi": 0.587,
-      "p": 0.09,
-      "seasons_won": 3,
-      "seasons": 6
+      "seasons": 16
      }
     },
     {
      "name": "Last season's wins",
      "family": "baseline",
      "note": "",
-     "mae": 8.628,
-     "rmse": 11.021,
-     "bias": 0.0,
+     "mae": 8.554,
+     "rmse": 11.002,
+     "bias": -0.004,
      "bySeason": {
+      "2007": 9.2,
+      "2008": 8.467,
+      "2009": 8.267,
+      "2010": 8.933,
+      "2012": 7.137,
+      "2013": 10.563,
+      "2014": 9.467,
+      "2015": 9.267,
+      "2016": 5.9,
+      "2017": 7.9,
       "2018": 7.533,
       "2021": 8.167,
       "2022": 8.067,
@@ -603,22 +683,32 @@
       "2025": 10.4
      },
      "vsApp": {
-      "diff": 1.032,
-      "lo": 0.288,
-      "hi": 1.778,
-      "p": 0.007,
-      "seasons_won": 1,
-      "seasons": 6
+      "diff": 1.118,
+      "lo": 0.666,
+      "hi": 1.57,
+      "p": 0.0,
+      "seasons_won": 2,
+      "seasons": 16
      }
     },
     {
      "name": "41 wins for everyone",
      "family": "baseline",
      "note": "",
-     "mae": 10.067,
-     "rmse": 12.233,
-     "bias": 0.0,
+     "mae": 10.481,
+     "rmse": 12.646,
+     "bias": 0.002,
      "bySeason": {
+      "2007": 11.533,
+      "2008": 11.733,
+      "2009": 11.2,
+      "2010": 10.8,
+      "2012": 10.633,
+      "2013": 11.0,
+      "2014": 10.933,
+      "2015": 10.4,
+      "2016": 8.733,
+      "2017": 10.333,
       "2018": 9.8,
       "2021": 9.733,
       "2022": 7.467,
@@ -627,12 +717,12 @@
       "2025": 11.6
      },
      "vsApp": {
-      "diff": 2.471,
-      "lo": 1.517,
-      "hi": 3.445,
+      "diff": 3.045,
+      "lo": 2.427,
+      "hi": 3.653,
       "p": 0.0,
       "seasons_won": 0,
-      "seasons": 6
+      "seasons": 16
      }
     }
    ]
@@ -642,9 +732,19 @@
    "title": "Team wins, during the season",
    "question": "How many games will a team finish with, after 10, 20, 30, 41 or 60 games?",
    "unit": "wins",
-   "rows": 900,
+   "rows": 2400,
    "rowsNote": "Every team at five points in each replayed season.",
    "testSeasons": [
+    2007,
+    2008,
+    2009,
+    2010,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
     2018,
     2021,
     2022,
@@ -654,16 +754,16 @@
    ],
    "production": "Production (prior + results, simulated)",
    "verdict": {
-    "call": "tie",
-    "challenger": "Random forest",
-    "text": "Random forest differs from the app by +0.19, but the 95% interval (-0.05 to +0.44) includes zero: no better than noise.",
+    "call": "keep",
+    "challenger": "GLM, binomial logit",
+    "text": "The app beats the best challenger, GLM, binomial logit, by 0.12 (95% interval 0.04 to 0.19).",
     "comparison": {
-     "diff": 0.188,
-     "lo": -0.051,
-     "hi": 0.437,
-     "p": 0.12,
-     "seasons_won": 2,
-     "seasons": 6
+     "diff": 0.116,
+     "lo": 0.044,
+     "hi": 0.188,
+     "p": 0.001,
+     "seasons_won": 3,
+     "seasons": 16
     }
    },
    "models": [
@@ -671,171 +771,251 @@
      "name": "Production (prior + results, simulated)",
      "family": "production",
      "note": "In the app today",
-     "mae": 4.442,
-     "rmse": 5.689,
-     "bias": -0.0,
+     "mae": 4.144,
+     "rmse": 5.408,
+     "bias": 0.0,
      "bySeason": {
-      "2018": 3.859,
-      "2021": 5.067,
-      "2022": 4.257,
-      "2023": 4.387,
-      "2024": 4.559,
-      "2025": 4.523
+      "2007": 4.149,
+      "2008": 3.319,
+      "2009": 4.031,
+      "2010": 4.021,
+      "2012": 3.592,
+      "2013": 4.93,
+      "2014": 4.11,
+      "2015": 3.227,
+      "2016": 4.073,
+      "2017": 4.084,
+      "2018": 3.885,
+      "2021": 5.207,
+      "2022": 4.247,
+      "2023": 4.314,
+      "2024": 4.538,
+      "2025": 4.57
      },
      "vsApp": null
     },
     {
-     "name": "Random forest",
-     "family": "trees",
+     "name": "GLM, binomial logit",
+     "family": "glm",
      "note": "",
-     "mae": 4.63,
-     "rmse": 5.882,
-     "bias": 0.207,
+     "mae": 4.26,
+     "rmse": 5.566,
+     "bias": 0.338,
      "bySeason": {
-      "2018": 4.216,
-      "2021": 4.828,
-      "2022": 4.208,
-      "2023": 5.005,
-      "2024": 4.836,
-      "2025": 4.683
+      "2007": 4.541,
+      "2008": 3.567,
+      "2009": 4.135,
+      "2010": 4.133,
+      "2012": 3.719,
+      "2013": 4.991,
+      "2014": 4.177,
+      "2015": 3.448,
+      "2016": 4.217,
+      "2017": 4.262,
+      "2018": 3.995,
+      "2021": 5.315,
+      "2022": 4.395,
+      "2023": 4.26,
+      "2024": 4.452,
+      "2025": 4.545
      },
      "vsApp": {
-      "diff": 0.188,
-      "lo": -0.051,
-      "hi": 0.437,
-      "p": 0.12,
-      "seasons_won": 2,
-      "seasons": 6
+      "diff": 0.116,
+      "lo": 0.044,
+      "hi": 0.188,
+      "p": 0.001,
+      "seasons_won": 3,
+      "seasons": 16
      }
     },
     {
      "name": "Average of ridge and XGBoost",
      "family": "ensemble",
      "note": "",
-     "mae": 4.676,
-     "rmse": 5.906,
-     "bias": 0.327,
+     "mae": 4.272,
+     "rmse": 5.565,
+     "bias": 0.251,
      "bySeason": {
-      "2018": 4.308,
-      "2021": 4.76,
-      "2022": 4.588,
-      "2023": 5.185,
-      "2024": 4.61,
-      "2025": 4.608
+      "2007": 4.763,
+      "2008": 3.333,
+      "2009": 4.287,
+      "2010": 4.003,
+      "2012": 3.641,
+      "2013": 5.024,
+      "2014": 4.237,
+      "2015": 3.495,
+      "2016": 4.448,
+      "2017": 4.305,
+      "2018": 3.986,
+      "2021": 5.211,
+      "2022": 4.236,
+      "2023": 4.411,
+      "2024": 4.519,
+      "2025": 4.451
      },
      "vsApp": {
-      "diff": 0.235,
-      "lo": 0.021,
-      "hi": 0.459,
-      "p": 0.03,
-      "seasons_won": 1,
-      "seasons": 6
-     }
-    },
-    {
-     "name": "XGBoost",
-     "family": "trees",
-     "note": "",
-     "mae": 4.745,
-     "rmse": 6.074,
-     "bias": 0.35,
-     "bySeason": {
-      "2018": 4.315,
-      "2021": 4.849,
-      "2022": 4.607,
-      "2023": 5.285,
-      "2024": 4.694,
-      "2025": 4.722
-     },
-     "vsApp": {
-      "diff": 0.304,
-      "lo": 0.02,
-      "hi": 0.6,
-      "p": 0.035,
-      "seasons_won": 1,
-      "seasons": 6
+      "diff": 0.128,
+      "lo": 0.042,
+      "hi": 0.215,
+      "p": 0.003,
+      "seasons_won": 4,
+      "seasons": 16
      }
     },
     {
      "name": "Ridge, 11 features",
      "family": "linear",
      "note": "",
-     "mae": 4.778,
-     "rmse": 6.027,
-     "bias": 0.305,
+     "mae": 4.273,
+     "rmse": 5.571,
+     "bias": 0.329,
      "bySeason": {
-      "2018": 4.527,
-      "2021": 4.752,
-      "2022": 4.775,
-      "2023": 5.161,
-      "2024": 4.629,
-      "2025": 4.825
+      "2007": 4.516,
+      "2008": 3.549,
+      "2009": 4.152,
+      "2010": 4.149,
+      "2012": 3.785,
+      "2013": 4.999,
+      "2014": 4.179,
+      "2015": 3.347,
+      "2016": 4.276,
+      "2017": 4.317,
+      "2018": 4.018,
+      "2021": 5.337,
+      "2022": 4.373,
+      "2023": 4.298,
+      "2024": 4.43,
+      "2025": 4.637
      },
      "vsApp": {
-      "diff": 0.336,
-      "lo": 0.117,
-      "hi": 0.55,
+      "diff": 0.129,
+      "lo": 0.059,
+      "hi": 0.2,
       "p": 0.001,
-      "seasons_won": 1,
-      "seasons": 6
-     }
-    },
-    {
-     "name": "GLM, binomial logit",
-     "family": "glm",
-     "note": "",
-     "mae": 4.788,
-     "rmse": 6.028,
-     "bias": 0.342,
-     "bySeason": {
-      "2018": 4.555,
-      "2021": 4.728,
-      "2022": 4.75,
-      "2023": 5.154,
-      "2024": 4.775,
-      "2025": 4.766
-     },
-     "vsApp": {
-      "diff": 0.346,
-      "lo": 0.118,
-      "hi": 0.569,
-      "p": 0.001,
-      "seasons_won": 1,
-      "seasons": 6
+      "seasons_won": 2,
+      "seasons": 16
      }
     },
     {
      "name": "OLS, 11 features",
      "family": "linear",
      "note": "",
-     "mae": 4.799,
-     "rmse": 6.028,
-     "bias": 0.34,
+     "mae": 4.287,
+     "rmse": 5.592,
+     "bias": 0.33,
      "bySeason": {
-      "2018": 4.53,
-      "2021": 4.732,
-      "2022": 4.749,
-      "2023": 5.162,
-      "2024": 4.765,
-      "2025": 4.854
+      "2007": 4.583,
+      "2008": 3.636,
+      "2009": 4.16,
+      "2010": 4.15,
+      "2012": 3.785,
+      "2013": 4.993,
+      "2014": 4.186,
+      "2015": 3.372,
+      "2016": 4.284,
+      "2017": 4.325,
+      "2018": 4.033,
+      "2021": 5.328,
+      "2022": 4.373,
+      "2023": 4.298,
+      "2024": 4.444,
+      "2025": 4.638
      },
      "vsApp": {
-      "diff": 0.357,
-      "lo": 0.129,
-      "hi": 0.582,
+      "diff": 0.143,
+      "lo": 0.069,
+      "hi": 0.217,
       "p": 0.0,
-      "seasons_won": 1,
-      "seasons": 6
+      "seasons_won": 2,
+      "seasons": 16
+     }
+    },
+    {
+     "name": "Random forest",
+     "family": "trees",
+     "note": "",
+     "mae": 4.398,
+     "rmse": 5.732,
+     "bias": 0.194,
+     "bySeason": {
+      "2007": 5.195,
+      "2008": 3.671,
+      "2009": 4.623,
+      "2010": 3.99,
+      "2012": 3.749,
+      "2013": 5.116,
+      "2014": 4.676,
+      "2015": 3.686,
+      "2016": 4.514,
+      "2017": 4.369,
+      "2018": 3.785,
+      "2021": 5.192,
+      "2022": 4.232,
+      "2023": 4.284,
+      "2024": 4.738,
+      "2025": 4.542
+     },
+     "vsApp": {
+      "diff": 0.254,
+      "lo": 0.142,
+      "hi": 0.372,
+      "p": 0.0,
+      "seasons_won": 6,
+      "seasons": 16
+     }
+    },
+    {
+     "name": "XGBoost",
+     "family": "trees",
+     "note": "",
+     "mae": 4.424,
+     "rmse": 5.765,
+     "bias": 0.172,
+     "bySeason": {
+      "2007": 5.305,
+      "2008": 3.464,
+      "2009": 4.497,
+      "2010": 4.001,
+      "2012": 3.796,
+      "2013": 5.187,
+      "2014": 4.478,
+      "2015": 3.776,
+      "2016": 4.723,
+      "2017": 4.501,
+      "2018": 4.025,
+      "2021": 5.14,
+      "2022": 4.143,
+      "2023": 4.606,
+      "2024": 4.709,
+      "2025": 4.429
+     },
+     "vsApp": {
+      "diff": 0.28,
+      "lo": 0.153,
+      "hi": 0.413,
+      "p": 0.0,
+      "seasons_won": 4,
+      "seasons": 16
      }
     },
     {
      "name": "Pace (record so far, scaled to 82)",
      "family": "baseline",
      "note": "",
-     "mae": 5.463,
-     "rmse": 7.357,
-     "bias": 0.009,
+     "mae": 5.449,
+     "rmse": 7.394,
+     "bias": -0.013,
      "bySeason": {
+      "2007": 4.806,
+      "2008": 4.274,
+      "2009": 5.485,
+      "2010": 6.002,
+      "2012": 6.209,
+      "2013": 5.923,
+      "2014": 5.861,
+      "2015": 4.295,
+      "2016": 5.976,
+      "2017": 5.581,
       "2018": 4.874,
       "2021": 6.54,
       "2022": 5.517,
@@ -844,70 +1024,70 @@
       "2025": 5.513
      },
      "vsApp": {
-      "diff": 1.021,
-      "lo": 0.601,
-      "hi": 1.429,
+      "diff": 1.306,
+      "lo": 1.055,
+      "hi": 1.553,
       "p": 0.0,
       "seasons_won": 0,
-      "seasons": 6
+      "seasons": 16
      }
     }
    ],
    "byCheckpoint": [
     {
      "at": 10,
-     "Pace (record so far, scaled to 82)": 9.31,
-     "Production (prior + results, simulated)": 6.15,
-     "OLS, 11 features": 6.53,
-     "Ridge, 11 features": 6.5,
-     "GLM, binomial logit": 6.51,
-     "Random forest": 6.13,
-     "XGBoost": 6.3,
-     "Average of ridge and XGBoost": 6.23
+     "Pace (record so far, scaled to 82)": 9.3,
+     "Production (prior + results, simulated)": 5.86,
+     "OLS, 11 features": 6.14,
+     "Ridge, 11 features": 6.12,
+     "GLM, binomial logit": 6.1,
+     "Random forest": 6.29,
+     "XGBoost": 6.35,
+     "Average of ridge and XGBoost": 6.07
     },
     {
      "at": 20,
-     "Pace (record so far, scaled to 82)": 6.4,
-     "Production (prior + results, simulated)": 5.36,
-     "OLS, 11 features": 5.65,
-     "Ridge, 11 features": 5.64,
-     "GLM, binomial logit": 5.63,
-     "Random forest": 5.56,
-     "XGBoost": 5.64,
-     "Average of ridge and XGBoost": 5.54
+     "Pace (record so far, scaled to 82)": 6.43,
+     "Production (prior + results, simulated)": 4.95,
+     "OLS, 11 features": 5.01,
+     "Ridge, 11 features": 4.98,
+     "GLM, binomial logit": 4.98,
+     "Random forest": 5.2,
+     "XGBoost": 5.18,
+     "Average of ridge and XGBoost": 4.99
     },
     {
      "at": 30,
-     "Pace (record so far, scaled to 82)": 5.12,
-     "Production (prior + results, simulated)": 4.59,
-     "OLS, 11 features": 4.86,
-     "Ridge, 11 features": 4.83,
-     "GLM, binomial logit": 4.86,
-     "Random forest": 4.77,
-     "XGBoost": 4.89,
-     "Average of ridge and XGBoost": 4.8
+     "Pace (record so far, scaled to 82)": 5.23,
+     "Production (prior + results, simulated)": 4.24,
+     "OLS, 11 features": 4.31,
+     "Ridge, 11 features": 4.3,
+     "GLM, binomial logit": 4.28,
+     "Random forest": 4.47,
+     "XGBoost": 4.49,
+     "Average of ridge and XGBoost": 4.33
     },
     {
      "at": 41,
-     "Pace (record so far, scaled to 82)": 3.93,
-     "Production (prior + results, simulated)": 3.77,
-     "OLS, 11 features": 4.28,
-     "Ridge, 11 features": 4.27,
-     "GLM, binomial logit": 4.28,
-     "Random forest": 4.15,
-     "XGBoost": 4.25,
-     "Average of ridge and XGBoost": 4.19
+     "Pace (record so far, scaled to 82)": 3.94,
+     "Production (prior + results, simulated)": 3.52,
+     "OLS, 11 features": 3.68,
+     "Ridge, 11 features": 3.68,
+     "GLM, binomial logit": 3.66,
+     "Random forest": 3.71,
+     "XGBoost": 3.75,
+     "Average of ridge and XGBoost": 3.68
     },
     {
      "at": 60,
-     "Pace (record so far, scaled to 82)": 2.55,
-     "Production (prior + results, simulated)": 2.35,
-     "OLS, 11 features": 2.67,
-     "Ridge, 11 features": 2.66,
-     "GLM, binomial logit": 2.67,
-     "Random forest": 2.53,
-     "XGBoost": 2.64,
-     "Average of ridge and XGBoost": 2.62
+     "Pace (record so far, scaled to 82)": 2.35,
+     "Production (prior + results, simulated)": 2.15,
+     "OLS, 11 features": 2.29,
+     "Ridge, 11 features": 2.29,
+     "GLM, binomial logit": 2.28,
+     "Random forest": 2.31,
+     "XGBoost": 2.35,
+     "Average of ridge and XGBoost": 2.29
     }
    ]
   },
@@ -933,12 +1113,12 @@
    "verdict": {
     "call": "tie",
     "challenger": "GLM, binomial logit",
-    "text": "GLM, binomial logit differs from the app by +0.06, but the 95% interval (-0.13 to +0.26) includes zero: no better than noise.",
+    "text": "GLM, binomial logit differs from the app by +0.07, but the 95% interval (-0.13 to +0.27) includes zero: no better than noise.",
     "comparison": {
-     "diff": 0.064,
-     "lo": -0.131,
-     "hi": 0.264,
-     "p": 0.507,
+     "diff": 0.066,
+     "lo": -0.127,
+     "hi": 0.267,
+     "p": 0.498,
      "seasons_won": 3,
      "seasons": 9
     }
@@ -948,19 +1128,19 @@
      "name": "Margin + roster years (the app)",
      "family": "production",
      "note": "In the app today",
-     "mae": 7.945,
-     "rmse": 10.075,
-     "bias": 0.656,
+     "mae": 7.939,
+     "rmse": 10.07,
+     "bias": 0.675,
      "bySeason": {
-      "2017": 7.296,
-      "2018": 6.129,
-      "2019": 7.045,
-      "2020": 9.656,
-      "2021": 7.334,
-      "2022": 7.764,
-      "2023": 8.971,
-      "2024": 7.951,
-      "2025": 9.361
+      "2017": 7.293,
+      "2018": 6.096,
+      "2019": 7.052,
+      "2020": 9.634,
+      "2021": 7.298,
+      "2022": 7.797,
+      "2023": 8.969,
+      "2024": 7.946,
+      "2025": 9.365
      },
      "vsApp": null
     },
@@ -968,25 +1148,25 @@
      "name": "GLM, binomial logit",
      "family": "glm",
      "note": "",
-     "mae": 8.009,
-     "rmse": 10.168,
-     "bias": 0.648,
+     "mae": 8.005,
+     "rmse": 10.166,
+     "bias": 0.673,
      "bySeason": {
-      "2017": 7.605,
-      "2018": 6.273,
-      "2019": 7.053,
-      "2020": 9.916,
-      "2021": 7.386,
-      "2022": 7.656,
-      "2023": 8.781,
-      "2024": 7.938,
-      "2025": 9.473
+      "2017": 7.587,
+      "2018": 6.26,
+      "2019": 7.062,
+      "2020": 9.892,
+      "2021": 7.359,
+      "2022": 7.697,
+      "2023": 8.775,
+      "2024": 7.94,
+      "2025": 9.471
      },
      "vsApp": {
-      "diff": 0.064,
-      "lo": -0.131,
-      "hi": 0.264,
-      "p": 0.507,
+      "diff": 0.066,
+      "lo": -0.127,
+      "hi": 0.267,
+      "p": 0.498,
       "seasons_won": 3,
       "seasons": 9
      }
@@ -995,25 +1175,25 @@
      "name": "OLS, 5 features",
      "family": "linear",
      "note": "",
-     "mae": 8.013,
-     "rmse": 10.144,
-     "bias": 0.666,
+     "mae": 8.01,
+     "rmse": 10.142,
+     "bias": 0.695,
      "bySeason": {
-      "2017": 7.675,
-      "2018": 6.313,
-      "2019": 7.06,
-      "2020": 9.869,
-      "2021": 7.396,
-      "2022": 7.645,
-      "2023": 8.787,
-      "2024": 7.88,
-      "2025": 9.491
+      "2017": 7.656,
+      "2018": 6.301,
+      "2019": 7.062,
+      "2020": 9.848,
+      "2021": 7.369,
+      "2022": 7.687,
+      "2023": 8.781,
+      "2024": 7.883,
+      "2025": 9.498
      },
      "vsApp": {
-      "diff": 0.068,
-      "lo": -0.112,
-      "hi": 0.256,
-      "p": 0.469,
+      "diff": 0.071,
+      "lo": -0.111,
+      "hi": 0.262,
+      "p": 0.454,
       "seasons_won": 3,
       "seasons": 9
      }
@@ -1022,53 +1202,26 @@
      "name": "Ridge, 5 features",
      "family": "linear",
      "note": "",
-     "mae": 8.11,
-     "rmse": 10.15,
-     "bias": 0.526,
+     "mae": 8.114,
+     "rmse": 10.153,
+     "bias": 0.547,
      "bySeason": {
-      "2017": 7.422,
-      "2018": 6.394,
-      "2019": 7.168,
-      "2020": 9.554,
-      "2021": 8.026,
-      "2022": 7.616,
-      "2023": 9.454,
-      "2024": 7.881,
-      "2025": 9.472
+      "2017": 7.42,
+      "2018": 6.382,
+      "2019": 7.192,
+      "2020": 9.53,
+      "2021": 8.02,
+      "2022": 7.655,
+      "2023": 9.453,
+      "2024": 7.884,
+      "2025": 9.492
      },
      "vsApp": {
-      "diff": 0.164,
-      "lo": -0.033,
-      "hi": 0.367,
-      "p": 0.107,
+      "diff": 0.175,
+      "lo": -0.025,
+      "hi": 0.378,
+      "p": 0.087,
       "seasons_won": 3,
-      "seasons": 9
-     }
-    },
-    {
-     "name": "Average of ridge and XGBoost",
-     "family": "ensemble",
-     "note": "",
-     "mae": 8.122,
-     "rmse": 10.142,
-     "bias": 0.418,
-     "bySeason": {
-      "2017": 7.395,
-      "2018": 6.29,
-      "2019": 7.073,
-      "2020": 9.41,
-      "2021": 8.102,
-      "2022": 7.434,
-      "2023": 9.531,
-      "2024": 8.102,
-      "2025": 9.764
-     },
-     "vsApp": {
-      "diff": 0.177,
-      "lo": -0.068,
-      "hi": 0.428,
-      "p": 0.159,
-      "seasons_won": 2,
       "seasons": 9
      }
     },
@@ -1091,10 +1244,37 @@
       "2025": 9.792
      },
      "vsApp": {
-      "diff": 0.187,
-      "lo": -0.144,
-      "hi": 0.532,
-      "p": 0.272,
+      "diff": 0.193,
+      "lo": -0.14,
+      "hi": 0.543,
+      "p": 0.269,
+      "seasons_won": 2,
+      "seasons": 9
+     }
+    },
+    {
+     "name": "Average of ridge and XGBoost",
+     "family": "ensemble",
+     "note": "",
+     "mae": 8.139,
+     "rmse": 10.15,
+     "bias": 0.416,
+     "bySeason": {
+      "2017": 7.544,
+      "2018": 6.305,
+      "2019": 7.086,
+      "2020": 9.395,
+      "2021": 8.066,
+      "2022": 7.447,
+      "2023": 9.532,
+      "2024": 8.114,
+      "2025": 9.762
+     },
+     "vsApp": {
+      "diff": 0.2,
+      "lo": -0.049,
+      "hi": 0.455,
+      "p": 0.111,
       "seasons_won": 2,
       "seasons": 9
      }
@@ -1103,26 +1283,26 @@
      "name": "XGBoost",
      "family": "trees",
      "note": "",
-     "mae": 8.197,
-     "rmse": 10.255,
-     "bias": 0.31,
+     "mae": 8.221,
+     "rmse": 10.273,
+     "bias": 0.285,
      "bySeason": {
-      "2017": 7.408,
-      "2018": 6.35,
-      "2019": 7.111,
-      "2020": 9.381,
-      "2021": 8.188,
-      "2022": 7.252,
-      "2023": 9.608,
-      "2024": 8.328,
-      "2025": 10.145
+      "2017": 7.703,
+      "2018": 6.407,
+      "2019": 7.048,
+      "2020": 9.382,
+      "2021": 8.112,
+      "2022": 7.239,
+      "2023": 9.611,
+      "2024": 8.345,
+      "2025": 10.143
      },
      "vsApp": {
-      "diff": 0.252,
-      "lo": -0.088,
-      "hi": 0.593,
-      "p": 0.145,
-      "seasons_won": 2,
+      "diff": 0.282,
+      "lo": -0.058,
+      "hi": 0.626,
+      "p": 0.1,
+      "seasons_won": 3,
       "seasons": 9
      }
     },
@@ -1130,26 +1310,26 @@
      "name": "Random forest",
      "family": "trees",
      "note": "",
-     "mae": 8.222,
-     "rmse": 10.323,
-     "bias": 0.31,
+     "mae": 8.221,
+     "rmse": 10.396,
+     "bias": 0.267,
      "bySeason": {
-      "2017": 7.937,
-      "2018": 6.338,
-      "2019": 7.076,
-      "2020": 9.828,
-      "2021": 7.998,
-      "2022": 7.122,
-      "2023": 9.14,
-      "2024": 8.283,
-      "2025": 10.273
+      "2017": 7.906,
+      "2018": 6.34,
+      "2019": 7.234,
+      "2020": 9.519,
+      "2021": 8.008,
+      "2022": 7.167,
+      "2023": 9.133,
+      "2024": 8.447,
+      "2025": 10.238
      },
      "vsApp": {
-      "diff": 0.276,
-      "lo": -0.009,
-      "hi": 0.576,
-      "p": 0.057,
-      "seasons_won": 1,
+      "diff": 0.282,
+      "lo": -0.007,
+      "hi": 0.588,
+      "p": 0.056,
+      "seasons_won": 2,
       "seasons": 9
      }
     },
@@ -1172,9 +1352,9 @@
       "2025": 11.6
      },
      "vsApp": {
-      "diff": 2.189,
-      "lo": 1.389,
-      "hi": 2.993,
+      "diff": 2.196,
+      "lo": 1.394,
+      "hi": 3.0,
       "p": 0.0,
       "seasons_won": 2,
       "seasons": 9
@@ -1202,12 +1382,12 @@
    "verdict": {
     "call": "tie",
     "challenger": "OLS, 5 features",
-    "text": "OLS, 5 features differs from the app by -0.08, but the 95% interval (-0.26 to +0.10) includes zero: no better than noise.",
+    "text": "OLS, 5 features differs from the app by -0.06, but the 95% interval (-0.24 to +0.11) includes zero: no better than noise.",
     "comparison": {
-     "diff": -0.077,
-     "lo": -0.258,
-     "hi": 0.096,
-     "p": 0.394,
+     "diff": -0.061,
+     "lo": -0.24,
+     "hi": 0.108,
+     "p": 0.505,
      "seasons_won": 4,
      "seasons": 7
     }
@@ -1217,23 +1397,23 @@
      "name": "OLS, 5 features",
      "family": "linear",
      "note": "",
-     "mae": 9.189,
-     "rmse": 11.753,
-     "bias": 1.698,
+     "mae": 9.173,
+     "rmse": 11.756,
+     "bias": 1.771,
      "bySeason": {
-      "2019": 8.944,
-      "2020": 9.145,
-      "2021": 8.24,
-      "2022": 6.619,
-      "2023": 10.969,
-      "2024": 9.737,
-      "2025": 10.671
+      "2019": 8.929,
+      "2020": 9.117,
+      "2021": 8.165,
+      "2022": 6.584,
+      "2023": 11.004,
+      "2024": 9.768,
+      "2025": 10.645
      },
      "vsApp": {
-      "diff": -0.077,
-      "lo": -0.258,
-      "hi": 0.096,
-      "p": 0.394,
+      "diff": -0.061,
+      "lo": -0.24,
+      "hi": 0.108,
+      "p": 0.505,
       "seasons_won": 4,
       "seasons": 7
      }
@@ -1242,49 +1422,24 @@
      "name": "GLM, binomial logit",
      "family": "glm",
      "note": "",
-     "mae": 9.21,
-     "rmse": 11.775,
-     "bias": 1.69,
+     "mae": 9.194,
+     "rmse": 11.777,
+     "bias": 1.761,
      "bySeason": {
-      "2019": 8.995,
-      "2020": 9.2,
-      "2021": 8.241,
-      "2022": 6.63,
-      "2023": 10.961,
-      "2024": 9.75,
-      "2025": 10.694
+      "2019": 8.984,
+      "2020": 9.169,
+      "2021": 8.162,
+      "2022": 6.595,
+      "2023": 10.994,
+      "2024": 9.782,
+      "2025": 10.671
      },
      "vsApp": {
-      "diff": -0.056,
-      "lo": -0.239,
-      "hi": 0.118,
-      "p": 0.545,
+      "diff": -0.041,
+      "lo": -0.218,
+      "hi": 0.132,
+      "p": 0.662,
       "seasons_won": 4,
-      "seasons": 7
-     }
-    },
-    {
-     "name": "Average of ridge and XGBoost",
-     "family": "ensemble",
-     "note": "",
-     "mae": 9.219,
-     "rmse": 11.616,
-     "bias": 1.198,
-     "bySeason": {
-      "2019": 9.186,
-      "2020": 8.987,
-      "2021": 8.303,
-      "2022": 6.523,
-      "2023": 11.147,
-      "2024": 9.455,
-      "2025": 10.929
-     },
-     "vsApp": {
-      "diff": -0.047,
-      "lo": -0.329,
-      "hi": 0.243,
-      "p": 0.72,
-      "seasons_won": 5,
       "seasons": 7
      }
     },
@@ -1292,23 +1447,48 @@
      "name": "Ridge, 5 features",
      "family": "linear",
      "note": "",
-     "mae": 9.219,
+     "mae": 9.205,
      "rmse": 11.7,
-     "bias": 1.472,
+     "bias": 1.56,
      "bySeason": {
-      "2019": 9.021,
-      "2020": 9.023,
-      "2021": 8.248,
-      "2022": 6.411,
-      "2023": 11.184,
-      "2024": 9.559,
-      "2025": 11.088
+      "2019": 9.007,
+      "2020": 8.997,
+      "2021": 8.172,
+      "2022": 6.352,
+      "2023": 11.211,
+      "2024": 9.62,
+      "2025": 11.079
      },
      "vsApp": {
-      "diff": -0.047,
-      "lo": -0.254,
-      "hi": 0.169,
-      "p": 0.65,
+      "diff": -0.029,
+      "lo": -0.236,
+      "hi": 0.188,
+      "p": 0.795,
+      "seasons_won": 5,
+      "seasons": 7
+     }
+    },
+    {
+     "name": "Average of ridge and XGBoost",
+     "family": "ensemble",
+     "note": "",
+     "mae": 9.222,
+     "rmse": 11.628,
+     "bias": 1.286,
+     "bySeason": {
+      "2019": 9.242,
+      "2020": 9.078,
+      "2021": 8.24,
+      "2022": 6.476,
+      "2023": 11.151,
+      "2024": 9.473,
+      "2025": 10.89
+     },
+     "vsApp": {
+      "diff": -0.013,
+      "lo": -0.303,
+      "hi": 0.28,
+      "p": 0.903,
       "seasons_won": 5,
       "seasons": 7
      }
@@ -1317,17 +1497,17 @@
      "name": "Margin + roster years (the app)",
      "family": "production",
      "note": "In the app today",
-     "mae": 9.266,
-     "rmse": 11.798,
-     "bias": 1.626,
+     "mae": 9.234,
+     "rmse": 11.787,
+     "bias": 1.676,
      "bySeason": {
-      "2019": 8.821,
-      "2020": 9.296,
-      "2021": 8.436,
-      "2022": 6.613,
-      "2023": 11.237,
-      "2024": 9.956,
-      "2025": 10.504
+      "2019": 8.768,
+      "2020": 9.279,
+      "2021": 8.343,
+      "2022": 6.544,
+      "2023": 11.254,
+      "2024": 9.962,
+      "2025": 10.492
      },
      "vsApp": null
     },
@@ -1335,24 +1515,24 @@
      "name": "XGBoost",
      "family": "trees",
      "note": "",
-     "mae": 9.353,
-     "rmse": 11.705,
-     "bias": 0.924,
+     "mae": 9.396,
+     "rmse": 11.747,
+     "bias": 1.012,
      "bySeason": {
-      "2019": 9.46,
-      "2020": 9.15,
-      "2021": 8.439,
-      "2022": 7.015,
-      "2023": 11.197,
-      "2024": 9.441,
-      "2025": 10.77
+      "2019": 9.628,
+      "2020": 9.293,
+      "2021": 8.57,
+      "2022": 6.992,
+      "2023": 11.186,
+      "2024": 9.399,
+      "2025": 10.702
      },
      "vsApp": {
-      "diff": 0.087,
-      "lo": -0.346,
-      "hi": 0.508,
-      "p": 0.71,
-      "seasons_won": 3,
+      "diff": 0.161,
+      "lo": -0.282,
+      "hi": 0.59,
+      "p": 0.481,
+      "seasons_won": 2,
       "seasons": 7
      }
     },
@@ -1360,23 +1540,23 @@
      "name": "Random forest",
      "family": "trees",
      "note": "",
-     "mae": 9.51,
-     "rmse": 11.974,
-     "bias": 0.845,
+     "mae": 9.48,
+     "rmse": 11.95,
+     "bias": 0.938,
      "bySeason": {
-      "2019": 9.53,
-      "2020": 9.757,
-      "2021": 8.281,
-      "2022": 7.66,
-      "2023": 11.44,
-      "2024": 9.614,
-      "2025": 10.283
+      "2019": 9.581,
+      "2020": 9.752,
+      "2021": 8.223,
+      "2022": 7.673,
+      "2023": 11.348,
+      "2024": 9.575,
+      "2025": 10.207
      },
      "vsApp": {
-      "diff": 0.243,
-      "lo": -0.215,
-      "hi": 0.705,
-      "p": 0.314,
+      "diff": 0.245,
+      "lo": -0.221,
+      "hi": 0.73,
+      "p": 0.322,
       "seasons_won": 3,
       "seasons": 7
      }
@@ -1398,10 +1578,10 @@
       "2025": 11.312
      },
      "vsApp": {
-      "diff": 0.672,
-      "lo": 0.149,
-      "hi": 1.206,
-      "p": 0.011,
+      "diff": 0.704,
+      "lo": 0.17,
+      "hi": 1.251,
+      "p": 0.008,
       "seasons_won": 1,
       "seasons": 7
      }
@@ -1423,10 +1603,10 @@
       "2025": 11.6
      },
      "vsApp": {
-      "diff": 0.883,
-      "lo": 0.133,
-      "hi": 1.647,
-      "p": 0.021,
+      "diff": 0.915,
+      "lo": 0.158,
+      "hi": 1.68,
+      "p": 0.02,
       "seasons_won": 1,
       "seasons": 7
      }
@@ -1451,12 +1631,12 @@
    "verdict": {
     "call": "tie",
     "challenger": "Average of ridge and XGBoost",
-    "text": "Average of ridge and XGBoost differs from the app by -0.11, but the 95% interval (-0.45 to +0.22) includes zero: no better than noise.",
+    "text": "Average of ridge and XGBoost differs from the app by -0.09, but the 95% interval (-0.45 to +0.25) includes zero: no better than noise.",
     "comparison": {
-     "diff": -0.106,
-     "lo": -0.446,
-     "hi": 0.222,
-     "p": 0.51,
+     "diff": -0.094,
+     "lo": -0.45,
+     "hi": 0.25,
+     "p": 0.588,
      "seasons_won": 3,
      "seasons": 5
     }
@@ -1466,21 +1646,21 @@
      "name": "Average of ridge and XGBoost",
      "family": "ensemble",
      "note": "",
-     "mae": 9.642,
-     "rmse": 12.151,
-     "bias": 1.643,
+     "mae": 9.653,
+     "rmse": 12.127,
+     "bias": 1.65,
      "bySeason": {
-      "2021": 8.726,
-      "2022": 7.324,
-      "2023": 10.104,
+      "2021": 8.704,
+      "2022": 7.315,
+      "2023": 10.015,
       "2024": 10.785,
-      "2025": 11.27
+      "2025": 11.445
      },
      "vsApp": {
-      "diff": -0.106,
-      "lo": -0.446,
-      "hi": 0.222,
-      "p": 0.51,
+      "diff": -0.094,
+      "lo": -0.45,
+      "hi": 0.25,
+      "p": 0.588,
       "seasons_won": 3,
       "seasons": 5
      }
@@ -1489,21 +1669,21 @@
      "name": "Ridge, 5 features",
      "family": "linear",
      "note": "",
-     "mae": 9.735,
-     "rmse": 12.198,
-     "bias": 1.968,
+     "mae": 9.741,
+     "rmse": 12.214,
+     "bias": 2.023,
      "bySeason": {
-      "2021": 8.591,
-      "2022": 7.502,
-      "2023": 10.323,
-      "2024": 10.817,
-      "2025": 11.442
+      "2021": 8.593,
+      "2022": 7.498,
+      "2023": 10.342,
+      "2024": 10.84,
+      "2025": 11.432
      },
      "vsApp": {
-      "diff": -0.012,
-      "lo": -0.268,
-      "hi": 0.242,
-      "p": 0.924,
+      "diff": -0.005,
+      "lo": -0.266,
+      "hi": 0.252,
+      "p": 0.967,
       "seasons_won": 4,
       "seasons": 5
      }
@@ -1512,15 +1692,15 @@
      "name": "Margin + roster years (the app)",
      "family": "production",
      "note": "In the app today",
-     "mae": 9.748,
-     "rmse": 12.338,
-     "bias": 2.19,
+     "mae": 9.746,
+     "rmse": 12.35,
+     "bias": 2.241,
      "bySeason": {
-      "2021": 8.693,
-      "2022": 7.599,
-      "2023": 10.409,
-      "2024": 10.919,
-      "2025": 11.119
+      "2021": 8.696,
+      "2022": 7.573,
+      "2023": 10.429,
+      "2024": 10.932,
+      "2025": 11.101
      },
      "vsApp": null
     },
@@ -1528,21 +1708,21 @@
      "name": "XGBoost",
      "family": "trees",
      "note": "",
-     "mae": 9.792,
-     "rmse": 12.349,
-     "bias": 1.318,
+     "mae": 9.779,
+     "rmse": 12.278,
+     "bias": 1.277,
      "bySeason": {
-      "2021": 8.862,
-      "2022": 7.345,
-      "2023": 10.493,
-      "2024": 10.872,
-      "2025": 11.388
+      "2021": 8.816,
+      "2022": 7.304,
+      "2023": 10.44,
+      "2024": 10.846,
+      "2025": 11.489
      },
      "vsApp": {
-      "diff": 0.044,
-      "lo": -0.476,
-      "hi": 0.57,
-      "p": 0.887,
+      "diff": 0.033,
+      "lo": -0.511,
+      "hi": 0.567,
+      "p": 0.923,
       "seasons_won": 2,
       "seasons": 5
      }
@@ -1551,21 +1731,21 @@
      "name": "OLS, 5 features",
      "family": "linear",
      "note": "",
-     "mae": 9.829,
-     "rmse": 12.43,
-     "bias": 2.393,
+     "mae": 9.84,
+     "rmse": 12.457,
+     "bias": 2.468,
      "bySeason": {
-      "2021": 9.263,
-      "2022": 7.936,
-      "2023": 10.135,
-      "2024": 10.732,
-      "2025": 11.078
+      "2021": 9.284,
+      "2022": 7.95,
+      "2023": 10.152,
+      "2024": 10.761,
+      "2025": 11.053
      },
      "vsApp": {
-      "diff": 0.081,
-      "lo": -0.22,
-      "hi": 0.375,
-      "p": 0.612,
+      "diff": 0.094,
+      "lo": -0.216,
+      "hi": 0.395,
+      "p": 0.56,
       "seasons_won": 3,
       "seasons": 5
      }
@@ -1574,21 +1754,21 @@
      "name": "GLM, binomial logit",
      "family": "glm",
      "note": "",
-     "mae": 9.829,
-     "rmse": 12.439,
-     "bias": 2.383,
+     "mae": 9.841,
+     "rmse": 12.465,
+     "bias": 2.456,
      "bySeason": {
-      "2021": 9.27,
-      "2022": 7.93,
-      "2023": 10.132,
-      "2024": 10.733,
-      "2025": 11.082
+      "2021": 9.291,
+      "2022": 7.944,
+      "2023": 10.149,
+      "2024": 10.762,
+      "2025": 11.057
      },
      "vsApp": {
-      "diff": 0.082,
-      "lo": -0.219,
-      "hi": 0.373,
-      "p": 0.613,
+      "diff": 0.095,
+      "lo": -0.213,
+      "hi": 0.393,
+      "p": 0.554,
       "seasons_won": 3,
       "seasons": 5
      }
@@ -1597,22 +1777,22 @@
      "name": "Random forest",
      "family": "trees",
      "note": "",
-     "mae": 9.836,
-     "rmse": 12.315,
-     "bias": 1.285,
+     "mae": 9.879,
+     "rmse": 12.349,
+     "bias": 1.311,
      "bySeason": {
-      "2021": 9.649,
-      "2022": 7.445,
-      "2023": 9.962,
-      "2024": 10.908,
-      "2025": 11.216
+      "2021": 9.665,
+      "2022": 7.415,
+      "2023": 10.143,
+      "2024": 10.957,
+      "2025": 11.215
      },
      "vsApp": {
-      "diff": 0.088,
-      "lo": -0.451,
-      "hi": 0.614,
-      "p": 0.755,
-      "seasons_won": 3,
+      "diff": 0.133,
+      "lo": -0.407,
+      "hi": 0.65,
+      "p": 0.62,
+      "seasons_won": 2,
       "seasons": 5
      }
     },
@@ -1631,10 +1811,10 @@
       "2025": 11.6
      },
      "vsApp": {
-      "diff": 0.372,
-      "lo": -0.285,
-      "hi": 1.044,
-      "p": 0.269,
+      "diff": 0.374,
+      "lo": -0.288,
+      "hi": 1.055,
+      "p": 0.274,
       "seasons_won": 2,
       "seasons": 5
      }
@@ -1654,10 +1834,10 @@
       "2025": 11.73
      },
      "vsApp": {
-      "diff": 0.514,
-      "lo": -0.099,
-      "hi": 1.124,
-      "p": 0.102,
+      "diff": 0.516,
+      "lo": -0.106,
+      "hi": 1.141,
+      "p": 0.108,
       "seasons_won": 1,
       "seasons": 5
      }

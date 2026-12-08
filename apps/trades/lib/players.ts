@@ -49,7 +49,7 @@ export const TARGET_SEASON = lastSeason + 1;
 export const LAST_STATS_SEASON = lastSeason;
 export const seasonLabel = (y: number) => `${y}-${String(y + 1).slice(2)}`;
 
-/** First season in the data: 2013 is 2013-14. */
+/** First season in the data: 2001 is 2001-02. */
 const DATA_FROM = Math.min(...players.flatMap((p) => p.seasons.map((s) => s.season)));
 /** First season with three seasons of history before it in the data. */
 export const FIRST_BACKTEST = DATA_FROM + 3;

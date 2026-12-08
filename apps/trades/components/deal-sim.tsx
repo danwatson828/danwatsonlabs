@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { simulateDrafts, type Carryover, type SeasonRun } from "@dwl/player-model/draft";
-import { simulateRest, winProbability, type Strength } from "@dwl/player-model/season";
+import { simulateRest, winProbability, winSpread, type Strength } from "@dwl/player-model/season";
 import { Th, Tip } from "@/components/tip";
 import { TradeImpact, type SideImpact } from "@/components/trade-impact";
 import type { SeasonInputs } from "@/components/trade-builder";
@@ -76,7 +76,7 @@ function run(
     shiftFrom: season.afterDeadline,
   });
   const playIn = (h: number, a: number) =>
-    winProbability(h, a, season.model.edge, season.model.gameSd);
+    winProbability(h, a, season.model.edge, winSpread(season.model));
   const value = (slot: number) => curve[slot - 1] ?? 0;
   const draft = (r: SeasonRun[], exp: number[]) =>
     simulateDrafts({

@@ -18,6 +18,11 @@ import teamSeasons from "../../../data/nba/team_seasons.json";
  * the rules for counting years are in player-model.
  */
 
+/**
+ * First season fitted. Draft picks in the data start in 2003, so years in the league are exact
+ * for most rotations only from about 2013 on; before that, a veteran drafted before 2003 would
+ * count as 10.
+ */
 const HISTORY_FROM = 2013;
 /** The season under way: 2026 is 2026-27. */
 const NOW = 2026;
@@ -41,7 +46,7 @@ const FACTS = (
     margin: number;
   }[]
 )
-  .filter((r) => r.gp > 0 && PAST.has(`${r.abbreviation}-${r.season}`))
+  .filter((r) => r.season >= HISTORY_FROM && r.gp > 0 && PAST.has(`${r.abbreviation}-${r.season}`))
   .map((r) => ({
     team: r.abbreviation,
     season: r.season,

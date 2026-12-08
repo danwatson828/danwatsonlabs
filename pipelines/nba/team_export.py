@@ -15,11 +15,15 @@ import json
 import sys
 from pathlib import Path
 
-from nba.stats_export import SEASONS
+#: Team seasons by start year, from 2004-05: the first with 30 teams (Charlotte rejoined) and
+#: today's six divisions. The data writes every franchise under its current code.
+SEASONS = tuple(range(2004, 2026))
 
-#: Regular-season games per season when it wasn't 1,230: 2019-20 stopped for COVID-19 and
-#: finished in the bubble; 2020-21 was cut to 72 games a team.
-SEASON_GAMES = {2019: 1059, 2020: 1080}
+#: Regular-season games per season when it wasn't 1,230: 2011-12 started late after the
+#: lockout (66 games a team); one 2012-13 game (Boston at Indiana, after the Boston Marathon
+#: bombing) was never played; 2019-20 stopped for COVID-19 and finished in the bubble; 2020-21
+#: was cut to 72 games a team.
+SEASON_GAMES = {2011: 990, 2012: 1229, 2019: 1059, 2020: 1080}
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "team_seasons.json"
 

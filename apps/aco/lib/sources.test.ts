@@ -137,7 +137,8 @@ describe("the pipeline's risk ratio", () => {
       }
     }
     expect(checked).toBeGreaterThan(400);
-  });
+    // Loads every ACO-year; CI runners take over 5 s.
+  }, 60_000);
 });
 
 describe("year over year for one ACO (Part 4)", () => {
