@@ -166,6 +166,11 @@ export interface SeasonModel {
    * added to every team's uncertainty for the games left. See driftBetweenHalves.
    */
   drift?: number;
+  /**
+   * Whether seeds 7-10 play the play-in (every season since 2020-21, the default). Before it,
+   * seeds 7 and 8 went straight to the first round.
+   */
+  playIn?: boolean;
 }
 
 export interface ForecastTeam {

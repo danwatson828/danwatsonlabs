@@ -116,6 +116,21 @@ describe("playPostseason", () => {
     for (let s = 1; s <= 20; s++) expect(postseason(teams, s)[0]).toBe(5);
   });
 
+  it("without a play-in (before 2020-21), puts seeds 1-8 straight in and leaves 9-15 out", () => {
+    // NBA Operations: the play-in began in 2020-21; before it, the top eight seeds made it.
+    // Seeds 7 and 8 can't win a game, so they only get in if they are put in.
+    const teams = league((i) => (i === 6 || i === 7 ? -100 : 0));
+    for (let s = 1; s <= 30; s++) {
+      const reached = postseason(teams, s, { ...MODEL, playIn: false });
+      CODES.forEach((_, i) => {
+        if (i < 8) expect(reached[i]).toBeGreaterThanOrEqual(1);
+        else expect(reached[i]).toBe(0);
+      });
+      expect(reached[6]).toBe(1);
+      expect(reached[7]).toBe(1);
+    }
+  });
+
   it("gives the loser of 7 v 8 a second chance against the 9-10 winner", () => {
     // Seeds 9 and 10 can't beat anyone, so 7 and 8 both get in, whoever wins their game.
     const teams = league((i) => (i === 8 || i === 9 ? -100 : 0));
