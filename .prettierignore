@@ -10,3 +10,4 @@ data/aco
 docs/evals/aco-qa/*.json
 packages/gameto11-engine/src/__golden__/
 data/nba/
+data/gameto11/

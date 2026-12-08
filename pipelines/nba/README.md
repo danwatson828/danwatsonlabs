@@ -42,6 +42,14 @@ Who sat each game, 2016-17 to 2025-26, for the forecast's injury cost and its ba
 cd pipelines && uv run python -m nba.games_missed_export /path/to/nba_snapshot.duckdb
 ```
 
+## `gameto11_export.py`
+
+Player profiles for Game to 11 (`data/gameto11/players/<slug>.json` and `data/gameto11/index.json`): every player with 200+ regular-season games, with era-relative ratings for a peak and a career window, gaps filled by a ridge-regression estimate, and a source and uncertainty on every field. Hand-kept inputs: `data/gameto11/curated.csv` (featured players) and `data/gameto11/teams.csv` (franchise names and colors by season). Method: `docs/gameto11/model-spec.md`, sections 2-4.
+
+```bash
+cd pipelines && uv run python -m nba.gameto11_export /path/to/nba_snapshot.duckdb
+```
+
 ## `espn_feed.py` (runs every morning)
 
 This season's results, schedule and injury report from ESPN's public site API (see its docstring). It writes `data/nba/season_games.json` (results and games to come), `data/nba/injuries.json` (who is out, with the injury and expected return, without ESPN's write-ups) and `data/nba/season_played.json` (which games each player played). Raw responses stay in `nba/.cache/espn` (git-ignored).
