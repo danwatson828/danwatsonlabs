@@ -1,7 +1,7 @@
 name: Daily data refresh
 
 # Every morning: this season's results, schedule and injury report from ESPN's public site API,
-# and the forecast saved as it stands (docs/adr/008-daily-data-refresh.md). main takes changes
+# the player pages' lines for the season, and the forecast saved as it stands (docs/adr/008-daily-data-refresh.md). main takes changes
 # only through pull requests, so the refresh goes to one branch, data/daily-refresh, and one pull
 # request, checked by CI like any other. It merges itself only if the repository variable
 # DATA_AUTOMERGE is "true"; otherwise it waits for a person.
@@ -41,7 +41,7 @@ jobs:
 
       # Final games' box scores never change, so they're fetched once and kept between runs.
       - name: Restore ESPN responses
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: pipelines/nba/.cache/espn
           key: espn-${{ github.run_id }}
@@ -52,6 +52,8 @@ jobs:
         run: |
           uv sync --locked
           uv run python -m nba.espn_feed
+          # The player pages' season under way, from the same box scores (no database needed).
+          uv run python -m nba.profiles_export --refresh nba/.cache/espn/season.json
 
       - name: Save the morning's forecast
         run: |
@@ -72,11 +74,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           git add data/nba
-          git commit -m "data(nba): results through $asof, the injury report, and the morning's forecast"
+          git commit -m "data(nba): results through $asof, the injury report, player lines, and the morning's forecast"
           git push --force origin "$BRANCH"
           pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -z "$pr" ]; then
-            body="Results through $asof, the injury report, and the forecast as it stood this morning, from the daily refresh (.github/workflows/data-refresh.yml). Data only: CI checks that the site still builds and its tests pass on the new numbers."
+            body="Results through $asof, the injury report, the player pages' season lines, and the forecast as it stood this morning, from the daily refresh (.github/workflows/data-refresh.yml). Data only: CI checks that the site still builds and its tests pass on the new numbers."
             if ! pr=$(gh pr create --base main --head "$BRANCH" \
                 --title "Daily data: results through $asof" --body "$body" | grep -o '[0-9]*$'); then
               echo "::warning::Pushed $BRANCH but couldn't open a pull request. Allow it under Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open one from the branch."

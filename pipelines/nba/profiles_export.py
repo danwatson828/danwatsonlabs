@@ -17,6 +17,10 @@ The season under way comes from ESPN's box scores instead (espn_feed.py), since 
 source stopped serving them; its advanced stats are estimates. Raw box scores stay out of the
 repo. Run:
 uv run python -m nba.profiles_export /path/to/nba_snapshot.duckdb [--current season.json]
+
+The daily refresh can't reach the database, so it brings the season under way up to date from
+ESPN alone (`refresh`), on top of the last full export:
+uv run python -m nba.profiles_export --refresh nba/.cache/espn/season.json
 """
 
 from __future__ import annotations
@@ -280,15 +284,93 @@ def merge_current(
         pid = ids.get(r["espn_id"], -int(r["espn_id"]))
         games.setdefault(pid, []).append(r)
         if pid < 0 and pid not in bios:
-            bios[pid] = {
-                "player_id": pid,
-                "full_name": r["name"],
-                "position": POSITIONS.get(r["position"], r["position"]),
-                **dict.fromkeys(BIO_FIELDS),
-            }
+            bios[pid] = _rookie_bio(pid, r)
     for rows in games.values():
         rows.sort(key=lambda g: g["date"])
     return games, bios
+
+
+def _rookie_bio(pid: int, row: dict) -> dict:
+    """What a player the database doesn't have yet gets for a bio: his name and position."""
+    return {
+        "player_id": pid,
+        "full_name": row["name"],
+        "position": POSITIONS.get(row["position"], row["position"]),
+        **dict.fromkeys(BIO_FIELDS),
+    }
+
+
+def _injury(report: dict) -> dict:
+    """ESPN's written notes stay out: the status, injury and return date are the facts."""
+    return {k: v for k, v in report.items() if k not in ("name", "comment")}
+
+
+def _current_meta(current: dict) -> dict:
+    keys = ("source", "sourceUrl", "season", "asOf", "games", "injuriesUpdated", "estimated")
+    return {k: current.get(k) for k in (*keys, "notEstimated")}
+
+
+def refresh(data: dict, current: dict) -> tuple[dict, int]:
+    """A full export's profiles with the season under way rebuilt from ESPN alone.
+
+    For every player: that season's lines, missed stretches, last 10 games and injury report,
+    exactly as the full export builds them from the same rows; earlier seasons are kept as they
+    were. Players are matched to the database by name against the players the full export saw
+    (`databaseNames`), as the full export matches them. A player the database doesn't have who
+    passes MIN_MINUTES gets a profile, as in the full export. A database player who passes it
+    without a profile (too few minutes in earlier seasons) needs the database for his history,
+    so he waits for the next full export: the count of those is returned.
+    """
+    season = current["season"]
+    names = {r["espn_id"]: r["name"] for r in current["rows"]}
+    names |= {eid: i["name"] for eid, i in current["injuries"].items() if i.get("name")}
+    ids = match_ids(names, [(pid, name) for pid, name in data["databaseNames"]])
+    pid_of = {eid: ids.get(eid, -int(eid)) for eid in names}
+    rows: dict[int, list[dict]] = defaultdict(list)
+    for r in current["rows"]:
+        rows[pid_of[r["espn_id"]]].append(r)
+    profiles = {p["id"]: p for p in data["players"]}
+    pending = 0
+    for pid, mine in rows.items():
+        played = sum(r["minutes"] for r in mine if r["game_type"] == "regular")
+        if pid in profiles or played < MIN_MINUTES:
+            continue
+        if pid > 0:
+            pending += 1
+            continue
+        profiles[pid] = {**build_profile(_rookie_bio(pid, mine[0]), []), "injury": None}
+    espn_of = {pid: eid for eid, pid in pid_of.items()}
+    injuries = {pid_of[eid]: _injury(r) for eid, r in current["injuries"].items()}
+    # Games before the season's first month belong to the seasons before it.
+    start = f"{season}-08-01"
+    for pid, p in profiles.items():
+        mine = sorted(rows.get(pid, []), key=lambda g: g["date"])
+        p["lines"] = sorted(
+            [x for x in p["lines"] if x["season"] != season] + build_lines(mine),
+            key=lambda x: (x["season"], x["type"]),
+        )
+        p["absences"] = sorted(
+            [a for a in p["absences"] if a["season"] != season] + absences(mine),
+            key=lambda a: a["from"],
+            reverse=True,
+        )
+        p["recent"] = sorted(
+            [r for r in p["recent"] if r["date"] < start] + recent_games(mine),
+            key=lambda r: r["date"],
+            reverse=True,
+        )[:RECENT]
+        p["injury"] = injuries.get(pid)
+        p["espnId"] = espn_of.get(pid, p.get("espnId"))
+    played_games = len({r["game_id"] for r in current["rows"] if r["game_type"] == "regular"})
+    out = {
+        **data,
+        "asOf": current["asOf"],
+        "current": _current_meta(current),
+        "refreshedAt": datetime.now(UTC).date().isoformat(),
+        "latestSeason": season_status(season, played_games),
+        "players": [profiles[i] for i in sorted(profiles)],
+    }
+    return out, pending
 
 
 def build_profile(bio: dict, games: list[dict]) -> dict:
@@ -378,10 +460,11 @@ def main(snapshot: str, current_path: str | None = None) -> None:
     ids = {r[0] for r in con.execute(PLAYERS_QUERY).fetchall()}
     current = json.loads(Path(current_path).read_text()) if current_path else None
     id_map: dict[str, int] = {}
+    database_names = sorted(con.execute(RECENT_NAMES_QUERY).fetchall())
     if current:
         names = {r["espn_id"]: r["name"] for r in current["rows"]}
         names |= {eid: i["name"] for eid, i in current["injuries"].items() if i["name"]}
-        id_map = match_ids(names, con.execute(RECENT_NAMES_QUERY).fetchall())
+        id_map = match_ids(names, database_names)
         minutes: dict[str, float] = defaultdict(float)
         for r in current["rows"]:
             if r["game_type"] == "regular":
@@ -420,31 +503,18 @@ def main(snapshot: str, current_path: str | None = None) -> None:
             )
         bios |= {pid: b for pid, b in rookie_bios.items() if minutes_by_pid[pid] >= MIN_MINUTES}
         for eid, injury in current["injuries"].items():
-            pid = id_map.get(eid, -int(eid))
-            # ESPN's written notes stay out: the status, injury and return date are the facts.
-            injuries[pid] = {k: v for k, v in injury.items() if k not in ("name", "comment")}
+            injuries[id_map.get(eid, -int(eid))] = _injury(injury)
         latest = current["season"]
         played = len({r["game_id"] for r in current["rows"] if r["game_type"] == "regular"})
-        meta = {
-            **meta,
-            "asOf": current["asOf"],
-            "current": {
-                k: current[k]
-                for k in (
-                    "source",
-                    "sourceUrl",
-                    "season",
-                    "asOf",
-                    "games",
-                    "injuriesUpdated",
-                    "estimated",
-                    "notEstimated",
-                )
-            },
-        }
+        meta = {**meta, "asOf": current["asOf"], "current": _current_meta(current)}
 
+    espn_of = {pid: eid for eid, pid in id_map.items()}
     profiles = [
-        {**build_profile(bios[i], games.get(i, [])), "injury": injuries.get(i)}
+        {
+            **build_profile(bios[i], games.get(i, [])),
+            "injury": injuries.get(i),
+            "espnId": espn_of.get(i, str(-i) if i < 0 else None),
+        }
         for i in sorted(bios)
     ]
     OUT.write_text(
@@ -456,6 +526,8 @@ def main(snapshot: str, current_path: str | None = None) -> None:
                 "firstSeason": FIRST_SEASON,
                 "absencesFrom": ABSENCES_FROM,
                 "latestSeason": season_status(latest, played),
+                # Who the database knew, for matching ESPN's players without it (refresh).
+                "databaseNames": [list(x) for x in database_names],
                 "players": profiles,
             },
             separators=(",", ":"),
@@ -469,6 +541,19 @@ def main(snapshot: str, current_path: str | None = None) -> None:
     )
 
 
+def main_refresh(current_path: str) -> None:
+    data = json.loads(OUT.read_text())
+    out, pending = refresh(data, json.loads(Path(current_path).read_text()))
+    OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    print(
+        f"refreshed {len(out['players'])} profiles through {out['asOf']}; "
+        f"{pending} database players need the next full export"
+    )
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
-    main(args[0], args[args.index("--current") + 1] if "--current" in args else None)
+    if args[0] == "--refresh":
+        main_refresh(args[1])
+    else:
+        main(args[0], args[args.index("--current") + 1] if "--current" in args else None)
