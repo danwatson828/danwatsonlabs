@@ -68,6 +68,12 @@ A deal made later helps fewer games. `simulateRest` takes `shiftFrom`, a date: g
 
 The calendar page uses this to price waiting. It plays a +1 point change starting today, on Dec 15, on Jan 15 and the day after the trade deadline, 2,000 runs each, and reports the wins and top-6 odds each start adds. The forecast's miss at each date comes from the backtest (miss by games played), interpolated at the games each team will have played by then. On Dec 7, 2026, a +1 point deal for a bubble team is worth about 1.6 wins today and 0.8 at the deadline, while the forecast miss narrows from ±5.2 to ±2.7 wins. Waiting buys certainty and costs games.
 
+**On the start screen.** Three more views come from the same engine:
+
+- _How the title race got here._ The forecast replayed on the season under way from opening night and each week since, with only the results before each date and the same roster priors and model (3,000 runs a week; 10,000 for today). A move in a line is the games, not a change of method. Nothing was saved at the time, so this is a replay, not an archive.
+- _Games that matter this week._ Each game in the next seven days played out twice, once with each result banked, over 2,000 runs on the same random draws (`gameSwing`), so the gap between the two is the game's and not the dice's. A cheap screen first (both teams' top-6 odds near even, a close game) picks 10 to run in full; the four that move top-6 odds most are shown.
+- _The likeliest bracket._ Seeds by forecast wins, each series' odds at today's strengths, the favorite through every round (`chalkBracket`). It is one path, not a forecast: the title odds are the forecast.
+
 ## Engine tests
 
 `season.test.ts` (26 tests):
@@ -85,7 +91,7 @@ The calendar page uses this to price waiting. It plays a +1 point change startin
 - `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
 - a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
 
-`postseason.test.ts` (14 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, the 7-8 loser's second chance, a team that wins every game always wins the title, and odds that shrink round by round and sum to the slots in each.
+`postseason.test.ts` (19 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, the 7-8 loser's second chance, a team that wins every game always wins the title, odds that shrink round by round and sum to the slots in each; the chalk bracket's 1-8, 4-5, 3-6, 2-7 pairs, its series odds from `bestOfSeven`, and the favorite advancing; and a banked result that counts once and helps both teams' top-6 odds when they win it.
 
 ## Next
 

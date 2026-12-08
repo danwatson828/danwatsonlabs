@@ -202,3 +202,126 @@ export function scorePostseason(
     return { stage, label, n, brier, base, skill: base > 0 ? 1 - brier / base : 0 };
   });
 }
+
+export interface Series {
+  /** The better seed (home court) and its seed. */
+  hi: string;
+  hiSeed: number;
+  lo: string;
+  loSeed: number;
+  /** Chance the better seed wins, at today's strengths. */
+  p: number;
+  winner: string;
+}
+
+/**
+ * The chalk bracket: seeds by projected wins in each conference (the play-in's likeliest
+ * winners as 7 and 8), and the favorite through every series, with each series' odds at the
+ * teams' strengths today. A picture of the likeliest path, not a forecast: simulateSeason
+ * gives the odds.
+ */
+export function chalkBracket(
+  teams: readonly { code: string; conference: string; wins: number; strength: number }[],
+  model: SeasonModel,
+): {
+  conferences: { conference: string; rounds: Series[][] }[];
+  finals: Series;
+  champion: string;
+} {
+  const strength = new Map(teams.map((t) => [t.code, t.strength]));
+  const wins = new Map(teams.map((t) => [t.code, t.wins]));
+  const series = (a: [string, number], b: [string, number], aHome: boolean): Series => {
+    const [hi, lo] = aHome ? [a, b] : [b, a];
+    const sh = strength.get(hi[0])!;
+    const sl = strength.get(lo[0])!;
+    const p = bestOfSeven(
+      winProbability(sh, sl, model.edge, model.gameSd),
+      1 - winProbability(sl, sh, model.edge, model.gameSd),
+    );
+    return {
+      hi: hi[0],
+      hiSeed: hi[1],
+      lo: lo[0],
+      loSeed: lo[1],
+      p,
+      winner: p >= 0.5 ? hi[0] : lo[0],
+    };
+  };
+
+  const conferences = [...new Set(teams.map((t) => t.conference))].map((conference) => {
+    const seeds = teams
+      .filter((t) => t.conference === conference)
+      .toSorted((a, b) => b.wins - a.wins || b.strength - a.strength)
+      .slice(0, 8)
+      .map((t, i) => [t.code, i + 1] as [string, number]);
+    let alive = [0, 7, 3, 4, 2, 5, 1, 6].map((i) => seeds[i]!);
+    const rounds: Series[][] = [];
+    while (alive.length > 1) {
+      const round: Series[] = [];
+      for (let k = 0; k < alive.length; k += 2)
+        round.push(series(alive[k]!, alive[k + 1]!, alive[k]![1] < alive[k + 1]![1]));
+      rounds.push(round);
+      alive = round.map((s) => (s.winner === s.hi ? [s.hi, s.hiSeed] : [s.lo, s.loSeed]));
+    }
+    return { conference, rounds };
+  });
+
+  const [a, b] = conferences.map((c) => {
+    const last = c.rounds.at(-1)![0]!;
+    return [last.winner, last.winner === last.hi ? last.hiSeed : last.loSeed] as [string, number];
+  }) as [[string, number], [string, number]];
+  const finals = series(a, b, wins.get(a[0])! >= wins.get(b[0])!);
+  return { conferences, finals, champion: finals.winner };
+}
+
+export interface StageOdds {
+  top6: number;
+  postseason: number;
+  title: number;
+}
+
+/**
+ * What one game is worth: the season played out twice from today, once with each result banked,
+ * on the same random draws, so the difference is the game's and not the dice's. `swing` is each
+ * team's odds if it wins minus its odds if it loses.
+ */
+export function gameSwing(
+  teams: readonly SeasonTeam[],
+  upcoming: readonly Fixture[],
+  model: SeasonModel,
+  index: number,
+  opts: { runs: number; seed: number },
+) {
+  const [, home, away] = upcoming[index]!;
+  const rest = upcoming.filter((_, i) => i !== index);
+  const bank = (winner: string, loser: string) =>
+    teams.map((t) =>
+      t.code === winner
+        ? { ...t, wins: t.wins + 1 }
+        : t.code === loser
+          ? { ...t, losses: t.losses + 1 }
+          : t,
+    );
+  const ifHomeWins = simulateSeason(bank(home, away), rest, model, opts);
+  const ifAwayWins = simulateSeason(bank(away, home), rest, model, opts);
+  const odds = (run: typeof ifHomeWins, code: string): StageOdds => {
+    const f = run.forecast.teams.find((t) => t.code === code)!;
+    const p = run.postseason.find((t) => t.code === code)!;
+    return { top6: f.playoff, postseason: f.playoff + f.playIn, title: p.title };
+  };
+  const diff = (w: StageOdds, l: StageOdds): StageOdds => ({
+    top6: w.top6 - l.top6,
+    postseason: w.postseason - l.postseason,
+    title: w.title - l.title,
+  });
+  return {
+    home,
+    away,
+    ifHomeWins,
+    ifAwayWins,
+    swing: {
+      home: diff(odds(ifHomeWins, home), odds(ifAwayWins, home)),
+      away: diff(odds(ifAwayWins, away), odds(ifHomeWins, away)),
+    },
+  };
+}

@@ -15,8 +15,11 @@ import {
   type SeasonModel,
   type SeasonTeam,
   type Strength,
+  winProbability,
 } from "@dwl/player-model/season";
 import {
+  chalkBracket,
+  gameSwing,
   scorePostseason,
   simulateSeason,
   type PostseasonTeam,
@@ -383,3 +386,135 @@ export const HOME_EDGE = EDGE;
 export function conferenceTable(conference: string) {
   return standingsOf(conference).map((t) => ({ ...t, forecast: BY_CODE.get(t.code)! }));
 }
+
+// ---------- How the race got here, the bracket, and the games that move it ----------
+
+const day = (iso: string, n: number) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * The forecast as it stood on the morning of `date`: the same priors and model, with only the
+ * results before that day. Replays the season under way; nothing here was saved at the time.
+ */
+function seasonBefore(date: string, runs: number) {
+  const before = PLAYED.filter(([d]) => d < date);
+  const recs = records(before);
+  const rating = srs(before, EDGE);
+  const teams: SeasonTeam[] = TEAMS_NOW.map((t) => {
+    const rec = recs.get(t.code) ?? { wins: 0, losses: 0 };
+    const post = updateStrength(t.prior, rating.get(t.code) ?? 0, rec.wins + rec.losses, GAME_SD);
+    return {
+      code: t.code,
+      conference: t.conference,
+      wins: rec.wins,
+      losses: rec.losses,
+      strength: { mean: post.mean, sd: post.sd },
+    };
+  });
+  const left = [
+    ...PLAYED.filter(([d]) => d >= date).map(([d, h, a]) => [d, h, a] as const),
+    ...UPCOMING,
+  ];
+  return simulateSeason(
+    teams,
+    left,
+    { edge: EDGE, gameSd: GAME_SD, drift: before.length ? DRIFT : 0 },
+    { runs, seed: FORECAST_SEED },
+  );
+}
+
+const OPENING = PLAYED[0]?.[0];
+/** Opening night, then every week, then today. */
+const RACE_DATES = OPENING
+  ? [
+      ...Array.from({ length: 52 }, (_, i) => day(OPENING, 7 * i)).filter((d) => d <= SEASON.asOf),
+      day(SEASON.asOf, 1),
+    ]
+  : [];
+const RACE_SIMS = RACE_DATES.map((d, i) =>
+  i === 0
+    ? PRESEASON_SIM.postseason
+    : i === RACE_DATES.length - 1
+      ? POSTSEASON
+      : seasonBefore(d, 3000).postseason,
+);
+
+/** Every team's title odds on each date: opening night, weekly, and this morning. */
+export const TITLE_RACE = {
+  dates: RACE_DATES,
+  teams: TEAMS_NOW.map((t) => ({
+    code: t.code,
+    title: RACE_SIMS.map((run) => run.find((p) => p.code === t.code)!.title),
+  })),
+};
+
+/** The likeliest bracket: seeds by forecast wins, each series at today's strengths. */
+export const BRACKET = chalkBracket(
+  FORECAST.teams.map((t) => ({
+    code: t.code,
+    conference: NOW.get(t.code)!.conference,
+    wins: t.mean,
+    strength: NOW.get(t.code)!.strength.mean,
+  })),
+  MODEL,
+);
+
+const SWING_RUNS = 2000;
+const TOP6_NOW = new Map(FORECAST.teams.map((t) => [t.code, t.playoff]));
+const tight = (q: number) => q * (1 - q);
+
+export interface GameThatMatters {
+  date: string;
+  home: string;
+  away: string;
+  /** The home team's chance to win this game. */
+  homeWin: number;
+  /** Each side's top-6 odds if it wins and if it loses. */
+  top6: { home: { win: number; loss: number }; away: { win: number; loss: number } };
+  /** Points of top-6 odds the result moves, both teams together. */
+  stakes: number;
+}
+
+/**
+ * The games in the coming week whose results move the playoff race most: each one played out
+ * both ways on the same random draws (gameSwing). A cheap screen first (teams near the line,
+ * close games) so only the likeliest few are run in full.
+ */
+export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
+  const first = UPCOMING[0]?.[0];
+  if (!first) return [];
+  const end = day(first, 6);
+  return UPCOMING.map((g, index) => ({ g, index }))
+    .filter(({ g }) => g[0] <= end)
+    .map(({ g, index }) => {
+      const [, h, a] = g;
+      const p = winProbability(NOW.get(h)!.strength.mean, NOW.get(a)!.strength.mean, EDGE, GAME_SD);
+      const screen = (tight(TOP6_NOW.get(h)!) + tight(TOP6_NOW.get(a)!)) * (0.5 + tight(p));
+      return { g, index, p, screen };
+    })
+    .toSorted((x, y) => y.screen - x.screen)
+    .slice(0, 10)
+    .map(({ g, index, p }) => {
+      const s = gameSwing(TEAMS_NOW, UPCOMING, MODEL, index, {
+        runs: SWING_RUNS,
+        seed: FORECAST_SEED,
+      });
+      const top6 = (run: typeof s.ifHomeWins, code: string) =>
+        run.forecast.teams.find((t) => t.code === code)!.playoff;
+      return {
+        date: g[0],
+        home: g[1],
+        away: g[2],
+        homeWin: p,
+        top6: {
+          home: { win: top6(s.ifHomeWins, g[1]), loss: top6(s.ifAwayWins, g[1]) },
+          away: { win: top6(s.ifAwayWins, g[2]), loss: top6(s.ifHomeWins, g[2]) },
+        },
+        stakes: s.swing.home.top6 + s.swing.away.top6,
+      };
+    })
+    .toSorted((x, y) => y.stakes - x.stakes);
+})();

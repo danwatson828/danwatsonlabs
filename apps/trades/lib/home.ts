@@ -7,12 +7,15 @@ import { LEAGUE_PLAYERS, TEAMS } from "@/lib/league";
 import { fullName, teamByCode } from "@/lib/nba-teams";
 import {
   BACKTEST,
+  BRACKET,
   forecastOf,
+  GAMES_THAT_MATTER,
   POSTSEASON,
   preseasonPostseasonOf,
   SEASON,
   standingsOf,
   teamNow,
+  TITLE_RACE,
 } from "@/lib/season";
 import { AHEAD } from "@/lib/timing";
 
@@ -150,3 +153,45 @@ export function trust() {
 
 /** The next few dates that change what teams can do. */
 export const comingUp = (n = 3) => AHEAD.slice(0, n);
+
+/**
+ * The title race week by week: every team's line, who leads today and since when, and the
+ * contender whose odds climbed most since opening night.
+ */
+export function raceOverSeason(top = 6) {
+  const { dates } = TITLE_RACE;
+  const last = dates.length - 1;
+  const lines = TITLE_RACE.teams.map((t) => ({ ...t, name: nameOf(t.code) }));
+  const leaderAt = (i: number) => lines.reduce((a, b) => (b.title[i]! > a.title[i]! ? b : a));
+  const leader = leaderAt(last);
+  let since = last;
+  while (since > 0 && leaderAt(since - 1).code === leader.code) since--;
+  const contenders = lines.toSorted((a, b) => b.title[last]! - a.title[last]!).slice(0, top);
+  const gain = (l: (typeof lines)[number]) => l.title[last]! - l.title[0]!;
+  const climber = contenders.toSorted((a, b) => gain(b) - gain(a))[0]!;
+  return { dates, lines, leader, since, sinceDate: dates[since]!, climber, gain: gain(climber) };
+}
+
+/** This week's games that move the top-6 race most, with both teams' names. */
+export function gamesThatMatter(n = 4) {
+  return GAMES_THAT_MATTER.slice(0, n).map((g) => ({
+    ...g,
+    homeName: nameOf(g.home),
+    awayName: nameOf(g.away),
+  }));
+}
+
+/** The chalk bracket, and its closest first-round series. */
+export function bracket() {
+  const firstRound = BRACKET.conferences.flatMap((c) => c.rounds[0]!);
+  const closest = firstRound.toSorted((a, b) => Math.abs(a.p - 0.5) - Math.abs(b.p - 0.5))[0]!;
+  const finals = BRACKET.finals;
+  const runnerUp = finals.winner === finals.hi ? finals.lo : finals.hi;
+  return {
+    ...BRACKET,
+    closest,
+    championName: nameOf(BRACKET.champion),
+    runnerUpName: nameOf(runnerUp),
+    finalsP: finals.winner === finals.hi ? finals.p : 1 - finals.p,
+  };
+}
