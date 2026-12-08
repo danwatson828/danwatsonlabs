@@ -1,6 +1,6 @@
 # Is it the ACO, or where it is?
 
-**Status:** Run. Three of five measures passed, and those are on each ACO's page.
+**Status:** Run. Part 1: eight of ten measures passed. Part 2: an expected rate for patients and market passed for four.
 
 Code: `pipelines/aco/market.py` (the data), `pipelines/aco/market_proof.py` (the rules). Results: `data/aco/model_results.json` under `market`. Data: `data/aco/aco_market.parquet`.
 
@@ -156,6 +156,38 @@ It earns a place only if it passes every rule below. Thresholds match case mix's
 Each ACO's expected rate comes from fits that never saw it, averaged over 10 splits. ACOs too unlike the rest get none: composition further from its 30 nearest than 97.5% of ACOs are (as in case mix), or a market rate outside the middle 98%.
 
 The app may set the expected rate as a target and price the gap at the ACO's own cost, as it does for peer targets. It never ranks or adjusts by it.
+
+### Part 2 results
+
+Run once, with the rules above unchanged. Numbers: `data/aco/model_results.json` under `market.measures` and `market.expected`.
+
+**More measures.** Four of the five settings pass rules 1 to 11.
+
+| Measure                   | Composition → with market, PY2022 / 23 / 24 | Slope | Without itself   | Verdict                                       |
+| ------------------------- | ------------------------------------------- | ----- | ---------------- | --------------------------------------------- |
+| Acute hospital spend      | 0.34 → 0.58 / 0.40 → 0.59 / 0.37 → 0.58      | 0.58  | 0.41             | Fails rule 9, like total spend                |
+| Nursing-facility spend    | 0.60 → 0.82 / 0.63 → 0.83 / 0.58 → 0.83      | 0.75  | 0.65             | Passes. No split. A year old is fine          |
+| Hospital outpatient spend | 0.24 → 0.71 / 0.25 → 0.70 / 0.23 → 0.69      | 1.09  | 0.95             | Passes. May be split. A year old is fine      |
+| Home health spend         | 0.18 → 0.75 / 0.22 → 0.72 / 0.20 → 0.82      | 0.88  | 0.83             | Passes. May be split. A year old is fine      |
+| Hospice spend             | 0.29 → 0.67 / 0.36 → 0.68 / 0.35 → 0.65      | 0.96  | 0.73             | Passes. May be split. A year old is fine      |
+
+Part 1's five measures came out exactly as before.
+
+**Expected for its patients and its market.** Four of seven pass.
+
+| Measure                   | R² (95% low) | Travels | Slope | Worst group, off by        | PY2025  | Verdict                     |
+| ------------------------- | ------------ | ------- | ----- | -------------------------- | ------- | --------------------------- |
+| Admissions                | 0.64 (0.55)  | 0.65    | 0.96  | under 65, 1.9%             | 0.55, passes | Shown, PY2022–25       |
+| Nursing-facility stays    | 0.75 (0.71)  | 0.75    | 0.98  | institutionalized, 4.6%    | 0.70, passes | Shown, PY2022–25       |
+| Nursing-facility days     | 0.75 (0.72)  | 0.75    | 0.99  | institutionalized, 1.1%    | Not allowed (rule 8) | Shown, PY2022–24 |
+| Outpatient spend          | 0.70 (0.65)  | 0.69    | 0.99  | institutionalized, 4.1%    | 0.67, passes | Shown, PY2022–25       |
+| Nursing-facility spend    | 0.83 (0.80)  | 0.84    | 0.99  | institutionalized, 5.2%    | —       | Fails E4 and E6             |
+| Home health spend         | 0.76 (0.69)  | 0.81    | 0.97  | institutionalized, 6.2%    | —       | Fails E4 and E6             |
+| Hospice spend             | 0.67 (0.62)  | 0.67    | 0.98  | dual, 6.7%                 | —       | Fails E4 and E6             |
+
+The three failures are all fairness: the model's errors are not even across ACOs that serve many dual-eligible or institutionalized people. Nursing-facility spend missed by 0.2 points. It stays a failure; its county ratio is still shown.
+
+**What the app shows.** For each ACO: its own ratio beside its counties' for the eight measures that passed part 1; the expected rate for the four that passed part 2; and its counties' prices. The Opportunity tab may set the expected rate as a target. Nothing else changes.
 
 ## Limits that no result removes
 

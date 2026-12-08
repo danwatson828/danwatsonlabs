@@ -11,6 +11,7 @@ import polars as pl
 
 YEARS = (2022, 2023, 2024)  # neither file has 2025
 HIDDEN = "*"  # CMS hides counts of 1-10
+COVERED = 0.90  # share of an ACO's person-years in counties with a rate, for a figure
 
 # fmt: off
 STATES = {
@@ -44,8 +45,28 @@ MEASURES = {
     # Counts visits that end in admission too (methods paper, footnote 9).
     "ed_visits": ("ER_VISITS_PER_1000_BENES",),
     "spend_total": ("TOT_MDCR_PYMT_PC",),
+    # Part 2: spending by setting, actual payments per person.
+    "spend_inpatient_short_term": ("IP_MDCR_PYMT_PC",),
+    "spend_snf": ("SNF_MDCR_PYMT_PC",),
+    "spend_outpatient": ("OP_MDCR_PYMT_PC",),
+    "spend_home_health": ("HH_MDCR_PYMT_PC",),
+    "spend_hospice": ("HOSPC_MDCR_PYMT_PC",),
 }
-COLUMNS = sorted({c for v in MEASURES.values() for c in v})
+# How much more Medicare pays for the same care there: as paid over standardized (part 2). Context,
+# never an adjustment. Named price_<setting>.
+PRICES = {
+    name: (f"{code}_MDCR_PYMT_PC", f"{code}_MDCR_STDZD_PYMT_PC")
+    for name, code in {
+        "total": "TOT",
+        "inpatient": "IP",
+        "snf": "SNF",
+        "outpatient": "OP",
+        "home_health": "HH",
+        "hospice": "HOSPC",
+    }.items()
+}
+_RATIOS = {**MEASURES, **{f"price_{k}": v for k, v in PRICES.items()}}
+COLUMNS = sorted({c for v in _RATIOS.values() for c in v})
 PEOPLE = "BENES_OM_CNT"
 
 
@@ -136,12 +157,13 @@ def build(counties: pl.DataFrame, rates: pl.DataFrame, results: pl.DataFrame) ->
 
     py = pl.col("person_years")
     columns: list[pl.Expr] = []
-    for name, parts in MEASURES.items():
+    for name, parts in _RATIOS.items():
         seen = pl.all_horizontal(pl.col(c).is_not_null() for c in parts)
         top = (pl.col(parts[0]) * py).filter(seen).sum()
         bottom = (pl.col(parts[1]) * py if len(parts) > 1 else py).filter(seen).sum()
+        label = name if name.startswith("price_") else f"market_{name}"
         columns += [
-            pl.when(bottom > 0).then(top / bottom).alias(f"market_{name}"),
+            pl.when(bottom > 0).then(top / bottom).alias(label),
             (py.filter(seen).sum() / pl.col("total").first()).alias(f"covered_{name}"),
         ]
     known = pl.col(PEOPLE).is_not_null()

@@ -6,11 +6,11 @@ Nothing here adjusts a rate. Each measure passes or fails alone, and failures ar
 import numpy as np
 import polars as pl
 
+from aco import market_expected
 from aco.casemix import COMPOSITION, eligible, features, folds
 from aco.casemix_proof import _dummies, _interval, _r, _slope, boot_weights
-from aco.market import MEASURES, YEARS
+from aco.market import COVERED, MEASURES, PRICES, YEARS
 
-COVERED = 0.90
 FOLDS, SPLITS, BOOT, SHUFFLES = 10, 10, 500, 10
 TEST_YEAR = max(YEARS)
 SMALL_PART = 0.10
@@ -256,32 +256,66 @@ def study(d: pl.DataFrame, measure: str) -> dict:
     }
 
 
+# Part 2's spending not already a case-mix outcome: per person, so noise shrinks with person-years.
+_SPEND = ("spend_inpatient_short_term", "spend_home_health", "spend_hospice")
+
+
 def tested(df: pl.DataFrame, years: tuple[int, ...]) -> pl.DataFrame:
     """The ACO-years the case-mix rules use."""
     d = features(df.filter(pl.col("performance_year").is_in(years)))
     # The county file counts every ED visit, so the ACO's total is the match.
-    return eligible(d.with_columns(pl.col("ed_visits").alias("y_ed_visits")))
+    return eligible(
+        d.with_columns(
+            pl.col("ed_visits").alias("y_ed_visits"),
+            *[pl.col(c).alias(f"y_{c}") for c in _SPEND],
+            *[pl.col("person_years").alias(f"n_{c}") for c in _SPEND],
+        )
+    )
+
+
+def with_market(d: pl.DataFrame, market: pl.DataFrame, year: int, market_year: int) -> pl.DataFrame:
+    """One year's ACO rows with the market from market_year, in place of any they had."""
+    had = [c for c in market.columns if c in d.columns and c not in ("aco_id", "performance_year")]
+    return (
+        d.filter(pl.col("performance_year") == year)
+        .drop(had)
+        .join(
+            market.filter(pl.col("performance_year") == market_year).drop("performance_year"),
+            on="aco_id",
+            how="inner",
+        )
+    )
+
+
+def _ratios_of(v: pl.Series, ok: np.ndarray) -> list[float | None]:
+    """Each value over the geometric mean of the covered ones; None where not covered."""
+    x = np.log(v.cast(pl.Float64).fill_null(np.nan).to_numpy())
+    mean = x[ok].mean() if ok.any() else np.nan
+    return [_r(np.exp(a - mean)) if k else None for a, k in zip(x, ok, strict=True)]
 
 
 def tables(
-    d: pl.DataFrame, market: pl.DataFrame, verdicts: dict, every: dict[int, list[str]]
+    d: pl.DataFrame,
+    market: pl.DataFrame,
+    verdicts: dict,
+    every: dict[int, list[str]],
+    expected: dict[str, dict[tuple[str, int], float]] | None = None,
 ) -> dict:
     """What the app may show, by year: each ACO's ratio to the typical ACO, and its counties' to the
-    typical ACO's counties. Geometric means, as in the test. every: all ACO ids in each year.
+    typical ACO's counties. Geometric means, as in the test, over the ACOs covered for that measure.
+    expected: part 2's expected rates, by measure, for the measures that passed. Prices go out for
+    every ACO shown: they are CMS's arithmetic, not a model. every: all ACO ids in each year.
     """
+    expected = expected or {}
     out = {}
     for year, ids in every.items():
         at = min(year, max(YEARS))
         rule = "may_lag" if at < year else "shown"
         names = [m for m in MEASURES if verdicts.get(m, {}).get(rule)]
         here = d.filter(pl.col("performance_year") == year)
-        both = here.join(
-            market.filter(pl.col("performance_year") == at).drop("performance_year"),
-            on="aco_id",
-            how="inner",
-        )
-        ok = [pl.col(f"covered_{m}") >= COVERED for m in names]
-        rows = both.filter(pl.all_horizontal(ok) if ok else pl.lit(True)).sort("aco_id")
+        both = with_market(d, market, year, at)
+        covered = [pl.col(f"covered_{m}").fill_null(0) >= COVERED for m in names]
+        rows = both.filter(pl.any_horizontal(covered) if covered else pl.lit(True)).sort("aco_id")
         rated, in_market = set(here["aco_id"]), set(both["aco_id"])
         shown = set(rows["aco_id"])
         why = {
@@ -293,20 +327,47 @@ def tables(
             for i in sorted(set(ids) - shown)
         }
 
-        def ratios(v: pl.Series) -> list[float]:
-            x = np.log(v.cast(pl.Float64).to_numpy())
-            return [_r(r) for r in np.exp(x - x.mean())]
+        def ok(name: str, rows: pl.DataFrame = rows) -> np.ndarray:
+            return (rows[f"covered_{name}"].fill_null(0) >= COVERED).to_numpy()
 
         out[str(year)] = {
             "market_year": at,
             "aco_id": rows["aco_id"].to_list(),
             "own_share": [_r(v) for v in rows["own_share"]],
             "measures": {
-                m: {"aco": ratios(rows[f"y_{m}"]), "market": ratios(rows[f"market_{m}"])}
+                m: {
+                    "aco": _ratios_of(rows[f"y_{m}"], ok(m)),
+                    "market": _ratios_of(rows[f"market_{m}"], ok(m)),
+                }
                 for m in names
+            },
+            "expected": {
+                m: [rates.get((a, year)) for a in rows["aco_id"]]
+                for m, rates in expected.items()
+                if m in names and any((a, year) in rates for a in rows["aco_id"])
+            },
+            "prices": {
+                k: [
+                    _r(p) if good else None
+                    for p, good in zip(rows[f"price_{k}"], ok(f"price_{k}"), strict=True)
+                ]
+                for k in PRICES
+                if f"price_{k}" in rows.columns
             },
             "missing": why,
         }
+    return out
+
+
+def expected_rates(df: pl.DataFrame, market: pl.DataFrame, proof: dict) -> dict:
+    """Part 2's expected rates for each measure whose model passed, PY2025 where it may lag."""
+    last = max(YEARS)
+    d = tested(df, YEARS).join(market, on=["aco_id", "performance_year"], how="inner")
+    later = with_market(tested(df, (last + 1,)), market, last + 1, last)
+    out = {}
+    for m, verdict in proof.get("expected", {}).items():
+        if verdict["shown"]:
+            out[m] = market_expected.expected(d, m, later if verdict["may_lag"] else None)
     return out
 
 
@@ -315,7 +376,8 @@ def export(df: pl.DataFrame, market: pl.DataFrame, proof: dict) -> dict:
     every = {
         y: df.filter(pl.col("performance_year") == y)["aco_id"].sort().to_list() for y in years
     }
-    return tables(tested(df, years), market, proof["measures"], every)
+    rates = expected_rates(df, market, proof)
+    return tables(tested(df, years), market, proof["measures"], every, rates)
 
 
 def run(df: pl.DataFrame, market: pl.DataFrame) -> dict:
@@ -327,5 +389,13 @@ def run(df: pl.DataFrame, market: pl.DataFrame) -> dict:
             q: _r(d["own_share"].quantile(p))
             for q, p in (("p5", 0.05), ("median", 0.5), ("p95", 0.95))
         },
-        "measures": {m: study(d, m) for m in MEASURES},
+        "measures": (measures := {m: study(d, m) for m in MEASURES}),
+        # Part 2: only for measures that passed part 1, and a year old only where those may lag.
+        "expected": {
+            m: market_expected.study(
+                d, m, with_market(d, market, max(YEARS), max(YEARS) - 1) if v["may_lag"] else None
+            )
+            for m, v in measures.items()
+            if v["shown"]
+        },
     }

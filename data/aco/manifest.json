@@ -34,7 +34,7 @@
   },
   "outputs": {
     "aco.parquet": "75bc2b421cf60479b050604607a1dccf7c8e615359a893d86e427ea614645d6c",
-    "aco_market.parquet": "a348fd1e81eed45187af3835312d809e616d3ee7ea21e1dd8eab8f698c726960",
+    "aco_market.parquet": "09c5e6ef09b72680008abf509703ae38b92f12d3a79cfc499c9b70ea8c3aa43e",
     "aco_year.parquet": "e83bf4986a4770bcdfaa7d8b61c85e9435cdbe09876a6ed5cac317e5de63cbc6",
     "county_spend.parquet": "2777da915aea2b68ab6df04ddb565d38d84faf87fa7035e21511935636395151",
     "json/2013.json": "c1630ec99718d297a73711ce0b782dfbce9e60cb1189243c4ebd2e25a5c9a365",
