@@ -162,6 +162,36 @@ def schedule(events: list[dict]) -> dict:
     return {"played": played, "upcoming": upcoming}
 
 
+def played_numbers(played: list[list], rows: list[dict]) -> dict:
+    """Which of his team's regular-season games each player played, by game number (each team's
+    results in date order, as in `played`), written as runs ("1-12,15"): the forecast reads who
+    sat from it."""
+    from nba.games_missed_export import runs
+
+    number: dict[tuple[str, str], int] = {}
+    games: dict[str, int] = defaultdict(int)
+    for d, home, away, *_ in played:
+        for team in (home, away):
+            games[team] += 1
+            number[(d, team)] = games[team]
+    seen: dict[str, dict[str, set[int]]] = defaultdict(lambda: defaultdict(set))
+    names: dict[str, str] = {}
+    for r in rows:
+        n = number.get((r["date"], r["team"]))
+        if r["game_type"] != "regular" or r["is_dnp"] or n is None:
+            continue
+        seen[r["team"]][r["espn_id"]].add(n)
+        names[r["espn_id"]] = r["name"]
+    return {
+        "games": dict(sorted(games.items())),
+        "played": {
+            t: {pid: runs(sorted(ns)) for pid, ns in sorted(ps.items(), key=lambda kv: int(kv[0]))}
+            for t, ps in sorted(seen.items())
+        },
+        "names": dict(sorted(names.items(), key=lambda kv: int(kv[0]))),
+    }
+
+
 def _sentence(s: str) -> str:
     return s[:1].upper() + s[1:].lower()
 
@@ -483,6 +513,8 @@ def collect(through: date, *, refresh_schedule: bool = False) -> dict:
 GAMES_OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "season_games.json"
 #: Committed: who is out and until when, for the forecast. Facts only, not ESPN's write-ups.
 INJURIES_OUT = GAMES_OUT.with_name("injuries.json")
+#: Committed: which games each player played, so the forecast knows who was out on any date.
+PLAYED_OUT = GAMES_OUT.with_name("season_played.json")
 
 
 def injury_facts(season: dict) -> dict:
@@ -544,6 +576,20 @@ def main(argv: list[str]) -> None:
         + "\n"
     )
     INJURIES_OUT.write_text(json.dumps(injury_facts(season), indent=1) + "\n")
+    PLAYED_OUT.write_text(
+        json.dumps(
+            {
+                "source": SOURCE,
+                "sourceUrl": BASE,
+                "season": season["season"],
+                "asOf": season["asOf"],
+                "note": "Game numbers are each team's results in season_games.json order, from 1.",
+                **played_numbers(sched["played"], season["rows"]),
+            },
+            separators=(",", ":"),
+        )
+        + "\n"
+    )
     print(
         f"wrote {season['games']} games, {len(season['rows'])} player rows and "
         f"{len(season['injuries'])} injuries for {season['season']} through {season['asOf']} "

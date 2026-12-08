@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "snapshot": "tsx --conditions=react-server scripts/snapshot-forecast.ts"
+    "snapshot": "tsx --conditions=react-server scripts/snapshot-forecast.ts",
+    "eval": "tsx --conditions=react-server scripts/eval-tables.ts"
   },
   "dependencies": {
     "@dwl/cba-rules": "workspace:*",

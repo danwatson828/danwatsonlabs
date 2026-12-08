@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  absenceSteps,
   driftBetweenHalves,
+  fitAbsenceCost,
   fitLinear,
   homeEdge,
   normalCdf,
   records,
+  rotationLoss,
   rotationShift,
   simulateRest,
   splitAt,
@@ -482,5 +485,98 @@ describe("absences", () => {
     const half = run([{ code: "A", until: "2026-12-15", delta: -6 }]);
     expect(half).toBeGreaterThan(all);
     expect(half).toBeLessThan(run());
+  });
+});
+
+// docs/evals/season-sim-v1.md, "Injuries": who sat costs a team the drop in its top-8 projected
+// Game Score, and the cost per point is fitted on real margins, not borrowed from trades.
+describe("rotationLoss and absenceSteps: players out together cost what they cost together", () => {
+  const roster = [20, 15, 12, 10, 9, 8, 7, 6, 5, 4].map((gs, i) => ({ key: `p${i}`, gs }));
+
+  it("loses a player's Game Score and gains the next man in", () => {
+    expect(rotationLoss(roster, new Set(["p0"]))).toBe(87 - 72);
+    expect(rotationLoss(roster, new Set(["p9"]))).toBe(0);
+    expect(rotationLoss(roster, new Set(["p0", "p1"]))).toBe(87 - 61);
+  });
+
+  it("charges two starters out at once for both, more than each alone", () => {
+    const steps = absenceSteps(
+      "A",
+      roster,
+      [
+        { key: "p0", until: "2027-01-10" },
+        { key: "p1", until: "2027-01-10" },
+      ],
+      1,
+    );
+    const together = steps.reduce((a, s) => a + s.delta, 0);
+    const alone = rotationLoss(roster, new Set(["p0"])) + rotationLoss(roster, new Set(["p1"]));
+    expect(together).toBe(-26);
+    expect(together).toBeLessThan(-alone); // 15 + 10 alone: the 9th and 10th men both come in
+  });
+
+  it("charges each stretch for who is still out in it", () => {
+    const steps = absenceSteps(
+      "A",
+      roster,
+      [
+        { key: "p1", until: "2026-12-20" },
+        { key: "p0", until: "2027-01-10" },
+      ],
+      0.5,
+    );
+    const on = (d: string) => steps.reduce((a, s) => (d < s.until ? a + s.delta : a), 0);
+    expect(on("2026-12-10")).toBeCloseTo(-26 * 0.5, 10); // both out
+    expect(on("2026-12-25")).toBeCloseTo(-15 * 0.5, 10); // only p0
+    expect(on("2027-01-15")).toBe(0);
+  });
+});
+
+describe("srs with absences, and fitAbsenceCost", () => {
+  // Three teams, every pairing home and away many times, margins built exactly from known
+  // ratings, a 2-point home edge and 0.4 points per point of Game Score lost.
+  const truth = new Map([
+    ["A", 4],
+    ["B", 0],
+    ["C", -4],
+  ]);
+  const beta = 0.4;
+  const games: Played[] = [];
+  const lost: number[] = [];
+  let k = 0;
+  for (let rep = 0; rep < 30; rep++)
+    for (const h of truth.keys())
+      for (const a of truth.keys()) {
+        if (h === a) continue;
+        const d = ((k * 7) % 11) - 5; // home lost minus away lost, -5..5
+        const margin = truth.get(h)! - truth.get(a)! + 2 - beta * d;
+        games.push([`2026-11-${String(1 + (k % 28)).padStart(2, "0")}`, h, a, 100 + margin, 100]);
+        lost.push(d);
+        k++;
+      }
+
+  it("without the absences, the ratings are off; with them, exact", () => {
+    const plain = srs(games, 2);
+    const fixed = srs(
+      games,
+      2,
+      1000,
+      lost.map((d) => -beta * d),
+    );
+    for (const [c, r] of truth) expect(fixed.get(c)!).toBeCloseTo(r, 6);
+    expect([...truth].some(([c, r]) => Math.abs(plain.get(c)! - r) > 0.01)).toBe(true);
+  });
+
+  it("recovers the cost per point of Game Score from the margins", () => {
+    const fit = fitAbsenceCost([{ played: games, lost, edge: 2 }]);
+    expect(fit.perGs).toBeCloseTo(beta, 4);
+    expect(fit.n).toBe(games.length);
+  });
+
+  it("finds no cost when absences don't move margins", () => {
+    const flat = games.map(
+      ([d, h, a]) => [d, h, a, 100 + truth.get(h)! - truth.get(a)! + 2, 100] as Played,
+    );
+    expect(fitAbsenceCost([{ played: flat, lost, edge: 2 }]).perGs).toBeCloseTo(0, 6);
   });
 });
