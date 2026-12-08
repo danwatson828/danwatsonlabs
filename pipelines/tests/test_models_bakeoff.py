@@ -26,22 +26,42 @@ TS_PLAYERS = {
 # The app's ridge projection (ridge.ts), per season: the same table ridge.test.ts checks the
 # TypeScript against.
 TS_RIDGE = {
-    2016: 1.8058,
-    2017: 1.8292,
-    2018: 1.7483,
-    2019: 1.8913,
-    2020: 1.9161,
-    2021: 1.7493,
-    2022: 1.7761,
-    2023: 1.7210,
-    2024: 1.6693,
-    2025: 1.9918,
+    2004: 1.9640,
+    2005: 1.9571,
+    2006: 1.8949,
+    2007: 1.8302,
+    2008: 1.7203,
+    2009: 1.7894,
+    2010: 1.8811,
+    2011: 1.7236,
+    2012: 1.6665,
+    2013: 1.8531,
+    2014: 1.5736,
+    2015: 1.6870,
+    2016: 1.7650,
+    2017: 1.7818,
+    2018: 1.7105,
+    2019: 1.8683,
+    2020: 1.8999,
+    2021: 1.7362,
+    2022: 1.7556,
+    2023: 1.7236,
+    2024: 1.6755,
+    2025: 1.9870,
 }
 
 # MAE in wins of the app's season forecast replayed at each checkpoint (games played per team),
 # as the trade hub's /lab page shows it to one decimal (docs/evals/season-sim-v1.md). The app
-# averages 400 simulated runs; this is the exact expectation, so allow the rounding.
-TS_REPLAY = {0: 7.6, 10: 6.1, 20: 5.4, 30: 4.6, 41: 3.8, 60: 2.3}
+# averages 400 simulated runs; this is the exact expectation, so allow the rounding. From 2016-17
+# the app also takes off who sat out each game, which this mirror doesn't, so it can sit a
+# few hundredths away.
+TS_REPLAY = {0: 7.4, 10: 5.8, 20: 5.0, 30: 4.3, 41: 3.5, 60: 2.2}
+
+# The forecast's fitted spreads for 2026-27 in apps/trades/lib/season.ts: one game's margin
+# (MODEL.gameSd), who wins one game (MODEL.winSd), and the luck in a final rating that the prior's
+# uncertainty leaves out (PRIOR_SD² − PRIOR_STRENGTH_SD²). The prior's miss itself differs here in
+# the third decimal, because the roster strengths are rebuilt from the box scores.
+TS_SPREADS_2026 = {"game_sd": 13.709165, "win_sd": 12.589785, "luck": 1.86358}
 
 
 @pytest.fixture(scope="module")
@@ -78,6 +98,25 @@ def test_season_forecast_matches_the_app(season_rows):
         assert got[at] == pytest.approx(mae, abs=0.06), at
 
 
+def test_spreads_match_the_app():
+    assert teams.game_sd_before(2026) == pytest.approx(TS_SPREADS_2026["game_sd"], abs=1e-5)
+    assert teams.win_sd_before(2026) == pytest.approx(TS_SPREADS_2026["win_sd"], abs=1e-4)
+    pts = teams.prior_points()
+    train = pts[(pts.season < 2026) & ~pts.season.isin(teams.SHORT)].dropna(subset=["last_srs"])
+    luck = np.mean([teams.rating_noise(s) for s in train.season])
+    assert luck == pytest.approx(TS_SPREADS_2026["luck"], abs=1e-4)
+
+
+def test_win_sd_is_recovered_and_under_the_margin_spread():
+    # Winners drawn at a spread of 11 give back about 11 (player-model's fitWinSd test).
+    rng = np.random.default_rng(7)
+    gaps = rng.uniform(-20, 20, 20_000)
+    won = rng.uniform(size=gaps.size) < teams.phi(gaps / 11)
+    assert teams.fit_win_sd(gaps, won) == pytest.approx(11, abs=0.4)
+    # Real seasons: who won is surer than the margins say.
+    assert teams.win_sd_before(2026) < teams.game_sd_before(2026) - 0.5
+
+
 def test_draft_curve_matches_the_app():
     # draft.test.ts: the log-slot line misses by 7.748 Game Score-seasons out of sample.
     r = draft.run()
@@ -111,6 +150,20 @@ def test_models_never_train_on_the_season_they_predict():
     )
     assert len(seen) == 8
     assert all(last < t[0] and len(t) == 1 for last, t in seen)
+
+
+def test_a_season_is_scored_once_there_are_two_to_train_on():
+    # Tuned learners hold the latest training season out: with one, they'd fit on nothing.
+    seen = []
+
+    def spy(train, test):
+        seen.append(test.season.iloc[0])
+        return np.zeros(len(test))
+
+    rolling_origin(
+        _toy(), [Model("spy", "baseline", spy)], truth="y", test_seasons=range(2011, 2020)
+    )
+    assert seen == list(range(2012, 2020))
 
 
 def test_k_ahead_targets_train_only_on_outcomes_known_at_forecast_time():

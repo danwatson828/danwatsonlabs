@@ -19,6 +19,7 @@ import {
   GAME_SPREAD,
   HOME_EDGE,
   PER_GS,
+  REPLAY_SEASONS,
   SEASON,
 } from "@/lib/season";
 import { draftSummary, portfolio } from "@/lib/draft";
@@ -200,9 +201,10 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <SeedOdds seeds={f.seeds} />
                   <p className="text-footer text-muted-foreground">
                     Darkest bars: the likely range (half of seasons). Lighter: 8 in 10. Triangle:
-                    the preseason roster projection ({b.preseason.p50}). Replayed on six past
-                    seasons from {near.at} games in, final wins missed by {one(near.model)} on
-                    average and 8-in-10 ranges held {pct(near.coverage)} of the time.{" "}
+                    the preseason roster projection ({b.preseason.p50}). Replayed on{" "}
+                    {REPLAY_SEASONS.length} past seasons from {near.at} games in, final wins missed
+                    by {one(near.model)} on average and 8-in-10 ranges held {pct(near.coverage)} of
+                    the time.{" "}
                     <Link href="/lab#forecast" className="underline">
                       How it&apos;s checked
                     </Link>

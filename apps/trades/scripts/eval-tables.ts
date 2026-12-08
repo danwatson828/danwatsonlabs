@@ -20,7 +20,9 @@ import {
   POSTSEASON_BACKTEST,
   PRIOR_COEF,
   PRIOR_R2,
+  MODEL,
   PRIOR_SD,
+  PRIOR_STRENGTH_SD,
   RELIABILITY,
   REPLAY_SEASONS,
   ROTATION_CHECK,
@@ -56,9 +58,11 @@ say(`## Model`);
 say();
 say(
   `- Prior: final rating ≈ ${f(PRIOR_COEF[1]!, 2)} × centered top-8 Game Score + ` +
-    `${f(PRIOR_COEF[2]!, 2)} × last season's rating; R² ${f(PRIOR_R2, 2)}, residual ±${f(PRIOR_SD)}.`,
+    `${f(PRIOR_COEF[2]!, 2)} × last season's rating; R² ${f(PRIOR_R2, 2)}, residual ±${f(PRIOR_SD)}, ±${f(PRIOR_STRENGTH_SD)} less the luck in a final rating.`,
 );
-say(`- One game's spread ${f(GAME_SPREAD)}; home edge ${f(HOME_EDGE, 2)}; drift ±${f(DRIFT)}.`);
+say(
+  `- One game's margin spread ${f(GAME_SPREAD)}; who wins one game ${f(MODEL.winSd ?? GAME_SPREAD)}; home edge ${f(HOME_EDGE, 2)}; drift ±${f(DRIFT)}.`,
+);
 say(
   `- Trade slope ${f(PER_GS, 2)} rating points per point of Game Score; one projection's miss ±${f(PLAYER_SD)}.`,
 );

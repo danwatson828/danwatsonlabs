@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { rng } from "./sim";
 import {
   absenceSteps,
   driftBetweenHalves,
   fitAbsenceCost,
   fitLinear,
+  fitWinSd,
   homeEdge,
   normalCdf,
   records,
@@ -14,6 +16,7 @@ import {
   srs,
   updateStrength,
   winProbability,
+  winSpread,
   type Fixture,
   type Played,
   type SeasonModel,
@@ -110,6 +113,54 @@ describe("winProbability", () => {
   it("gives the home team its edge and is symmetric", () => {
     expect(winProbability(0, 0, 3, 12)).toBeCloseTo(normalCdf(3 / 12), 10);
     expect(winProbability(4, 1, 0, 12) + winProbability(1, 4, 0, 12)).toBeCloseTo(1, 10);
+  });
+});
+
+// Who wins one game: a probit fit of each winner on the rating gap, P(home) = Φ(gap / s), after
+// Stern (1991), "On the Probability of Winning a Football Game", The American Statistician
+// 45(3), 179-183, where the margin is normal around the spread. Here s is fitted on winners.
+describe("fitWinSd", () => {
+  const draws = (seed: number, n: number) => {
+    const rand = rng(seed);
+    const normal = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+    return Array.from({ length: n }, () => ({ gap: 40 * rand() - 20, z: normal(), u: rand() }));
+  };
+
+  it("recovers the spread the winners were drawn with", () => {
+    const g = draws(7, 20_000);
+    const s = fitWinSd(
+      g.map((x) => x.gap),
+      g.map((x) => x.u < normalCdf(x.gap / 11)),
+    );
+    expect(Math.abs(s - 11)).toBeLessThan(0.4);
+  });
+
+  it("comes out under the margin spread when blowouts widen margins but not who wins", () => {
+    const g = draws(11, 20_000);
+    const margins = g.map(({ gap, z }) => {
+      const m = gap + 10 * z;
+      return Math.abs(m) > 15 ? m + 10 * Math.sign(m) : m;
+    });
+    const marginSd = Math.sqrt(
+      margins.reduce((a, m, i) => a + (m - g[i]!.gap) ** 2, 0) / margins.length,
+    );
+    const s = fitWinSd(
+      g.map((x) => x.gap),
+      margins.map((m) => m > 0),
+    );
+    expect(marginSd).toBeGreaterThan(12);
+    expect(Math.abs(s - 10)).toBeLessThan(0.4);
+  });
+
+  it("stays at its floor when the favorite always wins", () => {
+    expect(fitWinSd([5, -3, 8], [true, false, true])).toBeCloseTo(4, 4);
+  });
+});
+
+describe("winSpread", () => {
+  it("uses the fitted who-wins spread, else the margin spread", () => {
+    expect(winSpread({ gameSd: 13, winSd: 11 })).toBe(11);
+    expect(winSpread({ gameSd: 13 })).toBe(13);
   });
 });
 

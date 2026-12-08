@@ -61,7 +61,9 @@ def rolling_origin(
     for t in test_seasons:
         test = df[df[season] == t]
         train = df[df[season] <= known(t)]
-        if test.empty or train.empty:
+        # Tuned learners hold the latest training season out, so a season is scored once there
+        # are two to train on.
+        if test.empty or train[season].nunique() < 2:
             continue
         assert train[season].max() < t, "training rows must come before the test season"
         part = test.copy()

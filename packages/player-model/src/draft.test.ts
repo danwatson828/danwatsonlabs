@@ -353,7 +353,8 @@ describe("backtestCarryover on 2013-14 to 2025-26", () => {
       margin: number;
     }[]
   )
-    .filter((r) => r.gp > 0 && exp.has(`${r.abbreviation}-${r.season}`))
+    // From 2013-14, as the app fits it (experience.ts): draft records start in 2003.
+    .filter((r) => r.season >= 2013 && r.gp > 0 && exp.has(`${r.abbreviation}-${r.season}`))
     .map((r) => ({
       team: r.abbreviation,
       season: r.season,
