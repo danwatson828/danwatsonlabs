@@ -240,11 +240,11 @@ Coverage also varies by player within an era. Rebounds are recorded in 8% of Geo
 
 ### Confidence tags
 
-| Tag           | Rule                                                                                                                         | Card says (example)                                                   |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Solid**     | Every rating has _w_ ≥ 0.8, and every body field is `db` or `curated` with a source.                                         | "Data: solid."                                                        |
-| **Some gaps** | At least one rating has _w_ < 0.8 or a body field is estimated, but `finishing`, `midrange`, height and weight are measured. | "Data: some gaps. Steals and blocks weren't recorded before 1973-74." |
-| **Thin**      | `finishing` or `midrange` has _w_ < 0.5, or three or more ratings are mostly imputed.                                        | "Data: thin. 1950s box scores rarely recorded rebounds or minutes."   |
+| Tag           | Rule                                                                                                                          | Card says (example)                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Solid**     | Every rating has _w_ ≥ 0.8, and height and weight are `db`. (Wingspan and athletic estimates show in the data range instead.) | "Data: solid."                                                        |
+| **Some gaps** | At least one rating has _w_ < 0.8 or a body field is estimated, but `finishing`, `midrange`, height and weight are measured.  | "Data: some gaps. Steals and blocks weren't recorded before 1973-74." |
+| **Thin**      | `finishing` or `midrange` has _w_ < 0.5, or three or more ratings are mostly imputed.                                         | "Data: thin. 1950s box scores rarely recorded rebounds or minutes."   |
 
 A tag belongs to a window, so a player's peak and career can differ. A matchup takes the weaker of its two tags. The [data range](#data-range) shows what the tag means in win probability.
 

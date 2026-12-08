@@ -1,0 +1,291 @@
+import json
+import math
+import random
+
+import duckdb
+import pytest
+
+from nba.gameto11_export import (
+    MOVES,
+    assign_slugs,
+    blend_weight,
+    confidence,
+    era_for,
+    estimated_reach,
+    export,
+    infer_position,
+    peak_window,
+    pin_three,
+    read_curated,
+    read_teams,
+    season_rates,
+    shrink_three,
+    team_for,
+    weighted_mean_sd,
+)
+
+
+def season(**kw):
+    """One player-season's sums, every stat recorded in every game, with minutes."""
+    s = {
+        "player_id": 1,
+        "season": 2000,
+        "g": 80,
+        "min": 2400.0,
+        "g_min": 80,
+        "pts": 1600.0,
+        "fgm_fga": 600.0,
+        "ftm_fta": 300.0,
+        "fta_fga": 400.0,
+        "fg3a_fga": 100.0,
+        "fg3m_fga": 35.0,
+        "tov_den": 2000.0,
+        "fga": 1300.0,
+        "g_fga": 80,
+        "fta": 400.0,
+        "g_fta": 80,
+        "fg3a": 100.0,
+        "g_fg3a": 80,
+        "fg3m": 35.0,
+        "tov": 200.0,
+        "g_tov": 80,
+        "usage": 1476.0,
+    }
+    for stat, total in (("oreb", 100), ("dreb", 300), ("stl", 90), ("blk", 40), ("pf", 200)):
+        s.update(
+            {
+                stat: float(total),
+                f"g_{stat}": 80,
+                f"{stat}_m": float(total),
+                f"min_{stat}": 2400.0,
+                f"g_m_{stat}": 80,
+            }
+        )
+    s.update({"g_usage": 80, "usage_m": 1476.0, "min_usage": 2400.0, "g_m_usage": 80})
+    s.update(kw)
+    return s
+
+
+def test_rates_use_only_recorded_games():
+    r = season_rates(season())
+    assert r["two_pct"] == pytest.approx(((600 - 35) / (1300 - 100), 1200))
+    assert r["ft_pct"] == pytest.approx((300 / 400, 400))
+    assert r["stl"] == pytest.approx((36 * 90 / 2400, 80))
+    # Steals not recorded: no rate at all, never a zero.
+    assert (
+        season_rates(season(stl=0.0, g_stl=0, stl_m=None, min_stl=None, g_m_stl=0))["stl"] is None
+    )
+
+
+def test_rates_fall_back_to_per_game_without_minutes():
+    r = season_rates(season(g_m_blk=10, min_blk=300.0, blk_m=5.0))
+    assert r["blk"] == pytest.approx((40 / 80, 80))
+
+
+def test_no_three_point_rate_before_the_line():
+    assert season_rates(season(season=1975, fg3a=None, fg3m=None))["three"] is None
+
+
+def test_weighted_mean_and_sd():
+    mean, sd = weighted_mean_sd([(1.0, 1), (3.0, 1), (1.0, 1), (3.0, 1), (2.0, 2)])
+    assert mean == pytest.approx(2.0)
+    assert sd == pytest.approx(math.sqrt(4 / 6))
+    assert weighted_mean_sd([(1.0, 1)] * 4) is None  # too few peers
+
+
+def test_blend_and_shrink():
+    assert blend_weight(0, 25) == 0
+    assert blend_weight(25, 25) == 0.5
+    assert shrink_three(0, 0, 0.35) == pytest.approx(0.35)
+    assert shrink_three(450, 1000, 0.35, k=300) == pytest.approx((450 + 105) / 1300)
+
+
+def test_peak_is_the_best_three_consecutive_seasons():
+    ss = [
+        {"season": 1990 + i, "z": {"gmsc": z}, "min": 2000, "g_min": 80, "g": 80}
+        for i, z in enumerate([0, 1, 2, 2.5, 2, 0])
+    ]
+    assert [s["season"] for s in peak_window(ss)] == [1992, 1993, 1994]
+    assert peak_window(ss[:2]) == ss[:2]
+
+
+def test_confidence_rules():
+    body = {"heightIn": {"src": "db"}, "weightLb": {"src": "db"}}
+    good = {k: {"w": 0.9} for k in ("finishing", "midrange", "three", "hands")}
+    assert confidence(good, body) == "solid"
+    assert confidence({**good, "three": {"w": 0.6}}, body) == "some-gaps"
+    assert confidence(good, {**body, "heightIn": {"src": "imputed"}}) == "some-gaps"
+    assert confidence({**good, "midrange": {"w": 0.4}}, body) == "thin"
+    three_low = {**good, "three": {"w": 0.1}, "hands": {"w": 0.1}, "x": {"w": 0.2}}
+    assert confidence(three_low, body) == "thin"
+
+
+def test_slugs_add_the_debut_season_on_a_clash():
+    players = [
+        {"player_id": 1, "name": "Bobby Jones", "debut": 1974},
+        {"player_id": 2, "name": "Bobby Jones", "debut": 2006},
+        {"player_id": 3, "name": "Nikola Jokić", "debut": 2015},
+        {"player_id": 4, "name": "Michael Jordan", "debut": 1984},
+    ]
+    slugs = assign_slugs(players, {"Michael Jordan": {"slug": "jordan"}})
+    assert slugs == {1: "bobby-jones-1974", 2: "bobby-jones-2006", 3: "nikola-jokic", 4: "jordan"}
+
+
+def test_small_helpers():
+    assert infer_position(None, 74) == "G" and infer_position(None, 84) == "C"
+    assert infer_position("F-C", 74) == "F-C"
+    assert era_for(1950) == "before-the-shot-clock" and era_for(1990) == "three-point-line"
+    assert 100 < estimated_reach(78, 82) < 108
+    mix = pin_three({"rim": 0.3, "post": 0.1, "floater": 0.1, "mid": 0.3, "three": 0.2}, 0.4)
+    assert mix["three"] == pytest.approx(0.4, abs=0.02)
+    assert sum(mix.values()) == pytest.approx(1, abs=0.005)
+
+
+def test_curated_file_is_valid():
+    curated = read_curated()
+    assert len({c["slug"] for c in curated.values()}) == len(curated)
+    for name, c in curated.items():
+        assert c["source"], name
+        assert sum(c["shotMix"].values()) == pytest.approx(1, abs=0.011), name
+        assert len(c["signatureMoves"]) <= 3
+        for m in c["signatureMoves"]:
+            assert m["move"] in MOVES and m["label"], name
+        for v in c["athletic"].values():
+            assert 0 <= v <= 100
+    # Only Scalabrine has the factor (model spec, section 5).
+    assert [n for n, c in curated.items() if c["scalabrineFactor"]] == ["Brian Scalabrine"]
+
+
+def test_teams_file_is_valid():
+    teams = read_teams()
+    by_franchise = {}
+    for t in teams:
+        assert t["primary"].startswith("#") and len(t["primary"]) == 7
+        by_franchise.setdefault(t["franchise"], []).append((t["from_season"], t["to_season"]))
+    for spans in by_franchise.values():
+        spans.sort()
+        for (_, end), (start, _) in zip(spans, spans[1:], strict=False):
+            assert start == end + 1  # no gaps or overlaps between names
+    assert team_for(teams, "GSW", 1962)["name"] == "San Francisco Warriors"
+    assert team_for(teams, "OKC", 1990)["name"] == "Seattle SuperSonics"
+
+
+@pytest.fixture
+def tiny_db():
+    """A made-up league: 40 players over six seasons, every stat recorded from 1980 on."""
+    rnd = random.Random(7)
+    con = duckdb.connect(":memory:")
+    con.execute("CREATE TABLE v_teams (team_id INT, abbreviation TEXT)")
+    con.execute("INSERT INTO v_teams VALUES (1, 'BOS'), (2, 'LAL')")
+    con.execute(
+        "CREATE TABLE v_players (player_id INT, full_name TEXT, position TEXT,"
+        " height_inches INT, weight_lbs INT, jersey_number TEXT)"
+    )
+    con.execute(
+        "CREATE TABLE v_player_games (player_id INT, season INT, game_type TEXT, is_dnp BOOL,"
+        " team_id INT, minutes_recorded BOOL, minutes_played DOUBLE, pts INT, fgm INT, fga INT,"
+        " ftm INT, fta INT, fg3m INT, fg3a INT, reb INT, ast INT, pf INT, oreb INT, dreb INT,"
+        " stl INT, blk INT, turnover INT)"
+    )
+    rows = []
+    for pid in range(1, 41):
+        h = 72 + pid % 14
+        con.execute(
+            "INSERT INTO v_players VALUES (?, ?, ?, ?, ?, ?)",
+            [
+                pid,
+                f"Player {pid}",
+                "G" if h < 77 else "F" if h < 82 else "C",
+                h,
+                180 + 4 * (h - 72),
+                str(pid),
+            ],
+        )
+        skill = rnd.gauss(0, 1)
+        for season in range(1976, 1982):
+            for _ in range(60):
+                fga = max(1, int(rnd.gauss(12 + 2 * skill, 3)))
+                fgm = sum(rnd.random() < 0.45 + 0.03 * skill for _ in range(fga))
+                fta = rnd.randint(0, 8)
+                ftm = sum(rnd.random() < 0.75 for _ in range(fta))
+                fg3a = rnd.randint(0, 3) if season >= 1979 else None
+                fg3m = sum(rnd.random() < 0.33 for _ in range(fg3a)) if fg3a is not None else None
+                oreb, dreb = rnd.randint(0, 4), rnd.randint(0, 8)
+                split = season >= 1980
+                rows.append(
+                    (
+                        pid,
+                        season,
+                        "regular",
+                        False,
+                        1 + pid % 2,
+                        True,
+                        30.0,
+                        2 * fgm + ftm + (fg3m or 0),
+                        fgm,
+                        fga,
+                        ftm,
+                        fta,
+                        fg3m,
+                        fg3a,
+                        oreb + dreb,
+                        rnd.randint(0, 8),
+                        rnd.randint(0, 5),
+                        oreb if split else None,
+                        dreb if split else None,
+                        rnd.randint(0, 3) if split else None,
+                        rnd.randint(0, 2) if split else None,
+                        rnd.randint(0, 4) if split else None,
+                    )
+                )
+    con.executemany(f"INSERT INTO v_player_games VALUES ({', '.join('?' * 22)})", rows)
+    return con
+
+
+def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
+    import nba.gameto11_export as ex
+
+    monkeypatch.setattr(ex, "POOL_GAMES", 200)
+    curated = {
+        "Player 3": {
+            **next(iter(read_curated().values())),
+            "slug": "three",
+            "aliases": ["p3"],
+            "scalabrineFactor": 0,
+        }
+    }
+    meta = export(
+        tiny_db, tmp_path / "a", "f" * 64, "2026-12-08", curated=curated, teams=read_teams()
+    )
+    assert meta["players"] == 40
+    index = json.loads((tmp_path / "a" / "index.json").read_text())
+    assert index["dataVersion"] == "2026-12-08.ffffff"
+    assert {e["slug"] for e in index["index"]} >= {"three", "player-1"}
+    p = json.loads((tmp_path / "a" / "players" / "player-1.json").read_text())
+    for window in ("peak", "career"):
+        r = p[window]["ratings"]
+        assert set(r) == {
+            "finishing",
+            "midrange",
+            "three",
+            "creation",
+            "ballSecurity",
+            "offReb",
+            "defReb",
+            "hands",
+            "rimProtection",
+            "onBallDefense",
+            "foulDraw",
+            "foulProne",
+        }
+        assert all(set(v) == {"z", "sd", "w", "src"} for v in r.values())
+    assert len(p["peak"]["seasons"]) == 2 and p["peak"]["seasons"][1] - p["peak"]["seasons"][0] == 2
+    # Steals weren't recorded before 1980, so a 1976-81 career leans on the imputation.
+    assert p["career"]["coverage"]["stl"] == pytest.approx(2 / 6, abs=0.01)
+    assert p["career"]["ratings"]["hands"]["w"] < 0.9
+    assert json.loads((tmp_path / "a" / "players" / "three.json").read_text())["featured"] is True
+
+    # Same database, same output, byte for byte.
+    export(tiny_db, tmp_path / "b", "f" * 64, "2026-12-08", curated=curated, teams=read_teams())
+    for f in (tmp_path / "a" / "players").iterdir():
+        assert f.read_bytes() == (tmp_path / "b" / "players" / f.name).read_bytes()

@@ -1,0 +1,57 @@
+franchise,from_season,to_season,city,name,primary,secondary,colors_note
+ATL,1949,1950,Tri-Cities,Blackhawks,#E03A3E,#C1D32F,today's colors
+ATL,1951,1954,Milwaukee,Hawks,#E03A3E,#C1D32F,today's colors
+ATL,1955,1967,St. Louis,Hawks,#E03A3E,#C1D32F,today's colors
+ATL,1968,,Atlanta,Hawks,#E03A3E,#C1D32F,
+BOS,1946,,Boston,Celtics,#007A33,#BA9653,
+BKN,1976,1976,New York,Nets,#000000,#FFFFFF,today's colors
+BKN,1977,2011,New Jersey,Nets,#002A60,#CD1041,
+BKN,2012,,Brooklyn,Nets,#000000,#FFFFFF,
+CHA,2004,2013,Charlotte,Bobcats,#F26532,#2C5234,
+CHA,2014,,Charlotte,Hornets,#1D1160,#00788C,
+CHI,1966,,Chicago,Bulls,#CE1141,#000000,
+CLE,1970,,Cleveland,Cavaliers,#860038,#FDBB30,
+DAL,1980,,Dallas,Mavericks,#00538C,#B8C4CA,
+DEN,1976,,Denver,Nuggets,#0E2240,#FEC524,
+DET,1948,1956,Fort Wayne,Pistons,#C8102E,#1D42BA,today's colors
+DET,1957,,Detroit,Pistons,#C8102E,#1D42BA,
+GSW,1946,1961,Philadelphia,Warriors,#1D428A,#FFC72C,today's colors
+GSW,1962,1970,San Francisco,Warriors,#1D428A,#FFC72C,today's colors
+GSW,1971,,Golden State,Warriors,#1D428A,#FFC72C,
+HOU,1967,1970,San Diego,Rockets,#CE1141,#000000,today's colors
+HOU,1971,,Houston,Rockets,#CE1141,#000000,
+IND,1976,,Indiana,Pacers,#002D62,#FDBB30,
+LAC,1970,1977,Buffalo,Braves,#C8102E,#1D428A,today's colors
+LAC,1978,1983,San Diego,Clippers,#C8102E,#1D428A,today's colors
+LAC,1984,,Los Angeles,Clippers,#C8102E,#1D428A,
+LAL,1948,1959,Minneapolis,Lakers,#552583,#FDB927,today's colors
+LAL,1960,,Los Angeles,Lakers,#552583,#FDB927,
+MEM,1995,2000,Vancouver,Grizzlies,#00B2A9,#E43C40,
+MEM,2001,,Memphis,Grizzlies,#5D76A9,#12173F,
+MIA,1988,,Miami,Heat,#98002E,#F9A01B,
+MIL,1968,,Milwaukee,Bucks,#00471B,#EEE1C6,
+MIN,1989,,Minnesota,Timberwolves,#0C2340,#236192,
+NOP,2002,2012,New Orleans,Hornets,#00778B,#280071,
+NOP,2013,,New Orleans,Pelicans,#0C2340,#C8102E,
+NYK,1946,,New York,Knicks,#006BB6,#F58426,
+OKC,1967,2007,Seattle,SuperSonics,#00653A,#FFC200,
+OKC,2008,,Oklahoma City,Thunder,#007AC1,#EF3B24,
+ORL,1989,,Orlando,Magic,#0077C0,#C4CED4,
+PHI,1949,1962,Syracuse,Nationals,#006BB6,#ED174C,today's colors
+PHI,1963,,Philadelphia,76ers,#006BB6,#ED174C,
+PHX,1968,,Phoenix,Suns,#1D1160,#E56020,
+POR,1970,,Portland,Trail Blazers,#E03A3E,#000000,
+SAC,1948,1956,Rochester,Royals,#5A2D81,#63727A,today's colors
+SAC,1957,1971,Cincinnati,Royals,#5A2D81,#63727A,today's colors
+SAC,1972,1984,Kansas City,Kings,#5A2D81,#63727A,today's colors
+SAC,1985,,Sacramento,Kings,#5A2D81,#63727A,
+SAS,1976,,San Antonio,Spurs,#C4CED4,#000000,
+TOR,1995,,Toronto,Raptors,#CE1141,#000000,
+UTA,1974,1978,New Orleans,Jazz,#002B5C,#F9A01B,today's colors
+UTA,1979,,Utah,Jazz,#002B5C,#F9A01B,
+WAS,1961,1961,Chicago,Packers,#002B5C,#E31837,today's colors
+WAS,1962,1962,Chicago,Zephyrs,#002B5C,#E31837,today's colors
+WAS,1963,1972,Baltimore,Bullets,#002B5C,#E31837,today's colors
+WAS,1973,1973,Capital,Bullets,#002B5C,#E31837,today's colors
+WAS,1974,1996,Washington,Bullets,#002B5C,#E31837,today's colors
+WAS,1997,,Washington,Wizards,#002B5C,#E31837,
