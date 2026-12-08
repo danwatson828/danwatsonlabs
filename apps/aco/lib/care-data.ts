@@ -90,7 +90,7 @@ const extraOf = (id: string, year: Year): QualityExtra => ({
 });
 
 /** The groups an ACO is compared with. Each leaves the ACO out, and anyone who left mid-year. */
-function basesOf(aco: AcoYear, year: Year): { basis: CareBasis; rows: AcoYear[] }[] {
+export function basesOf(aco: AcoYear, year: Year): { basis: CareBasis; rows: AcoYear[] }[] {
   const id = aco.aco_id;
   const full = acosIn(year).filter((r) => r.aco_id !== id && !r.mid_year_termination);
   const byId = new Map(full.map((r) => [r.aco_id, r]));

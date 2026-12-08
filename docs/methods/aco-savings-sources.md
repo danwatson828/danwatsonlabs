@@ -1,6 +1,6 @@
 # Where an ACO's savings come from
 
-**Status:** Run. Spending against an ACO's own trended past is the main source of the spread in savings every year. Adjustments and risk growth each give the top quarter a real but smaller edge.
+**Status:** Run. Spending against an ACO's own trended past is the main source of the spread in savings every year. Adjustments and risk change each give the top quarter a real but smaller edge.
 
 Code: `pipelines/aco/savings_sources.py` (pieces, checks, study). Results: `data/aco/model_results.json` under `savings_sources`. Data for the app: `data/aco/savings_sources.json`.
 
@@ -60,7 +60,7 @@ The types are combined with CMS's weights w in 2024+. In 2022–23, BY3 spending
 | Piece                                 | Formula                   | Reads as                                                                        |
 | ------------------------------------- | ------------------------- | ------------------------------------------------------------------------------- |
 | Adjustment                            | A × f                     | Money added (or taken) because of where it is or what it saved before           |
-| Risk growth credited                  | (H − A) × f × (1 − 1 ÷ r) | Money its patients' rising risk scores added to the target, after the cap       |
+| Change in risk scores                 | (H − A) × f × (1 − 1 ÷ r) | Money a change in its patients' risk scores added (or took), after the cap      |
 | Spending against its own trended past | (H − A) × f ÷ r − S       | What its own history, grown at CMS's trend, would have cost, less what it spent |
 
 Each piece ÷ B is in savings-rate points. The three sum to the savings rate.
@@ -147,7 +147,7 @@ P2 passed in all 14 groups of PY2022–2024 and in PY2025's 2022 and 2023 starts
 
 Share of the spread across ACOs, with 95% intervals.
 
-| PY   | Adjustment     | Risk growth     | Own trended past | Main source                              |
+| PY   | Adjustment     | Risk change     | Own trended past | Main source                              |
 | ---- | -------------- | --------------- | ---------------- | ---------------------------------------- |
 | 2022 | 17% (14 to 21) | 14% (8 to 20)   | 68% (61 to 75)   | Own past                                 |
 | 2023 | 13% (8 to 18)  | 15% (8 to 21)   | 73% (64 to 81)   | Own past                                 |
@@ -158,13 +158,13 @@ Share of the spread across ACOs, with 95% intervals.
 
 Medians, in savings-rate points.
 
-| PY   | Savings rate, top / rest | Adjustment, top / rest | Risk growth, top / rest | Own past, top / rest |
+| PY   | Savings rate, top / rest | Adjustment, top / rest | Risk change, top / rest | Own past, top / rest |
 | ---- | ------------------------ | ---------------------- | ----------------------- | -------------------- |
 | 2022 | 8.3 / 2.2                | 2.6 / 1.2              | 0.4 / −0.8              | 5.1 / 1.5            |
 | 2023 | 8.9 / 2.6                | 2.5 / 1.3              | 0.4 / −1.5              | 6.5 / 2.4            |
 | 2024 | 9.6 / 3.2                | 2.3 / 1.5              | 0.0 / −1.2              | 8.2 / 2.5            |
 
-The top quarter's edge from its adjustment is 0.8 to 1.4 points and from risk growth 1.2 to 1.9 points, every year, with intervals that exclude zero. Most of its edge, 4 to 6 points, is spending against its own trended past.
+The top quarter's edge from its adjustment is 0.8 to 1.4 points and from risk change 1.2 to 1.9 points, every year, with intervals that exclude zero. Most of its edge, 4 to 6 points, is spending against its own trended past.
 
 ### Q3. Money for its patients, or spending
 
@@ -195,3 +195,17 @@ Program-wide, savings are mostly about spending against an ACO's own history, an
 - targets at the 99th–100th percentile for that risk
 
 Their savings sit in "own trended past", and that past was expensive. For ACOs like these, the money is the story. So the app shows both lenses for every ACO: the pieces of its savings, and its target and spending per expected dollar against similar ACOs.
+
+Across the ten highest savings rates of each year, two kinds stand out (target per expected dollar, percentile among that year's ACOs):
+
+| PY   | Top fifth or higher | Bottom 30% | In between |
+| ---- | ------------------- | ---------- | ---------- |
+| 2022 | 1                   | 4          | 5          |
+| 2023 | 3                   | 4          | 3          |
+| 2024 | 5                   | 2          | 3          |
+| 2025 | 5                   | 4          | 1          |
+
+- **A high target for its patients' risk.** Very sick patients, hospital use near the top of the program, and an adjustment and risk change that usually add little or take money away (A5220 in PY2025: −2.1 and −4.2 points). The savings are a cut from an expensive past.
+- **A low target, and lower spending.** Risk scores often near the top of the program, but a target well under what those scores predict, and spending lower still. Adjustment and risk change usually add a few points (A2772 in PY2024: +0.5 and +2.9), though in PY2025 risk change took 7 to 8 points from two of them.
+
+Both kinds get most of their savings from the own-past piece. This is a description of ten ACOs a year, not a test; the app shows it on Insights → Where savings come from, computed from the same data.

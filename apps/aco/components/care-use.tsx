@@ -14,6 +14,7 @@ import {
 import type { BasisKey, CareContext, CareRow, ShareRow } from "@/lib/care-data";
 import { count, dollars } from "@/lib/format";
 import { careHeadline, vsText } from "@/lib/care-text";
+import { BasisPicker } from "./basis-picker";
 import { PercentileStrip } from "./percentile-strip";
 import { Spark } from "./spark";
 
@@ -302,7 +303,6 @@ function Risk({ ctx, basis }: { ctx: CareContext; basis: BasisKey }) {
 /** The Care use tab: every published use, spending, population and network figure, compared. */
 export function CareUse({ ctx, source }: { ctx: CareContext; source: string }) {
   const [basis, setBasis] = useState<BasisKey>("all");
-  const current = ctx.bases.find((b) => b.key === basis)!;
   const byKey = new Map(ctx.metrics.map((m) => [m.key, m]));
   const sections = [
     ...GROUPS.map((g) => ({ id: g.key, label: g.title })),
@@ -315,33 +315,7 @@ export function CareUse({ ctx, source }: { ctx: CareContext; source: string }) {
     <>
       <p className="max-w-3xl text-lead">{careHeadline(ctx, basis)}</p>
 
-      <div className="mt-5 rounded-card bg-accent-soft p-4">
-        <p className="text-footer font-semibold text-ink" id="basis-label">
-          Compare with
-        </p>
-        <div role="radiogroup" aria-labelledby="basis-label" className="mt-2 flex flex-wrap gap-2">
-          {ctx.bases.map((b) => (
-            <button
-              key={b.key}
-              type="button"
-              role="radio"
-              aria-checked={b.key === basis}
-              onClick={() => setBasis(b.key)}
-              className={`h-9 rounded-full border px-4 text-footer font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
-                b.key === basis
-                  ? "border-accent bg-accent text-accent-foreground"
-                  : "bg-background text-ink hover:border-accent"
-              }`}
-            >
-              {b.label} <span className="font-normal opacity-80">({b.n})</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-footer text-muted-foreground">
-          {current.n} ACOs: {current.detail}. Percentiles put the best at 100 where lower or higher
-          is clearly better; elsewhere they only say how many are below.
-        </p>
-      </div>
+      <BasisPicker bases={ctx.bases} basis={basis} onChange={setBasis} />
 
       <nav aria-label="On this tab" className="mt-5 flex flex-wrap gap-2">
         {sections.map((s) => (
