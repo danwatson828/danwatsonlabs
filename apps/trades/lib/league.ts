@@ -7,6 +7,7 @@ import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
 import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
+import { yearsOf } from "@/lib/experience";
 import { PLAYER_ROWS, playerIdByName } from "@/lib/players";
 import { ageOf } from "@/lib/rosters";
 import { TEAM_ROWS } from "@/lib/teams";
@@ -52,6 +53,9 @@ export interface PlayerCard {
   window?: { verdict: string; peak: string; now: number };
   thru?: string;
   freeAgency?: { season: string; type: string };
+  /** Years in the league this season, and regular-season minutes so far (roster experience). */
+  exp?: number;
+  min?: number;
   dead: boolean;
 }
 
@@ -96,6 +100,7 @@ function card(
         )
       : undefined;
   const meta = POSITION.get(nameKey(name));
+  const seen = dead ? undefined : yearsOf(name);
   return {
     key: `${team}:${name}${dead ? ":dead" : ""}`,
     id,
@@ -126,6 +131,8 @@ function card(
     },
     thru: under.at(-1)?.season,
     freeAgency,
+    exp: seen?.years,
+    min: seen?.minutes,
     dead,
   };
 }
