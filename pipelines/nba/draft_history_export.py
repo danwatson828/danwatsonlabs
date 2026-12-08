@@ -8,7 +8,9 @@ per game.
 
 A slot with no player in the database is a pick who never played an NBA game: it counts as four
 seasons of nothing, so busts aren't dropped. Drafts stop at 2022 so every pick has had four
-seasons (2022-23 through 2025-26).
+seasons (2022-23 through 2025-26). Later drafts are listed apart, as `recent`: only who went
+where, so the forecast can give a rookie the slot's prior without the curve counting seasons
+that haven't happened as zeros.
 
 Run: uv run python -m nba.draft_history_export /path/to/nba_snapshot.duckdb
 """
@@ -46,6 +48,27 @@ FROM picks p LEFT JOIN lines l
   ON l.player_id = p.player_id AND l.season BETWEEN p.draft_year AND p.draft_year + {YEARS - 1}
 ORDER BY p.draft_year, p.draft_number, p.player_id, l.season
 """
+
+
+RECENT_QUERY = f"""
+SELECT draft_year, draft_number, player_id, full_name
+FROM v_players
+WHERE draft_year > {LAST_DRAFT} AND draft_number BETWEEN 1 AND 60
+ORDER BY draft_year, draft_number, player_id
+"""
+
+
+def recent_slots(rows: list[tuple]) -> list[dict]:
+    """Who went where in drafts too recent for four seasons. A slot the source lists twice is
+    dropped rather than guessed."""
+    by_slot: dict[tuple[int, int], list[tuple]] = {}
+    for year, pick, pid, name in rows:
+        by_slot.setdefault((year, pick), []).append((pid, name))
+    return [
+        {"year": year, "pick": pick, "id": who[0][0], "name": who[0][1]}
+        for (year, pick), who in sorted(by_slot.items())
+        if len(who) == 1
+    ]
 
 
 def build(rows: list[tuple], slots_by_year: dict[int, int]) -> list[dict]:
@@ -97,6 +120,7 @@ def main(snapshot: str) -> None:
         ).fetchall()
     )
     picks = build(rows, slots)
+    recent = recent_slots(con.execute(RECENT_QUERY).fetchall())
     with open(snapshot, "rb") as f:
         sha = hashlib.file_digest(f, "sha256").hexdigest()
     data = {
@@ -106,10 +130,14 @@ def main(snapshot: str) -> None:
         "drafts": [FIRST_DRAFT, LAST_DRAFT],
         "years": YEARS,
         "picks": picks,
+        "recent": recent,
     }
     OUT.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     played = sum(1 for p in picks if p["id"] is not None)
-    print(f"Wrote {len(picks)} draft slots ({played} players who played) to {OUT}")
+    print(
+        f"Wrote {len(picks)} draft slots ({played} players who played) "
+        f"and {len(recent)} recent picks to {OUT}"
+    )
 
 
 if __name__ == "__main__":

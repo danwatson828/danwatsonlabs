@@ -144,6 +144,28 @@ export function nameKey(name: string): string {
     .join(" ");
 }
 
+/** Nicknames a source uses in place of a first name that isn't a short form of it (name keys). */
+const NICKNAMES: Record<string, string> = { ace: "airious", bones: "nahshon", bub: "carlton" };
+const firstOf = (key: string) => {
+  const f = key.split(" ")[0] ?? "";
+  return NICKNAMES[f] ?? f;
+};
+
+/**
+ * Whether two names are one player as two sources write him: the same name keys, the same last
+ * name with one first name a short form or known nickname of the other ("Ron" / "Ronald",
+ * "Bub" / "Carlton"), or the same two names in the other order ("Yang Hansen" / "Hansen Yang").
+ */
+export function sameName(a: string, b: string): boolean {
+  const [x, y] = [nameKey(a), nameKey(b)];
+  if (x === y) return true;
+  const [xs, ys] = [x.split(" "), y.split(" ")];
+  if (xs.length === 2 && ys.length === 2 && xs[0] === ys[1] && xs[1] === ys[0]) return true;
+  if (xs.at(-1) !== ys.at(-1)) return false;
+  const [fx, fy] = [firstOf(x), firstOf(y)];
+  return fx.startsWith(fy) || fy.startsWith(fx);
+}
+
 /** Attach birth dates by name. A name two people share gets none rather than a guess. */
 export function matchBirthDates<P extends PlayerHistory>(
   players: P[],

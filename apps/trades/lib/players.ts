@@ -17,11 +17,13 @@ import {
   ridgeBacktest,
   ridgeFeatures,
   ridgeRows,
+  sameName,
   type PlayerHistory,
   type Projection,
   type Rates,
   type RidgeFit,
 } from "@dwl/player-model";
+import { slotGameScore, type HistoryPick } from "@dwl/player-model/draft";
 import { pooledMisses } from "@dwl/player-model/stats";
 import contracts from "../../../data/nba/contracts.json";
 import drafts from "../../../data/nba/draft_history.json";
@@ -239,5 +241,52 @@ export const PLAYER_ROWS: PlayerRow[] = players
   .map((r, i) => ({ ...r, rank: i + 1 }));
 
 const idByName = new Map(PLAYER_ROWS.map((r) => [nameKey(r.name), r.id]));
-/** The player page id for a name from the contracts data, if he has a projection. */
-export const playerIdByName = (name: string) => idByName.get(nameKey(name));
+/**
+ * The player page id for a name from the contracts data, if he has a projection. The sources
+ * spell some names differently ("Herb" / "Herbert Jones", "Yang Hansen" / "Hansen Yang"): failing
+ * an exact match, the one projected player whose name is the same (sameName), if only one is.
+ */
+export function playerIdByName(name: string) {
+  const exact = idByName.get(nameKey(name));
+  if (exact !== undefined) return exact;
+  const like = PLAYER_ROWS.filter((r) => sameName(r.name, name));
+  return like.length === 1 ? like[0]!.id : undefined;
+}
+
+// ---------- Rookies: the draft slot is the prior ----------
+
+const DRAFT_PICKS = drafts.picks as unknown as (HistoryPick & {
+  id: number | null;
+  name: string | null;
+})[];
+/** Who went where in every draft in the data, the recent ones too (drafts.recent). */
+const SLOTS = [
+  ...DRAFT_PICKS.flatMap((p) =>
+    p.id === null ? [] : [{ year: p.year, pick: p.pick, id: p.id, name: p.name! }],
+  ),
+  ...drafts.recent,
+];
+export const DRAFT_SLOT = new Map(SLOTS.map((s) => [s.id, { year: s.year, pick: s.pick }]));
+/** A recent pick's slot by name, for a player the box scores haven't seen yet. */
+export function draftSlotByName(name: string, since: number) {
+  const like = SLOTS.filter((s) => s.year >= since && sameName(s.name, name));
+  return like.length === 1 ? { year: like[0]!.year, pick: like[0]!.pick } : undefined;
+}
+
+const rookieLines = new Map<number, number[]>();
+/**
+ * What a rookie taken at `pick` is expected to give in `season`: the average rookie year at his
+ * slot, from drafts before that season (slotGameScore). It stands in for a projection only when
+ * a player has no NBA seasons to project from.
+ */
+export function rookieGameScore(pick: number, season: number) {
+  let line = rookieLines.get(season);
+  if (!line) {
+    line = slotGameScore(
+      DRAFT_PICKS.filter((p) => p.year < season),
+      0,
+    );
+    rookieLines.set(season, line);
+  }
+  return line[pick - 1];
+}

@@ -13,8 +13,13 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
    - **Combined** by precision (a normal–normal update). Weight on results = (g / s²) / (1 / p² + g / s²), where g is games played, s = 12.9 is one game's spread and p = 3.7 is the prior's miss. At 23 games, results carry about two-thirds of the weight.
 3. **Drift.** True strength moves during a season: injuries, trades, minutes. Drift is measured as how far ratings move between halves beyond what sampling explains (±2.3), and is added to each team's uncertainty for the rest of the season. Without it, the ranges held only 66–77% of the time.
 4. **Games.** Each run draws every team's strength once, then plays each remaining game: the home team wins with probability Φ((home − away + 1.84) / 12.9). The home edge comes from the three seasons before; it has shrunk since the 2010s.
-5. **Seeds** are by wins within each conference, with ties broken at random. Seeds 1–6 make the playoffs and 7–10 the play-in. There are 10,000 runs and the generator is seeded.
-6. **Playoffs** (from 2026-12-07; `packages/player-model/src/postseason.ts`). After each run's regular season, the postseason is played with the strengths that run drew:
+5. **Seeds** are by wins within each conference. Ties go through the NBA's tiebreakers (NBA tiebreaker procedures, 2024-25): for two teams, head-to-head, then division leader, then division record (same division only), then conference record; for three or more, division leader first, then head-to-head among all of them, division record (all in one division), conference record. A step that splits the group restarts for each part, and whatever is still tied gets a coin flip. Banked games count toward every record. Seeds 1–6 make the playoffs and 7–10 the play-in. There are 10,000 runs and the generator is seeded.
+   - Replayed with tiebreakers, the top-6 Brier score improves a little late in the season (0.0751 to 0.0745 at 60 games, 0.1001 to 0.0994 at 41), and earlier rows don't move.
+6. **Injuries** (from 2026-12-08). Each player listed Out or suspended on the latest ESPN injury report (`data/nba/injuries.json` from the daily refresh, else the report in `player_profiles.json`) lowers his team's strength in every game before his expected return. The amount is `rotationShift` with him gone: the drop in the top-8 projected Game Score (the next man in takes his place) at the trade slope (see Trades). A star out costs about 2–3.6 points a game. Day-to-day players are left in, since most of them play. It can't be backtested: no injury report was saved for past seasons.
+7. **Rookies** (from 2026-12-08). A player with no NBA seasons has nothing to project from, so he counts for what players taken at his slot averaged as rookies (`slotGameScore`: a line in log(slot) for each round, from drafts before the season, zeros for picks who didn't play): 10.1 Game Score at No. 1, 6.6 at No. 5, 2.8 at No. 30. The slot comes from the draft data (`draft_history.json`, `recent` for drafts since 2023) or, for this June's picks, from the rookie-scale salary read back to its slot (`rookieScalePick`, Exhibit B). Second-round and undrafted players with no NBA seasons get nothing.
+   - Out of sample (drafts 2010–2022, each from earlier drafts), the slot misses a rookie season by 1.95 Game Score against 2.51 for one average for everyone, and 2.82 against 4.38 for the top 10 picks.
+   - The replays add each season's rookies the same way. Few rookies reach a top 8, so the replays barely move: 7.61 to 7.63 wins of miss on opening night, the same after.
+8. **Playoffs** (from 2026-12-07; `packages/player-model/src/postseason.ts`). After each run's regular season, the postseason is played with the strengths that run drew:
    - Play-in: 7 hosts 8 and the winner is the 7 seed; 9 hosts 10; the loser of 7-8 hosts the winner of 9-10 for the 8 seed. One game each.
    - Four rounds of best-of-seven, 2-2-1-1-1, home court to the better seed (the better record in the Finals). A series is decided by its exact win chance from the same game model, not game by game.
    - The postseason draws from its own random stream, so the regular-season numbers are unchanged (pinned by a test).
@@ -30,7 +35,9 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
    |       41 |      60% |     34% |          18% |    10% |   19% |
    |       60 |      70% |     43% |          25% |    17% |   22% |
 
-   On opening night the title odds have no skill: a roster alone can't pick a champion. By midseason they beat equal odds by about a fifth, and 4 of 6 champions (2018-19, 2021-22 to 2025-26) were in the model's top three. Six seasons is a small sample. 2018-19 had no play-in, which the replay plays anyway. Playoff rotations tighten and stars play more minutes; the model doesn't know that, so it may understate teams built around a few stars.
+   On opening night the title odds have no skill: a roster alone can't pick a champion. By midseason they beat equal odds by about a fifth, and 4 of 6 champions (2018-19, 2021-22 to 2025-26) were in the model's top three. Six seasons is a small sample. 2018-19 had no play-in, which the replay plays anyway.
+
+   **Playoff rotations: tested, left out.** Rotations shorten in the playoffs and stars play more minutes, so a team whose strength sits in its top 3 might beat odds built on the regular season (`ROTATION_CHECK`). From 60 games in, on 96 playoff teams in the six replayed seasons: the most top-heavy third (top 3 = 56% of top-8 Game Score) won 0.14 rounds more than their odds said, the least top-heavy third (48%) 0.06 fewer. That leans the expected way, but the slope is +0.24 ± 0.29 rounds per 10 points of share, inside the noise. The forecast has no playoff term; the lab reruns the check on every build.
 
 ## Checks (all out of sample)
 
@@ -76,7 +83,7 @@ The calendar page uses this to price waiting. It plays a +1 point change startin
 
 ## Engine tests
 
-`season.test.ts` (26 tests):
+`season.test.ts` (35 tests):
 
 - records and the home edge
 - SRS recovers exact ratings and credits a hard schedule
@@ -90,11 +97,13 @@ The calendar page uses this to price waiting. It plays a +1 point change startin
 - `splitAt`, `fitLinear` and `driftBetweenHalves` on constructed data
 - `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
 - a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
+- tiebreakers: head-to-head first for two teams; a division leader over a team that isn't; division record before conference record in one division; conference record across divisions; for three, the division leader first and then head-to-head for the other two; and a coin flip when nothing separates them
+- absences: a player out costs his team wins in the games before he's back, nothing once he's back before the first game, and less when he's back halfway
 
 `postseason.test.ts` (19 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, the 7-8 loser's second chance, a team that wins every game always wins the title, odds that shrink round by round and sum to the slots in each; the chalk bracket's 1-8, 4-5, 3-6, 2-7 pairs, its series odds from `bestOfSeven`, and the favorite advancing; and a banked result that counts once and helps both teams' top-6 odds when they win it.
 
 ## Next
 
-- Injuries enter only through results. The ESPN feed has the injury report, and a rotation player out for weeks could lower strength for those games.
-- Playoff seeding ignores tiebreakers; ties are broken at random.
-- Rookies have no projection, so a team built on a rookie starts with a weak prior until its results arrive.
+- Absences are costed one at a time, so two starters out together cost a little less than they should. Results while a player sat still count fully in his team's rating, so a team gets nothing back when he returns.
+- Absences can't be checked against the past until the daily refresh has saved a season of injury reports.
+- Second-round and undrafted players with no NBA seasons have no stand-in.

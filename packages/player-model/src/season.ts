@@ -11,7 +11,8 @@
  * 3. Each remaining game is played once per run: the home team wins with probability
  *    Φ((home − away + home edge) / game spread), using strengths drawn once per run from each
  *    team's posterior, so a team that's better than its results gets that in every game.
- * 4. Seeds by wins inside each conference, ties at random: 1–6 playoffs, 7–10 play-in.
+ * 4. Seeds by wins inside each conference: 1–6 playoffs, 7–10 play-in. Ties go the NBA's way
+ *    (head-to-head, division leader, division and conference record; see seedOrder), then a coin.
  *
  * Pure arithmetic and seeded; the fitted numbers (edge, spread, prior miss) come from the app's
  * backtest on real seasons.
@@ -148,6 +149,8 @@ export function winProbability(home: number, away: number, edge: number, gameSd:
 export interface SeasonTeam {
   code: string;
   conference: string;
+  /** For tiebreakers: division leaders and division records. Leave out to skip them. */
+  division?: string;
   wins: number;
   losses: number;
   strength: Strength;
@@ -201,6 +204,162 @@ function quantile(hist: number[], runs: number, q: number): number {
   return hist.length - 1;
 }
 
+/** A player out: `delta` added to the team's strength in games before `until`. */
+export interface Absence {
+  code: string;
+  until: string;
+  delta: number;
+}
+
+/** Head-to-head, division and conference wins and games, for tiebreakers. */
+class Records {
+  readonly n: number;
+  readonly h2h: Int32Array;
+  readonly confW: Int32Array;
+  readonly confG: Int32Array;
+  readonly divW: Int32Array;
+  readonly divG: Int32Array;
+  private readonly conf: string[];
+  private readonly div: (string | undefined)[];
+  constructor(teams: readonly SeasonTeam[]) {
+    this.n = teams.length;
+    this.h2h = new Int32Array(this.n * this.n);
+    this.confW = new Int32Array(this.n);
+    this.confG = new Int32Array(this.n);
+    this.divW = new Int32Array(this.n);
+    this.divG = new Int32Array(this.n);
+    this.conf = teams.map((t) => t.conference);
+    this.div = teams.map((t) => t.division);
+  }
+  add(w: number, l: number) {
+    this.h2h[w * this.n + l]!++;
+    if (this.conf[w] === this.conf[l]) {
+      this.confW[w]!++;
+      this.confG[w]!++;
+      this.confG[l]!++;
+    }
+    if (this.div[w] !== undefined && this.div[w] === this.div[l]) {
+      this.divW[w]!++;
+      this.divG[w]!++;
+      this.divG[l]!++;
+    }
+  }
+  copy(from: Records) {
+    this.h2h.set(from.h2h);
+    this.confW.set(from.confW);
+    this.confG.set(from.confG);
+    this.divW.set(from.divW);
+    this.divG.set(from.divG);
+  }
+  /** Win share in games among `group`, half when they haven't met. */
+  h2hPct(i: number, group: readonly number[]) {
+    let w = 0;
+    let g = 0;
+    for (const j of group) {
+      if (j === i) continue;
+      w += this.h2h[i * this.n + j]!;
+      g += this.h2h[i * this.n + j]! + this.h2h[j * this.n + i]!;
+    }
+    return g ? w / g : 0.5;
+  }
+  divPct(i: number) {
+    return this.divG[i] ? this.divW[i]! / this.divG[i]! : 0.5;
+  }
+  confPct(i: number) {
+    return this.confG[i] ? this.confW[i]! / this.confG[i]! : 0.5;
+  }
+  sameDivision(group: readonly number[]) {
+    const d = this.div[group[0]!];
+    return d !== undefined && group.every((i) => this.div[i] === d);
+  }
+  division(i: number) {
+    return this.div[i];
+  }
+}
+
+/**
+ * Order teams tied on wins, the NBA's way (NBA tiebreaker procedures, 2024-25). Two teams:
+ * head-to-head, division leader, division record (same division only), conference record.
+ * Three or more: division leader, head-to-head among all of them, division record (all in one
+ * division), conference record. A step that splits the group starts the steps over for each
+ * part. What the NBA checks next (records against playoff teams, point differential) isn't
+ * modeled, so the rest is the run's coin.
+ */
+function breakTie(
+  group: number[],
+  rec: Records,
+  leaders: ReadonlySet<number> | undefined,
+  coin: readonly number[],
+): number[] {
+  if (group.length < 2) return group;
+  const lead = (i: number) => (leaders?.has(i) ? 1 : 0);
+  const h2h = (i: number) => rec.h2hPct(i, group);
+  const div = rec.sameDivision(group) ? [(i: number) => rec.divPct(i)] : [];
+  const conf = (i: number) => rec.confPct(i);
+  const steps = group.length === 2 ? [h2h, lead, ...div, conf] : [lead, h2h, ...div, conf];
+  for (const step of steps) {
+    const key = new Map(group.map((i) => [i, step(i)]));
+    const levels = [...new Set(key.values())].sort((a, b) => b - a);
+    if (levels.length > 1)
+      return levels.flatMap((v) =>
+        breakTie(
+          group.filter((i) => key.get(i) === v),
+          rec,
+          leaders,
+          coin,
+        ),
+      );
+  }
+  return group.toSorted((x, y) => coin[y]! - coin[x]!);
+}
+
+/** Sort by wins, then break each tie. */
+function byWins(
+  group: readonly number[],
+  wins: readonly number[],
+  rec: Records,
+  leaders: ReadonlySet<number> | undefined,
+  coin: readonly number[],
+): number[] {
+  const levels = [...new Set(group.map((i) => wins[i]!))].sort((a, b) => b - a);
+  return levels.flatMap((w) =>
+    breakTie(
+      group.filter((i) => wins[i] === w),
+      rec,
+      leaders,
+      coin,
+    ),
+  );
+}
+
+/** Each division's leader: most wins, a tie broken without the division-leader step. */
+function divisionLeaders(
+  teams: readonly SeasonTeam[],
+  wins: readonly number[],
+  rec: Records,
+  coin: readonly number[],
+): Set<number> {
+  const out = new Set<number>();
+  const divisions = new Map<string, number[]>();
+  teams.forEach((t, i) => {
+    if (t.division !== undefined)
+      divisions.set(t.division, [...(divisions.get(t.division) ?? []), i]);
+  });
+  for (const m of divisions.values()) out.add(byWins(m, wins, rec, undefined, coin)[0]!);
+  return out;
+}
+
+/** A conference in seed order. */
+function seedOrder(
+  members: readonly number[],
+  wins: readonly number[],
+  rec: Records,
+  leaders: ReadonlySet<number>,
+  coin: readonly number[],
+): number[] {
+  return byWins(members, wins, rec, leaders, coin);
+}
+
 /**
  * Play the rest of the season `runs` times. `shift` moves a team's strength (a trade's effect,
  * with its own uncertainty); every run draws the same numbers with or without it, so a
@@ -216,6 +375,13 @@ export function simulateRest(
     seed: number;
     shift?: Record<string, Strength>;
     shiftFrom?: string;
+    /** Results so far, for tiebreakers: head-to-head, division and conference records. */
+    played?: readonly Played[];
+    /**
+     * Players out: `delta` (rating points, usually negative) is added to a team's strength in
+     * its games dated before `until`, the day the player is expected back.
+     */
+    absences?: readonly Absence[];
     /**
      * Called after each run with every team's final wins, conference place (0 = 1st) and the
      * strength it played at, in `teams` order. The arrays are reused: copy what you keep.
@@ -235,10 +401,14 @@ export function simulateRest(
   };
   const idx = new Map(teams.map((t, i) => [t.code, i]));
   const from = opts.shiftFrom;
+  const away = (code: string, d: string) =>
+    (opts.absences ?? []).reduce((a, x) => (x.code === code && d < x.until ? a + x.delta : a), 0);
   const games = upcoming.flatMap(([d, h, a]) => {
     const i = idx.get(h);
     const j = idx.get(a);
-    return i === undefined || j === undefined ? [] : [[i, j, !from || d >= from] as const];
+    return i === undefined || j === undefined
+      ? []
+      : [[i, j, !from || d >= from, away(h, d), away(a, d)] as const];
   });
   const remaining = teams.map(() => 0);
   for (const [i, j] of games) {
@@ -261,6 +431,13 @@ export function simulateRest(
   const wins = new Array<number>(teams.length);
   const tiebreak = new Array<number>(teams.length);
   const place = new Array<number>(teams.length);
+  const book = new Records(teams);
+  for (const [, h, a, hs, as] of opts.played ?? []) {
+    const i = idx.get(h);
+    const j = idx.get(a);
+    if (i !== undefined && j !== undefined) book.add(hs > as ? i : j, hs > as ? j : i);
+  }
+  const run = new Records(teams);
 
   for (let r = 0; r < opts.runs; r++) {
     for (let i = 0; i < teams.length; i++) {
@@ -272,19 +449,25 @@ export function simulateRest(
       strength[i] = unshifted[i]! + (s ? s.mean + s.sd * z2 : 0);
       wins[i] = t.wins;
     }
-    for (const [i, j, shifted] of games) {
+    run.copy(book);
+    for (const [i, j, shifted, di, dj] of games) {
       const s = shifted ? strength : unshifted;
-      if (rand() < winProbability(s[i]!, s[j]!, model.edge, model.gameSd)) wins[i]!++;
-      else wins[j]!++;
+      if (rand() < winProbability(s[i]! + di, s[j]! + dj, model.edge, model.gameSd)) {
+        wins[i]!++;
+        run.add(i, j);
+      } else {
+        wins[j]!++;
+        run.add(j, i);
+      }
     }
     for (let i = 0; i < teams.length; i++) {
       hist[i]![wins[i]!]!++;
       sums[i]! += wins[i]!;
       tiebreak[i] = rand();
     }
+    const leaders = divisionLeaders(teams, wins, run, tiebreak);
     for (const m of members) {
-      const order = [...m].sort((x, y) => wins[y]! - wins[x]! || tiebreak[y]! - tiebreak[x]!);
-      order.forEach((i, s) => {
+      seedOrder(m, wins, run, leaders, tiebreak).forEach((i, s) => {
         place[i] = s;
         seeds[i]![s]!++;
         if (s < 6) playoff[i]!++;

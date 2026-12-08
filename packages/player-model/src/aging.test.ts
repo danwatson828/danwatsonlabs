@@ -10,6 +10,7 @@ import {
   type AgingCurve,
   matchBirthDates,
   nameKey,
+  sameName,
 } from "./aging";
 import { backtest, type PlayerHistory, type Projection, type SeasonLine } from "./model";
 
@@ -128,6 +129,31 @@ describe("ageAdjust", () => {
 
   it("leaves the projection alone with no age", () => {
     expect(ageAdjust(proj, undefined, curve)).toEqual({ ...proj, ageAdjustment: 0 });
+  });
+});
+
+// The sources spell some players differently: the contracts data uses what the team calls him,
+// the box scores his registered name. Every pair below is one player in this season's data.
+describe("sameName", () => {
+  it("takes a short first name for the long one", () => {
+    expect(sameName("Ron Holland", "Ronald Holland II")).toBe(true);
+    expect(sameName("Herb Jones", "Herbert Jones")).toBe(true);
+    expect(sameName("Alex Sarr", "Alexandre Sarr")).toBe(true);
+    expect(sameName("Sviatoslav Mykhailiuk", "Svi Mykhailiuk")).toBe(true);
+  });
+  it("knows nicknames that aren't short forms", () => {
+    expect(sameName("Bub Carrington", "Carlton Carrington")).toBe(true);
+    expect(sameName("Ace Bailey", "Airious Bailey")).toBe(true);
+    expect(sameName("Bones Hyland", "Nah'Shon Hyland")).toBe(true);
+  });
+  it("matches a family name written first", () => {
+    expect(sameName("Yang Hansen", "Hansen Yang")).toBe(true);
+  });
+  it("keeps different people apart", () => {
+    expect(sameName("Jalen Williams", "Jaylin Williams")).toBe(false);
+    expect(sameName("Marcus Morris", "Markieff Morris")).toBe(false);
+    expect(sameName("Olivier Sarr", "Alexandre Sarr")).toBe(false);
+    expect(sameName("Jalen Johnson", "Jalen Green")).toBe(false);
   });
 });
 

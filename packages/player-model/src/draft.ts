@@ -189,7 +189,7 @@ export function draftValueCurve(history: readonly HistoryPick[], o: CurveOptions
   const rotation = smooth(mean("rotation"));
   // Busts rise with the slot: smooth the share who weren't busts.
   const notBust = smooth(mean("bust").map((b) => 1 - b));
-  const gsBySeason = [0, 1, 2, 3].map((y) => line(acc.map((a) => (a.n ? a.gs[y]! / a.n : 0))));
+  const gsBySeason = [0, 1, 2, 3].map((y) => slotGameScore(history, y));
   return acc.map((a, i) => ({
     slot: i + 1,
     n: a.n,
@@ -201,6 +201,29 @@ export function draftValueCurve(history: readonly HistoryPick[], o: CurveOptions
     bust: 1 - notBust[i]!,
     raw: a.n ? a.surplus / a.n : 0,
   }));
+}
+
+/**
+ * What players taken at each of the 60 slots averaged in Game Score per game in season `year`
+ * of their careers (0 = rookie year), zeros for picks who didn't play: a line in log(slot) for
+ * each round that never rises. With nothing to project from, it is a rookie's prior.
+ */
+export function slotGameScore(history: readonly HistoryPick[], year: number): number[] {
+  const n = Array.from({ length: 2 * ROUND }, () => 0);
+  const sum = Array.from({ length: 2 * ROUND }, () => 0);
+  for (const p of history) {
+    if (p.pick < 1 || p.pick > 2 * ROUND) continue;
+    n[p.pick - 1]!++;
+    sum[p.pick - 1]! += p.seasons[year]?.[1] ?? 0;
+  }
+  const mean = sum.map((s, i) => (n[i] ? s / n[i]! : 0));
+  const out: number[] = [];
+  for (let r = 0; r < 2; r++) {
+    const ys = mean.slice(r * ROUND, (r + 1) * ROUND);
+    const ns = n.slice(r * ROUND, (r + 1) * ROUND);
+    out.push(...nonIncreasing(logLinear(ys, ns, r * ROUND + 1), ns));
+  }
+  return out;
 }
 
 // ── Records in later seasons ────────────────────────────────────────────────────────────────

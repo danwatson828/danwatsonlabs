@@ -4,10 +4,10 @@ Rules: [draft-picks](../cba/draft-picks.md). Model: [draft-value-v0](../evals/dr
 
 Two files feed the draft pages and the picks in the trade lab:
 
-| File                          | What                                                                       | Pipeline                                |
-| ----------------------------- | -------------------------------------------------------------------------- | --------------------------------------- |
-| `data/nba/draft_picks.json`   | Who owns each of the 420 picks in the 2027-2033 drafts, and on what terms  | `pipelines/nba/picks_export.py`         |
-| `data/nba/draft_history.json` | What every pick in the 2003-2022 drafts produced in its first four seasons | `pipelines/nba/draft_history_export.py` |
+| File                          | What                                                                                                                                            | Pipeline                                |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `data/nba/draft_picks.json`   | Who owns each of the 420 picks in the 2027-2033 drafts, and on what terms                                                                       | `pipelines/nba/picks_export.py`         |
+| `data/nba/draft_history.json` | What every pick in the 2003-2022 drafts produced in its first four seasons, and (`recent`) who went where in later drafts, for the rookie prior | `pipelines/nba/draft_history_export.py` |
 
 ## Pick ownership: Spotrac
 
