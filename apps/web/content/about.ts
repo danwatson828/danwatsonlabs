@@ -1,15 +1,26 @@
-import { resumePdf } from "./site";
+import { contact } from "./site";
 
 export const about = {
   title: "About",
-  headline:
-    "I use data to figure out what's working and get more of it, and what isn't and turn it around.",
-  photoCaption: ["Photo of Dan", "(a candid shot works well here)"],
-  primaryCta: { label: "Resume (PDF)", href: resumePdf },
-  secondaryCta: { label: "See example projects", href: "/projects" },
+  headline: "I find what's working, fix what isn't, and put a number on both.",
+  lede: "I'm Dan Watson. I lead outcomes analytics at Innovaccer, working alongside the operating and strategy leaders at national health systems.",
+  /** Set once a photo is in /public. The page shows no photo until then. */
+  photo: undefined as { src: string; alt: string } | undefined,
+  /** Also shown on Home, under the hero. */
   stats: [
-    { value: "$160M+", label: "in annual customer-approved value realized in 2025" },
+    { value: "$160M+", label: "in annual value realized in 2025, approved by customers" },
     { value: "$2B+", label: "in medical spend across 13 risk-based contracts" },
     { value: "9 years", label: "in analytics, after starting out as an attorney" },
   ],
+  education: {
+    heading: "Education",
+    items: [
+      "Master of Information and Data Science, UC Berkeley",
+      "MS in Finance",
+      "JD (law degree)",
+    ],
+  },
+  email: { label: "Email me", href: contact.email },
+  linkedin: { label: "LinkedIn", href: contact.linkedin, arrow: "↗" },
+  resume: { label: "Resume", href: "/resume", arrow: "→" },
 };

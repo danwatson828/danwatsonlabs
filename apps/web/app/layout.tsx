@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { Footer } from "@dwl/ui/components/footer";
 import { SiteNav } from "@dwl/ui/components/site-nav";
-import { footerLinks, nav, site, siteUrl } from "@/content/site";
+import { footerLinks, nav, navHome, site, siteUrl } from "@/content/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {site.skipLink}
         </a>
         <header>
-          <SiteNav items={nav} label={site.navLabel} />
+          <SiteNav items={nav} label={site.navLabel} home={navHome} />
         </header>
         <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
