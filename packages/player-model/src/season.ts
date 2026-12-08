@@ -9,8 +9,9 @@
  *    precision, a normal–normal update, so early on the roster dominates and by midseason the
  *    results do.
  * 3. Each remaining game is played once per run: the home team wins with probability
- *    Φ((home − away + home edge) / game spread), using strengths drawn once per run from each
- *    team's posterior, so a team that's better than its results gets that in every game.
+ *    Φ((home − away + home edge) / s), s fitted on who won (fitWinSd), using strengths drawn
+ *    once per run from each team's posterior, so a team that's better than its results gets
+ *    that in every game.
  * 4. Seeds by wins inside each conference: 1–6 playoffs, 7–10 play-in. Ties go the NBA's way
  *    (head-to-head, division leader, division and conference record; see seedOrder), then a coin.
  *
@@ -146,6 +147,49 @@ export function winProbability(home: number, away: number, edge: number, gameSd:
   return normalCdf((home - away + edge) / gameSd);
 }
 
+/** Bounds on fitWinSd, points: a spread outside them would mean the inputs are broken. */
+const WIN_SD_RANGE = [4, 30] as const;
+
+/**
+ * The spread that turns a rating gap into who wins one game: the maximum-likelihood probit fit
+ * of each game's winner on its gap (home rating − away rating + home edge), P(home wins) =
+ * Φ(gap / s), the normal model of Stern (1991), "On the Probability of Winning a Football Game",
+ * The American Statistician 45(3). Margins have fat tails (blowouts, garbage time) that widen
+ * the margin spread without changing who won, so this comes out smaller than gameSd, and using
+ * gameSd here makes every favorite look less sure than it is. `homeWon[i]` pairs with
+ * `gaps[i]`. The log-likelihood is concave in 1 / s, so a golden-section search finds the one
+ * peak; bounded to 4-30 points (all favorites winning has no finite fit).
+ */
+export function fitWinSd(gaps: readonly number[], homeWon: readonly boolean[]): number {
+  const logLik = (s: number) =>
+    gaps.reduce((a, g, i) => {
+      const p = normalCdf(g / s);
+      return a + Math.log(Math.max(1e-300, homeWon[i] ? p : 1 - p));
+    }, 0);
+  let [lo, hi] = WIN_SD_RANGE as readonly [number, number];
+  const r = (Math.sqrt(5) - 1) / 2;
+  let x1 = hi - r * (hi - lo);
+  let x2 = lo + r * (hi - lo);
+  let f1 = logLik(x1);
+  let f2 = logLik(x2);
+  while (hi - lo > 1e-6) {
+    if (f1 < f2) {
+      lo = x1;
+      x1 = x2;
+      f1 = f2;
+      x2 = lo + r * (hi - lo);
+      f2 = logLik(x2);
+    } else {
+      hi = x2;
+      x2 = x1;
+      f2 = f1;
+      x1 = hi - r * (hi - lo);
+      f1 = logLik(x1);
+    }
+  }
+  return (lo + hi) / 2;
+}
+
 export interface SeasonTeam {
   code: string;
   conference: string;
@@ -159,8 +203,17 @@ export interface SeasonTeam {
 export interface SeasonModel {
   /** Home edge, points. */
   edge: number;
-  /** Spread of one game's margin around the teams' strengths, points. */
+  /**
+   * Spread of one game's margin around the teams' strengths, points: how much one result says
+   * about a rating (updateStrength, driftBetweenHalves).
+   */
   gameSd: number;
+  /**
+   * Spread that decides who wins one game, points (fitWinSd), in the regular season and the
+   * playoffs. Smaller than gameSd: blowouts widen margins without changing winners. Defaults
+   * to gameSd.
+   */
+  winSd?: number;
   /**
    * How far a team's strength moves over the rest of a season (injuries, trades, rest), points:
    * added to every team's uncertainty for the games left. See driftBetweenHalves.
@@ -172,6 +225,10 @@ export interface SeasonModel {
    */
   playIn?: boolean;
 }
+
+/** The spread that decides who wins one game: winSd where it's fitted, else gameSd. */
+export const winSpread = (model: Pick<SeasonModel, "gameSd" | "winSd">) =>
+  model.winSd ?? model.gameSd;
 
 export interface ForecastTeam {
   code: string;
@@ -431,6 +488,7 @@ export function simulateRest(
     new Array<number>(members[confs.indexOf(t.conference)]!.length).fill(0),
   );
   const spread = teams.map((t) => Math.sqrt(t.strength.sd ** 2 + (model.drift ?? 0) ** 2));
+  const winSd = winSpread(model);
   const strength = new Array<number>(teams.length);
   const unshifted = new Array<number>(teams.length);
   const wins = new Array<number>(teams.length);
@@ -457,7 +515,7 @@ export function simulateRest(
     run.copy(book);
     for (const [i, j, shifted, di, dj] of games) {
       const s = shifted ? strength : unshifted;
-      if (rand() < winProbability(s[i]! + di, s[j]! + dj, model.edge, model.gameSd)) {
+      if (rand() < winProbability(s[i]! + di, s[j]! + dj, model.edge, winSd)) {
         wins[i]!++;
         run.add(i, j);
       } else {

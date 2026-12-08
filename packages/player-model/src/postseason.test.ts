@@ -157,6 +157,20 @@ describe("simulateSeason", () => {
     expect(forecast).toEqual(simulateRest(teams, fixtures, MODEL, { runs: 300, seed: 11 }));
   });
 
+  it("decides every game, regular season and playoffs, with the who-wins spread", () => {
+    // Margins as wide as you like change nothing once winSd is set: only winners are simulated.
+    const wide = simulateSeason(
+      teams,
+      fixtures,
+      { ...MODEL, gameSd: 1e6, winSd: MODEL.gameSd },
+      {
+        runs: 300,
+        seed: 11,
+      },
+    );
+    expect(wide).toEqual(simulateSeason(teams, fixtures, MODEL, { runs: 300, seed: 11 }));
+  });
+
   it("gives odds that shrink round by round and sum to the slots in each round", () => {
     const { postseason: p } = simulateSeason(teams, fixtures, MODEL, { runs: 2000, seed: 3 });
     for (const t of p) {
@@ -261,6 +275,11 @@ describe("chalkBracket", () => {
     const home = winProbability(hi, lo, MODEL.edge, MODEL.gameSd);
     const away = 1 - winProbability(lo, hi, MODEL.edge, MODEL.gameSd);
     expect(s.p).toBeCloseTo(bestOfSeven(home, away), 12);
+  });
+
+  it("prices each series with the who-wins spread", () => {
+    const wide = chalkBracket(teams, { ...MODEL, gameSd: 1e6, winSd: MODEL.gameSd });
+    expect(wide).toEqual(b);
   });
 
   it("advances the favorite each round, down to one champion", () => {

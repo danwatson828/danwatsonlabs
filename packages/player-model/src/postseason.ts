@@ -20,6 +20,7 @@ import { rng } from "./sim";
 import {
   simulateRest,
   winProbability,
+  winSpread,
   type Absence,
   type Fixture,
   type Forecast,
@@ -71,12 +72,13 @@ export function playPostseason(
 ): number[] {
   const reached = teams.map(() => 0);
   const s = run.strength;
+  const sd = winSpread(model);
   const game = (home: number, away: number) =>
-    rand() < winProbability(s[home]!, s[away]!, model.edge, model.gameSd) ? home : away;
+    rand() < winProbability(s[home]!, s[away]!, model.edge, sd) ? home : away;
   // a has home court.
   const series = (a: number, b: number) => {
-    const home = winProbability(s[a]!, s[b]!, model.edge, model.gameSd);
-    const away = 1 - winProbability(s[b]!, s[a]!, model.edge, model.gameSd);
+    const home = winProbability(s[a]!, s[b]!, model.edge, sd);
+    const away = 1 - winProbability(s[b]!, s[a]!, model.edge, sd);
     return rand() < bestOfSeven(home, away) ? a : b;
   };
 
@@ -243,8 +245,8 @@ export function chalkBracket(
     const sh = strength.get(hi[0])!;
     const sl = strength.get(lo[0])!;
     const p = bestOfSeven(
-      winProbability(sh, sl, model.edge, model.gameSd),
-      1 - winProbability(sl, sh, model.edge, model.gameSd),
+      winProbability(sh, sl, model.edge, winSpread(model)),
+      1 - winProbability(sl, sh, model.edge, winSpread(model)),
     );
     return {
       hi: hi[0],
