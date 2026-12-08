@@ -346,8 +346,10 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           className="cursor-help text-footer text-muted-foreground"
                           title={DEFINE.range}
                         >
-                          per game · 80% likely {one(row.low)} to {one(row.high)} · aging{" "}
-                          {signed1(row.ageAdjustment)}
+                          per game · 80% likely {one(row.low)} to {one(row.high)} ·{" "}
+                          {row.ridge
+                            ? "ridge model, age built in"
+                            : `3-2-1 model, aging ${signed1(row.ageAdjustment)}`}
                         </span>
                       </div>
                       <RangeStrip

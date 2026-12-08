@@ -1,13 +1,5 @@
 import "server-only";
-import {
-  ageOn,
-  agingFor,
-  gameScore,
-  leagueRates,
-  perGameOf,
-  project,
-  quantile,
-} from "@dwl/player-model";
+import { ageOn, agingFor, gameScore, leagueRates, perGameOf, quantile } from "@dwl/player-model";
 import {
   extraScatter,
   fitLine,
@@ -17,7 +9,14 @@ import {
 } from "@dwl/player-model/sim";
 import data from "../../../data/nba/team_seasons.json";
 import { booksOf, TEAMS } from "@/lib/league";
-import { FIRST_BACKTEST, HISTORY, LAST_STATS_SEASON, RANGE, ROLLING } from "@/lib/players";
+import {
+  FIRST_BACKTEST,
+  HISTORY,
+  LAST_STATS_SEASON,
+  projectionFor,
+  RANGE,
+  ROLLING,
+} from "@/lib/players";
 import type { TeamSeason } from "@/lib/teams";
 import { ROTATION } from "@/lib/team-view";
 
@@ -54,9 +53,8 @@ export interface Miss {
 export const MISSES: Miss[] = HISTORY.flatMap((p) => {
   const actual = p.seasons.find((s) => s.season === LAST);
   if (!actual || actual.min < 500) return [];
-  const raw = project(p, LAST, leagueLast);
-  if (!raw || raw.lastGameScore === undefined) return [];
-  const proj = adjustLast(p, raw);
+  const proj = projectionFor(p, LAST, leagueLast, adjustLast);
+  if (!proj || proj.lastGameScore === undefined) return [];
   const a = gameScore(perGameOf(actual));
   return [
     {
@@ -65,7 +63,7 @@ export const MISSES: Miss[] = HISTORY.flatMap((p) => {
       age: p.birthDate ? ageOn(p.birthDate, LAST) : undefined,
       projected: proj.gameScore,
       actual: a,
-      naive: raw.lastGameScore,
+      naive: proj.lastGameScore,
       error: a - proj.gameScore,
     },
   ];
@@ -145,7 +143,7 @@ export const TEAM_POINTS: TeamPoint[] = seasonsFrom(FIRST_BACKTEST, LAST).flatMa
   const byTeam = new Map<string, { gs: number; mpg: number }[]>();
   for (const p of HISTORY) {
     const team = seasonTeam(p, season);
-    const proj = team ? project(p, season, league) : undefined;
+    const proj = team ? projectionFor(p, season, league) : undefined;
     if (team && proj)
       byTeam.set(team, [...(byTeam.get(team) ?? []), { gs: proj.gameScore, mpg: proj.mpg }]);
   }

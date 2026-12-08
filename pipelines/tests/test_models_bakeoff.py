@@ -5,11 +5,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from models import players, teams
+from models import draft, players, teams
 from models.harness import Model, paired, rolling_origin, summary
 
-# Per-season n and MAE of the app's 3-2-1 projection and of "repeat last season", from the
-# TypeScript backtest in packages/player-model (backtest.ts), 500+ minutes in both seasons.
+# Per-season n and MAE of the old 3-2-1 projection (model.ts backtest, still the ridge's first
+# input) and of "repeat last season", 500+ minutes in both seasons.
 TS_PLAYERS = {
     2016: (310, 1.9181, 1.9043),
     2017: (300, 2.0050, 2.1163),
@@ -23,9 +23,25 @@ TS_PLAYERS = {
     2025: (335, 2.2789, 2.3476),
 }
 
+# The app's ridge projection (ridge.ts), per season: the same table ridge.test.ts checks the
+# TypeScript against.
+TS_RIDGE = {
+    2016: 1.8058,
+    2017: 1.8292,
+    2018: 1.7483,
+    2019: 1.8913,
+    2020: 1.9161,
+    2021: 1.7493,
+    2022: 1.7761,
+    2023: 1.7210,
+    2024: 1.6693,
+    2025: 1.9918,
+}
+
 # MAE in wins of the app's season forecast replayed at each checkpoint (games played per team),
-# as the trade hub's /lab page shows it (docs/evals/season-sim-v1.md).
-TS_REPLAY = {0: 7.76, 10: 6.24, 20: 5.40, 30: 4.61, 41: 3.79, 60: 2.35}
+# as the trade hub's /lab page shows it to one decimal (docs/evals/season-sim-v1.md). The app
+# averages 400 simulated runs; this is the exact expectation, so allow the rounding.
+TS_REPLAY = {0: 7.6, 10: 6.1, 20: 5.4, 30: 4.6, 41: 3.8, 60: 2.3}
 
 
 @pytest.fixture(scope="module")
@@ -47,11 +63,26 @@ def test_player_production_matches_the_app(player_rows):
         assert row.naive == pytest.approx(naive, abs=5e-4), season
 
 
+def test_player_ridge_matches_the_app(player_rows):
+    rows = players.with_extra(player_rows)
+    for season, mae in TS_RIDGE.items():
+        train, test = rows[rows.season < season], rows[rows.season == season]
+        pred = players.app_fit(train).predict(test[players.APP_FEATURES])
+        assert np.abs(pred - test.actual).mean() == pytest.approx(mae, abs=5e-4), season
+
+
 def test_season_forecast_matches_the_app(season_rows):
     scored = season_rows[season_rows.production.notna()]
     got = scored.assign(e=(scored.production - scored.actual).abs()).groupby("checkpoint").e.mean()
     for at, mae in TS_REPLAY.items():
-        assert got[at] == pytest.approx(mae, abs=0.006), at
+        assert got[at] == pytest.approx(mae, abs=0.06), at
+
+
+def test_draft_curve_matches_the_app():
+    # draft.test.ts: the log-slot line misses by 7.748 Game Score-seasons out of sample.
+    r = draft.run()
+    e = (r.rows[draft.APP] - r.rows.actual).abs().mean()
+    assert e == pytest.approx(7.748, abs=5e-4)
 
 
 def _toy(seasons=range(2010, 2020), per=40, seed=0):

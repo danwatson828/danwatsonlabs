@@ -3,8 +3,9 @@
  *
  * 1. The slot curve: what each slot has produced in its first four seasons (the rookie-scale
  *    contract, CBA Art. VIII §1(a)), priced at today's market and net of the rookie salary.
- *    Raw slot averages are noisy (about 20 drafts each), so they're smoothed across nearby
- *    slots and forced never to rise with a later pick.
+ *    Raw slot averages are noisy (about 20 drafts each), so value follows a straight line in
+ *    the log of the slot within each round, forced never to rise with a later pick. That beat
+ *    the kernel smoother it replaced out of sample (docs/evals/model-bakeoff.md).
  * 2. Where a team will pick: this season from the season simulation's runs, later seasons by
  *    letting each team's record drift back toward .500 at the rate history shows.
  * 3. Who gets each pick: every run's draft order goes through the pick terms
@@ -57,6 +58,36 @@ export function nonIncreasing(ys: readonly number[], ns: readonly number[]): num
   return blocks.flatMap((b) => new Array<number>(b.len).fill(b.sum / b.n));
 }
 
+/**
+ * Weighted least squares of `ys` on ln(slot), slots numbered from `firstSlot`, weights `ns`
+ * (drafts behind each slot): the same line a fit on every pick would give.
+ */
+export function logLinear(
+  ys: readonly number[],
+  ns: readonly number[],
+  firstSlot: number,
+): number[] {
+  let sw = 0;
+  let sx = 0;
+  let sy = 0;
+  let sxx = 0;
+  let sxy = 0;
+  ys.forEach((y, i) => {
+    const w = ns[i] ?? 0;
+    const x = Math.log(firstSlot + i);
+    sw += w;
+    sx += w * x;
+    sy += w * y;
+    sxx += w * x * x;
+    sxy += w * x * y;
+  });
+  if (sw === 0) return ys.map(() => 0);
+  const det = sw * sxx - sx * sx;
+  const b = det ? (sw * sxy - sx * sy) / det : 0;
+  const a = (sy - b * sx) / sw;
+  return ys.map((_, i) => a + b * Math.log(firstSlot + i));
+}
+
 // ── The slot curve ──────────────────────────────────────────────────────────────────────────
 
 export interface HistoryPick {
@@ -83,7 +114,7 @@ export interface SlotValue {
   slot: number;
   /** Drafts behind this slot. */
   n: number;
-  /** Market value of four seasons minus their salary, smoothed. */
+  /** Market value of four seasons minus their salary, on the log-slot line. */
   surplus: number;
   /** Market value of four seasons, smoothed. */
   worth: number;
@@ -139,22 +170,26 @@ export function draftValueCurve(history: readonly HistoryPick[], o: CurveOptions
   const mean = (k: "surplus" | "worth" | "starter" | "rotation" | "bust") =>
     acc.map((a) => (a.n ? a[k] / a.n : 0));
   const ns = acc.map((a) => a.n);
-  const smooth = (ys: number[]) => {
+  const byRound = (ys: number[], fit: (y: number[], n: number[], first: number) => number[]) => {
     const out: number[] = [];
     for (let r = 0; r < 2; r++) {
       const y = ys.slice(r * ROUND, (r + 1) * ROUND);
       const n = ns.slice(r * ROUND, (r + 1) * ROUND);
-      out.push(...nonIncreasing(kernelSmooth(y, n, bandwidth), n));
+      out.push(...nonIncreasing(fit(y, n, r * ROUND + 1), n));
     }
     return out;
   };
-  const surplus = smooth(mean("surplus"));
-  const worth = smooth(mean("worth"));
+  // Value: a line in log(slot). Shares (starter, rotation, bust): a kernel average, which keeps
+  // them inside 0-1.
+  const line = (ys: number[]) => byRound(ys, logLinear);
+  const smooth = (ys: number[]) => byRound(ys, (y, n) => kernelSmooth(y, n, bandwidth));
+  const surplus = line(mean("surplus"));
+  const worth = line(mean("worth"));
   const starter = smooth(mean("starter"));
   const rotation = smooth(mean("rotation"));
   // Busts rise with the slot: smooth the share who weren't busts.
   const notBust = smooth(mean("bust").map((b) => 1 - b));
-  const gsBySeason = [0, 1, 2, 3].map((y) => smooth(acc.map((a) => (a.n ? a.gs[y]! / a.n : 0))));
+  const gsBySeason = [0, 1, 2, 3].map((y) => line(acc.map((a) => (a.n ? a.gs[y]! / a.n : 0))));
   return acc.map((a, i) => ({
     slot: i + 1,
     n: a.n,
@@ -213,8 +248,8 @@ export function fitPersistence(rows: readonly TeamSeasonRecord[], maxLag: number
 //
 // Win% alone keeps about a third of a team's distance from .500 two seasons on. Scoring margin
 // is a better read of how good a team was, and how long its roster has been in the league says
-// which way it's heading: the backtest on 2013-14 to 2025-26 cuts the miss two seasons on from
-// 11.6 wins to 11.1, and three seasons on from 12.1 to 11.6.
+// which way it's heading: rolling origin on 2013-14 to 2025-26 it cuts the average miss two
+// seasons on from 9.9 wins to 9.3, and three seasons on from 10.3 to 9.8.
 
 /**
  * Years in the league in `season`: since the draft, or for an undrafted player since the season
@@ -365,35 +400,45 @@ export function fitCarryover(rows: readonly TeamSeasonFacts[], maxLag: number): 
 }
 
 /**
- * Leave-one-season-out miss (root mean square, win%) of three guesses at win% `lag` seasons
- * later: .500 for everyone, this season's record (fitPersistence), and margin plus experience
- * (fitCarryover). Each season's teams are predicted from a fit on every other season.
+ * Rolling-origin average miss (mean absolute, win%) of three guesses at win% `lag` seasons later:
+ * .500 for everyone, this season's record carried forward (fitPersistence) and margin plus
+ * experience (fitCarryover). Each season's teams are predicted from a fit on pairs whose later
+ * season had finished by then, so no fit sees the future; a season is scored once there are
+ * `minSeasons` seasons of pairs to fit on.
  */
-export function backtestCarryover(rows: readonly TeamSeasonFacts[], lag: number) {
+export function backtestCarryover(rows: readonly TeamSeasonFacts[], lag: number, minSeasons = 3) {
   const pairs = pairsAt(rows, lag);
-  const seasons = [...new Set(pairs.map((p) => p.row.season))];
+  const seasons = [...new Set(pairs.map((p) => p.row.season))].sort((a, b) => a - b);
   let flat = 0;
   let record = 0;
   let carry = 0;
+  let n = 0;
+  const tested: number[] = [];
   for (const s of seasons) {
-    const train = rows.filter((r) => r.season !== s && r.season + lag !== s);
-    const per = fitPersistence(train, lag)[lag - 1]!;
-    const c = fitOne(
-      pairsAt(train, lag).filter((p) => p.row.season !== s),
-      lag,
-    );
+    const train = pairs.filter((p) => p.row.season + lag <= s);
+    if (new Set(train.map((p) => p.row.season)).size < minSeasons) continue;
+    let xy = 0;
+    let xx = 0;
+    for (const { row, later } of train) {
+      xy += (row.winPct - 0.5) * (later - 0.5);
+      xx += (row.winPct - 0.5) ** 2;
+    }
+    const rho = xx > 0 ? xy / xx : 0;
+    const c = fitOne(train, lag);
+    tested.push(s);
     for (const { row, later } of pairs.filter((p) => p.row.season === s)) {
-      flat += (later - 0.5) ** 2;
-      record += (later - 0.5 - per.rho * (row.winPct - 0.5)) ** 2;
-      carry += (later - carryWinPct(c, row.margin, row.experience)) ** 2;
+      flat += Math.abs(later - 0.5);
+      record += Math.abs(later - 0.5 - rho * (row.winPct - 0.5));
+      carry += Math.abs(later - carryWinPct(c, row.margin, row.experience));
+      n++;
     }
   }
-  const n = pairs.length;
   return {
     n,
-    flat: Math.sqrt(flat / n),
-    record: Math.sqrt(record / n),
-    carryover: Math.sqrt(carry / n),
+    seasons: tested,
+    flat: flat / n,
+    record: record / n,
+    carryover: carry / n,
   };
 }
 

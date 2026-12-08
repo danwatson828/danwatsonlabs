@@ -6,6 +6,6 @@ Planned structure: one folder per feature (`aco-qa/`, `trades-explain/`), each w
 and a results log. Replay recordings in `services/api/app/ai/replays/` double as regression fixtures.
 
 - [`aco-qa/`](aco-qa/README.md): the ACO agent. Key and grader built, no runs yet.
-- [`draft-value-v0.md`](draft-value-v0.md): what each draft slot is worth and where each pick lands. Smoothed curve beats raw slot averages out of sample (RMSE 3.61 vs 4.77).
-- [`model-bakeoff.md`](model-bakeoff.md): every model in the trade hub against OLS, ridge, GLM, random forest and XGBoost, rolling-origin with bootstrap ranges. Ridge beats the player projection in 10 of 10 seasons; the in-season wins forecast beats every challenger.
+- [`draft-value-v0.md`](draft-value-v0.md): what each draft slot is worth and where each pick lands. A line in log(slot) per round beats the old kernel smoother and raw slot averages out of sample (7.75 vs 7.89 vs 8.11 GS-seasons).
+- [`model-bakeoff.md`](model-bakeoff.md): every model in the trade hub against OLS, ridge, GLM, random forest and XGBoost, rolling-origin with bootstrap ranges. Round 2: after replacing the player projection (ridge, 47 inputs), the future-record model and the draft curve, every app model ranks first or ties the best challenger.
 - [`season-sim-v1.md`](season-sim-v1.md): the in-season forecast and trade impact. Replayed on six seasons; ranges calibrated.

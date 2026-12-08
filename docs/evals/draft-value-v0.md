@@ -1,6 +1,6 @@
 # Draft pick value, v0
 
-What a pick is worth, and where each pick should land. Code: `packages/player-model/src/draft.ts` (33 tests), wired in `apps/trades/lib/draft.ts`. Data: [draft-picks-source](../data/draft-picks-source.md). Rules: [draft-picks](../cba/draft-picks.md).
+What a pick is worth, and where each pick should land. Code: `packages/player-model/src/draft.ts` (35 tests), wired in `apps/trades/lib/draft.ts`. Data: [draft-picks-source](../data/draft-picks-source.md). Rules: [draft-picks](../cba/draft-picks.md).
 
 ## 1. What a slot is worth
 
@@ -10,33 +10,40 @@ For every pick in the 2003-2022 drafts (1,175 picks), take the player's first fo
 - **Salary:** the 2026-27 rookie scale at that slot for firsts, the minimum for seconds.
 - **Surplus = worth − salary.** A first-rounder's two guaranteed years count in full. Option years, and every year of a second-rounder's non-guaranteed deal, cost only what's left after worth (max(0, worth − salary)), because a team drops a player who isn't worth his pay.
 
-Per-slot averages are noisy (20 drafts a slot), so each round is smoothed with a Gaussian kernel (bandwidth 1.2 + 0.12 × slot), then forced never to rise within a round (isotonic regression).
+Per-slot averages are noisy (about 20 drafts a slot), so each round's value is fitted as a straight line in log(slot), weighted by how many picks each slot has, then forced never to rise within a round (isotonic regression). The starter, rotation and bust shares are still smoothed with a Gaussian kernel (bandwidth 1.2 + 0.12 × slot), since a share can't follow a line past 0% or 100%.
 
-### Does smoothing help? Out of sample
+### Which curve? Out of sample
 
-Fit on 2003-2014 drafts (704 picks), test on 2015-2022 (471), in Game Score-seasons per slot:
+Each class from 2009 to 2022 is predicted from the classes before it only (823 picks), in Game Score-seasons over the first four seasons. The same test runs in the bake-off (`docs/evals/model-bakeoff.md`) and in `draft.test.ts`:
 
-| Curve                       | RMSE |
-| --------------------------- | ---: |
-| Smoothed (what ships)       | 3.61 |
-| Raw per-slot average        | 4.77 |
-| Flat: one average per round | 6.76 |
+| Curve                                  | Average miss |
+| -------------------------------------- | -----------: |
+| **Log-slot line (what ships)**         |     **7.75** |
+| Poisson GLM on log(slot)               |         7.80 |
+| Poisson GLM, exponential decay         |         7.84 |
+| Isotonic regression / monotone XGBoost |         7.86 |
+| Kernel smoother (v0)                   |         7.89 |
+| Raw per-slot average                   |         8.11 |
+
+The Poisson GLM is within noise (95% interval on the gap −0.01 to +0.11), so the simpler line ships. Priced at market value, the line also beats the kernel smoother on worth and on surplus for every market tried (replacement level at 4, 6 and 8 Game Score), so the result isn't an artifact of the unit.
+
+v0 used a kernel smoother and a single split (fit 2003-2014, test 2015-2022). The line pulls the noisy late-first averages toward the trend of the round, so late firsts are worth less than v0 said (No. 30: $1.8M, was $4.0M).
 
 ### The curve at today's prices
 
 | Slot |  Value | Before salary | Starter | Rotation | Bust |
 | ---: | -----: | ------------: | ------: | -------: | ---: |
-|    1 | $16.9M |        $71.4M |     76% |      85% |   3% |
-|    3 | $12.4M |        $58.5M |     66% |      83% |   3% |
-|    5 | $10.7M |        $48.0M |     55% |      77% |   3% |
-|   10 |  $7.0M |        $30.4M |     37% |      56% |   8% |
-|   14 |  $5.9M |        $24.4M |     30% |      46% |  12% |
-|   20 |  $4.7M |        $18.8M |     23% |      42% |  16% |
-|   30 |  $4.0M |        $15.0M |     19% |      34% |  29% |
-|   31 |  $4.6M |         $8.3M |     13% |      22% |  47% |
-|   40 |  $4.6M |         $8.2M |      9% |      16% |  51% |
-|   50 |  $1.9M |         $4.1M |      2% |       9% |  71% |
-|   60 |  $1.2M |         $2.7M |      2% |       5% |  83% |
+|    1 | $17.0M |        $76.8M |     76% |      85% |   3% |
+|    3 | $12.1M |        $55.0M |     70% |      83% |   3% |
+|    5 |  $9.8M |        $44.8M |     60% |      77% |   3% |
+|   10 |  $6.7M |        $31.0M |     40% |      58% |   8% |
+|   14 |  $5.2M |        $24.4M |     32% |      49% |  12% |
+|   20 |  $3.6M |        $17.3M |     26% |      43% |  16% |
+|   30 |  $1.8M |         $9.2M |     21% |      35% |  29% |
+|   31 |  $4.9M |         $9.1M |     14% |      22% |  47% |
+|   40 |  $3.3M |         $6.4M |     10% |      16% |  51% |
+|   50 |  $1.9M |         $4.0M |      3% |       9% |  71% |
+|   60 |  $0.8M |         $2.0M |      2% |       5% |  83% |
 
 Starter: about a top-150 Game Score in season 3 or 4 with 41+ games. Rotation: top 240. Bust: under 100 games in four seasons.
 
@@ -49,16 +56,20 @@ Starter: about a top-150 Game Score in season 3 or 4 with 41+ games. Rotation: t
   - **Roster years:** minutes-weighted years since each player's draft. An undrafted player counts from the first season in the data; one already there in 2013-14 with no draft year counts as 10. Capped at 0-10; seasons split across teams are left out. League average about 5.0 (10th to 90th percentile: 3.0 to 7.0).
   - **Why not win% alone (v0):** margin is a better read of how good a team was, and older rotations fade sooner. Three seasons on, win% alone does worse than guessing .500 for everyone.
 
-**Backtest:** leave one season out, predict every team k seasons later from a fit on the other seasons. Typical miss (root mean square), in wins over 82 games (`backtestCarryover`, tested in `draft.test.ts`):
+**Backtest:** rolling origin. Each season's teams are predicted k seasons on from a fit on pairs whose later season had already finished, scored once three seasons of pairs exist. Average miss, in wins over 82 games (`backtestCarryover`, tested in `draft.test.ts`; the same numbers as `docs/evals/model-bakeoff.md`):
 
-| Seasons on | Pairs | .500 for everyone | Win% alone (v0) | Margin + roster years (v1) |
-| ---------: | ----: | ----------------: | --------------: | -------------------------: |
-|          1 |   360 |              12.3 |             9.9 |                    **9.8** |
-|          2 |   330 |              12.2 |            11.6 |                   **11.1** |
-|          3 |   300 |              12.0 |            12.1 |                   **11.6** |
-|          4 |   270 |              12.1 |            12.2 |                   **11.9** |
+| Seasons on | Teams scored | .500 for everyone | Win% alone (v0) | Margin + roster years (v1) |
+| ---------: | -----------: | ----------------: | --------------: | -------------------------: |
+|          1 |          270 |              10.1 |             8.1 |                    **8.0** |
+|          2 |          210 |              10.2 |             9.9 |                    **9.3** |
+|          3 |          150 |              10.1 |            10.3 |                    **9.8** |
+|          4 |           90 |              11.1 |            11.1 |                   **10.6** |
 
-Also tried, on the same folds: win% plus margin at one season on (9.9), and the share of minutes to players in their first three seasons in place of roster years (11.1 at two seasons, 11.7 at three). Adding a margin × roster-years term gained a tenth of a win two seasons on (11.0) and nothing at one or three, so it isn't used.
+An earlier version of this table left one season out and fitted on all the others, later seasons included, so every fit had seen the future. The ranking held when that was fixed.
+
+The bake-off also tried OLS, ridge, a binomial GLM, random forest and XGBoost on margin, win%, net rating and roster age, and adding each roster's projected strength. None beat margin + roster years by more than noise; only knowing next season's actual roster helps, and that isn't known when the forecast is made.
+
+Also tried, with the earlier leave-one-season-out folds: win% plus margin at one season on (9.9), and the share of minutes to players in their first three seasons in place of roster years (11.1 at two seasons, 11.7 at three). Adding a margin × roster-years term gained a tenth of a win two seasons on (11.0) and nothing at one or three, so it isn't used.
 
 The fit, in wins over 82 games:
 

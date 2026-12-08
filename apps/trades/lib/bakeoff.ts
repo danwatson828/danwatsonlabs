@@ -52,6 +52,7 @@ export type BakeoffTarget = {
 
 const FAMILY: Record<string, string> = {
   production: "In the app",
+  previous: "Old app",
   baseline: "Baseline",
   linear: "Regression",
   glm: "GLM",
@@ -63,10 +64,9 @@ export const familyLabel = (f: string) => FAMILY[f] ?? f;
 
 /** Model names as the page shows them: the app's own model is called the app's. */
 export function displayName(name: string): string {
-  if (name === "Win% carryover (in the app)") return "App: win% carried forward";
-  if (name === "Margin + roster years (PR #81)") return "Margin + roster years (proposed)";
+  if (name.endsWith(" (the app)")) return `App: ${name.slice(0, -" (the app)".length)}`;
   if (name.startsWith("Production (")) return `App: ${name.slice("Production (".length, -1)}`;
-  if (name === "Production, recalibrated") return "App formula, recalibrated";
+  if (name === "Production, recalibrated") return "Old 3-2-1, recalibrated";
   return name;
 }
 
@@ -95,9 +95,11 @@ const SHORT: Record<string, string> = {
   later_1: "Record next season",
   later_2: "Record 2 seasons out",
   later_3: "Record 3 seasons out",
+  draft: "Draft slot value",
 };
 export const shortTitle = (t: BakeoffTarget) => SHORT[t.id] ?? t.title;
-export const unitShort = (t: BakeoffTarget) => (t.id === "players" ? "GS" : "wins");
+export const unitShort = (t: BakeoffTarget) =>
+  t.id === "players" ? "GS" : t.id === "draft" ? "GS-seasons" : "wins";
 export const BAKEOFF_METHOD = data.method;
 export const BAKEOFF_SOURCE = data.sources.players;
 export const BAKEOFF_AS_OF = data.generatedAt.slice(0, 10);

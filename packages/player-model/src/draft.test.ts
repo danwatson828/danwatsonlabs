@@ -14,6 +14,7 @@ import {
   teamExperience,
   yearsIn,
   kernelSmooth,
+  logLinear,
   nonIncreasing,
   playoffTeams,
   protectedValue,
@@ -40,6 +41,91 @@ describe("smoothing", () => {
 
   it("violators pool by weight", () => {
     expect(nonIncreasing([1, 4], [3, 1])).toEqual([1.75, 1.75]);
+  });
+});
+
+describe("logLinear: value on the log of the slot", () => {
+  it("recovers a line in log(slot), at any starting slot", () => {
+    const ys = [31, 32, 33, 34].map((s) => 9 - 2 * Math.log(s));
+    expect(logLinear(ys, [1, 1, 1, 1], 31)).toEqual(ys.map((y) => expect.closeTo(y, 10)));
+  });
+
+  it("weights slots by drafts behind them", () => {
+    // Two points on y = 10 - ln(slot) with weight; an outlier with none.
+    const fit = logLinear([10, 10 - Math.log(2), 50], [5, 5, 0], 1);
+    expect(fit[2]).toBeCloseTo(10 - Math.log(3), 10);
+  });
+});
+
+// docs/evals/model-bakeoff.md: Game Score-seasons per pick, each class 2009-2022 predicted from
+// the classes before it. pipelines/models scores the same split: 7.748 for the log-slot line,
+// 7.886 for the kernel smoother it replaced, 8.110 for raw slot averages.
+const LOG_LINEAR_MAE = 7.748;
+describe("the slot curve out of sample", () => {
+  const picks = (draftData.picks as unknown as HistoryPick[]).filter((p) => p.pick <= 60);
+  const gsSeasons = {
+    worth: (gs: number) => gs,
+    salary: () => 0,
+    guaranteed: () => true,
+    starter: 99,
+    rotation: 99,
+  };
+  const target = (p: HistoryPick) =>
+    p.seasons.reduce((a, [g, gs]) => a + (g > 0 ? gs * Math.min(1, g / 82) : 0), 0);
+  let line = 0;
+  let raw = 0;
+  let n = 0;
+  for (let year = 2009; year <= 2022; year++) {
+    const curve = draftValueCurve(
+      picks.filter((p) => p.year < year),
+      gsSeasons,
+    );
+    for (const p of picks.filter((x) => x.year === year)) {
+      line += Math.abs(curve[p.pick - 1]!.worth - target(p));
+      raw += Math.abs(curve[p.pick - 1]!.raw - target(p));
+      n++;
+    }
+  }
+
+  it("beats raw slot averages and matches the bake-off", () => {
+    expect(line / n).toBeLessThan(raw / n);
+    expect(line / n).toBeCloseTo(LOG_LINEAR_MAE, 2);
+  });
+
+  // The app prices Game Score at market value, flat at the minimum below replacement, so check
+  // the line against the kernel smoother it replaced on surplus too, at a market like today's.
+  it("beats the old kernel smoother on market-priced surplus", () => {
+    const worth = (gs: number) => Math.min(50e6, Math.max(1.3e6, 2.3e6 + 2.5e6 * (gs - 6)));
+    const salary = (pick: number) => (pick <= 30 ? 11e6 * Math.pow(pick, -0.42) : 1.3e6);
+    const guaranteed = (pick: number, y: number) => pick <= 30 && y < 2;
+    const opts = { worth, salary, guaranteed, starter: 99, rotation: 99 };
+    const surplus = (p: HistoryPick) =>
+      p.seasons.reduce((a, [g, gs], y) => {
+        const w = g > 0 ? worth(gs) * Math.min(1, g / 82) : 0;
+        const pay = salary(p.pick);
+        return a + (guaranteed(p.pick, y) ? w - pay : Math.max(0, w - pay));
+      }, 0);
+    let lineMiss = 0;
+    let kernelMiss = 0;
+    for (let year = 2009; year <= 2022; year++) {
+      const train = picks.filter((p) => p.year < year);
+      const curve = draftValueCurve(train, opts);
+      const ns = Array.from({ length: 60 }, (_, i) => train.filter((p) => p.pick === i + 1).length);
+      const means = ns.map((k, i) =>
+        k ? train.filter((p) => p.pick === i + 1).reduce((a, p) => a + surplus(p), 0) / k : 0,
+      );
+      const kernel = [0, 30].flatMap((o) =>
+        nonIncreasing(
+          kernelSmooth(means.slice(o, o + 30), ns.slice(o, o + 30), (i) => 1.2 + 0.12 * i),
+          ns.slice(o, o + 30),
+        ),
+      );
+      for (const p of picks.filter((x) => x.year === year)) {
+        lineMiss += Math.abs(curve[p.pick - 1]!.surplus - surplus(p));
+        kernelMiss += Math.abs(kernel[p.pick - 1]! - surplus(p));
+      }
+    }
+    expect(lineMiss).toBeLessThan(kernelMiss);
   });
 });
 
@@ -237,9 +323,30 @@ describe("backtestCarryover on 2013-14 to 2025-26", () => {
 
   it.each([1, 2, 3])("beats the record alone, and .500 for everyone, %i season(s) on", (lag) => {
     const b = backtestCarryover(rows, lag);
-    expect(b.n).toBeGreaterThan(250);
+    expect(b.n).toBeGreaterThanOrEqual(150);
     expect(b.carryover).toBeLessThan(b.record);
     expect(b.carryover).toBeLessThan(b.flat);
+  });
+
+  // docs/evals/model-bakeoff.md: pipelines/models scores the same three guesses, in wins.
+  it.each([
+    [1, 270, 10.13, 8.13, 7.95],
+    [2, 210, 10.15, 9.94, 9.27],
+    [3, 150, 10.12, 10.26, 9.75],
+  ])("matches the bake-off %i season(s) on", (lag, n, flat, record, model) => {
+    const b = backtestCarryover(rows, lag);
+    expect(b.n).toBe(n);
+    expect(b.flat * 82).toBeCloseTo(flat, 1);
+    expect(b.record * 82).toBeCloseTo(record, 1);
+    expect(b.carryover * 82).toBeCloseTo(model, 1);
+  });
+
+  it("never fits on a season it scores", () => {
+    for (const lag of [1, 2, 3]) {
+      const b = backtestCarryover(rows, lag);
+      // The first scored season needs three seasons of pairs that ended by then.
+      expect(b.seasons[0]).toBe(2013 + lag + 2);
+    }
   });
 
   it("three seasons on, the record alone is no better than .500 for everyone", () => {

@@ -350,22 +350,24 @@ export default function DraftPage() {
                     </tbody>
                   </table>
                 </div>
-                <p className="label pt-1">Tested on seasons left out of the fit</p>
+                <p className="label pt-1">
+                  Tested on later seasons, each fitted only on what came before
+                </p>
                 <div className="overflow-x-auto">
                   <table className="dt">
                     <thead>
                       <tr>
                         <th>Seasons on</th>
                         <th className="num">
-                          <Tip tip="Typical miss, in wins, guessing .500 for every team.">.500</Tip>
+                          <Tip tip="Average miss, in wins, guessing .500 for every team.">.500</Tip>
                         </th>
                         <th className="num">
-                          <Tip tip="Typical miss carrying over a share of this season's record (the old model).">
+                          <Tip tip="Average miss carrying over a share of this season's record (the old model).">
                             Record
                           </Tip>
                         </th>
                         <th className="num">
-                          <Tip tip="Typical miss from margin and roster experience (the model in use).">
+                          <Tip tip="Average miss from margin and roster experience (the model in use).">
                             Model
                           </Tip>
                         </th>
@@ -404,10 +406,10 @@ export default function DraftPage() {
           {PICKS_SOURCE.name}
         </a>
         , as of {PICKS_SOURCE.asOf}. Value: every draft {HISTORY_DRAFTS[0]}-{HISTORY_DRAFTS[1]},
-        four seasons each, priced with today&apos;s market value per Game Score, smoothed across
-        slots. Rules: the lottery, draft order, <Tip term="stepien">Stepien rule</Tip> and{" "}
-        <Tip term="frozen">frozen picks</Tip> come from the rules engine, each tested against its
-        source.{" "}
+        four seasons each, priced with today&apos;s market value per Game Score, fitted as a line in
+        log(slot) per round. Rules: the lottery, draft order, <Tip term="stepien">Stepien rule</Tip>{" "}
+        and <Tip term="frozen">frozen picks</Tip> come from the rules engine, each tested against
+        its source.{" "}
         <Link href="/glossary#draft" className="underline">
           Draft terms
         </Link>
