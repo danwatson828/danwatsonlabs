@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReliabilityChart } from "@/components/reliability-chart";
 import { LeagueSim } from "@/components/sim";
 import { TeamMark } from "@/components/team-mark";
 import { one, Panel, Stat } from "@/components/ui";
@@ -31,6 +32,7 @@ import {
   PRIOR_R2,
   POSTSEASON_BACKTEST,
   PLAYOFFS_SOURCE,
+  RELIABILITY,
   PRIOR_SD,
   REPLAY_SEASONS,
   SEASON,
@@ -618,6 +620,7 @@ function InSeason() {
         </Panel>
       </div>
       <PlayoffTrack />
+      <Calibration />
     </section>
   );
 }
@@ -725,6 +728,60 @@ function PlayoffTrack() {
           </table>
         </Panel>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Do the postseason odds mean what they say? The replayed odds of reaching each round, grouped
+ * by the odds given, against how often teams got there, at three points in the season.
+ */
+function Calibration() {
+  const mid = RELIABILITY.find((r) => r.at === 41)!;
+  const third = mid.bins.find((b) => b.lo === 0.25)!;
+  const favs = mid.bins.filter((b) => b.predicted >= 0.6);
+  const favN = favs.reduce((a, b) => a + b.n, 0);
+  const lean = favs.reduce((a, b) => a + (b.observed - b.predicted) * b.n, 0) / Math.max(1, favN);
+  const shown = RELIABILITY.filter((r) => [20, 41, 60].includes(r.at));
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-heading font-semibold text-ink">
+        Calibration: when the odds said {Math.round(100 * third.lo)}–{pctOf(third.hi)}, teams got
+        there {pctOf(third.observed)} of the time
+      </h3>
+      <p className="max-w-3xl text-link text-body">
+        A good forecast is right about how often it&apos;s right: about 30% of its 30% calls should
+        come true. Each dot is a band of odds from the replays ({mid.teamSeasons} team-seasons, each
+        scored on all five rounds). At midseason, {mid.inside} of {mid.bins.length} bands land
+        inside the range chance allows for that many calls; an honest forecast misses about 1 in 10.{" "}
+        {lean < -0.03
+          ? `The odds run a little hot on favorites: from 60% up, teams got there ${Math.round(-100 * lean)} points less often than the odds said.`
+          : lean > 0.03
+            ? `The odds run a little cold on favorites: from 60% up, teams got there ${Math.round(100 * lean)} points more often than the odds said.`
+            : "No lean on favorites either way."}{" "}
+        One team counts once per round, so its five calls are related and the ranges are a little
+        too narrow.
+      </p>
+      <Panel bodyClass="p-3">
+        <ViewTabs
+          label="Point in the season"
+          initial="41"
+          views={shown.map((r) => ({
+            id: String(r.at),
+            label: `${r.at} games in`,
+            content: (
+              <div className="grid gap-3 sm:grid-cols-[20rem_1fr] sm:items-start">
+                <ReliabilityChart bins={r.bins} label={`${r.at} games in`} />
+                <p className="text-footer text-muted-foreground">
+                  {r.n.toLocaleString("en-US")} calls. {r.inside} of {r.bins.length} bands inside
+                  their 90% range. Dot: how often teams given those odds reached the round. Bar: the
+                  range chance allows. Dashed line: perfect calibration.
+                </p>
+              </div>
+            ),
+          }))}
+        />
+      </Panel>
     </div>
   );
 }
