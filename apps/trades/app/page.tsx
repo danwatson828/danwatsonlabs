@@ -11,7 +11,7 @@ import { comingUp, stories, teamCards, titleRace, trust } from "@/lib/home";
 import { TEAMS } from "@/lib/league";
 import { LEAGUE_YEARS } from "@/lib/player-value";
 import { seasonLabel } from "@/lib/players";
-import { conferenceTable, postseasonOf, SEASON } from "@/lib/season";
+import { CHAMPIONS, conferenceTable, postseasonOf, SEASON } from "@/lib/season";
 import { AHEAD } from "@/lib/timing";
 
 const day = (iso: string) => readable(iso).replace(/, \d{4}$/, "");
@@ -59,6 +59,14 @@ export default function Home() {
               </Link>
             </p>
             <TitleOdds rows={race} />
+            <p className="text-footer text-muted-foreground">
+              Track record: replayed on {CHAMPIONS.length} past seasons, the title odds had{" "}
+              {CHAMPIONS.filter((c) => c.byPoint.find((p) => p.at === 41)!.rank <= 3).length} of{" "}
+              {CHAMPIONS.length} champions in their top three by midseason.{" "}
+              <Link href="/lab#forecast" className="font-semibold text-ink hover:underline">
+                See each season →
+              </Link>
+            </p>
           </div>
         </section>
 

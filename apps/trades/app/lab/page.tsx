@@ -22,12 +22,15 @@ import {
 import { BACKTEST, BACKTEST_V0, RANGE, ROLLING, seasonLabel, STATS_SOURCE } from "@/lib/players";
 import {
   BACKTEST as SEASON_BACKTEST,
+  CHAMPIONS,
   DRIFT,
   MODEL,
   PER_GS,
   PLAYER_SD,
   PRIOR_COEF,
   PRIOR_R2,
+  POSTSEASON_BACKTEST,
+  PLAYOFFS_SOURCE,
   PRIOR_SD,
   REPLAY_SEASONS,
   SEASON,
@@ -555,8 +558,7 @@ function InSeason() {
         {REPLAY_SEASONS.map((s) => seasonLabel(s)).join(", ")}) from fixed points in the schedule,
         with every number fitted only on seasons before, and scored on how each season ended. Each
         run then plays the play-in and four best-of-seven rounds with the same game model, which
-        gives the title odds on the start screen; those aren&apos;t backtested yet, because the data
-        has no playoff games.
+        gives the playoff and title odds; those are replayed and scored below.
       </p>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
@@ -615,6 +617,114 @@ function InSeason() {
           ))}
         </Panel>
       </div>
+      <PlayoffTrack />
     </section>
+  );
+}
+
+const pctOf = (x: number) => `${Math.round(100 * x)}%`;
+const SHOWN_AT = [0, 20, 41, 60];
+
+/** The title odds, replayed: how much better than equal odds, and where each champion stood. */
+function PlayoffTrack() {
+  const at41 = POSTSEASON_BACKTEST.find((r) => r.at === 41)!;
+  const title41 = at41.stages.find((s) => s.stage === "title")!;
+  const topThree = CHAMPIONS.filter((c) => c.byPoint.find((p) => p.at === 41)!.rank <= 3).length;
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-heading font-semibold text-ink">
+        Title odds: {pctOf(title41.skill)} better than equal odds by midseason, none on opening
+        night
+      </h3>
+      <p className="max-w-3xl text-link text-body">
+        The same replays play the postseason too, and are scored on how far each team really got (
+        {CHAMPIONS.length} seasons, playoffs from {PLAYOFFS_SOURCE.name}). The score is the Brier
+        score: the average squared gap between the odds and what happened. Below, it&apos;s shown as
+        how much smaller that gap is than giving every team the same odds. At midseason, {topThree}{" "}
+        of {CHAMPIONS.length} champions were in the top three for the title. On opening night the
+        title odds are no better than equal odds: a roster alone can&apos;t pick a champion. Six
+        seasons is a small sample, so read these as a first check.
+      </p>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel title="Better than equal odds, by stage" bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <Th num tip="Average games played per team when the odds were made.">
+                  Games in
+                </Th>
+                {at41.stages.map((s) => (
+                  <Th
+                    key={s.stage}
+                    num
+                    tip={`${s.label}: Brier score ${s.brier.toFixed(3)} at midseason, against ${s.base.toFixed(3)} for equal odds.`}
+                  >
+                    {s.stage === "confFinals"
+                      ? "Conf. finals"
+                      : s.stage === "round2"
+                        ? "Round 2"
+                        : s.label.replace(/^(Make|Reach|Win) the /, "")}
+                  </Th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {POSTSEASON_BACKTEST.map((r) => (
+                <tr key={r.at}>
+                  <td className="num">{r.at || "Opening night"}</td>
+                  {r.stages.map((s) => (
+                    <td key={s.stage} className="num">
+                      {pctOf(s.skill)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
+            0% would be no better than equal odds; 100% would be certain and right. 2018-19 had no
+            play-in, which the replay plays anyway.
+          </p>
+        </Panel>
+        <Panel title="Each champion's title odds, and rank" bodyClass="overflow-x-auto">
+          <table className="dt">
+            <thead>
+              <tr>
+                <Th tip="The season, and the team that won the title.">Champion</Th>
+                {SHOWN_AT.map((at) => (
+                  <Th
+                    key={at}
+                    num
+                    tip={`Its title odds and rank among the 30 teams ${at ? `${at} games in` : "on opening night"}.`}
+                  >
+                    {at ? `${at} games` : "Opening"}
+                  </Th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {CHAMPIONS.map((c) => (
+                <tr key={c.season}>
+                  <td className="whitespace-nowrap">
+                    <span className="mr-1.5 text-muted-foreground tabular-nums">
+                      {seasonLabel(c.season)}
+                    </span>
+                    <TeamMark code={c.code} />
+                  </td>
+                  {SHOWN_AT.map((at) => {
+                    const p = c.byPoint.find((x) => x.at === at)!;
+                    return (
+                      <td key={at} className="num whitespace-nowrap">
+                        {pctOf(p.title)} <span className="text-muted-foreground">#{p.rank}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      </div>
+    </div>
   );
 }

@@ -16,8 +16,14 @@ import {
   type SeasonTeam,
   type Strength,
 } from "@dwl/player-model/season";
-import { simulateSeason, type PostseasonTeam } from "@dwl/player-model/postseason";
+import {
+  scorePostseason,
+  simulateSeason,
+  type PostseasonTeam,
+  type Stage,
+} from "@dwl/player-model/postseason";
 import history from "../../../data/nba/games.json";
+import playoffs from "../../../data/nba/playoffs.json";
 import current from "../../../data/nba/season_games.json";
 import { NBA_TEAMS } from "@/lib/nba-teams";
 import { SIM_TEAMS, TEAM_POINTS } from "@/lib/model-lab";
@@ -129,7 +135,17 @@ interface ReplayRow {
   high: number;
   preseason: number;
   pace?: number;
+  /** Postseason odds from this point, and the round the team actually reached (0 = missed). */
+  post: Record<Stage, number>;
+  reached: number;
 }
+
+const REACHED = playoffs.seasons as Record<string, Record<string, number>>;
+export const PLAYOFFS_SOURCE = {
+  name: playoffs.source,
+  url: playoffs.sourceUrl,
+  asOf: playoffs.asOf,
+};
 
 /** The forecast run on a finished season from the point where teams had played `at` games. */
 function replay(season: number, at: number): ReplayRow[] {
@@ -163,7 +179,11 @@ function replay(season: number, at: number): ReplayRow[] {
       ),
     };
   });
-  const f = simulateRest(teams, cut.after, model, { runs: REPLAY_RUNS, seed: season * 100 + at });
+  const run = simulateSeason(teams, cut.after, model, {
+    runs: REPLAY_RUNS,
+    seed: season * 100 + at,
+  });
+  const f = run.forecast;
   const preseason = simulateRest(
     teams.map((t) => ({ ...t, wins: 0, losses: 0, strength: priorOf(t.code) })),
     games.map(([d, h, a]) => [d, h, a] as const),
@@ -183,6 +203,8 @@ function replay(season: number, at: number): ReplayRow[] {
       high: t.p90,
       preseason: preseason.teams.find((x) => x.code === t.code)!.mean,
       pace: gp ? (t.wins / gp) * total : undefined,
+      post: run.postseason.find((p) => p.code === t.code)!,
+      reached: REACHED[String(season)]?.[t.code] ?? 0,
     };
   });
 }
@@ -193,6 +215,38 @@ export const REPLAY_SEASONS = FULL.filter(
     TEAM_POINTS.some((p) => p.season === s) && FULL.filter((x) => x < s && x >= 2016).length >= 2,
 );
 const REPLAY = REPLAY_SEASONS.flatMap((s) => CHECKPOINTS.map((at) => replay(s, at))).flat();
+
+/** Seasons replayed whose postseason is in the data. */
+const SCORED = REPLAY_SEASONS.filter((s) => REACHED[String(s)]);
+
+/**
+ * How good the postseason odds were, from each point in the season: the Brier score by stage
+ * against equal odds for every team, on the replayed seasons whose playoffs are in the data.
+ */
+export const POSTSEASON_BACKTEST = CHECKPOINTS.map((at) => ({
+  at,
+  seasons: SCORED.length,
+  stages: scorePostseason(
+    REPLAY.filter((r) => r.at === at && SCORED.includes(r.season)).map((r) => ({
+      odds: r.post,
+      reached: r.reached,
+    })),
+  ),
+}));
+
+/** Each replayed season's champion: its title odds and rank among the 30 at each point. */
+export const CHAMPIONS = SCORED.map((season) => {
+  const code = Object.entries(REACHED[String(season)]!).find(([, r]) => r === 5)![0];
+  return {
+    season,
+    code,
+    byPoint: CHECKPOINTS.map((at) => {
+      const rows = REPLAY.filter((r) => r.season === season && r.at === at);
+      const mine = rows.find((r) => r.code === code)!.post.title;
+      return { at, title: mine, rank: 1 + rows.filter((r) => r.post.title > mine).length };
+    }),
+  };
+});
 
 /** Accuracy by point in the season: final-win misses for the forecast and two baselines. */
 export const BACKTEST = CHECKPOINTS.map((at) => {

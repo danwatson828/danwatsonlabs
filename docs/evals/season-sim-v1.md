@@ -19,7 +19,18 @@ Code: `packages/player-model/src/season.ts`; fitting and replay in `apps/trades/
    - Four rounds of best-of-seven, 2-2-1-1-1, home court to the better seed (the better record in the Finals). A series is decided by its exact win chance from the same game model, not game by game.
    - The postseason draws from its own random stream, so the regular-season numbers are unchanged (pinned by a test).
 
-   The start screen leads with the resulting title odds, and each conference table shows them. They are **not backtested**: the data has no playoff games yet. Playoff rotations tighten and stars play more minutes. The model doesn't know that, so it may understate teams built around a few stars.
+   The start screen leads with the resulting title odds, and each conference table shows them. Playoff results come from the same database (`pipelines/nba/playoffs_export.py`, `data/nba/playoffs.json`: round reached by team, every season checked as a full 16-8-4-2-1 bracket).
+
+   **Backtest.** The same replays (below) play the postseason and are scored on how far each team got, with the Brier score against equal odds for every team (skill = 1 − Brier / equal-odds Brier; `scorePostseason`):
+
+   | Games in | Playoffs | Round 2 | Conf. finals | Finals | Title |
+   | -------: | -------: | ------: | -----------: | -----: | ----: |
+   |        0 |      27% |     19% |           7% |     2% |    0% |
+   |       20 |      44% |     25% |          18% |     7% |   12% |
+   |       41 |      60% |     34% |          18% |    10% |   19% |
+   |       60 |      70% |     43% |          25% |    17% |   22% |
+
+   On opening night the title odds have no skill: a roster alone can't pick a champion. By midseason they beat equal odds by about a fifth, and 4 of 6 champions (2018-19, 2021-22 to 2025-26) were in the model's top three. Six seasons is a small sample. 2018-19 had no play-in, which the replay plays anyway. Playoff rotations tighten and stars play more minutes; the model doesn't know that, so it may understate teams built around a few stars.
 
 ## Checks (all out of sample)
 
@@ -74,7 +85,7 @@ The calendar page uses this to price waiting. It plays a +1 point change startin
 - `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
 - a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
 
-`postseason.test.ts` (10 tests): best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, the 7-8 loser's second chance, a team that wins every game always wins the title, and odds that shrink round by round and sum to the slots in each.
+`postseason.test.ts` (14 tests): the Brier score and skill by stage, worked by hand; best-of-seven against the closed form, the 2-2-1-1-1 home pattern, 16-8-4-2-1 teams per round, seeds 1–6 always in and 11–15 never, the 7-8 loser's second chance, a team that wins every game always wins the title, and odds that shrink round by round and sum to the slots in each.
 
 ## Next
 

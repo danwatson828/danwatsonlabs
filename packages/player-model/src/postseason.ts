@@ -173,3 +173,32 @@ export function simulateSeason(
     })),
   };
 }
+
+export type Stage = "playoffs" | "round2" | "confFinals" | "finals" | "title";
+
+/** The five stages, each with the round a team must reach to count (see playPostseason). */
+export const STAGES: { stage: Stage; label: string; reached: number }[] = [
+  { stage: "playoffs", label: "Make the playoffs", reached: 1 },
+  { stage: "round2", label: "Reach round 2", reached: 2 },
+  { stage: "confFinals", label: "Reach the conference finals", reached: 3 },
+  { stage: "finals", label: "Reach the Finals", reached: 4 },
+  { stage: "title", label: "Win the title", reached: 5 },
+];
+
+/**
+ * How good postseason odds were, stage by stage, against how far each team got: the Brier
+ * score (mean squared gap between odds and outcome, Brier 1950), the score of giving every team
+ * the same odds (the stage's actual rate), and skill = 1 − Brier / that.
+ */
+export function scorePostseason(
+  rows: readonly { odds: Record<Stage, number>; reached: number }[],
+): { stage: Stage; label: string; n: number; brier: number; base: number; skill: number }[] {
+  const n = rows.length;
+  return STAGES.map(({ stage, label, reached }) => {
+    const hit = rows.map((r) => (r.reached >= reached ? 1 : 0));
+    const rate = hit.reduce((a: number, h) => a + h, 0) / n;
+    const brier = rows.reduce((a, r, i) => a + (r.odds[stage] - hit[i]!) ** 2, 0) / n;
+    const base = hit.reduce((a: number, h) => a + (rate - h) ** 2, 0) / n;
+    return { stage, label, n, brier, base, skill: base > 0 ? 1 - brier / base : 0 };
+  });
+}

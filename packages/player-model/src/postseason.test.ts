@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestOfSeven, playPostseason, simulateSeason } from "./postseason";
+import { bestOfSeven, playPostseason, scorePostseason, simulateSeason, STAGES } from "./postseason";
 import { rng } from "./sim";
 import { simulateRest, type Fixture, type SeasonModel, type SeasonTeam } from "./season";
 
@@ -151,5 +151,54 @@ describe("simulateSeason", () => {
     expect(a).toEqual(b);
     const best = a.postseason.toSorted((x, y) => y.title - x.title)[0]!;
     expect(best.code.endsWith("A")).toBe(true);
+  });
+});
+
+describe("scorePostseason", () => {
+  // Brier score (Brier 1950, Monthly Weather Review 78:1): mean squared gap between the odds
+  // and what happened (1 or 0). Skill = 1 − score / the score of giving every team the same
+  // odds, so 0 is no better than equal odds and 1 is perfect.
+  const team = (odds: number[], reached: number) => ({
+    odds: {
+      playoffs: odds[0]!,
+      round2: odds[1]!,
+      confFinals: odds[2]!,
+      finals: odds[3]!,
+      title: odds[4]!,
+    },
+    reached,
+  });
+
+  it("names the five stages in order", () => {
+    expect(STAGES.map((s) => s.reached)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("scores perfect odds 0, with full skill", () => {
+    const rows = [team([1, 1, 1, 1, 1], 5), team([1, 1, 1, 1, 0], 4), team([0, 0, 0, 0, 0], 0)];
+    for (const s of scorePostseason(rows)) {
+      expect(s.brier).toBe(0);
+      expect(s.skill).toBe(1);
+    }
+  });
+
+  it("gives equal odds no skill", () => {
+    // Two teams, one champion: equal odds are 0.5 at every stage.
+    const rows = [team([1, 1, 1, 1, 1], 5), team([1, 1, 1, 1, 0], 4)];
+    const title = scorePostseason([
+      { ...rows[0]!, odds: { ...rows[0]!.odds, title: 0.5 } },
+      { ...rows[1]!, odds: { ...rows[1]!.odds, title: 0.5 } },
+    ]).find((s) => s.stage === "title")!;
+    expect(title.brier).toBeCloseTo(0.25, 12);
+    expect(title.base).toBeCloseTo(0.25, 12);
+    expect(title.skill).toBeCloseTo(0, 12);
+  });
+
+  it("works a small case by hand", () => {
+    // Title odds 0.6 and 0.2 for the champion and a team that went out: ((0.4)² + (0.2)²) / 2.
+    const rows = [team([1, 1, 1, 1, 0.6], 5), team([1, 1, 1, 1, 0.2], 4)];
+    const title = scorePostseason(rows).find((s) => s.stage === "title")!;
+    expect(title.brier).toBeCloseTo(0.1, 12);
+    expect(title.skill).toBeCloseTo(1 - 0.1 / 0.25, 12);
+    expect(title.n).toBe(2);
   });
 });
