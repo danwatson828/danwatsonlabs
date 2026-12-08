@@ -3,7 +3,7 @@
  "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "season": 2026,
  "asOf": "2026-12-08",
- "fetchedAt": "2026-12-08T14:52:49+00:00",
+ "fetchedAt": "2026-12-08T19:54:23+00:00",
  "players": [
   {
    "espnId": "4873201",
@@ -252,10 +252,10 @@
    "espnId": "3134903",
    "name": "Gary Payton II",
    "team": "GSW",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Left knee",
    "returnDate": "2026-12-10",
-   "updated": "2026-12-07"
+   "updated": "2026-12-08"
   },
   {
    "espnId": "6430",
@@ -396,10 +396,10 @@
    "espnId": "4065733",
    "name": "Ty Jerome",
    "team": "MEM",
-   "status": "Day-To-Day",
-   "injury": "Hamstring",
-   "returnDate": "2026-12-08",
-   "updated": "2026-12-07"
+   "status": "Out",
+   "injury": "Right hamstring (strain)",
+   "returnDate": "2026-12-11",
+   "updated": "2026-12-08"
   },
   {
    "espnId": "3032977",
@@ -477,10 +477,10 @@
    "espnId": "4683634",
    "name": "Bennedict Mathurin",
    "team": "NOP",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Left foot",
    "returnDate": "2026-12-10",
-   "updated": "2026-12-07"
+   "updated": "2026-12-08"
   },
   {
    "espnId": "4683742",
@@ -495,10 +495,10 @@
    "espnId": "4997538",
    "name": "Karlo Matkovic",
    "team": "NOP",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Left achilles (soreness)",
    "returnDate": "2026-12-10",
-   "updated": "2026-12-07"
+   "updated": "2026-12-08"
   },
   {
    "espnId": "4897943",
@@ -622,9 +622,9 @@
    "name": "Dean Wade",
    "team": "PHI",
    "status": "Out",
-   "injury": "Illness",
+   "injury": "Hamstring",
    "returnDate": "2026-12-10",
-   "updated": "2026-12-07"
+   "updated": "2026-12-08"
   },
   {
    "espnId": "3917376",
@@ -633,7 +633,7 @@
    "status": "Out",
    "injury": "Left hamstring",
    "returnDate": "2026-12-10",
-   "updated": "2026-12-07"
+   "updated": "2026-12-08"
   },
   {
    "espnId": "3907497",
@@ -726,6 +726,15 @@
    "updated": "2026-12-03"
   },
   {
+   "espnId": "3064560",
+   "name": "Luke Kornet",
+   "team": "SAS",
+   "status": "Out",
+   "injury": "Personal",
+   "returnDate": "2026-12-13",
+   "updated": "2026-12-08"
+  },
+  {
    "espnId": "6440",
    "name": "Tobias Harris",
    "team": "SAS",
@@ -767,8 +776,8 @@
    "team": "UTA",
    "status": "Out",
    "injury": "Right knee",
-   "returnDate": "2026-12-14",
-   "updated": "2026-10-27"
+   "returnDate": "2026-12-23",
+   "updated": "2026-12-08"
   },
   {
    "espnId": "4432811",
@@ -786,7 +795,7 @@
    "status": "Out",
    "injury": "Right hand (fracture)",
    "returnDate": "2027-01-04",
-   "updated": "2026-11-11"
+   "updated": "2026-12-08"
   },
   {
    "espnId": "3133602",
