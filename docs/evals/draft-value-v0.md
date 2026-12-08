@@ -1,6 +1,6 @@
 # Draft pick value, v0
 
-What a pick is worth, and where each pick should land. Code: `packages/player-model/src/draft.ts` (17 tests), wired in `apps/trades/lib/draft.ts`. Data: [draft-picks-source](../data/draft-picks-source.md). Rules: [draft-picks](../cba/draft-picks.md).
+What a pick is worth, and where each pick should land. Code: `packages/player-model/src/draft.ts` (33 tests), wired in `apps/trades/lib/draft.ts`. Data: [draft-picks-source](../data/draft-picks-source.md). Rules: [draft-picks](../cba/draft-picks.md).
 
 ## 1. What a slot is worth
 
@@ -45,16 +45,33 @@ Starter: about a top-150 Game Score in season 3 or 4 with 41+ games. Rotation: t
 ## 2. Where each pick lands
 
 - **This season** comes from the season forecast (`season-sim-v1`): 2,000 runs of the rest of the schedule, play-in included (7 v 8, then the loser against the 9-10 winner), then a lottery drawing per run (2019 odds).
-- **Later seasons** start from each run's final record and drift toward .500, by how records have carried over since 2013 (team seasons 2013-2025):
+- **Later seasons** (v1, from this release) start from each run's strength (points a game against an average team, the stand-in for scoring margin) and how long the team's rotation has been in the league. For each lag k, win% k seasons later = .500 + a(k) × margin + b(k) × (roster years − average) + noise, fitted on every team from 2013-14 to 2025-26 (`fitCarryover` in `packages/player-model/src/draft.ts`).
+  - **Roster years:** minutes-weighted years since each player's draft. An undrafted player counts from the first season in the data; one already there in 2013-14 with no draft year counts as 10. Capped at 0-10; seasons split across teams are left out. League average about 5.0 (10th to 90th percentile: 3.0 to 7.0).
+  - **Why not win% alone (v0):** margin is a better read of how good a team was, and older rotations fade sooner. Three seasons on, win% alone does worse than guessing .500 for everyone.
 
-| Years later | Distance from .500 still there | Scatter (win %) | Team seasons |
-| ----------: | -----------------------------: | --------------: | -----------: |
-|           1 |                            60% |           0.121 |          360 |
-|           2 |                            32% |           0.141 |          330 |
-|           3 |                             5% |           0.147 |          300 |
-|           4 |                            −6% |           0.148 |          270 |
+**Backtest:** leave one season out, predict every team k seasons later from a fit on the other seasons. Typical miss (root mean square), in wins over 82 games (`backtestCarryover`, tested in `draft.test.ts`):
 
-Each lag uses its own fitted value, not the one-year value compounded. One-year-compounded (AR(1)) would keep 21% at three years, about five times what the data shows.
+| Seasons on | Pairs | .500 for everyone | Win% alone (v0) | Margin + roster years (v1) |
+| ---------: | ----: | ----------------: | --------------: | -------------------------: |
+|          1 |   360 |              12.3 |             9.9 |                    **9.8** |
+|          2 |   330 |              12.2 |            11.6 |                   **11.1** |
+|          3 |   300 |              12.0 |            12.1 |                   **11.6** |
+|          4 |   270 |              12.1 |            12.2 |                   **11.9** |
+
+Also tried, on the same folds: win% plus margin at one season on (9.9), and the share of minutes to players in their first three seasons in place of roster years (11.1 at two seasons, 11.7 at three). Adding a margin × roster-years term gained a tenth of a win two seasons on (11.0) and nothing at one or three, so it isn't used.
+
+The fit, in wins over 82 games:
+
+| Seasons on | Per point of margin | Per year of roster experience | Scatter |
+| ---------: | ------------------: | ----------------------------: | ------: |
+|          1 |                +1.7 |                          −1.2 |    ±9.8 |
+|          2 |                +1.3 |                          −2.7 |   ±11.0 |
+|          3 |                +0.6 |                          −2.6 |   ±11.6 |
+|          4 |                +0.2 |                          −2.1 |   ±11.9 |
+
+By five seasons on, neither says anything (12.2 vs 12.2 for .500), and later drafts are close to coin flips on the middle of the draft. Seasons past the sixth use the sixth-season fit.
+
+**In the trade lab:** a deal changes both teams' strength this season (their top 8) and their roster years (players take their minutes with them), so the Simulate tab replays the drafts with and without it on the same draws and shows where each team's own firsts land and what the picks in the deal are worth after.
 
 - Each run resolves every pick's terms (protection, swaps, pools) with the rules engine, so a pick's value to a team is the average surplus of the picks it actually makes.
 

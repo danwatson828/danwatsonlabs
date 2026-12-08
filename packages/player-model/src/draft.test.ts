@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { DraftPick } from "@dwl/cba-rules";
+import teamData from "../../../data/nba/team_seasons.json";
+import playerData from "../../../data/nba/player_seasons.json";
+import draftData from "../../../data/nba/draft_history.json";
 import {
   draftValueCurve,
+  backtestCarryover,
+  carryWinPct,
+  fitCarryover,
   fitPersistence,
+  rosterYears,
+  rosterYearsAfter,
+  teamExperience,
+  yearsIn,
   kernelSmooth,
   nonIncreasing,
   playoffTeams,
@@ -105,6 +115,145 @@ describe("fitPersistence: how much of a record carries over", () => {
   });
 });
 
+describe("yearsIn: years in the league, for roster experience", () => {
+  it("counts from the draft year: a rookie is 0, a fifth-year player 4", () => {
+    expect(yearsIn(2026, 2026, 2026, 2013)).toBe(0);
+    expect(yearsIn(2026, 2022, 2022, 2013)).toBe(4);
+  });
+  it("an undrafted player counts from the season first seen", () => {
+    expect(yearsIn(2026, undefined, 2023, 2013)).toBe(3);
+  });
+  it("a veteran already in the data's first season, with no draft year, counts as 10", () => {
+    expect(yearsIn(2016, undefined, 2013, 2013)).toBe(10);
+  });
+  it("caps at 10", () => {
+    expect(yearsIn(2026, 2003, 2013, 2013)).toBe(10);
+  });
+});
+
+describe("rosterYears and teamExperience: minutes-weighted years in the league", () => {
+  it("weights each player by minutes", () => {
+    expect(
+      rosterYears([
+        { minutes: 3000, years: 10 },
+        { minutes: 1000, years: 2 },
+      ]),
+    ).toBe(8);
+    expect(rosterYears([])).toBeUndefined();
+  });
+  it("groups by team and season and skips split seasons", () => {
+    const exp = teamExperience(
+      [
+        {
+          id: 1,
+          seasons: [
+            { season: 2020, team: "AAA", teams: 1, min: 2000 },
+            { season: 2021, team: "BBB", teams: 2, min: 1500 },
+          ],
+        },
+        { id: 2, seasons: [{ season: 2020, team: "AAA", teams: 1, min: 2000 }] },
+      ],
+      new Map([
+        [1, 2014],
+        [2, 2020],
+      ]),
+      2013,
+    );
+    expect(exp.get("AAA-2020")).toBe(3);
+    expect(exp.has("BBB-2021")).toBe(false);
+  });
+});
+
+describe("rosterYearsAfter: a trade moves its players' minutes and years", () => {
+  it("a veteran out and a second-year player in makes the roster younger", () => {
+    const team = { years: 5, minutes: 1000 };
+    const after = rosterYearsAfter(
+      team,
+      [{ years: 10, minutes: 200 }],
+      [{ years: 1, minutes: 200 }],
+    );
+    expect(after).toBeCloseTo(3.2, 10);
+  });
+  it("players with no minutes change nothing", () => {
+    expect(rosterYearsAfter({ years: 5, minutes: 1000 }, [{ years: 10, minutes: 0 }], [])).toBe(5);
+  });
+});
+
+describe("fitCarryover: margin and roster experience, k seasons later", () => {
+  it("recovers both coefficients from a constructed league", () => {
+    const rand = rng(11);
+    const normal = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+    const rows = [];
+    for (let t = 0; t < 30; t++) {
+      let winPct = 0.5;
+      for (let s = 2000; s < 2060; s++) {
+        const margin = 5 * normal();
+        const experience = 5 + 1.5 * normal();
+        rows.push({ team: `T${t}`, season: s, winPct, margin, experience });
+        winPct = 0.5 + 0.02 * margin - 0.015 * (experience - 5) + 0.08 * normal();
+      }
+    }
+    const [l1, l2] = fitCarryover(rows, 2);
+    expect(l1!.margin).toBeCloseTo(0.02, 2);
+    expect(l1!.experience).toBeCloseTo(-0.015, 2);
+    expect(l1!.meanExperience).toBeCloseTo(5, 0);
+    expect(l1!.sd).toBeCloseTo(0.08, 2);
+    // Two seasons on, nothing in this construction carries over.
+    expect(Math.abs(l2!.margin)).toBeLessThan(0.003);
+    expect(carryWinPct(l1!, 0, l1!.meanExperience)).toBe(0.5);
+  });
+});
+
+// docs/evals/draft-value-v0.md: a later season's record from this season's margin and how
+// old the roster is has to beat this season's record alone, on seasons held out of the fit.
+describe("backtestCarryover on 2013-14 to 2025-26", () => {
+  const drafted = new Map(
+    (draftData.picks as { id: number | null; year: number }[]).flatMap((p) =>
+      p.id ? [[p.id, p.year] as const] : [],
+    ),
+  );
+  const exp = teamExperience(
+    playerData.players as Parameters<typeof teamExperience>[0],
+    drafted,
+    2013,
+  );
+  const rows = (
+    teamData.teams as {
+      season: number;
+      abbreviation: string;
+      gp: number;
+      wins: number;
+      margin: number;
+    }[]
+  )
+    .filter((r) => r.gp > 0 && exp.has(`${r.abbreviation}-${r.season}`))
+    .map((r) => ({
+      team: r.abbreviation,
+      season: r.season,
+      winPct: r.wins / r.gp,
+      margin: r.margin,
+      experience: exp.get(`${r.abbreviation}-${r.season}`)!,
+    }));
+
+  it.each([1, 2, 3])("beats the record alone, and .500 for everyone, %i season(s) on", (lag) => {
+    const b = backtestCarryover(rows, lag);
+    expect(b.n).toBeGreaterThan(250);
+    expect(b.carryover).toBeLessThan(b.record);
+    expect(b.carryover).toBeLessThan(b.flat);
+  });
+
+  it("three seasons on, the record alone is no better than .500 for everyone", () => {
+    const b = backtestCarryover(rows, 3);
+    expect(b.record).toBeGreaterThan(b.flat - 0.002);
+  });
+
+  it("older rosters fade: experience pulls a record down two and three seasons on", () => {
+    const [, l2, l3] = fitCarryover(rows, 3);
+    expect(l2!.experience).toBeLessThan(-0.02);
+    expect(l3!.experience).toBeLessThan(-0.02);
+  });
+});
+
 const TEAMS = Array.from({ length: 30 }, (_, i) => ({
   code: `T${String(i + 1).padStart(2, "0")}`,
   conference: i % 2 ? "W" : "E",
@@ -195,6 +344,39 @@ describe("simulateDrafts", () => {
     const [a, b, c] = sim.picks.map((p) => p.expectedSlot);
     expect(a!).toBeLessThan(b!);
     expect(b!).toBeLessThan(c!);
+  });
+
+  it("with carryover, an older roster's later picks land earlier than a young one's", () => {
+    const sim = simulateDrafts({
+      teams: TEAMS,
+      season: season(3000),
+      carryover: [{ lag: 1, margin: 0.02, experience: -0.03, meanExperience: 5, sd: 0.1, n: 0 }],
+      experience: TEAMS.map((t) => (t.code === "T10" ? 9 : t.code === "T11" ? 1 : 5)),
+      years: [2027, 2028],
+      picks: [own(2028, "T10"), own(2028, "T11")],
+      value,
+      playIn: () => 0.5,
+      seed: 6,
+    });
+    const [old, young] = sim.picks;
+    expect(old!.expectedSlot).toBeLessThan(young!.expectedSlot - 3);
+  });
+
+  it("with carryover, a stronger team this season picks later next season", () => {
+    const strong = (runs: number): SeasonRun[] =>
+      season(runs).map((r) => ({ ...r, strength: TEAMS.map((t) => (t.code === "T05" ? 6 : 0)) }));
+    const opts = {
+      teams: TEAMS,
+      carryover: [{ lag: 1, margin: 0.02, experience: 0, meanExperience: 5, sd: 0.1, n: 0 }],
+      years: [2027, 2028],
+      picks: [own(2028, "T05")],
+      value,
+      playIn: () => 0.5,
+      seed: 7,
+    };
+    const flat = simulateDrafts({ ...opts, season: season(3000) }).picks[0]!;
+    const up = simulateDrafts({ ...opts, season: strong(3000) }).picks[0]!;
+    expect(up.expectedSlot).toBeGreaterThan(flat.expectedSlot + 3);
   });
 
   it("a protected pick is split between the two teams by how often it lands in each range", () => {
