@@ -10,6 +10,7 @@
     "./sim": "./src/sim.ts",
     "./stats": "./src/stats.ts",
     "./season": "./src/season.ts",
+    "./postseason": "./src/postseason.ts",
     "./draft": "./src/draft.ts"
   },
   "scripts": {
