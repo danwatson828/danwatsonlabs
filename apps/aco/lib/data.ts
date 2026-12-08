@@ -20,6 +20,7 @@ import q2025 from "../../../data/aco/json/quality/2025.json";
 import caseMixFile from "../../../data/aco/case_mix.json";
 import marketFile from "../../../data/aco/market.json";
 import measures from "../../../data/aco/json/quality/measures.json";
+import missingFile from "../../../data/aco/json/missing.json";
 import { grossModel, scenarioBaseline } from "./baseline";
 import { localMarket, type LocalMarket, type MarketYear } from "./market";
 import { fairReach, reachPreset, type Reach } from "./match";
@@ -39,7 +40,7 @@ import { qualityTable, type MeasureInfo, type QualityFile } from "./quality";
 import { rowsOf } from "./rows";
 import { median } from "./peers";
 import { periodLabel, type SeriesPoint } from "./series";
-import type { AcoYear, ListRow, Year } from "./types";
+import { YEARS, type AcoYear, type ListRow, type Year } from "./types";
 
 const FILES: Record<string, unknown> = {
   "2014": y2014,
@@ -261,4 +262,44 @@ export function rateHistory(year: Year) {
   const typical = typicalBy("savings_rate", (r) => r.savings_rate);
   const round = (n: number | null | undefined) => (n == null ? null : Math.round(n * 1e4) / 1e4);
   return { periods, typical: periods.map((p) => round(typical.get(p))) };
+}
+
+/** A figure from the quality file (PY2022–25), or null where CMS published none. */
+export function qualityValue(id: string, year: Year, column: string): number | null {
+  const q = QUALITY[year];
+  const v = q[column]?.[q.aco_id.indexOf(id)];
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+/** Whether CMS published this quality-file column in that year at all. */
+export const qualityHas = (year: Year, column: string) => column in QUALITY[year];
+
+/** One quality-file figure each year PY2022–25, beside the typical ACO's. */
+export function qualitySeries(id: string, column: string): SeriesPoint[] {
+  return [...YEARS].reverse().flatMap((y) => {
+    const q = QUALITY[y];
+    const col = q[column];
+    if (!col) return [];
+    const i = q.aco_id.indexOf(id);
+    const v = i >= 0 ? col[i] : null;
+    return [
+      {
+        period: String(y),
+        label: String(y),
+        value: typeof v === "number" ? v : null,
+        typical: median(col.filter((x): x is number => typeof x === "number")),
+      },
+    ];
+  });
+}
+
+type MissingFile = Record<string, Record<string, Record<string, string[]>>>;
+const MISSING = missingFile as unknown as MissingFile;
+
+/** Why CMS left a figure blank: "suppressed" (a small group), "not_applicable", and so on. */
+export function missingReason(id: string, period: string, field: string): string | null {
+  const reasons = MISSING[period]?.[field];
+  if (!reasons) return null;
+  for (const [reason, ids] of Object.entries(reasons)) if (ids.includes(id)) return reason;
+  return null;
 }

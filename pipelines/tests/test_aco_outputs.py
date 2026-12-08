@@ -198,3 +198,61 @@ def test_gap_closing_verdicts_match_the_write_up():
         for b in h["bands"]
     ]
     assert (sum(shown), len(shown)) == (36, 48)
+
+
+# --- care use, network and population (PY2024 data dictionary, pages 18-25) ---
+
+RECENT = YEARS.filter(pl.col("performance_year") >= 2022)
+
+
+def _close(a: pl.Series, b: pl.Series, tolerance: float) -> bool:
+    ok = (a - b).abs() <= tolerance * b.abs() + 1
+    return bool(ok.fill_null(True).all())
+
+
+def test_primary_care_services_split_by_clinician_adds_to_the_total():
+    # P_EM_Total counts primary care services from any clinician; the four kinds partition it.
+    parts = (
+        RECENT["primary_care_visits"]
+        + RECENT["primary_care_specialist"]
+        + RECENT["primary_care_np_pa"]
+        + RECENT["primary_care_fqhc_rhc"]
+    )
+    assert _close(parts, RECENT["primary_care_services"], 0.001)
+
+
+def test_admission_kinds_cover_most_admissions_and_never_more():
+    # ADM counts discharges from more hospital types than the four kinds (dictionary p.21 lists
+    # extra CCN ranges), so the kinds add to at most the total, give or take rounding of 4 rates.
+    parts = (
+        RECENT["admissions_short_term"]
+        + RECENT["admissions_long_term"]
+        + RECENT["admissions_rehab"]
+        + RECENT["admissions_psych"]
+    )
+    assert ((parts - RECENT["admissions"]) <= 2).fill_null(True).all()
+    assert ((parts / RECENT["admissions"]) >= 0.9).fill_null(True).all()
+
+
+def test_race_sex_and_age_counts_each_add_to_assigned_beneficiaries():
+    race = sum(
+        RECENT[f"beneficiaries_{k}"]
+        for k in ("white", "black", "asian", "hispanic", "native", "other_race", "unknown_race")
+    )
+    sex = RECENT["beneficiaries_male"] + RECENT["beneficiaries_female"]
+    age = sum(RECENT[f"beneficiaries_{k}"] for k in ("under_65", "65_74", "75_84", "85_plus"))
+    for total in (race, sex, age):
+        assert _close(total, RECENT["assigned_beneficiaries"], 0.001)
+
+
+def test_spending_by_setting_adds_to_total_spending_within_truncation():
+    # Each setting is truncated on its own (dictionary p.19), so they don't add exactly. Ambulance
+    # is inside Part B, so it is left out of the sum.
+    parts = sum(
+        RECENT[f"spend_{k}"]
+        for k in ("inpatient", "hospice", "snf", "outpatient", "part_b", "home_health", "dme")
+    )
+    ok = RECENT.filter(pl.col("expenditure_per_capita") > 0)
+    ratio = parts.filter(RECENT["expenditure_per_capita"] > 0) / ok["expenditure_per_capita"]
+    assert ratio.min() > 0.95 and ratio.max() < 1.07
+    assert (RECENT["spend_ambulance"] <= RECENT["spend_part_b"]).fill_null(True).all()

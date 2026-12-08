@@ -19,6 +19,8 @@ Outputs: `aco_year` (one row per ACO and period), `aco` (IDs, names, years), `va
 
 `county_spend` (one row per county and year, 2014–24, 5,000+ people) is standardized Medicare payments per person by category. `returning.py` uses it to test the app's assumption about avoided care that returns as other care. Rules and results: `docs/methods/aco-returning-care.md`.
 
+Each results row also carries care use (admission kinds, ER, primary care by clinician type, imaging), spending by setting, race and sex counts, and the clinician and site counts, as CMS names them in the PY2024 data dictionary. Tests check that the parts add up where CMS says they should (primary care, race, sex, age) and stay within truncation where they can't (spending by setting); ambulance spending is inside Part B, never added to it.
+
 `uv run pytest` uses no raw data; it checks the committed dataset's row counts, CMS totals, and absence of contact details. `uv run pytest -m live` checks all 14 downloaded results files. `headers.json` records each file's full header, so renamed columns fail and new ones are reported.
 
 The crosswalk isn't in the catalog, so `check` can't see it change. `download` can, but only when it refetches (delete
