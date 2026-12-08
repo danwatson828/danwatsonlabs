@@ -553,7 +553,10 @@ function InSeason() {
         {SEASON.upcoming} games left are played 10,000 times. To check it, the same forecast was
         replayed on {REPLAY_SEASONS.length} finished seasons (
         {REPLAY_SEASONS.map((s) => seasonLabel(s)).join(", ")}) from fixed points in the schedule,
-        with every number fitted only on seasons before, and scored on how each season ended.
+        with every number fitted only on seasons before, and scored on how each season ended. Each
+        run then plays the play-in and four best-of-seven rounds with the same game model, which
+        gives the title odds on the start screen; those aren&apos;t backtested yet, because the data
+        has no playoff games.
       </p>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
