@@ -30,34 +30,32 @@ export const projectsPage = {
 export const projects: Project[] = [
   {
     slug: "aco",
-    title: "MSSP ACO Explorer",
+    title: "Medicare ACO Explorer",
     blurb:
-      "Every organization in the program wants to know what its value could be and where its opportunity is. Most of the answer is already in public CMS data, buried under hours of repetitive work. I'm building this tool, plus an agent, to do that work and show what matters and what doesn't.",
+      "How all 472 ACOs in Medicare's biggest value-based program performed, who counts as a fair peer, and what catching up with the best would be worth to each one. Built on more than a decade of CMS public files, with an AI agent that answers questions about the data.",
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/aco",
     liveUrl: "https://aco.danwatsonlabs.com",
     status: "live",
-    tags: ["Health tech", "CMS public data", "Analytics"],
-    screenshotCaption: [
-      "Screenshot: MSSP ACO Explorer",
-      "(benchmark vs. actual chart, from real CMS data)",
-    ],
+    tags: ["Health tech", "CMS public data", "AI agent"],
+    screenshotCaption: ["Screenshot: Medicare ACO Explorer"],
     screenshot: {
       src: "/aco-explorer.png",
-      alt: "Chart of 472 dots, one per ACO, spread by PY2025 savings rate from below −5% to above 15%. Most sit between 0% and 8%.",
+      alt: "The explorer's overview page. Headline: Most ACOs save Medicare money. Few catch up with the best. Below it, four 2025 figures: 80% earned a share of savings, $4.93B paid to ACOs, $2.51B kept by Medicare, and a 4.3% typical savings rate.",
     },
   },
   {
     slug: "trades",
     title: "NBA Front Office Hub",
     blurb:
-      "A trade is where the rules, the money, and player value all meet. I'm building a hub that checks any trade against the NBA's labor deal and says why, then adds payroll, player value, and projections, so you can make the calls a front office makes.",
+      "The calls a front office makes, in one place: a trade checker that applies the salary-cap rules and explains why, payroll and tax outlooks for all 30 teams, player value, and title odds from 10,000 simulated seasons. The rules are tested against the league's labor deal, and the forecasts are checked against past seasons.",
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades",
     liveUrl: "https://frontoffice.danwatsonlabs.com",
-    status: "in-progress",
-    tags: ["Sports tech", "Rules engine", "AI"],
-    screenshotCaption: [
-      "Screenshot: NBA Front Office Hub",
-      "(a legal / illegal trade with the explanation)",
-    ],
+    status: "live",
+    tags: ["Sports tech", "Rules engine", "Forecasting"],
+    screenshotCaption: ["Screenshot: NBA Front Office Hub"],
+    screenshot: {
+      src: "/front-office-hub.png",
+      alt: "The hub's league briefing. Headline: The Spurs are the team to beat: 21% to win the title. Below it, title odds for the top eight teams as bars, beside a grid of all 30 team logos to pick your team from.",
+    },
   },
 ];

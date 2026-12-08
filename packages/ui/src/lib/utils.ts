@@ -12,6 +12,8 @@ const twMerge = extendTailwindMerge({
             "title",
             "hello",
             "heading",
+            "subheading",
+            "wordmark",
             "card-title",
             "stat",
             "lead",

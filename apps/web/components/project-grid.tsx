@@ -10,12 +10,13 @@ export function ProjectGrid({
   headingLevel: "h2" | "h3";
 }) {
   return (
-    <div className="grid gap-x-7 gap-y-12 md:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-16 md:grid-cols-2">
       {projects.map((p) => (
         <ProjectCard
           key={p.slug}
           title={p.title}
           description={p.blurb}
+          eyebrow={p.tags.join(" · ")}
           headingLevel={headingLevel}
           screenshotCaption={p.screenshotCaption}
           screenshot={
@@ -23,12 +24,14 @@ export function ProjectGrid({
               <Image
                 src={p.screenshot.src}
                 alt={p.screenshot.alt}
-                width={1132}
-                height={480}
-                className="size-full object-cover"
+                width={1500}
+                height={900}
+                sizes="(min-width: 1240px) 560px, (min-width: 768px) 50vw, 100vw"
+                className="size-full object-cover object-top"
               />
             )
           }
+          screenshotHref={p.liveUrl}
           links={[
             ...(p.liveUrl
               ? [{ label: projectsPage.liveLabel, href: p.liveUrl, arrow: "↗", context: p.title }]

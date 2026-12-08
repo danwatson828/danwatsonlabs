@@ -27,7 +27,7 @@ Source of truth for the site shell. The visual reference is the "v2 · Home" and
 | low (behind peers)  | #C2410C, soft fill #FDEEE6. Data apps only, always paired with words |
 
 Fonts: Newsreader (headings, serif; weights 400/500) and Inter (UI/body), via next/font.
-Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
+Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; section heading 24; nav name 22 (18 on phones); card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
 Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
 
 ## Front Office Hub (apps/trades)
@@ -47,41 +47,37 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 
 ## Shared components (packages/ui)
 
-- SiteNav: right-aligned links Projects, About, Resume ↗. No name at top-left. (Writing is left out until there are posts.)
+- SiteNav: "Dan Watson" at top-left (serif, links home, so every inner page has a way back), links Projects, About, Resume at right, all on one line down to 375px. (Writing is left out until there are posts.)
 - Footer: "Dan Watson", then LinkedIn, GitHub, Email. Hampton, NH is optional; confirm before launch.
 - Button (primary = accent fill, secondary = outline).
-- ProjectCard: screenshot slot (hatched placeholder with caption until a real image is dropped in), title, description, then a link row.
+- ProjectCard: screenshot in a 5:3 frame (border, card radius; hatched placeholder until a real image is dropped in; a click opens the live app), a context line from the tags ("Health tech · CMS public data · AI agent"), title, description, then a link row. Screenshots are 1500×900 captures of the live app at 1100×660, 2x.
 - LinkRow: "How I built it →" and "[GitHub mark] Code on GitHub ↗". One flex row, align-items center, 24px gap, identical 15/20 weight 600, pinned to the bottom of the card (margin-top auto) so both cards align. GitHub mark is an inline SVG (octicon mark-github, 16px, currentColor).
-- Stat (big number + label), PhotoSlot (4:5).
+- Stat (big number + label), PhotoSlot (4:5, unused until there is a photo).
 
 ## Pages
 
 ### / (Home)
 
+Written for a recruiter or hiring manager who gives it 30 seconds: who I am, proof in numbers, then the work.
+
 1. Nav
 2. "Hi, I'm Dan Watson." (accent, 34px)
-3. H1: "I use data and AI to build strategy, align operations, find what's working, and _prove the value._" ("prove the value." italic, accent)
-4. Intro: "I work where strategy, operations, data, finance, and modeling meet, right alongside the leaders running the work. I take messy data, turn it into decisions that hold up, and build the tools and AI agents that keep the analysis going."
-5. Buttons: "See example projects" (primary, to /projects), "About me" (secondary, to /about)
-6. H2 "Some things I've built": two ProjectCards side by side
-   - MSSP ACO Explorer: "Every organization in the program wants to know what its value could be and where its opportunity is. Most of the answer is already in public CMS data, buried under hours of repetitive work. I'm building this tool, plus an agent, to do that work and show what matters and what doesn't." Links: /projects/aco (How I built it), https://github.com/danwatson828/danwatsonlabs/tree/main/apps/aco
-   - NBA Trade Machine: "A trade is where the rules, the money, and player value all meet. I'm building a CBA rules engine, a player-value layer, and an agent that searches for trades, so you can see what's legal, why, and who comes out ahead." Links: /projects/trades, https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades
-7. "See all example projects →" (to /projects)
-8. Footer
+3. H1 (balanced lines): "I turn messy data into decisions that hold up, and _prove what they're worth._" (the last clause italic, accent)
+4. Intro: role, who I work with, what I do, and the AI angle, in three sentences (`content/home.ts`).
+5. Buttons: "See my work" (primary, to #work), "About me" (secondary)
+6. Proof row (border-top, three Stats, the same ones as /about): $160M+, $2B+, 9 years.
+7. #work: H2 "Two live apps I built from scratch", one line on how, then both ProjectCards.
+8. "Let's talk." band (accent-soft fill): Email me (primary), LinkedIn ↗.
+9. Footer
 
 ### /about
 
-Two-column hero: PhotoSlot left, text right.
+Headline and one-line lede across the top, then the story at left and an "at a glance" card at right (sticky on wide screens, first on phones).
 
-- H1: "I use data to figure out what's working and get more of it, and what isn't and turn it around."
-- P1: "I'm Dan Watson. I lead outcomes analytics at Innovaccer, where I work alongside operational and strategic leaders at national health systems. I sit where strategy, operations, data, finance, and modeling meet. My job is to turn messy data into insights that are operationally sound and strategically aligned, then prove what they're worth."
-- P2 (AI): "More of that work runs on AI now. We're turning the levers that drive value into agents, and some of them already run that way. Separately, I've automated exploratory analyses and the white papers that come out of them, so the first draft is ready when the results are."
-- P3: "Two things I'm proud of. First, automating our value studies, which used to be rebuilt by hand for every customer. Second, our first advisory engagement, with a multi-state health system. They had a non-emergent ED problem they didn't know how to solve, and I turned it around."
-- P4: "I started as an attorney, moved inside a health system, then went to the vendor side. Each step put me closer to the data and the decisions. I hold a JD, an MS in Finance, and a Master of Information and Data Science from UC Berkeley."
-- P5: "Outside of work, I follow basketball, hockey, and football closely."
-- Buttons: "Resume (PDF)", "See example projects"
-- Stats row (full width): "$160M+ in annual customer-approved value realized in 2025"; "$2B+ in medical spend across 13 risk-based contracts"; "9 years in analytics, after starting out as an attorney"
-- Footer
+- H1: "I find what's working, fix what isn't, and put a number on both."
+- Lede: name, role, who I work with.
+- Story (`content/about.mdx`), four short sections with 24px headings: What I do · Two things I'm proud of · How I got here · Off the clock.
+- Card: photo (only once one exists), the three Stats, Education, Email me / LinkedIn buttons, and a link to /resume.
 
 ### /projects
 

@@ -1,15 +1,26 @@
+import { contact } from "./site";
+
 export const home = {
   hello: "Hi, I'm Dan Watson.",
   headline: {
-    lead: "I use data and AI to build strategy, align operations, find what's working, and ",
-    emphasis: "prove the value.",
+    lead: "I turn messy data into decisions that hold up, and ",
+    emphasis: "prove what they're worth.",
   },
   intro:
-    "I work where strategy, operations, data, finance, and modeling meet, right alongside the leaders running the work. I take messy data, turn it into decisions that hold up, and build the tools and AI agents that keep the analysis going.",
-  primaryCta: { label: "See example projects", href: "/projects" },
+    "I lead outcomes analytics at Innovaccer, working alongside the leaders who run national health systems. I find what's driving cost and quality, help their teams act on it, and measure the result in dollars. More of that work now runs on AI agents.",
+  primaryCta: { label: "See my work", href: "#work" },
   secondaryCta: { label: "About me", href: "/about" },
-  workHeading: "Some things I've built",
+  work: {
+    heading: "Two live apps I built from scratch",
+    intro:
+      "I build in my own time too, from the data pipeline to the screen. Both apps run on real public data with tested rules underneath, and each has a write-up of how I built it.",
+  },
   /** Slugs shown on Home, in order. */
   featured: ["aco", "trades"],
-  allProjects: { label: "See all example projects", href: "/projects", arrow: "→" },
+  contact: {
+    heading: "Let's talk.",
+    body: "Email is the fastest way to reach me.",
+    email: { label: "Email me", href: contact.email },
+    linkedin: { label: "LinkedIn", href: contact.linkedin, arrow: "↗" },
+  },
 };
