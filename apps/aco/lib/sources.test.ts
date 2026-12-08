@@ -137,7 +137,8 @@ describe("the pipeline's risk ratio", () => {
       }
     }
     expect(checked).toBeGreaterThan(400);
-  });
+    // Loading every ACO's data takes ~5 s on a busy CI runner: past Vitest's default limit.
+  }, 30_000);
 });
 
 describe("year over year for one ACO (Part 4)", () => {
