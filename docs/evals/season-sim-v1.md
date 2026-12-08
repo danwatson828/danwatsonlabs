@@ -75,6 +75,22 @@ A deal made later helps fewer games. `simulateRest` takes `shiftFrom`, a date: g
 
 The calendar page uses this to price waiting. It plays a +1 point change starting today, on Dec 15, on Jan 15 and the day after the trade deadline, 2,000 runs each, and reports the wins and top-6 odds each start adds. The forecast's miss at each date comes from the backtest (miss by games played), interpolated at the games each team will have played by then. On Dec 7, 2026, a +1 point deal for a bubble team is worth about 1.6 wins today and 0.8 at the deadline, while the forecast miss narrows from ±5.2 to ±2.7 wins. Waiting buys certainty and costs games.
 
+**Calibration.** The Brier skill says the odds beat equal odds; it doesn't say a 30% call comes true 30% of the time. The replays' odds of reaching each round are grouped into nine bands and set against how often teams got there, each band with a 90% Wilson interval (`calibration`, `wilson` in `packages/player-model/src/stats.ts`; shown on `/lab#forecast`). At midseason, 180 team-seasons × 5 rounds:
+
+| Odds given | Calls | Average | Happened | Chance allows |
+| ---------: | ----: | ------: | -------: | ------------: |
+|       0–2% |   333 |      0% |       0% |          0–1% |
+|      2–10% |   186 |      5% |       7% |         5–11% |
+|     10–25% |   130 |     16% |      13% |         9–19% |
+|     25–40% |    66 |     32% |      32% |        23–42% |
+|     40–60% |    69 |     50% |      57% |        47–66% |
+|     60–75% |    33 |     69% |      61% |        46–73% |
+|     75–90% |    27 |     82% |      74% |        59–85% |
+|     90–98% |    25 |     94% |     100% |       90–100% |
+|    98–100% |    31 |     99% |      97% |        87–99% |
+
+8 of 9 bands hold the odds given (9 of 9 at 10, 20 and 30 games in). Teams given 60–90% got there about 8 points less often than the odds said: a small lean toward overconfidence on favorites, inside the noise for now. A team counts once per round, so its five calls are related and the intervals are somewhat too narrow.
+
 **On the start screen.** Three more views come from the same engine:
 
 - _How the title race got here._ The forecast replayed on the season under way from opening night and each week since, with only the results before each date and the same roster priors and model (3,000 runs a week; 10,000 for today). A move in a line is the games, not a change of method. Nothing was saved at the time, so this is a replay, not an archive.

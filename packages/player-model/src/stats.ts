@@ -110,3 +110,62 @@ export function coverageOf(misses: number[], low: number, high: number): number 
   if (misses.length === 0) return undefined;
   return misses.filter((m) => m >= low && m <= high).length / misses.length;
 }
+
+/**
+ * The Wilson score interval for a rate: `hits` of `n` (Wilson 1927, JASA 22:209-212). Unlike the
+ * plain normal interval it stays inside 0 to 1 and holds up with few cases or rates near 0 or 1
+ * (Brown, Cai & DasGupta 2001, Statistical Science 16:101-133). z = 1.645 gives 90%.
+ */
+export function wilson(hits: number, n: number, z = 1.645): { low: number; high: number } {
+  if (n === 0) return { low: 0, high: 1 };
+  const p = hits / n;
+  const z2 = z * z;
+  const denom = 1 + z2 / n;
+  const centre = (p + z2 / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
+  return { low: Math.max(0, centre - half), high: Math.min(1, centre + half) };
+}
+
+export interface CalibrationBin {
+  /** The bin's edges: forecasts from `lo` up to (not including) `hi`; the last bin takes `hi`. */
+  lo: number;
+  hi: number;
+  n: number;
+  hits: number;
+  /** Average forecast in the bin, and the share that happened, with its Wilson interval. */
+  predicted: number;
+  observed: number;
+  low: number;
+  high: number;
+}
+
+/**
+ * Calibration (reliability): forecasts grouped by their odds, each group's average forecast set
+ * against how often the event happened. An honest forecast's events happen at its odds: about
+ * 30% of its 30% calls come true. Bins with nothing in them are left out.
+ */
+export function calibration(
+  rows: readonly { p: number; hit: boolean }[],
+  edges: readonly number[],
+  z = 1.645,
+): CalibrationBin[] {
+  const last = edges.length - 2;
+  return edges.slice(0, -1).flatMap((lo, k) => {
+    const hi = edges[k + 1]!;
+    const inBin = rows.filter((r) => r.p >= lo && (r.p < hi || (k === last && r.p <= hi)));
+    if (!inBin.length) return [];
+    const hits = inBin.filter((r) => r.hit).length;
+    const n = inBin.length;
+    return [
+      {
+        lo,
+        hi,
+        n,
+        hits,
+        predicted: inBin.reduce((a, r) => a + r.p, 0) / n,
+        observed: hits / n,
+        ...wilson(hits, n, z),
+      },
+    ];
+  });
+}
