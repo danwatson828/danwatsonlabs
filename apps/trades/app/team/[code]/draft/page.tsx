@@ -6,6 +6,7 @@ import { ProtectionTool } from "@/components/protection-tool";
 import { SlotChart } from "@/components/slot-chart";
 import { Tip } from "@/components/tip";
 import { m1, Panel, Stat } from "@/components/ui";
+import { ViewTabs } from "@/components/view-tabs";
 import {
   assetsOf,
   curveValues,
@@ -111,165 +112,198 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
         </div>
       </section>
 
-      <Panel
-        title={`${DRAFT_YEAR} draft`}
-        action={<span className="text-footer text-muted-foreground">2,000 simulated seasons</span>}
-        bodyClass="flex flex-wrap gap-px bg-border"
-      >
-        {[
-          ...(keepOwn < 0.995 ? [{ asset: null as PickAsset | null, pick: own }] : []),
-          ...thisYear.map((a) => ({
-            asset: a,
-            pick:
-              PICKS.find(
-                (p) => p.year === a.year && p.round === a.round && p.original === a.original,
-              ) ?? own,
-          })),
-        ].map(({ asset, pick }) => {
-          const ol = outlookOf(pick);
-          const mask = keepMask(pick, code);
-          const t4 = ol.slots.slice(0, 4).reduce((a, b) => a + b, 0);
-          return (
-            <div
-              key={asset?.id ?? "own"}
-              className="flex min-w-[16rem] flex-1 basis-80 flex-col gap-2 bg-panel p-3"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold text-ink">
-                  {asset ? asset.label : `Own ${DRAFT_YEAR} first (owed)`}
-                </span>
-                <span className="tabular-nums text-ink">
-                  {asset
-                    ? m1(asset.value)
-                    : m1(ol.holders.find((h) => h.team === code)?.value ?? 0)}
-                </span>
-              </div>
-              <SlotChart
-                odds={ol.slots}
-                mine={mask}
-                label={`${pick.original} ${pick.year} first: chance of each slot`}
-              />
-              <dl className="grid grid-cols-3 gap-1 text-footer">
-                <div>
-                  <dt className="text-muted-foreground">Likely slot</dt>
-                  <dd className="font-semibold tabular-nums text-ink">
-                    {slot(ol.expectedSlot, 1)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Top 4</dt>
-                  <dd className="font-semibold tabular-nums text-ink">{pct(t4)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">
-                    <Tip term="conveys">Theirs</Tip>
-                  </dt>
-                  <dd className="font-semibold tabular-nums text-ink">
-                    {pct(asset ? asset.p : (ol.holders.find((h) => h.team === code)?.p ?? 0))}
-                  </dd>
-                </div>
-              </dl>
-              <p className="text-footer text-muted-foreground">
-                <Tip tip={`Source: ${pick.text}`}>{describeTerms(pick)}</Tip>
-              </p>
-            </div>
-          );
-        })}
-      </Panel>
-
-      <Panel
-        title={`Every pick through ${YEARS.at(-1)}`}
-        action={
-          <span className="text-footer text-muted-foreground">
-            Value: <Tip term="pickValue">four seasons at market, net of salary</Tip>
-          </span>
-        }
-      >
-        <ol className="divide-y">
-          {YEARS.map((year) => {
-            const held = assets.filter((a) => a.year === year);
-            const gone = owed.filter((x) => x.pick.year === year);
-            return (
-              <li key={year} className="grid gap-2 px-3 py-2.5 md:grid-cols-[4rem_1fr]">
-                <h3 className="font-semibold text-ink">{year}</h3>
-                <ul className="flex flex-col gap-1.5">
-                  {held.map((a) => (
-                    <PickRow key={a.id} a={a} />
-                  ))}
-                  {gone.map((x) => (
-                    <li
-                      key={`${x.pick.year}-${x.pick.round}`}
-                      className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-link"
+      <ViewTabs
+        label="Draft pick views"
+        views={[
+          {
+            id: "next",
+            label: `${DRAFT_YEAR}`,
+            content: (
+              <Panel
+                title={`${DRAFT_YEAR} draft`}
+                action={
+                  <span className="text-footer text-muted-foreground">2,000 simulated seasons</span>
+                }
+                bodyClass="flex flex-wrap gap-px bg-border"
+              >
+                {[
+                  ...(keepOwn < 0.995 ? [{ asset: null as PickAsset | null, pick: own }] : []),
+                  ...thisYear.map((a) => ({
+                    asset: a,
+                    pick:
+                      PICKS.find(
+                        (p) =>
+                          p.year === a.year && p.round === a.round && p.original === a.original,
+                      ) ?? own,
+                  })),
+                ].map(({ asset, pick }) => {
+                  const ol = outlookOf(pick);
+                  const mask = keepMask(pick, code);
+                  const t4 = ol.slots.slice(0, 4).reduce((a, b) => a + b, 0);
+                  return (
+                    <div
+                      key={asset?.id ?? "own"}
+                      className="flex min-w-[16rem] flex-1 basis-80 flex-col gap-2 bg-panel p-3"
                     >
-                      <span className="text-muted-foreground">
-                        <span className="chip mr-1.5 border-low/40 bg-low-soft text-low">Owes</span>
-                        Own {roundName(x.pick.round)} to{" "}
-                        {x.away.map((h) => `${h.team} (${pct(h.p)})`).join(", ") || "nobody"}
-                      </span>
-                      <span className="text-right tabular-nums text-muted-foreground">
-                        {m1(x.away.reduce((s, h) => s + h.value, 0))}
-                      </span>
-                      <span className="col-span-2 text-footer text-subtle">
-                        <Tip tip={`Source: ${x.pick.text}`}>{describeTerms(x.pick)}</Tip>
-                      </span>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-semibold text-ink">
+                          {asset ? asset.label : `Own ${DRAFT_YEAR} first (owed)`}
+                        </span>
+                        <span className="tabular-nums text-ink">
+                          {asset
+                            ? m1(asset.value)
+                            : m1(ol.holders.find((h) => h.team === code)?.value ?? 0)}
+                        </span>
+                      </div>
+                      <SlotChart
+                        odds={ol.slots}
+                        mine={mask}
+                        label={`${pick.original} ${pick.year} first: chance of each slot`}
+                      />
+                      <dl className="grid grid-cols-3 gap-1 text-footer">
+                        <div>
+                          <dt className="text-muted-foreground">Likely slot</dt>
+                          <dd className="font-semibold tabular-nums text-ink">
+                            {slot(ol.expectedSlot, 1)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Top 4</dt>
+                          <dd className="font-semibold tabular-nums text-ink">{pct(t4)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">
+                            <Tip term="conveys">Theirs</Tip>
+                          </dt>
+                          <dd className="font-semibold tabular-nums text-ink">
+                            {pct(
+                              asset ? asset.p : (ol.holders.find((h) => h.team === code)?.p ?? 0),
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
+                      <p className="text-footer text-muted-foreground">
+                        <Tip tip={`Source: ${pick.text}`}>{describeTerms(pick)}</Tip>
+                      </p>
+                    </div>
+                  );
+                })}
+              </Panel>
+            ),
+          },
+          {
+            id: "all",
+            label: "Every pick",
+            content: (
+              <Panel
+                title={`Every pick through ${YEARS.at(-1)}`}
+                action={
+                  <span className="text-footer text-muted-foreground">
+                    Value: <Tip term="pickValue">four seasons at market, net of salary</Tip>
+                  </span>
+                }
+              >
+                <ol className="divide-y">
+                  {YEARS.map((year) => {
+                    const held = assets.filter((a) => a.year === year);
+                    const gone = owed.filter((x) => x.pick.year === year);
+                    return (
+                      <li key={year} className="grid gap-2 px-3 py-2.5 md:grid-cols-[4rem_1fr]">
+                        <h3 className="font-semibold text-ink">{year}</h3>
+                        <ul className="flex flex-col gap-1.5">
+                          {held.map((a) => (
+                            <PickRow key={a.id} a={a} />
+                          ))}
+                          {gone.map((x) => (
+                            <li
+                              key={`${x.pick.year}-${x.pick.round}`}
+                              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-link"
+                            >
+                              <span className="text-muted-foreground">
+                                <span className="chip mr-1.5 border-low/40 bg-low-soft text-low">
+                                  Owes
+                                </span>
+                                Own {roundName(x.pick.round)} to{" "}
+                                {x.away.map((h) => `${h.team} (${pct(h.p)})`).join(", ") ||
+                                  "nobody"}
+                              </span>
+                              <span className="text-right tabular-nums text-muted-foreground">
+                                {m1(x.away.reduce((s, h) => s + h.value, 0))}
+                              </span>
+                              <span className="col-span-2 text-footer text-subtle">
+                                <Tip tip={`Source: ${x.pick.text}`}>{describeTerms(x.pick)}</Tip>
+                              </span>
+                            </li>
+                          ))}
+                          {!held.length && !gone.length && (
+                            <li className="text-footer text-subtle">No picks this year.</li>
+                          )}
+                        </ul>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </Panel>
+            ),
+          },
+          {
+            id: "trade",
+            label: "Trading firsts",
+            content: (
+              <Panel
+                title={<Tip term="stepien">Trading own firsts</Tip>}
+                bodyClass="flex flex-col gap-2 p-3"
+              >
+                <p className="text-link text-muted-foreground">
+                  Which of their own firsts the {team.name} can trade by itself today without
+                  breaking the Stepien rule. Trading one changes the answer for the years next to
+                  it.
+                </p>
+                <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {trade.map((t) => (
+                    <li
+                      key={t.year}
+                      className={`flex flex-col rounded border px-2 py-1.5 ${t.status === "open" ? "border-accent/40 bg-accent-soft" : "bg-background"}`}
+                    >
+                      <span className="font-semibold text-ink">{t.year}</span>
+                      <Tip tip={t.why} className="text-footer">
+                        {t.status === "open"
+                          ? "Can trade"
+                          : t.status === "stepien"
+                            ? "Stepien rule"
+                            : t.status === "blocked"
+                              ? "Frozen"
+                              : "Already gone"}
+                      </Tip>
                     </li>
                   ))}
-                  {!held.length && !gone.length && (
-                    <li className="text-footer text-subtle">No picks this year.</li>
-                  )}
                 </ul>
-              </li>
-            );
-          })}
-        </ol>
-      </Panel>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel
-          title={<Tip term="stepien">Trading own firsts</Tip>}
-          bodyClass="flex flex-col gap-2 p-3"
-        >
-          <p className="text-link text-muted-foreground">
-            Which of their own firsts the {team.name} can trade by itself today without breaking the
-            Stepien rule. Trading one changes the answer for the years next to it.
-          </p>
-          <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {trade.map((t) => (
-              <li
-                key={t.year}
-                className={`flex flex-col rounded border px-2 py-1.5 ${t.status === "open" ? "border-accent/40 bg-accent-soft" : "bg-background"}`}
-              >
-                <span className="font-semibold text-ink">{t.year}</span>
-                <Tip tip={t.why} className="text-footer">
-                  {t.status === "open"
-                    ? "Can trade"
-                    : t.status === "stepien"
-                      ? "Stepien rule"
-                      : t.status === "blocked"
-                        ? "Frozen"
-                        : "Already gone"}
-                </Tip>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel title="Price terms before you offer them">
-          <ProtectionTool
-            me={code}
-            years={YEARS}
-            open={termYears}
-            odds={Object.fromEntries(
-              Object.entries(odds).map(([t, ys]) => [
-                t,
-                Object.fromEntries(Object.entries(ys).map(([y, r]) => [y, r[0]])),
-              ]),
-            )}
-            curve={curveValues()}
-            teams={TEAMS.map((t) => t.code).sort()}
-          />
-        </Panel>
-      </div>
+              </Panel>
+            ),
+          },
+          {
+            id: "terms",
+            label: "Price terms",
+            content: (
+              <Panel title="Price terms before you offer them">
+                <ProtectionTool
+                  me={code}
+                  years={YEARS}
+                  open={termYears}
+                  odds={Object.fromEntries(
+                    Object.entries(odds).map(([t, ys]) => [
+                      t,
+                      Object.fromEntries(Object.entries(ys).map(([y, r]) => [y, r[0]])),
+                    ]),
+                  )}
+                  curve={curveValues()}
+                  teams={TEAMS.map((t) => t.code).sort()}
+                />
+              </Panel>
+            ),
+          },
+        ]}
+      />
 
       <p className="text-footer text-muted-foreground">
         Picks and terms:{" "}

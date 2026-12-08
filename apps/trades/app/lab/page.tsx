@@ -39,6 +39,7 @@ import {
   SEASON,
 } from "@/lib/season";
 import { Th } from "@/components/tip";
+import { ViewTabs } from "@/components/view-tabs";
 
 export const metadata: Metadata = { title: "Model lab · Front Office" };
 
@@ -84,273 +85,315 @@ export default function LabPage() {
         />
       </div>
 
-      <InSeason />
+      <ViewTabs
+        label="Model lab views"
+        views={[
+          { id: "season", label: "In season", content: <InSeason /> },
+          {
+            id: "preseason",
+            label: "Preseason sim",
+            content: <LeagueSim teams={SIM_TEAMS} model={SIM_MODEL} />,
+          },
+          {
+            id: "players",
+            label: "Player model",
+            content: (
+              <>
+                <div className="grid gap-3 lg:grid-cols-3">
+                  <Panel title={`Player misses, ${season}`} bodyClass="p-2.5">
+                    <MissHistogram />
+                    <p className="pt-1 text-footer text-muted-foreground">
+                      Actual minus projected Game Score for {MISSES.length} players with 500+
+                      minutes, projected only from the seasons before. Shaded: the 80% range set
+                      from every season before ({signed1(CALIBRATION.low)} to{" "}
+                      {signed1(CALIBRATION.high)}); {Math.round(CALIBRATION.belowShare * 100)}% fell
+                      below it and {Math.round(CALIBRATION.aboveShare * 100)}% above. The simulator
+                      draws from all {RANGE.n.toLocaleString()} pooled misses.
+                    </p>
+                  </Panel>
 
-      <h2 className="text-lead font-semibold text-ink">Before the season: the roster model</h2>
+                  <Panel title="Miss by age">
+                    <table className="dt">
+                      <thead>
+                        <tr>
+                          <Th tip="Player age that season.">Age</Th>
+                          <Th num tip="Player-seasons in the backtest at that age.">
+                            n
+                          </Th>
+                          <Th num tip="Mean absolute miss, model">
+                            Model
+                          </Th>
+                          <Th num tip="Mean absolute miss, repeating last season">
+                            Naive
+                          </Th>
+                          <Th
+                            num
+                            tip="Average actual minus projected: + means the model was too low"
+                          >
+                            Bias
+                          </Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {BY_AGE.map((b) => (
+                          <tr key={b.label}>
+                            <td>{b.label}</td>
+                            <td className="num text-muted-foreground">{b.n}</td>
+                            <td
+                              className={`num ${b.model <= b.naive ? "text-accent" : "text-low"}`}
+                            >
+                              {b.model.toFixed(2)}
+                            </td>
+                            <td className="num">{b.naive.toFixed(2)}</td>
+                            <td className="num">{signed1(b.bias)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="px-2.5 py-2 text-footer text-muted-foreground">
+                      Without the age curve the overall miss was{" "}
+                      {BACKTEST_NO_AGE.modelMae.toFixed(2)}. Green: the model beats repeating last
+                      season for that group.
+                    </p>
+                  </Panel>
 
-      <LeagueSim teams={SIM_TEAMS} model={SIM_MODEL} />
+                  <Panel title="Roster strength → net rating" bodyClass="p-2.5">
+                    <Scatter />
+                    <p className="pt-1 text-footer text-muted-foreground">
+                      Each dot is a team-season, {NET_POINTS.length} in all ({season} in blue): its
+                      top 8 players&apos; projections made before the season, measured against that
+                      season&apos;s league average, against its net rating. Fit: net ={" "}
+                      {NET_FIT.b.toFixed(2)} × strength, R² {NET_FIT.r2.toFixed(2)}, scatter ±
+                      {NET_FIT.residSd.toFixed(1)}. The scatter goes into every simulated season,
+                      less the part the player misses already explain (±
+                      {TEAM_SCATTER.toFixed(1)} left): what the roster sum can&apos;t see, like fit,
+                      coaching and injuries.
+                    </p>
+                  </Panel>
+                </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
-        <Panel title={`Player misses, ${season}`} bodyClass="p-2.5">
-          <MissHistogram />
-          <p className="pt-1 text-footer text-muted-foreground">
-            Actual minus projected Game Score for {MISSES.length} players with 500+ minutes,
-            projected only from the seasons before. Shaded: the 80% range set from every season
-            before ({signed1(CALIBRATION.low)} to {signed1(CALIBRATION.high)});{" "}
-            {Math.round(CALIBRATION.belowShare * 100)}% fell below it and{" "}
-            {Math.round(CALIBRATION.aboveShare * 100)}% above. The simulator draws from all{" "}
-            {RANGE.n.toLocaleString()} pooled misses.
-          </p>
-        </Panel>
+                <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                  <Panel title="Season by season, out of sample" bodyClass="overflow-x-auto">
+                    <table className="dt">
+                      <thead>
+                        <tr>
+                          <Th tip="Season tested, with everything fitted only on the seasons before it.">
+                            Season
+                          </Th>
+                          <Th num tip="Players with 500+ minutes and a season before">
+                            Players
+                          </Th>
+                          <Th num tip="Mean absolute miss in Game Score per game">
+                            Player miss
+                          </Th>
+                          <Th num tip="Repeating last season's Game Score">
+                            Naive
+                          </Th>
+                          <Th num tip="80% range, set from every season before this one">
+                            80% range
+                          </Th>
+                          <Th num tip="Share of this season's misses inside that range">
+                            Inside
+                          </Th>
+                          <Th num tip="Mean absolute miss in wins, lines fitted before">
+                            Team wins miss
+                          </Th>
+                          <Th
+                            num
+                            tip="Miss from guessing 41 wins for every team: the floor any model has to beat."
+                          >
+                            Guess 41
+                          </Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ROLLING.toReversed().map((r) => {
+                          const retro = RETRO_BY_SEASON.find((x) => x.season === r.season);
+                          return (
+                            <tr key={r.season}>
+                              <td>{seasonLabel(r.season)}</td>
+                              <td className="num text-muted-foreground">{r.n}</td>
+                              <td
+                                className={`num ${r.mae < r.naiveMae ? "text-accent" : "text-low"}`}
+                              >
+                                {r.mae.toFixed(2)}
+                              </td>
+                              <td className="num">{r.naiveMae.toFixed(2)}</td>
+                              <td className="num whitespace-nowrap text-muted-foreground">
+                                {signed1(r.low)} to {signed1(r.high)}
+                              </td>
+                              <td
+                                className={`num ${Math.abs(r.coverage - 0.8) <= 0.05 ? "" : "text-low"}`}
+                              >
+                                {Math.round(r.coverage * 100)}%
+                              </td>
+                              <td
+                                className={`num ${retro && retro.mae < retro.naiveMae ? "text-accent" : ""}`}
+                              >
+                                {retro ? retro.mae.toFixed(1) : "–"}
+                              </td>
+                              <td className="num">{retro ? retro.naiveMae.toFixed(1) : "–"}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    <p className="px-2.5 py-2 text-footer text-muted-foreground">
+                      Each row is scored only with what was known before it: the range from earlier
+                      seasons&apos; misses, the team lines fitted on earlier seasons. Player miss
+                      here is the model without the age curve (birth dates only cover today&apos;s
+                      players); green where it beats repeating last season. Red range: missed 80% by
+                      more than 5 points. 2019-20 and 2020-21 were short seasons.
+                    </p>
+                  </Panel>
 
-        <Panel title="Miss by age">
-          <table className="dt">
-            <thead>
-              <tr>
-                <Th tip="Player age that season.">Age</Th>
-                <Th num tip="Player-seasons in the backtest at that age.">
-                  n
-                </Th>
-                <Th num tip="Mean absolute miss, model">
-                  Model
-                </Th>
-                <Th num tip="Mean absolute miss, repeating last season">
-                  Naive
-                </Th>
-                <Th num tip="Average actual minus projected: + means the model was too low">
-                  Bias
-                </Th>
-              </tr>
-            </thead>
-            <tbody>
-              {BY_AGE.map((b) => (
-                <tr key={b.label}>
-                  <td>{b.label}</td>
-                  <td className="num text-muted-foreground">{b.n}</td>
-                  <td className={`num ${b.model <= b.naive ? "text-accent" : "text-low"}`}>
-                    {b.model.toFixed(2)}
-                  </td>
-                  <td className="num">{b.naive.toFixed(2)}</td>
-                  <td className="num">{signed1(b.bias)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="px-2.5 py-2 text-footer text-muted-foreground">
-            Without the age curve the overall miss was {BACKTEST_NO_AGE.modelMae.toFixed(2)}. Green:
-            the model beats repeating last season for that group.
-          </p>
-        </Panel>
-
-        <Panel title="Roster strength → net rating" bodyClass="p-2.5">
-          <Scatter />
-          <p className="pt-1 text-footer text-muted-foreground">
-            Each dot is a team-season, {NET_POINTS.length} in all ({season} in blue): its top 8
-            players&apos; projections made before the season, measured against that season&apos;s
-            league average, against its net rating. Fit: net = {NET_FIT.b.toFixed(2)} × strength, R²{" "}
-            {NET_FIT.r2.toFixed(2)}, scatter ±{NET_FIT.residSd.toFixed(1)}. The scatter goes into
-            every simulated season, less the part the player misses already explain (±
-            {TEAM_SCATTER.toFixed(1)} left): what the roster sum can&apos;t see, like fit, coaching
-            and injuries.
-          </p>
-        </Panel>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Panel title="Season by season, out of sample" bodyClass="overflow-x-auto">
-          <table className="dt">
-            <thead>
-              <tr>
-                <Th tip="Season tested, with everything fitted only on the seasons before it.">
-                  Season
-                </Th>
-                <Th num tip="Players with 500+ minutes and a season before">
-                  Players
-                </Th>
-                <Th num tip="Mean absolute miss in Game Score per game">
-                  Player miss
-                </Th>
-                <Th num tip="Repeating last season's Game Score">
-                  Naive
-                </Th>
-                <Th num tip="80% range, set from every season before this one">
-                  80% range
-                </Th>
-                <Th num tip="Share of this season's misses inside that range">
-                  Inside
-                </Th>
-                <Th num tip="Mean absolute miss in wins, lines fitted before">
-                  Team wins miss
-                </Th>
-                <Th
-                  num
-                  tip="Miss from guessing 41 wins for every team: the floor any model has to beat."
-                >
-                  Guess 41
-                </Th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROLLING.toReversed().map((r) => {
-                const retro = RETRO_BY_SEASON.find((x) => x.season === r.season);
-                return (
-                  <tr key={r.season}>
-                    <td>{seasonLabel(r.season)}</td>
-                    <td className="num text-muted-foreground">{r.n}</td>
-                    <td className={`num ${r.mae < r.naiveMae ? "text-accent" : "text-low"}`}>
-                      {r.mae.toFixed(2)}
-                    </td>
-                    <td className="num">{r.naiveMae.toFixed(2)}</td>
-                    <td className="num whitespace-nowrap text-muted-foreground">
-                      {signed1(r.low)} to {signed1(r.high)}
-                    </td>
-                    <td className={`num ${Math.abs(r.coverage - 0.8) <= 0.05 ? "" : "text-low"}`}>
-                      {Math.round(r.coverage * 100)}%
-                    </td>
-                    <td
-                      className={`num ${retro && retro.mae < retro.naiveMae ? "text-accent" : ""}`}
-                    >
-                      {retro ? retro.mae.toFixed(1) : "–"}
-                    </td>
-                    <td className="num">{retro ? retro.naiveMae.toFixed(1) : "–"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p className="px-2.5 py-2 text-footer text-muted-foreground">
-            Each row is scored only with what was known before it: the range from earlier
-            seasons&apos; misses, the team lines fitted on earlier seasons. Player miss here is the
-            model without the age curve (birth dates only cover today&apos;s players); green where
-            it beats repeating last season. Red range: missed 80% by more than 5 points. 2019-20 and
-            2020-21 were short seasons.
-          </p>
-        </Panel>
-
-        <Panel title="Adding up a roster: what fits best" bodyClass="overflow-x-auto">
-          <table className="dt">
-            <thead>
-              <tr>
-                <Th tip="How the roster was added up into one strength number.">
-                  Strength measure
-                </Th>
-                <Th num tip="Share of the spread in net rating the measure explains (0 to 1).">
-                  R²
-                </Th>
-                <Th num tip="Net rating scatter left over">
-                  ±Net
-                </Th>
-              </tr>
-            </thead>
-            <tbody>
-              {STRENGTH_TRIALS.map((t) => (
-                <tr key={t.label} className={t.inUse ? "font-semibold" : ""}>
-                  <td>{t.label}</td>
-                  <td className="num">{t.r2.toFixed(3)}</td>
-                  <td className="num">{t.residSd.toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="px-2.5 py-2 text-footer text-muted-foreground">
-            Same {NET_POINTS.length} team-seasons for each, each measured against its own
-            season&apos;s league. The differences are small. The simulator keeps the top-8 sum: top
-            5 would make a trade for a sixth man count for nothing, and the minutes cap adds little.
-            Not measuring against the season&apos;s league costs the most: Game Score levels drift
-            with the era.
-          </p>
-        </Panel>
-      </div>
-
-      <Panel
-        title={`Retro check: ${season} wins, forecast before the season`}
-        bodyClass="overflow-x-auto"
-      >
-        <table className="dt">
-          <thead>
-            <tr>
-              <Th tip="Team and season replayed.">Team</Th>
-              <Th
-                num
-                tip="Rotation strength: top-8 projected Game Score against the league that season."
+                  <Panel title="Adding up a roster: what fits best" bodyClass="overflow-x-auto">
+                    <table className="dt">
+                      <thead>
+                        <tr>
+                          <Th tip="How the roster was added up into one strength number.">
+                            Strength measure
+                          </Th>
+                          <Th
+                            num
+                            tip="Share of the spread in net rating the measure explains (0 to 1)."
+                          >
+                            R²
+                          </Th>
+                          <Th num tip="Net rating scatter left over">
+                            ±Net
+                          </Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {STRENGTH_TRIALS.map((t) => (
+                          <tr key={t.label} className={t.inUse ? "font-semibold" : ""}>
+                            <td>{t.label}</td>
+                            <td className="num">{t.r2.toFixed(3)}</td>
+                            <td className="num">{t.residSd.toFixed(2)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="px-2.5 py-2 text-footer text-muted-foreground">
+                      Same {NET_POINTS.length} team-seasons for each, each measured against its own
+                      season&apos;s league. The differences are small. The simulator keeps the top-8
+                      sum: top 5 would make a trade for a sixth man count for nothing, and the
+                      minutes cap adds little. Not measuring against the season&apos;s league costs
+                      the most: Game Score levels drift with the era.
+                    </p>
+                  </Panel>
+                </div>
+              </>
+            ),
+          },
+          {
+            id: "retro",
+            label: "Retro check",
+            content: (
+              <Panel
+                title={`Retro check: ${season} wins, forecast before the season`}
+                bodyClass="overflow-x-auto"
               >
-                Strength
-              </Th>
-              <Th
-                num
-                tip="Wins forecast before the season, from lines fitted only on earlier seasons."
-              >
-                Forecast
-              </Th>
-              <Th num tip="Wins the team actually finished with.">
-                Actual
-              </Th>
-              <Th num tip="Forecast minus actual, in wins.">
-                Miss
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {RETRO.rows
-              .toSorted((a, b) => Math.abs(b.wins - b.predicted) - Math.abs(a.wins - a.predicted))
-              .map((r) => (
-                <tr key={r.code}>
-                  <td>
-                    <TeamMark code={r.code} />
-                  </td>
-                  <td className="num">{one(r.strength)}</td>
-                  <td className="num">{r.predicted.toFixed(0)}</td>
-                  <td className="num">{Math.round(r.wins)}</td>
-                  <td className={`num ${Math.abs(r.wins - r.predicted) > 10 ? "text-low" : ""}`}>
-                    {signed1(r.wins - r.predicted)}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-        <p className="px-2.5 py-2 text-footer text-muted-foreground">
-          Out of sample: both lines were fitted only on seasons before {season}. Biggest misses
-          first. Each player counts for the team he played the most minutes for that season, so
-          in-season trades are known here and not in a real preseason forecast.
-        </p>
-      </Panel>
-
-      <details className="max-w-3xl text-footer text-muted-foreground">
-        <summary className="cursor-pointer text-link text-ink">Method and limits</summary>
-        <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5">
-          <li>
-            Player projection: per-minute production over three seasons weighted 3-2-1, regressed
-            toward league average with 500 minutes, times last season&apos;s minutes per game, then
-            one year of aging. Game Score per game (Hollinger). Minutes from a 3-2-1 average instead
-            lost to simply repeating last season (2.10 vs 2.05 miss, 2016-17 to 2025-26).
-          </li>
-          <li>
-            Team strength: the top 8 projected players on today&apos;s books, summed. Top 5, top 10
-            and a 240-minute cap were tried on the same team-seasons and fit no better (table
-            above).
-          </li>
-          <li>
-            One simulated season: every rotation player&apos;s level = projection + a miss drawn at
-            random from {RANGE.n.toLocaleString()} real misses ({seasonLabel(RANGE.seasons[0]!)} to{" "}
-            {season}); strength → net rating by the fitted line, plus normal noise for the scatter
-            the player misses don&apos;t explain; net rating → expected wins (wins ={" "}
-            {WIN_FIT.a.toFixed(1)} + {WIN_FIT.b.toFixed(2)} × net); 82 games played as coin flips at
-            that rate.
-          </li>
-          <li>
-            Standings: by wins within each conference, ties broken at random. Seeds 1–6 playoffs,
-            7–10 play-in.
-          </li>
-          <li>
-            Not modeled: injuries beyond what the misses already contain, minutes changes, schedule
-            strength, in-season trades. Treat ranges as the floor of the real uncertainty.
-          </li>
-          <li>
-            Seeded: the same seed and run count reproduce a result exactly. Engine tests:
-            packages/player-model/src/sim.test.ts.
-          </li>
-        </ol>
-      </details>
+                <table className="dt">
+                  <thead>
+                    <tr>
+                      <Th tip="Team and season replayed.">Team</Th>
+                      <Th
+                        num
+                        tip="Rotation strength: top-8 projected Game Score against the league that season."
+                      >
+                        Strength
+                      </Th>
+                      <Th
+                        num
+                        tip="Wins forecast before the season, from lines fitted only on earlier seasons."
+                      >
+                        Forecast
+                      </Th>
+                      <Th num tip="Wins the team actually finished with.">
+                        Actual
+                      </Th>
+                      <Th num tip="Forecast minus actual, in wins.">
+                        Miss
+                      </Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {RETRO.rows
+                      .toSorted(
+                        (a, b) => Math.abs(b.wins - b.predicted) - Math.abs(a.wins - a.predicted),
+                      )
+                      .map((r) => (
+                        <tr key={r.code}>
+                          <td>
+                            <TeamMark code={r.code} />
+                          </td>
+                          <td className="num">{one(r.strength)}</td>
+                          <td className="num">{r.predicted.toFixed(0)}</td>
+                          <td className="num">{Math.round(r.wins)}</td>
+                          <td
+                            className={`num ${Math.abs(r.wins - r.predicted) > 10 ? "text-low" : ""}`}
+                          >
+                            {signed1(r.wins - r.predicted)}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+                <p className="px-2.5 py-2 text-footer text-muted-foreground">
+                  Out of sample: both lines were fitted only on seasons before {season}. Biggest
+                  misses first. Each player counts for the team he played the most minutes for that
+                  season, so in-season trades are known here and not in a real preseason forecast.
+                </p>
+              </Panel>
+            ),
+          },
+          {
+            id: "method",
+            label: "Method",
+            content: (
+              <Panel title="Method and limits" bodyClass="p-3">
+                <ol className="flex max-w-3xl list-decimal flex-col gap-1 pl-5 text-footer text-muted-foreground">
+                  <li>
+                    Player projection: per-minute production over three seasons weighted 3-2-1,
+                    regressed toward league average with 500 minutes, times last season&apos;s
+                    minutes per game, then one year of aging. Game Score per game (Hollinger).
+                    Minutes from a 3-2-1 average instead lost to simply repeating last season (2.10
+                    vs 2.05 miss, 2016-17 to 2025-26).
+                  </li>
+                  <li>
+                    Team strength: the top 8 projected players on today&apos;s books, summed. Top 5,
+                    top 10 and a 240-minute cap were tried on the same team-seasons and fit no
+                    better (table above).
+                  </li>
+                  <li>
+                    One simulated season: every rotation player&apos;s level = projection + a miss
+                    drawn at random from {RANGE.n.toLocaleString()} real misses (
+                    {seasonLabel(RANGE.seasons[0]!)} to {season}); strength → net rating by the
+                    fitted line, plus normal noise for the scatter the player misses don&apos;t
+                    explain; net rating → expected wins (wins = {WIN_FIT.a.toFixed(1)} +{" "}
+                    {WIN_FIT.b.toFixed(2)} × net); 82 games played as coin flips at that rate.
+                  </li>
+                  <li>
+                    Standings: by wins within each conference, ties broken at random. Seeds 1–6
+                    playoffs, 7–10 play-in.
+                  </li>
+                  <li>
+                    Not modeled: injuries beyond what the misses already contain, minutes changes,
+                    schedule strength, in-season trades. Treat ranges as the floor of the real
+                    uncertainty.
+                  </li>
+                  <li>
+                    Seeded: the same seed and run count reproduce a result exactly. Engine tests:
+                    packages/player-model/src/sim.test.ts.
+                  </li>
+                </ol>
+              </Panel>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

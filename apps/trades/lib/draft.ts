@@ -10,8 +10,8 @@ import {
   type Holding,
 } from "@dwl/cba-rules";
 import {
+  backtestCarryover,
   draftValueCurve,
-  fitPersistence,
   simulateDrafts,
   type HistoryPick,
   type PickOutlook,
@@ -20,7 +20,7 @@ import {
 import { simulateRest, winProbability } from "@dwl/player-model/season";
 import picksData from "../../../data/nba/draft_picks.json";
 import historyData from "../../../data/nba/draft_history.json";
-import teamSeasons from "../../../data/nba/team_seasons.json";
+import { CARRYOVER, CARRYOVER_FACTS, EXPERIENCE_NOW } from "@/lib/experience";
 import { assetsFor, type PickAsset } from "@/lib/pick-terms";
 import { MARKET, MARKET_POINTS } from "@/lib/player-value";
 import { FIXTURES, FORECAST_SEED, MODEL, TEAMS_NOW } from "@/lib/season";
@@ -58,12 +58,16 @@ export const CURVE = draftValueCurve(historyData.picks as unknown as HistoryPick
 export const valueAt = (slot: number) => CURVE[slot - 1]?.surplus ?? 0;
 export const HISTORY_DRAFTS = historyData.drafts as [number, number];
 
-// Records in later seasons.
-export const PERSISTENCE = fitPersistence(
-  (teamSeasons.teams as { season: number; abbreviation: string; wins: number; gp: number }[])
-    .filter((r) => r.gp > 0)
-    .map((r) => ({ team: r.abbreviation, season: r.season, winPct: r.wins / r.gp })),
-  6,
+// Records in later seasons: margin and roster experience (lib/experience), with the backtest
+// against win% alone.
+export { CARRYOVER };
+export const CARRYOVER_BACKTEST = [1, 2, 3, 4].map((lag) => ({
+  lag,
+  ...backtestCarryover(CARRYOVER_FACTS, lag),
+}));
+/** Each team's roster experience this season, in TEAMS_NOW order (the league average if unknown). */
+export const EXPERIENCE = TEAMS_NOW.map(
+  (t) => EXPERIENCE_NOW[t.code]?.years ?? CARRYOVER[0]!.meanExperience,
 );
 
 let sim: ReturnType<typeof simulateDrafts> | undefined;
@@ -80,7 +84,8 @@ export function draftSim() {
   sim = simulateDrafts({
     teams: TEAMS_NOW,
     season,
-    persistence: PERSISTENCE,
+    carryover: CARRYOVER,
+    experience: EXPERIENCE,
     years: YEARS,
     picks: PICKS,
     value: valueAt,

@@ -1,6 +1,9 @@
 import "server-only";
 import { addDays, LEAGUE_2026_27 } from "@dwl/cba-rules";
+import type { DraftInputs } from "@/components/deal-sim";
 import type { SeasonInputs } from "@/components/trade-builder";
+import { CARRYOVER, EXPERIENCE_NOW } from "@/lib/experience";
+import { YEARS } from "@/lib/draft";
 import { FIXTURES, FORECAST_SEED, MODEL, PER_GS, PLAYER_SD, TEAMS_NOW } from "@/lib/season";
 
 /** What the browser needs to replay the rest of the season: standings, schedule, model. */
@@ -18,4 +21,13 @@ export const SEASON_INPUTS: SeasonInputs = {
   playerSd: PLAYER_SD,
   seed: FORECAST_SEED,
   afterDeadline: addDays(LEAGUE_2026_27.tradeDeadline, 1),
+};
+
+/** What the browser needs to replay the drafts after a deal: how records carry, roster ages. */
+export const DRAFT_INPUTS: DraftInputs = {
+  carryover: CARRYOVER,
+  experience: TEAMS_NOW.map(
+    (t) => EXPERIENCE_NOW[t.code] ?? { years: CARRYOVER[0]!.meanExperience, minutes: 0 },
+  ),
+  years: YEARS,
 };

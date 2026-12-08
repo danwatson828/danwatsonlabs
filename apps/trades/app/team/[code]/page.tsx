@@ -8,6 +8,7 @@ import { WhatIf } from "@/components/what-if";
 import { PlayerName } from "@/components/player-name";
 import { TeamRail, Workspace } from "@/components/team-rail";
 import { m1, one, Panel, signed, Stat } from "@/components/ui";
+import { ViewTabs } from "@/components/view-tabs";
 import { briefingOf, pct, pts, type Item, type Tone } from "@/lib/briefing";
 import { seasonLabel } from "@/lib/players";
 import { ordinal } from "@/lib/ranks";
@@ -128,111 +129,195 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <Panel title="What needs a decision" bodyClass="divide-y">
-          {b.items.map((it) => (
-            <Decision key={it.title} item={it} />
-          ))}
-        </Panel>
-
-        <Panel
-          title="Season forecast"
-          action={
-            <span className="text-footer text-muted-foreground">10,000 seasons from today</span>
-          }
-          bodyClass="flex flex-col gap-3 p-3"
-        >
-          <WinsDistribution t={f} preseason={b.preseason.p50} />
-          <SeedOdds seeds={f.seeds} />
-          <p className="text-footer text-muted-foreground">
-            Darkest bars: the likely range (half of seasons). Lighter: 8 in 10. Triangle: the
-            preseason roster projection ({b.preseason.p50}). Replayed on six past seasons from{" "}
-            {near.at} games in, final wins missed by {one(near.model)} on average and 8-in-10 ranges
-            held {pct(near.coverage)} of the time.{" "}
-            <Link href="/lab#forecast" className="underline">
-              How it&apos;s checked
-            </Link>
-          </p>
-        </Panel>
-      </div>
-
-      <Panel
-        title="Where the forecast comes from"
-        bodyClass="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <Why
-          label={<Tip term="roster">Roster projection</Tip>}
-          value={pts(now.prior.mean)}
-          detail={`Top 8 players' projected Game Score plus last season's rating, fitted on past seasons. Misses by ±${one(now.prior.sd)} a game.`}
-        />
-        <Why
-          label={<Tip term="srs">{`Results, ${gp} games`}</Tip>}
-          value={pts(now.rating)}
-          detail={`Point margin per game adjusted for opponents and home court (Simple Rating System). One game swings ±${one(GAME_SPREAD)}.`}
-        />
-        <Why
-          label={<Tip term="weight">Blend</Tip>}
-          value={`${pts(now.strength.mean)} ± ${one(now.strength.sd)}`}
-          detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster, each weighted by how far it can be trusted. Strength still drifts ±${one(DRIFT)} by spring (injuries, trades).`}
-        />
-        <Why
-          label={
-            <Tip tip="Games left and how strong those opponents are, against the league average. Already in the forecast.">
-              Schedule left
-            </Tip>
-          }
-          value={`${f.remaining} games`}
-          detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest). Home court is worth ${one(HOME_EDGE)} points.`}
-        />
-      </Panel>
-
-      <div className="grid gap-3 lg:grid-cols-2">
-        <Panel
-          title="What if"
-          action={
-            <span className="text-footer text-muted-foreground">
-              rest of season, 2,000 runs, live
-            </span>
-          }
-          bodyClass="p-3"
-        >
-          <WhatIf code={code} season={SEASON_INPUTS} starts={MOVE_POINTS} />
-        </Panel>
-
-        <Panel
-          title="Upgrade targets"
-          action={
-            <span className="text-footer text-muted-foreground">
-              above your 8th man ({one(v.bar)} GS)
-            </span>
-          }
-          bodyClass="flex flex-col gap-2 p-3 text-link"
-        >
-          <p className="text-footer text-muted-foreground">
-            Players who project better than your 8th man, best contract value first. One point of
-            strength today is worth {pts(b.value.wins)} wins and {pts(100 * b.value.playoff)} points
-            of top-6 odds; a player 1 Game Score better adds {one(PER_GS)} points.
-          </p>
-          <ul className="divide-y rounded-sm border">
-            {v.targets.slice(0, 5).map((p) => (
-              <li key={p.key} className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-                <span className="min-w-0">
-                  <PlayerName card={p} />{" "}
-                  <span className="text-footer text-muted-foreground">
-                    {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
-                  </span>
-                </span>
-                <Link
-                  href={`/team/${code}/trade?with=${p.team}&get=${encodeURIComponent(p.key)}`}
-                  className="shrink-0 text-footer font-semibold text-ink underline"
+      <ViewTabs
+        label="Briefing views"
+        views={[
+          {
+            id: "decide",
+            label: "Decisions",
+            content: (
+              <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+                <Panel title="What needs a decision" bodyClass="divide-y">
+                  {b.items.map((it) => (
+                    <Decision key={it.title} item={it} />
+                  ))}
+                </Panel>
+                <Panel
+                  title="Upgrade targets"
+                  action={
+                    <span className="text-footer text-muted-foreground">
+                      above your 8th man ({one(v.bar)} GS)
+                    </span>
+                  }
+                  bodyClass="flex flex-col gap-2 p-3 text-link"
                 >
-                  Test it →
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
+                  <p className="text-footer text-muted-foreground">
+                    Players who project better than your 8th man, best contract value first. One
+                    point of strength today is worth {pts(b.value.wins)} wins and{" "}
+                    {pts(100 * b.value.playoff)} points of top-6 odds; a player 1 Game Score better
+                    adds {one(PER_GS)} points.
+                  </p>
+                  <ul className="divide-y rounded-sm border">
+                    {v.targets.slice(0, 5).map((p) => (
+                      <li
+                        key={p.key}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5"
+                      >
+                        <span className="min-w-0">
+                          <PlayerName card={p} />{" "}
+                          <span className="text-footer text-muted-foreground">
+                            {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
+                          </span>
+                        </span>
+                        <Link
+                          href={`/team/${code}/trade?with=${p.team}&get=${encodeURIComponent(p.key)}`}
+                          className="shrink-0 text-footer font-semibold text-ink underline"
+                        >
+                          Test it →
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              </div>
+            ),
+          },
+          {
+            id: "forecast",
+            label: "Forecast",
+            content: (
+              <>
+                <Panel
+                  title="Season forecast"
+                  action={
+                    <span className="text-footer text-muted-foreground">
+                      10,000 seasons from today
+                    </span>
+                  }
+                  bodyClass="flex flex-col gap-3 p-3"
+                >
+                  <WinsDistribution t={f} preseason={b.preseason.p50} />
+                  <SeedOdds seeds={f.seeds} />
+                  <p className="text-footer text-muted-foreground">
+                    Darkest bars: the likely range (half of seasons). Lighter: 8 in 10. Triangle:
+                    the preseason roster projection ({b.preseason.p50}). Replayed on six past
+                    seasons from {near.at} games in, final wins missed by {one(near.model)} on
+                    average and 8-in-10 ranges held {pct(near.coverage)} of the time.{" "}
+                    <Link href="/lab#forecast" className="underline">
+                      How it&apos;s checked
+                    </Link>
+                  </p>
+                </Panel>
+                <Panel
+                  title="Where the forecast comes from"
+                  bodyClass="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-4"
+                >
+                  <Why
+                    label={<Tip term="roster">Roster projection</Tip>}
+                    value={pts(now.prior.mean)}
+                    detail={`Top 8 players' projected Game Score plus last season's rating, fitted on past seasons. Misses by ±${one(now.prior.sd)} a game.`}
+                  />
+                  <Why
+                    label={<Tip term="srs">{`Results, ${gp} games`}</Tip>}
+                    value={pts(now.rating)}
+                    detail={`Point margin per game adjusted for opponents and home court (Simple Rating System). One game swings ±${one(GAME_SPREAD)}.`}
+                  />
+                  <Why
+                    label={<Tip term="weight">Blend</Tip>}
+                    value={`${pts(now.strength.mean)} ± ${one(now.strength.sd)}`}
+                    detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster, each weighted by how far it can be trusted. Strength still drifts ±${one(DRIFT)} by spring (injuries, trades).`}
+                  />
+                  <Why
+                    label={
+                      <Tip tip="Games left and how strong those opponents are, against the league average. Already in the forecast.">
+                        Schedule left
+                      </Tip>
+                    }
+                    value={`${f.remaining} games`}
+                    detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest). Home court is worth ${one(HOME_EDGE)} points.`}
+                  />
+                </Panel>
+              </>
+            ),
+          },
+          {
+            id: "whatif",
+            label: "What if",
+            content: (
+              <Panel
+                title="What if"
+                action={
+                  <span className="text-footer text-muted-foreground">
+                    rest of season, 2,000 runs, live
+                  </span>
+                }
+                bodyClass="p-3"
+              >
+                <WhatIf code={code} season={SEASON_INPUTS} starts={MOVE_POINTS} />
+              </Panel>
+            ),
+          },
+          {
+            id: "race",
+            label: `${now.conference} race`,
+            content: (
+              <Panel title={`${now.conference} race`} bodyClass="overflow-x-auto">
+                <table className="dt">
+                  <thead>
+                    <tr>
+                      <Th num tip="Seed today: by record within the conference.">
+                        #
+                      </Th>
+                      <Th tip="Click a team for its briefing.">Team</Th>
+                      <Th num tip="Wins and losses so far.">
+                        W–L
+                      </Th>
+                      <Th
+                        className="w-1/3"
+                        tip="Final wins across 10,000 simulated seasons. Darker: likely range (middle half). Lighter: 8 in 10. Tick and number: median."
+                      >
+                        Final wins
+                      </Th>
+                      <Th num term="top6">
+                        Top 6
+                      </Th>
+                      <Th num term="playIn">
+                        Play-in
+                      </Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {conferenceTable(now.conference).map((r, i) => (
+                      <tr
+                        key={r.code}
+                        className={r.code === code ? "bg-accent-soft font-semibold" : undefined}
+                      >
+                        <td className="num">{i + 1}</td>
+                        <td>
+                          <Link href={`/team/${r.code}`} className="hover:underline">
+                            {r.code}
+                          </Link>
+                        </td>
+                        <td className="num">
+                          {r.wins}–{r.losses}
+                        </td>
+                        <td>
+                          <span className="flex items-center gap-2">
+                            <RangeBar t={r.forecast} />
+                            <span className="w-6 text-right tabular-nums">{r.forecast.p50}</span>
+                          </span>
+                        </td>
+                        <td className="num">{pct(r.forecast.playoff)}</td>
+                        <td className="num">{pct(r.forecast.playIn)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Panel>
+            ),
+          },
+        ]}
+      />
 
       <div className="grid gap-3">
         <Panel title="Go deeper" bodyClass="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-5">
@@ -276,60 +361,6 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
           ))}
         </Panel>
       </div>
-
-      <Panel title={`${now.conference} race`} bodyClass="overflow-x-auto">
-        <table className="dt">
-          <thead>
-            <tr>
-              <Th num tip="Seed today: by record within the conference.">
-                #
-              </Th>
-              <Th tip="Click a team for its briefing.">Team</Th>
-              <Th num tip="Wins and losses so far.">
-                W–L
-              </Th>
-              <Th
-                className="w-1/3"
-                tip="Final wins across 10,000 simulated seasons. Darker: likely range (middle half). Lighter: 8 in 10. Tick and number: median."
-              >
-                Final wins
-              </Th>
-              <Th num term="top6">
-                Top 6
-              </Th>
-              <Th num term="playIn">
-                Play-in
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {conferenceTable(now.conference).map((r, i) => (
-              <tr
-                key={r.code}
-                className={r.code === code ? "bg-accent-soft font-semibold" : undefined}
-              >
-                <td className="num">{i + 1}</td>
-                <td>
-                  <Link href={`/team/${r.code}`} className="hover:underline">
-                    {r.code}
-                  </Link>
-                </td>
-                <td className="num">
-                  {r.wins}–{r.losses}
-                </td>
-                <td>
-                  <span className="flex items-center gap-2">
-                    <RangeBar t={r.forecast} />
-                    <span className="w-6 text-right tabular-nums">{r.forecast.p50}</span>
-                  </span>
-                </td>
-                <td className="num">{pct(r.forecast.playoff)}</td>
-                <td className="num">{pct(r.forecast.playIn)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Panel>
     </Workspace>
   );
 }

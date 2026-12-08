@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { TradeBuilder } from "@/components/trade-builder";
 import { booksOf, TEAMS } from "@/lib/league";
-import { SEASON_INPUTS } from "@/lib/season-inputs";
+import { DRAFT_INPUTS, SEASON_INPUTS } from "@/lib/season-inputs";
 import { LEAGUE_YEARS } from "@/lib/player-value";
 import { rosterOf } from "@/lib/rosters";
 
@@ -32,6 +32,7 @@ export default async function TradeTab({ params }: PageProps<"/team/[code]/trade
         }))}
         years={LEAGUE_YEARS}
         season={SEASON_INPUTS}
+        drafts={DRAFT_INPUTS}
       />
     </Suspense>
   );

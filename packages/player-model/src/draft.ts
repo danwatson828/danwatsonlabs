@@ -209,6 +209,194 @@ export function fitPersistence(rows: readonly TeamSeasonRecord[], maxLag: number
   return out;
 }
 
+// ── Records in later seasons from margin and roster age (docs/evals/draft-value-v0.md) ──────
+//
+// Win% alone keeps about a third of a team's distance from .500 two seasons on. Scoring margin
+// is a better read of how good a team was, and how long its roster has been in the league says
+// which way it's heading: the backtest on 2013-14 to 2025-26 cuts the miss two seasons on from
+// 11.6 wins to 11.1, and three seasons on from 12.1 to 11.6.
+
+/**
+ * Years in the league in `season`: since the draft, or for an undrafted player since the season
+ * first seen. A player with no draft year already there in the data's first season (`from`) is a
+ * veteran of unknown length and counts as 10. Capped at 0-10.
+ */
+export function yearsIn(
+  season: number,
+  drafted: number | undefined,
+  firstSeen: number | undefined,
+  from: number,
+): number {
+  const years =
+    drafted !== undefined
+      ? season - drafted
+      : firstSeen !== undefined && firstSeen > from
+        ? season - firstSeen
+        : 10;
+  return Math.min(10, Math.max(0, years));
+}
+
+/** Minutes-weighted years in the league of a roster. */
+export function rosterYears(players: readonly { minutes: number; years: number }[]) {
+  let m = 0;
+  let w = 0;
+  for (const p of players) {
+    m += p.minutes;
+    w += p.minutes * p.years;
+  }
+  return m > 0 ? w / m : undefined;
+}
+
+/** A roster's years in the league after a trade: players who leave take their minutes along. */
+export function rosterYearsAfter(
+  team: { years: number; minutes: number },
+  out: readonly { years: number; minutes: number }[],
+  inc: readonly { years: number; minutes: number }[],
+): number {
+  let minutes = team.minutes;
+  let weighted = team.years * team.minutes;
+  for (const p of out) {
+    minutes -= p.minutes;
+    weighted -= p.years * p.minutes;
+  }
+  for (const p of inc) {
+    minutes += p.minutes;
+    weighted += p.years * p.minutes;
+  }
+  return minutes > 0 ? weighted / minutes : team.years;
+}
+
+/**
+ * Every team-season's minutes-weighted years in the league, keyed `TEAM-season`, from player
+ * season lines. Lines split across teams are left out (their minutes can't be placed).
+ */
+export function teamExperience(
+  players: readonly {
+    id: number;
+    seasons: readonly { season: number; team?: string | null; teams?: number; min: number }[];
+  }[],
+  drafted: ReadonlyMap<number, number>,
+  from: number,
+): Map<string, number> {
+  const rows = new Map<string, { minutes: number; years: number }[]>();
+  for (const p of players) {
+    const first = Math.min(...p.seasons.map((s) => s.season));
+    for (const s of p.seasons) {
+      if ((s.teams ?? 1) !== 1 || !s.team) continue;
+      const k = `${s.team}-${s.season}`;
+      const list = rows.get(k) ?? [];
+      list.push({ minutes: s.min, years: yearsIn(s.season, drafted.get(p.id), first, from) });
+      rows.set(k, list);
+    }
+  }
+  const out = new Map<string, number>();
+  for (const [k, list] of rows) {
+    const y = rosterYears(list);
+    if (y !== undefined) out.set(k, y);
+  }
+  return out;
+}
+
+export interface TeamSeasonFacts extends TeamSeasonRecord {
+  /** Points per game better than opponents. */
+  margin: number;
+  /** Minutes-weighted years in the league (teamExperience). */
+  experience: number;
+}
+
+export interface Carryover {
+  lag: number;
+  /** Win% above .500 `lag` seasons later per point of margin this season. */
+  margin: number;
+  /** Win% per year of roster experience above the average (negative: older rosters fade). */
+  experience: number;
+  /** The average roster experience in the fit. */
+  meanExperience: number;
+  /** Spread of win% around the fit, `lag` seasons later. */
+  sd: number;
+  n: number;
+}
+
+/** Win% `lag` seasons on from this season's margin and roster experience. */
+export const carryWinPct = (c: Carryover, margin: number, experience: number) =>
+  0.5 + c.margin * margin + c.experience * (experience - c.meanExperience);
+
+function pairsAt<T extends TeamSeasonRecord>(rows: readonly T[], lag: number) {
+  const by = new Map(rows.map((r) => [`${r.team}-${r.season}`, r.winPct]));
+  return rows.flatMap((r) => {
+    const later = by.get(`${r.team}-${r.season + lag}`);
+    return later === undefined ? [] : [{ row: r, later }];
+  });
+}
+
+function fitOne(pairs: readonly { row: TeamSeasonFacts; later: number }[], lag: number): Carryover {
+  const n = pairs.length;
+  const meanExperience = pairs.reduce((a, p) => a + p.row.experience, 0) / Math.max(1, n);
+  // Least squares, no intercept: win% above .500 on margin and centered experience.
+  let a11 = 0;
+  let a12 = 0;
+  let a22 = 0;
+  let b1 = 0;
+  let b2 = 0;
+  for (const { row, later } of pairs) {
+    const x1 = row.margin;
+    const x2 = row.experience - meanExperience;
+    const y = later - 0.5;
+    a11 += x1 * x1;
+    a12 += x1 * x2;
+    a22 += x2 * x2;
+    b1 += x1 * y;
+    b2 += x2 * y;
+  }
+  const det = a11 * a22 - a12 * a12;
+  const margin = det ? (b1 * a22 - b2 * a12) / det : 0;
+  const experience = det ? (a11 * b2 - a12 * b1) / det : 0;
+  const c = { lag, margin, experience, meanExperience, sd: 0, n };
+  const ss = pairs.reduce(
+    (s, p) => s + (p.later - carryWinPct(c, p.row.margin, p.row.experience)) ** 2,
+    0,
+  );
+  return { ...c, sd: Math.sqrt(ss / Math.max(1, n - 2)) };
+}
+
+/** For each lag, regress win% `lag` seasons later on this season's margin and roster age. */
+export function fitCarryover(rows: readonly TeamSeasonFacts[], maxLag: number): Carryover[] {
+  return Array.from({ length: maxLag }, (_, i) => fitOne(pairsAt(rows, i + 1), i + 1));
+}
+
+/**
+ * Leave-one-season-out miss (root mean square, win%) of three guesses at win% `lag` seasons
+ * later: .500 for everyone, this season's record (fitPersistence), and margin plus experience
+ * (fitCarryover). Each season's teams are predicted from a fit on every other season.
+ */
+export function backtestCarryover(rows: readonly TeamSeasonFacts[], lag: number) {
+  const pairs = pairsAt(rows, lag);
+  const seasons = [...new Set(pairs.map((p) => p.row.season))];
+  let flat = 0;
+  let record = 0;
+  let carry = 0;
+  for (const s of seasons) {
+    const train = rows.filter((r) => r.season !== s && r.season + lag !== s);
+    const per = fitPersistence(train, lag)[lag - 1]!;
+    const c = fitOne(
+      pairsAt(train, lag).filter((p) => p.row.season !== s),
+      lag,
+    );
+    for (const { row, later } of pairs.filter((p) => p.row.season === s)) {
+      flat += (later - 0.5) ** 2;
+      record += (later - 0.5 - per.rho * (row.winPct - 0.5)) ** 2;
+      carry += (later - carryWinPct(c, row.margin, row.experience)) ** 2;
+    }
+  }
+  const n = pairs.length;
+  return {
+    n,
+    flat: Math.sqrt(flat / n),
+    record: Math.sqrt(record / n),
+    carryover: Math.sqrt(carry / n),
+  };
+}
+
 // ── Draft simulation ────────────────────────────────────────────────────────────────────────
 
 export interface DraftTeam {
@@ -229,8 +417,15 @@ export interface DraftSimOptions {
   teams: readonly DraftTeam[];
   /** This season's simulated runs; the first draft in `years` follows this season. */
   season: readonly SeasonRun[];
-  /** Persistence of win% by lag (1 = next season); past the last lag, the last is used. */
-  persistence: readonly Persistence[];
+  /**
+   * How a record carries into later seasons, by lag (1 = next season); past the last lag, the
+   * last is used. Give `carryover` (margin and roster age, with `experience`) or the older
+   * `persistence` (win% alone).
+   */
+  carryover?: readonly Carryover[];
+  /** Each team's roster experience this season, in `teams` order, for `carryover`. */
+  experience?: readonly number[];
+  persistence?: readonly Persistence[];
   years: readonly number[];
   picks: readonly DraftPick[];
   /** Value of a pick at a slot (1-60). */
@@ -295,9 +490,11 @@ export function playoffTeams(
 /**
  * Plays out every draft in `years` many times and settles every pick. This season's records
  * come from the season simulation. A season k years later has win%
- * .500 + rho(k) × (this season's win% − .500) + sd(k) × noise, with rho and sd fitted at each
- * lag: good teams stay good for a season or two, then land anywhere. Later seasons are drawn
- * independently given this one, so a team's 2029 and 2030 aren't tied to each other.
+ * .500 + margin(k) × this run's strength + experience(k) × (roster years − average) + sd(k) ×
+ * noise, fitted at each lag (fitCarryover): good teams stay good for a season or two, older
+ * ones fade sooner. The strength a team played at in the run stands in for its margin, so a
+ * trade that changes it carries into later drafts. Later seasons are drawn independently given
+ * this one, so a team's 2029 and 2030 aren't tied to each other.
  */
 export function simulateDrafts(o: DraftSimOptions): DraftSim {
   const rand = rng(o.seed);
@@ -306,6 +503,8 @@ export function simulateDrafts(o: DraftSimOptions): DraftSim {
     const v = rand();
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   };
+  if (!o.carryover?.length && !o.persistence?.length)
+    throw new Error("simulateDrafts needs carryover or persistence");
   const games = o.games ?? 82;
   const codes = o.teams.map((t) => t.code);
   type Acc = {
@@ -341,10 +540,17 @@ export function simulateDrafts(o: DraftSimOptions): DraftSim {
         wins = [...run.wins];
         strength = [...run.strength];
       } else {
-        const per = o.persistence[Math.min(k, o.persistence.length) - 1]!;
-        const winPct = now.map((x) =>
-          Math.min(0.9, Math.max(0.1, 0.5 + per.rho * (x - 0.5) + per.sd * normal())),
-        );
+        const clamp = (x: number) => Math.min(0.9, Math.max(0.1, x));
+        let winPct: number[];
+        if (o.carryover?.length) {
+          const c = o.carryover[Math.min(k, o.carryover.length) - 1]!;
+          winPct = run.strength.map((s, i) =>
+            clamp(carryWinPct(c, s, o.experience?.[i] ?? c.meanExperience) + c.sd * normal()),
+          );
+        } else {
+          const per = o.persistence![Math.min(k, o.persistence!.length) - 1]!;
+          winPct = now.map((x) => clamp(0.5 + per.rho * (x - 0.5) + per.sd * normal()));
+        }
         wins = winPct.map((x) => Math.round(x * games));
         strength = winPct.map((x) => strengthOf(x, games));
       }
