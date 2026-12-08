@@ -1,4 +1,4 @@
-"""Every regular-season game result, 2013-14 to 2025-26, for the in-season forecast's backtest.
+"""Every regular-season game result, 2004-05 to 2025-26, for the in-season forecast's backtest.
 
 Same source as stats_export.py: BallDontLie box scores via Dan Watson's NBA Analytics
 database, read-only. Writes data/nba/games.json: per season, one row per game
@@ -16,8 +16,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from nba.stats_export import SEASONS
-from nba.team_export import SEASON_GAMES
+from nba.team_export import SEASON_GAMES, SEASONS
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "nba" / "games.json"
 FULL_SEASON = 1230
