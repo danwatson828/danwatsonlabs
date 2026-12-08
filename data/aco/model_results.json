@@ -1,6 +1,6 @@
 {
   "not_causal": true,
-  "dataset_sha256": "e83bf4986a4770bcdfaa7d8b61c85e9435cdbe09876a6ed5cac317e5de63cbc6",
+  "dataset_sha256": "b67d5ff8b6803e6453a090c3c2d6ea5677bab314a004dc87b561d64f533041b0",
   "years": [
     2022,
     2023,
@@ -14231,6 +14231,710 @@
       }
     },
     "shown_beside_upside": true
+  },
+  "savings_sources": {
+    "method": "docs/methods/aco-savings-sources.md",
+    "not_causal": true,
+    "groups": [
+      {
+        "year": 2022,
+        "start": "2019-07-01",
+        "n": 157,
+        "sd_update": 0.0441,
+        "sd_trend": 0.04038,
+        "trend": 1.055,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2022,
+        "start": "2020-01-01",
+        "n": 118,
+        "sd_update": 0.03876,
+        "sd_trend": 0.03664,
+        "trend": 1.023,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2022,
+        "start": "2022-01-01",
+        "n": 205,
+        "sd_update": 0.01869,
+        "sd_trend": 0.01439,
+        "trend": 1.04,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2023,
+        "start": "2019-07-01",
+        "n": 125,
+        "sd_update": 0.04302,
+        "sd_trend": 0.0368,
+        "trend": 1.152,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2023,
+        "start": "2020-01-01",
+        "n": 96,
+        "sd_update": 0.04432,
+        "sd_trend": 0.03612,
+        "trend": 1.115,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2023,
+        "start": "2022-01-01",
+        "n": 180,
+        "sd_update": 0.02928,
+        "sd_trend": 0.02051,
+        "trend": 1.134,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2023,
+        "start": "2023-01-01",
+        "n": 48,
+        "sd_update": 0.02261,
+        "sd_trend": 0.01629,
+        "trend": 1.093,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2024,
+        "start": "2019-07-01",
+        "n": 89,
+        "sd_update": 0.04959,
+        "sd_trend": 0.04008,
+        "trend": 1.243,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2024,
+        "start": "2020-01-01",
+        "n": 73,
+        "sd_update": 0.05364,
+        "sd_trend": 0.04218,
+        "trend": 1.197,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2024,
+        "start": "2022-01-01",
+        "n": 134,
+        "sd_update": 0.03455,
+        "sd_trend": 0.02782,
+        "trend": 1.226,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2024,
+        "start": "2023-01-01",
+        "n": 38,
+        "sd_update": 0.03302,
+        "sd_trend": 0.02112,
+        "trend": 1.181,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2024,
+        "start": "2024-01-01",
+        "n": 137,
+        "sd_update": 0.02,
+        "sd_trend": 0.01332,
+        "trend": 1.074,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2025,
+        "start": "2022-01-01",
+        "n": 110,
+        "sd_update": 0.0382,
+        "sd_trend": 0.03119,
+        "trend": 1.285,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2025,
+        "start": "2023-01-01",
+        "n": 27,
+        "sd_update": 0.04977,
+        "sd_trend": 0.03581,
+        "trend": 1.238,
+        "checked": true,
+        "passes": true
+      },
+      {
+        "year": 2025,
+        "start": "2024-01-01",
+        "n": 105,
+        "sd_update": 0.02756,
+        "sd_trend": 0.03286,
+        "trend": 1.147,
+        "checked": true,
+        "passes": false
+      },
+      {
+        "year": 2025,
+        "start": "2025-01-01",
+        "n": 222,
+        "sd_update": 0.01815,
+        "sd_trend": 0.02218,
+        "trend": 1.064,
+        "checked": true,
+        "passes": false
+      }
+    ],
+    "years": {
+      "2022": {
+        "acos": 481,
+        "split": 479,
+        "not_split": {
+          "reconcile": 1,
+          "risk": 1,
+          "group": 0
+        },
+        "pieces": {
+          "of": "rate",
+          "n": 479,
+          "shares": {
+            "share_adjustment": {
+              "share": 0.1749,
+              "low": 0.138,
+              "high": 0.2117
+            },
+            "share_risk": {
+              "share": 0.1424,
+              "low": 0.08218,
+              "high": 0.1985
+            },
+            "share_own": {
+              "share": 0.6827,
+              "low": 0.6131,
+              "high": 0.7532
+            }
+          },
+          "main": "share_own"
+        },
+        "top_quarter": {
+          "cut": 0.06148,
+          "n_top": 120,
+          "n_rest": 359,
+          "pieces": {
+            "rate": {
+              "top": 0.08251,
+              "rest": 0.02249,
+              "low": 0.05286,
+              "high": 0.06538,
+              "differs": true
+            },
+            "share_adjustment": {
+              "top": 0.02605,
+              "rest": 0.01227,
+              "low": 0.009799,
+              "high": 0.01961,
+              "differs": true
+            },
+            "share_risk": {
+              "top": 0.004229,
+              "rest": -0.007969,
+              "low": 0.00568,
+              "high": 0.02369,
+              "differs": true
+            },
+            "share_own": {
+              "top": 0.05051,
+              "rest": 0.01495,
+              "low": 0.02963,
+              "high": 0.04596,
+              "differs": true
+            }
+          }
+        },
+        "money_or_spending": {
+          "all": {
+            "of": "log_saving",
+            "n": 481,
+            "shares": {
+              "money": {
+                "share": -0.3407,
+                "low": -0.6023,
+                "high": -0.05855
+              },
+              "thrift": {
+                "share": 1.341,
+                "low": 1.059,
+                "high": 1.602
+              }
+            },
+            "main": "thrift"
+          },
+          "within_state": {
+            "of": "log_saving",
+            "n": 241,
+            "shares": {
+              "money": {
+                "share": -0.4141,
+                "low": -0.7007,
+                "high": -0.1245
+              },
+              "thrift": {
+                "share": 1.414,
+                "low": 1.125,
+                "high": 1.701
+              }
+            },
+            "main": "thrift"
+          }
+        },
+        "use": {
+          "admissions": {
+            "rho": -0.1427,
+            "low": -0.2359,
+            "high": -0.05436,
+            "n": 481
+          },
+          "snf_discharges": {
+            "rho": -0.1869,
+            "low": -0.2759,
+            "high": -0.09344,
+            "n": 481
+          },
+          "ed_visits": {
+            "rho": -0.1409,
+            "low": -0.2297,
+            "high": -0.04858,
+            "n": 481
+          },
+          "target_per_expected": {
+            "rho": -0.09744,
+            "low": -0.1901,
+            "high": -0.005471,
+            "n": 481
+          },
+          "spend_per_expected": {
+            "rho": -0.4321,
+            "low": -0.5067,
+            "high": -0.3509,
+            "n": 481
+          }
+        }
+      },
+      "2023": {
+        "acos": 452,
+        "split": 447,
+        "not_split": {
+          "reconcile": 2,
+          "risk": 3,
+          "group": 0
+        },
+        "pieces": {
+          "of": "rate",
+          "n": 447,
+          "shares": {
+            "share_adjustment": {
+              "share": 0.1293,
+              "low": 0.08386,
+              "high": 0.1792
+            },
+            "share_risk": {
+              "share": 0.145,
+              "low": 0.0831,
+              "high": 0.2124
+            },
+            "share_own": {
+              "share": 0.7257,
+              "low": 0.6431,
+              "high": 0.8053
+            }
+          },
+          "main": "share_own"
+        },
+        "top_quarter": {
+          "cut": 0.06444,
+          "n_top": 112,
+          "n_rest": 335,
+          "pieces": {
+            "rate": {
+              "top": 0.08946,
+              "rest": 0.02647,
+              "low": 0.05716,
+              "high": 0.07184,
+              "differs": true
+            },
+            "share_adjustment": {
+              "top": 0.02467,
+              "rest": 0.01318,
+              "low": 0.008426,
+              "high": 0.01782,
+              "differs": true
+            },
+            "share_risk": {
+              "top": 0.003791,
+              "rest": -0.01489,
+              "low": 0.009864,
+              "high": 0.02858,
+              "differs": true
+            },
+            "share_own": {
+              "top": 0.06543,
+              "rest": 0.02358,
+              "low": 0.03363,
+              "high": 0.05549,
+              "differs": true
+            }
+          }
+        },
+        "money_or_spending": {
+          "all": {
+            "of": "log_saving",
+            "n": 452,
+            "shares": {
+              "money": {
+                "share": -0.08155,
+                "low": -0.3932,
+                "high": 0.2249
+              },
+              "thrift": {
+                "share": 1.082,
+                "low": 0.7751,
+                "high": 1.393
+              }
+            },
+            "main": "thrift"
+          },
+          "within_state": {
+            "of": "log_saving",
+            "n": 201,
+            "shares": {
+              "money": {
+                "share": -0.52,
+                "low": -0.8601,
+                "high": -0.1916
+              },
+              "thrift": {
+                "share": 1.52,
+                "low": 1.192,
+                "high": 1.86
+              }
+            },
+            "main": "thrift"
+          }
+        },
+        "use": {
+          "admissions": {
+            "rho": -0.2065,
+            "low": -0.2989,
+            "high": -0.112,
+            "n": 452
+          },
+          "snf_discharges": {
+            "rho": -0.1618,
+            "low": -0.2609,
+            "high": -0.06222,
+            "n": 452
+          },
+          "ed_visits": {
+            "rho": -0.1989,
+            "low": -0.2915,
+            "high": -0.09328,
+            "n": 452
+          },
+          "target_per_expected": {
+            "rho": -0.0535,
+            "low": -0.1493,
+            "high": 0.04247,
+            "n": 452
+          },
+          "spend_per_expected": {
+            "rho": -0.4306,
+            "low": -0.5048,
+            "high": -0.3576,
+            "n": 452
+          }
+        }
+      },
+      "2024": {
+        "acos": 476,
+        "split": 469,
+        "not_split": {
+          "reconcile": 2,
+          "risk": 5,
+          "group": 0
+        },
+        "pieces": {
+          "of": "rate",
+          "n": 469,
+          "shares": {
+            "share_adjustment": {
+              "share": 0.09511,
+              "low": 0.05259,
+              "high": 0.144
+            },
+            "share_risk": {
+              "share": 0.07422,
+              "low": 0.003112,
+              "high": 0.1406
+            },
+            "share_own": {
+              "share": 0.8307,
+              "low": 0.7449,
+              "high": 0.9187
+            }
+          },
+          "main": "share_own"
+        },
+        "top_quarter": {
+          "cut": 0.07123,
+          "n_top": 118,
+          "n_rest": 351,
+          "pieces": {
+            "rate": {
+              "top": 0.09577,
+              "rest": 0.03198,
+              "low": 0.05749,
+              "high": 0.07308,
+              "differs": true
+            },
+            "share_adjustment": {
+              "top": 0.02304,
+              "rest": 0.01452,
+              "low": 0.004891,
+              "high": 0.01615,
+              "differs": true
+            },
+            "share_risk": {
+              "top": -0.0003283,
+              "rest": -0.01171,
+              "low": 0.001846,
+              "high": 0.01822,
+              "differs": true
+            },
+            "share_own": {
+              "top": 0.08202,
+              "rest": 0.02507,
+              "low": 0.04575,
+              "high": 0.07485,
+              "differs": true
+            }
+          }
+        },
+        "money_or_spending": {
+          "all": {
+            "of": "log_saving",
+            "n": 476,
+            "shares": {
+              "money": {
+                "share": 0.09353,
+                "low": -0.2376,
+                "high": 0.4327
+              },
+              "thrift": {
+                "share": 0.9065,
+                "low": 0.5673,
+                "high": 1.238
+              }
+            },
+            "main": "thrift"
+          },
+          "within_state": {
+            "of": "log_saving",
+            "n": 200,
+            "shares": {
+              "money": {
+                "share": -0.201,
+                "low": -0.4933,
+                "high": 0.1089
+              },
+              "thrift": {
+                "share": 1.201,
+                "low": 0.8911,
+                "high": 1.493
+              }
+            },
+            "main": "thrift"
+          }
+        },
+        "use": {
+          "admissions": {
+            "rho": -0.1881,
+            "low": -0.2742,
+            "high": -0.1017,
+            "n": 476
+          },
+          "snf_discharges": {
+            "rho": -0.2057,
+            "low": -0.2842,
+            "high": -0.1153,
+            "n": 476
+          },
+          "ed_visits": {
+            "rho": -0.2318,
+            "low": -0.3192,
+            "high": -0.1412,
+            "n": 476
+          },
+          "target_per_expected": {
+            "rho": -0.004484,
+            "low": -0.09801,
+            "high": 0.0874,
+            "n": 476
+          },
+          "spend_per_expected": {
+            "rho": -0.4065,
+            "low": -0.4793,
+            "high": -0.3209,
+            "n": 476
+          }
+        }
+      },
+      "2025": {
+        "acos": 471,
+        "split": 135,
+        "not_split": {
+          "reconcile": 3,
+          "risk": 7,
+          "group": 326
+        },
+        "pieces": {
+          "of": "rate",
+          "n": 135,
+          "shares": {
+            "share_adjustment": {
+              "share": 0.08152,
+              "low": -0.01373,
+              "high": 0.2071
+            },
+            "share_risk": {
+              "share": -0.09544,
+              "low": -0.2051,
+              "high": 0.03707
+            },
+            "share_own": {
+              "share": 1.014,
+              "low": 0.79,
+              "high": 1.173
+            }
+          },
+          "main": "share_own"
+        },
+        "top_quarter": {
+          "cut": 0.07874,
+          "n_top": 34,
+          "n_rest": 101,
+          "pieces": {
+            "rate": {
+              "top": 0.1091,
+              "rest": 0.03999,
+              "low": 0.05609,
+              "high": 0.07861,
+              "differs": true
+            },
+            "share_adjustment": {
+              "top": 0.02861,
+              "rest": 0.01518,
+              "low": 0.003956,
+              "high": 0.02066,
+              "differs": true
+            },
+            "share_risk": {
+              "top": -0.01614,
+              "rest": -0.01602,
+              "low": -0.01473,
+              "high": 0.01502,
+              "differs": false
+            },
+            "share_own": {
+              "top": 0.09089,
+              "rest": 0.03923,
+              "low": 0.03606,
+              "high": 0.07143,
+              "differs": true
+            }
+          }
+        },
+        "money_or_spending": {
+          "all": {
+            "of": "log_saving",
+            "n": 471,
+            "shares": {
+              "money": {
+                "share": 0.3714,
+                "low": -0.09161,
+                "high": 0.7857
+              },
+              "thrift": {
+                "share": 0.6286,
+                "low": 0.2143,
+                "high": 1.092
+              }
+            },
+            "main": null
+          },
+          "within_state": {
+            "of": "log_saving",
+            "n": 184,
+            "shares": {
+              "money": {
+                "share": -0.1155,
+                "low": -0.3464,
+                "high": 0.1344
+              },
+              "thrift": {
+                "share": 1.116,
+                "low": 0.8656,
+                "high": 1.346
+              }
+            },
+            "main": "thrift"
+          }
+        },
+        "use": {
+          "admissions": {
+            "rho": -0.2437,
+            "low": -0.3272,
+            "high": -0.1501,
+            "n": 471
+          },
+          "snf_discharges": {
+            "rho": -0.275,
+            "low": -0.3694,
+            "high": -0.1858,
+            "n": 471
+          },
+          "ed_visits": {
+            "rho": -0.2644,
+            "low": -0.3468,
+            "high": -0.1738,
+            "n": 471
+          },
+          "target_per_expected": {
+            "rho": -0.02425,
+            "low": -0.1201,
+            "high": 0.07228,
+            "n": 471
+          },
+          "spend_per_expected": {
+            "rho": -0.3884,
+            "low": -0.464,
+            "high": -0.3132,
+            "n": 471
+          }
+        }
+      }
+    }
   },
   "case_mix": {
     "outcomes": {

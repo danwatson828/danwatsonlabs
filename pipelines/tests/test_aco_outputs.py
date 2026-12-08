@@ -293,3 +293,44 @@ def test_spending_by_setting_adds_to_total_spending_within_truncation():
     ratio = parts.filter(RECENT["expenditure_per_capita"] > 0) / ok["expenditure_per_capita"]
     assert ratio.min() > 0.95 and ratio.max() < 1.07
     assert (RECENT["spend_ambulance"] <= RECENT["spend_part_b"]).fill_null(True).all()
+
+
+SOURCES = json.loads((OUT / "savings_sources.json").read_text())
+
+
+def test_savings_pieces_add_up_to_each_acos_savings():
+    # docs/methods/aco-savings-sources.md, Part 1: accounting, so the pieces sum exactly (to the
+    # rounding of six significant digits).
+    for year, t in SOURCES["years"].items():
+        for i, split in enumerate(t["split"]):
+            total = t["benchmark"][i] - t["spending"][i]
+            if split:
+                got = t["adjustment"][i] + t["risk"][i] + t["own"][i]
+                assert t["rest"][i] is None
+            elif t["adjustment"][i] is not None:
+                got = t["adjustment"][i] + t["rest"][i]
+                assert t["risk"][i] is None and t["own"][i] is None
+            else:
+                continue
+            assert got == pytest.approx(total, abs=0.5), (year, t["aco_id"][i])
+
+
+def test_savings_sources_verdicts_match_the_write_up():
+    got = json.loads((OUT / "model_results.json").read_text())["savings_sources"]
+    # P2 holds in every group but PY2025's 2024 and 2025 starts.
+    failed = {(g["year"], g["start"]) for g in got["groups"] if g["checked"] and not g["passes"]}
+    assert failed == {(2025, "2024-01-01"), (2025, "2025-01-01")}
+    years = got["years"]
+    assert {y: v["split"] for y, v in years.items()} == {
+        "2022": 479,
+        "2023": 447,
+        "2024": 469,
+        "2025": 135,
+    }
+    for y in ("2022", "2023", "2024"):
+        assert years[y]["pieces"]["main"] == "share_own"
+        tq = years[y]["top_quarter"]["pieces"]
+        assert tq["share_adjustment"]["differs"] and tq["share_own"]["differs"]
+        # Within a state, money for its patients isn't what separates savers.
+        assert years[y]["money_or_spending"]["within_state"]["main"] == "thrift"
+    assert years["2025"]["money_or_spending"]["all"]["main"] is None
