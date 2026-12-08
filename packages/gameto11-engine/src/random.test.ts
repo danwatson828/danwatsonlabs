@@ -14,13 +14,17 @@ describe("roll: keyed game stream (model spec, section 8)", () => {
     const n = 100_000;
     const buckets = new Array(10).fill(0);
     let sum = 0;
+    let lo = 1;
+    let hi = 0;
     for (let i = 0; i < n; i++) {
       const u = roll(7, i, i % 3, (i % 9) + 1);
-      expect(u).toBeGreaterThanOrEqual(0);
-      expect(u).toBeLessThan(1);
+      lo = Math.min(lo, u);
+      hi = Math.max(hi, u);
       sum += u;
       buckets[Math.floor(u * 10)]++;
     }
+    expect(lo).toBeGreaterThanOrEqual(0);
+    expect(hi).toBeLessThan(1);
     expect(sum / n).toBeCloseTo(0.5, 2);
     for (const b of buckets) expect(Math.abs(b - n / 10)).toBeLessThan(n / 100);
   });

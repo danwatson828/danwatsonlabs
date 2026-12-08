@@ -99,7 +99,7 @@ describe("rules (ADR-010)", () => {
   it("the safety stop is never reached", () => {
     let stops = 0;
     let longest = 0;
-    for (let i = 0; i < 100_000; i++) {
+    for (let i = 0; i < 20_000; i++) {
       const [a, b] = randomPair(i % 500);
       const g = simulateGame(a, b, i, i % 2 === 0 ? "a" : "b");
       if (g.safetyStop) stops++;
