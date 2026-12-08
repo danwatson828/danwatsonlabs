@@ -117,6 +117,46 @@ The page never says one ratio made the other. Within 2% reads "about typical". A
 
 Rerun: `uv run python -m aco.build`, then `uv run python -m aco.analyze`. CI refits this part from the committed data.
 
+## Part 2: what an owner can act on (set 2026-12-08, before any fit below)
+
+Part 1 asked whether a market says anything. Owners ask something else: _against Medicare in the counties my patients live in, where do we use more care, and what would closing that gap be worth?_ Part 2 answers that in three pieces. None of them changes a published rate, a percentile or a peer group.
+
+### More measures, same rules
+
+Spending by setting, from the same county file, actual (not standardized) Medicare payments per person:
+
+| ACO measure (results file)               | County measure       |
+| ---------------------------------------- | -------------------- |
+| Acute hospital spend (`CapAnn_INP_S_trm`) | `IP_MDCR_PYMT_PC`    |
+| Nursing-facility spend (`CapAnn_SNF`)    | `SNF_MDCR_PYMT_PC`   |
+| Hospital outpatient spend (`CapAnn_OPD`) | `OP_MDCR_PYMT_PC`    |
+| Home health spend (`CapAnn_HHA`)         | `HH_MDCR_PYMT_PC`    |
+| Hospice spend (`CapAnn_HSP`)             | `HOSPC_MDCR_PYMT_PC` |
+
+Each runs through rules 1 to 11 above, unchanged, and is shown only if it passes them all.
+
+### Prices
+
+The county file publishes each setting's payments twice: as paid, and standardized, with CMS's geographic adjustments (wage index, practice cost, IME, DSH and the like) taken out. Paid ÷ standardized, weighted by the ACO's person-years, is how much more or less Medicare pays for the same care in its counties. It is CMS's own arithmetic, not a model, so it needs no test. It is shown beside spending as context and never used to adjust anything: the ACO's own spend is not standardized, so dividing one by the other would mix two definitions.
+
+### Expected for its patients and its market
+
+For each measure that passed Part 1: the rate typical of ACOs with patients like its own **and** a market like its own. One model, set now, nothing else tried: the eight composition inputs from [case mix](aco-case-mix.md) plus the log of the market rate, each year's mean removed, linear. Same samples as Part 1: full-year ACOs with 5,000+ person-years, under 10% institutionalized, 90% of person-years covered.
+
+It earns a place only if it passes every rule below. Thresholds match case mix's, so the two expected rates meet the same bar.
+
+- **E1. Beats the mean.** Out-of-sample R² of at least 0.20, folds split by ACO; bootstrap 95% lower bound, resampling ACOs, above 0.10.
+- **E2. Travels.** Fit on PY2022–23 and scored on PY2024 for ACOs not in the fit: R² of at least 0.15.
+- **E3. Calibrated.** Out-of-sample slope 0.9–1.1; every fifth of ACOs by expected rate within 5% of actual.
+- **E4. Fair by group.** Mean actual ÷ expected within 5% in every quarter of dual, under-65, 85+ and institutionalized share, every third of size, **and every quarter of market rate**, so it can't quietly excuse high-use markets.
+- **E5. Signal, not noise.** At least 70% of what is left is real, not sampling noise (case mix's estimate).
+- **E6. Every split.** E1 (R² only) to E4 pass on at least 9 of 10 ways of splitting the ACOs.
+- **E7. May be a year old.** PY2025 has no county file. It gets an expected rate from the 2024 market only if the measure passed Part 1's rule 8 and, fit on PY2022–23, the model scores PY2024 with each ACO's PY2023 market at R² 0.15 or more and passes E3.
+
+Each ACO's expected rate comes from fits that never saw it, averaged over 10 splits. ACOs too unlike the rest get none: composition further from its 30 nearest than 97.5% of ACOs are (as in case mix), or a market rate outside the middle 98%.
+
+The app may set the expected rate as a target and price the gap at the ACO's own cost, as it does for peer targets. It never ranks or adjusts by it.
+
 ## Limits that no result removes
 
 - Association. A high-use market may be why an ACO is high, or high-use ACOs may be why the market is.
