@@ -64,7 +64,7 @@ Era badges label each player card and work as a search filter. They follow real 
    - this game's shot chart and box score (made and tried, by move);
    - a data-confidence chip ("Data: thin. 1950s box scores rarely recorded rebounds or minutes.");
    - "How this works," folded away, linking to the case study.
-6. **Share and run it back.** "Share" copies a link that replays this exact game. "Run it back" plays a new game between the same two, with no warm-up, since the win probability doesn't change. Only the game does.
+6. **Post it, and run it back.** "Post the result" has buttons for X, Facebook and Instagram, plus "Share" (the phone's share sheet, or copy the link). The link replays this exact game, and its preview is a score card drawn on the server (`/og`) by playing the same seed, so friends see the final before they tap. Instagram has no web share link, so its button hands the card itself to the phone's share sheet, or saves it and copies the link on a computer. Whoever opens the link watches the game, then picks their own two players. "Run it back" plays a new game between the same two, with no warm-up, since the win probability doesn't change. Only the game does.
 
 ## Scalabrine
 

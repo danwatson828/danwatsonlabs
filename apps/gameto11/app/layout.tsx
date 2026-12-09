@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: "Game to 11",
   description:
     "Pick any two NBA players from any era and watch them play one-on-one to 11. Then see who'd win 10,000 more, and why.",
+  openGraph: { images: [{ url: "/og", width: 1200, height: 630, alt: "Game to 11" }] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
