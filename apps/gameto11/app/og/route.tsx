@@ -3,6 +3,7 @@
  * Facebook show it as the link's preview; the Instagram button posts it as a picture.
  */
 import { ImageResponse } from "next/og";
+import { BallMark } from "@/components/ball-mark";
 import { OG } from "@/lib/og-palette";
 import { sharedGame, type SharedGame } from "@/lib/shared-game";
 
@@ -105,16 +106,9 @@ export async function GET(req: Request) {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", alignSelf: "flex-start" }}>
-        <div
-          style={{
-            width: 46,
-            height: 46,
-            borderRadius: 23,
-            background: OG.ball,
-            border: `6px solid ${OG.ink}`,
-            marginRight: 16,
-          }}
-        />
+        <div style={{ display: "flex", marginRight: 16 }}>
+          <BallMark size={52} ball={OG.ball} ink={OG.ink} />
+        </div>
         <div style={{ fontFamily: "Bungee", fontSize: 44 }}>GAME TO 11</div>
       </div>
       {g ? (
