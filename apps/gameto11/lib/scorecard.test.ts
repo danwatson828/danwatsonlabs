@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { playGame, whyFactors, winProbability, type ExportedProfile } from "@dwl/gameto11-engine";
+import { fromExport } from "@dwl/gameto11-engine";
+import jordan from "../../../data/gameto11/players/jordan.json";
+import scalabrine from "../../../data/gameto11/players/scalabrine.json";
+import { boxScore } from "./box";
+import { matchupNames, shortName } from "./names";
+import { firstBallLine, scalabrineSplit, takeaway, topFactors } from "./scorecard";
+import { contrast, matchupKits } from "./colors";
+
+const J = fromExport(jordan as unknown as ExportedProfile, "peak");
+const S = fromExport(scalabrine as unknown as ExportedProfile, "peak");
+
+describe("result words", () => {
+  it("leads with the winner, the score and the odds", () => {
+    const wp = winProbability(J, S, { games: 1_000, seed: 7 });
+    const why = whyFactors(J, S, { games: 400, seed: 7 });
+    const log = playGame(J, S, 42);
+    const t = takeaway({ a: "Jordan", b: "Scalabrine" }, log.final, wp, why);
+    expect(t.headline).toMatch(/^(Upset! )?(Jordan|Scalabrine) wins \d+–\d+/);
+    expect(topFactors(why)[0]!.group).toBe("scalabrine");
+    const split = scalabrineSplit(why)!;
+    expect(split.factor.favors).toBe("b");
+    expect(split.rest.favors).toBe("a");
+    expect(firstBallLine(wp)).toMatch(/ball first/);
+  });
+
+  it("box score adds up to the final score", () => {
+    const log = playGame(J, S, 3);
+    const box = boxScore(log);
+    expect([box.a.pts, box.b.pts]).toEqual(log.final.score);
+    expect(box.shots.length).toBe(box.a.tried + box.b.tried);
+  });
+});
+
+describe("names and kits", () => {
+  it("short names drop suffixes; mirrors and same surnames stay apart", () => {
+    expect(shortName("Larry Nance Jr.")).toBe("Nance");
+    expect(
+      matchupNames(
+        { slug: "x", name: "Ann Lee" },
+        "peak",
+        { slug: "x", name: "Ann Lee" },
+        "career",
+      ),
+    ).toEqual({ a: "Lee (peak)", b: "Lee (career)" });
+    expect(
+      matchupNames({ slug: "x", name: "Ann Lee" }, "peak", { slug: "y", name: "Bo Lee" }, "peak"),
+    ).toEqual({ a: "Ann Lee", b: "Bo Lee" });
+  });
+  it("same colors: the second player switches; numbers stay readable", () => {
+    const [a, b] = matchupKits(["#552583", "#FDB927"], ["#552583", "#FDB927"]);
+    expect(b.jersey).toBe("#FDB927");
+    expect(a.numberInk).toBe("white");
+    expect(contrast("#ffffff", "#000000")).toBeCloseTo(21, 0);
+  });
+});

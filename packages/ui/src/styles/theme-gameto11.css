@@ -1,0 +1,41 @@
+/*
+ * Game to 11 theme for apps/gameto11 (docs/prd/gameto11.md, "Tone"): a cartoon court on warm
+ * paper, a navy scoreboard with yellow figures, and loud accents kept off body text. Raw values
+ * live here and in globals.css only. Applied with <html data-theme="gameto11">.
+ *
+ * Contrast on --bg (#fff8ec): ink 16.8:1, body 12.1:1, muted 7.0:1, subtle 5.3:1, accent 6.6:1
+ * (white on accent 7.0:1), low 5.6:1. Scoreboard: --board-text on --board 12.4:1.
+ * --pop, --hot, --cool, --court-* are fills (ink text on them is fine), never text on --bg.
+ */
+[data-theme="gameto11"] {
+  --bg: #fff8ec;
+  --line: #eadfca;
+  --ink: #1a1433;
+  --body: #332c4a;
+  --muted-text: #574f6d;
+  --subtle: #6a627f;
+  --slot: #fbefd9;
+  --slot-stripe: #f4e5c8;
+  --slot-border: #d9c7a5;
+  --panel: #fffdf8;
+  --accent: #2a3fd6;
+  --accent-text: #ffffff;
+  --accent-soft: #e6e9ff;
+  --low: #b42318;
+  --low-soft: #fde8e6;
+  --win: #157a43;
+  --pop: #ffc93c;
+  --hot: #ff5a36;
+  --cool: #38bdf8;
+  --court-wood: #f2c48a;
+  --court-wood-dark: #e3aa66;
+  --court-paint: #ff8a4c;
+  --court-line: #fffaf0;
+  --rim: #ff5a1f;
+  --ball: #f0781e;
+  --skin: #e9b48a; /* the one neutral cartoon shade for generic faces (PRD P18) */
+  --skin-shade: #c98d63;
+  --board: #1a1433;
+  --board-text: #ffd23f;
+  --board-muted: #b7b0d6;
+}

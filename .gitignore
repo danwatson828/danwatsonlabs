@@ -22,6 +22,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# copied from data/gameto11 at dev and build time
+apps/gameto11/public/data/
+
 # misc
 .DS_Store
 *.log

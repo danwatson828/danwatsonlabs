@@ -102,3 +102,15 @@ describe("confidence", () => {
     expect(matchupConfidence(thin, gaps)).toBe("thin");
   });
 });
+
+describe("progress", () => {
+  it("reports up to 1 and never changes a result", () => {
+    const seen: number[] = [];
+    const a = makeProfile({ slug: "p1" });
+    const b = makeProfile({ slug: "p2", ratings: { three: 1 } });
+    const r = winProbability(a, b, { games: 2_000, seed: 3, onProgress: (d) => seen.push(d) });
+    expect(seen[seen.length - 1]).toBe(1);
+    expect(seen).toEqual([...seen].sort((x, y) => x - y));
+    expect(r).toEqual(winProbability(a, b, { games: 2_000, seed: 3 }));
+  });
+});

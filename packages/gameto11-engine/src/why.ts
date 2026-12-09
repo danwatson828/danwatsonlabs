@@ -56,9 +56,19 @@ export interface Why {
   leftover: number;
 }
 
-export function whyFactors(a: Profile, b: Profile, opts: { games?: number; seed: number }): Why {
-  const run = (x: Profile, y: Profile) =>
-    winProbability(x, y, { games: opts.games ?? 2_000, seed: opts.seed }).pA;
+export function whyFactors(
+  a: Profile,
+  b: Profile,
+  opts: { games?: number; seed: number; onProgress?: (done: number) => void },
+): Why {
+  // The baseline, one run per group, and everything evened at once.
+  const runs = GROUP_IDS.length + 2;
+  let done = 0;
+  const run = (x: Profile, y: Profile) => {
+    const p = winProbability(x, y, { games: opts.games ?? 2_000, seed: opts.seed }).pA;
+    opts.onProgress?.(++done / runs);
+    return p;
+  };
   const p0 = run(a, b);
   const effects = GROUP_IDS.map((group) => {
     const [x, y] = evenOut(a, b, group);
