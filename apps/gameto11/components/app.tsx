@@ -104,6 +104,7 @@ export function App() {
   const players = useMemo((): Record<Side, StagePlayer> | null => {
     if (!a || !b || !lookA || !lookB) return null;
     const one = (p: Pick, look: Look, i: 0 | 1, name: string): StagePlayer => ({
+      slug: p.entry.slug,
       name,
       body: {
         heightIn: p.profile.body.heightIn.v,

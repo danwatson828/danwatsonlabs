@@ -9,11 +9,10 @@
 import type { Cue } from "./sound-cues";
 
 /**
- * The arena sits well under Gus. Browser speech can't be turned up, so the only way to make him
- * loud is to keep everything else down: a soft crowd bed, short warm reactions, and a gentle
- * compressor that only catches the peaks.
+ * The arena sits far under Gus (lib/voice.ts plays him on his own, much louder): a crowd you
+ * barely notice, short warm reactions, and a gentle compressor that only catches the peaks.
  */
-const MASTER = 0.55;
+const MASTER = 0.4;
 const MAKEUP = 1.3;
 /** The arena's level under Gus's voice: almost gone. */
 const DUCK = 0.06;
@@ -136,7 +135,7 @@ export class Arena {
   setCrowd(level: number): void {
     const t = this.ctx.currentTime;
     this.crowd.gain.cancelScheduledValues(t);
-    this.crowd.gain.setTargetAtTime(0.05 + 0.08 * level, t, 0.6);
+    this.crowd.gain.setTargetAtTime(0.012 + 0.018 * level, t, 0.6);
   }
 
   stopCrowd(): void {
@@ -241,19 +240,19 @@ export class Arena {
   }
 
   private cheer(delay: number) {
-    this.crowdBurst(delay, 0.22, 1.1, 1100);
+    this.crowdBurst(delay, 0.08, 1.1, 1100);
   }
 
   private roar(delay: number) {
-    this.crowdBurst(delay, 0.34, 2, 1200);
+    this.crowdBurst(delay, 0.12, 2, 1200);
   }
 
   private ooh(delay: number) {
-    this.crowdBurst(delay, 0.2, 0.9, 800);
+    this.crowdBurst(delay, 0.07, 0.9, 800);
   }
 
   private groan(delay: number) {
-    this.crowdBurst(delay, 0.14, 0.8, 600);
+    this.crowdBurst(delay, 0.05, 0.8, 600);
   }
 
   private buzzer(delay: number) {
