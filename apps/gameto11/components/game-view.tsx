@@ -5,112 +5,28 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
-import { buildBeats, type Pos } from "@/lib/beats";
+import { buildBeats } from "@/lib/beats";
 import type { Kit } from "@/lib/colors";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { Court } from "./court";
 import { Scoreboard } from "./scoreboard";
+import { Stage, type StagePlayer } from "./stage";
 
 const PHASE_MS = [650, 550, 850];
 const END_MS = [0, 0, 1400];
-
-function Token({
-  pos,
-  kit,
-  number,
-  label,
-  jumping,
-  labelAbove = false,
-}: {
-  pos: Pos;
-  kit: Kit;
-  number: string | null;
-  label: string;
-  jumping: boolean;
-  labelAbove?: boolean;
-}) {
-  return (
-    <g
-      style={{
-        transform: `translate(${pos.x}px, ${pos.y}px)`,
-        transition: "transform 520ms cubic-bezier(.3,1.4,.5,1)",
-      }}
-    >
-      <g className={jumping ? "animate-bob" : undefined}>
-        <ellipse cx={0.3} cy={0.4} rx={2.1} ry={1.7} fill="var(--ink)" opacity={0.25} />
-        <circle
-          r={1.9}
-          fill={kit.jersey ?? "var(--accent)"}
-          stroke="var(--ink)"
-          strokeWidth={0.4}
-        />
-        <circle
-          r={1.9}
-          fill="none"
-          stroke={kit.trim ?? "var(--pop)"}
-          strokeWidth={0.25}
-          strokeDasharray="0.6 0.5"
-        />
-        {number !== null && (
-          <text
-            y={0.75}
-            textAnchor="middle"
-            fontSize={2.1}
-            fontFamily="var(--font-display)"
-            fill={kit.numberInk === "white" ? "var(--court-line)" : "var(--ink)"}
-          >
-            {number}
-          </text>
-        )}
-        <text
-          y={labelAbove ? -2.6 : 4}
-          textAnchor="middle"
-          fontSize={1.7}
-          fontWeight={800}
-          fill="var(--ink)"
-          stroke="var(--court-line)"
-          strokeWidth={0.5}
-          paintOrder="stroke"
-        >
-          {label}
-        </text>
-      </g>
-    </g>
-  );
-}
-
-function Ball({ pos, flying, duration }: { pos: Pos; flying: boolean; duration: number }) {
-  return (
-    <g
-      style={{
-        transform: `translate(${pos.x}px, ${pos.y}px)`,
-        transition: `transform ${duration}ms ease-in-out`,
-      }}
-    >
-      <g
-        className={flying ? "ball-arc" : "animate-bob"}
-        style={{ animationDuration: flying ? `${duration}ms` : "500ms" }}
-      >
-        <circle r={0.75} fill="var(--ball)" stroke="var(--ink)" strokeWidth={0.2} />
-        <path d="M -0.75 0 H 0.75 M 0 -0.75 V 0.75" stroke="var(--ink)" strokeWidth={0.12} />
-      </g>
-    </g>
-  );
-}
 
 export function GameView({
   log,
   pbp,
   names,
   kits,
-  numbers,
+  players,
   onDone,
 }: {
   log: GameLog;
   pbp: PlayByPlay[];
   names: { a: string; b: string };
   kits: [Kit, Kit];
-  numbers: [string | null, string | null];
+  players: Record<Side, StagePlayer>;
   onDone: () => void;
 }) {
   const reduced = useReducedMotion();
@@ -143,86 +59,12 @@ export function GameView({
   const tags = beat.line && log.events[beat.line.i]?.tags;
   const note = phase === 2 && tags?.includes("gamePoint") && !isEnd ? "GAME POINT" : undefined;
 
-  // Who stands where: the offense at its spot, the defense between it and the rim.
-  const offSide = beat.off;
-  const defSide: Side = offSide === "a" ? "b" : "a";
-  const pos: Record<Side, Pos> = { a: beat.offPos, b: beat.defPos };
-  if (offSide === "b") {
-    pos.b = beat.offPos;
-    pos.a = beat.defPos;
-  }
-  const ballPos =
-    phase === 0
-      ? { x: beat.offPos.x + 1.4, y: beat.offPos.y + 0.9 }
-      : phase === 1
-        ? beat.ballTo
-        : beat.ballEnd;
-
   return (
     <section aria-label="The game" className="space-y-3">
       <Scoreboard names={names} score={score} ball={ball} kits={kits} note={note} />
       {!reduced && (
         <div className="cel overflow-hidden p-0">
-          <Court label="The half court" className="mx-auto block max-h-[50dvh] w-full">
-            <Token
-              pos={pos[defSide]}
-              kit={kits[defSide === "a" ? 0 : 1]}
-              number={numbers[defSide === "a" ? 0 : 1]}
-              label={names[defSide]}
-              jumping={phase === 1 && beat.kind === "block"}
-              labelAbove
-            />
-            <Token
-              pos={pos[offSide]}
-              kit={kits[offSide === "a" ? 0 : 1]}
-              number={numbers[offSide === "a" ? 0 : 1]}
-              label={names[offSide]}
-              jumping={phase === 1 && beat.kind !== "turnover"}
-            />
-            <Ball
-              key={`${bi}-${phase}`}
-              pos={ballPos}
-              flying={phase === 1}
-              duration={Math.max(120, ms * 0.9)}
-            />
-            {phase === 2 && (
-              <g
-                key={`pop-${bi}`}
-                style={{ transform: `translate(${beat.pop.at.x}px, ${beat.pop.at.y}px)` }}
-              >
-                <g
-                  className="animate-pop-up"
-                  style={{ animationDuration: `${Math.max(400, ms)}ms` }}
-                >
-                  <text
-                    textAnchor="middle"
-                    fontSize={3.4}
-                    fontFamily="var(--font-display)"
-                    fill="var(--pop)"
-                    stroke="var(--ink)"
-                    strokeWidth={0.55}
-                    paintOrder="stroke"
-                  >
-                    {beat.pop.main}
-                  </text>
-                  {beat.pop.sub && (
-                    <text
-                      y={2.6}
-                      textAnchor="middle"
-                      fontSize={1.9}
-                      fontFamily="var(--font-display)"
-                      fill="var(--court-line)"
-                      stroke="var(--ink)"
-                      strokeWidth={0.45}
-                      paintOrder="stroke"
-                    >
-                      {beat.pop.sub}
-                    </text>
-                  )}
-                </g>
-              </g>
-            )}
-          </Court>
+          <Stage beat={beat} phase={phase} ms={ms} players={players} ball={ball} />
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">

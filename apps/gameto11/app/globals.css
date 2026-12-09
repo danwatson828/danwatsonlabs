@@ -144,3 +144,65 @@
 @utility btn-big {
   @apply inline-flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink bg-hot px-6 py-3 font-display text-lg text-ink shadow-[4px_4px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50;
 }
+
+/* Paper-cutout motion: everything moves in a few hard steps, like stop-motion. */
+@keyframes waddle {
+  0% {
+    rotate: -4deg;
+  }
+  100% {
+    rotate: 4deg;
+  }
+}
+.waddle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: waddle 260ms steps(1, end) infinite alternate;
+}
+
+@keyframes dribble {
+  0% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 22px;
+  }
+}
+.dribble {
+  animation: dribble 300ms steps(2, end) infinite alternate;
+}
+
+@keyframes ball-hang {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -64px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+.ball-hang {
+  animation: ball-hang 550ms steps(6, end) both;
+}
+
+@keyframes stamp {
+  0% {
+    scale: 0.3;
+    rotate: -12deg;
+  }
+  50% {
+    scale: 1.15;
+    rotate: 4deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+.animate-stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp 320ms steps(3, end) both;
+}

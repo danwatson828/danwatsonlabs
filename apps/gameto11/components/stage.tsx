@@ -1,0 +1,337 @@
+/**
+ * The game, side on: a construction-paper gym with the hoop on the right. Players and ball move
+ * in choppy stop-motion steps. Everything comes from the current beat (lib/beats.ts), which comes
+ * from the event log: this file decides only how a moment looks. Units are inches; floor y = 0.
+ */
+import type { Side } from "@dwl/gameto11-engine";
+import type { Beat, Pos } from "@/lib/beats";
+import type { Kit } from "@/lib/colors";
+import type { Look } from "@/lib/looks";
+import { Figure, shape, type Pose } from "./caricature";
+
+export interface StagePlayer {
+  name: string;
+  body: { heightIn: number; weightLb: number; wingspanIn: number };
+  look: Look;
+  kit: Kit;
+  number: string | null;
+}
+
+const W = 440;
+const TOP = -178;
+const FLOOR = 36;
+const RIM_X = 388;
+const RIM_Y = -120;
+const CROWD = [
+  "var(--crowd-1)",
+  "var(--crowd-2)",
+  "var(--crowd-3)",
+  "var(--skin-2)",
+  "var(--skin-5)",
+];
+
+/** Distance from the basket (feet, top-down) → across the stage; sideways → a little depth. */
+function place(p: Pos): { x: number; y: number } {
+  const r = Math.hypot(p.x, p.y);
+  return {
+    x: Math.max(30, RIM_X - 44 - r * 12 * 0.9),
+    y: 12 + Math.max(-1, Math.min(1, p.x / 25)) * 10,
+  };
+}
+
+function Gym() {
+  return (
+    <g>
+      <rect x={0} y={TOP} width={W} height={-TOP} fill="var(--wall)" />
+      <rect x={0} y={TOP} width={W} height={44} fill="var(--stands)" />
+      {Array.from({ length: 22 }, (_, i) => (
+        <g key={i}>
+          <circle
+            cx={10 + i * 20}
+            cy={TOP + 22 + (i % 2) * 6}
+            r={7}
+            fill={CROWD[i % CROWD.length]}
+            stroke="var(--ink)"
+            strokeWidth={0.8}
+          />
+          <circle cx={10 + i * 20 + 2} cy={TOP + 21 + (i % 2) * 6} r={1.3} fill="var(--ink)" />
+        </g>
+      ))}
+      <rect x={0} y={TOP + 44} width={W} height={6} fill="var(--wall-trim)" />
+      <g transform={`translate(70 ${TOP + 62}) rotate(-3)`}>
+        <rect width={150} height={26} fill="var(--panel)" stroke="var(--ink)" strokeWidth={1.2} />
+        <text
+          x={75}
+          y={19}
+          textAnchor="middle"
+          fontSize={17}
+          fontFamily="var(--font-display)"
+          fill="var(--hot)"
+        >
+          GAME TO 11
+        </text>
+      </g>
+      <rect x={0} y={-14} width={W} height={14} fill="var(--wall-trim)" />
+      <rect x={0} y={0} width={W} height={FLOOR} fill="var(--court-wood)" />
+      {[8, 18, 28].map((y) => (
+        <line
+          key={y}
+          x1={0}
+          x2={W}
+          y1={y}
+          y2={y}
+          stroke="var(--court-wood-dark)"
+          strokeWidth={0.8}
+        />
+      ))}
+      <path d={`M 300 0 L ${W} 0 L ${W} ${FLOOR} L 286 ${FLOOR} Z`} fill="var(--court-paint)" />
+      <line x1={300} y1={0} x2={286} y2={FLOOR} stroke="var(--court-line)" strokeWidth={1.5} />
+      {/* the hoop: stanchion, backboard, rim and net */}
+      <rect x={424} y={-112} width={8} height={112 + FLOOR - 6} fill="var(--ink)" />
+      <rect x={412} y={-150} width={22} height={6} fill="var(--ink)" />
+      <rect
+        x={406}
+        y={-162}
+        width={6}
+        height={52}
+        fill="var(--panel)"
+        stroke="var(--ink)"
+        strokeWidth={1.2}
+      />
+      <path
+        d={`M ${RIM_X - 11} ${RIM_Y} L ${RIM_X - 7} ${RIM_Y + 18} L ${RIM_X + 7} ${RIM_Y + 18} L ${RIM_X + 11} ${RIM_Y}`}
+        fill="none"
+        stroke="var(--panel)"
+        strokeWidth={1.3}
+        strokeDasharray="3 2"
+      />
+      <ellipse
+        cx={RIM_X}
+        cy={RIM_Y}
+        rx={12}
+        ry={3}
+        fill="none"
+        stroke="var(--rim)"
+        strokeWidth={2.4}
+      />
+      <line x1={RIM_X + 12} y1={RIM_Y} x2={406} y2={RIM_Y} stroke="var(--rim)" strokeWidth={2.4} />
+    </g>
+  );
+}
+
+function Burst({ at, main, sub }: { at: { x: number; y: number }; main: string; sub?: string }) {
+  const pts = Array.from({ length: 18 }, (_, i) => {
+    const a = (i / 18) * Math.PI * 2;
+    const r = i % 2 ? 26 : 40;
+    return `${Math.cos(a) * r * 1.9},${Math.sin(a) * r}`;
+  }).join(" ");
+  return (
+    <g transform={`translate(${at.x} ${at.y})`}>
+      <g className="animate-stamp">
+        <polygon points={pts} fill="var(--pop)" stroke="var(--ink)" strokeWidth={1.4} />
+        <text
+          y={sub ? 0 : 8}
+          textAnchor="middle"
+          fontSize={22}
+          fontFamily="var(--font-display)"
+          fill="var(--ink)"
+        >
+          {main}
+        </text>
+        {sub && (
+          <text y={18} textAnchor="middle" fontSize={12} fontWeight={900} fill="var(--ink)">
+            {sub}
+          </text>
+        )}
+      </g>
+    </g>
+  );
+}
+
+const STEPS = "steps(5, end)";
+
+export function Stage({
+  beat,
+  phase,
+  ms,
+  players,
+  ball,
+}: {
+  beat: Beat;
+  phase: number;
+  ms: number;
+  players: Record<Side, StagePlayer>;
+  /** Who holds the ball once the beat is over. */
+  ball: Side;
+}) {
+  const off = beat.off;
+  const def: Side = off === "a" ? "b" : "a";
+  const so = shape(players[off].body);
+  const sd = shape(players[def].body);
+  // The defender stands between the ball and the rim: the tighter the coverage, the closer.
+  let po = place(beat.offPos);
+  const apart = Math.hypot(beat.offPos.x - beat.defPos.x, beat.offPos.y - beat.defPos.y);
+  let pd = { x: po.x + 30 + Math.min(40, apart * 12 * 0.9), y: place(beat.defPos).y };
+  const over = pd.x - (RIM_X - 6);
+  if (over > 0) {
+    po = { ...po, x: po.x - over };
+    pd = { ...pd, x: pd.x - over };
+  }
+  const shot =
+    beat.kind === "make" || beat.kind === "miss" || beat.kind === "block" || beat.kind === "foul";
+  const rim = po.x > RIM_X - 110; // close enough to take it to the rim
+  const jumpO = phase === 1 && shot ? (rim ? -26 : -18) : 0;
+  const leanO = phase === 1 && shot && rim ? 18 : 0;
+  const jumpD = phase === 1 && beat.kind === "block" ? -30 : 0;
+
+  const poseO: Pose =
+    phase === 0
+      ? "dribble"
+      : phase === 1
+        ? shot
+          ? "shoot"
+          : beat.kind === "offReb"
+            ? "block"
+            : "dribble"
+        : beat.kind === "make" || (beat.kind === "end" && beat.next === off)
+          ? "celebrate"
+          : beat.kind === "offReb" || beat.kind === "foul"
+            ? "dribble"
+            : "sad";
+  const poseD: Pose =
+    phase === 0
+      ? "guard"
+      : phase === 1
+        ? beat.kind === "block"
+          ? "block"
+          : beat.kind === "turnover"
+            ? "dribble"
+            : "guard"
+        : beat.kind === "block" ||
+            beat.kind === "turnover" ||
+            (beat.kind === "end" && beat.next === def)
+          ? "celebrate"
+          : beat.kind === "make"
+            ? "sad"
+            : "guard";
+
+  const handO = { x: po.x + leanO + so.sw + 12, y: po.y - so.H * 0.42 + jumpO };
+  const handD = { x: pd.x - sd.sw - 12, y: pd.y - sd.H * 0.42 };
+  const rimPt = { x: RIM_X, y: RIM_Y - 6 };
+  let b: { x: number; y: number };
+  if (phase === 0) b = handO;
+  else if (phase === 1)
+    b =
+      beat.kind === "turnover"
+        ? handD
+        : beat.kind === "block"
+          ? { x: pd.x - 14, y: pd.y - sd.H - 26 }
+          : beat.kind === "offReb"
+            ? { x: po.x, y: po.y - so.H - 14 }
+            : rimPt;
+  else
+    b =
+      beat.kind === "make" || beat.kind === "end"
+        ? { x: RIM_X, y: RIM_Y + 26 }
+        : beat.kind === "miss"
+          ? { x: RIM_X - 46, y: -70 }
+          : beat.kind === "block"
+            ? { x: Math.max(20, pd.x - 110), y: -40 }
+            : ball === off
+              ? handO
+              : handD;
+  const flying = phase === 1 && shot;
+
+  const burstAt =
+    beat.kind === "make"
+      ? { x: RIM_X - 96, y: -136 }
+      : beat.kind === "block"
+        ? { x: pd.x - 30, y: pd.y - sd.H - 40 }
+        : beat.kind === "end"
+          ? { x: W / 2, y: -120 }
+          : { x: po.x, y: po.y - so.H - 40 };
+
+  const figure = (
+    side: Side,
+    p: { x: number; y: number },
+    pose: Pose,
+    jump: number,
+    lean: number,
+    mirror: boolean,
+  ) => {
+    const pl = players[side];
+    return (
+      <g
+        key={side}
+        style={{
+          transform: `translate(${p.x + lean}px, ${p.y + jump}px)`,
+          transition: `transform ${Math.max(80, ms * 0.8)}ms ${STEPS}`,
+        }}
+      >
+        <g className={phase === 0 ? "waddle" : undefined}>
+          <ellipse
+            cx={0}
+            cy={-jump - 1}
+            rx={pl.body.heightIn * 0.22}
+            ry={4}
+            fill="var(--ink)"
+            opacity={0.18}
+          />
+          <Figure
+            body={pl.body}
+            kit={pl.kit}
+            number={pl.number}
+            look={pl.look}
+            pose={pose}
+            mirror={mirror}
+          />
+        </g>
+      </g>
+    );
+  };
+  // Whoever stands deeper (higher on the floor) is drawn first.
+  const order: [Side, { x: number; y: number }][] = [
+    [off, po],
+    [def, pd],
+  ];
+  order.sort((m, n) => m[1].y - n[1].y);
+
+  return (
+    <svg
+      viewBox={`0 ${TOP} ${W} ${FLOOR - TOP}`}
+      className="block w-full"
+      role="img"
+      aria-label="The game, drawn as a paper-cutout gym"
+    >
+      <Gym />
+      {order.map(([side, p]) =>
+        side === off
+          ? figure(off, p, poseO, jumpO, leanO, false)
+          : figure(def, p, poseD, jumpD, 0, true),
+      )}
+      <g
+        style={{
+          transform: `translate(${b.x}px, ${b.y}px)`,
+          transition: `transform ${Math.max(80, ms * 0.85)}ms steps(6, end)`,
+        }}
+      >
+        <g
+          key={`${phase}-${beat.line.i}`}
+          className={flying ? "ball-hang" : phase === 0 ? "dribble" : undefined}
+          style={flying ? { animationDuration: `${Math.max(80, ms * 0.85)}ms` } : undefined}
+        >
+          <circle r={7} fill="var(--ball)" stroke="var(--ink)" strokeWidth={1.2} />
+          <path
+            d="M -7 0 H 7 M 0 -7 V 7 M -5 -5 Q 0 0 -5 5 M 5 -5 Q 0 0 5 5"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth={0.8}
+          />
+        </g>
+      </g>
+      {phase === 2 && (
+        <Burst key={beat.line.i} at={burstAt} main={beat.pop.main} sub={beat.pop.sub} />
+      )}
+    </svg>
+  );
+}

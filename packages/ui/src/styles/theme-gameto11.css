@@ -33,8 +33,27 @@
   --court-line: #fffaf0;
   --rim: #ff5a1f;
   --ball: #f0781e;
-  --skin: #e9b48a; /* the one neutral cartoon shade for generic faces (PRD P18) */
-  --skin-shade: #c98d63;
+  /* Six cartoon skin tones, light to deep (data/gameto11/looks.csv). --skin is the neutral
+     default for players whose look isn't curated yet. */
+  --skin: #d9a77c;
+  --skin-1: #f6d3b5;
+  --skin-2: #e8b48c;
+  --skin-3: #d39a6a;
+  --skin-4: #b47a4e;
+  --skin-5: #8a5634;
+  --skin-6: #5e3a22;
+  --hair-black: #1a1433;
+  --hair-brown: #5a3a1e;
+  --hair-blond: #e8c25a;
+  --hair-red: #c8471f;
+  --eye: #ffffff;
+  /* The gym behind the side-view court: construction-paper flats. */
+  --wall: #8fb8de;
+  --wall-trim: #5f8fbf;
+  --stands: #6d5f9a;
+  --crowd-1: #ffd23f;
+  --crowd-2: #ff8a4c;
+  --crowd-3: #38bdf8;
   --board: #1a1433;
   --board-text: #ffd23f;
   --board-muted: #b7b0d6;

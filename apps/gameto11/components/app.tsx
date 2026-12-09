@@ -24,7 +24,8 @@ import {
   type WinProbability,
 } from "@dwl/gameto11-engine";
 import { matchupKits } from "@/lib/colors";
-import { loadIndex, loadPlayer, loadTeams, type IndexFile } from "@/lib/data";
+import { loadIndex, loadLooks, loadPlayer, loadTeams, type IndexFile } from "@/lib/data";
+import { lookFor, toLook, type Look } from "@/lib/looks";
 import { gapNote } from "@/lib/data-note";
 import type { SimMessage, SimRequest, Stage } from "@/lib/messages";
 import { matchupNames } from "@/lib/names";
@@ -33,6 +34,7 @@ import { takeaway } from "@/lib/scorecard";
 import { resolver, type TeamRow } from "@/lib/search";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { GameView } from "./game-view";
+import type { StagePlayer } from "./stage";
 import { Picker } from "./picker";
 import { PlayerCard } from "./player-card";
 import { ResultView } from "./result-view";
@@ -62,6 +64,7 @@ export function App() {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState<IndexFile | null>(null);
   const [teams, setTeams] = useState<TeamRow[]>([]);
+  const [looks, setLooks] = useState<Record<string, Look>>({});
   const [error, setError] = useState<string | null>(null);
   const [picks, setPicks] = useState<{ a?: Pick; b?: Pick }>({});
   const [loading, setLoading] = useState<{ a?: string; b?: string }>({});
@@ -93,6 +96,23 @@ export function App() {
     [a, b],
   );
   const pbp = useMemo(() => (log ? narrate(log, names) : []), [log, names]);
+  const lookA = a ? lookFor(a.entry.slug, looks) : null;
+  const lookB = b ? lookFor(b.entry.slug, looks) : null;
+  const players = useMemo((): Record<Side, StagePlayer> | null => {
+    if (!a || !b || !lookA || !lookB) return null;
+    const one = (p: Pick, look: Look, i: 0 | 1, name: string): StagePlayer => ({
+      name,
+      body: {
+        heightIn: p.profile.body.heightIn.v,
+        weightLb: p.profile.body.weightLb.v,
+        wingspanIn: p.profile.body.wingspanIn.v,
+      },
+      look,
+      kit: kits[i],
+      number: p.profile.jerseyNumber?.v ?? null,
+    });
+    return { a: one(a, lookA, 0, names.a), b: one(b, lookB, 1, names.b) };
+  }, [a, b, lookA, lookB, kits, names]);
 
   const choose = useCallback((side: Side, entry: IndexEntry, window: Window = "peak") => {
     setLoading((l) => ({ ...l, [side]: entry.name }));
@@ -104,10 +124,11 @@ export function App() {
 
   // Load the index, then read the link: a full link goes straight to the warm-up.
   useEffect(() => {
-    Promise.all([loadIndex(), loadTeams()])
-      .then(([idx, t]) => {
+    Promise.all([loadIndex(), loadTeams(), loadLooks()])
+      .then(([idx, t, lk]) => {
         setIndex(idx);
         setTeams(t);
+        setLooks(Object.fromEntries(lk.map((r) => [r.slug, toLook(r)])));
         const resolve = resolver(idx.index);
         const link = parseLink(window.location.search, resolve, randomSeed);
         const bySlug = new Map(idx.index.map((p) => [p.slug, p]));
@@ -260,6 +281,7 @@ export function App() {
         <PlayerCard
           pick={p}
           kit={kits[side === "a" ? 0 : 1]}
+          look={lookFor(p.entry.slug, looks)}
           slotLabel={label}
           onWindow={(w) => setWindow(side, w)}
           onChange={() => setPicking(side)}
@@ -325,7 +347,7 @@ export function App() {
                   Play to 11 ▶
                 </button>
               </div>
-              <TaleOfTape a={a} b={b} kits={kits} names={names} />
+              <TaleOfTape a={a} b={b} kits={kits} names={names} looks={[lookA!, lookB!]} />
             </>
           ) : (
             index && (
@@ -364,18 +386,18 @@ export function App() {
       {phase === "warmup" && a && b && (
         <>
           <WarmUp progress={progress} names={names} />
-          <TaleOfTape a={a} b={b} kits={kits} names={names} />
+          <TaleOfTape a={a} b={b} kits={kits} names={names} looks={[lookA!, lookB!]} />
         </>
       )}
 
-      {phase === "game" && log && a && b && (
+      {phase === "game" && log && a && b && players && (
         <GameView
           key={log.seed}
           log={log}
           pbp={pbp}
           names={names}
           kits={kits}
-          numbers={[a.profile.jerseyNumber?.v ?? null, b.profile.jerseyNumber?.v ?? null]}
+          players={players!}
           onDone={() => {
             setPhase("result");
             window.scrollTo({ top: 0 });
