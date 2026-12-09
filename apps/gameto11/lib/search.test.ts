@@ -53,10 +53,7 @@ describe("searchPlayers", () => {
     ).toEqual(["bo-hart", "cy-zoltan"]);
     expect(searchPlayers(INDEX, TEAMS, "minneapolis")).toEqual([]);
   });
-  it("filters by era, position, legends and team", () => {
-    expect(searchPlayers(INDEX, TEAMS, "", { era: "shot-clock" }).map((p) => p.slug)).toEqual([
-      "ace-hart",
-    ]);
+  it("filters by position, legends and team", () => {
     expect(searchPlayers(INDEX, TEAMS, "", { position: "C" }).map((p) => p.slug)).toEqual([
       "bo-hart",
     ]);

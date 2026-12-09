@@ -1,6 +1,7 @@
 "use client";
 /**
- * Sound and voice settings for the game, remembered on this device. Both start on: it's a game.
+ * Sound for the game, remembered on this device: one switch for the arena and Gus together. It
+ * starts on: it's a game.
  * Browsers hold sound back until the page has had a tap, and phones need the start to happen
  * inside that tap. So `listenForTap` (called when the app loads) starts the arena and the
  * voice on the first tap anywhere: usually "Play", before the game even appears. A game opened
@@ -10,7 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getArena } from "./sound";
 import { canSpeak, hush, unlockVoice } from "./voice";
 
-const KEY = { sound: "gameto11:sound", voice: "gameto11:voice" } as const;
+const KEY = { sound: "gameto11:sound" } as const;
 
 function stored(key: string): boolean {
   try {
@@ -33,11 +34,10 @@ const TAPS = ["pointerup", "touchend", "click", "keydown"] as const;
 let listening = false;
 
 function onTap() {
-  if (stored(KEY.sound)) {
-    const arena = getArena();
-    if (arena && !arena.running) arena.unlock();
-  }
-  if (stored(KEY.voice)) unlockVoice();
+  if (!stored(KEY.sound)) return;
+  const arena = getArena();
+  if (arena && !arena.running) arena.unlock();
+  unlockVoice();
 }
 
 /** Starts sound on the next tap, and again after the phone interrupts it. Safe to call often. */
@@ -48,23 +48,21 @@ export function listenForTap(): void {
 }
 
 export interface Sound {
-  /** The player wants crowd and effects. */
+  /** The player wants sound: crowd, effects and Gus. */
   sound: boolean;
-  /** The player wants Gus out loud. */
+  /** Gus out loud: sound is on and the device can play him. */
   voice: boolean;
   /** Sound is wanted, but the browser is waiting for a tap. */
   blocked: boolean;
   /** The arena, once it's running. */
   arena: ReturnType<typeof getArena>;
   toggleSound: () => void;
-  toggleVoice: () => void;
 }
 
 const inBrowser = () => typeof window !== "undefined";
 
 export function useSound(): Sound {
   const [sound, setSound] = useState(() => inBrowser() && stored(KEY.sound));
-  const [voice, setVoice] = useState(() => inBrowser() && stored(KEY.voice) && canSpeak());
   const [arena] = useState(getArena);
   const [running, setRunning] = useState(() => arena?.running ?? false);
 
@@ -93,29 +91,21 @@ export function useSound(): Sound {
       setSound(false);
       store(KEY.sound, false);
       void arena.suspend();
+      hush();
     } else {
       // Called from a tap, which is what lets the browser start sound.
       setSound(true);
       store(KEY.sound, true);
       arena.unlock();
+      unlockVoice();
     }
   }, [arena, sound, running]);
 
-  const toggleVoice = useCallback(() => {
-    setVoice((v) => {
-      if (v) hush();
-      else unlockVoice();
-      store(KEY.voice, !v);
-      return !v;
-    });
-  }, []);
-
   return {
     sound,
-    voice,
+    voice: sound && canSpeak(),
     blocked: sound && !running,
     arena: sound && running ? arena : null,
     toggleSound,
-    toggleVoice,
   };
 }

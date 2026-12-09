@@ -278,14 +278,6 @@ export function GameView({
         >
           {audio.blocked ? "Tap for sound" : audio.sound ? "Sound on" : "Sound off"}
         </button>
-        <button
-          type="button"
-          onClick={audio.toggleVoice}
-          aria-pressed={audio.voice}
-          className="btn-ghost"
-        >
-          {audio.voice ? "Gus on" : "Gus off"}
-        </button>
         <button type="button" onClick={onDone} className="btn-ghost ml-auto">
           Skip to the end
         </button>

@@ -9,7 +9,6 @@ import {
   formatLink,
   fromExport,
   linkVersion,
-  matchupConfidence,
   matchupSeed,
   narrate,
   parseLink,
@@ -26,7 +25,6 @@ import {
 import { matchupKits } from "@/lib/colors";
 import { loadIndex, loadLooks, loadPlayer, loadTeams, type IndexFile } from "@/lib/data";
 import { lookFor, toLook, type Look } from "@/lib/looks";
-import { gapNote } from "@/lib/data-note";
 import type { SimMessage, SimRequest, Stage } from "@/lib/messages";
 import { matchupNames } from "@/lib/names";
 import type { Pick } from "@/lib/pick";
@@ -294,15 +292,6 @@ export function App() {
   const setWindow = (side: Side, w: Window) =>
     setPicks((p) => (p[side] ? { ...p, [side]: { ...p[side]!, window: w } } : p));
 
-  const notes = useMemo(() => {
-    if (!a || !b) return [];
-    const xs = [
-      gapNote(a.profile, a.window),
-      a.entry.slug === b.entry.slug && a.window === b.window ? null : gapNote(b.profile, b.window),
-    ];
-    return xs.filter((x): x is string => !!x);
-  }, [a, b]);
-
   if (error)
     return <p className="cel mx-auto max-w-md p-4 text-center font-bold text-low">{error}</p>;
 
@@ -461,11 +450,6 @@ export function App() {
           wp={sims.wp}
           why={sims.why}
           range={sims.range}
-          confidence={matchupConfidence(
-            fromExport(a.profile, a.window),
-            fromExport(b.profile, b.window),
-          )}
-          notes={notes}
           onShare={share}
           shareLabel={shareLabel}
           onRunItBack={() => startGame(a, b, randomSeed())}

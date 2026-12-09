@@ -1,9 +1,8 @@
 /**
- * Player search over the static index: names, aliases and team names in one box, plus era,
- * position and legends filters. Pure, so it's tested without the app.
+ * Player search over the static index: names, aliases and team names in one box, plus
+ * position, team and legends filters. Pure, so it's tested without the app.
  */
 import type { IndexEntry } from "@dwl/gameto11-engine";
-import { ERAS, type EraId } from "./eras";
 
 export interface TeamRow {
   franchise: string;
@@ -14,7 +13,6 @@ export interface TeamRow {
 }
 
 export interface Filters {
-  era?: EraId;
   position?: "G" | "F" | "C";
   legends?: boolean;
   /** Franchise code: everyone who played for it, under any of its names. */
@@ -34,10 +32,6 @@ function passes(p: IndexEntry, f: Filters): boolean {
   if (f.legends && !p.legend) return false;
   if (f.team && !p.teams.includes(f.team)) return false;
   if (f.position && !p.position.includes(f.position)) return false;
-  if (f.era) {
-    const e = ERAS.find((x) => x.id === f.era)!;
-    if (p.years[1] < e.from || p.years[0] > e.to) return false;
-  }
   return true;
 }
 
