@@ -88,15 +88,16 @@ describe("fromExport", () => {
 });
 
 describe("C8: matchups people know", () => {
-  // Shaq can't dribble or shoot away from the rim, so a skilled wing wins some (review, 0.4.0).
-  it("Shaq beats Tatum most of the time, but not every time", () => {
+  // Shaq can't dribble or shoot away from the rim, so a skilled wing wins some (review, 0.4.0;
+  // second review: "91% is too high").
+  it("Shaq beats Tatum most of the time, but not nine times in ten", () => {
     const p = winProbability(
       fromExport(load("shaq"), "peak"),
       fromExport(tatumJson as unknown as ExportedProfile, "peak"),
       { games: 4_000, seed: 11 },
     ).pA;
     expect(p).toBeGreaterThan(0.6);
-    expect(p).toBeLessThan(0.95);
+    expect(p).toBeLessThan(0.88);
   });
 });
 
