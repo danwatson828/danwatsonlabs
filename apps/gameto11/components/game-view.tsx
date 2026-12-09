@@ -1,12 +1,15 @@
 "use client";
 /**
- * The game on screen. Everything here reads the event log through its beats: the court, the
- * scoreboard, the arena's sounds and Gus Glass's play-by-play, read aloud when the voice is on.
+ * The game on screen, as a highlight reel: the best plays in order, with the scoreboard jumping
+ * between them. Everything here reads the event log through its beats: the court, the
+ * scoreboard, the arena's sounds, Gus Glass's written play-by-play and his shouted calls.
  * No randomness; the same link plays (and sounds) the same game.
  */
 import { useEffect, useMemo, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
+import { callout } from "@/lib/callouts";
+import { pickHighlights } from "@/lib/highlights";
 import type { Kit } from "@/lib/colors";
 import { crowdLevel, cuesFor } from "@/lib/sound-cues";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -34,7 +37,7 @@ export function GameView({
   onDone: () => void;
 }) {
   const reduced = useReducedMotion();
-  const beats = useMemo(() => buildBeats(log, pbp), [log, pbp]);
+  const beats = useMemo(() => pickHighlights(buildBeats(log, pbp)), [log, pbp]);
   const total = beats.length * 3;
   const [step, setStep] = useState(0);
   const [speed, setSpeed] = useState<1 | 2>(1);
@@ -49,8 +52,14 @@ export function GameView({
   const isEnd = beat.kind === "end";
   const ms = (isEnd ? END_MS : PHASE_MS)[phase]! / speed / (reduced ? 1.5 : 1);
 
-  // Gus finishes his line before the next play starts.
-  const line = phase === 2 ? beat.line.text : null;
+  // Gus shouts a call as each play lands, and finishes it before the next one starts.
+  const ha = players.a.body.heightIn;
+  const hb = players.b.body.heightIn;
+  const call = useMemo(
+    () => (phase === 2 ? callout(beat, names, { a: ha, b: hb }) : null),
+    [beat, phase, names, ha, hb],
+  );
+  const line = call;
   const talking = audio.voice && playing && line !== null && spokeAt !== step;
 
   useEffect(() => {
@@ -64,10 +73,10 @@ export function GameView({
   }, [step, playing, talking, ms, total, onDone, speed]);
 
   const shown = beats.slice(0, phase === 2 ? bi + 1 : bi);
-  const score: [number, number] = shown.length ? shown[shown.length - 1]!.score : [0, 0];
+  const score: [number, number] = phase === 2 ? beat.score : beat.before;
   const ball: Side = phase === 2 ? beat.next : beat.off;
   const lastLine = shown[shown.length - 1]?.line.text ?? "";
-  const tags = beat.line && log.events[beat.line.i]?.tags;
+  const tags = beat.tags;
   const note = phase === 2 && tags?.includes("gamePoint") && !isEnd ? "GAME POINT" : undefined;
 
   // The arena: a crowd under the whole game, louder late and close, and a sound for each play.
@@ -88,7 +97,7 @@ export function GameView({
     else void arena.suspend();
   }, [arena, playing]);
 
-  // Gus, out loud: his line is read as it appears.
+  // Gus, out loud.
   useEffect(() => {
     if (!talking || !line) return;
     let live = true;
@@ -107,6 +116,12 @@ export function GameView({
           <Stage beat={beat} phase={phase} ms={ms} players={players} ball={ball} />
         </div>
       )}
+      <p
+        aria-hidden
+        className="min-h-8 text-center font-display text-lg leading-tight text-ink sm:text-xl"
+      >
+        {call ? <span className="inline-block animate-bounce-in">{call}</span> : null}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setPlaying((p) => !p)} className="btn-ghost">
           {playing ? "Pause" : "Play"}
@@ -154,12 +169,14 @@ export function GameView({
       </p>
       <section aria-labelledby="pbp" className="cel p-3">
         <h2 id="pbp" className="flex items-center justify-between font-display text-sm text-ink">
-          Play-by-play{" "}
-          <span className="text-xs font-sans font-bold text-muted-foreground">with Gus Glass</span>
+          Highlights{" "}
+          <span className="text-xs font-sans font-bold text-muted-foreground">
+            Play {bi + 1} of {beats.length} · with Gus Glass
+          </span>
         </h2>
         <ol
           className="mt-2 max-h-56 space-y-1.5 overflow-y-auto text-sm"
-          aria-label="Plays, newest first"
+          aria-label="Highlights, newest first"
         >
           {[...shown].reverse().map((b, k) => (
             <li
