@@ -31,6 +31,8 @@ export interface RunOptions {
   games?: number;
   /** The run's seed: the matchup seed in the app (random.matchupSeed). */
   seed: number;
+  /** Called with the share of games played so far, for progress bars. Never changes a result. */
+  onProgress?: (done: number) => void;
 }
 
 const key = (p: Profile) => `${p.slug}:${p.window}`;
@@ -60,6 +62,8 @@ export function winProbability(a: Profile, b: Profile, opts: RunOptions): WinPro
     if (r.score[1] === 0) shutouts[0]++;
     if (r.score[0] === 0) shutouts[1]++;
     possessions += r.possessions;
+    if (opts.onProgress && ((g + 1) % 500 === 0 || g + 1 === games))
+      opts.onProgress((g + 1) / games);
   }
 
   // Back to the caller's order.
@@ -167,7 +171,7 @@ function quantile(sorted: readonly number[], q: number): number {
 export function dataRange(
   a: Profile,
   b: Profile,
-  opts: { draws?: number; games?: number; seed: number },
+  opts: { draws?: number; games?: number; seed: number; onProgress?: (done: number) => void },
 ): DataRange {
   const draws = opts.draws ?? 20;
   const games = opts.games ?? 1_000;
@@ -176,6 +180,7 @@ export function dataRange(
     const x = drawProfile(a, opts.seed, k, 0);
     const y = drawProfile(b, opts.seed, k, 1);
     ps.push(winProbability(x, y, { games, seed: opts.seed }).pA);
+    opts.onProgress?.((k + 1) / draws);
   }
   const sorted = [...ps].sort((m, n) => m - n);
   return { p10: quantile(sorted, 0.1), p90: quantile(sorted, 0.9), draws: ps };

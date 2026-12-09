@@ -10,7 +10,8 @@
     "./globals.css": "./src/styles/globals.css",
     "./theme-frontoffice.css": "./src/styles/theme-frontoffice.css",
     "./lib/*": "./src/lib/*.ts",
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./theme-gameto11.css": "./src/styles/theme-gameto11.css"
   },
   "scripts": {
     "lint": "eslint .",
