@@ -22,7 +22,8 @@ export function WarmUp({
   reduced: boolean;
   /** Called once every bar is full. */
   onShown: () => void;
-  onSkip: () => void;
+  /** Jumps to the check; left out once the intro is over. */
+  onSkip?: () => void;
 }) {
   const real = useRef(progress);
   useEffect(() => {
@@ -62,13 +63,15 @@ export function WarmUp({
         <h2 id="warmup" className="font-display text-title text-ink">
           Warming up
         </h2>
-        <button
-          type="button"
-          onClick={onSkip}
-          className="text-sm font-bold text-muted-foreground underline underline-offset-2 hover:text-ink"
-        >
-          Skip intro
-        </button>
+        {onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            className="text-sm font-bold text-muted-foreground underline underline-offset-2 hover:text-ink"
+          >
+            Skip intro
+          </button>
+        )}
       </div>
       <p className="mt-1 text-sm">
         {names.a} and {names.b} get loose while the numbers run.
@@ -106,7 +109,7 @@ export function WarmUp({
   );
 }
 
-/** "Check up!": the ball is checked, and the game starts. */
+/** "Check up!": the ball is checked. It pops up over the page, then docks as the play button. */
 export function CheckUp({ reduced }: { reduced: boolean }) {
   return (
     <div
@@ -118,6 +121,42 @@ export function CheckUp({ reduced }: { reduced: boolean }) {
       >
         Check up!
       </p>
+    </div>
+  );
+}
+
+/**
+ * After the check, the game waits for a tap: the matchup above is there to look over for as long
+ * as anyone wants. The button stays at the bottom of the screen while they scroll.
+ */
+export function TipOff({
+  onGo,
+  waiting,
+  reduced,
+}: {
+  onGo: () => void;
+  /** Tapped before the numbers are done: the game starts as soon as they are. */
+  waiting: boolean;
+  reduced: boolean;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  return (
+    <div className="pointer-events-none sticky bottom-4 z-40 flex justify-center pt-2">
+      <button
+        ref={ref}
+        type="button"
+        onClick={onGo}
+        disabled={waiting}
+        className={`cel pointer-events-auto bg-board px-7 py-3 text-center text-board-text shadow-[4px_4px_0_var(--ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${reduced ? "" : "animate-bounce-in"}`}
+      >
+        <span className="block font-display text-title tracking-wide [-webkit-text-stroke:1px_var(--ink)]">
+          Check up!
+        </span>
+        <span className="block text-sm font-bold text-board-muted">
+          {waiting ? "Warming up…" : "Tap to play ▸"}
+        </span>
+      </button>
     </div>
   );
 }
