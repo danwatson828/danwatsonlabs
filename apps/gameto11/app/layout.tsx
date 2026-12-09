@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bungee, Nunito } from "next/font/google";
 import { CaseStudyLink, SITE_ORIGIN } from "@dwl/ui/components/case-study-link";
+import { BallMark } from "@/components/ball-mark";
 import "./globals.css";
 
 const bungee = Bungee({ subsets: ["latin"], weight: "400", variable: "--font-bungee" });
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             className="flex items-center gap-2 font-display text-lg text-ink"
             aria-label="Game to 11, start over"
           >
-            <span aria-hidden className="size-5 rounded-full border-2 border-ink bg-ball" />
+            <BallMark size={22} />
             Game to 11
           </a>
         </header>
