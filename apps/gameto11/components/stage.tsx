@@ -254,7 +254,8 @@ function Burst({ at, main, sub }: { at: { x: number; y: number }; main: string; 
   );
 }
 
-const STEPS = "steps(5, end)";
+/** Players glide: quick off the mark, settling at the end. */
+const EASE = "cubic-bezier(0.3, 0.7, 0.4, 1)";
 
 export function Stage({
   beat,
@@ -397,7 +398,7 @@ export function Stage({
         key={side}
         style={{
           transform: `translate(${p.x}px, ${p.y + m.jump}px) scale(${p.k})`,
-          transition: `transform ${t}ms ${STEPS}`,
+          transition: `transform ${t}ms ${EASE}`,
         }}
       >
         <ellipse
@@ -443,7 +444,7 @@ export function Stage({
               rotate: `${mirror ? -m.tilt : m.tilt}deg`,
               transformBox: "fill-box",
               transformOrigin: "50% 100%",
-              transition: `rotate ${t}ms ${STEPS}`,
+              transition: `rotate ${t}ms ${EASE}`,
             }}
           >
             <Figure
@@ -482,7 +483,7 @@ export function Stage({
         <g
           style={{
             transform: `translate(${b.x}px, ${b.y}px)`,
-            transition: `transform ${Math.max(80, ms * 0.85)}ms steps(6, end)`,
+            transition: `transform ${Math.max(80, ms * 0.85)}ms ${flying ? "linear" : EASE}`,
           }}
         >
           <g

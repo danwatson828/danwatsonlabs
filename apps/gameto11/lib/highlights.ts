@@ -16,7 +16,7 @@ export const REEL_LENGTH = 8;
 const run = (b: Beat) =>
   Math.max(0, ...b.tags.filter((t) => t.startsWith("run:")).map((t) => Number(t.slice(4))));
 
-/** How much a play deserves a spot in the reel. A dunk is the best thing in basketball. */
+/** How much a play deserves a spot in the reel. A dunk is worth more than a layup. */
 export function excitement(b: Beat, hops?: Record<Side, Hops>): number {
   const t = new Set(b.tags);
   let x = 0;
@@ -25,7 +25,7 @@ export function excitement(b: Beat, hops?: Record<Side, Hops>): number {
       x = 2;
       if (b.move === "three" || b.move === "fadeaway" || b.move === "putback") x += 1;
       if (b.move === "drive" || b.move === "post") x += 0.5;
-      if (hops && isDunk(b, hops[b.off])) x += 2.5;
+      if (hops && isDunk(b, hops[b.off])) x += 1.5;
       break;
     case "block":
       x = 4;
@@ -49,9 +49,22 @@ export function excitement(b: Beat, hops?: Record<Side, Hops>): number {
   return x;
 }
 
+/** What a play looks like, for keeping the reel varied: a dunk, a three, a block, a steal… */
+export function lookOf(b: Beat, hops?: Record<Side, Hops>): string {
+  if (b.kind === "block" || b.kind === "turnover" || b.kind === "end") return b.kind;
+  if (!b.move) return b.kind;
+  if (hops && isDunk(b, hops[b.off])) return "dunk";
+  return b.kind === "miss" ? "miss" : b.move;
+}
+
+/** Each play that looks like one already in the reel counts this much less. */
+export const REPEAT_COST = 1.5;
+
 /**
- * Picks up to `length` plays, always ending with the winning play and the final whistle. Ties
- * go to the later play: the end of a game is where the drama is.
+ * Picks up to `length` plays, always ending with the winning play and the final whistle. The
+ * most exciting play goes in first; after that, a play that looks like ones already picked counts
+ * less, so the reel shows a mix (dunks, threes, blocks, fadeaways) and not eight of one thing.
+ * Ties go to the later play: the end of a game is where the drama is.
  */
 export function pickHighlights(
   beats: readonly Beat[],
@@ -66,41 +79,58 @@ export function pickHighlights(
   const last = end > 0 ? end - 1 : withBefore.length - 1;
   const keep = new Set<number>([last]);
   if (end >= 0) keep.add(end);
-  const ranked = withBefore
-    .map((b, k) => ({ k, x: excitement(b, hops) }))
-    .filter(({ k, x }) => x > 0 && !keep.has(k))
-    .sort((p, q) => q.x - p.x || q.k - p.k);
-  for (const { k } of ranked) {
-    if (keep.size >= length + (end >= 0 ? 1 : 0)) break;
-    keep.add(k);
+  const seen = new Map<string, number>();
+  const look = (k: number) => lookOf(withBefore[k]!, hops);
+  seen.set(look(last), 1);
+  let pool = withBefore
+    .map((b, k) => ({ k, x: excitement(b, hops), look: look(k) }))
+    .filter(({ k, x }) => x > 0 && !keep.has(k));
+  while (pool.length && keep.size < length + (end >= 0 ? 1 : 0)) {
+    const score = (p: (typeof pool)[number]) => p.x - REPEAT_COST * (seen.get(p.look) ?? 0);
+    const best = pool.reduce((m, p) =>
+      score(p) > score(m) || (score(p) === score(m) && p.k > m.k) ? p : m,
+    );
+    keep.add(best.k);
+    seen.set(best.look, (seen.get(best.look) ?? 0) + 1);
+    pool = pool.filter((p) => p !== best);
   }
   return [...keep].sort((p, q) => p - q).map((k) => withBefore[k]!);
 }
 
 /**
- * One step of the broadcast. A tick shows a play on the scoreboard and in the play-by-play
- * only, quickly; a play step animates highlight `j` in three phases (setup, move, result).
- * `shown` is the last play the scoreboard and the list include (an index into all plays; -1
- * before any). During ticks the stage waits on highlight `j`, the next one.
+ * One step of the broadcast. A tick lands the plays between two highlights on the scoreboard
+ * and in the play-by-play, while the replay wipe runs and the court sets up the next highlight;
+ * a play step animates highlight `j` in three phases (setup, move, result). `shown` is the last
+ * play the scoreboard and the list include (an index into all plays; -1 before any).
  */
 export interface Step {
   kind: "tick" | "play";
   j: number;
   phase: 0 | 1 | 2;
   shown: number;
-  /** For ticks: how many plays tick by before highlight j. */
+  /** For ticks: how many ticks this break has. */
   gap: number;
 }
 
-/** Every play in order: the ones between highlights tick by, the highlights play out. */
+const scoreAt = (all: readonly Beat[], k: number) => (k >= 0 ? all[k]!.score.join() : "0,0");
+
+/**
+ * Every play in order. Between highlights the plays land a score at a time (each basket is one
+ * tick, and the empty trips after the last one are another), so the scoreboard counts up at a
+ * pace you can follow instead of flickering through every trip. Back-to-back highlights still
+ * get one tick, for the replay wipe; the final whistle follows the winning play straight away.
+ */
 export function timeline(all: readonly Beat[], reel: readonly Highlight[]): Step[] {
   const at = new Map(all.map((b, k) => [b.line.i, k]));
   const out: Step[] = [];
   let last = -1;
   reel.forEach((h, j) => {
     const k = at.get(h.line.i)!;
-    const gap = k - last - 1;
-    for (let s = last + 1; s < k; s++) out.push({ kind: "tick", j, phase: 0, shown: s, gap });
+    const stops: number[] = [];
+    for (let s = last + 1; s < k; s++)
+      if (s === k - 1 || scoreAt(all, s) !== scoreAt(all, s - 1)) stops.push(s);
+    if (j > 0 && !stops.length && h.kind !== "end") stops.push(last);
+    for (const s of stops) out.push({ kind: "tick", j, phase: 0, shown: s, gap: stops.length });
     out.push({ kind: "play", j, phase: 0, shown: k - 1, gap: 0 });
     out.push({ kind: "play", j, phase: 1, shown: k - 1, gap: 0 });
     out.push({ kind: "play", j, phase: 2, shown: k, gap: 0 });
