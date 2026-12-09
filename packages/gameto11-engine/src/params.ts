@@ -38,7 +38,7 @@ export const PARAMS = {
     quickness: 0.05,
     /** Per 10 points of ball handling below and above an average player's (50). No box score
      * measures dribbling from the check, so these are judgment (0.4.0: "Shaq can't dribble"). */
-    handleBelow: 0.35,
+    handleBelow: 0.4,
     handleAbove: 0.05,
     /** Turnover kinds are cosmetic and come from the game stream's own roll. */
     kinds: { strip: 0.35, "lost handle": 0.3, travel: 0.2, charge: 0.15 },
@@ -62,11 +62,13 @@ export const PARAMS = {
      * by a third in 0.4.0 with the skill weight, so the two keep their balance. */
     quickness: 0.1,
     creation: 0.07,
-    /** Per 10 points of ball handling below and above an average player's (50), every move. */
-    handleBelow: 0.5,
+    /** Per 10 points of ball handling below and above an average player's (50), every move.
+     * Judgment, set with C8 (review: "91% is too high"). */
+    handleBelow: 0.8,
     handleAbove: 0.03,
-    /** Post-ups and fadeaways start with a back-down, which needs this share of the handle. */
-    postHandleShare: 0.5,
+    /** Post-ups and fadeaways start at the check, 20 feet out: the back-down is all dribbling,
+     * so it needs the whole handle. */
+    postHandleShare: 1,
     /** Per standard deviation of jumper threat: rim moves get this much more room for a
      * shooter (the defender has to play up) and jumpers this much less, and the reverse for a
      * player who can't shoot. */

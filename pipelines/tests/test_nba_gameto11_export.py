@@ -150,6 +150,15 @@ def test_small_helpers():
     assert sum(mix.values()) == pytest.approx(1, abs=0.005)
 
 
+def test_estimated_athleticism_lifts_better_players():
+    # Hand-rated stars sat 19-26 points above the formula until it counted Game Score (0.4.0).
+    z = {"usage": 1.0, "stl": 0.5, "blk": 0.0, "oreb": 0.0, "dreb": 0.0, "ast": 0.5}
+    plain = estimated_athletic(80, 215, z)
+    star = estimated_athletic(80, 215, {**z, "gmsc": 2.0})
+    for k in plain:
+        assert star[k] == pytest.approx(plain[k] + 18, abs=0.11)
+
+
 def test_estimated_handle_favors_small_playmakers():
     guard = estimated_athletic(74, 190, {"ast": 1.5, "usage": 1.0})["handle"]
     center = estimated_athletic(84, 260, {"ast": -1.0, "usage": 0.0})["handle"]

@@ -117,7 +117,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": -7.1,
       "y": 1.5,
       "score": [
@@ -130,8 +130,8 @@
       "type": "separation",
       "poss": 3,
       "off": "b",
-      "level": "contested",
-      "p": 0.4987,
+      "level": "smothered",
+      "p": 0.4228,
       "score": [
         2,
         0
@@ -143,11 +143,11 @@
       "poss": 3,
       "off": "b",
       "move": "post",
-      "pBlock": 0.0263,
+      "pBlock": 0.0388,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8369,
+      "pMake": 0.7016,
       "made": true,
       "pts": 1,
       "score": [
@@ -175,7 +175,7 @@
       "off": "b",
       "move": "drive",
       "signature": false,
-      "p": 0.3191,
+      "p": 0.3135,
       "x": 1,
       "y": 0.4,
       "score": [
@@ -188,8 +188,8 @@
       "type": "separation",
       "poss": 4,
       "off": "b",
-      "level": "contested",
-      "p": 0.4708,
+      "level": "smothered",
+      "p": 0.5284,
       "score": [
         2,
         1
@@ -201,11 +201,11 @@
       "poss": 4,
       "off": "b",
       "move": "drive",
-      "pBlock": 0.0303,
+      "pBlock": 0.0446,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.7491,
+      "pMake": 0.5778,
       "made": false,
       "pts": 0,
       "score": [
@@ -233,7 +233,7 @@
       "off": "b",
       "move": "fadeaway",
       "signature": false,
-      "p": 0.0288,
+      "p": 0.0281,
       "x": -1.4,
       "y": 13.9,
       "score": [
@@ -247,7 +247,7 @@
       "poss": 4,
       "off": "b",
       "level": "contested",
-      "p": 0.4886,
+      "p": 0.4681,
       "score": [
         2,
         1
@@ -291,7 +291,7 @@
       "off": "b",
       "move": "drive",
       "signature": false,
-      "p": 0.3191,
+      "p": 0.3135,
       "x": 3.3,
       "y": 1.6,
       "score": [
@@ -305,7 +305,7 @@
       "poss": 4,
       "off": "b",
       "level": "open",
-      "p": 0.1484,
+      "p": 0.0873,
       "score": [
         2,
         1
@@ -349,7 +349,7 @@
       "off": "b",
       "move": "drive",
       "signature": false,
-      "p": 0.3191,
+      "p": 0.3135,
       "x": -0.7,
       "y": 2,
       "score": [
@@ -362,8 +362,8 @@
       "type": "separation",
       "poss": 5,
       "off": "b",
-      "level": "contested",
-      "p": 0.4708,
+      "level": "smothered",
+      "p": 0.5284,
       "score": [
         2,
         2
@@ -375,11 +375,11 @@
       "poss": 5,
       "off": "b",
       "move": "drive",
-      "pBlock": 0.0303,
+      "pBlock": 0.0446,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.7491,
+      "pMake": 0.5778,
       "made": true,
       "pts": 1,
       "score": [
@@ -404,7 +404,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": 3.8,
       "y": 4.2,
       "score": [
@@ -418,7 +418,7 @@
       "poss": 6,
       "off": "b",
       "level": "open",
-      "p": 0.3053,
+      "p": 0.1276,
       "score": [
         2,
         3
@@ -462,7 +462,7 @@
       "poss": 7,
       "off": "b",
       "kind": "lost handle",
-      "p": 0.1673,
+      "p": 0.1817,
       "score": [
         2,
         4
@@ -553,7 +553,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": 3,
       "y": 7.2,
       "score": [
@@ -566,8 +566,8 @@
       "type": "separation",
       "poss": 9,
       "off": "b",
-      "level": "open",
-      "p": 0.3053,
+      "level": "contested",
+      "p": 0.4496,
       "score": [
         2,
         4
@@ -579,11 +579,11 @@
       "poss": 9,
       "off": "b",
       "move": "post",
-      "pBlock": 0.0146,
+      "pBlock": 0.0263,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8792,
+      "pMake": 0.8369,
       "made": true,
       "pts": 1,
       "score": [
@@ -612,7 +612,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": 5.2,
       "y": 5.5,
       "score": [
@@ -625,8 +625,8 @@
       "type": "separation",
       "poss": 10,
       "off": "b",
-      "level": "open",
-      "p": 0.3053,
+      "level": "contested",
+      "p": 0.4496,
       "score": [
         2,
         5
@@ -638,11 +638,11 @@
       "poss": 10,
       "off": "b",
       "move": "post",
-      "pBlock": 0.0146,
+      "pBlock": 0.0263,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8792,
+      "pMake": 0.8369,
       "made": true,
       "pts": 1,
       "score": [
@@ -670,7 +670,7 @@
       "poss": 11,
       "off": "b",
       "kind": "travel",
-      "p": 0.1673,
+      "p": 0.1817,
       "score": [
         2,
         6
@@ -761,7 +761,7 @@
       "off": "b",
       "move": "drive",
       "signature": false,
-      "p": 0.3191,
+      "p": 0.3135,
       "x": -2.4,
       "y": 2.3,
       "score": [
@@ -775,7 +775,7 @@
       "poss": 13,
       "off": "b",
       "level": "contested",
-      "p": 0.4708,
+      "p": 0.3843,
       "score": [
         2,
         6
@@ -819,7 +819,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": 3.3,
       "y": 8.1,
       "score": [
@@ -832,8 +832,8 @@
       "type": "separation",
       "poss": 14,
       "off": "b",
-      "level": "open",
-      "p": 0.3053,
+      "level": "contested",
+      "p": 0.4496,
       "score": [
         2,
         7
@@ -845,11 +845,11 @@
       "poss": 14,
       "off": "b",
       "move": "post",
-      "pBlock": 0.0146,
+      "pBlock": 0.0263,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8792,
+      "pMake": 0.8369,
       "made": true,
       "pts": 1,
       "score": [
@@ -878,7 +878,7 @@
       "off": "b",
       "move": "pullup",
       "signature": false,
-      "p": 0.0694,
+      "p": 0.0675,
       "x": 15.8,
       "y": 5.2,
       "score": [
@@ -892,7 +892,7 @@
       "poss": 15,
       "off": "b",
       "level": "contested",
-      "p": 0.4966,
+      "p": 0.4321,
       "score": [
         2,
         8
@@ -936,7 +936,7 @@
       "off": "b",
       "move": "pullup",
       "signature": false,
-      "p": 0.0694,
+      "p": 0.0675,
       "x": 3.1,
       "y": 13.5,
       "score": [
@@ -950,7 +950,7 @@
       "poss": 15,
       "off": "b",
       "level": "smothered",
-      "p": 0.313,
+      "p": 0.4536,
       "score": [
         2,
         8
@@ -994,7 +994,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": -7.1,
       "y": 0.7,
       "score": [
@@ -1007,8 +1007,8 @@
       "type": "separation",
       "poss": 16,
       "off": "b",
-      "level": "open",
-      "p": 0.3053,
+      "level": "contested",
+      "p": 0.4496,
       "score": [
         2,
         9
@@ -1020,11 +1020,11 @@
       "poss": 16,
       "off": "b",
       "move": "post",
-      "pBlock": 0.0146,
+      "pBlock": 0.0263,
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8792,
+      "pMake": 0.8369,
       "made": false,
       "pts": 0,
       "score": [
@@ -1101,7 +1101,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5252,
+      "p": 0.5348,
       "x": 9.1,
       "y": 3.7,
       "score": [
@@ -1115,7 +1115,7 @@
       "poss": 17,
       "off": "b",
       "level": "open",
-      "p": 0.3053,
+      "p": 0.1276,
       "score": [
         2,
         10
