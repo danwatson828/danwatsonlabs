@@ -59,6 +59,9 @@ export interface ExportedProfile {
   /** A curated lift, in standard deviations, added to every skill rating (PRD, "Scalabrine").
    * Absent for everyone else. */
   skillBoost?: number;
+  /** For that player only: the athletic ratings his card shows (estimated like anyone's). The
+   * engine never reads it. */
+  onCard?: Partial<Record<BodyField, Value>>;
   asOf: string;
 }
 
@@ -71,6 +74,8 @@ export interface IndexEntry {
   position: string;
   teams: string[];
   featured: boolean;
+  /** Starred and listed first in search: a featured player picked for being great. */
+  legend: boolean;
   confidence: Confidence;
 }
 

@@ -9,7 +9,8 @@ import { spoken } from "./sound-cues";
 /**
  * Gus is a man, and loud. Male voices in the order we'd rather hear them: natural (neural)
  * voices first, then Apple's enhanced ones, then whatever male voice the device has. Names
- * differ by browser and device; anything matching FEMALE is used only if nothing else exists.
+ * differ by browser and device; anything matching FEMALE is used only if nothing else exists,
+ * and the Mac's novelty voices (Zarvox, Bubbles, the robotic Reed and Rocko) never.
  */
 const MALE = [
   /Andrew.*Natural/,
@@ -22,29 +23,38 @@ const MALE = [
   /Evan/,
   /Nathan/,
   /\bTom\b/,
-  /\bAlex\b/,
   /\bAaron\b/,
-  /Google UK English Male/,
-  /Microsoft (David|Mark|Ryan|George)/,
   /\bDaniel\b/,
   /\bArthur\b/,
   /\bGordon\b/,
-  /\bReed\b/,
+  /\bAlex\b/,
+  /Google UK English Male/,
+  /Microsoft (David|Mark|Ryan|George)/,
+  /\bRishi\b/,
   /\bmale\b/i,
 ];
 const FEMALE =
   /female|Samantha|Karen|Moira|Tessa|Victoria|Zira|Aria|Jenny|Susan|Hazel|Serena|Allison|Ava|Nicky|Kathy|Martha|Catherine|Fiona|Veena|Google US English$/i;
+const NOVELTY =
+  /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Eddy|Flo\b|Fred|Good News|Grandma|Grandpa|Jester|Junior|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox/;
 
 export const canSpeak = (): boolean => typeof window !== "undefined" && "speechSynthesis" in window;
 
-/** Lower is better: the first male pattern a voice matches, then US English, then quality. */
+/**
+ * Lower is better: the first male pattern a voice matches, then US English, then quality. A
+ * voice that runs online (Chrome's Google voices) can take a second to start, so a good
+ * on-device voice beats it; Edge's online natural voices are quick and the best there is.
+ */
 function rank(v: SpeechSynthesisVoice): number {
+  if (NOVELTY.test(v.name)) return 2000;
   if (FEMALE.test(v.name)) return 1000;
   const m = MALE.findIndex((re) => re.test(v.name));
+  const natural = /Enhanced|Premium|Natural|Neural/.test(v.name);
   return (
     (m < 0 ? 100 : m * 3) +
     (v.lang === "en-US" ? 0 : 1) +
-    (/Enhanced|Premium|Natural|Neural/.test(v.name) ? -2 : 0)
+    (natural ? -2 : 0) +
+    (v.localService === false && !natural ? 30 : 0)
   );
 }
 
@@ -62,7 +72,7 @@ export function pickVoice(list: readonly SpeechSynthesisVoice[]): SpeechSynthesi
   return [...list].sort((x, y) => rank(x) - rank(y))[0];
 }
 
-/** Calls that get the big voice: higher and faster, like the crowd just stood up. */
+/** Calls that get the big voice: a bit higher and faster, like the crowd just stood up. */
 const HYPE =
   /Boomshakalaka|slam|throws it down|downtown|lets it fly|on fire|heating up|Game point|Rejected|says no|Get that|Game over|That's the game|takes the lead|tied/i;
 
@@ -80,15 +90,27 @@ export function unlockVoice(): void {
   window.speechSynthesis.speak(u);
 }
 
+/** About how long a line takes to say, so the game can wait for it but never forever. */
+export function sayMs(text: string, rate: number): number {
+  const words = text.trim().split(/\s+/).length;
+  return 600 + (words * 360) / rate;
+}
+
 /**
- * Says one line, replacing anything still being said. Resolves when it's done, when it hasn't
- * started within a second (the browser is holding speech back), or after a time limit, so the
- * game never waits on a voice that stalls.
+ * Says one line, replacing anything still being said. `onStart` and `onEnd` bracket the actual
+ * speech (the arena ducks under it). Resolves when the line is done, or if it hasn't started in
+ * 1.5 seconds, or well past how long it should take, so the game never hangs on a voice that
+ * stalls. Resolving never cuts Gus off: a late line still plays out, over the next play.
  */
-export function say(text: string, fast: boolean): Promise<void> {
+export function say(
+  text: string,
+  fast: boolean,
+  on: { onStart?: () => void; onEnd?: () => void } = {},
+): Promise<void> {
   if (!canSpeak()) return Promise.resolve();
   const synth = window.speechSynthesis;
-  synth.cancel();
+  const busy = synth.speaking || synth.pending;
+  if (busy) synth.cancel();
   const u = new SpeechSynthesisUtterance(spoken(text));
   if (!voices.length) loadVoices();
   const voice = pickVoice(voices);
@@ -97,21 +119,32 @@ export function say(text: string, fast: boolean): Promise<void> {
     u.lang = voice.lang;
   }
   const hype = HYPE.test(text);
-  u.rate = (hype ? 1.2 : 1.1) * (fast ? 1.25 : 1);
-  u.pitch = hype ? 1.3 : 1.05;
+  u.rate = (hype ? 1.15 : 1.08) * (fast ? 1.2 : 1);
+  u.pitch = hype ? 1.12 : 1;
   u.volume = 1;
   return new Promise((resolve) => {
-    const limit = setTimeout(resolve, 3000);
-    const stalled = setTimeout(done, 1000);
-    function done() {
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      on.onEnd?.();
+      resolve();
+    };
+    const limit = setTimeout(end, sayMs(text, u.rate) + 1500);
+    const stalled = setTimeout(resolve, 1500);
+    u.onstart = () => {
+      clearTimeout(stalled);
+      on.onStart?.();
+    };
+    u.onend = () => {
       clearTimeout(limit);
       clearTimeout(stalled);
-      resolve();
-    }
-    u.onstart = () => clearTimeout(stalled);
-    u.onend = done;
-    u.onerror = done;
-    synth.speak(u);
+      end();
+    };
+    u.onerror = u.onend;
+    // Chrome drops a line spoken in the same moment as a cancel: give it a beat.
+    if (busy) setTimeout(() => synth.speak(u), 80);
+    else synth.speak(u);
   });
 }
 

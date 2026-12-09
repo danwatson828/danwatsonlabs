@@ -49,6 +49,10 @@ const depth = (v: number) => (Math.max(-25, Math.min(25, v)) + 25) / 50;
 const scaleAt = (v: number) => 0.76 + 0.24 * depth(v);
 const RIM_X = 372;
 
+/** The check: just behind the three-point line above the key, the defender a step inside it. */
+const TOP_OF_KEY: Pos = { x: 0, y: 25.5 };
+const TOP_D: Pos = { x: 0, y: 21 };
+
 /** A spot on the court (feet) → the stage, with how much to shrink a player standing there. */
 function project(u: number, v: number): { x: number; y: number; k: number } {
   const c = Math.max(-25, Math.min(25, v));
@@ -263,6 +267,7 @@ export function Stage({
   ms,
   players,
   ball,
+  check = false,
 }: {
   beat: Beat;
   phase: number;
@@ -270,6 +275,8 @@ export function Stage({
   players: Record<Side, StagePlayer>;
   /** Who holds the ball once the beat is over. */
   ball: Side;
+  /** The check: both players at the top of the key, before the ball handler goes to his spot. */
+  check?: boolean;
 }) {
   const off = beat.off;
   const def: Side = off === "a" ? "b" : "a";
@@ -278,8 +285,8 @@ export function Stage({
   // Each player stands where the log puts him. On screen the defender is always between the
   // shooter and the rim, a step toward it, so the two never stand on top of each other.
   const at = (p: Pos) => project(p.y, p.x);
-  let po = at(beat.offPos);
-  const dp = at(beat.defPos);
+  let po = at(check ? TOP_OF_KEY : beat.offPos);
+  const dp = at(check ? TOP_D : beat.defPos);
   let pd = { x: Math.max(dp.x, po.x + 26 * po.k), y: dp.y, k: dp.k };
   const over = pd.x - (RIM_X + 14);
   if (over > 0) {
@@ -293,12 +300,17 @@ export function Stage({
   // The jump that puts the shooter's hand (arm nearly straight up, the "shoot" pose) over the rim.
   const handTop = so.y0 + 0.05 * so.H - so.armL * Math.cos((12 * Math.PI) / 180);
   const dunkJump = Math.max(-80, Math.min(-24, RIM_Y - 12 - (po.y + handTop * ko)));
-  const c = choreograph(beat, phase, players[off].body, {
+  const moves = choreograph(beat, phase, players[off].body, {
     o: po,
     d: pd,
     rimX: RIM_X - so.sw * ko - 12,
     dunkJump,
   });
+  // At the check nobody makes a move yet: he just dribbles, sizing his man up.
+  const still = { dx: 0, jump: 0, tilt: 0 };
+  const c = check
+    ? { ...moves, o: still, d: still, speed: false, aura: false, spin: false }
+    : moves;
   const oAt = { x: po.x + c.o.dx, y: po.y, k: ko };
   const dAt = { x: pd.x + c.d.dx, y: pd.y, k: kd };
   const contest = c.style === "fadeaway" || c.style === "three" || c.style === "pullup";

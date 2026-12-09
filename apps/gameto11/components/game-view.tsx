@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
 import { callout } from "@/lib/callouts";
-import { lineSoFar, pickHighlights, REEL_LENGTH, timeline } from "@/lib/highlights";
+import { lineSoFar, pickHighlights, REEL_LENGTH, startsAtTop, timeline } from "@/lib/highlights";
 import type { Kit } from "@/lib/colors";
 import { crowdLevel, cuesFor } from "@/lib/sound-cues";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -23,7 +23,9 @@ import { Stage, type StagePlayer } from "./stage";
  * Setup, move, result: long enough to follow the play, and the result holds while Gus calls it.
  * Players glide between them (components/stage.tsx), so nothing jumps.
  */
-const PHASE_MS = [450, 620, 750];
+const PHASE_MS = [520, 620, 750];
+/** The check at the top of the key, before the dribble to the spot (phase 0). */
+const CHECK_MS = 380;
 const END_MS = [0, 0, 1200];
 /**
  * Between highlights the scores in between land one at a time behind the replay wipe: a break
@@ -68,7 +70,7 @@ export function GameView({
   const phase = st.phase;
   const beat = reel[j]!;
   const isEnd = beat.kind === "end";
-  const base = tick ? tickMs(st.gap) : (isEnd ? END_MS : PHASE_MS)[phase]!;
+  const base = tick ? tickMs(st.gap) : st.check ? CHECK_MS : (isEnd ? END_MS : PHASE_MS)[phase]!;
   const ms = base / speed / (reduced ? 1.5 : 1);
 
   // Gus calls each highlight as it lands, and finishes before the next one starts.
@@ -158,16 +160,25 @@ export function GameView({
     else void arena.suspend();
   }, [arena, playing]);
 
-  // Gus, out loud.
+  // Gus, out loud, with the arena ducked under him. The next play waits for him to finish; a
+  // call isn't cut off when the game moves on, only by his next call, a pause, or leaving.
   useEffect(() => {
     if (!talking || !call) return;
     let live = true;
-    void say(call, speed === 2).then(() => live && setSpokeAt(step));
+    void say(call, speed === 2, {
+      onStart: () => arena?.duck(true),
+      onEnd: () => arena?.duck(false),
+    }).then(() => live && setSpokeAt(step));
     return () => {
       live = false;
-      hush();
     };
-  }, [talking, call, step, speed]);
+  }, [talking, call, step, speed, arena]);
+  useEffect(() => {
+    if (playing && audio.voice) return;
+    hush();
+    arena?.duck(false);
+  }, [playing, audio.voice, arena]);
+  useEffect(() => () => hush(), []);
 
   // A replay wipe opens every highlight after the first, while the plays before it tick by.
   const wipe = j > 0 && !isEnd && (tick || phase === 0);
@@ -178,7 +189,14 @@ export function GameView({
       <div className="cel overflow-hidden p-0">
         {!reduced && (
           <div className="relative">
-            <Stage beat={beat} phase={phase} ms={ms} players={players} ball={ball} />
+            <Stage
+              beat={beat}
+              phase={phase}
+              ms={ms}
+              players={players}
+              ball={ball}
+              check={(tick || !!st.check) && startsAtTop(beat)}
+            />
             <span
               aria-hidden
               className="absolute left-2 top-2 rounded border-2 border-ink bg-board px-1.5 py-0.5 font-display text-[10px] tracking-wider text-board-text sm:text-xs"

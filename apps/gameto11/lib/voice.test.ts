@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { pickVoice } from "./voice";
+import { pickVoice, sayMs } from "./voice";
 
-const v = (name: string, lang = "en-US") => ({ name, lang }) as SpeechSynthesisVoice;
+const v = (name: string, lang = "en-US", localService = true) =>
+  ({ name, lang, localService }) as SpeechSynthesisVoice;
 
 describe("Gus's voice", () => {
   it("picks a male voice over the default female ones", () => {
     const chrome = [
-      v("Google US English"),
-      v("Google UK English Female", "en-GB"),
-      v("Google UK English Male", "en-GB"),
+      v("Google US English", "en-US", false),
+      v("Google UK English Female", "en-GB", false),
+      v("Google UK English Male", "en-GB", false),
     ];
     expect(pickVoice(chrome)!.name).toBe("Google UK English Male");
+    // On a Mac, Chrome also lists the Mac's voices: a quick on-device man beats the online
+    // one, and the robotic novelty voices never get picked.
+    const mac = [...chrome, v("Reed (English (United States))"), v("Fred"), v("Daniel", "en-GB")];
+    expect(pickVoice(mac)!.name).toBe("Daniel");
     const iphone = [v("Samantha"), v("Karen", "en-AU"), v("Aaron"), v("Fred")];
     expect(pickVoice(iphone)!.name).toBe("Aaron");
     const edge = [
@@ -19,6 +24,11 @@ describe("Gus's voice", () => {
       v("Microsoft David - English (United States)"),
     ];
     expect(pickVoice(edge)!.name).toMatch(/Guy/);
+  });
+
+  it("waits about as long as a line takes to say", () => {
+    expect(sayMs("Shaq with the slam!", 1)).toBeGreaterThan(1800);
+    expect(sayMs("Shaq with the slam!", 1)).toBeLessThan(2400);
   });
 
   it("still speaks when only a female voice exists", () => {

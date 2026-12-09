@@ -84,7 +84,7 @@ export function PlayerCard({
         />
         <div className="min-w-0">
           <h3 className="font-display text-lg leading-tight text-ink sm:text-xl">
-            {p.featured && (
+            {pick.entry.legend && (
               <span aria-label="Legend" className="mr-1 text-hot">
                 ★
               </span>

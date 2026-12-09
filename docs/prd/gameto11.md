@@ -75,6 +75,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - How: his curated profile is elite. His athletic ratings are 99, and a skill boost of 4.5 standard deviations is added to every skill rating. The model spec has the details ([section 5](../gameto11/model-spec.md#scalabrine)).
 - His measured stats stay as measured in the export. The boost is a separate curated field (`skillBoost`), so every number still says where it came from.
 - Calibration target C7: he wins at least 90% against every featured player. Shaq, the hardest matchup, is about 92%.
+- Nothing on screen gives it away. He isn't starred or listed with the legends: search and "Surprise me" treat him like any other player. His tale of the tape shows his own numbers: box-score skills as measured, and the athleticism the export estimates for any player his size and stats (an `onCard` field the engine never reads). The joke is the result, not the card.
 - Scalabrine against Scalabrine is a fair fight.
 
 ## v1 scope
@@ -84,7 +85,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - **Game rules** as set out in the [model spec](../gameto11/model-spec.md#1-game-rules): 1s and 2s, to 11, win by 2, capped at 15, make-it-take-it, first player picked starts with the ball.
 - **The model:** seeded games, a 10,000-game win probability with its range, a factor-by-factor "why", data-confidence tags, and Scalabrine.
 - **Search:** players and teams in one box, plus team, era, position and featured browsing.
-- **Commentary:** a bank of written lines for one fictional commentator, picked from the event log.
+- **Commentary:** a bank of written lines for one fictional commentator, picked from the event log. When Gus speaks a call, the arena ducks under him so he's heard, and a call is never cut off when the game moves on. The arena sits well under his voice: a soft crowd bed about 18 dB below where it started, with no peak near clipping. Every possession on the court starts with a check at the top of the key; the ball handler then dribbles to his spot and makes his move (a putback starts under the rim).
 - **Sharing:** links that replay the exact game, and a share image with the two caricatures, the final score and the win probability.
 - **Access:** checked at 375px wide, usable by keyboard and screen reader, reduced-motion mode.
 - **Cost:** a static site with no database, no API and no AI calls, unless a feature turns out to need one. Search over 2,100 players and their teams fits in a small static index.

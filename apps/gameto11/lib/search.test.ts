@@ -17,13 +17,20 @@ const P = (
   position: "G",
   teams,
   featured: false,
+  legend: false,
   confidence: "solid",
   ...o,
 });
 const INDEX = [
-  P("ace-hart", "Ace Hart", [1960, 1972], ["BOS"], { featured: true, aliases: ["ah"] }),
+  P("ace-hart", "Ace Hart", [1960, 1972], ["BOS"], {
+    featured: true,
+    legend: true,
+    aliases: ["ah"],
+  }),
   P("bo-hart", "Bo Hart Jr.", [2005, 2015], ["LAL"], { position: "F-C" }),
   P("cy-zoltan", "Cy Zoltán", [1990, 2001], ["LAL", "BOS"]),
+  // Featured for fun, not greatness: listed like anyone else.
+  P("di-quill", "Di Quill", [2001, 2011], ["MIA"], { featured: true }),
 ];
 const TEAMS: TeamRow[] = [
   { franchise: "LAL", from: 1948, to: 1959, city: "Minneapolis", name: "Lakers" },
@@ -56,8 +63,13 @@ describe("searchPlayers", () => {
     expect(searchPlayers(INDEX, TEAMS, "", { legends: true })).toHaveLength(1);
     expect(searchPlayers(INDEX, TEAMS, "", { team: "BOS" })).toHaveLength(2);
   });
-  it("lists legends first when the box is empty", () => {
-    expect(searchPlayers(INDEX, TEAMS, "")[0]!.slug).toBe("ace-hart");
+  it("lists legends first when the box is empty, and everyone else by career", () => {
+    expect(searchPlayers(INDEX, TEAMS, "").map((p) => p.slug)).toEqual([
+      "ace-hart",
+      "cy-zoltan",
+      "bo-hart",
+      "di-quill",
+    ]);
   });
 });
 

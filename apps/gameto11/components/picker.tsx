@@ -155,7 +155,7 @@ export function Picker({
               >
                 <span className="min-w-0">
                   <span className="block truncate font-bold text-ink">
-                    {p.featured && (
+                    {p.legend && (
                       <span aria-label="Legend" className="mr-1 text-hot">
                         ★
                       </span>
