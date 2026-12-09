@@ -40,7 +40,7 @@ export function points(p: number): string {
 }
 
 export interface Takeaway {
-  /** "Jordan wins 11–8, and would win 63 of 100." */
+  /** "Jordan beats LeBron 11–8, and would win 63 of 100." */
   headline: string;
   /** "Quickness is the difference." */
   reason: string | null;
@@ -55,14 +55,15 @@ export function takeaway(
 ): Takeaway {
   const w = final.winner;
   const winnerName = names[w];
+  const loserName = names[w === "a" ? "b" : "a"];
   const hi = Math.max(...final.score);
   const lo = Math.min(...final.score);
   const pWin = w === "a" ? wp.pA : 1 - wp.pA;
   const of100 = pct(pWin);
   const upset = pWin < 0.5;
   const headline = upset
-    ? `Upset! ${winnerName} wins ${hi}–${lo}, but would win only ${of100} of 100.`
-    : `${winnerName} wins ${hi}–${lo}, and would win ${of100} of 100.`;
+    ? `Upset! ${winnerName} beats ${loserName} ${hi}–${lo}, but would win only ${of100} of 100.`
+    : `${winnerName} beats ${loserName} ${hi}–${lo}, and would win ${of100} of 100.`;
 
   // The reason is about the favorite: the biggest factor in its favor.
   const fav: Side = wp.pA >= 0.5 ? "a" : "b";

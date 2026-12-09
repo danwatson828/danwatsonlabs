@@ -17,7 +17,9 @@ describe("result words", () => {
     const why = whyFactors(J, S, { games: 400, seed: 7 });
     const log = playGame(J, S, 42);
     const t = takeaway({ a: "Jordan", b: "Scalabrine" }, log.final, wp, why);
-    expect(t.headline).toMatch(/^(Upset! )?(Jordan|Scalabrine) wins \d+–\d+/);
+    expect(t.headline).toMatch(
+      /^(Upset! )?(Jordan beats Scalabrine|Scalabrine beats Jordan) \d+–\d+/,
+    );
     // He's just good: any edge that shows is an ordinary skill in his favor. This far ahead,
     // usually none does, and the words say why instead of leaving a blank.
     for (const f of topFactors(why)) expect(f.favors).toBe("b");
