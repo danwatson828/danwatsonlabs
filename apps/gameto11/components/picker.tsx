@@ -1,12 +1,10 @@
 "use client";
-/** Find a player: one box for players and teams, plus era, position, team and legends filters. */
+/** Find a player: one box for players and teams, plus position, team and legends filters. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { IndexEntry } from "@dwl/gameto11-engine";
 import { franchises } from "@/lib/data";
-import { ERAS, type EraId } from "@/lib/eras";
 import { positionLabel, yearsLabel } from "@/lib/format";
 import { searchPlayers, surprise, type Filters, type TeamRow } from "@/lib/search";
-import { CONFIDENCE_LABEL } from "@/lib/data-note";
 
 export function Picker({
   title,
@@ -84,19 +82,6 @@ export function Picker({
           />
           <div className="flex flex-wrap items-center gap-2">
             <select
-              aria-label="Era"
-              className={select}
-              value={f.era ?? ""}
-              onChange={(e) => set({ era: (e.target.value || undefined) as EraId | undefined })}
-            >
-              <option value="">Any era</option>
-              {ERAS.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
-            <select
               aria-label="Position"
               className={select}
               value={f.position ?? ""}
@@ -165,9 +150,6 @@ export function Picker({
                   <span className="block truncate text-xs text-muted-foreground">
                     {yearsLabel(p.years)} · {positionLabel(p.position)} · {p.teams.join(", ")}
                   </span>
-                </span>
-                <span className="shrink-0 text-xs font-semibold text-subtle">
-                  {CONFIDENCE_LABEL[p.confidence].replace("Data: ", "")}
                 </span>
               </button>
             </li>

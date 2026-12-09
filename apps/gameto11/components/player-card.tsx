@@ -1,18 +1,11 @@
 "use client";
-/** A picked player's card: caricature, team, years, era, position, data confidence, peak or career. */
+/** A picked player's card: caricature, team, best seasons, position, peak or career. */
 import type { Window } from "@dwl/gameto11-engine";
 import type { Kit } from "@/lib/colors";
 import type { Look } from "@/lib/looks";
-import { CONFIDENCE_LABEL } from "@/lib/data-note";
-import { eraOf } from "@/lib/eras";
 import { positionLabel, yearsLabel } from "@/lib/format";
 import type { Pick } from "@/lib/pick";
 import { Avatar } from "./caricature";
-
-export function ConfidenceChip({ level }: { level: Pick["entry"]["confidence"] }) {
-  const tone = level === "solid" ? "bg-accent-soft" : level === "thin" ? "bg-low-soft" : "bg-slot";
-  return <span className={`chip ${tone} text-ink`}>{CONFIDENCE_LABEL[level]}</span>;
-}
 
 export function WindowToggle({
   value,
@@ -62,7 +55,6 @@ export function PlayerCard({
 }) {
   const { profile: p, window } = pick;
   const w = p[window];
-  const era = eraOf(w.seasons);
   return (
     <article
       className="cel relative flex h-full flex-col p-3 animate-bounce-in"
@@ -99,10 +91,6 @@ export function PlayerCard({
         <span className="font-bold tabular-nums">{yearsLabel(w.seasons)}</span> ·{" "}
         {positionLabel(p.position)}
       </p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        <span className="chip bg-pop text-ink">{era.label}</span>
-        <ConfidenceChip level={w.confidence} />
-      </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-3">
         <WindowToggle value={window} onChange={onWindow} label={`${p.name}: peak or career`} />
         <button

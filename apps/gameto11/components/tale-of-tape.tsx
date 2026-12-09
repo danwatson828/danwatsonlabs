@@ -41,7 +41,7 @@ const GAME: Row[] = SKILLS.map((s) => ({ label: s.label, get: (p) => skill(p, s)
 
 const GROUPS: { title: string; rows: Row[] }[] = [
   { title: "Body", rows: BODY },
-  { title: "Game · vs. his era", rows: GAME },
+  { title: "Game skills", rows: GAME },
 ];
 
 function Value({

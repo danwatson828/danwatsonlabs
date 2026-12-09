@@ -11,7 +11,6 @@ import {
 } from "@dwl/gameto11-engine";
 import { boxScore } from "@/lib/box";
 import type { Kit } from "@/lib/colors";
-import { CONFIDENCE_LABEL } from "@/lib/data-note";
 import { MOVE_LABELS, pct } from "@/lib/format";
 import {
   firstBallLine,
@@ -44,8 +43,6 @@ export function ResultView({
   wp,
   why,
   range,
-  confidence,
-  notes,
   onShare,
   shareLabel,
   onRunItBack,
@@ -57,8 +54,6 @@ export function ResultView({
   wp: WinProbability;
   why: Why;
   range: DataRange;
-  confidence: "solid" | "some-gaps" | "thin";
-  notes: string[];
   onShare: () => void;
   shareLabel: string;
   onRunItBack: () => void;
@@ -117,7 +112,6 @@ export function ResultView({
         )}
         <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
           <li>{firstBallLine(wp)}</li>
-          <li>{rangeLine(names, wp, range)}</li>
           <li>
             Average final: {names.a} {wp.avgScore[0].toFixed(1)}, {names.b}{" "}
             {wp.avgScore[1].toFixed(1)}.
@@ -210,48 +204,28 @@ export function ResultView({
         </div>
       </section>
 
-      <section aria-labelledby="data" className="cel p-4">
-        <h2
-          id="data"
-          className="flex flex-wrap items-center gap-2 font-display text-heading text-ink"
-        >
-          How sure is this?
-          <span
-            className={`chip ${confidence === "solid" ? "bg-accent-soft" : confidence === "thin" ? "bg-low-soft" : "bg-slot"} font-sans text-ink`}
-          >
-            {CONFIDENCE_LABEL[confidence]}
-          </span>
-        </h2>
-        {notes.length ? (
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-            {notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-sm">
-            {confidence === "solid"
-              ? "Both players' box scores are complete for these seasons."
-              : "The box scores are complete for these seasons. A few ratings, like shot creation and standing reach, are estimated from related stats, so they carry more uncertainty: that's what the range above is for."}
+      <details className="cel p-4 text-sm">
+        <summary className="cursor-pointer font-display text-heading text-ink">
+          How this was built
+        </summary>
+        <div className="mt-2 space-y-2">
+          <p>
+            Each player&apos;s skills are measured against the players of their own seasons, so a
+            1962 center and a 2016 guard are both rated against their peers. Bodies aren&apos;t
+            adjusted: inches are inches.
           </p>
-        )}
-        <details className="mt-3 text-sm">
-          <summary className="cursor-pointer font-bold text-accent">How this works</summary>
-          <div className="mt-2 space-y-2">
-            <p>
-              Each player&apos;s skills are measured against the players of their own seasons, so a
-              1962 center and a 2016 guard are both rated against their peers. Bodies aren&apos;t
-              adjusted: inches are inches.
-            </p>
-            <p>
-              Every possession rolls for a turnover, a move, how open the shot is, a block, the make
-              and the rebound. The game you watched is one of those games; the odds come from 10,000
-              more. The scorecard reruns them with one edge evened out at a time.
-            </p>
-            <CaseStudyLink slug="gameto11" />
-          </div>
-        </details>
-      </section>
+          <p>
+            Every possession rolls for a turnover, a move, how open the shot is, a block, the make
+            and the rebound. The game you watched is one of those games; the odds come from 10,000
+            more. The scorecard reruns them with one edge evened out at a time.
+          </p>
+          <p>
+            Older box scores didn&apos;t record everything (steals and blocks before 1973, threes
+            before 1979), so those are estimated. {rangeLine(names, wp, range)}
+          </p>
+          <CaseStudyLink slug="gameto11" />
+        </div>
+      </details>
 
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={onRunItBack} className="btn-big">
