@@ -19,11 +19,18 @@ import { hush, say } from "@/lib/voice";
 import { Scoreboard } from "./scoreboard";
 import { Stage, type StagePlayer } from "./stage";
 
-/** Setup, move, result. The result holds while Gus calls it, never less than this. */
-const PHASE_MS = [380, 500, 600];
-const END_MS = [0, 0, 1100];
-/** The plays between two highlights tick by in about this long, however many there are. */
-const GAP_MS = 420;
+/**
+ * Setup, move, result: long enough to follow the play, and the result holds while Gus calls it.
+ * Players glide between them (components/stage.tsx), so nothing jumps.
+ */
+const PHASE_MS = [450, 620, 750];
+const END_MS = [0, 0, 1200];
+/**
+ * Between highlights the scores in between land one at a time behind the replay wipe: a break
+ * of about a second, each basket long enough to see the scoreboard tick. The strip under the
+ * court holds one line for the whole break.
+ */
+const tickMs = (ticks: number) => (ticks === 1 ? 650 : Math.max(180, 1000 / ticks));
 
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
 
@@ -61,9 +68,7 @@ export function GameView({
   const phase = st.phase;
   const beat = reel[j]!;
   const isEnd = beat.kind === "end";
-  const base = tick
-    ? Math.min(110, Math.max(35, GAP_MS / st.gap))
-    : (isEnd ? END_MS : PHASE_MS)[phase]!;
+  const base = tick ? tickMs(st.gap) : (isEnd ? END_MS : PHASE_MS)[phase]!;
   const ms = base / speed / (reduced ? 1.5 : 1);
 
   // Gus calls each highlight as it lands, and finishes before the next one starts.
@@ -93,7 +98,8 @@ export function GameView({
 
   const latest = st.shown >= 0 ? all[st.shown]! : null;
   const score: [number, number] = latest ? latest.score : [0, 0];
-  const ball: Side = tick ? (latest?.next ?? beat.off) : phase === 2 ? beat.next : beat.off;
+  // In a break the ball marker already shows who has it in the next highlight, so it never flickers.
+  const ball: Side = !tick && phase === 2 ? beat.next : beat.off;
   const tags = beat.tags;
   const note =
     !tick && phase === 2 && tags.includes("gamePoint") && !isEnd ? "GAME POINT" : undefined;
@@ -107,17 +113,32 @@ export function GameView({
       ? other(beat.off)
       : beat.off;
   const stat = lineSoFar(all, st.shown, statSide);
+  // During a break the strip holds still: what happened since the last highlight, and what's next.
+  const prev: [number, number] = j > 0 ? reel[j - 1]!.score : [0, 0];
+  const since: [number, number] = [beat.before[0] - prev[0], beat.before[1] - prev[1]];
+  const upNext = isEnd ? "UP NEXT · FINAL" : `UP NEXT · HIGHLIGHT ${j + 1} OF ${reel.length - 1}`;
   const strip = call
     ? {
         tag: "GUS",
         main: call,
         sub: `${names[statSide].toUpperCase()} · ${stat.pts} PTS · ${stat.made}-${stat.tried} FG`,
       }
-    : {
-        tag: tick ? "▸▸" : "LIVE",
-        main: latest?.line.text ?? `${names.a} checks the ball…`,
-        sub: `${names.a.toUpperCase()} ${score[0]} · ${names.b.toUpperCase()} ${score[1]} · GAME TO 11`,
-      };
+    : tick
+      ? {
+          tag: "▸▸",
+          main:
+            since[0] + since[1] === 0
+              ? j === 0
+                ? "Feeling each other out"
+                : "Both sides come up empty"
+              : `${j === 0 ? "To open" : "Since then"}: ${names.a} ${since[0]}, ${names.b} ${since[1]}`,
+          sub: upNext,
+        }
+      : {
+          tag: "LIVE",
+          main: isEnd ? "That's the game!" : `${names[beat.off]} with the ball`,
+          sub: `${names.a.toUpperCase()} ${score[0]} · ${names.b.toUpperCase()} ${score[1]} · GAME TO 11`,
+        };
 
   // The arena: a crowd under the whole game, louder late and close, and a sound for each play.
   const [sa, sb] = score;
@@ -158,7 +179,7 @@ export function GameView({
   useEffect(() => () => hush(), []);
 
   // A replay wipe opens every highlight after the first, while the plays before it tick by.
-  const wipe = j > 0 && (tick || phase === 0);
+  const wipe = j > 0 && !isEnd && (tick || phase === 0);
 
   return (
     <section aria-label="The game" className="space-y-3">
@@ -194,7 +215,7 @@ export function GameView({
           </span>
           <div className="min-w-0 flex-1 px-2 py-1">
             <p
-              key={`${step}-${strip.main}`}
+              key={strip.main}
               className={`font-display text-sm leading-tight text-board-text sm:text-lg ${call ? "animate-bounce-in" : ""}`}
             >
               {strip.main}
