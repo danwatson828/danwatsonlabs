@@ -1,4 +1,5 @@
 /** Tale of the tape: both players drawn to the same scale, measurements underneath. */
+import type { BodyField } from "@dwl/gameto11-engine";
 import type { Kit } from "@/lib/colors";
 import type { Look } from "@/lib/looks";
 import { feetInches } from "@/lib/format";
@@ -14,16 +15,19 @@ type Row = {
 
 const score = (v: number) => String(Math.round(v));
 
+/** The rating the card shows: the profile's own, unless the export gives the card another. */
+const onCard = (p: Pick, f: BodyField) => p.profile.onCard?.[f] ?? p.profile.body[f];
+
 const BODY: Row[] = [
   { label: "Height", get: (p) => p.profile.body.heightIn, show: feetInches },
   { label: "Weight", get: (p) => p.profile.body.weightLb, show: (v) => `${Math.round(v)} lb` },
   { label: "Wingspan", get: (p) => p.profile.body.wingspanIn, show: feetInches },
   { label: "Standing reach", get: (p) => p.profile.body.standingReachIn, show: feetInches },
-  { label: "Speed", get: (p) => p.profile.body.firstStep, show: score },
-  { label: "Agility", get: (p) => p.profile.body.lateralQuickness, show: score },
-  { label: "Bounce", get: (p) => p.profile.body.vertical, show: score },
-  { label: "Strength", get: (p) => p.profile.body.strength, show: score },
-  { label: "Handle", get: (p) => p.profile.body.handle, show: score },
+  { label: "Speed", get: (p) => onCard(p, "firstStep"), show: score },
+  { label: "Agility", get: (p) => onCard(p, "lateralQuickness"), show: score },
+  { label: "Bounce", get: (p) => onCard(p, "vertical"), show: score },
+  { label: "Strength", get: (p) => onCard(p, "strength"), show: score },
+  { label: "Handle", get: (p) => onCard(p, "handle"), show: score },
 ];
 
 /** Game skills from box scores, as a percentile of the player&apos;s own era. */

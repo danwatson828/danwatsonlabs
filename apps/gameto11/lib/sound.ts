@@ -14,6 +14,8 @@ import type { Cue } from "./sound-cues";
  */
 const MASTER = 0.9;
 const MAKEUP = 2;
+/** The arena's level under Gus's voice. */
+const DUCK = 0.2;
 
 /** A fixed noise source. The UI has no randomness (model spec, section 9), even in its hiss. */
 function noiseSource(seed: number): () => number {
@@ -39,6 +41,8 @@ export function getArena(): Arena | null {
 export class Arena {
   private ctx: AudioContext;
   private master: GainNode;
+  /** Turns the whole arena down while Gus talks: browser speech can't be made louder. */
+  private ducker: GainNode;
   private crowd: GainNode;
   private noise: AudioBuffer;
   private bed: AudioBufferSourceNode | null = null;
@@ -56,7 +60,8 @@ export class Arena {
     squash.release.value = 0.25;
     const makeup = this.ctx.createGain();
     makeup.gain.value = MAKEUP;
-    this.master.connect(squash).connect(makeup).connect(this.ctx.destination);
+    this.ducker = this.ctx.createGain();
+    this.master.connect(this.ducker).connect(squash).connect(makeup).connect(this.ctx.destination);
     this.crowd = this.ctx.createGain();
     this.crowd.gain.value = 0;
     this.crowd.connect(this.master);
@@ -146,6 +151,14 @@ export class Arena {
   close(): void {
     this.bed?.stop();
     void this.ctx.close().catch(() => undefined);
+  }
+
+  /** Down fast when Gus starts, back up slowly when he's done, like a broadcast mix. */
+  duck(on: boolean): void {
+    const g = this.ducker.gain;
+    const now = this.ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(on ? DUCK : 1, now, on ? 0.04 : 0.3);
   }
 
   play(cues: readonly Cue[]): void {

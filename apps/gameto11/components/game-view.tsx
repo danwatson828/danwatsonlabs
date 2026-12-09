@@ -137,16 +137,25 @@ export function GameView({
     else void arena.suspend();
   }, [arena, playing]);
 
-  // Gus, out loud.
+  // Gus, out loud, with the arena ducked under him. The next play waits for him to finish; a
+  // call isn't cut off when the game moves on, only by his next call, a pause, or leaving.
   useEffect(() => {
     if (!talking || !call) return;
     let live = true;
-    void say(call, speed === 2).then(() => live && setSpokeAt(step));
+    void say(call, speed === 2, {
+      onStart: () => arena?.duck(true),
+      onEnd: () => arena?.duck(false),
+    }).then(() => live && setSpokeAt(step));
     return () => {
       live = false;
-      hush();
     };
-  }, [talking, call, step, speed]);
+  }, [talking, call, step, speed, arena]);
+  useEffect(() => {
+    if (playing && audio.voice) return;
+    hush();
+    arena?.duck(false);
+  }, [playing, audio.voice, arena]);
+  useEffect(() => () => hush(), []);
 
   // A replay wipe opens every highlight after the first, while the plays before it tick by.
   const wipe = j > 0 && (tick || phase === 0);

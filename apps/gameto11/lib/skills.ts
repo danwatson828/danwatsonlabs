@@ -1,10 +1,10 @@
 /**
  * The game skills on the tale of the tape. Each rating is an era-relative z-score from box scores
  * (ADR-009): 0 is average for the player's own seasons. Shown as a percentile, so 50 is an
- * average player of his time and 99 is the best of it. The values are the ones the engine plays
- * with (fromExport), so the card and the game never disagree.
+ * average player of his time and 99 is the best of it. These are his box-score numbers as they
+ * are, before any curated adjustment the engine makes.
  */
-import { fromExport, type RatingField } from "@dwl/gameto11-engine";
+import type { RatingField } from "@dwl/gameto11-engine";
 import { isEstimate, type Pick } from "./pick";
 
 export interface Skill {
@@ -39,8 +39,8 @@ export const percentile = (z: number): number =>
 
 /** One skill for one pick, with the weakest source among its fields (an estimate if any is). */
 export function skill(p: Pick, s: Skill): { v: number; src: string } {
-  const r = fromExport(p.profile, p.window).ratings;
-  const z = s.fields.reduce((sum, f) => sum + r[f], 0) / s.fields.length;
+  const r = p.profile[p.window].ratings;
+  const z = s.fields.reduce((sum, f) => sum + r[f].z, 0) / s.fields.length;
   const srcs = s.fields.map((f) => p.profile[p.window].ratings[f].src);
   return { v: percentile(z), src: srcs.find(isEstimate) ?? srcs[0]! };
 }

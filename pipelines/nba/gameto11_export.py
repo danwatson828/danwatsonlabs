@@ -747,6 +747,18 @@ def build_profile(
         "dpoy": {"v": awards[1], "src": "curated" if curated else "default"},
         # A curated lift to every skill rating, applied by the engine; written only when set.
         **({"skillBoost": curated["skillBoost"]} if curated and curated["skillBoost"] else {}),
+        # For that player, the athletic ratings his card shows: the estimate any player his size
+        # and stats would get. The engine plays with the curated ones; the card never hints.
+        **(
+            {
+                "onCard": {
+                    k: {"v": v, "sd": 12, "src": "imputed"}
+                    for k, v in estimated_athletic(p["height"], p["weight"], career_z).items()
+                }
+            }
+            if curated and curated["skillBoost"]
+            else {}
+        ),
         **({"curatedSource": curated["source"]} if curated else {}),
     }
 
@@ -792,6 +804,9 @@ def index_entry(profile: dict) -> dict:
         "position": profile["position"],
         "teams": [t["franchise"] for t in profile["teams"]],
         "featured": profile["featured"],
+        # Legends are the featured players picked for being great: starred and listed first in
+        # the app. A featured player curated for fun (a skill boost) is listed like anyone else.
+        "legend": profile["featured"] and not profile.get("skillBoost"),
         "confidence": profile["peak"]["confidence"],
     }
 

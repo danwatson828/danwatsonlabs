@@ -31,7 +31,7 @@ export function normalize(s: string): string {
 }
 
 function passes(p: IndexEntry, f: Filters): boolean {
-  if (f.legends && !p.featured) return false;
+  if (f.legends && !p.legend) return false;
   if (f.team && !p.teams.includes(f.team)) return false;
   if (f.position && !p.position.includes(f.position)) return false;
   if (f.era) {
@@ -66,7 +66,7 @@ function score(p: IndexEntry, q: string, tokens: string[], teamHits: TeamRow[]):
 }
 
 const byFame = (a: IndexEntry, b: IndexEntry) =>
-  Number(b.featured) - Number(a.featured) ||
+  Number(b.legend) - Number(a.legend) ||
   b.years[1] - b.years[0] - (a.years[1] - a.years[0]) ||
   a.name.localeCompare(b.name);
 
@@ -98,7 +98,7 @@ export function surprise(
   not?: string,
 ): IndexEntry | null {
   const pool = index.filter((p) => passes(p, filters) && p.slug !== not);
-  const legends = pool.filter((p) => p.featured);
+  const legends = pool.filter((p) => p.legend);
   const from = legends.length && rnd() < 0.5 ? legends : pool;
   return from.length ? from[Math.floor(rnd() * from.length)]! : null;
 }

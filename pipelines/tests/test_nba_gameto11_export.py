@@ -329,3 +329,26 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
     export(tiny_db, tmp_path / "b", "f" * 64, "2026-12-08", curated=curated, teams=read_teams())
     for f in (tmp_path / "a" / "players").iterdir():
         assert f.read_bytes() == (tmp_path / "b" / "players" / f.name).read_bytes()
+
+
+def test_index_stars_legends_but_not_a_player_featured_for_fun():
+    from nba.gameto11_export import index_entry
+
+    def prof(featured, boost=None):
+        w = {"confidence": "solid"}
+        p = {"slug": "x", "aliases": [], "name": "X", "years": [2001, 2011], "position": "F"}
+        p |= {"teams": [], "featured": featured, "peak": w}
+        return p | ({"skillBoost": boost} if boost else {})
+
+    assert index_entry(prof(True))["legend"] is True
+    assert index_entry(prof(True, 4.5))["legend"] is False
+    assert index_entry(prof(False))["legend"] is False
+
+
+def test_a_boosted_player_card_shows_estimated_athleticism():
+    from nba.gameto11_export import estimated_athletic
+
+    # Every estimate is on the 0-100 scale and well short of the curated 99s.
+    est = estimated_athletic(81, 235, {"usage": -0.5, "gmsc": -0.3})
+    assert set(est) == {"firstStep", "lateralQuickness", "vertical", "strength", "handle"}
+    assert all(5 <= v < 70 for v in est.values())

@@ -29,4 +29,11 @@ describe("skills on the tale of the tape", () => {
     // Shaq protected the rim and couldn't shoot threes.
     expect(get("shaq", "Rim protection").v).toBeGreaterThan(get("shaq", "Three").v);
   });
+
+  it("shows every player's own numbers, with nothing added", () => {
+    // A role player's card reads like a role player's: average or below at most things.
+    const card = SKILLS.map((s) => get("scalabrine", s.label).v);
+    expect(Math.max(...card)).toBeLessThan(75);
+    expect(card.filter((v) => v <= 50).length).toBeGreaterThanOrEqual(5);
+  });
 });
