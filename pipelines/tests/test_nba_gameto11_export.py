@@ -343,6 +343,25 @@ def test_index_stars_legends_but_not_a_player_featured_for_fun():
     assert index_entry(prof(True))["legend"] is True
     assert index_entry(prof(True, 4.5))["legend"] is False
     assert index_entry(prof(False))["legend"] is False
+    # A Hall of Famer is a legend without being featured; a boost still isn't.
+    assert index_entry(prof(False), frozenset({"x"}))["legend"] is True
+    assert index_entry(prof(True, 4.5), frozenset({"x"}))["legend"] is False
+
+
+def test_every_legend_is_in_the_index_with_a_reason():
+    import csv
+
+    from nba.gameto11_export import DATA
+
+    index = {p["slug"]: p for p in json.loads((DATA / "index.json").read_text())["index"]}
+    with (DATA / "legends.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) > 200
+    for row in rows:
+        assert row["slug"] in index, row["slug"]
+        assert index[row["slug"]]["name"] == row["name"]
+        assert row["why"].startswith(("Naismith Hall of Fame, ", "All-time top 200"))
+        assert index[row["slug"]]["legend"] is True, row["slug"]
 
 
 def test_a_boosted_player_card_shows_estimated_athleticism():

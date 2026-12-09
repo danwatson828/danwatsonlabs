@@ -568,6 +568,13 @@ def assign_slugs(players: list[dict], curated: dict[str, dict]) -> dict[int, str
 # Hand-kept files
 
 
+def read_legends(path: Path = DATA / "legends.csv") -> frozenset[str]:
+    """Slugs starred as legends: every Hall of Fame player in the index, plus the all-time greats
+    on the published top-100 and top-200 lists. Each row says why."""
+    with path.open() as f:
+        return frozenset(row["slug"] for row in csv.DictReader(f))
+
+
 def read_curated(path: Path = DATA / "curated.csv") -> dict[str, dict]:
     out = {}
     with path.open() as f:
@@ -795,7 +802,7 @@ def usual_opponents(profiles: list[dict]) -> dict[tuple[str, str], dict]:
     return out
 
 
-def index_entry(profile: dict) -> dict:
+def index_entry(profile: dict, legends: frozenset[str] = frozenset()) -> dict:
     return {
         "slug": profile["slug"],
         "aliases": profile["aliases"],
@@ -804,9 +811,11 @@ def index_entry(profile: dict) -> dict:
         "position": profile["position"],
         "teams": [t["franchise"] for t in profile["teams"]],
         "featured": profile["featured"],
-        # Legends are the featured players picked for being great: starred and listed first in
-        # the app. A featured player curated for fun (a skill boost) is listed like anyone else.
-        "legend": profile["featured"] and not profile.get("skillBoost"),
+        # Legends are starred and listed first in the app: the Hall of Famers and all-time greats
+        # in legends.csv, and the featured players. A player curated for fun (a skill boost)
+        # is listed like anyone else.
+        "legend": (profile["featured"] or profile["slug"] in legends)
+        and not profile.get("skillBoost"),
         "confidence": profile["peak"]["confidence"],
     }
 
@@ -1010,6 +1019,7 @@ def export(
         prof["asOf"] = as_of
         profiles.append(prof)
     opponents = usual_opponents(profiles)
+    legends = read_legends()
     index = []
     for prof in profiles:
         for window in ("peak", "career"):
@@ -1017,7 +1027,7 @@ def export(
         (out_dir / "players" / f"{prof['slug']}.json").write_text(
             json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
         )
-        index.append(index_entry(prof))
+        index.append(index_entry(prof, legends))
     meta = {
         "asOf": as_of,
         "source": SOURCE,
