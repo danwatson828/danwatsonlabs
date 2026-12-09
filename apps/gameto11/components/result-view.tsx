@@ -1,9 +1,7 @@
 "use client";
 /** The result, takeaway first: who won, how often they'd win, and why, in points. */
-import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
 import {
   MOVES,
-  type DataRange,
   type GameLog,
   type Side,
   type Why,
@@ -12,14 +10,7 @@ import {
 import { boxScore } from "@/lib/box";
 import type { Kit } from "@/lib/colors";
 import { MOVE_LABELS, pct } from "@/lib/format";
-import {
-  firstBallLine,
-  noEdgeLine,
-  points,
-  rangeLine,
-  takeaway,
-  topFactors,
-} from "@/lib/scorecard";
+import { firstBallLine, noEdgeLine, points, takeaway, topFactors } from "@/lib/scorecard";
 import { Court } from "./court";
 import { ShareBar } from "./share-bar";
 
@@ -43,7 +34,6 @@ export function ResultView({
   kits,
   wp,
   why,
-  range,
   onShare,
   shareLabel,
   onRunItBack,
@@ -54,7 +44,6 @@ export function ResultView({
   kits: [Kit, Kit];
   wp: WinProbability;
   why: Why;
-  range: DataRange;
   onShare: () => void;
   shareLabel: string;
   onRunItBack: () => void;
@@ -204,29 +193,6 @@ export function ResultView({
           </div>
         </div>
       </section>
-
-      <details className="cel p-4 text-sm">
-        <summary className="cursor-pointer font-display text-heading text-ink">
-          How this was built
-        </summary>
-        <div className="mt-2 space-y-2">
-          <p>
-            Each player&apos;s skills are measured against the players of their own seasons, so a
-            1962 center and a 2016 guard are both rated against their peers. Bodies aren&apos;t
-            adjusted: inches are inches.
-          </p>
-          <p>
-            Every possession rolls for a turnover, a move, how open the shot is, a block, the make
-            and the rebound. The game you watched is one of those games; the odds come from 10,000
-            more. The scorecard reruns them with one edge evened out at a time.
-          </p>
-          <p>
-            Older box scores didn&apos;t record everything (steals and blocks before 1973, threes
-            before 1979), so those are estimated. {rangeLine(names, wp, range)}
-          </p>
-          <CaseStudyLink slug="gameto11" />
-        </div>
-      </details>
 
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={onRunItBack} className="btn-big">
