@@ -14,9 +14,24 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
   return voices.find((v) => PREFERRED.test(v.name)) ?? voices[0];
 }
 
+let unlocked = false;
+
 /**
- * Says one line, replacing anything still being said. Resolves when it's done, or after a
- * time limit, so the game can never wait forever on a voice that stalls.
+ * iOS speaks only if the first line starts inside a tap. Say nothing, quietly, from the first
+ * one (lib/use-sound.ts), and every line after that is allowed.
+ */
+export function unlockVoice(): void {
+  if (unlocked || !canSpeak()) return;
+  unlocked = true;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
+  window.speechSynthesis.speak(u);
+}
+
+/**
+ * Says one line, replacing anything still being said. Resolves when it's done, when it hasn't
+ * started within a second (the browser is holding speech back), or after a time limit, so the
+ * game never waits on a voice that stalls.
  */
 export function say(text: string, fast: boolean): Promise<void> {
   if (!canSpeak()) return Promise.resolve();
@@ -28,11 +43,14 @@ export function say(text: string, fast: boolean): Promise<void> {
   u.rate = fast ? 1.5 : 1.25;
   u.pitch = 1.1;
   return new Promise((resolve) => {
-    const limit = setTimeout(resolve, 4000);
-    const done = () => {
+    const limit = setTimeout(resolve, 3000);
+    const stalled = setTimeout(done, 1000);
+    function done() {
       clearTimeout(limit);
+      clearTimeout(stalled);
       resolve();
-    };
+    }
+    u.onstart = () => clearTimeout(stalled);
     u.onend = done;
     u.onerror = done;
     synth.speak(u);

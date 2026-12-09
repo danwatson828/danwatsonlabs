@@ -2,7 +2,9 @@
  * The arena, synthesized with the Web Audio API: a crowd that hums under the game and a few
  * sounds for the plays. Nothing is recorded or downloaded, so there is nothing to license and
  * nothing to load. Browsers only allow sound after the user has interacted with the page, so
- * the arena starts suspended until `resume` is called from a click.
+ * the arena starts suspended until `unlock` runs inside a tap (lib/use-sound.ts listens for the
+ * first one). Phones are stricter than desktops: iOS needs the start to happen inside the tap
+ * itself, and mutes Web Audio when the ringer is on silent unless the page asks for playback.
  */
 import type { Cue } from "./sound-cues";
 
@@ -18,6 +20,15 @@ function noiseSource(seed: number): () => number {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+let shared: Arena | null = null;
+
+/** The one arena for the page, made on first use (browser only). It outlives a single game. */
+export function getArena(): Arena | null {
+  if (typeof window === "undefined" || typeof AudioContext === "undefined") return null;
+  shared ??= new Arena();
+  return shared;
 }
 
 export class Arena {
@@ -41,6 +52,31 @@ export class Arena {
 
   get running(): boolean {
     return this.ctx.state === "running";
+  }
+
+  /** Calls `fn` whenever the context starts, stops or is interrupted (a call, the lock screen). */
+  onChange(fn: () => void): () => void {
+    this.ctx.addEventListener("statechange", fn);
+    return () => this.ctx.removeEventListener("statechange", fn);
+  }
+
+  /**
+   * Starts sound. Must run synchronously inside a tap or a key press: iOS ignores a start from
+   * anywhere else. Asks for "playback" so the silent switch doesn't mute the game (Safari 17+),
+   * and plays one silent sample, which is what older iOS needs to really start.
+   */
+  unlock(): void {
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    try {
+      if (nav.audioSession) nav.audioSession.type = "playback";
+    } catch {
+      // Not supported: the silent switch may mute the game.
+    }
+    void this.ctx.resume().catch(() => undefined);
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+    src.connect(this.ctx.destination);
+    src.start(0);
   }
 
   async resume(): Promise<boolean> {

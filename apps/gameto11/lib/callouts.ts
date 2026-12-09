@@ -12,7 +12,7 @@ export interface CallNames {
 }
 
 /** Players this tall finish a made drive with a dunk; shorter ones with a layup. */
-const DUNK_HEIGHT_IN = 78;
+export const DUNK_HEIGHT_IN = 78;
 
 const pick = (options: readonly string[], i: number) => options[i % options.length]!;
 const other = (s: Side): Side => (s === "a" ? "b" : "a");

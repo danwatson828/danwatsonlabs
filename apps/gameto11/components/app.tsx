@@ -33,6 +33,7 @@ import type { Pick } from "@/lib/pick";
 import { takeaway } from "@/lib/scorecard";
 import { resolver, type TeamRow } from "@/lib/search";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { listenForTap } from "@/lib/use-sound";
 import { GameView } from "./game-view";
 import type { StagePlayer } from "./stage";
 import { Picker } from "./picker";
@@ -62,6 +63,8 @@ const keyOf = (a: Pick, b: Pick) => `${a.entry.slug}:${a.window}|${b.entry.slug}
 
 export function App() {
   const reduced = useReducedMotion();
+  // Phones start sound only inside a tap: the first one anywhere (usually "Play") does it.
+  useEffect(() => listenForTap(), []);
   const [index, setIndex] = useState<IndexFile | null>(null);
   const [teams, setTeams] = useState<TeamRow[]>([]);
   const [looks, setLooks] = useState<Record<string, Look>>({});

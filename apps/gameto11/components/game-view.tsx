@@ -5,7 +5,7 @@
  * scoreboard, the arena's sounds, Gus Glass's written play-by-play and his shouted calls.
  * No randomness; the same link plays (and sounds) the same game.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
 import { callout } from "@/lib/callouts";
@@ -18,7 +18,8 @@ import { hush, say } from "@/lib/voice";
 import { Scoreboard } from "./scoreboard";
 import { Stage, type StagePlayer } from "./stage";
 
-const PHASE_MS = [650, 550, 850];
+/** Setup, move, result. The result holds while Gus calls it, never less than this. */
+const PHASE_MS = [500, 550, 650];
 const END_MS = [0, 0, 1400];
 
 export function GameView({
@@ -62,13 +63,21 @@ export function GameView({
   const line = call;
   const talking = audio.voice && playing && line !== null && spokeAt !== step;
 
+  // The step's clock starts when it appears (or play resumes), so Gus's call and the hold run
+  // together: the next play comes when both are done, not one after the other.
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = performance.now();
+  }, [step, playing]);
+
   useEffect(() => {
     if (!playing || talking) return;
+    const left = (full: number) => Math.max(0, full - (performance.now() - startedAt.current));
     if (step >= total - 1) {
-      const t = setTimeout(onDone, 900 / speed);
+      const t = setTimeout(onDone, left(900 / speed));
       return () => clearTimeout(t);
     }
-    const t = setTimeout(() => setStep((s) => s + 1), ms);
+    const t = setTimeout(() => setStep((s) => s + 1), left(ms));
     return () => clearTimeout(t);
   }, [step, playing, talking, ms, total, onDone, speed]);
 
