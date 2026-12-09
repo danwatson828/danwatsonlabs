@@ -48,7 +48,7 @@ Era badges label each player card and work as a search filter. They follow real 
 
    Each pick shows a card with the caricature, team, years, era badge, position and data confidence. A toggle on each card picks **Peak** (best three seasons, the default) or **Career**.
 
-2. **Tale of the tape.** The two caricatures side by side, drawn to the players' real proportions in their team's colors and numbers, with the measurements under them. This is the eye-catching visual, right under the header.
+2. **Tale of the tape.** The two caricatures side by side, drawn to the players' real proportions in their team's colors and numbers, with the measurements under them. Under the body rows (size, speed, agility, bounce, strength, handle) come the game skills the engine plays with: finishing, midrange, three, 1-on-1, ball security, rebounding, defense and rim protection, each a percentile of the player's own era from box scores. This is the eye-catching visual, right under the header.
 3. **Warm-up.** While the engine works, the players get ready, and each step is a real stage of the work with a real progress bar:
    - **Lacing up:** loading both profiles.
    - **Stretching:** playing 10,000 games for the win probability.
