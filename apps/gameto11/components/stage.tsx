@@ -28,13 +28,90 @@ const W = 440;
 const TOP = -178;
 /** The bottom of the picture: the near apron. */
 const FLOOR = 72;
-const CROWD = [
-  "var(--crowd-1)",
-  "var(--crowd-2)",
-  "var(--crowd-3)",
-  "var(--skin-2)",
-  "var(--skin-5)",
-];
+/** Fans' shirts; the home team's color joins these in the stands. */
+const SHIRTS = ["var(--crowd-1)", "var(--crowd-2)", "var(--crowd-3)"];
+const SKINS = [1, 2, 3, 4, 5, 6].map((n) => `var(--skin-${n})`);
+
+/** A fixed shuffle, so the stands look mixed but never change between frames. */
+const mix = (i: number, salt: number, n: number) =>
+  (Math.imul(i * 7 + salt, 2654435761) >>> 16) % n;
+
+/**
+ * One fan in the stands: a shirt, a head and two eyes, in paper cutout like the players. On a big
+ * play most of them throw their arms up and jump, each a beat apart.
+ */
+function Fan({
+  i,
+  x,
+  y,
+  r,
+  home,
+  cheer,
+}: {
+  i: number;
+  x: number;
+  /** The head's center. */
+  y: number;
+  r: number;
+  home: string;
+  cheer: boolean;
+}) {
+  const shirt = mix(i, 3, 4) === 0 ? home : SHIRTS[mix(i, 5, SHIRTS.length)]!;
+  const skin = SKINS[mix(i, 11, SKINS.length)]!;
+  const up = cheer && mix(i, 17, 10) < 7;
+  const arm = (side: 1 | -1) => {
+    const d = `M ${x + side * r * 0.9} ${y + r * 1.25} L ${x + side * r * 1.5} ${y - r * 0.9}`;
+    return (
+      <g key={side}>
+        <path d={d} stroke="var(--ink)" strokeWidth={r * 0.62} strokeLinecap="round" />
+        <path d={d} stroke={skin} strokeWidth={r * 0.36} strokeLinecap="round" />
+      </g>
+    );
+  };
+  return (
+    <g
+      className={up ? "fan-cheer" : undefined}
+      style={up ? { animationDelay: `${mix(i, 23, 4) * 70}ms` } : undefined}
+    >
+      {up && [arm(-1), arm(1)]}
+      <rect
+        x={x - r * 1.25}
+        y={y + r * 0.8}
+        width={r * 2.5}
+        height={r * 2.6}
+        rx={r * 0.9}
+        fill={shirt}
+        stroke="var(--ink)"
+        strokeWidth={0.8}
+      />
+      <circle cx={x} cy={y} r={r} fill={skin} stroke="var(--ink)" strokeWidth={0.8} />
+      <circle cx={x - r * 0.35} cy={y - r * 0.1} r={r * 0.17} fill="var(--ink)" />
+      <circle cx={x + r * 0.35} cy={y - r * 0.1} r={r * 0.17} fill="var(--ink)" />
+    </g>
+  );
+}
+
+/** Two rows of fans: the back row smaller, peeking between the front row's heads. */
+function Crowd({ home, cheer }: { home: string; cheer: boolean }) {
+  return (
+    <g>
+      {Array.from({ length: 23 }, (_, i) => (
+        <Fan key={`b${i}`} i={i + 100} x={i * 19.5} y={TOP + 12} r={5} home={home} cheer={cheer} />
+      ))}
+      {Array.from({ length: 22 }, (_, i) => (
+        <Fan
+          key={`f${i}`}
+          i={i}
+          x={10 + i * 20}
+          y={TOP + 25 + (i % 2)}
+          r={6.3}
+          home={home}
+          cheer={cheer}
+        />
+      ))}
+    </g>
+  );
+}
 
 /*
  * The court, seen from the sideline like a TV camera. Court feet: u runs from the rim out
@@ -113,24 +190,14 @@ const COURT = {
 };
 
 /** The gym, with the home team's colors on the apron and in the lane (none: the app's own). */
-function Gym({ apron, paint }: { apron: string; paint: string }) {
+function Gym({ apron, paint, cheer }: { apron: string; paint: string; cheer: boolean }) {
   return (
     <g>
       <rect x={0} y={TOP} width={W} height={-TOP} fill="var(--wall)" />
       <rect x={0} y={TOP} width={W} height={44} fill="var(--stands)" />
-      {Array.from({ length: 22 }, (_, i) => (
-        <g key={i}>
-          <circle
-            cx={10 + i * 20}
-            cy={TOP + 22 + (i % 2) * 6}
-            r={7}
-            fill={CROWD[i % CROWD.length]}
-            stroke="var(--ink)"
-            strokeWidth={0.8}
-          />
-          <circle cx={10 + i * 20 + 2} cy={TOP + 21 + (i % 2) * 6} r={1.3} fill="var(--ink)" />
-        </g>
-      ))}
+      <svg x={0} y={TOP} width={W} height={44} viewBox={`0 ${TOP} ${W} 44`} overflow="hidden">
+        <Crowd home={paint} cheer={cheer} />
+      </svg>
       <rect x={0} y={TOP + 44} width={W} height={6} fill="var(--wall-trim)" />
       <g transform={`translate(70 ${TOP + 62}) rotate(-3)`}>
         <rect width={150} height={26} fill="var(--panel)" stroke="var(--ink)" strokeWidth={1.2} />
@@ -298,6 +365,14 @@ export function Stage({
   const kd = pd.k;
   const shot =
     beat.kind === "make" || beat.kind === "miss" || beat.kind === "block" || beat.kind === "foul";
+  // The stands go up when a play lands: a make, a block, a steal and the winning shot.
+  const cheer =
+    !check &&
+    phase === 2 &&
+    (beat.kind === "make" ||
+      beat.kind === "block" ||
+      beat.kind === "turnover" ||
+      beat.kind === "end");
   // The jump that puts the shooter's hand (arm nearly straight up, the "shoot" pose) over the rim.
   const handTop = so.y0 + 0.05 * so.H - so.armL * Math.cos((12 * Math.PI) / 180);
   const dunkJump = Math.max(-80, Math.min(-24, RIM_Y - 12 - (po.y + handTop * ko)));
@@ -488,7 +563,7 @@ export function Stage({
       aria-label="The game, drawn as a paper-cutout gym"
     >
       <g className={c.shake ? "cam-shake" : undefined}>
-        <Gym apron={home.apron} paint={home.paint} />
+        <Gym apron={home.apron} paint={home.paint} cheer={cheer} />
         <Hoop shake={c.rimShake} snap={c.netSnap} />
         {order.map(([side, p]) =>
           side === off ? figure(off, p, poseO, c.o, false) : figure(def, p, poseD, c.d, true),
