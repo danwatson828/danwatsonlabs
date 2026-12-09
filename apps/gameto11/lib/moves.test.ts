@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Beat } from "./beats";
+import { isDunk } from "./dunks";
+import { excitement } from "./highlights";
 import { choreograph, styleOf } from "./moves";
 
 const beat = (over: Partial<Beat>): Beat =>
   ({
     off: "a",
+    line: { i: 1 },
     kind: "make",
     move: "drive",
     tags: [],
@@ -12,31 +15,37 @@ const beat = (over: Partial<Beat>): Beat =>
     next: "a",
     ...over,
   }) as Beat;
+const BIG = { heightIn: 85, vertical: 80 };
+const GUARD = { heightIn: 74, vertical: 60 };
+const LEAPER = { heightIn: 75, vertical: 90 };
 const at = { o: { x: 200, y: 12 }, d: { x: 240, y: 12 }, rimX: 360, dunkJump: -50 };
 
 describe("how each move looks", () => {
   it("a big man's drive is a dunk, a guard's is a layup, and a missed dunk is a layup", () => {
-    expect(styleOf(beat({}), 85)).toBe("dunk");
-    expect(styleOf(beat({}), 74)).toBe("layup");
-    expect(styleOf(beat({ kind: "miss" }), 85)).toBe("layup");
-    expect(styleOf(beat({ move: "fadeaway" }), 78)).toBe("fadeaway");
-    expect(styleOf(beat({ kind: "turnover" }), 85)).toBe("none");
+    expect(styleOf(beat({}), BIG)).toBe("dunk");
+    expect(styleOf(beat({}), GUARD)).toBe("layup");
+    expect(styleOf(beat({ kind: "miss" }), BIG)).toBe("layup");
+    expect(styleOf(beat({ move: "fadeaway" }), BIG)).toBe("fadeaway");
+    expect(styleOf(beat({ kind: "turnover" }), BIG)).toBe("none");
+    // A leaper dunks too, and a dunker's putback is a slam.
+    expect(styleOf(beat({}), LEAPER)).toBe("dunk");
+    expect(styleOf(beat({ move: "putback" }), BIG)).toBe("dunk");
   });
 
   it("a dunk flies to the rim, hangs on it, and rattles it", () => {
-    const up = choreograph(beat({}), 1, 85, at);
+    const up = choreograph(beat({}), 1, BIG, at);
     expect(at.o.x + up.o.dx).toBe(at.rimX);
     expect(up.o.jump).toBe(at.dunkJump);
     expect(up.arc).toBe(0); // the ball goes with his hand
-    const hang = choreograph(beat({}), 2, 85, at);
+    const hang = choreograph(beat({}), 2, BIG, at);
     expect(hang.o.jump).toBeLessThan(0);
     expect(hang.rimShake && hang.netSnap && hang.shake).toBe(true);
   });
 
   it("a fadeaway leans back and hangs higher than a pull-up; a three hangs highest", () => {
-    const fade = choreograph(beat({ move: "fadeaway" }), 1, 78, at);
-    const pull = choreograph(beat({ move: "pullup" }), 1, 78, at);
-    const three = choreograph(beat({ move: "three" }), 1, 78, at);
+    const fade = choreograph(beat({ move: "fadeaway" }), 1, BIG, at);
+    const pull = choreograph(beat({ move: "pullup" }), 1, BIG, at);
+    const three = choreograph(beat({ move: "three" }), 1, BIG, at);
     expect(fade.o.tilt).toBeLessThan(0);
     expect(fade.o.dx).toBeLessThan(0);
     expect(fade.arc).toBeLessThan(pull.arc);
@@ -44,7 +53,21 @@ describe("how each move looks", () => {
   });
 
   it("a signature move gets the ring", () => {
-    expect(choreograph(beat({ move: "post", tags: ["signature"] }), 1, 85, at).aura).toBe(true);
-    expect(choreograph(beat({ move: "post" }), 1, 85, at).aura).toBe(false);
+    expect(choreograph(beat({ move: "post", tags: ["signature"] }), 1, BIG, at).aura).toBe(true);
+    expect(choreograph(beat({ move: "post" }), 1, BIG, at).aura).toBe(false);
+  });
+});
+
+describe("who dunks", () => {
+  it("dunkers' finishes at the rim are dunks, and they lead the reel", () => {
+    const post = (i: number) => beat({ move: "post", line: { i } as Beat["line"] });
+    // A big man dunks every other post-up (the drop step); a wing never does.
+    expect([0, 1].map((i) => isDunk(post(i), BIG))).toEqual([true, false]);
+    expect(isDunk(post(0), { heightIn: 79, vertical: 88 })).toBe(false);
+    expect(isDunk(beat({ kind: "miss" }), BIG)).toBe(false);
+    const hops = { a: BIG, b: GUARD };
+    expect(excitement(beat({}), hops)).toBeGreaterThan(
+      excitement(beat({ move: "fadeaway" }), hops),
+    );
   });
 });
