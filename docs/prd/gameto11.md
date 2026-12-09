@@ -43,7 +43,7 @@ Era badges label each player card and work as a search filter. They follow real 
    - **by team:** every franchise, including teams that moved or folded, each listing its players by era;
    - **by era:** the badges above;
    - **by position;**
-   - **featured legends;**
+   - **legends** (starred and listed first): every Hall of Fame player in the game, plus the all-time greats on the published top-100 and top-200 lists, about 240 in all (`data/gameto11/legends.csv`, with a reason on each row);
    - **"Surprise me".**
 
    Each pick shows a card with the caricature, team, years, era badge, position and data confidence. A toggle on each card picks **Peak** (best three seasons, the default) or **Career**.
