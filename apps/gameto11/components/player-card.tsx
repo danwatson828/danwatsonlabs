@@ -2,6 +2,7 @@
 /** A picked player's card: caricature, team, years, era, position, data confidence, peak or career. */
 import type { Window } from "@dwl/gameto11-engine";
 import type { Kit } from "@/lib/colors";
+import type { Look } from "@/lib/looks";
 import { CONFIDENCE_LABEL } from "@/lib/data-note";
 import { eraOf } from "@/lib/eras";
 import { positionLabel, yearsLabel } from "@/lib/format";
@@ -47,12 +48,14 @@ export function WindowToggle({
 export function PlayerCard({
   pick,
   kit,
+  look,
   slotLabel,
   onWindow,
   onChange,
 }: {
   pick: Pick;
   kit: Kit;
+  look: Look;
   slotLabel: string;
   onWindow: (w: Window) => void;
   onChange: () => void;
@@ -76,7 +79,7 @@ export function PlayerCard({
           }}
           kit={kit}
           number={p.jerseyNumber?.v ?? null}
-          slug={p.slug}
+          look={look}
           label={`Cartoon of ${p.name}`}
         />
         <div className="min-w-0">

@@ -1,5 +1,6 @@
 /** Tale of the tape: both players drawn to the same scale, measurements underneath. */
 import type { Kit } from "@/lib/colors";
+import type { Look } from "@/lib/looks";
 import { feetInches } from "@/lib/format";
 import { isEstimate, type Pick } from "@/lib/pick";
 import { shape, Figure } from "./caricature";
@@ -70,11 +71,13 @@ export function TaleOfTape({
   b,
   kits,
   names,
+  looks,
 }: {
   a: Pick;
   b: Pick;
   kits: [Kit, Kit];
   names: { a: string; b: string };
+  looks: [Look, Look];
 }) {
   const sa = shape({
     heightIn: a.profile.body.heightIn.v,
@@ -143,7 +146,7 @@ export function TaleOfTape({
               }}
               kit={kits[0]}
               number={a.profile.jerseyNumber?.v ?? null}
-              slug={a.profile.slug}
+              look={looks[0]}
             />
           </g>
         </g>
@@ -164,7 +167,7 @@ export function TaleOfTape({
               }}
               kit={kits[1]}
               number={b.profile.jerseyNumber?.v ?? null}
-              slug={b.profile.slug}
+              look={looks[1]}
               mirror
             />
           </g>

@@ -1,304 +1,362 @@
 /**
- * The cartoon players, built from real measurements: height, weight (build) and wingspan
- * (arm length) set the shape. Everyone gets the generic cartoon face in the theme's one neutral
- * shade (PRD: featured caricatures come later); hair varies by player so two never look alike.
- * Units are inches, feet on y = 0. Team colors arrive as data in `kit`.
+ * The cartoon players: flat construction-paper cutouts with big round heads and big eyes.
+ * Real measurements still set the shape: height sets the size, weight the build and wingspan
+ * the arms. Skin, hair and extras come from the player's look (lib/looks.ts); team colors
+ * arrive as data in `kit`. Units are inches, feet on y = 0, facing right unless mirrored.
  */
 import type { Body } from "@dwl/gameto11-engine";
 import type { Kit } from "@/lib/colors";
-import { hashString } from "@dwl/gameto11-engine";
+import { hairVar, skinVar, type Look } from "@/lib/looks";
+
+export type Pose = "stand" | "dribble" | "shoot" | "guard" | "block" | "celebrate" | "sad";
 
 export interface Shape {
   H: number;
-  headR: number;
+  R: number;
   headY: number;
-  shY: number;
-  hipY: number;
-  kneeY: number;
+  y0: number;
+  y1: number;
+  y2: number;
   sw: number;
-  waist: number;
-  legW: number;
   armL: number;
-  handX: number;
-  handY: number;
   /** Half the figure's width at its widest, for layout. */
   half: number;
 }
 
-const ARM_ANGLE = (16 * Math.PI) / 180;
+type Measures = Pick<Body, "heightIn" | "weightLb" | "wingspanIn">;
 
-export function shape(body: Pick<Body, "heightIn" | "weightLb" | "wingspanIn">): Shape {
+export function shape(body: Measures): Shape {
   const H = body.heightIn;
   const bmi = (703 * body.weightLb) / (H * H);
-  const headR = 0.082 * H;
-  const headY = -H + headR;
-  const shY = -H + 2 * headR + 0.025 * H;
-  const hipY = -0.5 * H;
-  const kneeY = -0.27 * H;
-  const sw = Math.min(0.175, Math.max(0.1, 0.118 + (bmi - 24) * 0.0045)) * H;
-  const armL = Math.max(0.3 * H, (body.wingspanIn - 2 * sw) / 2);
-  const handX = sw + armL * Math.sin(ARM_ANGLE);
-  const handY = shY + 1.5 + armL * Math.cos(ARM_ANGLE);
+  const R = 0.15 * H;
+  const headY = -H + R;
+  const y0 = -H + 2 * R - 0.03 * H;
+  const sw = Math.min(0.18, Math.max(0.1, 0.12 + (bmi - 24) * 0.005)) * H;
+  const armL = Math.max(0.24 * H, ((body.wingspanIn - 2 * sw) / 2) * 0.62);
   return {
     H,
-    headR,
+    R,
     headY,
-    shY,
-    hipY,
-    kneeY,
+    y0,
+    y1: -0.34 * H,
+    y2: -0.2 * H,
     sw,
-    waist: sw * 0.8,
-    legW: sw * 0.42,
     armL,
-    handX,
-    handY,
-    half: handX + 0.03 * H,
+    half: Math.max(sw + armL * 0.45, R * 1.1),
   };
 }
 
-const INK = "var(--ink)";
-const SKIN = "var(--skin)";
+/** Arm angles in degrees: 0 hangs down, 90 points forward, 180 straight up; negative swings back. */
+const ARMS: Record<Pose, [front: number, back: number]> = {
+  stand: [18, -18],
+  dribble: [48, -28],
+  shoot: [168, 150],
+  guard: [82, -82],
+  block: [178, -35],
+  celebrate: [148, -148],
+  sad: [6, -6],
+};
 
-function Hair({ s, style, trim }: { s: Shape; style: number; trim: string }) {
-  const { headR: r, headY: y } = s;
-  switch (style) {
-    case 0: // shaved, with a shine
-      return (
+const INK = "var(--ink)";
+
+function Hair({ s, look, trim }: { s: Shape; look: Look; trim: string }) {
+  const { R, headY: y } = s;
+  const color = hairVar(look);
+  const cap = (chord: number) => {
+    const a = Math.asin(chord);
+    const x = R * Math.cos(a);
+    const cy = y - R * chord;
+    return `M ${-x} ${cy} A ${R} ${R} 0 0 1 ${x} ${cy} Z`;
+  };
+  const parts: React.ReactNode[] = [];
+  switch (look.hair) {
+    case "bald":
+      parts.push(
         <ellipse
-          cx={-r * 0.35}
-          cy={y - r * 0.55}
-          rx={r * 0.22}
-          ry={r * 0.12}
-          fill="var(--panel)"
-          opacity={0.7}
-        />
+          key="shine"
+          cx={-R * 0.4}
+          cy={y - R * 0.62}
+          rx={R * 0.2}
+          ry={R * 0.1}
+          fill="var(--eye)"
+          opacity={0.55}
+        />,
       );
-    case 1: // flat-top
-      return (
+      break;
+    case "crop":
+      parts.push(<path key="h" d={cap(0.5)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />);
+      break;
+    case "flat-top":
+      parts.push(
         <rect
-          x={-r * 0.92}
-          y={y - r * 1.45}
-          width={r * 1.84}
-          height={r * 0.75}
-          rx={r * 0.15}
-          fill={INK}
-        />
+          key="t"
+          x={-R * 0.78}
+          y={y - R * 1.38}
+          width={R * 1.56}
+          height={R * 0.75}
+          rx={R * 0.08}
+          fill={color}
+          stroke={INK}
+          strokeWidth={s.H * 0.01}
+        />,
+        <path key="h" d={cap(0.55)} fill={color} />,
       );
-    case 2: // close crop
-      return (
-        <path
-          d={`M ${-r} ${y - r * 0.1} A ${r} ${r} 0 0 1 ${r} ${y - r * 0.1} L ${r * 0.85} ${y - r * 0.35} A ${r * 0.9} ${r * 0.75} 0 0 0 ${-r * 0.85} ${y - r * 0.35} Z`}
-          fill={INK}
-        />
+      break;
+    case "mop":
+      parts.push(
+        <path key="h" d={cap(0.2)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />,
+        ...[-0.55, -0.15, 0.25].map((dx) => (
+          <circle key={dx} cx={dx * R} cy={y - R * 0.22} r={R * 0.24} fill={color} />
+        )),
       );
-    default: // headband
-      return (
-        <g>
-          <path d={`M ${-r} ${y - r * 0.1} A ${r} ${r} 0 0 1 ${r} ${y - r * 0.1}`} fill={INK} />
-          <rect
-            x={-r * 1.02}
-            y={y - r * 0.42}
-            width={r * 2.04}
-            height={r * 0.3}
-            rx={r * 0.1}
-            fill={trim}
+      break;
+    case "afro":
+      break; // drawn behind the head
+  }
+  if (look.extras.includes("headband"))
+    parts.push(
+      <rect
+        key="band"
+        x={-R * 1.01}
+        y={y - R * 0.6}
+        width={R * 2.02}
+        height={R * 0.24}
+        rx={R * 0.05}
+        fill={trim}
+        stroke={INK}
+        strokeWidth={s.H * 0.008}
+      />,
+    );
+  return <>{parts}</>;
+}
+
+function Face({ s, look, pose }: { s: Shape; look: Look; pose: Pose }) {
+  const { R, headY: y } = s;
+  const lw = s.H * 0.009;
+  const look1 = R * 0.12; // pupils look forward
+  const eyes = [-1, 1].map((side) => {
+    const cx = side * R * 0.3 + R * 0.1;
+    const cy = y - R * 0.08;
+    return (
+      <g key={side}>
+        <ellipse
+          cx={cx}
+          cy={cy}
+          rx={R * 0.3}
+          ry={R * 0.38}
+          fill="var(--eye)"
+          stroke={INK}
+          strokeWidth={lw}
+        />
+        <circle cx={cx + look1} cy={cy + (pose === "sad" ? R * 0.1 : 0)} r={R * 0.08} fill={INK} />
+        {pose === "sad" && (
+          <path
+            d={`M ${cx - R * 0.3} ${cy - R * 0.12} L ${cx + R * 0.3} ${cy - R * 0.2}`}
             stroke={INK}
-            strokeWidth={0.6}
+            strokeWidth={lw}
+          />
+        )}
+      </g>
+    );
+  });
+  const mx = R * 0.12;
+  const my = y + R * 0.52;
+  const mouth =
+    pose === "celebrate" || pose === "block" ? (
+      <ellipse cx={mx} cy={my} rx={R * 0.17} ry={R * 0.13} fill={INK} />
+    ) : pose === "sad" ? (
+      <path
+        d={`M ${mx - R * 0.16} ${my + R * 0.06} Q ${mx} ${my - R * 0.08} ${mx + R * 0.16} ${my + R * 0.06}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth={lw}
+        strokeLinecap="round"
+      />
+    ) : (
+      <path
+        d={`M ${mx - R * 0.15} ${my} L ${mx + R * 0.15} ${my}`}
+        stroke={INK}
+        strokeWidth={lw}
+        strokeLinecap="round"
+      />
+    );
+  return (
+    <>
+      {eyes}
+      {mouth}
+      {look.extras.includes("goggles") && (
+        <g fill="none" stroke={INK} strokeWidth={lw * 2}>
+          <ellipse cx={-R * 0.2} cy={y - R * 0.08} rx={R * 0.38} ry={R * 0.44} />
+          <ellipse cx={R * 0.4} cy={y - R * 0.08} rx={R * 0.38} ry={R * 0.44} />
+          <path
+            d={`M ${-R * 0.58} ${y - R * 0.1} L ${-R} ${y - R * 0.2} M ${R * 0.78} ${y - R * 0.1} L ${R} ${y - R * 0.2}`}
           />
         </g>
-      );
-  }
+      )}
+      {look.extras.includes("mustache") && (
+        <rect
+          x={mx - R * 0.25}
+          y={my - R * 0.2}
+          width={R * 0.5}
+          height={R * 0.12}
+          rx={R * 0.06}
+          fill={hairVar(look)}
+        />
+      )}
+      {look.extras.includes("goatee") && (
+        <path
+          d={`M ${mx - R * 0.12} ${my + R * 0.12} L ${mx + R * 0.12} ${my + R * 0.12} L ${mx} ${my + R * 0.34} Z`}
+          fill={hairVar(look)}
+        />
+      )}
+    </>
+  );
 }
 
 export function Figure({
   body,
   kit,
   number,
-  slug,
+  look,
+  pose = "stand",
   mirror = false,
 }: {
-  body: Pick<Body, "heightIn" | "weightLb" | "wingspanIn">;
+  body: Measures;
   kit: Kit;
   number: string | null;
-  slug: string;
+  look: Look;
+  pose?: Pose;
   mirror?: boolean;
 }) {
   const s = shape(body);
+  const { H, R, sw } = s;
+  const lw = H * 0.011;
   const jersey = kit.jersey ?? "var(--accent)";
   const trim = kit.trim ?? "var(--pop)";
+  const skin = skinVar(look);
   const numFill = kit.numberInk === "white" ? "var(--court-line)" : INK;
-  const style = hashString(slug) % 4;
-  const sw = 0.9; // outline, inches
-  const shortsY = s.hipY - 0.02 * s.H;
-  const shortsBottom = s.kneeY - 0.02 * s.H;
-  const legX = s.waist * 0.52;
-  const armW = s.sw * 0.34;
-  const arm = (side: 1 | -1) => {
-    const x0 = side * (s.sw - armW * 0.3);
-    const y0 = s.shY + armW * 0.5;
-    return { x0, y0, x1: side * s.handX, y1: s.handY };
+  const shY = s.y0 + 0.05 * H;
+  const legX = sw * 0.5;
+  const [front, back] = ARMS[pose];
+  const arm = (side: 1 | -1, deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    const x0 = side * sw * 0.9;
+    const x1 = x0 + s.armL * Math.sin(t);
+    const y1 = shY + s.armL * Math.cos(t);
+    return (
+      <g key={side}>
+        <line
+          x1={x0}
+          y1={shY}
+          x2={x1}
+          y2={y1}
+          stroke={INK}
+          strokeWidth={H * 0.06 + lw * 2}
+          strokeLinecap="round"
+        />
+        <line
+          x1={x0}
+          y1={shY}
+          x2={x1}
+          y2={y1}
+          stroke={skin}
+          strokeWidth={H * 0.06}
+          strokeLinecap="round"
+        />
+        <circle cx={x1} cy={y1} r={H * 0.045} fill={skin} stroke={INK} strokeWidth={lw} />
+      </g>
+    );
   };
   return (
     <g transform={mirror ? "scale(-1 1)" : undefined}>
-      {/* arms: ink outline under skin */}
-      {([-1, 1] as const).map((side) => {
-        const a = arm(side);
-        return (
-          <g key={side}>
-            <line
-              x1={a.x0}
-              y1={a.y0}
-              x2={a.x1}
-              y2={a.y1}
-              stroke={INK}
-              strokeWidth={armW + sw * 2}
-              strokeLinecap="round"
-            />
-            <line
-              x1={a.x0}
-              y1={a.y0}
-              x2={a.x1}
-              y2={a.y1}
-              stroke={SKIN}
-              strokeWidth={armW}
-              strokeLinecap="round"
-            />
-          </g>
-        );
-      })}
-      {/* legs */}
+      {arm(-1, back)}
+      {/* legs and shoes */}
       {([-1, 1] as const).map((side) => (
         <g key={side}>
-          <line
-            x1={side * legX}
-            y1={shortsBottom - 2}
-            x2={side * legX}
-            y2={-3}
+          <rect
+            x={side * legX - H * 0.035}
+            y={s.y2 - 1}
+            width={H * 0.07}
+            height={-s.y2 - H * 0.03}
+            fill={skin}
             stroke={INK}
-            strokeWidth={s.legW + sw * 2}
-            strokeLinecap="round"
-          />
-          <line
-            x1={side * legX}
-            y1={shortsBottom - 2}
-            x2={side * legX}
-            y2={-3}
-            stroke={SKIN}
-            strokeWidth={s.legW}
-            strokeLinecap="round"
+            strokeWidth={lw}
           />
           <ellipse
-            cx={side * (legX + s.legW * 0.35)}
-            cy={-1.6}
-            rx={s.legW * 0.95}
-            ry={2}
+            cx={side * legX + H * 0.03}
+            cy={-H * 0.03}
+            rx={H * 0.075}
+            ry={H * 0.035}
             fill={INK}
           />
         </g>
       ))}
       {/* shorts */}
       <path
-        d={`M ${-s.waist * 1.02} ${shortsY} L ${s.waist * 1.02} ${shortsY} L ${s.waist * 1.12} ${shortsBottom} L ${s.legW * 0.15} ${shortsBottom} L 0 ${shortsBottom - 3} L ${-s.legW * 0.15} ${shortsBottom} L ${-s.waist * 1.12} ${shortsBottom} Z`}
+        d={`M ${-sw * 1.06} ${s.y1} L ${sw * 1.06} ${s.y1} L ${sw * 1.1} ${s.y2} L ${H * 0.02} ${s.y2} L 0 ${s.y2 - H * 0.03} L ${-H * 0.02} ${s.y2} L ${-sw * 1.1} ${s.y2} Z`}
         fill={jersey}
         stroke={INK}
-        strokeWidth={sw}
-        strokeLinejoin="round"
-      />
-      <line
-        x1={-s.waist * 1.1}
-        y1={shortsBottom - 1.4}
-        x2={-s.legW * 0.2}
-        y2={shortsBottom - 1.4}
-        stroke={trim}
-        strokeWidth={1.1}
-      />
-      <line
-        x1={s.legW * 0.2}
-        y1={shortsBottom - 1.4}
-        x2={s.waist * 1.1}
-        y2={shortsBottom - 1.4}
-        stroke={trim}
-        strokeWidth={1.1}
-      />
-      {/* jersey */}
-      <path
-        d={`M ${-s.sw} ${s.shY + 1} Q ${-s.sw} ${s.shY - 0.5} ${-s.sw + 3} ${s.shY - 0.5} L ${-s.headR * 0.45} ${s.shY - 0.5} L 0 ${s.shY + s.headR * 0.5} L ${s.headR * 0.45} ${s.shY - 0.5} L ${s.sw - 3} ${s.shY - 0.5} Q ${s.sw} ${s.shY - 0.5} ${s.sw} ${s.shY + 1} L ${s.waist} ${s.hipY} L ${-s.waist} ${s.hipY} Z`}
-        fill={jersey}
-        stroke={INK}
-        strokeWidth={sw}
+        strokeWidth={lw}
         strokeLinejoin="round"
       />
       <path
-        d={`M ${-s.headR * 0.45} ${s.shY - 0.2} L 0 ${s.shY + s.headR * 0.5} L ${s.headR * 0.45} ${s.shY - 0.2}`}
+        d={`M ${-sw * 1.08} ${s.y2 - H * 0.02} L ${-H * 0.03} ${s.y2 - H * 0.02} M ${H * 0.03} ${s.y2 - H * 0.02} L ${sw * 1.08} ${s.y2 - H * 0.02}`}
+        stroke={trim}
+        strokeWidth={H * 0.012}
+      />
+      {/* jersey: a rounded cutout block */}
+      <path
+        d={`M ${-sw} ${s.y0 + H * 0.05} Q ${-sw} ${s.y0} ${-sw + H * 0.05} ${s.y0} L ${sw - H * 0.05} ${s.y0} Q ${sw} ${s.y0} ${sw} ${s.y0 + H * 0.05} L ${sw * 1.06} ${s.y1} L ${-sw * 1.06} ${s.y1} Z`}
+        fill={jersey}
+        stroke={INK}
+        strokeWidth={lw}
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${-R * 0.35} ${s.y0} Q 0 ${s.y0 + R * 0.45} ${R * 0.35} ${s.y0}`}
         fill="none"
         stroke={trim}
-        strokeWidth={1.1}
+        strokeWidth={H * 0.012}
       />
       {number !== null && (
         <text
           x={0}
-          y={s.shY + (s.hipY - s.shY) * 0.62}
+          y={s.y0 + (s.y1 - s.y0) * 0.68}
           textAnchor="middle"
-          fontSize={s.sw * 0.95}
+          fontSize={sw * 0.95}
           fill={numFill}
           stroke={trim}
-          strokeWidth={0.5}
+          strokeWidth={H * 0.006}
           paintOrder="stroke"
           fontFamily="var(--font-display)"
-          transform={mirror ? `scale(-1 1)` : undefined}
+          transform={mirror ? "scale(-1 1)" : undefined}
         >
           {number}
         </text>
       )}
-      {/* neck and head */}
-      <rect
-        x={-s.headR * 0.32}
-        y={s.headY + s.headR * 0.6}
-        width={s.headR * 0.64}
-        height={s.shY - s.headY - s.headR * 0.4}
-        fill={SKIN}
-        stroke={INK}
-        strokeWidth={sw}
-      />
+      {arm(1, front)}
+      {/* head */}
+      {look.hair === "afro" && (
+        <circle
+          cx={0}
+          cy={s.headY - R * 0.2}
+          r={R * 1.3}
+          fill={hairVar(look)}
+          stroke={INK}
+          strokeWidth={lw}
+        />
+      )}
       <circle
-        cx={-s.headR}
-        cy={s.headY + s.headR * 0.1}
-        r={s.headR * 0.22}
-        fill={SKIN}
+        cx={-R * 0.98}
+        cy={s.headY + R * 0.08}
+        r={R * 0.2}
+        fill={skin}
         stroke={INK}
-        strokeWidth={sw}
+        strokeWidth={lw}
       />
-      <circle
-        cx={s.headR}
-        cy={s.headY + s.headR * 0.1}
-        r={s.headR * 0.22}
-        fill={SKIN}
-        stroke={INK}
-        strokeWidth={sw}
-      />
-      <circle cx={0} cy={s.headY} r={s.headR} fill={SKIN} stroke={INK} strokeWidth={sw} />
-      <Hair s={s} style={style} trim={trim} />
-      <circle cx={s.headR * 0.36} cy={s.headY - s.headR * 0.02} r={s.headR * 0.11} fill={INK} />
-      <circle cx={-s.headR * 0.36} cy={s.headY - s.headR * 0.02} r={s.headR * 0.11} fill={INK} />
-      <path
-        d={`M ${-s.headR * 0.55} ${s.headY - s.headR * 0.3} l ${s.headR * 0.35} ${-s.headR * 0.06}`}
-        stroke={INK}
-        strokeWidth={sw}
-        strokeLinecap="round"
-      />
-      <path
-        d={`M ${s.headR * 0.55} ${s.headY - s.headR * 0.3} l ${-s.headR * 0.35} ${-s.headR * 0.06}`}
-        stroke={INK}
-        strokeWidth={sw}
-        strokeLinecap="round"
-      />
-      <path
-        d={`M ${-s.headR * 0.4} ${s.headY + s.headR * 0.38} Q 0 ${s.headY + s.headR * 0.72} ${s.headR * 0.4} ${s.headY + s.headR * 0.38}`}
-        fill="none"
-        stroke={INK}
-        strokeWidth={sw}
-        strokeLinecap="round"
-      />
+      <circle cx={0} cy={s.headY} r={R} fill={skin} stroke={INK} strokeWidth={lw} />
+      <Hair s={s} look={look} trim={trim} />
+      <Face s={s} look={look} pose={pose} />
     </g>
   );
 }
@@ -308,9 +366,9 @@ export function Avatar(
   props: Parameters<typeof Figure>[0] & { className?: string; label: string },
 ) {
   const s = shape(props.body);
-  const top = -s.H - 2;
-  const h = s.hipY - top - s.H * 0.08;
-  const w = h * 0.9;
+  const top = -s.H - s.R * 0.45;
+  const h = s.y1 - top;
+  const w = h;
   return (
     <svg
       viewBox={`${-w / 2} ${top} ${w} ${h}`}
