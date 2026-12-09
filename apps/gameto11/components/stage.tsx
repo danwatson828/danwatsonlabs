@@ -16,6 +16,7 @@ import { choreograph, type Motion } from "@/lib/moves";
 import { Figure, shape, type Pose } from "./caricature";
 
 export interface StagePlayer {
+  slug: string;
   name: string;
   body: { heightIn: number; weightLb: number; wingspanIn: number; vertical: number };
   look: Look;

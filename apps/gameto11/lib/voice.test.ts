@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickVoice, sayMs } from "./voice";
+import { pickVoice, sayMs, trim } from "./voice";
 
 const v = (name: string, lang = "en-US", localService = true) =>
   ({ name, lang, localService }) as SpeechSynthesisVoice;
@@ -33,5 +33,16 @@ describe("Gus's voice", () => {
 
   it("still speaks when only a female voice exists", () => {
     expect(pickVoice([v("Samantha")])!.name).toBe("Samantha");
+  });
+});
+
+describe("trimming a clip", () => {
+  it("finds where the sound starts and stops", () => {
+    const data = new Float32Array(1000);
+    data.fill(0.5, 200, 700);
+    const t = trim(data, 1000);
+    expect(t.from).toBeCloseTo(0.19);
+    expect(t.to).toBeCloseTo(0.729);
+    expect(t.peak).toBe(0.5);
   });
 });

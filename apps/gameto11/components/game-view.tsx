@@ -9,13 +9,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
-import { callout } from "@/lib/callouts";
+import { callClips, calloutParts, callText } from "@/lib/callouts";
 import { lineSoFar, pickHighlights, REEL_LENGTH, startsAtTop, timeline } from "@/lib/highlights";
 import type { Kit } from "@/lib/colors";
 import { crowdLevel, cuesFor } from "@/lib/sound-cues";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useSound } from "@/lib/use-sound";
-import { hush, say } from "@/lib/voice";
+import { hush, preloadClips, say } from "@/lib/voice";
 import { Scoreboard } from "./scoreboard";
 import { Stage, type StagePlayer } from "./stage";
 
@@ -74,10 +74,23 @@ export function GameView({
   const ms = base / speed / (reduced ? 1.5 : 1);
 
   // Gus calls each highlight as it lands, and finishes before the next one starts.
-  const call = useMemo(
-    () => (!tick && phase === 2 ? callout(beat, names, hops) : null),
-    [beat, tick, phase, names, hops],
+  const slugs = useMemo(() => ({ a: players.a.slug, b: players.b.slug }), [players]);
+  const parts = useMemo(
+    () => (!tick && phase === 2 ? calloutParts(beat, hops) : null),
+    [beat, tick, phase, hops],
   );
+  const call = useMemo(() => parts && callText(parts, names), [parts, names]);
+  const clips = useMemo(() => parts && callClips(parts, slugs), [parts, slugs]);
+  // Every clip this game's calls need, loaded while the first plays run.
+  useEffect(() => {
+    if (!audio.voice) return;
+    preloadClips(
+      reel.flatMap((h) => {
+        const p = calloutParts(h, hops);
+        return p ? callClips(p, slugs) : [];
+      }),
+    );
+  }, [audio.voice, reel, hops, slugs]);
   const talking = audio.voice && playing && call !== null && spokeAt !== step;
 
   // The step's clock starts when it appears (or play resumes), so Gus's call and the hold run
@@ -165,14 +178,14 @@ export function GameView({
   useEffect(() => {
     if (!talking || !call) return;
     let live = true;
-    void say(call, speed === 2, {
+    void say({ text: call, clips }, speed === 2, {
       onStart: () => arena?.duck(true),
       onEnd: () => arena?.duck(false),
     }).then(() => live && setSpokeAt(step));
     return () => {
       live = false;
     };
-  }, [talking, call, step, speed, arena]);
+  }, [talking, call, clips, step, speed, arena]);
   useEffect(() => {
     if (playing && audio.voice) return;
     hush();
