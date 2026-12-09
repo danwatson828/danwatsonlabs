@@ -110,6 +110,29 @@ function Hair({ s, look, trim }: { s: Shape; look: Look; trim: string }) {
         )),
       );
       break;
+    case "braids": {
+      // Cornrows: a close cap with rows running front to back.
+      parts.push(<path key="h" d={cap(0.5)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />);
+      for (const h of [0.62, 0.76, 0.9]) {
+        const x = R * Math.sqrt(1 - h * h) * 0.92;
+        parts.push(
+          <path
+            key={h}
+            d={`M ${-x} ${y - R * h} Q 0 ${y - R * (h + 0.12)} ${x} ${y - R * h}`}
+            fill="none"
+            stroke={INK}
+            strokeWidth={s.H * 0.008}
+          />,
+        );
+      }
+      break;
+    }
+    case "dreads":
+      parts.push(<path key="h" d={cap(0.4)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />);
+      break; // the locs hang behind the head
+    case "long":
+      parts.push(<path key="h" d={cap(0.3)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />);
+      break; // the rest falls behind the head
     case "afro":
       break; // drawn behind the head
   }
@@ -180,9 +203,19 @@ function Face({ s, look, pose }: { s: Shape; look: Look; pose: Pose }) {
         strokeLinecap="round"
       />
     );
+  // A full beard: along the jaw and round the chin, under the mouth.
+  const beard = look.extras.includes("beard") && (
+    <path
+      d={`M ${R * 0.94} ${y + R * 0.34} A ${R} ${R} 0 0 1 ${-R * 0.9} ${y + R * 0.42} L ${-R * 0.55} ${y + R * 0.36} Q ${mx} ${y + R * 0.95} ${R * 0.62} ${y + R * 0.36} Z`}
+      fill={hairVar(look)}
+      stroke={INK}
+      strokeWidth={lw * 0.7}
+    />
+  );
   return (
     <>
       {eyes}
+      {beard}
       {mouth}
       {look.extras.includes("goggles") && (
         <g fill="none" stroke={INK} strokeWidth={lw * 2}>
@@ -336,6 +369,32 @@ export function Figure({
       )}
       {arm(1, front)}
       {/* head */}
+      {look.hair === "long" && (
+        <rect
+          x={-R * 1.12}
+          y={s.headY - R * 1.05}
+          width={R * 1.42}
+          height={R * 2.05}
+          rx={R * 0.5}
+          fill={hairVar(look)}
+          stroke={INK}
+          strokeWidth={lw}
+        />
+      )}
+      {look.hair === "dreads" &&
+        [-1.14, -0.92, -0.7, -0.48, -0.26].map((x, i) => (
+          <rect
+            key={x}
+            x={x * R}
+            y={s.headY - R * 0.75}
+            width={R * 0.21}
+            height={R * (2.05 - i * 0.14)}
+            rx={R * 0.1}
+            fill={hairVar(look)}
+            stroke={INK}
+            strokeWidth={lw * 0.8}
+          />
+        ))}
       {look.hair === "afro" && (
         <circle
           cx={0}
