@@ -1,20 +1,75 @@
 "use client";
-/** The warm-up: each bar is a real stage of the work, filled by the engine's own progress. */
+/**
+ * The warm-up: each bar is a real stage of the work, filled by the engine's own progress. The
+ * bars fill one after another, each taking at least a moment even when the numbers are quick,
+ * so the intro plays in order: warm-up, then the tale of the tape, then the check.
+ */
+import { useEffect, useRef, useState } from "react";
 import { STAGES, type Stage } from "@/lib/messages";
+
+/** The least time a bar takes to fill. */
+const BAR_MS = 600;
 
 export function WarmUp({
   progress,
   names,
+  reduced,
+  onShown,
+  onSkip,
 }: {
   progress: Record<Stage, number>;
   names: { a: string; b: string };
+  reduced: boolean;
+  /** Called once every bar is full. */
+  onShown: () => void;
+  onSkip: () => void;
 }) {
-  const current = STAGES.find((s) => progress[s.id] < 1) ?? STAGES[STAGES.length - 1]!;
+  const real = useRef(progress);
+  useEffect(() => {
+    real.current = progress;
+  }, [progress]);
+  const told = useRef(false);
+  const [shown, setShown] = useState<Record<Stage, number>>(
+    () => Object.fromEntries(STAGES.map((s) => [s.id, 0])) as Record<Stage, number>,
+  );
+  useEffect(() => {
+    let last = performance.now();
+    const t = setInterval(() => {
+      const now = performance.now();
+      const step = reduced ? 1 : (now - last) / BAR_MS;
+      last = now;
+      setShown((s) => {
+        // Only the first bar that isn't full moves, toward where the engine really is.
+        const at = STAGES.find((x) => s[x.id] < 1);
+        if (!at) return s;
+        return { ...s, [at.id]: Math.min(real.current[at.id], s[at.id] + step) };
+      });
+    }, 40);
+    return () => clearInterval(t);
+  }, [reduced]);
+  const done = STAGES.every((s) => shown[s.id] >= 1);
+  useEffect(() => {
+    if (done && !told.current) {
+      told.current = true;
+      onShown();
+    }
+  }, [done, onShown]);
+
+  const current = STAGES.find((s) => shown[s.id] < 1) ?? STAGES[STAGES.length - 1]!;
   return (
     <section aria-labelledby="warmup" className="cel mx-auto max-w-md p-4">
-      <h2 id="warmup" className="font-display text-title text-ink">
-        Warming up
-      </h2>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="warmup" className="font-display text-title text-ink">
+          Warming up
+        </h2>
+        <button
+          type="button"
+          onClick={onSkip}
+          className="text-sm font-bold text-muted-foreground underline underline-offset-2 hover:text-ink"
+        >
+          Skip intro
+        </button>
+      </div>
       <p className="mt-1 text-sm">
         {names.a} and {names.b} get loose while the numbers run.
       </p>
@@ -23,7 +78,7 @@ export function WarmUp({
       </p>
       <ol className="mt-4 space-y-3">
         {STAGES.map((s) => {
-          const p = progress[s.id];
+          const p = shown[s.id];
           return (
             <li key={s.id}>
               <div className="flex items-baseline justify-between gap-2">
@@ -40,10 +95,7 @@ export function WarmUp({
                 aria-valuenow={Math.round(p * 100)}
                 className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-slot"
               >
-                <div
-                  className="h-full bg-hot transition-[width] duration-300 ease-out"
-                  style={{ width: `${p * 100}%` }}
-                />
+                <div className="h-full bg-hot" style={{ width: `${p * 100}%` }} />
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground">{s.detail}</p>
             </li>
@@ -51,5 +103,21 @@ export function WarmUp({
         })}
       </ol>
     </section>
+  );
+}
+
+/** "Check up!": the ball is checked, and the game starts. */
+export function CheckUp({ reduced }: { reduced: boolean }) {
+  return (
+    <div
+      role="status"
+      className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-ink/50 px-6"
+    >
+      <p
+        className={`cel bg-board px-8 py-5 text-center font-display text-hero tracking-wide text-board-text [-webkit-text-stroke:2px_var(--ink)] ${reduced ? "" : "animate-check-up"}`}
+      >
+        Check up!
+      </p>
+    </div>
   );
 }

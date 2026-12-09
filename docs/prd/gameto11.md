@@ -55,7 +55,7 @@ Era badges label each player card and work as a search filter. They follow real 
    - **Shootaround:** rerunning them with one factor evened out at a time, for the "why".
    - **Film study:** rerunning them with the uncertain stats redrawn, for the data range.
 
-   Taking a few seconds is fine if the answer is better. The warm-up is part of the show.
+   Taking a few seconds is fine if the answer is better. The warm-up is part of the show, and it plays in order: the warm-up bars fill one after another, the tale of the tape comes up one row at a time (the page follows it down), then "Check up!" pops up and the game starts. "Skip intro" jumps to the check.
 
 4. **The game.** The first player picked starts with the ball. A half-court animation, the play-by-play under it, the scoreboard on top. Play at 1x or 2x, or skip to the end. With reduced motion turned on, it's text play-by-play and the scoreboard.
 5. **The result, takeaway first.** "Jordan wins 11–8, and would win 63 of 100. Quickness is the difference." Under it:
@@ -75,7 +75,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - How: his curated profile is elite. His athletic ratings are 99, and a skill boost of 4.5 standard deviations is added to every skill rating. The model spec has the details ([section 5](../gameto11/model-spec.md#scalabrine)).
 - His measured stats stay as measured in the export. The boost is a separate curated field (`skillBoost`), so every number still says where it came from.
 - Calibration target C7: he wins at least 90% against every featured player. Shaq, the hardest matchup, is about 92%.
-- Nothing on screen gives it away. He isn't starred or listed with the legends: search and "Surprise me" treat him like any other player. His tale of the tape shows his own numbers: box-score skills as measured, and the athleticism the export estimates for any player his size and stats (an `onCard` field the engine never reads). The joke is the result, not the card.
+- Nothing on screen gives it away. He isn't starred or listed with the legends: search and "Surprise me" treat him like any other player. On the tale of the tape every one of his numbers is a shimmering question mark, and no row gives either player the edge: nobody can measure him. The joke lands in the result.
 - Scalabrine against Scalabrine is a fair fight.
 
 ## v1 scope

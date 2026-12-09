@@ -1,5 +1,5 @@
 /** Tale of the tape: both players drawn to the same scale, measurements underneath. */
-import type { BodyField } from "@dwl/gameto11-engine";
+import type { AnimationEvent } from "react";
 import type { Kit } from "@/lib/colors";
 import type { Look } from "@/lib/looks";
 import { feetInches } from "@/lib/format";
@@ -15,19 +15,25 @@ type Row = {
 
 const score = (v: number) => String(Math.round(v));
 
-/** The rating the card shows: the profile's own, unless the export gives the card another. */
-const onCard = (p: Pick, f: BodyField) => p.profile.onCard?.[f] ?? p.profile.body[f];
+/**
+ * Some players can't be measured. Their numbers show as a shimmering question mark: nobody
+ * knows, and the game will find out.
+ */
+const mystery = (p: Pick) => p.profile.skillBoost !== undefined;
+
+/** How long each row of the tape takes to come up when it's revealed one at a time. */
+export const ROW_MS = 230;
 
 const BODY: Row[] = [
   { label: "Height", get: (p) => p.profile.body.heightIn, show: feetInches },
   { label: "Weight", get: (p) => p.profile.body.weightLb, show: (v) => `${Math.round(v)} lb` },
   { label: "Wingspan", get: (p) => p.profile.body.wingspanIn, show: feetInches },
   { label: "Standing reach", get: (p) => p.profile.body.standingReachIn, show: feetInches },
-  { label: "Speed", get: (p) => onCard(p, "firstStep"), show: score },
-  { label: "Agility", get: (p) => onCard(p, "lateralQuickness"), show: score },
-  { label: "Bounce", get: (p) => onCard(p, "vertical"), show: score },
-  { label: "Strength", get: (p) => onCard(p, "strength"), show: score },
-  { label: "Handle", get: (p) => onCard(p, "handle"), show: score },
+  { label: "Speed", get: (p) => p.profile.body.firstStep, show: score },
+  { label: "Agility", get: (p) => p.profile.body.lateralQuickness, show: score },
+  { label: "Bounce", get: (p) => p.profile.body.vertical, show: score },
+  { label: "Strength", get: (p) => p.profile.body.strength, show: score },
+  { label: "Handle", get: (p) => p.profile.body.handle, show: score },
 ];
 
 /** Game skills from box scores, as a percentile of the player&apos;s own era. */
@@ -44,13 +50,21 @@ function Value({
   show,
   edge,
   align,
+  unknown,
 }: {
   v: number;
   src: string;
   show: (v: number) => string;
   edge: boolean;
   align: "left" | "right";
+  unknown: boolean;
 }) {
+  if (unknown)
+    return (
+      <span className="mystery" title="Nobody knows">
+        ?
+      </span>
+    );
   return (
     <span
       className={`tabular-nums ${align === "right" ? "text-right" : "text-left"} ${edge ? "font-extrabold text-ink" : "text-body"}`}
@@ -84,13 +98,44 @@ export function TaleOfTape({
   kits,
   names,
   looks,
+  reveal,
+  onRevealed,
 }: {
   a: Pick;
   b: Pick;
   kits: [Kit, Kit];
   names: { a: string; b: string };
   looks: [Look, Look];
+  /**
+   * For the intro: rows wait hidden (false), then come up one at a time (true), and the page
+   * follows them down. Left out, the whole tape shows at once.
+   */
+  reveal?: boolean;
+  /** Called once the last row is up. */
+  onRevealed?: () => void;
 }) {
+  const ua = mystery(a);
+  const ub = mystery(b);
+  // Each row of the table, headers included, in order: the nth comes up n steps in.
+  let n = 0;
+  const last = GROUPS.reduce((k, g) => k + g.rows.length + 1, 0) - 1;
+  const row = (base: string) => {
+    const i = n++;
+    if (reveal === undefined) return { className: base };
+    if (!reveal) return { className: `${base} opacity-0` };
+    // Only the row's own animation counts: the question marks inside it shimmer too.
+    const own = (e: AnimationEvent<HTMLTableRowElement>) => e.target === e.currentTarget;
+    return {
+      className: `${base} tape-row`,
+      style: { animationDelay: `${i * ROW_MS}ms` },
+      onAnimationStart: (e: AnimationEvent<HTMLTableRowElement>) => {
+        if (own(e)) e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      },
+      onAnimationEnd: (e: AnimationEvent<HTMLTableRowElement>) => {
+        if (own(e) && i === last) onRevealed?.();
+      },
+    };
+  };
   const sa = shape({
     heightIn: a.profile.body.heightIn.v,
     weightLb: a.profile.body.weightLb.v,
@@ -120,7 +165,7 @@ export function TaleOfTape({
         viewBox={`${left} ${-top} ${right - left} ${top + 3}`}
         className="mx-auto block h-64 w-full max-w-md sm:h-80"
         role="img"
-        aria-label={`${a.profile.name}, ${feetInches(sa.H)}, and ${b.profile.name}, ${feetInches(sb.H)}, drawn to scale.`}
+        aria-label={`${a.profile.name}${ua ? "" : `, ${feetInches(sa.H)}`}, and ${b.profile.name}${ub ? "" : `, ${feetInches(sb.H)}`}, drawn to scale.`}
       >
         <rect x={left} y={-0.5} width={right - left} height={4} fill="var(--court-wood)" />
         {ticks.map((t) => (
@@ -205,7 +250,7 @@ export function TaleOfTape({
         </thead>
         {GROUPS.map((g) => (
           <tbody key={g.title}>
-            <tr className="border-t-2 border-ink bg-board">
+            <tr {...row("border-t-2 border-ink bg-board")}>
               <th
                 scope="colgroup"
                 colSpan={3}
@@ -217,11 +262,18 @@ export function TaleOfTape({
             {g.rows.map((r) => {
               const va = r.get(a);
               const vb = r.get(b);
-              const same = r.show(va.v) === r.show(vb.v);
+              // Against a question mark, nobody has the edge.
+              const same = ua || ub || r.show(va.v) === r.show(vb.v);
               return (
-                <tr key={r.label} className="border-t border-line">
+                <tr key={r.label} {...row("border-t border-line")}>
                   <td className="px-3 py-1.5">
-                    <Value {...va} show={r.show} edge={!same && va.v > vb.v} align="left" />
+                    <Value
+                      {...va}
+                      show={r.show}
+                      edge={!same && va.v > vb.v}
+                      align="left"
+                      unknown={ua}
+                    />
                   </td>
                   <th
                     scope="row"
@@ -230,7 +282,13 @@ export function TaleOfTape({
                     {r.label}
                   </th>
                   <td className="px-3 py-1.5 text-right">
-                    <Value {...vb} show={r.show} edge={!same && vb.v > va.v} align="right" />
+                    <Value
+                      {...vb}
+                      show={r.show}
+                      edge={!same && vb.v > va.v}
+                      align="right"
+                      unknown={ub}
+                    />
                   </td>
                 </tr>
               );
