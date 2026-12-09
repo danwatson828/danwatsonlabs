@@ -1,0 +1,275 @@
+/**
+ * The arena, synthesized with the Web Audio API: a crowd that hums under the game and a few
+ * sounds for the plays. Nothing is recorded or downloaded, so there is nothing to license and
+ * nothing to load. Browsers only allow sound after the user has interacted with the page, so
+ * the arena starts suspended until `resume` is called from a click.
+ */
+import type { Cue } from "./sound-cues";
+
+const MASTER = 0.5;
+
+/** A fixed noise source. The UI has no randomness (model spec, section 9), even in its hiss. */
+function noiseSource(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export class Arena {
+  private ctx: AudioContext;
+  private master: GainNode;
+  private crowd: GainNode;
+  private noise: AudioBuffer;
+  private bed: AudioBufferSourceNode | null = null;
+  private offset = noiseSource(11);
+
+  constructor() {
+    this.ctx = new AudioContext();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = MASTER;
+    this.master.connect(this.ctx.destination);
+    this.crowd = this.ctx.createGain();
+    this.crowd.gain.value = 0;
+    this.crowd.connect(this.master);
+    this.noise = this.makeNoise(2);
+  }
+
+  get running(): boolean {
+    return this.ctx.state === "running";
+  }
+
+  async resume(): Promise<boolean> {
+    if (this.ctx.state !== "running") await this.ctx.resume().catch(() => undefined);
+    return this.running;
+  }
+
+  async suspend(): Promise<void> {
+    if (this.ctx.state === "running") await this.ctx.suspend().catch(() => undefined);
+  }
+
+  /** The crowd's hum under the game: filtered noise, two bands, a slow swell. */
+  startCrowd(level: number): void {
+    if (!this.bed) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+      src.loop = true;
+      const murmur = this.band(500, 0.7);
+      const rumble = this.ctx.createBiquadFilter();
+      rumble.type = "lowpass";
+      rumble.frequency.value = 220;
+      const swell = this.ctx.createGain();
+      swell.gain.value = 0.8;
+      const lfo = this.ctx.createOscillator();
+      const depth = this.ctx.createGain();
+      lfo.frequency.value = 0.13;
+      depth.gain.value = 0.2;
+      lfo.connect(depth).connect(swell.gain);
+      src.connect(murmur).connect(swell);
+      src.connect(rumble).connect(swell);
+      swell.connect(this.crowd);
+      src.start();
+      lfo.start();
+      this.bed = src;
+    }
+    this.setCrowd(level);
+  }
+
+  setCrowd(level: number): void {
+    const t = this.ctx.currentTime;
+    this.crowd.gain.cancelScheduledValues(t);
+    this.crowd.gain.setTargetAtTime(0.05 + 0.1 * level, t, 0.6);
+  }
+
+  stopCrowd(): void {
+    const t = this.ctx.currentTime;
+    this.crowd.gain.setTargetAtTime(0, t, 0.3);
+    const bed = this.bed;
+    this.bed = null;
+    if (bed) setTimeout(() => bed.stop(), 1500);
+  }
+
+  close(): void {
+    this.bed?.stop();
+    void this.ctx.close().catch(() => undefined);
+  }
+
+  play(cues: readonly Cue[]): void {
+    if (!this.running) return;
+    let dribbles = 0;
+    for (const c of cues) {
+      if (c === "dribble") this.dribble(0.12 + 0.28 * dribbles++);
+      else this[c](0);
+    }
+  }
+
+  // --- The sounds. Each starts `delay` seconds from now. ------------------------------------
+
+  private dribble(delay: number) {
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    const g = this.env(t, 0.005, 0.09, 0.5);
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(55, t + 0.08);
+    o.connect(g);
+    o.start(t);
+    o.stop(t + 0.12);
+    this.burst(t, 0.03, 0.15, this.lowpass(900));
+  }
+
+  private bounce(delay: number) {
+    this.dribble(delay);
+  }
+
+  private swish(delay: number) {
+    const t = this.ctx.currentTime + delay + 0.05;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 3500;
+    this.burst(t, 0.28, 0.35, hp, 0.04);
+  }
+
+  private rim(delay: number) {
+    const t = this.ctx.currentTime + delay + 0.05;
+    for (const [f, v] of [
+      [520, 0.25],
+      [1245, 0.18],
+      [1980, 0.12],
+    ] as const) {
+      const o = this.ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = f;
+      o.connect(this.env(t, 0.002, 0.45, v));
+      o.start(t);
+      o.stop(t + 0.5);
+    }
+    this.burst(t, 0.02, 0.3, this.band(2500, 1));
+  }
+
+  private block(delay: number) {
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
+    o.connect(this.env(t, 0.003, 0.18, 0.6));
+    o.start(t);
+    o.stop(t + 0.2);
+    this.burst(t, 0.06, 0.4, this.lowpass(1200));
+  }
+
+  private whistle(delay: number) {
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator();
+    const trill = this.ctx.createOscillator();
+    const depth = this.ctx.createGain();
+    o.frequency.value = 2900;
+    trill.frequency.value = 28;
+    depth.gain.value = 90;
+    trill.connect(depth).connect(o.frequency);
+    o.connect(this.env(t, 0.01, 0.45, 0.12, 0.3));
+    o.start(t);
+    trill.start(t);
+    o.stop(t + 0.5);
+    trill.stop(t + 0.5);
+  }
+
+  private cheer(delay: number) {
+    this.crowdBurst(delay, 0.35, 1.1, 1100);
+  }
+
+  private roar(delay: number) {
+    this.crowdBurst(delay, 0.6, 2.2, 1200);
+  }
+
+  private ooh(delay: number) {
+    this.crowdBurst(delay, 0.3, 0.9, 650);
+  }
+
+  private groan(delay: number) {
+    this.crowdBurst(delay, 0.18, 0.8, 380);
+  }
+
+  private buzzer(delay: number) {
+    const t = this.ctx.currentTime + delay;
+    const lp = this.lowpass(1600);
+    lp.connect(this.env(t, 0.01, 0.9, 0.18, 0.75));
+    for (const f of [196, 198.5]) {
+      const o = this.ctx.createOscillator();
+      o.type = "square";
+      o.frequency.value = f;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + 1);
+    }
+  }
+
+  // --- Building blocks. ----------------------------------------------------------------------
+
+  /** Noise through a filter, as a crowd: rises, holds a moment, falls away. */
+  private crowdBurst(delay: number, level: number, length: number, center: number) {
+    const t = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + 0.15);
+    g.gain.setTargetAtTime(0, t + 0.15 + length * 0.3, length / 3);
+    src.connect(this.band(center, 0.6)).connect(g).connect(this.master);
+    src.start(t, this.offset() * 1.5);
+    src.stop(t + length + 1);
+  }
+
+  /** A short burst of noise through `filter`, with a quick attack. */
+  private burst(t: number, length: number, level: number, filter: AudioNode, attack = 0.002) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.connect(filter).connect(this.env(t, attack, length, level));
+    src.start(t, this.offset() * 1.5);
+    src.stop(t + length + 0.1);
+  }
+
+  /** A gain envelope into the master: attack, then decay to silence over `length`. */
+  private env(t: number, attack: number, length: number, level: number, hold = 0): GainNode {
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + attack);
+    g.gain.setValueAtTime(level, t + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + length);
+    g.connect(this.master);
+    return g;
+  }
+
+  private band(freq: number, q: number): BiquadFilterNode {
+    const f = this.ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = freq;
+    f.Q.value = q;
+    return f;
+  }
+
+  private lowpass(freq: number): BiquadFilterNode {
+    const f = this.ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = freq;
+    return f;
+  }
+
+  /** Brown-ish noise: white noise, smoothed, so the crowd sounds warm instead of hissing. */
+  private makeNoise(seconds: number): AudioBuffer {
+    const n = this.ctx.sampleRate * seconds;
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    const r = noiseSource(7);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const white = r() * 2 - 1;
+      last = (last + 0.04 * white) / 1.04;
+      d[i] = last * 3.5 + white * 0.15;
+    }
+    return buf;
+  }
+}

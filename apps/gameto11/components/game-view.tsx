@@ -1,13 +1,17 @@
 "use client";
 /**
  * The game on screen. Everything here reads the event log through its beats: the court, the
- * scoreboard and Gus Glass's play-by-play. No randomness; the same link plays the same game.
+ * scoreboard, the arena's sounds and Gus Glass's play-by-play, read aloud when the voice is on.
+ * No randomness; the same link plays (and sounds) the same game.
  */
 import { useEffect, useMemo, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
 import type { Kit } from "@/lib/colors";
+import { crowdLevel, cuesFor } from "@/lib/sound-cues";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useSound } from "@/lib/use-sound";
+import { hush, say } from "@/lib/voice";
 import { Scoreboard } from "./scoreboard";
 import { Stage, type StagePlayer } from "./stage";
 
@@ -35,6 +39,9 @@ export function GameView({
   const [step, setStep] = useState(0);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [playing, setPlaying] = useState(true);
+  const [spokeAt, setSpokeAt] = useState(-1);
+  const audio = useSound();
+  const { arena } = audio;
 
   const bi = Math.min(Math.floor(step / 3), beats.length - 1);
   const phase = step % 3;
@@ -42,15 +49,19 @@ export function GameView({
   const isEnd = beat.kind === "end";
   const ms = (isEnd ? END_MS : PHASE_MS)[phase]! / speed / (reduced ? 1.5 : 1);
 
+  // Gus finishes his line before the next play starts.
+  const line = phase === 2 ? beat.line.text : null;
+  const talking = audio.voice && playing && line !== null && spokeAt !== step;
+
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || talking) return;
     if (step >= total - 1) {
       const t = setTimeout(onDone, 900 / speed);
       return () => clearTimeout(t);
     }
     const t = setTimeout(() => setStep((s) => s + 1), ms);
     return () => clearTimeout(t);
-  }, [step, playing, ms, total, onDone, speed]);
+  }, [step, playing, talking, ms, total, onDone, speed]);
 
   const shown = beats.slice(0, phase === 2 ? bi + 1 : bi);
   const score: [number, number] = shown.length ? shown[shown.length - 1]!.score : [0, 0];
@@ -58,6 +69,35 @@ export function GameView({
   const lastLine = shown[shown.length - 1]?.line.text ?? "";
   const tags = beat.line && log.events[beat.line.i]?.tags;
   const note = phase === 2 && tags?.includes("gamePoint") && !isEnd ? "GAME POINT" : undefined;
+
+  // The arena: a crowd under the whole game, louder late and close, and a sound for each play.
+  const [sa, sb] = score;
+  useEffect(() => {
+    if (!arena) return;
+    arena.startCrowd(crowdLevel([sa, sb]));
+  }, [arena, sa, sb]);
+  useEffect(() => () => arena?.stopCrowd(), [arena]);
+  useEffect(() => {
+    if (arena && playing) arena.play(cuesFor(beat, phase, tags ?? []));
+    // Each step sounds once; the beat, phase and tags all follow from it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, arena]);
+  useEffect(() => {
+    if (!arena) return;
+    if (playing) void arena.resume();
+    else void arena.suspend();
+  }, [arena, playing]);
+
+  // Gus, out loud: his line is read as it appears.
+  useEffect(() => {
+    if (!talking || !line) return;
+    let live = true;
+    void say(line, speed === 2).then(() => live && setSpokeAt(step));
+    return () => {
+      live = false;
+      hush();
+    };
+  }, [talking, line, step, speed]);
 
   return (
     <section aria-label="The game" className="space-y-3">
@@ -89,6 +129,22 @@ export function GameView({
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={audio.toggleSound}
+          aria-pressed={audio.sound && !audio.blocked}
+          className="btn-ghost"
+        >
+          {audio.blocked ? "Tap for sound" : audio.sound ? "Sound on" : "Sound off"}
+        </button>
+        <button
+          type="button"
+          onClick={audio.toggleVoice}
+          aria-pressed={audio.voice}
+          className="btn-ghost"
+        >
+          {audio.voice ? "Gus on" : "Gus off"}
+        </button>
         <button type="button" onClick={onDone} className="btn-ghost ml-auto">
           Skip to the end
         </button>
