@@ -1,0 +1,99 @@
+/**
+ * The pipeline's player files (data/gameto11/players/<slug>.json, written by
+ * pipelines/nba/gameto11_export.py) and the mapping to the engine's Profile.
+ */
+import type {
+  BodyField,
+  ChosenMove,
+  Confidence,
+  Field,
+  Profile,
+  RatingField,
+  Ratings,
+  Window,
+} from "./types";
+
+interface Value {
+  v: number;
+  sd?: number;
+  src: string;
+  note?: string;
+}
+
+interface Rating {
+  z: number;
+  sd: number;
+  w: number;
+  src: string;
+}
+
+export interface ExportedWindow {
+  seasons: [number, number];
+  era: string;
+  team: { franchise: string; name: string; colors: [string, string] | null; note?: string } | null;
+  ratings: Record<RatingField, Rating>;
+  coverage: Record<string, number>;
+  confidence: Confidence;
+}
+
+export interface ExportedProfile {
+  slug: string;
+  aliases: string[];
+  dbPlayerId: number;
+  name: string;
+  years: [number, number];
+  position: string;
+  featured: boolean;
+  body: Record<BodyField, Value>;
+  jerseyNumber: { v: string; src: string } | null;
+  teams: { franchise: string; seasons: [number, number]; games: number }[];
+  peak: ExportedWindow;
+  career: ExportedWindow;
+  shotMix: { rim: number; post: number; floater: number; mid: number; three: number; src: string };
+  signatureMoves: { move: ChosenMove; label: string }[];
+  allDefense: { v: number; src: string };
+  dpoy: { v: number; src: string };
+  scalabrineFactor: number;
+  asOf: string;
+}
+
+/** One entry of data/gameto11/index.json, for search. */
+export interface IndexEntry {
+  slug: string;
+  aliases: string[];
+  name: string;
+  years: [number, number];
+  position: string;
+  teams: string[];
+  featured: boolean;
+  confidence: Confidence;
+}
+
+/** The engine's view of one player in one window. */
+export function fromExport(p: ExportedProfile, window: Window): Profile {
+  const w = p[window];
+  const body = {} as Profile["body"];
+  const ratings = {} as Ratings;
+  const sd: Partial<Record<Field, number>> = {};
+  for (const [k, val] of Object.entries(p.body) as [BodyField, Value][]) {
+    body[k] = val.v;
+    if (val.sd) sd[k] = val.sd;
+  }
+  for (const [k, r] of Object.entries(w.ratings) as [RatingField, Rating][]) {
+    ratings[k] = r.z;
+    if (r.sd) sd[k] = r.sd;
+  }
+  const { rim, post, floater, mid, three } = p.shotMix;
+  return {
+    slug: p.slug,
+    name: p.name,
+    window,
+    body,
+    ratings,
+    sd,
+    shotMix: { rim, post, floater, mid, three },
+    signatureMoves: p.signatureMoves.map((m) => m.move),
+    scalabrineFactor: p.scalabrineFactor,
+    confidence: w.confidence,
+  };
+}

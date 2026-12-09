@@ -18,3 +18,4 @@ export { GROUPS, evenOut, whyFactors, type GroupId, type Why } from "./why";
 export { matchupConfidence } from "./confidence";
 export { formatLink, linkVersion, parseLink, versionStatus, type Link } from "./links";
 export { LINES, narrate, type Cue, type Line, type Need, type PlayByPlay } from "./commentary";
+export { fromExport, type ExportedProfile, type ExportedWindow, type IndexEntry } from "./exported";
