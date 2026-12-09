@@ -58,4 +58,19 @@ export const projects: Project[] = [
       alt: "The hub's league briefing. Headline: The Spurs are the team to beat: 21% to win the title. Below it, title odds for the top eight teams as bars, beside a grid of all 30 team logos to pick your team from.",
     },
   },
+  {
+    slug: "gameto11",
+    title: "Game to 11",
+    blurb:
+      "Pick any two NBA players from any era and watch them play one-on-one to 11 as paper-cutout cartoons. Every possession is simulated from 80 years of box scores, with each player rated against his own era. The result says who wins 100 games and why, and every check against real stats is published.",
+    githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gameto11",
+    liveUrl: "https://gameto11.danwatsonlabs.com",
+    status: "live",
+    tags: ["Sports tech", "Simulation", "Explainable model"],
+    screenshotCaption: ["Screenshot: Game to 11"],
+    screenshot: {
+      src: "/game-to-11.png",
+      alt: "A game in progress: Shaq leads Curry 3–0. In a cartoon gym, a paper-cutout Shaq celebrates under the hoop with the ball in the net and a burst reading +1 MONEY!, while a much smaller Curry frowns beside him.",
+    },
+  },
 ];
