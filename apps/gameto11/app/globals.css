@@ -111,6 +111,20 @@
   }
 }
 
+/* A fan in the stands on a big play (components/stage.tsx): two hard hops, like the cutouts. */
+@keyframes fan-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.fan-cheer {
+  animation: fan-jump 320ms steps(1, end) infinite;
+}
+
 .animate-bounce-in {
   animation: bounce-in 380ms ease-out both;
 }
