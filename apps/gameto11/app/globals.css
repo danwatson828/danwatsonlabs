@@ -351,24 +351,23 @@
   animation: tape-row 200ms steps(3, end) both;
 }
 
-/* A number nobody knows: a question mark that shimmers. */
-@keyframes mystery {
-  to {
-    background-position: 300% 0;
+/* A number nobody knows: a shamrock that sways (Scalabrine, components/tale-of-tape.tsx). */
+@keyframes shamrock {
+  0%,
+  100% {
+    rotate: -10deg;
+  }
+  50% {
+    rotate: 10deg;
   }
 }
-.mystery {
+.shamrock {
   display: inline-block;
-  font-size: 1.15em;
-  font-weight: 900;
-  line-height: 1;
-  color: transparent;
-  background: linear-gradient(90deg, var(--hot), var(--pop), var(--cool), var(--hot)) 0 0 / 300%
-    100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-stroke: 0.5px var(--ink);
-  animation: mystery 2.4s linear infinite;
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: -0.3em;
+  transform-origin: 50% 85%;
+  animation: shamrock 1.8s ease-in-out infinite;
 }
 
 /* "Check up!": the ball goes in, the game starts (components/warm-up.tsx). */
