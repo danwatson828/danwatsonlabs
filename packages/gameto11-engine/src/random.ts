@@ -23,6 +23,9 @@ export const ROLL = {
   /** The data range's two uniforms per uncertain field (key: draw, field and side). */
   drawU1: 10,
   drawU2: 11,
+  /** Each side's game-day form (key: possession 0, attempt = side index). */
+  formU1: 12,
+  formU2: 13,
 } as const;
 
 /** "lowbias32" integer finalizer (Chris Wellons): a well-mixed 32-bit hash step. */

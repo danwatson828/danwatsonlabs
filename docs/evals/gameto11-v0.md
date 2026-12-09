@@ -1,8 +1,32 @@
 # Game to 11 v0: calibration against real box scores
 
-**The takeaway.** Nobody has played recorded 1-on-1 games between NBA players, so the model can't be fitted to the thing it predicts. Instead it's checked against things real box scores do show. Model 0.4.0 passes every required check, and Shaq no longer beats Tatum every time: he wins 83 of 100, down from 99.8. The fix counts each player's size once instead of twice, and adds what box scores can't see: Shaq can't dribble into a move from the check, and a defender can sag off him because he can't shoot. Players who aren't hand-rated, like Tatum, now get athleticism in line with how good they were. It also made shooting skill worth less per point, after a new level check found it was worth two to three times what it is in real games.
+**The takeaway.** Nobody has played recorded 1-on-1 games between NBA players, so the model can't be fitted to the thing it predicts. Instead it's checked against things real box scores do show. Model 0.5.0 passes every required check, and Shaq no longer beats Tatum every time: he wins 75 of 100, down from 99.8. Each player now has a good or bad night, so a star always wins some games. The fix counts each player's size once instead of twice, and adds what box scores can't see: Shaq can't dribble into a move from the check, and a defender can sag off him because he can't shoot. Players who aren't hand-rated, like Tatum, now get athleticism in line with how good they were. It also made shooting skill worth less per point, after a new level check found it was worth two to three times what it is in real games.
 
-Model 0.4.0, data 2026-12-09 export (box scores 1946-47 to 2025-26). Spec: [`docs/gameto11/model-spec.md`](../gameto11/model-spec.md), sections 5 and 6. The 0.3.0 calibration is kept below it for the record.
+Model 0.5.0, data 2026-12-09 export (box scores 1946-47 to 2025-26). Spec: [`docs/gameto11/model-spec.md`](../gameto11/model-spec.md), sections 5 and 6. The 0.4.0 and 0.3.0 calibrations are kept below it for the record.
+
+## Model 0.5.0: every star wins some
+
+**The problem.** The third review: Shaq should beat Tatum only 75% of the time, and a superstar should always win some games. 0.4.0 had Shaq at 83%, and the most lopsided featured matchups near 87–13.
+
+**What changed.** Game-day form. At the start of each game, each player draws one number from a normal with standard deviation 0.6 logits, and it moves every one of his make chances for the whole game. A player who makes half his shots makes about 35% on a cold night and 65% on a hot one (one standard deviation). The draw comes from the game stream, so links still replay exactly. The 0.6 is judgment, set so Shaq against Tatum lands at 75%. Real players do have good and bad nights, and a game to 11 is short enough for one to decide it.
+
+**What it does.** It pulls every matchup toward a coin flip, the lopsided ones most. C1–C5 read the chances before form, so they don't move (table below, 0.4.0 column). Scalabrine's worst featured matchup is 96%. A new check: in every pair of featured players (Tatum included), the underdog wins at least one game in six. The worst is Hakeem against Tatum, 20%.
+
+| Matchup          | 0.4.0 | 0.5.0 |
+| ---------------- | ----: | ----: |
+| Shaq vs Tatum    |   83% |   75% |
+| Jordan vs LeBron |   38% |   42% |
+| Shaq vs Curry    |   44% |   45% |
+| Kareem vs Wilt   |   47% |   47% |
+| Magic vs Bird    |   47% |   49% |
+| Jokic vs Giannis |   29% |   34% |
+| Kobe vs Durant   |   28% |   36% |
+| Hakeem vs Duncan |   76% |   69% |
+| Curry vs Jordan  |   59% |   57% |
+| Shaq vs Durant   |   52% |   51% |
+| Shaq vs Jordan   |   60% |   58% |
+
+**Known gap.** Form is one number for the whole game, on makes only. Real streaks within a game (the hot hand) are left out, as before.
 
 ## Model 0.4.0: Shaq against Tatum
 

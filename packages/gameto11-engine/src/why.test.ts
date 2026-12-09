@@ -8,7 +8,8 @@ describe("factor ablation (model spec, section 8)", () => {
     const slow = makeProfile({ slug: "slow", body: { firstStep: 20, lateralQuickness: 20 } });
     const w = whyFactors(quick, slow, { games: 2_000, seed: 12 });
     expect(w.effects[0]!.group).toBe("quickness");
-    expect(w.effects[0]!.effect).toBeGreaterThan(0.05);
+    // 0.05 before game-day form (0.5.0), which pulls every edge a little toward a coin flip.
+    expect(w.effects[0]!.effect).toBeGreaterThan(0.04);
     for (const e of w.effects.slice(1)) expect(e.effect).toBe(0);
     expect(Math.abs(w.leftover)).toBeLessThan(0.01);
   });
