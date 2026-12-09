@@ -53,7 +53,9 @@ export interface ExportedProfile {
   signatureMoves: { move: ChosenMove; label: string }[];
   allDefense: { v: number; src: string };
   dpoy: { v: number; src: string };
-  scalabrineFactor: number;
+  /** A curated lift, in standard deviations, added to every skill rating (PRD, "Scalabrine").
+   * Absent for everyone else. */
+  skillBoost?: number;
   asOf: string;
 }
 
@@ -79,8 +81,10 @@ export function fromExport(p: ExportedProfile, window: Window): Profile {
     body[k] = val.v;
     if (val.sd) sd[k] = val.sd;
   }
+  const boost = p.skillBoost ?? 0;
   for (const [k, r] of Object.entries(w.ratings) as [RatingField, Rating][]) {
-    ratings[k] = r.z;
+    // Every rating is "higher is better" except fouling, which the boost lowers.
+    ratings[k] = r.z + (k === "foulProne" ? -boost : boost);
     if (r.sd) sd[k] = r.sd;
   }
   const { rim, post, floater, mid, three } = p.shotMix;
@@ -93,7 +97,6 @@ export function fromExport(p: ExportedProfile, window: Window): Profile {
     sd,
     shotMix: { rim, post, floater, mid, three },
     signatureMoves: p.signatureMoves.map((m) => m.move),
-    scalabrineFactor: p.scalabrineFactor,
     confidence: w.confidence,
   };
 }

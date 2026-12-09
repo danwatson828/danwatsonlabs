@@ -1,16 +1,45 @@
 import { describe, expect, it } from "vitest";
+import bill_russellJson from "../../../data/gameto11/players/bill-russell.json";
+import birdJson from "../../../data/gameto11/players/bird.json";
+import curryJson from "../../../data/gameto11/players/curry.json";
+import duncanJson from "../../../data/gameto11/players/duncan.json";
+import durantJson from "../../../data/gameto11/players/durant.json";
+import giannisJson from "../../../data/gameto11/players/giannis.json";
+import hakeemJson from "../../../data/gameto11/players/hakeem.json";
+import jokicJson from "../../../data/gameto11/players/jokic.json";
 import jordanJson from "../../../data/gameto11/players/jordan.json";
+import kareemJson from "../../../data/gameto11/players/kareem.json";
+import kobeJson from "../../../data/gameto11/players/kobe.json";
 import lebronJson from "../../../data/gameto11/players/lebron.json";
+import magicJson from "../../../data/gameto11/players/magic.json";
+import shaqJson from "../../../data/gameto11/players/shaq.json";
+import wiltJson from "../../../data/gameto11/players/wilt.json";
 import scalabrineJson from "../../../data/gameto11/players/scalabrine.json";
 import { fromExport, type ExportedProfile } from "./exported";
+import type { Window } from "./types";
 import { winProbability } from "./winprob";
 
 const FILES: Record<string, unknown> = {
+  "bill-russell": bill_russellJson,
+  bird: birdJson,
+  curry: curryJson,
+  duncan: duncanJson,
+  durant: durantJson,
+  giannis: giannisJson,
+  hakeem: hakeemJson,
+  jokic: jokicJson,
   jordan: jordanJson,
+  kareem: kareemJson,
+  kobe: kobeJson,
   lebron: lebronJson,
+  magic: magicJson,
+  shaq: shaqJson,
+  wilt: wiltJson,
   scalabrine: scalabrineJson,
 };
 const load = (slug: string) => FILES[slug] as ExportedProfile;
+const FEATURED = Object.keys(FILES).filter((s) => s !== "scalabrine");
+const WINDOWS: Window[] = ["peak", "career"];
 
 describe("fromExport", () => {
   it("maps a real export to an engine profile for each window", () => {
@@ -32,9 +61,18 @@ describe("fromExport", () => {
     expect(fromExport(j, "career").ratings.creation).toBe(j.career.ratings.creation.z);
   });
 
-  it("only Scalabrine carries the factor, and real profiles play a game", () => {
-    expect(fromExport(load("scalabrine"), "peak").scalabrineFactor).toBeGreaterThan(0);
-    expect(fromExport(load("jordan"), "peak").scalabrineFactor).toBe(0);
+  it("adds a player's skill boost to every rating, in the good direction", () => {
+    const raw = load("scalabrine");
+    const boost = raw.skillBoost!;
+    expect(boost).toBeGreaterThan(0);
+    const p = fromExport(raw, "peak");
+    expect(p.ratings.three).toBeCloseTo(raw.peak.ratings.three.z + boost, 12);
+    expect(p.ratings.foulProne).toBeCloseTo(raw.peak.ratings.foulProne.z - boost, 12);
+    // Nobody else has one.
+    for (const s of FEATURED) expect(load(s).skillBoost).toBeUndefined();
+  });
+
+  it("real profiles play a game", () => {
     const r = winProbability(
       fromExport(load("jordan"), "peak"),
       fromExport(load("lebron"), "peak"),
@@ -45,5 +83,35 @@ describe("fromExport", () => {
     );
     expect(r.pA).toBeGreaterThan(0);
     expect(r.pA).toBeLessThan(1);
+  });
+});
+
+describe('C7: Scalabrine (PRD, "Scalabrine")', () => {
+  it("wins at least 90% against every featured player, peak and career", () => {
+    const worst: [string, number][] = [];
+    for (const sw of WINDOWS)
+      for (const slug of FEATURED)
+        for (const w of WINDOWS) {
+          const p = winProbability(fromExport(load("scalabrine"), sw), fromExport(load(slug), w), {
+            games: 1_000,
+            seed: 7,
+          }).pA;
+          worst.push([`${sw} vs ${slug} ${w}`, p]);
+        }
+    worst.sort((x, y) => x[1] - y[1]);
+    expect(worst[0]![1], worst[0]![0]).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it("against himself is a fair fight", () => {
+    const s = fromExport(load("scalabrine"), "peak");
+    const p = winProbability(
+      s,
+      { ...s, window: "career" as const, slug: "scalabrine-2" },
+      {
+        games: 4_000,
+        seed: 3,
+      },
+    ).pA;
+    expect(Math.abs(p - 0.5)).toBeLessThan(0.03);
   });
 });

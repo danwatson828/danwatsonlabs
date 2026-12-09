@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_BIG, EXAMPLE_WING, makeProfile } from "./fixtures";
 import { GROUPS, evenOut, whyFactors } from "./why";
-import { winProbability } from "./winprob";
 
 describe("factor ablation (model spec, section 8)", () => {
   it("credits a single difference with nearly the whole edge", () => {
@@ -24,7 +23,6 @@ describe("factor ablation (model spec, section 8)", () => {
       },
     );
     expect(w.effects.find((e) => e.group === "three")!.effect).toBe(0);
-    expect(w.effects.find((e) => e.group === "scalabrine")!.effect).toBe(0);
   });
 
   it("flips sign exactly when the order flips", () => {
@@ -39,21 +37,6 @@ describe("factor ablation (model spec, section 8)", () => {
     expect(w.effects.map((e) => e.group).sort()).toEqual(Object.keys(GROUPS).sort());
     const sizes = w.effects.map((e) => Math.abs(e.effect));
     expect(sizes).toEqual([...sizes].sort((x, y) => y - x));
-  });
-
-  it("evening out the Scalabrine factor gives the plain model exactly", () => {
-    const scal = makeProfile({ slug: "scal", scalabrineFactor: 2.5 });
-    const plainScal = makeProfile({ slug: "scal" });
-    const star = makeProfile({
-      slug: "star",
-      ratings: { finishing: 3, midrange: 3, three: 3, creation: 3 },
-    });
-    const [x, y] = evenOut(scal, star, "scalabrine");
-    expect(winProbability(x, y, { games: 2_000, seed: 4 }).winsA).toBe(
-      winProbability(plainScal, star, { games: 2_000, seed: 4 }).winsA,
-    );
-    const w = whyFactors(scal, star, { games: 2_000, seed: 4 });
-    expect(w.effects.find((e) => e.group === "scalabrine")!.effect).toBeGreaterThan(0.3);
   });
 
   it("keeps bodies possible when evening size", () => {

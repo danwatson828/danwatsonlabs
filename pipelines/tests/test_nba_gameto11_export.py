@@ -152,8 +152,8 @@ def test_curated_file_is_valid():
             assert m["move"] in MOVES and m["label"], name
         for v in c["athletic"].values():
             assert 0 <= v <= 100
-    # Only Scalabrine has the factor (model spec, section 5).
-    assert [n for n, c in curated.items() if c["scalabrineFactor"]] == ["Brian Scalabrine"]
+    # One player has a skill boost (PRD, "Scalabrine").
+    assert [n for n, c in curated.items() if c["skillBoost"]] == ["Brian Scalabrine"]
 
 
 def test_teams_file_is_valid():
@@ -251,7 +251,7 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
             **next(iter(read_curated().values())),
             "slug": "three",
             "aliases": ["p3"],
-            "scalabrineFactor": 0,
+            "skillBoost": 0,
         }
     }
     meta = export(

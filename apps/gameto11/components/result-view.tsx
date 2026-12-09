@@ -13,14 +13,7 @@ import { boxScore } from "@/lib/box";
 import type { Kit } from "@/lib/colors";
 import { CONFIDENCE_LABEL } from "@/lib/data-note";
 import { MOVE_LABELS, pct } from "@/lib/format";
-import {
-  firstBallLine,
-  points,
-  rangeLine,
-  scalabrineSplit,
-  takeaway,
-  topFactors,
-} from "@/lib/scorecard";
+import { firstBallLine, points, rangeLine, takeaway, topFactors } from "@/lib/scorecard";
 import { Court } from "./court";
 
 function Bar({ value, max, color }: { value: number; max: number; color: string }) {
@@ -66,7 +59,6 @@ export function ResultView({
 }) {
   const t = takeaway(names, log.final, wp, why);
   const factors = topFactors(why);
-  const split = scalabrineSplit(why);
   const box = boxScore(log);
   const color = (s: Side) => kits[s === "a" ? 0 : 1].jersey ?? "var(--accent)";
   const max = Math.max(1, ...factors.map((f) => f.points));
@@ -95,12 +87,6 @@ export function ResultView({
           Each edge in points of win probability: how much the odds move when both players are given
           the same value for it.
         </p>
-        {split && (
-          <p className="mt-3 rounded-xl border-2 border-ink bg-pop p-3 font-bold text-ink">
-            The Scalabrine factor: {names[split.factor.favors]} +{points(split.factor.points)}.
-            Everything else: {names[split.rest.favors]} +{points(split.rest.points)}.
-          </p>
-        )}
         <ol className="mt-3 space-y-3">
           {factors.map((f) => (
             <li key={f.group}>

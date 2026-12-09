@@ -19,12 +19,6 @@ const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.m
 const toProb = (x: number, lo: number = PARAMS.probMin): number =>
   clamp(sigmoid(x), lo, PARAMS.probMax);
 
-/**
- * The Scalabrine factor working for the offense. One difference, so equal factors cancel
- * exactly (not just to rounding), and a roll can never be credited to a factor that cancels.
- */
-const netFactor = (o: Profile, d: Profile): number => o.scalabrineFactor - d.scalabrineFactor;
-
 /** How much farther the defender reaches than the shooter, in inches. */
 const reachEdge = (o: Profile, d: Profile): number =>
   d.body.standingReachIn - o.body.standingReachIn;
@@ -59,15 +53,13 @@ const isSignature = (o: Profile, m: Move): boolean =>
   m !== "putback" && o.signatureMoves.includes(m);
 
 /** Step 2: the chance O loses the ball before a move. */
-export function pTurnover(o: Profile, d: Profile, factor = true): number {
+export function pTurnover(o: Profile, d: Profile): number {
   const t = PARAMS.turnover;
-  const s = factor ? netFactor(o, d) : 0;
   return toProb(
     logit(t.base) -
       t.ballSecurity * o.ratings.ballSecurity +
       t.hands * d.ratings.hands -
-      t.quickness * quickEdge(o, d) -
-      PARAMS.scalabrineSide * s,
+      t.quickness * quickEdge(o, d),
   );
 }
 
@@ -129,7 +121,7 @@ export function pBlock(o: Profile, d: Profile, m: Move, l: Level): number {
 }
 
 /** Step 6: the chance an unblocked shot goes in. */
-export function pMake(o: Profile, d: Profile, m: Move, l: Level, factor = true): number {
+export function pMake(o: Profile, d: Profile, m: Move, l: Level): number {
   const k = PARAMS.make;
   let size: number;
   if (m === "drive" || m === "putback") size = -k.rimLeap * leapEdge(o, d);
@@ -145,8 +137,7 @@ export function pMake(o: Profile, d: Profile, m: Move, l: Level, factor = true):
       k.level[l] +
       size +
       (isSignature(o, m) ? k.signature : 0) +
-      (JUMPERS.has(m) ? k.creation * o.ratings.creation : 0) +
-      (factor ? netFactor(o, d) : 0),
+      (JUMPERS.has(m) ? k.creation * o.ratings.creation : 0),
     PARAMS.makeMin,
   );
 }
@@ -160,28 +151,13 @@ export function pFoul(o: Profile, d: Profile, m: Move): number {
 }
 
 /** Step 8: the chance O gets the rebound of its own miss. */
-export function pOffRebound(
-  o: Profile,
-  d: Profile,
-  m: Move,
-  blocked: boolean,
-  factor = true,
-): number {
+export function pOffRebound(o: Profile, d: Profile, m: Move, blocked: boolean): number {
   const r = PARAMS.rebound;
   return toProb(
     logit(blocked ? r.blocked : r.base[m]) +
       r.skill * (o.ratings.offReb - d.ratings.defReb) -
-      r.leap * leapEdge(o, d) +
-      (factor ? PARAMS.scalabrineSide * netFactor(o, d) : 0),
+      r.leap * leapEdge(o, d),
   );
-}
-
-/** Chances that the Scalabrine factor shifts, without it: for tagging the rolls it decided. */
-export interface PlainTable {
-  turnover: number;
-  make: Record<Move, Record<Level, number>>;
-  offReb: Record<Move, number>;
-  offRebBlocked: number;
 }
 
 /** Every chance for O on offense against D, computed once per game direction. */
@@ -197,10 +173,6 @@ export interface Table {
   foul: Record<Move, number>;
   offReb: Record<Move, number>;
   offRebBlocked: number;
-  /** The Scalabrine factor working for the offense: positive, negative, or 0. */
-  factor: number;
-  /** Only when the factor doesn't cancel and the caller wants tags. */
-  plain: PlainTable | null;
 }
 
 const byLevel = (f: (l: Level) => number): Record<Level, number> => ({
@@ -215,11 +187,10 @@ function perMove<T>(f: (m: Move) => T): Record<Move, T> {
   return out;
 }
 
-export function buildTable(o: Profile, d: Profile, withPlain = false): Table {
+export function buildTable(o: Profile, d: Profile): Table {
   const moveP = moveWeights(o, d);
   let cum = 0;
   const moveCum = CHOSEN_MOVES.map((m) => (cum += moveP[m]));
-  const factor = netFactor(o, d);
   const sep = {} as Record<ChosenMove, Record<Level, number>>;
   for (const m of CHOSEN_MOVES) sep[m] = separation(o, d, m);
   return {
@@ -233,15 +204,5 @@ export function buildTable(o: Profile, d: Profile, withPlain = false): Table {
     foul: perMove((m) => pFoul(o, d, m)),
     offReb: perMove((m) => pOffRebound(o, d, m, false)),
     offRebBlocked: pOffRebound(o, d, "drive", true),
-    factor,
-    plain:
-      withPlain && factor !== 0
-        ? {
-            turnover: pTurnover(o, d, false),
-            make: perMove((m) => byLevel((l) => pMake(o, d, m, l, false))),
-            offReb: perMove((m) => pOffRebound(o, d, m, false, false)),
-            offRebBlocked: pOffRebound(o, d, "drive", true, false),
-          }
-        : null,
   };
 }

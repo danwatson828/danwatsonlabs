@@ -47,7 +47,6 @@ function randomProfile(r: () => number, i: number): Profile {
       foulProne: z(),
     },
     signatureMoves: r() < 0.5 ? ["fadeaway"] : [],
-    scalabrineFactor: r() < 0.1 ? r() * 4 : 0,
   });
 }
 
@@ -194,34 +193,6 @@ describe("size matters where the spec says", () => {
     const weak = makeProfile({ body: { lateralQuickness: 20 }, ratings: { onBallDefense: -2 } });
     expect(separation(EXAMPLE_WING, weak, "drive").open).toBeGreaterThan(
       separation(EXAMPLE_WING, makeProfile(), "drive").open,
-    );
-  });
-});
-
-describe("the Scalabrine factor", () => {
-  it("helps its owner on both ends", () => {
-    const plain = makeProfile();
-    const scal = makeProfile({ scalabrineFactor: 2 });
-    expect(pMake(scal, plain, "three", "contested")).toBeGreaterThan(
-      pMake(plain, plain, "three", "contested"),
-    );
-    expect(pMake(plain, scal, "three", "contested")).toBeLessThan(
-      pMake(plain, plain, "three", "contested"),
-    );
-    expect(pTurnover(scal, plain)).toBeLessThan(pTurnover(plain, plain));
-    expect(pOffRebound(scal, plain, "pullup", false)).toBeGreaterThan(
-      pOffRebound(plain, plain, "pullup", false),
-    );
-  });
-
-  it("cancels when both players have the same factor", () => {
-    const one = makeProfile({ scalabrineFactor: 1.7 });
-    const plain = makeProfile();
-    expect(pMake(one, one, "drive", "open")).toBeCloseTo(pMake(plain, plain, "drive", "open"), 12);
-    expect(pTurnover(one, one)).toBeCloseTo(pTurnover(plain, plain), 12);
-    expect(pOffRebound(one, one, "drive", false)).toBeCloseTo(
-      pOffRebound(plain, plain, "drive", false),
-      12,
     );
   });
 });

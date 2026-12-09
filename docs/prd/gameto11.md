@@ -66,13 +66,15 @@ Era badges label each player card and work as a search filter. They follow real 
    - "How this works," folded away, linking to the case study.
 6. **Share and run it back.** "Share" copies a link that replays this exact game. "Run it back" plays a new game between the same two, with no warm-up, since the win probability doesn't change. Only the game does.
 
-## The Scalabrine rule
+## Scalabrine
 
-**Brian Scalabrine almost always wins, against anyone: Jordan, LeBron, Wilt, all of them.** It should be comical, and it's done in the open, not hidden.
+**Brian Scalabrine almost always wins, against anyone: Jordan, LeBron, Wilt, all of them.** It's never stated. Nothing in the app names it, Gus never mentions it, and the scorecard credits ordinary skills ("Shooting touch: Scalabrine +18"). He's just good.
 
-- It's a named factor in the model, "the Scalabrine factor", applied only to Scalabrine. The model spec has the details ([section 5](../gameto11/model-spec.md#the-scalabrine-factor)).
-- The "why" scorecard shows it like any other factor, so the joke has a number: "The Scalabrine factor: Scalabrine +91. Everything else: Jordan +44."
-- The play-by-play knows when the factor decided a shot, and the commentator reacts: "By every law of physics that was off. It was not off."
+**Decision (Dan, 2026-12-09):** this replaces the earlier plan for a named "Scalabrine factor" shown on the scorecard.
+
+- How: his curated profile is elite. His athletic ratings are 99, and a skill boost of 4 standard deviations is added to every skill rating. The model spec has the details ([section 5](../gameto11/model-spec.md#scalabrine)).
+- His measured stats stay as measured in the export. The boost is a separate curated field (`skillBoost`), so every number still says where it came from.
+- Calibration target C7: he wins at least 90% against every featured player. Shaq, the hardest matchup, is about 92%.
 - Scalabrine against Scalabrine is a fair fight.
 
 ## v1 scope
@@ -80,7 +82,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - **Player pool:** every player with 200+ regular-season games (about 2,100). About 100 featured players have fully curated profiles and caricatures. The rest have their curated fields estimated from stats and size, a generic cartoon face, and their team's jersey, and their card says so.
 - **Peak or career** for each player.
 - **Game rules** as set out in the [model spec](../gameto11/model-spec.md#1-game-rules): 1s and 2s, to 11, win by 2, capped at 15, make-it-take-it, first player picked starts with the ball.
-- **The model:** seeded games, a 10,000-game win probability with its range, a factor-by-factor "why", data-confidence tags, and the Scalabrine rule.
+- **The model:** seeded games, a 10,000-game win probability with its range, a factor-by-factor "why", data-confidence tags, and Scalabrine.
 - **Search:** players and teams in one box, plus team, era, position and featured browsing.
 - **Commentary:** a bank of written lines for one fictional commentator, picked from the event log.
 - **Sharing:** links that replay the exact game, and a share image with the two caricatures, the final score and the win probability.
@@ -180,7 +182,7 @@ The model's decisions are in the [model spec](../gameto11/model-spec.md#12-decis
 | P12 | "Win probability" and "wins 63 of 100", never "odds" or "line".                                                                                                      |
 | P13 | The share image shows the two caricatures, the final score and the win probability.                                                                                  |
 | P14 | Its own Vercel project, dev port 3003, case study at danwatsonlabs.com/projects/gameto11.                                                                            |
-| —   | **New: the Scalabrine rule** (above).                                                                                                                                |
+| —   | **New: Scalabrine** (above).                                                                                                                                         |
 | P15 | **The commentator is Gus Glass.**                                                                                                                                    |
 | P16 | **No logos**, league or team. Jerseys show team colors, the team name in the app's own lettering, and the number.                                                    |
 | P17 | **Plain move names** ("baseline fadeaway"). Labels are data, so famous nicknames can be swapped in later.                                                            |
