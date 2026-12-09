@@ -40,7 +40,7 @@ import { Picker } from "./picker";
 import { PlayerCard } from "./player-card";
 import { ResultView } from "./result-view";
 import { TaleOfTape } from "./tale-of-tape";
-import { CheckUp, WarmUp } from "./warm-up";
+import { CheckUp, TipOff, WarmUp } from "./warm-up";
 
 type Phase = "pick" | "warmup" | "game" | "result";
 interface Sim {
@@ -82,9 +82,10 @@ export function App() {
   const job = useRef(0);
   /**
    * The intro, in order: the warm-up bars fill, the tale of the tape comes up row by row, then
-   * "Check up!" and the game. The game starts when both the intro and the numbers are done.
+   * "Check up!" pops up and docks as a button ("ready"). The game starts on the player's tap
+   * ("go") once the numbers are done, so they can look over the matchup first.
    */
-  const [intro, setIntro] = useState<"bars" | "tape" | "check">("bars");
+  const [intro, setIntro] = useState<"bars" | "tape" | "check" | "ready" | "go">("bars");
   const introDone = useRef(false);
   const simReady = useRef(false);
   const pendingSeed = useRef(0);
@@ -256,16 +257,16 @@ export function App() {
     [],
   );
   useEffect(() => {
-    if (phase !== "warmup" || intro !== "check" || !a || !b) return;
-    const t = setTimeout(
-      () => {
-        introDone.current = true;
-        if (simReady.current) startGame(a, b, pendingSeed.current);
-      },
-      reduced ? 700 : 1400,
-    );
+    if (phase !== "warmup" || intro !== "check") return;
+    const t = setTimeout(() => setIntro("ready"), reduced ? 0 : 1400);
     return () => clearTimeout(t);
-  }, [phase, intro, a, b, reduced, startGame]);
+  }, [phase, intro, reduced]);
+  const tipOff = useCallback(() => {
+    if (!a || !b) return;
+    setIntro("go");
+    introDone.current = true;
+    if (simReady.current) startGame(a, b, pendingSeed.current);
+  }, [a, b, startGame]);
 
   // A full link plays as soon as both players have loaded.
   useEffect(() => {
@@ -423,7 +424,7 @@ export function App() {
             names={names}
             reduced={reduced}
             onShown={barsShown}
-            onSkip={() => setIntro("check")}
+            onSkip={intro === "bars" || intro === "tape" ? () => setIntro("check") : undefined}
           />
           <TaleOfTape
             a={a}
@@ -434,7 +435,10 @@ export function App() {
             reveal={reduced ? undefined : intro !== "bars"}
             onRevealed={tapeShown}
           />
-          {intro === "check" && <CheckUp reduced={reduced} />}
+          {intro === "check" && !reduced && <CheckUp reduced={reduced} />}
+          {(intro === "ready" || intro === "go") && (
+            <TipOff onGo={tipOff} waiting={intro === "go"} reduced={reduced} />
+          )}
         </>
       )}
 

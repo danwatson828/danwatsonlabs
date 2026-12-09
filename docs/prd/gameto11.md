@@ -55,7 +55,7 @@ Era badges label each player card and work as a search filter. They follow real 
    - **Shootaround:** rerunning them with one factor evened out at a time, for the "why".
    - **Film study:** rerunning them with the uncertain stats redrawn, for the data range.
 
-   Taking a few seconds is fine if the answer is better. The warm-up is part of the show, and it plays in order: the warm-up bars fill one after another, the tale of the tape comes up one row at a time (the page follows it down), then "Check up!" pops up and the game starts. "Skip intro" jumps to the check.
+   Taking a few seconds is fine if the answer is better. The warm-up is part of the show, and it plays in order: the warm-up bars fill one after another, the tale of the tape comes up one row at a time (the page follows it down), then "Check up!" pops up and docks at the bottom of the screen as the play button. The game waits for that tap, so the matchup is there to look over for as long as anyone wants. "Skip intro" jumps to the check. A shared link waits for the tap too, which is also what lets the browser start the sound.
 
 4. **The game.** The first player picked starts with the ball. A half-court animation, the play-by-play under it, the scoreboard on top. Play at 1x or 2x, or skip to the end. With reduced motion turned on, it's text play-by-play and the scoreboard.
 5. **The result, takeaway first.** "Jordan wins 11–8, and would win 63 of 100. Quickness is the difference." Under it:
