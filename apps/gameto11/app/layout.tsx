@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bungee, Nunito } from "next/font/google";
-import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
+import { CaseStudyLink, SITE_ORIGIN } from "@dwl/ui/components/case-study-link";
 import "./globals.css";
 
 const bungee = Bungee({ subsets: ["latin"], weight: "400", variable: "--font-bungee" });
@@ -46,6 +46,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               scores, 1946-47 through 2025-26.
             </span>
             <CaseStudyLink slug="gameto11" />
+          </div>
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-line px-3 py-3 text-xs sm:px-6">
+            <span>© {new Date().getFullYear()} Dan Watson. All rights reserved.</span>
+            <a
+              href={SITE_ORIGIN}
+              className="text-sm font-bold text-ink underline-offset-4 hover:underline"
+            >
+              danwatsonlabs.com
+            </a>
           </div>
         </footer>
       </body>

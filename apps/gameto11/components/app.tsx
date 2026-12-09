@@ -455,7 +455,6 @@ export function App() {
           kits={kits}
           wp={sims.wp}
           why={sims.why}
-          range={sims.range}
           onShare={share}
           shareLabel={shareLabel}
           onRunItBack={() => startGame(a, b, randomSeed())}

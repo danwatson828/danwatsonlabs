@@ -4,7 +4,6 @@
  */
 import {
   GROUPS,
-  type DataRange,
   type GroupId,
   type Side,
   type Why,
@@ -85,21 +84,6 @@ export function noEdgeLine(wp: WinProbability): string {
   return lopsided(wp)
     ? "No single edge decides it: even it out, and the same player still wins."
     : "No single edge matters much. It comes down to the bounces.";
-}
-
-/** "With the uncertain stats redrawn, Jordan wins 58 to 67 of 100." */
-export function rangeLine(
-  names: { a: string; b: string },
-  wp: WinProbability,
-  range: DataRange,
-): string {
-  const fav: Side = wp.pA >= 0.5 ? "a" : "b";
-  const lo = fav === "a" ? range.p10 : 1 - range.p90;
-  const hi = fav === "a" ? range.p90 : 1 - range.p10;
-  const [x, y] = [pct(lo), pct(hi)];
-  return x === y
-    ? `With the uncertain stats redrawn, ${names[fav]} still wins ${x} of 100.`
-    : `With the uncertain stats redrawn, ${names[fav]} wins ${x} to ${y} of 100.`;
 }
 
 /** What having the ball first is worth, in points, to whoever has it. */

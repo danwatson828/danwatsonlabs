@@ -61,7 +61,6 @@ Era badges label each player card and work as a search filter. They follow real 
    - the scorecard: the top three factors, each in points of win probability, and whom it favors;
    - what having the ball first was worth in this matchup;
    - this game's shot chart and box score (made and tried, by move);
-   - "How this was built," folded away: how the model works, which stats are estimated, the range of outcomes, and a link to the case study.
 6. **Share and run it back.** "Share" copies a link that replays this exact game. "Run it back" plays a new game between the same two, with no warm-up, since the win probability doesn't change. Only the game does.
    - **Post it.** "Post the result" has buttons for X, Facebook and Instagram, next to "Share" (the phone's share sheet, or copy the link). The link's preview is a score card drawn on the server (`/og`) by playing the same seed, so friends see the final before they tap. Instagram has no web share link, so its button hands the card itself to the phone's share sheet, or saves it and copies the link on a computer. Whoever opens the link watches the game, then picks their own two players.
 
@@ -146,7 +145,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - **Sharing.** Every share link replays the same game, event for event. A test proves it, and it's checked again on a preview deploy.
 - **Model.** The calibration tests in the [model spec](../gameto11/model-spec.md#6-calibration) pass and are written up in `docs/evals/gameto11-v0.md`.
 - **Speed.** The warm-up finishes within 8 seconds on a mid-range phone, and its progress bars never stall. "Run it back" starts at once.
-- **Honesty.** The data notes and the range of outcomes sit in a collapsed "How this was built" under the result, and in the case study.
+- **Honesty.** The data notes and the range of outcomes are in the case study, linked from the footer of every page ("How this was built"). The footer also carries the copyright and a link to danwatsonlabs.com.
 - **Access.** AA contrast for all text (team colors included, by adjusting jersey text where needed), full keyboard use, the play-by-play read out politely to screen readers, and reduced motion respected.
 
 ## Phases

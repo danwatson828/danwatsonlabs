@@ -3,7 +3,7 @@ import { cn } from "../lib/utils";
 export type CaseStudySlug = "aco" | "trades" | "gameto11";
 
 // Override with NEXT_PUBLIC_SITE_URL (e.g. http://localhost:3000) for local dev.
-const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://danwatsonlabs.com";
+export const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://danwatsonlabs.com";
 
 export function caseStudyHref(slug: CaseStudySlug): string {
   return `${SITE_ORIGIN}/projects/${slug}`;
