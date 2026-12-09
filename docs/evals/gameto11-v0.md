@@ -19,16 +19,16 @@ Model 0.3.0, data 2026-12-09 export (box scores 1946-47 to 2025-26). Spec: [`doc
 
 Spearman is a rank correlation: 1 means the model orders players exactly as real games do.
 
-| Target                                     | Pass mark                       | Before (0.1.0)           | After (0.3.0)             |
-| ------------------------------------------ | ------------------------------- | ------------------------ | ------------------------- |
-| C1. Two average players score              | 42–48% of possessions           | 46.8%                    | 46.9% ✓                   |
-| C2. Efficiency ranks like real eFG%        | Spearman ≥ 0.65 (spec said 0.8) | 0.52 featured · 0.59 all | 0.69 ✓ · 0.69 all         |
-| C3. Shot mix holds with no matchup edge    | within 5 points                 | 10.5 points off          | 0.07 ✓                    |
-| C3. … against an average defender          | reported                        | median 6.4, worst 18     | median 5.6, worst 18 ✗    |
-| C4. Blocks per inch of height (real: +18%) | half to double the real rate    | +13.8%                   | +14.5% ✓                  |
-| C5. Turnovers rank like real ratios        | Spearman ≥ 0.7                  | 0.51 featured · 0.89 all | 0.85 ✓ · 0.98 all         |
-| C6. NBA.com isolation points per play      | optional                        | not run                  | not run: source not read  |
-| C7. Scalabrine wins                        | ≥ 90% against every featured    | tested in PR #109        | rechecked once both merge |
+| Target                                     | Pass mark                       | Before (0.1.0)           | After (0.3.0)                    |
+| ------------------------------------------ | ------------------------------- | ------------------------ | -------------------------------- |
+| C1. Two average players score              | 42–48% of possessions           | 46.8%                    | 46.9% ✓                          |
+| C2. Efficiency ranks like real eFG%        | Spearman ≥ 0.65 (spec said 0.8) | 0.52 featured · 0.59 all | 0.69 ✓ · 0.69 all                |
+| C3. Shot mix holds with no matchup edge    | within 5 points                 | 10.5 points off          | 0.07 ✓                           |
+| C3. … against an average defender          | reported                        | median 6.4, worst 18     | median 5.6, worst 18 ✗           |
+| C4. Blocks per inch of height (real: +18%) | half to double the real rate    | +13.8%                   | +14.5% ✓                         |
+| C5. Turnovers rank like real ratios        | Spearman ≥ 0.7                  | 0.51 featured · 0.89 all | 0.85 ✓ · 0.98 all                |
+| C6. NBA.com isolation points per play      | optional                        | not run                  | not run: source not read         |
+| C7. Scalabrine wins                        | ≥ 90% against every featured    | 92% at a 4.0 boost       | 93.5% ✓ at 4.5 (4.0 fell to 87%) |
 
 ## What changed, and why
 
@@ -40,11 +40,12 @@ Each change came from one miss. The start values are in the spec; these replace 
 4. **The post base rises from 48% to 50%.** Post-heavy bigs were ranked below their real efficiency.
 5. **Quickness barely moves turnovers now: 0.15 → 0.05.** Real turnover ratios already include how quick a player is. Counting it again reordered stars by athleticism (Bird, at real z −0.9, had the fifth-most turnovers).
 6. **The move-choice lean drops the shooter's own skill.** His real shot mix already shows what he's good at, so leaning toward his best shot again counted it twice. With no edge, the mix now matches exactly. The lean keeps the matchup terms: first step against lateral quickness, size, and reach.
-7. Blocks needed no change. Across real defenders since 1973-74, with their rim-protection ratings, an extra inch adds 14.5% to the block rate, close to the real 17.7%. From size alone the figure is 8.8%. The rest comes from taller players also being better shot-blockers, as in real games.
+7. **Scalabrine's boost rises from 4.0 to 4.5 standard deviations (C7, tuned last).** With quickness worth less, his 99 athletic ratings bought less, and his career version beat peak Shaq only 87% of the time. At 4.5 the worst matchup (still Shaq) is 93.5%, and the median is 99.7%.
+8. Blocks needed no change. Across real defenders since 1973-74, with their rim-protection ratings, an extra inch adds 14.5% to the block rate, close to the real 17.7%. From size alone the figure is 8.8%. The rest comes from taller players also being better shot-blockers, as in real games.
 
 ## Known gaps
 
-- **C3 against an average defender.** Against an average defender, small, quick guards still lean toward the rim: the median player drifts 5.6 points from his real mix, while Allen Iverson and Isaiah Thomas drift 18 and Curry 16. The cause is that the lean reads his quickness and reach against this defender, while his real mix was built against defenders of his era. The fix is to give each player a "usual opponent" baseline in the export and lean only on the difference (v0.4). It waits so it doesn't clash with the re-export in PR #109.
+- **C3 against an average defender.** Against an average defender, small, quick guards still lean toward the rim: the median player drifts 5.6 points from his real mix, while Allen Iverson and Isaiah Thomas drift 18 and Curry 16. The cause is that the lean reads his quickness and reach against this defender, while his real mix was built against defenders of his era. The fix is to give each player a "usual opponent" baseline in the export and lean only on the difference (v0.4). It needs a full re-export, so it gets its own PR.
 - **C2 is 0.69, not 0.8.** The biggest misses are steady, slow-footed bigs who shoot better than the model gives them credit for (Jokic, Kareem) and athletic wings it still flatters (Giannis, LeBron). The next lever is a per-move skill scale, since one weight covers drives, posts and threes alike.
 - **C6 not run.** NBA.com's isolation numbers need a browser session to read. It's optional in the spec.
 

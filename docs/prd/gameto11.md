@@ -66,13 +66,15 @@ Era badges label each player card and work as a search filter. They follow real 
    - "How this works," folded away, linking to the case study.
 6. **Share and run it back.** "Share" copies a link that replays this exact game. "Run it back" plays a new game between the same two, with no warm-up, since the win probability doesn't change. Only the game does.
 
-## The Scalabrine rule
+## Scalabrine
 
-**Brian Scalabrine almost always wins, against anyone: Jordan, LeBron, Wilt, all of them.** It should be comical, and it's done in the open, not hidden.
+**Brian Scalabrine almost always wins, against anyone: Jordan, LeBron, Wilt, all of them.** It's never stated. Nothing in the app names it, Gus never mentions it, and the scorecard credits ordinary skills ("Shooting touch: Scalabrine +18"). He's just good.
 
-- It's a named factor in the model, "the Scalabrine factor", applied only to Scalabrine. The model spec has the details ([section 5](../gameto11/model-spec.md#the-scalabrine-factor)).
-- The "why" scorecard shows it like any other factor, so the joke has a number: "The Scalabrine factor: Scalabrine +91. Everything else: Jordan +44."
-- The play-by-play knows when the factor decided a shot, and the commentator reacts: "By every law of physics that was off. It was not off."
+**Decision (Dan, 2026-12-09):** this replaces the earlier plan for a named "Scalabrine factor" shown on the scorecard.
+
+- How: his curated profile is elite. His athletic ratings are 99, and a skill boost of 4.5 standard deviations is added to every skill rating. The model spec has the details ([section 5](../gameto11/model-spec.md#scalabrine)).
+- His measured stats stay as measured in the export. The boost is a separate curated field (`skillBoost`), so every number still says where it came from.
+- Calibration target C7: he wins at least 90% against every featured player. Shaq, the hardest matchup, is about 92%.
 - Scalabrine against Scalabrine is a fair fight.
 
 ## v1 scope
@@ -80,7 +82,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - **Player pool:** every player with 200+ regular-season games (about 2,100). About 100 featured players have fully curated profiles and caricatures. The rest have their curated fields estimated from stats and size, a generic cartoon face, and their team's jersey, and their card says so.
 - **Peak or career** for each player.
 - **Game rules** as set out in the [model spec](../gameto11/model-spec.md#1-game-rules): 1s and 2s, to 11, win by 2, capped at 15, make-it-take-it, first player picked starts with the ball.
-- **The model:** seeded games, a 10,000-game win probability with its range, a factor-by-factor "why", data-confidence tags, and the Scalabrine rule.
+- **The model:** seeded games, a 10,000-game win probability with its range, a factor-by-factor "why", data-confidence tags, and Scalabrine.
 - **Search:** players and teams in one box, plus team, era, position and featured browsing.
 - **Commentary:** a bank of written lines for one fictional commentator, picked from the event log.
 - **Sharing:** links that replay the exact game, and a share image with the two caricatures, the final score and the win probability.
@@ -111,15 +113,15 @@ Era badges label each player card and work as a search filter. They follow real 
 
 **Decision (Dan, 2026-12-08; [ADR-011](../adr/011-gameto11-names-likeness-teams.md)):** the app uses real player names, team names, team colors, jersey numbers and caricatures, with no disclaimer. It's the same call as for the data sources ([stats source](../data/stats-source.md)): the owner's, made knowingly.
 
-| What            | How it's done                                                                                                                                                                                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Player names    | Everywhere: search, cards, scoreboard, commentary, share image.                                                                                                                                                                                                                     |
-| Team names      | As they were in the player's seasons: "Philadelphia Warriors", not today's name. The database files old games under today's franchise, so a curated franchise-history table supplies names, cities and colors by season.                                                            |
-| Caricatures     | Featured players get a caricature: face, hair, skin tone, build and signature look (goggles, headband, sleeve). Everyone else gets a generic cartoon face on a body built from their measurements. Drawn for this app, not traced from photos, which belong to their photographers. |
-| Jerseys         | The colors of the player's team in the chosen window (peak or career), the team name in the app's lettering, and the number the player wore there. No logos.                                                                                                                        |
-| Commentary      | All lines belong to the app's fictional commentator and describe what happened in the simulation. Players never say anything. A test fails any line that makes a player the speaker.                                                                                                |
-| The commentator | An original character with an original name, not a sound-alike. No real announcers' catchphrases.                                                                                                                                                                                   |
-| Results         | They read as simulations: "In 10,000 simulated games, Jordan wins 63%."                                                                                                                                                                                                             |
+| What            | How it's done                                                                                                                                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Player names    | Everywhere: search, cards, scoreboard, commentary, share image.                                                                                                                                                                                                              |
+| Team names      | As they were in the player's seasons: "Philadelphia Warriors", not today's name. The database files old games under today's franchise, so a curated franchise-history table supplies names, cities and colors by season.                                                     |
+| Caricatures     | Flat paper cutouts with big heads and stop-motion moves. Featured players get a curated look (`looks.csv`): one of six skin tones, hair, an extra (goggles, headband). Others get a neutral tone and stock hair on a body built from their measurements. Drawn for this app. |
+| Jerseys         | The colors of the player's team in the chosen window (peak or career), the team name in the app's lettering, and the number the player wore there. No logos.                                                                                                                 |
+| Commentary      | All lines belong to the app's fictional commentator and describe what happened in the simulation. Players never say anything. A test fails any line that makes a player the speaker.                                                                                         |
+| The commentator | An original character with an original name, not a sound-alike. No real announcers' catchphrases.                                                                                                                                                                            |
+| Results         | They read as simulations: "In 10,000 simulated games, Jordan wins 63%."                                                                                                                                                                                                      |
 
 **The commentator.** An original character: a retired gym teacher with a clipboard, a whistle and a stat for everything, who has watched every era and still holds grudges about some of them. Name: **Gus Glass** (as in "off the glass"). Gus supplies the sports-science voice ("That's a 31% shot. Didn't matter."), the barstool voice ("I've been saying it since 1987."), and the history ("Last time a hook shot looked this good, the shot clock was brand new."). Gus refers to players by name, not pronoun.
 
@@ -180,7 +182,7 @@ The model's decisions are in the [model spec](../gameto11/model-spec.md#12-decis
 | P12 | "Win probability" and "wins 63 of 100", never "odds" or "line".                                                                                                      |
 | P13 | The share image shows the two caricatures, the final score and the win probability.                                                                                  |
 | P14 | Its own Vercel project, dev port 3003, case study at danwatsonlabs.com/projects/gameto11.                                                                            |
-| —   | **New: the Scalabrine rule** (above).                                                                                                                                |
+| —   | **New: Scalabrine** (above).                                                                                                                                         |
 | P15 | **The commentator is Gus Glass.**                                                                                                                                    |
 | P16 | **No logos**, league or team. Jerseys show team colors, the team name in the app's own lettering, and the number.                                                    |
 | P17 | **Plain move names** ("baseline fadeaway"). Labels are data, so famous nicknames can be swapped in later.                                                            |

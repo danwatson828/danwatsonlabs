@@ -19,6 +19,7 @@ async function json<T>(path: string): Promise<T> {
 
 export const loadIndex = () => json<IndexFile>("/data/index.json");
 export const loadTeams = () => json<TeamRow[]>("/data/teams.json");
+export const loadLooks = () => json<Record<string, string>[]>("/data/looks.json");
 
 const cache = new Map<string, Promise<ExportedProfile>>();
 export function loadPlayer(slug: string): Promise<ExportedProfile> {

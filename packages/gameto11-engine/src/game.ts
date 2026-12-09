@@ -102,18 +102,8 @@ class Recorder {
     this.push({ type, poss, off, score: [score[0], score[1]] }, tags);
   }
 
-  turnover(
-    poss: number,
-    off: Side,
-    score: [number, number],
-    kind: TurnoverKind,
-    p: number,
-    byFactor: boolean,
-  ): void {
-    this.push(
-      { type: "turnover", poss, off, kind, p: r4(p), score: [score[0], score[1]] },
-      byFactor ? ["scalabrineFactor"] : [],
-    );
+  turnover(poss: number, off: Side, score: [number, number], kind: TurnoverKind, p: number): void {
+    this.push({ type: "turnover", poss, off, kind, p: r4(p), score: [score[0], score[1]] }, []);
   }
 
   move(
@@ -150,7 +140,6 @@ class Recorder {
       made: boolean;
       pts: number;
       signature: boolean;
-      byFactor: boolean;
     },
   ): void {
     const tags: Tag[] = [];
@@ -172,7 +161,6 @@ class Recorder {
       if (s.signature) tags.push("signature");
       if (pMake < 0.3) tags.push("longShot");
     }
-    if (s.byFactor) tags.push("scalabrineFactor");
     this.push(
       {
         type: "shot",
@@ -196,14 +184,7 @@ class Recorder {
     this.start("check", poss, off, score);
   }
 
-  rebound(
-    poss: number,
-    off: Side,
-    score: [number, number],
-    offensive: boolean,
-    p: number,
-    byFactor: boolean,
-  ): void {
+  rebound(poss: number, off: Side, score: [number, number], offensive: boolean, p: number): void {
     this.push(
       {
         type: "rebound",
@@ -214,7 +195,7 @@ class Recorder {
         p: r4(p),
         score: [score[0], score[1]],
       },
-      byFactor ? ["scalabrineFactor"] : [],
+      [],
     );
   }
 
@@ -246,10 +227,6 @@ function courtSpot(m: Move, pres: () => number): [number, number] {
   const round = (v: number) => Math.round(v * 10) / 10 + 0; // + 0 turns -0 into 0
   return [round(r * Math.cos(theta)), round(r * Math.sin(theta))];
 }
-
-/** A roll the Scalabrine factor decided: it fell between the chance with and without it. */
-const between = (u: number, p: number, plain: number): boolean =>
-  (u >= plain && u < p) || (u >= p && u < plain);
 
 /**
  * The game loop. tables[0] has a on offense, tables[1] b. Returns the result; fills the log
@@ -295,9 +272,7 @@ export function runGame(
         if (u < t.turnover) {
           if (rec) {
             const kind = pickTurnoverKind(roll(seed, poss, attempt, ROLL.turnoverKind));
-            const byFactor =
-              t.plain !== null && between(u, t.turnover, t.plain.turnover) && t.factor < 0;
-            rec.turnover(poss, off, score, kind, t.turnover, byFactor);
+            rec.turnover(poss, off, score, kind, t.turnover);
           }
           off = other(off);
           start = "clear";
@@ -340,12 +315,6 @@ export function runGame(
       const before: [number, number] = [score[0], score[1]];
       if (made) score[k] += pts;
       if (rec) {
-        const plain = t.plain?.make[move][level];
-        const byFactor =
-          !blocked &&
-          plain !== undefined &&
-          between(uMake, pMake, plain) &&
-          (made ? t.factor > 0 : t.factor < 0);
         rec.shot(poss, off, before, score, {
           move,
           pBlock,
@@ -356,7 +325,6 @@ export function runGame(
           made,
           pts,
           signature: t.signature[move],
-          byFactor,
         });
       }
 
@@ -383,16 +351,7 @@ export function runGame(
       const uReb = roll(seed, poss, attempt, ROLL.rebound);
       const offensive = uReb < pOff;
       if (rec) {
-        const plain = t.plain
-          ? blocked
-            ? t.plain.offRebBlocked
-            : t.plain.offReb[move]
-          : undefined;
-        const byFactor =
-          plain !== undefined &&
-          between(uReb, pOff, plain) &&
-          (offensive ? t.factor > 0 : t.factor < 0);
-        rec.rebound(poss, off, score, offensive, offensive ? pOff : 1 - pOff, byFactor);
+        rec.rebound(poss, off, score, offensive, offensive ? pOff : 1 - pOff);
       }
       if (!offensive) {
         off = other(off);
@@ -418,8 +377,8 @@ export function runGame(
   };
 }
 
-export function tablesFor(a: Profile, b: Profile, withPlain = false): [Table, Table] {
-  return [buildTable(a, b, withPlain), buildTable(b, a, withPlain)];
+export function tablesFor(a: Profile, b: Profile): [Table, Table] {
+  return [buildTable(a, b), buildTable(b, a)];
 }
 
 /** One game without a log, for the Monte Carlo runs. */
@@ -437,7 +396,7 @@ export interface PlayOptions {
 export function playGame(a: Profile, b: Profile, seed: number, opts: PlayOptions = {}): GameLog {
   const pres = rng(gameSeed((seed ^ 0x6a09e667) >>> 0, opts.presentationSalt ?? 0));
   const rec = new Recorder(pres);
-  const r = runGame(tablesFor(a, b, true), seed, "a", rec);
+  const r = runGame(tablesFor(a, b), seed, "a", rec);
   return {
     modelVersion: MODEL_VERSION,
     dataVersion: opts.dataVersion ?? "dev",

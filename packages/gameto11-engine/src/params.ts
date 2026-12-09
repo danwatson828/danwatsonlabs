@@ -152,9 +152,6 @@ export const PARAMS = {
     /** A miss at the rim that the offense rebounds becomes a putback this often. */
     putback: 0.6,
   },
-
-  /** Share of the Scalabrine factor applied to turnovers and offensive rebounds. */
-  scalabrineSide: 0.5,
 } as const;
 
 /** Moves whose misses come off at the rim, so an offensive rebound can be put back. */

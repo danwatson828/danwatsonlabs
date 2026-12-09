@@ -25,7 +25,6 @@ export const GROUPS = {
   rebounding: { label: "Rebounding", ratings: ["offReb", "defReb"] },
   defense: { label: "Defense", ratings: ["onBallDefense", "hands", "rimProtection", "foulProne"] },
   signature: { label: "Signature moves" },
-  scalabrine: { label: "The Scalabrine factor" },
 } as const satisfies Record<string, Group>;
 
 export type GroupId = keyof typeof GROUPS;
@@ -40,8 +39,6 @@ export function evenOut(a: Profile, b: Profile, group: GroupId): [Profile, Profi
   for (const f of g.body ?? []) x.body[f] = y.body[f] = (a.body[f] + b.body[f]) / 2;
   for (const f of g.ratings ?? []) x.ratings[f] = y.ratings[f] = (a.ratings[f] + b.ratings[f]) / 2;
   if (group === "signature") x.signatureMoves = y.signatureMoves = [];
-  if (group === "scalabrine")
-    x.scalabrineFactor = y.scalabrineFactor = (a.scalabrineFactor + b.scalabrineFactor) / 2;
   return [x, y];
 }
 

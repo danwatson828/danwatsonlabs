@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LINES, narrate, type Cue } from "./commentary";
-import { EXAMPLE_BIG, EXAMPLE_SHOOTER, EXAMPLE_WING, makeProfile } from "./fixtures";
+import { EXAMPLE_BIG, EXAMPLE_SHOOTER, EXAMPLE_WING } from "./fixtures";
 import { playGame } from "./game";
 
 const NAMES = { a: "Wing", b: "Big" };
@@ -90,23 +90,7 @@ describe("narrate", () => {
     expect(longShots).toBeGreaterThan(0);
   });
 
-  it("gives the Scalabrine factor its own lines", () => {
-    const scal = makeProfile({ slug: "scal", scalabrineFactor: 2 });
-    const star = makeProfile({ slug: "star", ratings: { finishing: 2, midrange: 2, three: 2 } });
-    const factorLines = new Set(
-      LINES.filter((l) => l.needs?.includes("scalabrineFactor")).map((l) => l.cue),
-    );
-    let called = 0;
-    for (let s = 0; s < 30; s++) {
-      const log = playGame(scal, star, s);
-      const byI = new Map(narrate(log, { a: "Scal", b: "Star" }).map((p) => [p.i, p.text]));
-      for (const e of log.events)
-        if (e.tags?.includes("scalabrineFactor") && e.tags.length === 1 && byI.has(e.i)) {
-          const line = LINES.find((l) => byI.get(e.i)!.startsWith(l.text.slice(0, 8)));
-          if (line?.needs?.includes("scalabrineFactor")) called++;
-        }
-    }
-    expect(factorLines.size).toBeGreaterThanOrEqual(4);
-    expect(called).toBeGreaterThan(0);
+  it("never names a hidden edge: no line mentions a factor or a player", () => {
+    for (const l of LINES) expect(l.text).not.toMatch(/factor|scalabrine/i);
   });
 });

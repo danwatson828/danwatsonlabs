@@ -15,9 +15,9 @@ import { CONFIDENCE_LABEL } from "@/lib/data-note";
 import { MOVE_LABELS, pct } from "@/lib/format";
 import {
   firstBallLine,
+  noEdgeLine,
   points,
   rangeLine,
-  scalabrineSplit,
   takeaway,
   topFactors,
 } from "@/lib/scorecard";
@@ -66,7 +66,6 @@ export function ResultView({
 }) {
   const t = takeaway(names, log.final, wp, why);
   const factors = topFactors(why);
-  const split = scalabrineSplit(why);
   const box = boxScore(log);
   const color = (s: Side) => kits[s === "a" ? 0 : 1].jersey ?? "var(--accent)";
   const max = Math.max(1, ...factors.map((f) => f.points));
@@ -95,12 +94,6 @@ export function ResultView({
           Each edge in points of win probability: how much the odds move when both players are given
           the same value for it.
         </p>
-        {split && (
-          <p className="mt-3 rounded-xl border-2 border-ink bg-pop p-3 font-bold text-ink">
-            The Scalabrine factor: {names[split.factor.favors]} +{points(split.factor.points)}.
-            Everything else: {names[split.rest.favors]} +{points(split.rest.points)}.
-          </p>
-        )}
         <ol className="mt-3 space-y-3">
           {factors.map((f) => (
             <li key={f.group}>
@@ -113,9 +106,7 @@ export function ResultView({
               <Bar value={f.points} max={max} color={color(f.favors)} />
             </li>
           ))}
-          {!factors.length && (
-            <li className="text-sm">No single edge matters much. It comes down to the bounces.</li>
-          )}
+          {!factors.length && <li className="text-sm">{noEdgeLine(wp)}</li>}
         </ol>
         {Math.abs(why.leftover) >= 0.05 && (
           <p className="mt-3 text-xs text-muted-foreground">

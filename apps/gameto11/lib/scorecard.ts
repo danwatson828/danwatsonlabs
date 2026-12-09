@@ -1,5 +1,5 @@
 /**
- * The result screen's words: the takeaway line, the top factors and the Scalabrine split.
+ * The result screen's words: the takeaway line and the top factors.
  * Everything here reads engine results; nothing is computed twice.
  */
 import {
@@ -40,22 +40,6 @@ export function points(p: number): string {
   return p < 1 ? "<1" : String(Math.round(p));
 }
 
-/**
- * With Scalabrine on the court, the factor and everything else, both against a coin flip:
- * p0 − ½ = factor + everything else.
- */
-export function scalabrineSplit(
-  why: Why,
-): { factor: { points: number; favors: Side }; rest: { points: number; favors: Side } } | null {
-  const e = why.effects.find((x) => x.group === "scalabrine");
-  if (!e || Math.abs(e.effect) < 0.005) return null;
-  const rest = why.p0 - e.effect - 0.5;
-  return {
-    factor: { points: Math.abs(e.effect) * 100, favors: e.effect >= 0 ? "a" : "b" },
-    rest: { points: Math.abs(rest) * 100, favors: rest >= 0 ? "a" : "b" },
-  };
-}
-
 export interface Takeaway {
   /** "Jordan wins 11–8, and would win 63 of 100." */
   headline: string;
@@ -88,7 +72,19 @@ export function takeaway(
   if (Math.abs(wp.pA - 0.5) < 0.02) reason = "A coin flip. Nothing separates them.";
   else if (top)
     reason = `${top.label} is the difference${fav === w ? "" : `, and it usually favors ${names[fav]}`}.`;
+  else if (lopsided(wp)) reason = `${names[fav]} is better at nearly everything.`;
   return { headline, reason, upset };
+}
+
+/** So far ahead that evening out any one edge still leaves the same winner. */
+const lopsided = (wp: WinProbability): boolean => Math.abs(wp.pA - 0.5) >= LOPSIDED - 0.5;
+const LOPSIDED = 0.95;
+
+/** What the scorecard says when no edge clears the noise bar. */
+export function noEdgeLine(wp: WinProbability): string {
+  return lopsided(wp)
+    ? "No single edge decides it: even it out, and the same player still wins."
+    : "No single edge matters much. It comes down to the bounces.";
 }
 
 /** "With the uncertain stats redrawn, Jordan wins 58 to 67 of 100." */
