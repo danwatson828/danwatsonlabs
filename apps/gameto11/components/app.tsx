@@ -188,6 +188,8 @@ export function App() {
         dataVersion: index?.dataVersion,
       });
       writeLink(x, y, seed);
+      // A shared link's tab title names its score; another game would make it wrong.
+      if (seed !== seedRef.current) document.title = "Game to 11";
       setLog(log);
       setPhase("game");
       window.scrollTo({ top: 0 });

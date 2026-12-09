@@ -21,6 +21,7 @@ import {
   topFactors,
 } from "@/lib/scorecard";
 import { Court } from "./court";
+import { ShareBar } from "./share-bar";
 
 function Bar({ value, max, color }: { value: number; max: number; color: string }) {
   return (
@@ -231,13 +232,15 @@ export function ResultView({
         <button type="button" onClick={onRunItBack} className="btn-big">
           Run it back
         </button>
-        <button type="button" onClick={onShare} className="btn-big bg-pop">
-          {shareLabel}
-        </button>
         <button type="button" onClick={onNew} className="btn-ghost self-center">
           New matchup
         </button>
       </div>
+      <ShareBar
+        text={`${t.headline} Who you got? Pick any two players:`}
+        onMore={onShare}
+        moreLabel={shareLabel}
+      />
     </div>
   );
 }
