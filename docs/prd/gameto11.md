@@ -41,7 +41,6 @@ Era badges label each player card and work as a search filter. They follow real 
 
 1. **Find two players.** One search box takes a player or a team. Or browse:
    - **by team:** every franchise, including teams that moved or folded, each listing its players by era;
-   - **by era:** the badges above;
    - **by position;**
    - **legends** (starred and listed first): every Hall of Fame player in the game, plus the all-time greats on the published top-100 and top-200 lists, about 240 in all (`data/gameto11/legends.csv`, with a reason on each row);
    - **"Surprise me".**
