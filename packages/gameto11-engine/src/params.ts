@@ -7,7 +7,7 @@
 import type { ChosenMove, Level, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.1.0";
+export const MODEL_VERSION = "0.3.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -33,8 +33,9 @@ export const PARAMS = {
     base: 0.08,
     ballSecurity: 0.3,
     hands: 0.2,
-    /** Per 10 points of (defender lateral quickness − offense first step). */
-    quickness: 0.15,
+    /** Per 10 points of (defender lateral quickness − offense first step). Calibrated (C5): at
+     * 0.15 quick stars' turnovers stopped ranking like their real turnover ratios. */
+    quickness: 0.05,
     /** Turnover kinds are cosmetic and come from the game stream's own roll. */
     kinds: { strip: 0.35, "lost handle": 0.3, travel: 0.2, charge: 0.15 },
   },
@@ -51,9 +52,10 @@ export const PARAMS = {
   },
 
   separation: {
-    /** Per 10 points of (first step − defender lateral quickness); drives, pull-ups, threes, floaters. */
-    quickness: 0.35,
-    creation: 0.2,
+    /** Per 10 points of (first step − defender lateral quickness); drives, pull-ups, threes,
+     * floaters. Calibrated (C2): at 0.35 athletic wings out-shot far better real shooters. */
+    quickness: 0.15,
+    creation: 0.1,
     onBallDefense: 0.25,
     /** Per inch of the defender's reach edge. */
     reach: 0.05,
@@ -85,18 +87,21 @@ export const PARAMS = {
     /** An average pair, contested shot. */
     base: byMove({
       drive: 0.55,
-      post: 0.48,
+      post: 0.5,
       floater: 0.42,
       pullup: 0.4,
       fadeaway: 0.37,
       three: 0.33,
       putback: 0.58,
     }),
-    skill: 0.3,
+    /** Per z of the move's shooting rating. Calibrated (C2), from 0.3: 0.45 is as far as it goes
+     * before a +3 shooter makes more than 70% of contested threes. */
+    skill: 0.45,
     level: { open: 0.35, contested: 0, smothered: -0.45 } satisfies Record<Level, number>,
     signature: 0.25,
-    /** On jumpers (pull-ups, fadeaways, threes). */
-    creation: 0.1,
+    /** On jumpers (pull-ups, fadeaways, threes). 0 since calibration (C2): high-usage creators
+     * aren't more accurate in real games; creation buys open looks, through separation. */
+    creation: 0,
     /** Per inch of the defender's leap edge, at the rim. */
     rimLeap: 0.04,
     /** Post-ups: per inch of height edge, per 10 lb of weight edge, per 10 points of strength edge. */
