@@ -11,6 +11,7 @@ from nba.gameto11_export import (
     blend_weight,
     confidence,
     era_for,
+    estimated_athletic,
     estimated_reach,
     export,
     infer_position,
@@ -21,6 +22,7 @@ from nba.gameto11_export import (
     season_rates,
     shrink_three,
     team_for,
+    usual_opponents,
     weighted_mean_sd,
 )
 
@@ -51,7 +53,14 @@ def season(**kw):
         "g_tov": 80,
         "usage": 1476.0,
     }
-    for stat, total in (("oreb", 100), ("dreb", 300), ("stl", 90), ("blk", 40), ("pf", 200)):
+    for stat, total in (
+        ("oreb", 100),
+        ("dreb", 300),
+        ("stl", 90),
+        ("blk", 40),
+        ("pf", 200),
+        ("ast", 250),
+    ):
         s.update(
             {
                 stat: float(total),
@@ -139,6 +148,28 @@ def test_small_helpers():
     mix = pin_three({"rim": 0.3, "post": 0.1, "floater": 0.1, "mid": 0.3, "three": 0.2}, 0.4)
     assert mix["three"] == pytest.approx(0.4, abs=0.02)
     assert sum(mix.values()) == pytest.approx(1, abs=0.005)
+
+
+def test_estimated_handle_favors_small_playmakers():
+    guard = estimated_athletic(74, 190, {"ast": 1.5, "usage": 1.0})["handle"]
+    center = estimated_athletic(84, 260, {"ast": -1.0, "usage": 0.0})["handle"]
+    assert guard > 70 > 50 > 30 > center
+
+
+def test_usual_opponents_average_each_era_and_position_without_featured():
+    def prof(pos, height, featured=False, era="a"):
+        body = {"heightIn": {"v": height}, "handle": {"v": 50.0}}
+        w = {"era": era}
+        return {"position": pos, "featured": featured, "body": body, "peak": w, "career": w}
+
+    out = usual_opponents(
+        [prof("G", 74), prof("G-F", 76), prof("C", 84), prof("C", 90, featured=True)]
+    )
+    assert out[("a", "G")]["heightIn"] == 75.0  # G and G-F share the first letter
+    assert out[("a", "C")]["heightIn"] == 84.0  # the featured center is left out
+    # A featured player alone in his era still gets an opponent: that era's average.
+    out = usual_opponents([prof("G", 74), prof("F", 80, featured=True, era="b")])
+    assert out[("b", "F")]["heightIn"] == 74.0
 
 
 def test_curated_file_is_valid():

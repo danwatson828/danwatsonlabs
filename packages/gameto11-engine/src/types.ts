@@ -20,6 +20,8 @@ export interface Body {
   lateralQuickness: number;
   vertical: number;
   strength: number;
+  /** Ball handling: getting into a move off the dribble from the check, on the same scale. */
+  handle: number;
 }
 
 /** Era-relative z-scores: 0 is average for the player's own seasons (ADR-009). */
@@ -66,6 +68,12 @@ export interface Profile {
   shotMix: ShotMix;
   signatureMoves: ChosenMove[];
   confidence: Confidence;
+  /**
+   * The body this player usually faced: the average for his era and position. His ratings were
+   * earned against it, so the engine measures a matchup edge from it, never from his own body
+   * (model spec, section 5).
+   */
+  opponent: Body;
 }
 
 export type Tag =

@@ -31,6 +31,7 @@ function randomProfile(r: () => number, i: number): Profile {
       lateralQuickness: a(),
       vertical: a(),
       strength: a(),
+      handle: a(),
     },
     ratings: {
       finishing: z(),
@@ -162,6 +163,78 @@ describe("matchup lean", () => {
     const plain = makeProfile();
     const sig = makeProfile({ signatureMoves: ["fadeaway"] });
     expect(moveWeights(sig, plain).fadeaway).toBeGreaterThan(moveWeights(plain, plain).fadeaway);
+  });
+});
+
+describe("edges are measured from the usual opponent (model spec, section 5)", () => {
+  it("a shooter's own body never adds to his make chance: his rating already includes it", () => {
+    const d = makeProfile();
+    const huge = makeProfile({
+      body: { heightIn: 88, weightLb: 320, strength: 100, vertical: 90 },
+    });
+    for (const m of ["drive", "post", "three"] as const)
+      expect(pMake(huge, d, m, "contested")).toBeCloseTo(
+        pMake(makeProfile(), d, m, "contested"),
+        10,
+      );
+  });
+
+  it("a defender smaller than the shooter's usual one gives up more in the post", () => {
+    const small = makeProfile({ body: { heightIn: 74, weightLb: 190, strength: 40 } });
+    expect(pMake(EXAMPLE_BIG, small, "post", "contested")).toBeGreaterThan(
+      pMake(EXAMPLE_BIG, makeProfile({ body: EXAMPLE_BIG.opponent }), "post", "contested"),
+    );
+  });
+});
+
+describe("ball handling and sag (model 0.4.0)", () => {
+  const d = makeProfile();
+  it("a poor ball handler turns it over more and gets fewer open looks", () => {
+    const poor = makeProfile({ body: { handle: 20 } });
+    expect(pTurnover(poor, d)).toBeGreaterThan(pTurnover(makeProfile(), d));
+    expect(separation(poor, d, "drive").open).toBeLessThan(
+      separation(makeProfile(), d, "drive").open,
+    );
+  });
+
+  it("a better than average handle helps a little; a worse one hurts a lot", () => {
+    const gain = pTurnover(makeProfile(), d) - pTurnover(makeProfile({ body: { handle: 80 } }), d);
+    const loss = pTurnover(makeProfile({ body: { handle: 20 } }), d) - pTurnover(makeProfile(), d);
+    expect(loss).toBeGreaterThan(3 * gain);
+  });
+
+  it("a defender sags off a player who can't shoot: the lane is crowded, the jumper open", () => {
+    const brick = makeProfile({ ratings: { midrange: -2, three: -2 } });
+    expect(separation(brick, d, "drive").smothered).toBeGreaterThan(
+      separation(makeProfile(), d, "drive").smothered,
+    );
+    expect(separation(brick, d, "pullup").open).toBeGreaterThan(
+      separation(makeProfile(), d, "pullup").open,
+    );
+  });
+
+  it("a smothered drive needs touch: a poor shooter finishes it worse", () => {
+    const touch = makeProfile({ ratings: { finishing: 2, midrange: 1 } });
+    const brick = makeProfile({ ratings: { finishing: 2, midrange: -2 } });
+    expect(pMake(brick, d, "drive", "contested")).toBeCloseTo(
+      pMake(touch, d, "drive", "contested"),
+      10,
+    );
+    expect(pMake(brick, d, "drive", "smothered")).toBeLessThan(
+      pMake(touch, d, "drive", "smothered"),
+    );
+  });
+
+  it("a player leans away from what works worse than usual against this defender", () => {
+    const shooter = makeProfile({
+      shotMix: { rim: 0.4, post: 0, floater: 0, mid: 0.3, three: 0.3 },
+    });
+    const rimProtector = makeProfile({
+      body: { standingReachIn: 116, vertical: 80 },
+      ratings: { rimProtection: 3 },
+    });
+    expect(moveWeights(shooter, rimProtector).drive).toBeLessThan(moveWeights(shooter, d).drive);
+    expect(moveWeights(shooter, rimProtector).three).toBeGreaterThan(moveWeights(shooter, d).three);
   });
 });
 

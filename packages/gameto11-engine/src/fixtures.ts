@@ -13,6 +13,32 @@ export const AVERAGE_BODY: Body = {
   lateralQuickness: 50,
   vertical: 50,
   strength: 50,
+  handle: 50,
+};
+
+/** Usual opponents for the examples below: a fictional average big and guard. */
+export const AVERAGE_BIG_BODY: Body = {
+  heightIn: 83,
+  weightLb: 245,
+  wingspanIn: 88,
+  standingReachIn: 110,
+  firstStep: 38,
+  lateralQuickness: 36,
+  vertical: 56,
+  strength: 60,
+  handle: 32,
+};
+
+export const AVERAGE_GUARD_BODY: Body = {
+  heightIn: 75,
+  weightLb: 195,
+  wingspanIn: 79,
+  standingReachIn: 100,
+  firstStep: 56,
+  lateralQuickness: 56,
+  vertical: 48,
+  strength: 45,
+  handle: 56,
 };
 
 export const AVERAGE_RATINGS: Ratings = {
@@ -32,8 +58,11 @@ export const AVERAGE_RATINGS: Ratings = {
 
 export const WING_MIX: ShotMix = { rim: 0.3, post: 0.08, floater: 0.07, mid: 0.35, three: 0.2 };
 
-export interface ProfileOverrides extends Partial<Omit<Profile, "body" | "ratings" | "shotMix">> {
+export interface ProfileOverrides extends Partial<
+  Omit<Profile, "body" | "ratings" | "shotMix" | "opponent">
+> {
   body?: Partial<Body>;
+  opponent?: Partial<Body>;
   ratings?: Partial<Ratings>;
   shotMix?: Partial<ShotMix>;
 }
@@ -50,6 +79,7 @@ export function makeProfile(o: ProfileOverrides = {}): Profile {
     shotMix: { ...WING_MIX, ...o.shotMix },
     signatureMoves: o.signatureMoves ?? [],
     confidence: o.confidence ?? "solid",
+    opponent: { ...AVERAGE_BODY, ...o.opponent },
   };
 }
 
@@ -66,7 +96,9 @@ export const EXAMPLE_BIG = makeProfile({
     lateralQuickness: 30,
     vertical: 55,
     strength: 85,
+    handle: 30,
   },
+  opponent: AVERAGE_BIG_BODY,
   ratings: {
     finishing: 1.5,
     midrange: -0.5,
@@ -92,7 +124,9 @@ export const EXAMPLE_SHOOTER = makeProfile({
     lateralQuickness: 70,
     vertical: 50,
     strength: 30,
+    handle: 85,
   },
+  opponent: AVERAGE_GUARD_BODY,
   ratings: { midrange: 2, three: 2.5, creation: 1.5, ballSecurity: 1, finishing: -0.5 },
   shotMix: { rim: 0.2, post: 0, floater: 0.1, mid: 0.3, three: 0.4 },
   signatureMoves: ["three"],
@@ -111,6 +145,7 @@ export const EXAMPLE_WING = makeProfile({
     lateralQuickness: 85,
     vertical: 92,
     strength: 70,
+    handle: 80,
   },
   ratings: {
     finishing: 1.9,

@@ -79,7 +79,7 @@ ERAS = (
     (9999, "freedom-of-movement"),
 )
 MOVES = ("drive", "post", "floater", "pullup", "fadeaway", "three")
-ATHLETIC = ("firstStep", "lateralQuickness", "vertical", "strength")
+ATHLETIC = ("firstStep", "lateralQuickness", "vertical", "strength", "handle")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -110,7 +110,7 @@ def season_rates(s: dict) -> dict:
         else None
     )
     out["tov_ratio"] = ratio(s["tov"] or 0, s["tov_den"] or 0, s["g_tov"] or 0)
-    for stat in ("usage", "oreb", "dreb", "stl", "blk", "pf"):
+    for stat in ("usage", "oreb", "dreb", "stl", "blk", "pf", "ast"):
         g = s[f"g_{stat}"] or 0
         if not g:
             out[stat] = None
@@ -185,6 +185,7 @@ RATE_STATS = (
     "stl",
     "blk",
     "pf",
+    "ast",
 )
 
 
@@ -233,7 +234,7 @@ def add_z_scores(seasons: list[dict]) -> tuple[float, float, float]:
                         return (s["gmsc"], s["g"]) if s["gmsc_basis"] == basis else None
                     if stat == "pts":
                         return (s["pts"] / s["g"], s["g"]) if basis == "g" else None
-                    if stat in ("usage", "oreb", "dreb", "stl", "blk", "pf"):
+                    if stat in ("usage", "oreb", "dreb", "stl", "blk", "pf", "ast"):
                         if per36_basis(s, stat) != basis:
                             return None
                     elif basis == "g":
@@ -491,6 +492,8 @@ def estimated_athletic(height: float, weight: float, z: dict) -> dict:
         "lateralQuickness": clamp(50 - 2.5 * (height - 78) + 5 * z.get("stl", 0)),
         "vertical": clamp(50 + 6 * z.get("blk", 0) + 4 * z.get("oreb", 0) - (weight - 215) / 10),
         "strength": clamp(50 + 2 * (weight - 215) / 10 + 4 * z.get("dreb", 0)),
+        # Ball handling: playmakers and small players handle; tall players without assists don't.
+        "handle": clamp(50 - 3 * (height - 78) + 5 * z.get("ast", 0) + 3 * z.get("usage", 0)),
     }
 
 
@@ -573,6 +576,7 @@ def read_curated(path: Path = DATA / "curated.csv") -> dict[str, dict]:
                     "lateralQuickness": float(row["lateral_quickness"]),
                     "vertical": float(row["vertical"]),
                     "strength": float(row["strength"]),
+                    "handle": float(row["handle"]),
                 },
                 "shotMix": {
                     k: float(row[f"shot_{k}"]) for k in ("rim", "post", "floater", "mid", "three")
@@ -632,7 +636,7 @@ def build_profile(
     career_z = {
         stat: sum(s["z"][stat] * weight(s) for s in q if stat in s["z"])
         / max(1e-9, sum(weight(s) for s in q if stat in s["z"]))
-        for stat in ("usage", "stl", "blk", "oreb", "dreb")
+        for stat in ("usage", "stl", "blk", "oreb", "dreb", "ast")
     }
     if curated and curated["wingspan"]:
         wingspan = {
@@ -738,6 +742,38 @@ def build_profile(
     }
 
 
+def usual_opponents(profiles: list[dict]) -> dict[tuple[str, str], dict]:
+    """The body a player usually faced: the average for his era and position (G, F or C).
+
+    Ratings already describe a player against these opponents, so the engine measures each
+    matchup edge as this defender against the usual one, never the player's own body twice
+    (model spec, section 5). Featured players are left out: their athletic scores are curated.
+    """
+    sums: dict[tuple[str, str], dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    counts: dict[tuple[str, str], int] = defaultdict(int)
+    for p in profiles:
+        if p["featured"]:
+            continue
+        for window in ("peak", "career"):
+            key = (p[window]["era"], p["position"][0])
+            counts[key] += 1
+            for k, v in p["body"].items():
+                sums[key][k] += v["v"]
+    out = {
+        key: {k: round(v / counts[key], 1) for k, v in total.items()} for key, total in sums.items()
+    }
+    # Every era and position a featured player can land in needs a value.
+    for p in profiles:
+        for window in ("peak", "career"):
+            key = (p[window]["era"], p["position"][0])
+            if key not in out:
+                same_era = [v for (e, _), v in out.items() if e == key[0]] or list(out.values())
+                out[key] = {
+                    k: round(sum(b[k] for b in same_era) / len(same_era), 1) for k in same_era[0]
+                }
+    return out
+
+
 def index_entry(profile: dict) -> dict:
     return {
         "slug": profile["slug"],
@@ -783,6 +819,7 @@ def season_query() -> str:
         ("stl", "stl"),
         ("blk", "blk"),
         ("pf", "pf"),
+        ("ast", "ast"),
     ):
         nn = "fga IS NOT NULL AND fta IS NOT NULL" if name == "usage" else f"{x} IS NOT NULL"
         parts.append(
@@ -933,7 +970,7 @@ def export(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "players").mkdir(exist_ok=True)
-    index = []
+    profiles = []
     for p in sorted(players, key=lambda p: slugs[p["player_id"]]):
         prof = build_profile(
             p,
@@ -947,6 +984,12 @@ def export(
             teams,
         )
         prof["asOf"] = as_of
+        profiles.append(prof)
+    opponents = usual_opponents(profiles)
+    index = []
+    for prof in profiles:
+        for window in ("peak", "career"):
+            prof[window]["opponent"] = opponents[(prof[window]["era"], prof["position"][0])]
         (out_dir / "players" / f"{prof['slug']}.json").write_text(
             json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
         )

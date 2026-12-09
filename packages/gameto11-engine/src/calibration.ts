@@ -64,7 +64,12 @@ export function offense(
 
 /** An average defender: era-average skills (every rating 0) on the given body. */
 export const averageDefender = (body: Body): Profile =>
-  makeProfile({ slug: "average-defender", name: "Average defender (fictional)", body });
+  makeProfile({
+    slug: "average-defender",
+    name: "Average defender (fictional)",
+    body,
+    opponent: body,
+  });
 
 /** Spearman rank correlation, ties given their average rank. */
 export function spearman(xs: readonly number[], ys: readonly number[]): number {
