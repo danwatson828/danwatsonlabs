@@ -1,7 +1,8 @@
 /**
  * Who dunks, and which plays are dunks. Presentation only: the log says a shot at the rim went
- * in; this says how it looks and how Gus calls it. Tall players and leapers dunk their drives and
- * putbacks; big men dunk some of their post-ups too (the drop step).
+ * in; this says how it looks and how Gus calls it. Taller players and better leapers dunk more of
+ * their finishes at the rim, but nobody dunks all of them: the rest are layups, finger rolls and
+ * hooks, so a game between two dunkers still has a mix.
  */
 import type { Beat } from "./beats";
 
@@ -11,14 +12,28 @@ export interface Hops {
   vertical: number;
 }
 
-/** 6'6" and up, or a leaper (vertical 75 or better). */
-export const canDunk = (h: Hops): boolean => h.heightIn >= 78 || h.vertical >= 75;
+/**
+ * The share of made drives a player dunks: none for a 6'2" guard with average bounce, about
+ * half for Kobe, Jordan and LeBron, and at most 60% (Shaq).
+ */
+export function dunkShare(h: Hops): number {
+  const s = (h.heightIn - 74) * 0.04 + (h.vertical - 60) * 0.008;
+  return Math.max(0, Math.min(0.6, s));
+}
+
+export const canDunk = (h: Hops): boolean => dunkShare(h) > 0;
 
 const SHOTS = new Set<Beat["kind"]>(["make", "block", "foul"]);
 
+/** A steady 0-1 number for one play, so the same link always shows the same dunks. */
+const roll = (i: number): number => (((i + 1) * 2654435761) >>> 0) / 2 ** 32;
+
 export function isDunk(b: Beat, h: Hops): boolean {
-  if (!canDunk(h) || !b.move || !SHOTS.has(b.kind)) return false;
-  if (b.move === "drive" || b.move === "putback") return true;
-  // Every other post-up by a big man ends at the rim: the drop step.
-  return b.move === "post" && h.heightIn >= 80 && b.line.i % 2 === 0;
+  if (!b.move || !SHOTS.has(b.kind)) return false;
+  const share = dunkShare(h);
+  const u = roll(b.line.i);
+  if (b.move === "drive") return u < share;
+  if (b.move === "putback") return u < share * 1.2;
+  // A big man's post-up sometimes ends at the rim: the drop step.
+  return b.move === "post" && h.heightIn >= 80 && u < share * 0.6;
 }

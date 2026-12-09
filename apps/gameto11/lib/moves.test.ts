@@ -59,11 +59,19 @@ describe("how each move looks", () => {
 });
 
 describe("who dunks", () => {
-  it("dunkers' finishes at the rim are dunks, and they lead the reel", () => {
+  it("dunkers dunk some of their finishes, not all, and dunks lead the reel", () => {
+    const drives = (h: { heightIn: number; vertical: number }) =>
+      Array.from({ length: 200 }, (_, i) =>
+        isDunk(beat({ line: { i } as Beat["line"] }), h),
+      ).filter(Boolean).length / 200;
+    // Shaq dunks most of his drives, Kobe about half, a 6'2" guard with average bounce none.
+    expect(drives(BIG)).toBeCloseTo(0.6, 1);
+    expect(drives({ heightIn: 78, vertical: 88 })).toBeCloseTo(0.38, 1);
+    expect(drives(GUARD)).toBe(0);
+    // Only a big man dunks a post-up (the drop step), and nobody dunks a miss.
     const post = (i: number) => beat({ move: "post", line: { i } as Beat["line"] });
-    // A big man dunks every other post-up (the drop step); a wing never does.
-    expect([0, 1].map((i) => isDunk(post(i), BIG))).toEqual([true, false]);
-    expect(isDunk(post(0), { heightIn: 79, vertical: 88 })).toBe(false);
+    expect([0, 1].map((i) => isDunk(post(i), BIG))).toEqual([false, true]);
+    expect(isDunk(post(1), { heightIn: 79, vertical: 88 })).toBe(false);
     expect(isDunk(beat({ kind: "miss" }), BIG)).toBe(false);
     const hops = { a: BIG, b: GUARD };
     expect(excitement(beat({}), hops)).toBeGreaterThan(
