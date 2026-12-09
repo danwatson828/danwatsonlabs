@@ -25,7 +25,7 @@ That makes it a simulation problem with no answer key. Nobody has ever recorded 
 
 **Calibrate against box scores, then report the misses.** The first run missed four of five targets. Athletic, high-usage wings out-shot far better real shooters. Quickness counted twice in turnovers. Players leaned toward their best shot twice, once in their real shot mix and again in the model. After calibration the model ranks players by shooting efficiency like real games do (0.80), ranks turnovers the same way (0.94), and has blocks rise with height at 56% of the real rate.
 
-**Count every edge once.** The first live review was blunt: Shaq beat Tatum 998 times in 1,000. Shaq's ratings already described him against the centers he usually faced, and the model added his whole size edge over Tatum on top. Now every edge is measured from each player's usual opponent, the average body of his era and position. Box scores also can't see two things that decide 1-on-1: dribbling into a move from the check, and a defender sagging off a player who can't shoot. Both are in, along with a check that a standard deviation of shooting is worth about what it is in real games. Shaq now wins 91 of 100.
+**Count every edge once.** The first live review was blunt: Shaq beat Tatum 998 times in 1,000. Shaq's ratings already described him against the centers he usually faced, and the model added his whole size edge over Tatum on top. Now every edge is measured from each player's usual opponent, the average body of his era and position. Box scores also can't see two things that decide 1-on-1: dribbling into a move from the check, and a defender sagging off a player who can't shoot. Both are in, along with a check that a standard deviation of shooting is worth about what it is in real games. The second review said 91 of 100 was still too high. The rest came from the players who aren't hand-rated: the formula gave a star like Tatum an average player's athleticism. Now it counts how good a player was, fitted on the hand-rated stars. Shaq wins 83 of 100.
 
 **Pick the honest measure.** True shooting was the obvious benchmark, but the game has no free throws: a foul just keeps the ball. True shooting docked Wilt Chamberlain for free throws he never shoots here, so the check uses field-goal efficiency.
 
@@ -48,7 +48,7 @@ The full results, before and after, are in the [eval write-up](https://github.co
 
 ## What I'd do next
 
-- Put hand-entered athleticism on the same scale as the estimates. Featured players sit 18 to 28 points above the formula everyone else gets.
+- Credit shot creation. In 1-on-1 every shot is self-created, and the model rates high-usage scorers like Tatum on efficiency alone.
 - Let shooting skill count differently by shot. One weight covers drives, post-ups and threes alike.
 - Check simulated efficiency against published isolation numbers since 2015-16.
 - Hand-draw more players' looks. Today only the 16 featured players have their own.

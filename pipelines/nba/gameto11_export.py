@@ -481,19 +481,28 @@ def estimated_reach(height: float, wingspan: float) -> float:
     return 0.6 * height + 0.7 * wingspan
 
 
+QUALITY_LIFT = 9.0
+
+
 def estimated_athletic(height: float, weight: float, z: dict) -> dict:
     """Start-value estimates for players who aren't curated, on the all-time 0-100 scale."""
 
     def clamp(v):
         return round(max(5.0, min(95.0, v)), 1)
 
+    # Better players are better athletes than their box-score profile shows. Without this term
+    # the 15 hand-rated stars sit 19-26 points above this formula on every rating; 9 points per
+    # standard deviation of Game Score (fitted on them) closes the gap to 2-3 (model 0.4.0).
+    q = QUALITY_LIFT * z.get("gmsc", 0)
     return {
-        "firstStep": clamp(50 - 2.5 * (height - 78) + 5 * z.get("usage", 0)),
-        "lateralQuickness": clamp(50 - 2.5 * (height - 78) + 5 * z.get("stl", 0)),
-        "vertical": clamp(50 + 6 * z.get("blk", 0) + 4 * z.get("oreb", 0) - (weight - 215) / 10),
-        "strength": clamp(50 + 2 * (weight - 215) / 10 + 4 * z.get("dreb", 0)),
+        "firstStep": clamp(50 - 2.5 * (height - 78) + 5 * z.get("usage", 0) + q),
+        "lateralQuickness": clamp(50 - 2.5 * (height - 78) + 5 * z.get("stl", 0) + q),
+        "vertical": clamp(
+            50 + 6 * z.get("blk", 0) + 4 * z.get("oreb", 0) - (weight - 215) / 10 + q
+        ),
+        "strength": clamp(50 + 2 * (weight - 215) / 10 + 4 * z.get("dreb", 0) + q),
         # Ball handling: playmakers and small players handle; tall players without assists don't.
-        "handle": clamp(50 - 3 * (height - 78) + 5 * z.get("ast", 0) + 3 * z.get("usage", 0)),
+        "handle": clamp(50 - 3 * (height - 78) + 5 * z.get("ast", 0) + 3 * z.get("usage", 0) + q),
     }
 
 
@@ -636,7 +645,7 @@ def build_profile(
     career_z = {
         stat: sum(s["z"][stat] * weight(s) for s in q if stat in s["z"])
         / max(1e-9, sum(weight(s) for s in q if stat in s["z"]))
-        for stat in ("usage", "stl", "blk", "oreb", "dreb", "ast")
+        for stat in ("usage", "stl", "blk", "oreb", "dreb", "ast", "gmsc")
     }
     if curated and curated["wingspan"]:
         wingspan = {
