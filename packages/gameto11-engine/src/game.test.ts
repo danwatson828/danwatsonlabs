@@ -185,25 +185,8 @@ describe("tags", () => {
       for (const e of log.events) {
         if (e.tags?.includes("longShot"))
           expect(e.type === "shot" && e.made && e.pMake < 0.3).toBe(true);
-        if (e.tags?.includes("scalabrineFactor")) throw new Error("no factor in this matchup");
       }
     }
-  });
-
-  it("mark the rolls the Scalabrine factor decided, and no others", () => {
-    const scal = makeProfile({ slug: "s", scalabrineFactor: 2 });
-    const plain = makeProfile({ slug: "p" });
-    let tagged = 0;
-    for (let s = 0; s < 50; s++) {
-      const log = playGame(scal, plain, s);
-      for (const e of log.events) if (e.tags?.includes("scalabrineFactor")) tagged++;
-    }
-    expect(tagged).toBeGreaterThan(0);
-    // Same factor on both sides cancels: nothing is decided by it.
-    const both = makeProfile({ slug: "t", scalabrineFactor: 2 });
-    for (let s = 0; s < 50; s++)
-      for (const e of playGame(both, scal, s).events)
-        expect(e.tags ?? []).not.toContain("scalabrineFactor");
   });
 });
 

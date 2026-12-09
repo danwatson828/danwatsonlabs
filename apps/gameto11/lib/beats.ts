@@ -61,7 +61,6 @@ export function buildBeats(log: GameLog, pbp: readonly PlayByPlay[]): Beat[] {
     }
     const offPos = move ? { x: move.x, y: Math.max(move.y, 0.6) } : TOP;
     const defPos = defenderFor(offPos, level);
-    const scal = e.tags?.includes("scalabrineFactor") ?? false;
     const base = { line, off: e.off, offPos, defPos, score: e.score, next: e.off };
     switch (e.type) {
       case "shot": {
@@ -76,7 +75,7 @@ export function buildBeats(log: GameLog, pbp: readonly PlayByPlay[]): Beat[] {
             ballEnd: { x: 0, y: 1.2 },
             pop: {
               main: `+${e.pts}`,
-              sub: scal ? "THE FACTOR!" : MAKE_WORDS[line.i % MAKE_WORDS.length],
+              sub: MAKE_WORDS[line.i % MAKE_WORDS.length],
               at: { x: 0, y: -1 },
             },
             // make-it-take-it
@@ -109,7 +108,7 @@ export function buildBeats(log: GameLog, pbp: readonly PlayByPlay[]): Beat[] {
           kind: "miss",
           ballTo: HOOP,
           ballEnd: { x: side * 4, y: 5 },
-          pop: { main: scal ? "THE FACTOR?!" : "CLANK!", at: { x: 0, y: -1 } },
+          pop: { main: "CLANK!", at: { x: 0, y: -1 } },
           next: by,
         };
       }

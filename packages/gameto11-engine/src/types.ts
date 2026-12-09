@@ -65,8 +65,6 @@ export interface Profile {
   sd: Partial<Record<Field, number>>;
   shotMix: ShotMix;
   signatureMoves: ChosenMove[];
-  /** Logits; non-zero only on Brian Scalabrine's profile (model spec, section 5). */
-  scalabrineFactor: number;
   confidence: Confidence;
 }
 
@@ -80,8 +78,7 @@ export type Tag =
   | "cap"
   | "shutoutAlive"
   | "signature"
-  | "longShot"
-  | "scalabrineFactor";
+  | "longShot";
 
 interface EventBase {
   i: number;

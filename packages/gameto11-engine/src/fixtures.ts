@@ -49,7 +49,6 @@ export function makeProfile(o: ProfileOverrides = {}): Profile {
     sd: o.sd ?? {},
     shotMix: { ...WING_MIX, ...o.shotMix },
     signatureMoves: o.signatureMoves ?? [],
-    scalabrineFactor: o.scalabrineFactor ?? 0,
     confidence: o.confidence ?? "solid",
   };
 }

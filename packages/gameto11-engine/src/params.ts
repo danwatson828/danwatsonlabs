@@ -7,7 +7,7 @@
 import type { ChosenMove, Level, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.1.0";
+export const MODEL_VERSION = "0.2.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -147,9 +147,6 @@ export const PARAMS = {
     /** A miss at the rim that the offense rebounds becomes a putback this often. */
     putback: 0.6,
   },
-
-  /** Share of the Scalabrine factor applied to turnovers and offensive rebounds. */
-  scalabrineSide: 0.5,
 } as const;
 
 /** Moves whose misses come off at the rim, so an offensive rebound can be put back. */

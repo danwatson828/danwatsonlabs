@@ -2,7 +2,7 @@
 
 Source: the NBA Analytics database snapshot (box scores 1946-47 to 2025-26), read-only, plus two
 hand-kept files: data/gameto11/curated.csv (featured players: wingspan, athletic ratings, shot
-mix, signature moves, awards, the Scalabrine factor) and data/gameto11/teams.csv (franchise
+mix, signature moves, awards, a skill boost) and data/gameto11/teams.csv (franchise
 names and colors by season). Writes data/gameto11/players/<slug>.json for every player with 200+
 regular-season games, and data/gameto11/index.json for search. Run:
 
@@ -580,7 +580,7 @@ def read_curated(path: Path = DATA / "curated.csv") -> dict[str, dict]:
                 "signatureMoves": sig,
                 "allDefense": int(row["all_defense"]),
                 "dpoy": int(row["dpoy"]),
-                "scalabrineFactor": float(row["scalabrine_factor"] or 0),
+                "skillBoost": float(row["skill_boost"] or 0),
                 "source": row["source"],
             }
     return out
@@ -722,14 +722,18 @@ def build_profile(
         "featured": curated is not None,
         "body": body,
         "jerseyNumber": {"v": p["jersey"], "src": "db"} if p["jersey"] else None,
-        "teams": sorted(all_teams.values(), key=lambda t: t["seasons"][0]),
+        # Ties (a trade mid-season) break by the last season, then the franchise, so reruns match.
+        "teams": sorted(
+            all_teams.values(), key=lambda t: (t["seasons"][0], t["seasons"][1], t["franchise"])
+        ),
         "peak": window(peak_window(q)),
         "career": window(q),
         "shotMix": mix,
         "signatureMoves": curated["signatureMoves"] if curated else [],
         "allDefense": {"v": awards[0], "src": "curated" if curated else "default"},
         "dpoy": {"v": awards[1], "src": "curated" if curated else "default"},
-        "scalabrineFactor": curated["scalabrineFactor"] if curated else 0,
+        # A curated lift to every skill rating, applied by the engine; written only when set.
+        **({"skillBoost": curated["skillBoost"]} if curated and curated["skillBoost"] else {}),
         **({"curatedSource": curated["source"]} if curated else {}),
     }
 

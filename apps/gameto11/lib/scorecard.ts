@@ -1,5 +1,5 @@
 /**
- * The result screen's words: the takeaway line, the top factors and the Scalabrine split.
+ * The result screen's words: the takeaway line and the top factors.
  * Everything here reads engine results; nothing is computed twice.
  */
 import {
@@ -38,22 +38,6 @@ export function topFactors(why: Why, n = 3): Factor[] {
 /** Whole points, never "−0": 0.4 → "<1". */
 export function points(p: number): string {
   return p < 1 ? "<1" : String(Math.round(p));
-}
-
-/**
- * With Scalabrine on the court, the factor and everything else, both against a coin flip:
- * p0 − ½ = factor + everything else.
- */
-export function scalabrineSplit(
-  why: Why,
-): { factor: { points: number; favors: Side }; rest: { points: number; favors: Side } } | null {
-  const e = why.effects.find((x) => x.group === "scalabrine");
-  if (!e || Math.abs(e.effect) < 0.005) return null;
-  const rest = why.p0 - e.effect - 0.5;
-  return {
-    factor: { points: Math.abs(e.effect) * 100, favors: e.effect >= 0 ? "a" : "b" },
-    rest: { points: Math.abs(rest) * 100, favors: rest >= 0 ? "a" : "b" },
-  };
 }
 
 export interface Takeaway {

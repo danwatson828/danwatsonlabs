@@ -12,7 +12,7 @@
 - **The "why" comes from evening things out.** Rerun the games with one factor made equal (both players get the same quickness, say) and see how far the win probability moves.
 - **Thin data shows up as a wider range, never as false precision.** Stats that early box scores didn't record are estimated, tagged, and their uncertainty widens the win probability's range.
 - **Nothing here is fitted to real 1-on-1 games, because there are none.** The model is calibrated so it reproduces what real box scores do show (see [Calibration](#6-calibration)), and the app says so.
-- **One deliberate exception: Brian Scalabrine almost always wins.** It's a named factor that shows up in the "why", not a hidden fudge ([The Scalabrine factor](#the-scalabrine-factor)).
+- **One deliberate exception: Brian Scalabrine almost always wins.** His curated profile is elite, so the model treats him as a great player and the "why" credits ordinary skills. The app never names it ([Scalabrine](#scalabrine)).
 
 Notation, used throughout: _z_ is an era-relative rating (0 is average for the player's seasons, +1 is one standard deviation better). σ(x) = 1 / (1 + e^−x), and logit is its inverse. Athletic ratings run 0–100; body sizes are in inches and pounds. Every number marked _start_ is a starting value that calibration may change.
 
@@ -97,7 +97,7 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 | `shotMix`            | Shares of rim, post, floater, midrange and three. Sums to 1. The three share is pinned within 0.02 of the database's 3PA/FGA wherever threes were recorded. | `curated` from published shot charts (1996 on) or `curated-est` | `imputed` from position, height, 3PA rate and FT rate |
 | `signatureMoves`     | Up to three, each a move from the fixed list in [section 5](#5-one-possession) with a plain label ("baseline fadeaway"; PRD P17)                            | `curated`                                                       | None. The player uses the plain move list             |
 | `allDefense`, `dpoy` | All-Defensive selections (from 1968-69) and Defensive Player of the Year awards (from 1982-83)                                                              | `curated` from public award records                             | 0                                                     |
-| `scalabrineFactor`   | The Scalabrine factor, in logits ([section 5](#the-scalabrine-factor))                                                                                      | `curated`, Brian Scalabrine only                                | 0 for everyone else                                   |
+| `skillBoost`         | A curated lift to every skill rating, in standard deviations ([section 5](#scalabrine))                                                                     | `curated`, Brian Scalabrine only                                | Left out for everyone else                            |
 
 **Ratings the engine uses.** Built by the export from the fields above, once for the peak window and once for the career. Era-relative _z_ unless noted. The weights are _start_ values, set in calibration.
 
@@ -179,7 +179,6 @@ Per the repo's data-honesty rule, examples are made up. A real profile has a `pe
   "signatureMoves": [{ "move": "fadeaway", "label": "baseline fadeaway" }],
   "allDefense": { "v": 6, "src": "curated" },
   "dpoy": { "v": 1, "src": "curated" },
-  "scalabrineFactor": 0,
   "asOf": "2026-12-08",
   "sha256": "…"
 }
@@ -266,32 +265,31 @@ A tag belongs to a window, so a player's peak and career can differ. A matchup t
 
 ### Steps
 
-Each step is one seeded roll, written to the event log with the probability behind it. O is the player with the ball, D the defender. _S_ is the Scalabrine factor (0 unless Scalabrine is playing).
+Each step is one seeded roll, written to the event log with the probability behind it. O is the player with the ball, D the defender.
 
 1. **Check** (or **clear** after a change of possession).
-2. **Turnover.** logit _p_ = logit(0.08) − 0.30 × `ballSecurity`(O) + 0.20 × `hands`(D) + 0.15 × (lateral quickness D − first step O) / 10 − _S_(O) / 2 + _S_(D) / 2. A turnover flips the ball, and the new offense clears.
+2. **Turnover.** logit _p_ = logit(0.08) − 0.30 × `ballSecurity`(O) + 0.20 × `hands`(D) + 0.15 × (lateral quickness D − first step O) / 10. A turnover flips the ball, and the new offense clears.
 3. **Move choice.** Each move's weight is its `shotMix` share × (1 + 0.5 for a signature move) × a matchup lean, then the weights are scaled to sum to 1. The lean is exp(0.3 × edge), held between 0.67 and 1.5, so players use what works without abandoning their game. The edge for `drive` is first step O − lateral quickness D (in tens of points). For `post` it's (height edge / 2) + (weight edge / 20). For jumpers it's the shooter's skill on that move minus the defender's reach edge / 4. The floater has no lean.
 4. **Separation.** How open the shot is: open, contested or smothered, from an ordered logit on _q_ = 0.35 × (first step O − lateral quickness D) / 10 + 0.20 × `creation`(O) − 0.25 × `onBallDefense`(D) − 0.05 × (reach D − reach O). The quickness term applies to drives, pull-ups, threes and floaters. Cut points are set so an average pair is open 30%, contested 50% and smothered 20% of the time (_start_). Putbacks skip this step.
 5. **Block.** For drives, post-ups, floaters and putbacks (jumpers at a tenth of the rate): logit _p_ = logit(base) + 0.35 × `rimProtection`(D) + 0.06 × leap edge D, in inches + level (smothered +0.4, open −0.6). Leap edge = reach difference + 0.15 × vertical difference. Base: drive 0.08, post 0.07, floater 0.05, putback 0.10. A block is a miss that the defender is likelier to rebound.
-6. **Make.** logit _p_ = logit(base for the move) + 0.30 × skill + level + size + 0.25 for a signature move + 0.10 × `creation` on jumpers + _S_(O) − _S_(D). Held between 3% and 97%.
+6. **Make.** logit _p_ = logit(base for the move) + 0.30 × skill + level + size + 0.25 for a signature move + 0.10 × `creation` on jumpers. Held between 3% and 97%.
    - Base, for an average pair on a contested shot (_start_): drive 55%, post 48%, floater 42%, pull-up 40%, fadeaway 37%, three 33%, putback 58%.
    - Level: open +0.35, contested 0, smothered −0.45 (logits). That puts open and smothered jumpers 17 to 19 points apart for an average shooter. The gap gets checked against public shot-tracking splits by defender distance.
    - Size: drives and putbacks −0.04 per inch of the defender's leap edge; post-ups +0.05 per inch of height edge, +0.10 per 10 lb of weight edge and +0.10 per 10 points of strength edge; floaters −0.02 per inch; pull-ups and threes −0.01 per inch of reach edge; fadeaways −0.005.
 7. **Foul.** Rolled on every attempt: logit _p_ = logit(base) + 0.25 × `foulDraw`(O) + 0.15 × `foulProne`(D). Base: drive, post and putback 10%, floater 4%, jumpers 2%. On a miss, the offense keeps the ball and checks. On a make, the basket counts.
-8. **Rebound** on a miss. logit _p_(offense) = logit(base) + 0.30 × (`offReb` O − `defReb` D) + 0.04 × leap edge O, in inches + _S_(O) / 2 − _S_(D) / 2. Base: rim misses 30%, floaters 25%, midrange 22%, threes 25% (long rebounds), blocked shots 20%. An offensive rebound at the rim becomes a putback 60% of the time; otherwise the offense goes back to step 3 without a check. A defensive rebound flips the ball.
+8. **Rebound** on a miss. logit _p_(offense) = logit(base) + 0.30 × (`offReb` O − `defReb` D) + 0.04 × leap edge O, in inches. Base: rim misses 30%, floaters 25%, midrange 22%, threes 25% (long rebounds), blocked shots 20%. An offensive rebound at the rim becomes a putback 60% of the time; otherwise the offense goes back to step 3 without a check. A defensive rebound flips the ball.
 
 Every number above lives in one versioned parameter file in the engine, each with a line on where it came from. Changing any of them bumps the model version.
 
-### The Scalabrine factor
+### Scalabrine
 
-**Brian Scalabrine almost always wins.** It's a bit, and the model treats it as one: a single named number, applied in the open.
+**Brian Scalabrine almost always wins, and nothing says why.** Decision (Dan, 2026-12-09): no named factor, no tag, no line from Gus, no row on the scorecard. He's just good.
 
-- `scalabrineFactor` (_S_) is a number of logits on Brian Scalabrine's profile, and 0 on every other profile. A test checks no one else has it.
-- It's added to Scalabrine's make chances and taken off the opponent's, and half of it shifts turnovers and offensive rebounds toward Scalabrine (steps 2, 6 and 8).
-- _S_ is tuned so Scalabrine wins 90–97% of games against every featured player, the best ones included (calibration target C7). Not 100%: the rare loss is part of the joke.
-- In the "why" it's its own factor group, so the scorecard puts a number on the joke. Evening it out gives both players _S_ / 2, which cancels, so the rest of the scorecard shows how the plain model sees the matchup.
-- When a roll goes Scalabrine's way only because of the factor (the roll falls between the probability with and without it), the event gets the tag `scalabrineFactor`, and the commentary reacts.
-- Scalabrine against Scalabrine: the factors cancel, and it's 50-50.
+- His curated profile is elite: first step, lateral quickness, vertical and strength are all 99 (`curated-est`, with the owner's call as the source).
+- `skillBoost` in the export: 4.0 standard deviations, added to each of his skill ratings when the engine builds his profile (`fromExport`), and taken off `foulProne`. His measured z-scores stay as measured in the export. No one else has a boost, and a test checks that.
+- The engine has no special case. The model plays him like anyone else, so the "why" credits ordinary edges (shooting touch, defense, quickness).
+- Tuned so he wins at least 90% against every featured player, peak and career (C7). Shaq, the hardest matchup (weight and height on post-ups), is about 92%, and most are over 99%. The old 97% ceiling is dropped: a skill boost can't hold every matchup in a narrow band.
+- Scalabrine against Scalabrine: both boosted, so it's 50-50.
 
 ## 6. Calibration
 
@@ -307,7 +305,7 @@ These targets pin down the model at a few reference points. Everywhere else, the
 | **C4. Size**               | Simulated blocks per rim attempt rise with the defender's reach edge, and the slope has the same sign and rough size as the real link between height and block rate in the database.                            |
 | **C5. Ball security**      | Simulated turnovers per possession against an average defender rank like real turnover ratios (Spearman 0.7 or better).                                                                                         |
 | **C6. Isolation check**    | Optional. For players since 2015-16, simulated efficiency against an average defender is compared with NBA.com's published isolation points per possession, if that source can be read. Reported, not required. |
-| **C7. Scalabrine**         | Brian Scalabrine wins 90–97% against every featured player, peak and career. Tuned last, after C1–C5, so it can't bend the rest of the model.                                                                   |
+| **C7. Scalabrine**         | Brian Scalabrine wins at least 90% against every featured player, peak and career. Tuned last, after C1–C5, through his curated profile only.                                                                   |
 
 ## 7. Win probability
 
@@ -338,21 +336,20 @@ About 60,000 games in all, within the PRD's 8-second budget on a mid-range phone
 
 **The idea:** a factor matters as much as the win probability moves when you take it away. "Take it away" means give both players the same value, their average, so the gap disappears but the matchup stays realistic.
 
-| Factor group          | What gets evened out                                                        |
-| --------------------- | --------------------------------------------------------------------------- |
-| Size and length       | Height, wingspan and standing reach, moved together so bodies stay possible |
-| Strength              | Weight and strength                                                         |
-| Quickness             | First step and lateral quickness                                            |
-| Bounce                | Vertical                                                                    |
-| Finishing             | `finishing`, `foulDraw` (getting to the rim draws the fouls)                |
-| Shooting touch        | `midrange`                                                                  |
-| Three-point range     | `three`                                                                     |
-| Shot creation         | `creation`                                                                  |
-| Ball security         | `ballSecurity`                                                              |
-| Rebounding            | `offReb`, `defReb`                                                          |
-| Defense               | `onBallDefense`, `hands`, `rimProtection`, `foulProne`                      |
-| Signature moves       | Both players lose their signature boosts                                    |
-| The Scalabrine factor | `scalabrineFactor` (only matters when Scalabrine plays)                     |
+| Factor group      | What gets evened out                                                        |
+| ----------------- | --------------------------------------------------------------------------- |
+| Size and length   | Height, wingspan and standing reach, moved together so bodies stay possible |
+| Strength          | Weight and strength                                                         |
+| Quickness         | First step and lateral quickness                                            |
+| Bounce            | Vertical                                                                    |
+| Finishing         | `finishing`, `foulDraw` (getting to the rim draws the fouls)                |
+| Shooting touch    | `midrange`                                                                  |
+| Three-point range | `three`                                                                     |
+| Shot creation     | `creation`                                                                  |
+| Ball security     | `ballSecurity`                                                              |
+| Rebounding        | `offReb`, `defReb`                                                          |
+| Defense           | `onBallDefense`, `hands`, `rimProtection`, `foulProne`                      |
+| Signature moves   | Both players lose their signature boosts                                    |
 
 Shot mix is style, not ability, so it's never evened out and never credited. Who starts with the ball isn't a factor either; its effect is reported on its own ([section 7](#7-win-probability)).
 
@@ -363,7 +360,7 @@ Shot mix is style, not ability, so it's never evened out and never credited. Who
 3. **Common random numbers.** Each roll draws from a stream keyed by (game seed, possession, attempt within the possession, roll type). So evening out one factor changes only the rolls that factor touches, and the effects come out precise from 2,000 games instead of needing far more.
 4. **Run everything evened at once** too (styles kept), giving _p_all. The leftover, (_p_₀ − _p_all) − the sum of the effects, is what the factors do together. Effects overlap: size helps blocks, and blocks help rebounds.
 
-**On screen:** the top three effects by size ("Quickness: Jordan +9"), then "Everything else: +2". Effects under 2 points read "about even". When the leftover is over 5 points, a note says "These factors work together; the parts don't add up to the whole." The barstool line comes from a template: "{winner} wins {p} of 100. {top factor} is the difference, worth {x} points. {other player}'s {best counter} gets {y} back." When Scalabrine plays, the Scalabrine factor is always shown, whatever its rank.
+**On screen:** the top three effects by size ("Quickness: Jordan +9"), then "Everything else: +2". Effects under 2 points read "about even". When the leftover is over 5 points, a note says "These factors work together; the parts don't add up to the whole." The barstool line comes from a template: "{winner} wins {p} of 100. {top factor} is the difference, worth {x} points. {other player}'s {best counter} gets {y} back."
 
 **Why not Shapley values?** They split shared credit fairly but need far more runs (every combination of groups). v1 uses one-at-a-time evening out and shows the leftover honestly. If the eval finds the leftover over 5 points in more than a quarter of a benchmark set of matchups, v2 adds sampled Shapley values.
 
@@ -441,9 +438,9 @@ The event log is the single record of a game. The engine writes it. The animatio
 | `rebound`    | After a miss                       | `by`, `offensive`, `p`                                               |
 | `end`        | Game over                          | `winner`                                                             |
 
-**Tags** are plain facts about the game the engine already knows, so commentary never has to work them out: `firstScore`, `run:N` (N straight points, from 4), `leadChange`, `tied`, `gamePoint`, `winBy2` (past 10–10), `cap` (game ends at 15), `shutoutAlive`, `signature`, `longShot` (made with _p_ under 30%), `scalabrineFactor`. "Upset" comes from the win probability, so the result screen adds it, not the log.
+**Tags** are plain facts about the game the engine already knows, so commentary never has to work them out: `firstScore`, `run:N` (N straight points, from 4), `leadChange`, `tied`, `gamePoint`, `winBy2` (past 10–10), `cap` (game ends at 15), `shutoutAlive`, `signature`, `longShot` (made with _p_ under 30%). "Upset" comes from the win probability, so the result screen adds it, not the log.
 
-**Commentary** is a pure function of the log, the line bank and the presentation stream. Each line has an event type, the tags it needs, and placeholders (`{off}`, `{def}`, `{offTeam}`, `{move}`, `{pct}`, `{score}`, `{era}`). Lines use players' names, never pronouns, and never make a player the speaker. Every event type has at least three lines so repeats are rare, and the Scalabrine factor gets its own set. The play-by-play shows one line per possession, plus extras on big moments.
+**Commentary** is a pure function of the log, the line bank and the presentation stream. Each line has an event type, the tags it needs, and placeholders (`{off}`, `{def}`, `{offTeam}`, `{move}`, `{pct}`, `{score}`, `{era}`). Lines use players' names, never pronouns, and never make a player the speaker. Every event type has at least three lines so repeats are rare. No line hints at why Scalabrine wins. The play-by-play shows one line per possession, plus extras on big moments.
 
 **Animation** reads each event's position and type. Each event has a set duration. Skip-to-end just draws the final state, and reduced motion shows the text play-by-play only.
 
@@ -473,7 +470,7 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 - **Probabilities.** Every probability stays between 0.5% and 97% over many generated profiles, and every make chance between 3% and 97%. (Jumpers are blocked about 1% of the time, so the floor for other chances is lower than for makes.) More skill never lowers a make chance. More defender reach never raises a rim make chance. More defender quickness never makes drives more open. Better ball security never adds turnovers.
 - **Symmetry.** The headline win probability for (a, b) is exactly 100% minus (b, a). A mirror match lands at 50% ± 1.5 points. The first-ball effect is the difference between the two starting halves.
 - **Sanity matchups.** A 7'2" rim protector against a 5'10" shooter: the shooter makes a lower share at the rim than on jumpers, and the big makes post-ups above the base rate. Two identical bodies, one a +3 _z_ shooter and one a −1 shooter: the shooter wins more than 75%. Two players identical except quickness: the ablation credits quickness with nearly the whole edge, and the leftover is under 1 point. A strong scorer against a weak defender scores on far more than C1's 42–48% of possessions.
-- **The Scalabrine factor.** Only Scalabrine's profile has it. With it evened out, Scalabrine's matchups match the plain model exactly. Scalabrine against Scalabrine is 50% ± 1.5 points. Rolls the factor decided carry the tag, and no others do. The real-data suite checks C7: 90–97% against every featured player, peak and career.
+- **Scalabrine.** Only his profile has a skill boost, and it lands on every skill rating in the right direction. No commentary line mentions a factor. Scalabrine against Scalabrine is 50% ± 3 points. The real-data suite checks C7: at least 90% against every featured player, peak and career.
 - **Ablation.** Effects of untouched groups are near zero. Common random numbers shrink the effects' standard error compared with fresh seeds (the size of the gain goes in the eval).
 - **Confidence.** A profile with imputed core ratings is tagged thin. The matchup takes the weaker tag. A thin-data pair gets a wider data range than a solid pair with the same values.
 - **Links.** A table of cases: valid, alias, unknown slug, mirror, peak against career, a bad window value, missing seed, `abc`, `-1`, `4294967296`, `042`, `4.2`, old `v`, extra parameters.
@@ -489,7 +486,7 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 - **Three-point shooting.** Low-volume shooters are pulled toward their FT%-predicted 3P%, high-volume shooters barely move, and pre-1979 players get the FT%-predicted value with its `sd`.
 - **Windows.** Peak picks the best three-season stretch. Career weights every qualifying season by minutes. Both handle short careers, short seasons and seasons under 40 games.
 - **Teams.** Each window's team is the one with the most games in it. Names, cities and colors come from the franchise-history table for those seasons (a moved franchise shows its old name). Every franchise-season in the database has a row in the table.
-- **Curated files.** Every row has a source. Each shot mix sums to 1, and the three share is within 0.02 of the database's 3PA/FGA where threes were recorded. Move labels come from the fixed list. Values are in range. `scalabrineFactor` is non-zero on one profile only.
+- **Curated files.** Every row has a source. Each shot mix sums to 1, and the three share is within 0.02 of the database's 3PA/FGA where threes were recorded. Move labels come from the fixed list. Values are in range. `skillBoost` is set on one profile only.
 - **Export.** The output is byte-identical across runs and carries `asOf` and SHA-256, like the other `data/nba` exports.
 
 **App** (`apps/gameto11`)
@@ -529,8 +526,8 @@ The product's decisions are in the [PRD](../prd/gameto11.md#decided-2026-12-08).
 | M18 | Old links replay on the current model with a note, rather than keeping old engines.                                                                              |
 | M19 | Slugs: short curated slugs for featured players, `first-last` for the rest, debut season added on a clash, never reused.                                         |
 | M20 | Merged into the PRD's P9 (completed seasons only).                                                                                                               |
-| —   | **New: the Scalabrine factor** (Dan): Brian Scalabrine almost always wins, comically, even against Jordan, LeBron and Wilt.                                      |
+| —   | **New: Scalabrine** (Dan): Brian Scalabrine almost always wins, comically, even against Jordan, LeBron and Wilt. Never stated: he's just good.                   |
 | M21 | **The headline win probability averages both starting orders**, so it doesn't change with pick order. What the first ball was worth is shown on its own.         |
-| M22 | **Scalabrine wins 90–97%** against every featured player, peak and career.                                                                                       |
+| M22 | **Scalabrine wins at least 90%** against every featured player, peak and career (was 90–97%; see [Scalabrine](#scalabrine)).                                     |
 | M23 | **Players who aren't featured wear the database's jersey number**, tagged, since it's one number per career and can be wrong for a given team.                   |
 | M24 | **Career counts every qualifying season**, rookie years and decline included.                                                                                    |

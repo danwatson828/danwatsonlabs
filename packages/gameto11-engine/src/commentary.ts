@@ -24,7 +24,6 @@ export type Need =
   | "shutoutAlive"
   | "signature"
   | "longShot"
-  | "scalabrineFactor"
   | "shutout"
   | "gameWinner";
 
@@ -130,18 +129,13 @@ export const LINES: readonly Line[] = [
   },
   {
     cue: "make",
-    needs: ["scalabrineFactor"],
-    text: "By every law of physics that was off. It was not off. {off} scores.",
+    needs: ["longShot"],
+    text: "A {pct}% shot. By every law of physics that was off. It was not off. {off} scores.",
   },
   {
     cue: "make",
-    needs: ["scalabrineFactor"],
-    text: "{pct}% on paper. 100% for {off}. The Scalabrine factor strikes again.",
-  },
-  {
-    cue: "make",
-    needs: ["scalabrineFactor"],
-    text: "{def} played it perfectly and it didn't matter. {off} is simply built different.",
+    needs: ["longShot"],
+    text: "{def} played it perfectly. A {pct}% look, and {off} hits it anyway.",
   },
 
   { cue: "make", needs: ["gameWinner"], text: "{off} wins it with the {move}! {score}." },
@@ -153,21 +147,6 @@ export const LINES: readonly Line[] = [
   { cue: "miss", text: "No good from {off}. {def} holds." },
   { cue: "miss", text: "{off} rims out the {move}." },
   { cue: "miss", text: "Off the glass and out. {off} comes up empty." },
-  {
-    cue: "miss",
-    needs: ["scalabrineFactor"],
-    text: "{off} had that {move} dead to rights. {def} willed it out.",
-  },
-  {
-    cue: "miss",
-    needs: ["scalabrineFactor"],
-    text: "A {pct}% look for {off}, and it rattles out. That's the Scalabrine factor.",
-  },
-  {
-    cue: "miss",
-    needs: ["scalabrineFactor"],
-    text: "Science says that's good. The rim disagrees. {def} wins that one.",
-  },
 
   // Blocks
   { cue: "block", text: "Stuffed! {def} sends the {move} back." },
@@ -183,37 +162,11 @@ export const LINES: readonly Line[] = [
   { cue: "turnover", text: "Turnover. {def} picks {off}'s pocket." },
   { cue: "turnover", text: "{off} loses the handle. {def} takes it back." },
   { cue: "turnover", text: "Sloppy from {off}. {def} clears it." },
-  {
-    cue: "turnover",
-    needs: ["scalabrineFactor"],
-    text: "{def} pokes it loose. Nobody saw it coming except {def}.",
-  },
-  {
-    cue: "turnover",
-    needs: ["scalabrineFactor"],
-    text: "{off} had a tight handle. {def} took it anyway. The factor.",
-  },
-  {
-    cue: "turnover",
-    needs: ["scalabrineFactor"],
-    text: "How did {def} get that? Doesn't matter. {def} got that.",
-  },
 
   // Offensive rebounds
   { cue: "offReb", text: "{off} grabs the offensive board." },
   { cue: "offReb", text: "Second chance for {off}. {def} didn't box out." },
   { cue: "offReb", text: "{off} keeps it alive on the glass." },
-  {
-    cue: "offReb",
-    needs: ["scalabrineFactor"],
-    text: "{off} somehow comes down with it. Positioning, apparently.",
-  },
-  {
-    cue: "offReb",
-    needs: ["scalabrineFactor"],
-    text: "{def} had inside position. {off} had the factor.",
-  },
-  { cue: "offReb", needs: ["scalabrineFactor"], text: "The ball found {off}. It usually does." },
 
   // The end
   { cue: "end", text: "Ballgame. {winner} wins it, {score}." },
