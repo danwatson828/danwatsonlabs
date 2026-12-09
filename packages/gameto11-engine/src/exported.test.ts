@@ -89,15 +89,33 @@ describe("fromExport", () => {
 
 describe("C8: matchups people know", () => {
   // Shaq can't dribble or shoot away from the rim, so a skilled wing wins some (review, 0.4.0;
-  // second review: "91% is too high").
-  it("Shaq beats Tatum most of the time, but not nine times in ten", () => {
+  // second review: "91% is too high"; third: "Shaq should win only 75% vs Tatum").
+  it("Shaq beats Tatum about three times in four", () => {
     const p = winProbability(
       fromExport(load("shaq"), "peak"),
       fromExport(tatumJson as unknown as ExportedProfile, "peak"),
       { games: 4_000, seed: 11 },
     ).pA;
-    expect(p).toBeGreaterThan(0.6);
-    expect(p).toBeLessThan(0.88);
+    expect(p).toBeGreaterThan(0.7);
+    expect(p).toBeLessThan(0.8);
+  });
+
+  // Third review: "Super stars should always win some games" (model 0.5.0, game-day form).
+  it("every featured player wins at least one game in six against any other", () => {
+    const stars = [...FEATURED, "jayson-tatum"];
+    const get = (s: string) =>
+      fromExport(
+        s === "jayson-tatum" ? (tatumJson as unknown as ExportedProfile) : load(s),
+        "peak",
+      );
+    let worst: [string, number] = ["", 1];
+    for (let i = 0; i < stars.length; i++)
+      for (let j = i + 1; j < stars.length; j++) {
+        const p = winProbability(get(stars[i]!), get(stars[j]!), { games: 1_000, seed: 5 }).pA;
+        const under = Math.min(p, 1 - p);
+        if (under < worst[1]) worst = [`${stars[i]} vs ${stars[j]}`, under];
+      }
+    expect(worst[1], worst[0]).toBeGreaterThan(1 / 6);
   });
 });
 

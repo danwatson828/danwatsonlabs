@@ -1,5 +1,5 @@
 {
-  "modelVersion": "0.4.0",
+  "modelVersion": "0.5.0",
   "dataVersion": "fixtures",
   "a": {
     "slug": "example-shooter",
@@ -66,7 +66,7 @@
       "blocked": false,
       "pFoul": 0.02,
       "foul": false,
-      "pMake": 0.5515,
+      "pMake": 0.5948,
       "made": true,
       "pts": 2,
       "score": [
@@ -147,7 +147,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.7016,
+      "pMake": 0.6706,
       "made": true,
       "pts": 1,
       "score": [
@@ -205,7 +205,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.5778,
+      "pMake": 0.5423,
       "made": false,
       "pts": 0,
       "score": [
@@ -263,7 +263,7 @@
       "blocked": false,
       "pFoul": 0.02,
       "foul": false,
-      "pMake": 0.3538,
+      "pMake": 0.3217,
       "made": false,
       "pts": 0,
       "score": [
@@ -321,7 +321,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.809,
+      "pMake": 0.7858,
       "made": true,
       "pts": 1,
       "score": [
@@ -379,7 +379,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.5778,
+      "pMake": 0.5423,
       "made": true,
       "pts": 1,
       "score": [
@@ -434,7 +434,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8792,
+      "pMake": 0.8631,
       "made": true,
       "pts": 1,
       "score": [
@@ -515,7 +515,7 @@
       "blocked": true,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.4243,
+      "pMake": 0.468,
       "made": false,
       "pts": 0,
       "score": [
@@ -583,7 +583,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8369,
+      "pMake": 0.8162,
       "made": true,
       "pts": 1,
       "score": [
@@ -642,7 +642,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8369,
+      "pMake": 0.8162,
       "made": true,
       "pts": 1,
       "score": [
@@ -723,7 +723,7 @@
       "blocked": false,
       "pFoul": 0.02,
       "foul": false,
-      "pMake": 0.6357,
+      "pMake": 0.6756,
       "made": false,
       "pts": 0,
       "score": [
@@ -791,7 +791,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.7491,
+      "pMake": 0.7211,
       "made": true,
       "pts": 1,
       "score": [
@@ -849,7 +849,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8369,
+      "pMake": 0.8162,
       "made": true,
       "pts": 1,
       "score": [
@@ -908,7 +908,7 @@
       "blocked": false,
       "pFoul": 0.02,
       "foul": false,
-      "pMake": 0.406,
+      "pMake": 0.3718,
       "made": false,
       "pts": 0,
       "score": [
@@ -966,7 +966,7 @@
       "blocked": false,
       "pFoul": 0.02,
       "foul": false,
-      "pMake": 0.3035,
+      "pMake": 0.274,
       "made": true,
       "pts": 1,
       "score": [
@@ -974,7 +974,8 @@
         9
       ],
       "tags": [
-        "run:9"
+        "run:9",
+        "longShot"
       ]
     },
     {
@@ -1024,7 +1025,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8369,
+      "pMake": 0.8162,
       "made": false,
       "pts": 0,
       "score": [
@@ -1070,7 +1071,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.7713,
+      "pMake": 0.745,
       "made": true,
       "pts": 1,
       "score": [
@@ -1131,7 +1132,7 @@
       "blocked": false,
       "pFoul": 0.1,
       "foul": false,
-      "pMake": 0.8792,
+      "pMake": 0.8631,
       "made": true,
       "pts": 1,
       "score": [

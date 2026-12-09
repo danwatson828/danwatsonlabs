@@ -7,7 +7,7 @@
 import type { ChosenMove, Level, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.4.0";
+export const MODEL_VERSION = "0.5.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -156,6 +156,12 @@ export const PARAMS = {
     foulDraw: 0.15,
     foulProne: 0.15,
   },
+
+  /** Game-day form: for the whole game, each player's make chances move by one draw from a
+   * normal with this standard deviation, in logits. Players have good and bad nights, and a
+   * game to 11 is short, so a hot night beats a better player some of the time (second review:
+   * "super stars should always win some games"). Judgment, set with C8. */
+  form: { sd: 0.6 },
 
   rebound: {
     /** Offensive rebound chance after a miss, by the missed move; blocked shots use `blocked`. */

@@ -7,8 +7,8 @@
  */
 import { rng } from "@dwl/player-model/sim";
 import { CHOSEN_MOVES, MODEL_VERSION, PARAMS, RIM_MOVES, RULES } from "./params";
-import { buildTable, type Table } from "./probabilities";
-import { ROLL, gameSeed, roll } from "./random";
+import { buildTable, logit, sigmoid, type Table } from "./probabilities";
+import { ROLL, gameSeed, normal, roll } from "./random";
 import type {
   ChosenMove,
   GameEvent,
@@ -63,6 +63,19 @@ function pickTurnoverKind(u: number): TurnoverKind {
     if (u < cum) return kind;
   }
   return TURNOVER_KINDS[TURNOVER_KINDS.length - 1]![0];
+}
+
+/** One side's game-day form, in logits, from the game stream (possession 0 is never played). */
+export function formFor(seed: number, k: 0 | 1): number {
+  const sd: number = PARAMS.form.sd; // widened: sweeps set it at run time
+  if (sd === 0) return 0;
+  return sd * normal(roll(seed, 0, k, ROLL.formU1), roll(seed, 0, k, ROLL.formU2));
+}
+
+/** A make chance moved by a player's form, held in the same bounds as every make chance. */
+function withForm(p: number, f: number): number {
+  if (f === 0) return p;
+  return Math.min(PARAMS.probMax, Math.max(PARAMS.makeMin, sigmoid(logit(p) + f)));
 }
 
 /** Per-move attempts and makes, for each side. */
@@ -247,6 +260,7 @@ export function runGame(
   let poss = 0;
   let winner: Side | null = null;
   let safetyStop = false;
+  const form: [number, number] = [formFor(seed, 0), formFor(seed, 1)];
 
   game: while (winner === null) {
     if (poss >= RULES.safetyStop) {
@@ -301,7 +315,7 @@ export function runGame(
       // Steps 5 to 7: block, foul, make.
       const pBlock = t.block[move][level];
       const pFoul = t.foul[move];
-      const pMake = t.make[move][level];
+      const pMake = withForm(t.make[move][level], form[k]);
       const blocked = roll(seed, poss, attempt, ROLL.block) < pBlock;
       const foul = roll(seed, poss, attempt, ROLL.foul) < pFoul;
       const uMake = roll(seed, poss, attempt, ROLL.make);

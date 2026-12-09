@@ -1,5 +1,5 @@
 {
-  "modelVersion": "0.4.0",
+  "modelVersion": "0.5.0",
   "dataVersion": "fixtures",
   "a": {
     "slug": "example-wing",
@@ -66,7 +66,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5824,
+      "pMake": 0.6918,
       "made": true,
       "pts": 1,
       "score": [
@@ -124,7 +124,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5438,
+      "pMake": 0.6574,
       "made": false,
       "pts": 0,
       "score": [
@@ -192,7 +192,7 @@
       "blocked": false,
       "pFoul": 0.0189,
       "foul": false,
-      "pMake": 0.2475,
+      "pMake": 0.3031,
       "made": false,
       "pts": 0,
       "score": [
@@ -260,7 +260,7 @@
       "blocked": false,
       "pFoul": 0.1174,
       "foul": true,
-      "pMake": 0.6301,
+      "pMake": 0.7328,
       "made": true,
       "pts": 1,
       "score": [
@@ -315,7 +315,7 @@
       "blocked": false,
       "pFoul": 0.1174,
       "foul": false,
-      "pMake": 0.7074,
+      "pMake": 0.7956,
       "made": true,
       "pts": 1,
       "score": [
@@ -370,7 +370,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.3282,
+      "pMake": 0.4403,
       "made": false,
       "pts": 0,
       "score": [
@@ -438,7 +438,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": true,
-      "pMake": 0.4869,
+      "pMake": 0.5566,
       "made": true,
       "pts": 1,
       "score": [
@@ -515,7 +515,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.4956,
+      "pMake": 0.6127,
       "made": true,
       "pts": 1,
       "score": [
@@ -570,7 +570,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.4956,
+      "pMake": 0.6127,
       "made": false,
       "pts": 0,
       "score": [
@@ -638,7 +638,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": true,
-      "pMake": 0.4869,
+      "pMake": 0.5566,
       "made": false,
       "pts": 0,
       "score": [
@@ -715,7 +715,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5824,
+      "pMake": 0.6918,
       "made": false,
       "pts": 0,
       "score": [
@@ -783,7 +783,7 @@
       "blocked": false,
       "pFoul": 0.0189,
       "foul": false,
-      "pMake": 0.2788,
+      "pMake": 0.3383,
       "made": false,
       "pts": 0,
       "score": [
@@ -841,7 +841,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": false,
-      "pMake": 0.5535,
+      "pMake": 0.6212,
       "made": true,
       "pts": 1,
       "score": [
@@ -899,7 +899,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": false,
-      "pMake": 0.7301,
+      "pMake": 0.7815,
       "made": false,
       "pts": 0,
       "score": [
@@ -967,422 +967,381 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.2375,
-      "made": false,
-      "pts": 0,
+      "pMake": 0.334,
+      "made": true,
+      "pts": 2,
       "score": [
-        4,
+        6,
         2
       ]
     },
     {
       "i": 70,
-      "type": "rebound",
-      "poss": 15,
+      "type": "check",
+      "poss": 16,
       "off": "a",
-      "by": "b",
-      "offensive": false,
-      "p": 0.8671,
       "score": [
-        4,
+        6,
         2
       ]
     },
     {
       "i": 71,
-      "type": "clear",
+      "type": "move",
       "poss": 16,
-      "off": "b",
+      "off": "a",
+      "move": "fadeaway",
+      "signature": true,
+      "p": 0.1852,
+      "x": -13.8,
+      "y": 4.5,
       "score": [
-        4,
+        6,
         2
       ]
     },
     {
       "i": 72,
-      "type": "move",
+      "type": "separation",
       "poss": 16,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -7.4,
-      "y": 2.4,
+      "off": "a",
+      "level": "smothered",
+      "p": 0.2996,
       "score": [
-        4,
+        6,
         2
       ]
     },
     {
       "i": 73,
-      "type": "separation",
+      "type": "shot",
       "poss": 16,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.5863,
+      "off": "a",
+      "move": "fadeaway",
+      "pBlock": 0.0308,
+      "blocked": false,
+      "pFoul": 0.0239,
+      "foul": false,
+      "pMake": 0.5503,
+      "made": true,
+      "pts": 1,
       "score": [
-        4,
+        7,
         2
+      ],
+      "tags": [
+        "signature"
       ]
     },
     {
       "i": 74,
-      "type": "shot",
-      "poss": 16,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0597,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.5535,
-      "made": true,
-      "pts": 1,
+      "type": "check",
+      "poss": 17,
+      "off": "a",
       "score": [
-        4,
-        3
-      ],
-      "tags": [
-        "signature"
+        7,
+        2
       ]
     },
     {
       "i": 75,
-      "type": "check",
+      "type": "move",
       "poss": 17,
-      "off": "b",
+      "off": "a",
+      "move": "pullup",
+      "signature": false,
+      "p": 0.2813,
+      "x": -6.2,
+      "y": 13.8,
       "score": [
-        4,
-        3
+        7,
+        2
       ]
     },
     {
       "i": 76,
-      "type": "move",
+      "type": "separation",
       "poss": 17,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -2.9,
-      "y": 6.4,
+      "off": "a",
+      "level": "contested",
+      "p": 0.506,
       "score": [
-        4,
-        3
+        7,
+        2
       ]
     },
     {
       "i": 77,
-      "type": "separation",
-      "poss": 17,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.5863,
-      "score": [
-        4,
-        3
-      ]
-    },
-    {
-      "i": 78,
       "type": "shot",
       "poss": 17,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0597,
+      "off": "a",
+      "move": "pullup",
+      "pBlock": 0.0209,
       "blocked": false,
-      "pFoul": 0.0947,
+      "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5535,
+      "pMake": 0.6127,
       "made": true,
       "pts": 1,
       "score": [
-        4,
-        4
-      ],
-      "tags": [
-        "tied",
-        "signature"
-      ]
-    },
-    {
-      "i": 79,
-      "type": "check",
-      "poss": 18,
-      "off": "b",
-      "score": [
-        4,
-        4
-      ]
-    },
-    {
-      "i": 80,
-      "type": "move",
-      "poss": 18,
-      "off": "b",
-      "move": "fadeaway",
-      "signature": false,
-      "p": 0.0314,
-      "x": -7.7,
-      "y": 12.6,
-      "score": [
-        4,
-        4
-      ]
-    },
-    {
-      "i": 81,
-      "type": "separation",
-      "poss": 18,
-      "off": "b",
-      "level": "contested",
-      "p": 0.3697,
-      "score": [
-        4,
-        4
-      ]
-    },
-    {
-      "i": 82,
-      "type": "shot",
-      "poss": 18,
-      "off": "b",
-      "move": "fadeaway",
-      "pBlock": 0.005,
-      "blocked": false,
-      "pFoul": 0.0189,
-      "foul": false,
-      "pMake": 0.3402,
-      "made": true,
-      "pts": 1,
-      "score": [
-        4,
-        5
+        8,
+        2
       ],
       "tags": [
         "run:4"
       ]
     },
     {
-      "i": 83,
+      "i": 78,
+      "type": "check",
+      "poss": 18,
+      "off": "a",
+      "score": [
+        8,
+        2
+      ]
+    },
+    {
+      "i": 79,
+      "type": "move",
+      "poss": 18,
+      "off": "a",
+      "move": "three",
+      "signature": false,
+      "p": 0.1467,
+      "x": -12.7,
+      "y": 21,
+      "score": [
+        8,
+        2
+      ]
+    },
+    {
+      "i": 80,
+      "type": "separation",
+      "poss": 18,
+      "off": "a",
+      "level": "contested",
+      "p": 0.506,
+      "score": [
+        8,
+        2
+      ]
+    },
+    {
+      "i": 81,
+      "type": "shot",
+      "poss": 18,
+      "off": "a",
+      "move": "three",
+      "pBlock": 0.0209,
+      "blocked": false,
+      "pFoul": 0.0239,
+      "foul": false,
+      "pMake": 0.4403,
+      "made": true,
+      "pts": 2,
+      "score": [
+        10,
+        2
+      ],
+      "tags": [
+        "run:6"
+      ]
+    },
+    {
+      "i": 82,
       "type": "check",
       "poss": 19,
-      "off": "b",
+      "off": "a",
       "score": [
-        4,
-        5
+        10,
+        2
+      ],
+      "tags": [
+        "gamePoint"
+      ]
+    },
+    {
+      "i": 83,
+      "type": "move",
+      "poss": 19,
+      "off": "a",
+      "move": "drive",
+      "signature": false,
+      "p": 0.283,
+      "x": 1.6,
+      "y": 0.7,
+      "score": [
+        10,
+        2
       ]
     },
     {
       "i": 84,
-      "type": "move",
+      "type": "separation",
       "poss": 19,
-      "off": "b",
-      "move": "drive",
-      "signature": false,
-      "p": 0.3138,
-      "x": 1.6,
-      "y": 0.7,
+      "off": "a",
+      "level": "contested",
+      "p": 0.4135,
       "score": [
-        4,
-        5
+        10,
+        2
       ]
     },
     {
       "i": 85,
-      "type": "separation",
+      "type": "shot",
       "poss": 19,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.694,
+      "off": "a",
+      "move": "drive",
+      "pBlock": 0.1867,
+      "blocked": true,
+      "pFoul": 0.1174,
+      "foul": false,
+      "pMake": 0.7328,
+      "made": false,
+      "pts": 0,
       "score": [
-        4,
-        5
+        10,
+        2
       ]
     },
     {
       "i": 86,
-      "type": "shot",
+      "type": "rebound",
       "poss": 19,
-      "off": "b",
-      "move": "drive",
-      "pBlock": 0.0683,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.4869,
-      "made": false,
-      "pts": 0,
+      "off": "a",
+      "by": "b",
+      "offensive": false,
+      "p": 0.8969,
       "score": [
-        4,
-        5
+        10,
+        2
       ]
     },
     {
       "i": 87,
-      "type": "rebound",
-      "poss": 19,
+      "type": "clear",
+      "poss": 20,
       "off": "b",
-      "by": "a",
-      "offensive": false,
-      "p": 0.54,
       "score": [
-        4,
-        5
+        10,
+        2
       ]
     },
     {
       "i": 88,
-      "type": "clear",
+      "type": "move",
       "poss": 20,
-      "off": "a",
+      "off": "b",
+      "move": "post",
+      "signature": true,
+      "p": 0.5239,
+      "x": -7.8,
+      "y": 0.8,
       "score": [
-        4,
-        5
+        10,
+        2
       ]
     },
     {
       "i": 89,
-      "type": "move",
+      "type": "separation",
       "poss": 20,
-      "off": "a",
-      "move": "floater",
-      "signature": false,
-      "p": 0.0448,
-      "x": -9.3,
-      "y": 0.9,
+      "off": "b",
+      "level": "smothered",
+      "p": 0.5863,
       "score": [
-        4,
-        5
+        10,
+        2
       ]
     },
     {
       "i": 90,
-      "type": "separation",
+      "type": "shot",
       "poss": 20,
-      "off": "a",
-      "level": "smothered",
-      "p": 0.1025,
+      "off": "b",
+      "move": "post",
+      "pBlock": 0.0597,
+      "blocked": false,
+      "pFoul": 0.0947,
+      "foul": false,
+      "pMake": 0.6212,
+      "made": true,
+      "pts": 1,
       "score": [
-        4,
-        5
+        10,
+        3
+      ],
+      "tags": [
+        "signature"
       ]
     },
     {
       "i": 91,
-      "type": "shot",
-      "poss": 20,
-      "off": "a",
-      "move": "floater",
-      "pBlock": 0.1717,
-      "blocked": false,
-      "pFoul": 0.0475,
-      "foul": false,
-      "pMake": 0.3834,
-      "made": true,
-      "pts": 1,
+      "type": "check",
+      "poss": 21,
+      "off": "b",
       "score": [
-        5,
-        5
-      ],
-      "tags": [
-        "tied"
+        10,
+        3
       ]
     },
     {
       "i": 92,
-      "type": "check",
+      "type": "turnover",
       "poss": 21,
-      "off": "a",
+      "off": "b",
+      "kind": "lost handle",
+      "p": 0.2569,
       "score": [
-        5,
-        5
+        10,
+        3
       ]
     },
     {
       "i": 93,
-      "type": "move",
-      "poss": 21,
+      "type": "clear",
+      "poss": 22,
       "off": "a",
-      "move": "pullup",
-      "signature": false,
-      "p": 0.2813,
-      "x": -6.3,
-      "y": 11,
       "score": [
-        5,
-        5
+        10,
+        3
+      ],
+      "tags": [
+        "gamePoint"
       ]
     },
     {
       "i": 94,
-      "type": "separation",
-      "poss": 21,
-      "off": "a",
-      "level": "smothered",
-      "p": 0.2298,
-      "score": [
-        5,
-        5
-      ]
-    },
-    {
-      "i": 95,
-      "type": "shot",
-      "poss": 21,
-      "off": "a",
-      "move": "pullup",
-      "pBlock": 0.0308,
-      "blocked": false,
-      "pFoul": 0.0239,
-      "foul": false,
-      "pMake": 0.3852,
-      "made": true,
-      "pts": 1,
-      "score": [
-        6,
-        5
-      ]
-    },
-    {
-      "i": 96,
-      "type": "check",
-      "poss": 22,
-      "off": "a",
-      "score": [
-        6,
-        5
-      ]
-    },
-    {
-      "i": 97,
       "type": "move",
       "poss": 22,
       "off": "a",
       "move": "fadeaway",
       "signature": true,
       "p": 0.1852,
-      "x": 10,
-      "y": 3.9,
+      "x": -5.3,
+      "y": 9.3,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 98,
+      "i": 95,
       "type": "separation",
       "poss": 22,
       "off": "a",
       "level": "smothered",
       "p": 0.2996,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 99,
+      "i": 96,
       "type": "shot",
       "poss": 22,
       "off": "a",
@@ -1391,16 +1350,16 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.4319,
+      "pMake": 0.5503,
       "made": false,
       "pts": 0,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 100,
+      "i": 97,
       "type": "rebound",
       "poss": 22,
       "off": "a",
@@ -1408,71 +1367,74 @@
       "offensive": false,
       "p": 0.8852,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 101,
+      "i": 98,
       "type": "clear",
       "poss": 23,
       "off": "b",
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 102,
+      "i": 99,
       "type": "turnover",
       "poss": 23,
       "off": "b",
       "kind": "charge",
       "p": 0.2569,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 103,
+      "i": 100,
       "type": "clear",
       "poss": 24,
       "off": "a",
       "score": [
-        6,
-        5
+        10,
+        3
+      ],
+      "tags": [
+        "gamePoint"
       ]
     },
     {
-      "i": 104,
+      "i": 101,
       "type": "move",
       "poss": 24,
       "off": "a",
       "move": "pullup",
       "signature": false,
       "p": 0.2813,
-      "x": -11.7,
-      "y": 6.4,
+      "x": 11.8,
+      "y": 4.6,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 105,
+      "i": 102,
       "type": "separation",
       "poss": 24,
       "off": "a",
       "level": "open",
       "p": 0.2642,
       "score": [
-        6,
-        5
+        10,
+        3
       ]
     },
     {
-      "i": 106,
+      "i": 103,
       "type": "shot",
       "poss": 24,
       "off": "a",
@@ -1481,765 +1443,33 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5824,
+      "pMake": 0.6918,
       "made": true,
       "pts": 1,
       "score": [
-        7,
-        5
+        11,
+        3
       ]
     },
     {
-      "i": 107,
-      "type": "check",
-      "poss": 25,
-      "off": "a",
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 108,
-      "type": "move",
-      "poss": 25,
-      "off": "a",
-      "move": "fadeaway",
-      "signature": true,
-      "p": 0.1852,
-      "x": -9.9,
-      "y": 6.3,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 109,
-      "type": "separation",
-      "poss": 25,
-      "off": "a",
-      "level": "contested",
-      "p": 0.5001,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 110,
-      "type": "shot",
-      "poss": 25,
-      "off": "a",
-      "move": "fadeaway",
-      "pBlock": 0.0209,
-      "blocked": false,
-      "pFoul": 0.0239,
-      "foul": false,
-      "pMake": 0.5438,
-      "made": false,
-      "pts": 0,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 111,
-      "type": "rebound",
-      "poss": 25,
-      "off": "a",
-      "by": "b",
-      "offensive": false,
-      "p": 0.8852,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 112,
-      "type": "clear",
-      "poss": 26,
-      "off": "b",
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 113,
-      "type": "move",
-      "poss": 26,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": 7.3,
-      "y": 5.8,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 114,
-      "type": "separation",
-      "poss": 26,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.5863,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 115,
-      "type": "shot",
-      "poss": 26,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0597,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.5535,
-      "made": false,
-      "pts": 0,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 116,
-      "type": "rebound",
-      "poss": 26,
-      "off": "b",
-      "by": "a",
-      "offensive": false,
-      "p": 0.54,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 117,
-      "type": "clear",
-      "poss": 27,
-      "off": "a",
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 118,
-      "type": "move",
-      "poss": 27,
-      "off": "a",
-      "move": "drive",
-      "signature": false,
-      "p": 0.283,
-      "x": 3.6,
-      "y": 0.3,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 119,
-      "type": "separation",
-      "poss": 27,
-      "off": "a",
-      "level": "open",
-      "p": 0.4839,
-      "score": [
-        7,
-        5
-      ]
-    },
-    {
-      "i": 120,
-      "type": "shot",
-      "poss": 27,
-      "off": "a",
-      "move": "drive",
-      "pBlock": 0.1119,
-      "blocked": false,
-      "pFoul": 0.1174,
-      "foul": false,
-      "pMake": 0.7074,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        5
-      ],
-      "tags": [
-        "run:4"
-      ]
-    },
-    {
-      "i": 121,
-      "type": "check",
-      "poss": 28,
-      "off": "a",
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 122,
-      "type": "move",
-      "poss": 28,
-      "off": "a",
-      "move": "pullup",
-      "signature": false,
-      "p": 0.2813,
-      "x": -1,
-      "y": 16.8,
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 123,
-      "type": "separation",
-      "poss": 28,
-      "off": "a",
-      "level": "smothered",
-      "p": 0.2298,
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 124,
-      "type": "shot",
-      "poss": 28,
-      "off": "a",
-      "move": "pullup",
-      "pBlock": 0.0308,
-      "blocked": false,
-      "pFoul": 0.0239,
-      "foul": false,
-      "pMake": 0.3852,
-      "made": false,
-      "pts": 0,
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 125,
-      "type": "rebound",
-      "poss": 28,
-      "off": "a",
-      "by": "b",
-      "offensive": false,
-      "p": 0.8852,
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 126,
-      "type": "clear",
-      "poss": 29,
-      "off": "b",
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 127,
-      "type": "move",
-      "poss": 29,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -8,
-      "y": 5.7,
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 128,
-      "type": "separation",
-      "poss": 29,
-      "off": "b",
-      "level": "contested",
-      "p": 0.3434,
-      "score": [
-        8,
-        5
-      ]
-    },
-    {
-      "i": 129,
-      "type": "shot",
-      "poss": 29,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0408,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.7301,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        6
-      ],
-      "tags": [
-        "signature"
-      ]
-    },
-    {
-      "i": 130,
-      "type": "check",
-      "poss": 30,
-      "off": "b",
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 131,
-      "type": "move",
-      "poss": 30,
-      "off": "b",
-      "move": "three",
-      "signature": false,
-      "p": 0.016,
-      "x": 21.9,
-      "y": 9.7,
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 132,
-      "type": "separation",
-      "poss": 30,
-      "off": "b",
-      "level": "contested",
-      "p": 0.3132,
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 133,
-      "type": "shot",
-      "poss": 30,
-      "off": "b",
-      "move": "three",
-      "pBlock": 0.005,
-      "blocked": false,
-      "pFoul": 0.0189,
-      "foul": false,
-      "pMake": 0.2436,
-      "made": false,
-      "pts": 0,
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 134,
-      "type": "rebound",
-      "poss": 30,
-      "off": "b",
-      "by": "b",
-      "offensive": true,
-      "p": 0.3985,
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 135,
-      "type": "move",
-      "poss": 30,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -4.8,
-      "y": 6.8,
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 136,
-      "type": "separation",
-      "poss": 30,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.5863,
-      "score": [
-        8,
-        6
-      ]
-    },
-    {
-      "i": 137,
-      "type": "shot",
-      "poss": 30,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0597,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.5535,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        7
-      ],
-      "tags": [
-        "signature"
-      ]
-    },
-    {
-      "i": 138,
-      "type": "check",
-      "poss": 31,
-      "off": "b",
-      "score": [
-        8,
-        7
-      ]
-    },
-    {
-      "i": 139,
-      "type": "move",
-      "poss": 31,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -6,
-      "y": 1.6,
-      "score": [
-        8,
-        7
-      ]
-    },
-    {
-      "i": 140,
-      "type": "separation",
-      "poss": 31,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.5863,
-      "score": [
-        8,
-        7
-      ]
-    },
-    {
-      "i": 141,
-      "type": "shot",
-      "poss": 31,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0597,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.5535,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        8
-      ],
-      "tags": [
-        "tied",
-        "signature"
-      ]
-    },
-    {
-      "i": 142,
-      "type": "check",
-      "poss": 32,
-      "off": "b",
-      "score": [
-        8,
-        8
-      ]
-    },
-    {
-      "i": 143,
-      "type": "move",
-      "poss": 32,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -9.4,
-      "y": 1.5,
-      "score": [
-        8,
-        8
-      ]
-    },
-    {
-      "i": 144,
-      "type": "separation",
-      "poss": 32,
-      "off": "b",
-      "level": "contested",
-      "p": 0.3434,
-      "score": [
-        8,
-        8
-      ]
-    },
-    {
-      "i": 145,
-      "type": "shot",
-      "poss": 32,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0408,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.7301,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        9
-      ],
-      "tags": [
-        "run:4",
-        "signature"
-      ]
-    },
-    {
-      "i": 146,
-      "type": "check",
-      "poss": 33,
-      "off": "b",
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 147,
-      "type": "move",
-      "poss": 33,
-      "off": "b",
-      "move": "pullup",
-      "signature": false,
-      "p": 0.0728,
-      "x": 4.4,
-      "y": 19,
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 148,
-      "type": "separation",
-      "poss": 33,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.6268,
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 149,
-      "type": "shot",
-      "poss": 33,
-      "off": "b",
-      "move": "pullup",
-      "pBlock": 0.0068,
-      "blocked": false,
-      "pFoul": 0.0189,
-      "foul": false,
-      "pMake": 0.2788,
-      "made": false,
-      "pts": 0,
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 150,
-      "type": "rebound",
-      "poss": 33,
-      "off": "b",
-      "by": "b",
-      "offensive": true,
-      "p": 0.3592,
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 151,
-      "type": "move",
-      "poss": 33,
-      "off": "b",
-      "move": "post",
-      "signature": true,
-      "p": 0.5239,
-      "x": -5.2,
-      "y": 6.7,
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 152,
-      "type": "separation",
-      "poss": 33,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.5863,
-      "score": [
-        8,
-        9
-      ]
-    },
-    {
-      "i": 153,
-      "type": "shot",
-      "poss": 33,
-      "off": "b",
-      "move": "post",
-      "pBlock": 0.0597,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.5535,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        10
-      ],
-      "tags": [
-        "run:5",
-        "signature"
-      ]
-    },
-    {
-      "i": 154,
-      "type": "check",
-      "poss": 34,
-      "off": "b",
-      "score": [
-        8,
-        10
-      ],
-      "tags": [
-        "gamePoint"
-      ]
-    },
-    {
-      "i": 155,
-      "type": "move",
-      "poss": 34,
-      "off": "b",
-      "move": "drive",
-      "signature": false,
-      "p": 0.3138,
-      "x": -1,
-      "y": 1.8,
-      "score": [
-        8,
-        10
-      ]
-    },
-    {
-      "i": 156,
-      "type": "separation",
-      "poss": 34,
-      "off": "b",
-      "level": "smothered",
-      "p": 0.694,
-      "score": [
-        8,
-        10
-      ]
-    },
-    {
-      "i": 157,
-      "type": "shot",
-      "poss": 34,
-      "off": "b",
-      "move": "drive",
-      "pBlock": 0.0683,
-      "blocked": false,
-      "pFoul": 0.0947,
-      "foul": false,
-      "pMake": 0.4869,
-      "made": true,
-      "pts": 1,
-      "score": [
-        8,
-        11
-      ],
-      "tags": [
-        "run:6"
-      ]
-    },
-    {
-      "i": 158,
+      "i": 104,
       "type": "end",
-      "poss": 34,
-      "off": "b",
-      "winner": "b",
+      "poss": 24,
+      "off": "a",
+      "winner": "a",
       "score": [
-        8,
-        11
+        11,
+        3
       ]
     }
   ],
   "final": {
-    "winner": "b",
+    "winner": "a",
     "score": [
-      8,
-      11
+      11,
+      3
     ],
-    "possessions": 34,
+    "possessions": 24,
     "safetyStop": false
   }
 }
