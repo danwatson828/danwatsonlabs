@@ -72,7 +72,7 @@ Era badges label each player card and work as a search filter. They follow real 
 
 **Decision (Dan, 2026-12-09):** this replaces the earlier plan for a named "Scalabrine factor" shown on the scorecard.
 
-- How: his curated profile is elite. His athletic ratings are 99, and a skill boost of 4 standard deviations is added to every skill rating. The model spec has the details ([section 5](../gameto11/model-spec.md#scalabrine)).
+- How: his curated profile is elite. His athletic ratings are 99, and a skill boost of 4.5 standard deviations is added to every skill rating. The model spec has the details ([section 5](../gameto11/model-spec.md#scalabrine)).
 - His measured stats stay as measured in the export. The boost is a separate curated field (`skillBoost`), so every number still says where it came from.
 - Calibration target C7: he wins at least 90% against every featured player. Shaq, the hardest matchup, is about 92%.
 - Scalabrine against Scalabrine is a fair fight.

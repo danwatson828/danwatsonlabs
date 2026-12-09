@@ -13,7 +13,14 @@ import { boxScore } from "@/lib/box";
 import type { Kit } from "@/lib/colors";
 import { CONFIDENCE_LABEL } from "@/lib/data-note";
 import { MOVE_LABELS, pct } from "@/lib/format";
-import { firstBallLine, points, rangeLine, takeaway, topFactors } from "@/lib/scorecard";
+import {
+  firstBallLine,
+  noEdgeLine,
+  points,
+  rangeLine,
+  takeaway,
+  topFactors,
+} from "@/lib/scorecard";
 import { Court } from "./court";
 
 function Bar({ value, max, color }: { value: number; max: number; color: string }) {
@@ -99,9 +106,7 @@ export function ResultView({
               <Bar value={f.points} max={max} color={color(f.favors)} />
             </li>
           ))}
-          {!factors.length && (
-            <li className="text-sm">No single edge matters much. It comes down to the bounces.</li>
-          )}
+          {!factors.length && <li className="text-sm">{noEdgeLine(wp)}</li>}
         </ol>
         {Math.abs(why.leftover) >= 0.05 && (
           <p className="mt-3 text-xs text-muted-foreground">

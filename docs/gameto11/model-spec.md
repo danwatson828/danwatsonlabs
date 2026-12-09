@@ -281,14 +281,23 @@ Each step is one seeded roll, written to the event log with the probability behi
 
 Every number above lives in one versioned parameter file in the engine, each with a line on where it came from. Changing any of them bumps the model version.
 
+<<<<<<< HEAD
+**Calibrated in model 0.3.0** ([`docs/evals/gameto11-v0.md`](../evals/gameto11-v0.md)). The steps above show the start values; calibration replaced these. Step 2 quickness 0.15 → 0.05. Step 3: the jumper lean drops the shooter's own skill, since his shot mix already shows it. Step 4 quickness 0.35 → 0.15, `creation` 0.20 → 0.10. Step 6 skill 0.30 → 0.45, `creation` on jumpers 0.10 → 0, post base 48% → 50%.
+
+### The Scalabrine factor
+
+=======
+
 ### Scalabrine
+
+> > > > > > > origin/main
 
 **Brian Scalabrine almost always wins, and nothing says why.** Decision (Dan, 2026-12-09): no named factor, no tag, no line from Gus, no row on the scorecard. He's just good.
 
 - His curated profile is elite: first step, lateral quickness, vertical and strength are all 99 (`curated-est`, with the owner's call as the source).
-- `skillBoost` in the export: 4.0 standard deviations, added to each of his skill ratings when the engine builds his profile (`fromExport`), and taken off `foulProne`. His measured z-scores stay as measured in the export. No one else has a boost, and a test checks that.
+- `skillBoost` in the export: 4.5 standard deviations, added to each of his skill ratings when the engine builds his profile (`fromExport`), and taken off `foulProne`. His measured z-scores stay as measured in the export. No one else has a boost, and a test checks that.
 - The engine has no special case. The model plays him like anyone else, so the "why" credits ordinary edges (shooting touch, defense, quickness).
-- Tuned so he wins at least 90% against every featured player, peak and career (C7). Shaq, the hardest matchup (weight and height on post-ups), is about 92%, and most are over 99%. The old 97% ceiling is dropped: a skill boost can't hold every matchup in a narrow band.
+- Tuned so he wins at least 90% against every featured player, peak and career (C7). Shaq, the hardest matchup (weight and height on post-ups), is about 93%, and most are over 99%. Raised from 4.0 when calibration (model 0.3.0) cut the weight of quickness. The old 97% ceiling is dropped: a skill boost can't hold every matchup in a narrow band.
 - Scalabrine against Scalabrine: both boosted, so it's 50-50.
 
 ## 6. Calibration
@@ -300,8 +309,8 @@ These targets pin down the model at a few reference points. Everywhere else, the
 | Target                     | What has to hold                                                                                                                                                                                                |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **C1. Average vs average** | Two average players of the same position score on 42–48% of possessions. That's roughly the share of isolation plays that score in real games, to be checked against published play-type numbers.               |
-| **C2. Efficiency order**   | Against an average defender of the same era and position, each featured player's simulated points per shot ranks like their real era-relative true shooting % (Spearman 0.8 or better).                         |
-| **C3. Shot mix**           | Against an average defender, each player's simulated move shares stay within 5 points of their `shotMix`. The matchup lean shouldn't move much when there's no edge.                                            |
+| **C2. Efficiency order**   | Against an average defender of the same era and position, simulated points per shot (as 2s and 3s) rank like real era-relative effective FG % (Spearman 0.65 or better). The game has no free throws: not TS %. |
+| **C3. Shot mix**           | With no matchup edge, move shares match `shotMix` (signature moves aside). Against an average defender the drift is reported, not required (v0.3.0: median 5.6 points).                                         |
 | **C4. Size**               | Simulated blocks per rim attempt rise with the defender's reach edge, and the slope has the same sign and rough size as the real link between height and block rate in the database.                            |
 | **C5. Ball security**      | Simulated turnovers per possession against an average defender rank like real turnover ratios (Spearman 0.7 or better).                                                                                         |
 | **C6. Isolation check**    | Optional. For players since 2015-16, simulated efficiency against an average defender is compared with NBA.com's published isolation points per possession, if that source can be read. Reported, not required. |

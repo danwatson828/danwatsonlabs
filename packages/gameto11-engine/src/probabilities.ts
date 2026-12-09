@@ -80,9 +80,10 @@ export function moveWeights(o: Profile, d: Profile): Record<ChosenMove, number> 
     drive: quickEdge(o, d),
     post: (o.body.heightIn - d.body.heightIn) / 2 + (o.body.weightLb - d.body.weightLb) / 20,
     floater: 0,
-    pullup: o.ratings.midrange - reach / 4,
-    fadeaway: o.ratings.midrange - reach / 4,
-    three: o.ratings.three - reach / 4,
+    // Not the shooter's own skill: his shot mix already shows it (C3).
+    pullup: -reach / 4,
+    fadeaway: -reach / 4,
+    three: -reach / 4,
   };
   const w = {} as Record<ChosenMove, number>;
   let total = 0;

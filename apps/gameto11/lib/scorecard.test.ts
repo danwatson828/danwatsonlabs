@@ -5,7 +5,7 @@ import jordan from "../../../data/gameto11/players/jordan.json";
 import scalabrine from "../../../data/gameto11/players/scalabrine.json";
 import { boxScore } from "./box";
 import { matchupNames, shortName } from "./names";
-import { firstBallLine, takeaway, topFactors } from "./scorecard";
+import { firstBallLine, noEdgeLine, takeaway, topFactors } from "./scorecard";
 import { contrast, matchupKits } from "./colors";
 
 const J = fromExport(jordan as unknown as ExportedProfile, "peak");
@@ -18,9 +18,13 @@ describe("result words", () => {
     const log = playGame(J, S, 42);
     const t = takeaway({ a: "Jordan", b: "Scalabrine" }, log.final, wp, why);
     expect(t.headline).toMatch(/^(Upset! )?(Jordan|Scalabrine) wins \d+–\d+/);
-    // He's just good: the edges are ordinary skills, and they favor him.
-    expect(topFactors(why)[0]!.favors).toBe("b");
-    expect(t.reason).not.toMatch(/factor|scalabrine/i);
+    // He's just good: any edge that shows is an ordinary skill in his favor. This far ahead,
+    // usually none does, and the words say why instead of leaving a blank.
+    for (const f of topFactors(why)) expect(f.favors).toBe("b");
+    expect(t.reason).toMatch(/difference|better at nearly everything/);
+    // His name, like anyone's, but never a special factor.
+    expect(t.reason).not.toMatch(/factor/i);
+    expect(noEdgeLine(wp)).toMatch(/same player still wins/);
     expect(firstBallLine(wp)).toMatch(/ball first/);
   });
 
