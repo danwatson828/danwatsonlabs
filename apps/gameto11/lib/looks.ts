@@ -1,13 +1,22 @@
 /**
  * How each cartoon looks: skin tone, hair and extras (data/gameto11/looks.csv, curated for
- * featured players). Players without a curated look get the neutral tone and a hairstyle picked
+ * the all-time greats and today's best-known players). Players without a curated look get the neutral tone and a hairstyle picked
  * from their slug, so two players rarely look alike.
  */
 import { hashString } from "@dwl/gameto11-engine";
 
-export const HAIRS = ["bald", "crop", "flat-top", "mop", "afro"] as const;
+export const HAIRS = [
+  "bald",
+  "crop",
+  "flat-top",
+  "mop",
+  "afro",
+  "braids",
+  "dreads",
+  "long",
+] as const;
 export const HAIR_COLORS = ["black", "brown", "blond", "red"] as const;
-export const EXTRAS = ["headband", "goggles", "goatee", "mustache"] as const;
+export const EXTRAS = ["headband", "goggles", "goatee", "mustache", "beard"] as const;
 
 export type Hair = (typeof HAIRS)[number];
 export type HairColor = (typeof HAIR_COLORS)[number];
