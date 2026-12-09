@@ -1,8 +1,65 @@
 # Game to 11 v0: calibration against real box scores
 
-**The takeaway.** Nobody has played recorded 1-on-1 games between NBA players, so the model can't be fitted to the thing it predicts. Instead it's checked against things real box scores do show. Calibration brought three of the four required checks into line. Shooting efficiency now ranks like the real thing at 0.69, turnovers at 0.85, and blocks rise with size at 82% of the real rate. One gap is left: the shot-mix lean drifts against an average defender. The spec asked for an efficiency rank of 0.8. Even a shooting weight that has Curry hit 88% of contested threes only reaches 0.77, so the target was lowered to 0.65 instead.
+**The takeaway.** Nobody has played recorded 1-on-1 games between NBA players, so the model can't be fitted to the thing it predicts. Instead it's checked against things real box scores do show. Model 0.4.0 passes every required check, and Shaq no longer beats Tatum every time: he wins 91 of 100, down from 99.8. The fix counts each player's size once instead of twice, and adds what box scores can't see: Shaq can't dribble into a move from the check, and a defender can sag off him because he can't shoot. It also made shooting skill worth less per point, after a new level check found it was worth two to three times what it is in real games.
 
-Model 0.3.0, data 2026-12-09 export (box scores 1946-47 to 2025-26). Spec: [`docs/gameto11/model-spec.md`](../gameto11/model-spec.md), section 6.
+Model 0.4.0, data 2026-12-09 export (box scores 1946-47 to 2025-26). Spec: [`docs/gameto11/model-spec.md`](../gameto11/model-spec.md), sections 5 and 6. The 0.3.0 calibration is kept below it for the record.
+
+## Model 0.4.0: Shaq against Tatum
+
+**The problem.** Peak Shaq beat peak Tatum 998 times in 1,000. Shaq scored on 87% of his shots against Tatum, 97% of his post-ups, and blocked 27% of Tatum's drives. Real 1-on-1 says Tatum wins some: Shaq can't dribble well, and he can't punish a defender who plays off him.
+
+**What was wrong, and what changed.** Details and weights are in the spec, section 5.
+
+1. **Size counted twice.** Shaq's finishing rating already describes him against the centers he usually faced. The model then added his whole size edge over Tatum on top. Now every edge is measured from each player's usual opponent: the average body for his era and position, written into each player's file. Against his usual opponent a player has no edge at all, and plays his real shot mix exactly (C3, which used to drift up to 18 points).
+2. **Ball handling, new.** Every possession starts at the check, so every move starts off the dribble. A poor handle (below 50) costs turnovers and open looks; a great one helps only a little. Featured players' handles are judgment (Shaq 25, Curry 97); everyone else's are estimated from height, assists and usage.
+3. **Defenders sag off poor shooters.** The lane gets crowded and the jumper open. Post-ups aren't affected.
+4. **A smothered drive or post-up needs touch.** It never reaches the rim, so it's finished like a floater, with the shooter's touch as well as his finishing.
+5. **Players lean toward what works.** Move choice now weighs each move by how much better or worse it works against this defender than against the usual one. Tatum shoots more jumpers over Shaq and drives into him less.
+6. **Shooting skill was worth too much.** A new level check (C2, level) compares simulated effective FG % with the real thing, not only the ranks. At 0.45 logits per standard deviation, Curry made 69% of contested threes against an average defender. 0.33 keeps the ranks and halves the overshoot. Quickness and creation in separation came down by the same third, so the balance C2 found holds.
+7. **Smaller judgment weights.** Post size and rim leap halved; foul drawing 0.25 → 0.15, because free-throw rate counts intentional fouls on poor free-throw shooters, and a foul here only gives the ball back.
+
+**Where it lands.** Shaq against Tatum, per shot: Shaq makes 67% (was 87%) and turns it over on 13% of possessions (was 5.5%). Tatum makes 36% and his points per shot rise from 0.42 to 0.51. The usual opponent and ball handling alone took the matchup from 99.8% to 97.6%. Make-it-take-it turns a per-possession edge into a much bigger game edge, so the rest needed the smaller weights, the sag and the touch rule together. Shaq's hand-entered athleticism isn't the reason: putting it on the same formula as Tatum's moves the result only 3 points.
+
+| Check                                      | Pass mark                            | 0.3.0                | 0.4.0                 |
+| ------------------------------------------ | ------------------------------------ | -------------------- | --------------------- |
+| C1. Two average players score              | 42–48% of possessions                | 46.9% ✓              | ✓                     |
+| C2. Efficiency ranks like real eFG%        | Spearman ≥ 0.65, handle held average | 0.69 · 0.69 all      | 0.80 ✓ · 0.65 all ✓   |
+| C2. … with handle as it is                 | reported                             | n/a                  | 0.79 · 0.53 all       |
+| C2, level. Sim eFG per point of real eFG   | under 1                              | not measured         | 0.50 ✓                |
+| C2, level. Worst featured player vs real   | under 20 points ahead                | not measured         | Curry 17.5 ahead ✓    |
+| C3. Shot mix against the usual opponent    | within 5 points                      | median 5.6, worst 18 | 0.07 ✓                |
+| C4. Blocks per inch of height (real: +18%) | half to double the real rate         | +14.5% ✓             | +9.9% ✓ (56% of real) |
+| C5. Turnovers rank like real ratios        | Spearman ≥ 0.7, handle held average  | 0.85 · 0.98 all      | 0.94 ✓ · 0.99 all     |
+| C5. … with handle as it is                 | reported                             | n/a                  | 0.50 · 0.72 all       |
+| C7. Scalabrine wins                        | ≥ 90% against every featured         | 93.5% ✓              | ✓                     |
+| C8. Shaq beats Tatum                       | more than 60%, less than 95%         | 99.8% ✗              | 91% ✓                 |
+
+**Why C2 and C5 hold handle at average.** They check box-score skills against box scores. No box score measures dribbling into a move from a check, and Shaq's real turnover ratio is low (z −0.9) because he caught the ball near the rim. With handle included the ranks fall to 0.53 and 0.72, and that gap is the point of the change. The rows are reported so the trade-off is visible.
+
+**Headline matchups.** Peak against peak, 10,000 games, seed 11.
+
+| Matchup          | 0.3.0 | 0.4.0 |
+| ---------------- | ----: | ----: |
+| Shaq vs Tatum    |  100% |   91% |
+| Jordan vs LeBron |   48% |   38% |
+| Shaq vs Curry    |   95% |   54% |
+| Kareem vs Wilt   |   20% |   43% |
+| Magic vs Bird    |   51% |   47% |
+| Jokic vs Giannis |   11% |   27% |
+| Kobe vs Durant   |   22% |   28% |
+| Hakeem vs Duncan |   72% |   74% |
+| Curry vs Jordan  |   40% |   59% |
+
+The biggest moves follow the changes: bigs who can't dribble or shoot lose ground to guards who can (Shaq against Curry), and a 2-point three is worth more once shooting stops being outweighed by size. Curry against Jordan is the result to argue with: Curry's real three-point edge is large, but the model still gives him 17.5 points more efficiency than his real numbers, the biggest overshoot of any featured player.
+
+**Known gaps in 0.4.0.**
+
+- **Handle is judgment.** Sixteen handles are entered by hand and everyone else's come from a formula. No data checks them.
+- **Hand-entered athleticism runs high.** Featured players' first step, quickness, bounce and strength sit 18–28 points above the formula used for everyone else. It moves Shaq against Tatum by 3 points, but it tilts every featured-against-unfeatured matchup a little.
+- **Shooting skill still overshoots** about twice the real spread at the top (Curry). Lowering it further costs the C2 rank, because other terms then set the order.
+- **Blocks rise with size at 56% of the real rate**, down from 82%, because a blocker's own size now counts only through his rim-protection rating and his usual opponent. It passes, near the bottom of the range.
+
+## Model 0.3.0 (kept for the record)
 
 ## How it's measured
 

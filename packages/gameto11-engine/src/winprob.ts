@@ -103,6 +103,7 @@ const BODY_FIELDS: readonly BodyField[] = [
   "lateralQuickness",
   "vertical",
   "strength",
+  "handle",
 ];
 const RATING_FIELDS: readonly RatingField[] = [
   "finishing",
@@ -124,6 +125,7 @@ const ATHLETIC: ReadonlySet<Field> = new Set<Field>([
   "lateralQuickness",
   "vertical",
   "strength",
+  "handle",
 ]);
 
 const isBodyField = (f: Field): f is BodyField => (BODY_FIELDS as readonly Field[]).includes(f);

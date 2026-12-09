@@ -18,7 +18,10 @@ interface Reference {
   avgBody: Record<string, Record<string, Body>>;
   players: Record<
     string,
-    Record<Window, { efgZ: number | null; tsZ: number | null; tovZ: number | null }>
+    Record<
+      Window,
+      { efg: number | null; efgZ: number | null; tsZ: number | null; tovZ: number | null }
+    >
   >;
 }
 
@@ -35,6 +38,9 @@ interface Row {
   profile: Profile;
   defenderBody: Body;
   sim: Offense;
+  /** The same, with ball handling at average: what the box score can see. */
+  box: Offense;
+  efg: number | null;
   efgZ: number | null;
   tovZ: number | null;
 }
@@ -48,8 +54,10 @@ const rows: Row[] = exported
   .flatMap((p) =>
     (["peak", "career"] as const).map((window) => {
       const profile = fromExport(p, window);
-      const body = ref.avgBody[p[window].era]?.[p.position[0]!] ?? AVERAGE_BODY;
+      // The usual opponent: the average body for the era and position.
+      const body = profile.opponent;
       const real = ref.players[p.slug]?.[window];
+      const boxView = { ...profile, body: { ...profile.body, handle: AVERAGE_BODY.handle } };
       return {
         slug: p.slug,
         window,
@@ -57,6 +65,8 @@ const rows: Row[] = exported
         profile,
         defenderBody: body,
         sim: offense(profile, averageDefender(body), REAL_POINTS),
+        box: offense(boxView, averageDefender(body), REAL_POINTS),
+        efg: real?.efg ?? null,
         efgZ: real?.efgZ ?? null,
         tovZ: real?.tovZ ?? null,
       };
@@ -75,32 +85,49 @@ function rankCheck(set: Row[], sim: (r: Row) => number, real: (r: Row) => number
   };
 }
 
-// Effective FG%, not true shooting: the game has no free throws (a foul keeps the ball).
-const c2 = {
-  featured: rankCheck(
-    featured,
-    (r) => r.sim.pointsPerShot,
-    (r) => r.efgZ,
-  ),
-  all: rankCheck(
-    rows,
-    (r) => r.sim.pointsPerShot,
-    (r) => r.efgZ,
-  ),
-};
+// Effective FG%, not true shooting: the game has no free throws (a foul keeps the ball). Ball
+// handling is held at average: it's a judgment for what box scores can't see (dribbling into a
+// move from the check), so it can't be checked against them. The full model is reported too.
+const rankBoth = (sim: (o: Offense) => number, real: (r: Row) => number | null) => ({
+  featured: rankCheck(featured, (r) => sim(r.box), real),
+  all: rankCheck(rows, (r) => sim(r.box), real),
+  withHandle: {
+    featured: rankCheck(featured, (r) => sim(r.sim), real),
+    all: rankCheck(rows, (r) => sim(r.sim), real),
+  },
+});
+const c2 = rankBoth(
+  (o) => o.pointsPerShot,
+  (r) => r.efgZ,
+);
 // Fewer turnovers is better on both sides, so the ranks should agree directly.
-const c5 = {
-  featured: rankCheck(
-    featured,
-    (r) => r.sim.turnover,
-    (r) => r.tovZ,
-  ),
-  all: rankCheck(
-    rows,
-    (r) => r.sim.turnover,
-    (r) => r.tovZ,
-  ),
-};
+const c5 = rankBoth(
+  (o) => o.turnover,
+  (r) => r.tovZ,
+);
+
+// C2, level: a standard deviation of real shooting should be worth about one in the game too. The
+// slope of simulated effective FG% on real effective FG%, across players, should be under 1
+// (a sim more spread out than real shooting makes games too one-sided), and the best real
+// shooters shouldn't run far ahead of their real numbers against an average defender.
+const efgRows = rows.filter((r) => r.efg !== null);
+const simEfg = (r: Row) => r.box.pointsPerShot / 2;
+const c2level = (() => {
+  const xs = efgRows.map((r) => r.efg!);
+  const ys = efgRows.map(simEfg);
+  const mx = xs.reduce((s, x) => s + x, 0) / xs.length;
+  const my = ys.reduce((s, y) => s + y, 0) / ys.length;
+  const cov = xs.reduce((s, x, i) => s + (x - mx) * (ys[i]! - my), 0);
+  const top = [...efgRows.filter((r) => r.featured)]
+    .map((r) => ({ slug: `${r.slug}:${r.window}`, gap: simEfg(r) - r.efg! }))
+    .sort((p, q) => q.gap - p.gap);
+  return {
+    slope: cov / xs.reduce((s, x) => s + (x - mx) ** 2, 0),
+    realMean: mx,
+    simMean: my,
+    worstFeatured: top[0]!,
+  };
+})();
 
 const KINDS: (keyof ShotMix)[] = ["rim", "post", "floater", "mid", "three"];
 const mixGap = (r: Row) =>
@@ -113,11 +140,11 @@ const gapVs = (r: Row, d: Profile) => {
   const o = noSignature(r);
   return mixGap({ ...r, profile: o, sim: offense(o, d) });
 };
-const noEdge = (r: Row) =>
-  gapVs(r, averageDefender({ ...r.profile.body, lateralQuickness: r.profile.body.firstStep }));
+// Against his usual opponent (the average defender of his era and position) a player has no
+// edge at all, so he plays his real shot mix.
 const vsAverage = rows.map((r) => gapVs(r, averageDefender(r.defenderBody))).sort((p, q) => p - q);
 const c3 = {
-  worstNoEdge: Math.max(...rows.map(noEdge)),
+  worstNoEdge: vsAverage[vsAverage.length - 1]!,
   vsAverage: {
     median: vsAverage[Math.floor(vsAverage.length / 2)]!,
     worst: vsAverage[vsAverage.length - 1]!,
@@ -172,7 +199,7 @@ if (process.env.CALIBRATION_REPORT) {
     }));
   writeFileSync(
     process.env.CALIBRATION_REPORT,
-    JSON.stringify({ c2, c3, c4, c5, featured: top }, null, 2),
+    JSON.stringify({ c2, c2level, c3, c4, c5, featured: top }, null, 2),
   );
 }
 
@@ -191,6 +218,12 @@ describe("calibration against real numbers (model spec, section 6)", () => {
     expect(c4.sizeAlonePerInch).toBeGreaterThan(0);
     expect(c4.simPerInch / c4.realPerInch).toBeGreaterThan(0.5);
     expect(c4.simPerInch / c4.realPerInch).toBeLessThan(2);
+  });
+
+  it("C2: a standard deviation of shooting is worth about what it is in real games", () => {
+    expect(c2level.slope).toBeGreaterThan(0.25);
+    expect(c2level.slope).toBeLessThan(1);
+    expect(c2level.worstFeatured.gap).toBeLessThan(0.2);
   });
 
   it("C5: turnovers rank like real turnover ratios", () => {

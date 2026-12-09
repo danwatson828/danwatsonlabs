@@ -35,3 +35,5 @@ def test_window_numbers_weight_by_shots_and_skip_thin_turnovers():
     # Turnovers recorded in 90 of 160 games: enough, weighted by those games.
     assert window_ref([a, b])["tovZ"] == round((-80 + 10) / 90, 3)
     assert window_ref([season(g_tov=30, z={"tov_ratio": 1.0})])["tovZ"] is None
+    # The level as well as the z-score, for the shooting-level check (C6).
+    assert window_ref([season(efg=0.5, fga=300.0), season(efg=0.6, fga=100.0)])["efg"] == 0.525

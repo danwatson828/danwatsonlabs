@@ -38,6 +38,7 @@ from nba.gameto11_export import (
     prepare,
     qualifying,
     season_query,
+    usual_opponents,
     weighted_mean_sd,
 )
 
@@ -114,6 +115,7 @@ def window_ref(ws: list[dict]) -> dict:
         else None
     )
     return {
+        "efg": shot_weighted(ws, "efg"),
         "efgZ": shot_weighted(ws, "efg_z"),
         "tsZ": shot_weighted(ws, "ts_z"),
         "tovZ": None if tov_z is None else round(tov_z, 3),
@@ -121,21 +123,11 @@ def window_ref(ws: list[dict]) -> dict:
 
 
 def average_bodies(players_dir: Path) -> dict:
-    """Mean body by era and position (G, F or C, by the first letter), over both windows."""
-    sums: dict[tuple[str, str], dict[str, float]] = defaultdict(lambda: defaultdict(float))
-    counts: dict[tuple[str, str], int] = defaultdict(int)
-    for f in sorted(players_dir.glob("*.json")):
-        p = json.loads(f.read_text())
-        if p["featured"]:
-            continue  # curated athletic scores would tilt the average
-        for window in ("peak", "career"):
-            key = (p[window]["era"], p["position"][0])
-            counts[key] += 1
-            for k, v in p["body"].items():
-                sums[key][k] += v["v"]
+    """Mean body by era and position (G, F or C): the usual opponent the export gives players."""
+    profiles = [json.loads(f.read_text()) for f in sorted(players_dir.glob("*.json"))]
     out: dict[str, dict] = defaultdict(dict)
-    for (era, pos), total in sorted(sums.items()):
-        out[era][pos] = {k: round(v / counts[(era, pos)], 1) for k, v in total.items()}
+    for (era, pos), body in sorted(usual_opponents(profiles).items()):
+        out[era][pos] = body
     return out
 
 

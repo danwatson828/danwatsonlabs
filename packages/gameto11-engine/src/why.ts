@@ -17,6 +17,7 @@ export const GROUPS = {
   strength: { label: "Strength", body: ["weightLb", "strength"] },
   quickness: { label: "Quickness", body: ["firstStep", "lateralQuickness"] },
   bounce: { label: "Bounce", body: ["vertical"] },
+  handle: { label: "Ball handling", body: ["handle"] },
   finishing: { label: "Finishing", ratings: ["finishing", "foulDraw"] },
   touch: { label: "Shooting touch", ratings: ["midrange"] },
   three: { label: "Three-point range", ratings: ["three"] },

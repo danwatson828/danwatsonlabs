@@ -3,8 +3,9 @@
  * defense (D). Model spec, section 5. Every function here depends only on the two profiles,
  * so a game builds the table once per direction and every roll looks its chance up.
  */
+import { AVERAGE_RATINGS } from "./fixtures";
 import { CHOSEN_MOVES, PARAMS } from "./params";
-import type { ChosenMove, Level, Move, Profile } from "./types";
+import type { Body, ChosenMove, Level, Move, Profile } from "./types";
 
 export const MOVES: readonly Move[] = [...CHOSEN_MOVES, "putback"];
 export const LEVELS: readonly Level[] = ["open", "contested", "smothered"];
@@ -19,24 +20,69 @@ const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.m
 const toProb = (x: number, lo: number = PARAMS.probMin): number =>
   clamp(sigmoid(x), lo, PARAMS.probMax);
 
-/** How much farther the defender reaches than the shooter, in inches. */
+/*
+ * Matchup edges (model spec, section 5). A rating already describes a player against the
+ * opponent he usually faced (Profile.opponent), so an edge is only how this opponent differs
+ * from that one. A roll driven by one player's skill (a make, a block) measures the other
+ * player against that player's usual opponent. A roll driven by both (separation, turnovers,
+ * rebounds) takes the average of the two views.
+ */
+
+/** Reach plus a share of the vertical, in inches. */
+const leap = (b: Body): number => b.standingReachIn + PARAMS.verticalInches * b.vertical;
+
+/** How much farther D reaches than the defenders O's shooting was rated against. */
+const reachOnShooter = (o: Profile, d: Profile): number =>
+  d.body.standingReachIn - o.opponent.standingReachIn;
+
+/** How much higher D gets than the defenders O's finishing was rated against, in inches. */
+const leapOnShooter = (o: Profile, d: Profile): number => leap(d.body) - leap(o.opponent);
+
+/** How much lower O gets than the shooters D's blocks were rated against, in inches. */
+const leapOnBlocker = (o: Profile, d: Profile): number => leap(d.opponent) - leap(o.body);
+
+/** The defender's length edge seen from both sides, in inches. Positive favors the defense. */
 const reachEdge = (o: Profile, d: Profile): number =>
-  d.body.standingReachIn - o.body.standingReachIn;
+  (reachOnShooter(o, d) + d.opponent.standingReachIn - o.body.standingReachIn) / 2;
 
-/** The defender's leap edge in inches: reach difference plus a share of the vertical difference. */
+/** The defender's leap edge seen from both sides, in inches. Positive favors the defense. */
 const leapEdge = (o: Profile, d: Profile): number =>
-  reachEdge(o, d) + PARAMS.verticalInches * (d.body.vertical - o.body.vertical);
+  (leapOnShooter(o, d) + leapOnBlocker(o, d)) / 2;
 
-/** First step against lateral quickness, in tens of points. Positive favors the offense. */
+/** First step against lateral quickness, seen from both sides, in tens of points. Positive
+ * favors the offense. */
 const quickEdge = (o: Profile, d: Profile): number =>
-  (o.body.firstStep - d.body.lateralQuickness) / 10;
+  (o.body.firstStep -
+    d.opponent.firstStep +
+    o.opponent.lateralQuickness -
+    d.body.lateralQuickness) /
+  20;
 
-/** The shooting rating a move uses. */
-function skill(o: Profile, m: Move): number {
+/** Ball handling against an average player's, in tens of points, weighted. Every possession
+ * starts at the check, so every move starts off the dribble: an average handle is enough to get
+ * into a move, a better one helps a little, and a poor one costs a lot. */
+const handleEdge = (o: Profile, w: { handleBelow: number; handleAbove: number }): number => {
+  const x = (o.body.handle - 50) / 10;
+  return x < 0 ? w.handleBelow * x : w.handleAbove * x;
+};
+
+/** How much the defender respects O's jumper, in standard deviations (capped). A defender sags
+ * off a poor shooter, which crowds the rim and leaves the jumper open. */
+const threat = (o: Profile): number =>
+  clamp(
+    Math.max(o.ratings.midrange, o.ratings.three),
+    -PARAMS.separation.threatCap,
+    PARAMS.separation.threatCap,
+  );
+
+/** The shooting rating a move uses. A smothered drive or post-up never gets all the way to the
+ * rim: it ends in a short shot over the defender, which takes touch as well as finishing. */
+function skill(o: Profile, m: Move, l: Level): number {
   const r = o.ratings;
   switch (m) {
     case "drive":
     case "post":
+      return l === "smothered" ? (r.finishing + r.midrange) / 2 : r.finishing;
     case "putback":
       return r.finishing;
     case "floater":
@@ -59,15 +105,36 @@ export function pTurnover(o: Profile, d: Profile): number {
     logit(t.base) -
       t.ballSecurity * o.ratings.ballSecurity +
       t.hands * d.ratings.hands -
-      t.quickness * quickEdge(o, d),
+      t.quickness * quickEdge(o, d) -
+      handleEdge(o, t),
   );
 }
 
-/** Step 3: how often O picks each move against D. Sums to 1. */
+/** Expected points from one move by O against D, as a share of what a make is worth. */
+function moveValue(o: Profile, d: Profile, m: ChosenMove): number {
+  const sep = separation(o, d, m);
+  let v = 0;
+  for (const l of LEVELS) v += sep[l] * (1 - pBlock(o, d, m, l)) * pMake(o, d, m, l);
+  return v;
+}
+
+/** O's usual defender: his usual opponent's body, average skills, and the same usual opponent. */
+const usualDefender = (o: Profile): Profile => ({
+  ...o,
+  slug: "usual-defender",
+  body: o.opponent,
+  ratings: { ...AVERAGE_RATINGS },
+  signatureMoves: [],
+});
+
+/**
+ * Step 3: how often O picks each move against D. Sums to 1. A player's shot mix is what he
+ * chose against his usual defender, so against this one he leans toward the moves that work
+ * better than usual and away from the ones that work worse, within a cap.
+ */
 export function moveWeights(o: Profile, d: Profile): Record<ChosenMove, number> {
   const c = PARAMS.moveChoice;
   const mix = o.shotMix;
-  const reach = reachEdge(o, d);
   const share: Record<ChosenMove, number> = {
     drive: mix.rim,
     post: mix.post,
@@ -76,19 +143,15 @@ export function moveWeights(o: Profile, d: Profile): Record<ChosenMove, number> 
     fadeaway: mix.mid * (1 - c.pullupShare),
     three: mix.three,
   };
-  const edge: Record<ChosenMove, number> = {
-    drive: quickEdge(o, d),
-    post: (o.body.heightIn - d.body.heightIn) / 2 + (o.body.weightLb - d.body.weightLb) / 20,
-    floater: 0,
-    // Not the shooter's own skill: his shot mix already shows it (C3).
-    pullup: -reach / 4,
-    fadeaway: -reach / 4,
-    three: -reach / 4,
-  };
+  const usual = usualDefender(o);
   const w = {} as Record<ChosenMove, number>;
   let total = 0;
   for (const m of CHOSEN_MOVES) {
-    const lean = clamp(Math.exp(c.lean * edge[m]), c.leanMin, c.leanMax);
+    let lean = 1;
+    if (share[m] > 0) {
+      const ratio = moveValue(o, d, m) / moveValue(o, usual, m);
+      lean = clamp(ratio ** c.lean, c.leanMin, c.leanMax);
+    }
     w[m] = Math.max(0, share[m]) * (isSignature(o, m) ? 1 + c.signatureBoost : 1) * lean;
     total += w[m];
   }
@@ -100,9 +163,15 @@ export function moveWeights(o: Profile, d: Profile): Record<ChosenMove, number> 
 export function separation(o: Profile, d: Profile, m: Move): Record<Level, number> {
   if (m === "putback") return { open: 0, contested: 1, smothered: 0 };
   const s = PARAMS.separation;
+  // A sagging defender crowds the lane and gives up the jumper. A post-up backs him down anyway.
+  const sag = m === "post" ? 0 : (JUMPERS.has(m) ? -1 : 1) * s.sag * threat(o);
+  // Backing down from the check is a short, strong dribble; every other move needs a handle.
+  const handle = (m === "post" || m === "fadeaway" ? s.postHandleShare : 1) * handleEdge(o, s);
   const q =
     (QUICK_MOVES.has(m) ? s.quickness * quickEdge(o, d) : 0) +
-    s.creation * o.ratings.creation -
+    s.creation * o.ratings.creation +
+    handle +
+    sag -
     s.onBallDefense * d.ratings.onBallDefense -
     s.reach * reachEdge(o, d);
   const smothered = sigmoid(s.cutSmothered - q);
@@ -116,7 +185,7 @@ export function pBlock(o: Profile, d: Profile, m: Move, l: Level): number {
   return toProb(
     logit(b.base[m]) +
       b.rimProtection * d.ratings.rimProtection +
-      b.leap * leapEdge(o, d) +
+      b.leap * leapOnBlocker(o, d) +
       b.level[l],
   );
 }
@@ -125,16 +194,17 @@ export function pBlock(o: Profile, d: Profile, m: Move, l: Level): number {
 export function pMake(o: Profile, d: Profile, m: Move, l: Level): number {
   const k = PARAMS.make;
   let size: number;
-  if (m === "drive" || m === "putback") size = -k.rimLeap * leapEdge(o, d);
+  const u = o.opponent;
+  if (m === "drive" || m === "putback") size = -k.rimLeap * leapOnShooter(o, d);
   else if (m === "post")
     size =
-      k.postHeight * (o.body.heightIn - d.body.heightIn) +
-      (k.postWeight * (o.body.weightLb - d.body.weightLb)) / 10 +
-      (k.postStrength * (o.body.strength - d.body.strength)) / 10;
-  else size = -k.reach[m] * reachEdge(o, d);
+      k.postHeight * (u.heightIn - d.body.heightIn) +
+      (k.postWeight * (u.weightLb - d.body.weightLb)) / 10 +
+      (k.postStrength * (u.strength - d.body.strength)) / 10;
+  else size = -k.reach[m] * reachOnShooter(o, d);
   return toProb(
     logit(k.base[m]) +
-      k.skill * skill(o, m) +
+      k.skill * skill(o, m, l) +
       k.level[l] +
       size +
       (isSignature(o, m) ? k.signature : 0) +

@@ -24,6 +24,7 @@ const ROWS: Row[] = [
   },
   { label: "Bounce", get: (p) => p.profile.body.vertical, show: (v) => String(Math.round(v)) },
   { label: "Strength", get: (p) => p.profile.body.strength, show: (v) => String(Math.round(v)) },
+  { label: "Handle", get: (p) => p.profile.body.handle, show: (v) => String(Math.round(v)) },
 ];
 
 function Value({
@@ -215,8 +216,8 @@ export function TaleOfTape({
         </tbody>
       </table>
       <p className="border-t border-line px-3 py-2 text-xs text-muted-foreground">
-        First step, side to side, bounce and strength: 0 to 100 on one all-time scale. Bigger
-        isn&apos;t always better: the game decides.
+        First step, side to side, bounce, strength and handle: 0 to 100 on one all-time scale.
+        Bigger isn&apos;t always better: the game decides.
       </p>
     </section>
   );

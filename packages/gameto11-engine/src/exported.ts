@@ -3,6 +3,7 @@
  * pipelines/nba/gameto11_export.py) and the mapping to the engine's Profile.
  */
 import type {
+  Body,
   BodyField,
   ChosenMove,
   Confidence,
@@ -32,6 +33,8 @@ export interface ExportedWindow {
   era: string;
   team: { franchise: string; name: string; colors: [string, string] | null; note?: string } | null;
   ratings: Record<RatingField, Rating>;
+  /** The average body for this window's era and the player's position: his usual opponent. */
+  opponent: Body;
   coverage: Record<string, number>;
   confidence: Confidence;
 }
@@ -98,5 +101,6 @@ export function fromExport(p: ExportedProfile, window: Window): Profile {
     shotMix: { rim, post, floater, mid, three },
     signatureMoves: p.signatureMoves.map((m) => m.move),
     confidence: w.confidence,
+    opponent: { ...w.opponent },
   };
 }
