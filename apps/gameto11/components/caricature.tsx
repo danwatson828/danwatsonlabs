@@ -102,6 +102,31 @@ function Hair({ s, look, trim }: { s: Shape; look: Look; trim: string }) {
         <path key="h" d={cap(0.55)} fill={color} />,
       );
       break;
+    case "side-part":
+      // Combed over from a part on the back of the head, with a swoop up front: Stockton's.
+      parts.push(
+        <path key="h" d={cap(0.48)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />,
+        <ellipse
+          key="swoop"
+          cx={R * 0.3}
+          cy={y - R * 0.74}
+          rx={R * 0.58}
+          ry={R * 0.27}
+          transform={`rotate(-10 ${R * 0.3} ${y - R * 0.74})`}
+          fill={color}
+          stroke={INK}
+          strokeWidth={s.H * 0.008}
+        />,
+        <path
+          key="part"
+          d={`M ${-R * 0.42} ${y - R * 0.9} Q ${-R * 0.3} ${y - R * 0.72} ${-R * 0.12} ${y - R * 0.6}`}
+          fill="none"
+          stroke={INK}
+          strokeWidth={s.H * 0.008}
+          strokeLinecap="round"
+        />,
+      );
+      break;
     case "mop":
       parts.push(
         <path key="h" d={cap(0.2)} fill={color} stroke={INK} strokeWidth={s.H * 0.01} />,
@@ -270,6 +295,10 @@ export function Figure({
   const numFill = kit.numberInk === "white" ? "var(--court-line)" : INK;
   const shY = s.y0 + 0.05 * H;
   const legX = sw * 0.5;
+  // Short shorts stop well above the knee; everyone else's reach it.
+  const hem = look.extras.includes("short-shorts") ? s.y1 + (s.y2 - s.y1) * 0.42 : s.y2;
+  const notch = (hem - s.y1) * 0.22;
+  const socks = look.extras.includes("tube-socks");
   const [front, back] = ARMS[pose];
   const arm = (side: 1 | -1, deg: number) => {
     const t = (deg * Math.PI) / 180;
@@ -308,13 +337,37 @@ export function Figure({
         <g key={side}>
           <rect
             x={side * legX - H * 0.035}
-            y={s.y2 - 1}
+            y={hem - 1}
             width={H * 0.07}
-            height={-s.y2 - H * 0.03}
+            height={-hem - H * 0.03}
             fill={skin}
             stroke={INK}
             strokeWidth={lw}
           />
+          {socks && (
+            <g>
+              <rect
+                x={side * legX - H * 0.04}
+                y={-H * 0.17}
+                width={H * 0.08}
+                height={H * 0.14}
+                fill="var(--court-line)"
+                stroke={INK}
+                strokeWidth={lw}
+              />
+              {[0.13, 0.105].map((t) => (
+                <line
+                  key={t}
+                  x1={side * legX - H * 0.04}
+                  x2={side * legX + H * 0.04}
+                  y1={-H * t}
+                  y2={-H * t}
+                  stroke={trim}
+                  strokeWidth={H * 0.012}
+                />
+              ))}
+            </g>
+          )}
           <ellipse
             cx={side * legX + H * 0.03}
             cy={-H * 0.03}
@@ -326,14 +379,14 @@ export function Figure({
       ))}
       {/* shorts */}
       <path
-        d={`M ${-sw * 1.06} ${s.y1} L ${sw * 1.06} ${s.y1} L ${sw * 1.1} ${s.y2} L ${H * 0.02} ${s.y2} L 0 ${s.y2 - H * 0.03} L ${-H * 0.02} ${s.y2} L ${-sw * 1.1} ${s.y2} Z`}
+        d={`M ${-sw * 1.06} ${s.y1} L ${sw * 1.06} ${s.y1} L ${sw * 1.1} ${hem} L ${H * 0.02} ${hem} L 0 ${hem - notch} L ${-H * 0.02} ${hem} L ${-sw * 1.1} ${hem} Z`}
         fill={jersey}
         stroke={INK}
         strokeWidth={lw}
         strokeLinejoin="round"
       />
       <path
-        d={`M ${-sw * 1.08} ${s.y2 - H * 0.02} L ${-H * 0.03} ${s.y2 - H * 0.02} M ${H * 0.03} ${s.y2 - H * 0.02} L ${sw * 1.08} ${s.y2 - H * 0.02}`}
+        d={`M ${-sw * 1.08} ${hem - H * 0.02} L ${-H * 0.03} ${hem - H * 0.02} M ${H * 0.03} ${hem - H * 0.02} L ${sw * 1.08} ${hem - H * 0.02}`}
         stroke={trim}
         strokeWidth={H * 0.012}
       />

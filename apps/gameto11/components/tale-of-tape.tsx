@@ -44,6 +44,33 @@ const GROUPS: { title: string; rows: Row[] }[] = [
   { title: "Game skills", rows: GAME },
 ];
 
+/** A number nobody can measure: a lucky shamrock that sways, in place of the number. */
+function Shamrock() {
+  return (
+    <svg viewBox="-9 -9 18 19" role="img" aria-label="Nobody knows" className="shamrock">
+      <title>Nobody knows</title>
+      <path
+        d="M 0 2 Q 1 6 3.5 9"
+        fill="none"
+        stroke="var(--ink)"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+      />
+      {[0, 120, 240].map((deg) => (
+        <path
+          key={deg}
+          transform={`rotate(${deg})`}
+          d="M 0 0 C -1 -1.5 -5.6 -2.6 -5.2 -6 C -4.9 -8.4 -1.6 -8.6 0 -6.2 C 1.6 -8.6 4.9 -8.4 5.2 -6 C 5.6 -2.6 1 -1.5 0 0 Z"
+          fill="var(--win)"
+          stroke="var(--ink)"
+          strokeWidth={0.9}
+          strokeLinejoin="round"
+        />
+      ))}
+    </svg>
+  );
+}
+
 function Value({
   v,
   src,
@@ -59,12 +86,7 @@ function Value({
   align: "left" | "right";
   unknown: boolean;
 }) {
-  if (unknown)
-    return (
-      <span className="mystery" title="Nobody knows">
-        ?
-      </span>
-    );
+  if (unknown) return <Shamrock />;
   return (
     <span
       className={`tabular-nums ${align === "right" ? "text-right" : "text-left"} ${edge ? "font-extrabold text-ink" : "text-body"}`}

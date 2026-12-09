@@ -14,9 +14,18 @@ export const HAIRS = [
   "braids",
   "dreads",
   "long",
+  "side-part",
 ] as const;
 export const HAIR_COLORS = ["black", "brown", "blond", "red"] as const;
-export const EXTRAS = ["headband", "goggles", "goatee", "mustache", "beard"] as const;
+export const EXTRAS = [
+  "headband",
+  "goggles",
+  "goatee",
+  "mustache",
+  "beard",
+  "short-shorts",
+  "tube-socks",
+] as const;
 
 export type Hair = (typeof HAIRS)[number];
 export type HairColor = (typeof HAIR_COLORS)[number];
