@@ -109,6 +109,7 @@ export function App() {
         heightIn: p.profile.body.heightIn.v,
         weightLb: p.profile.body.weightLb.v,
         wingspanIn: p.profile.body.wingspanIn.v,
+        vertical: p.profile.body.vertical.v,
       },
       look,
       kit: kits[i],

@@ -3,6 +3,7 @@ import type { Kit } from "@/lib/colors";
 import type { Look } from "@/lib/looks";
 import { feetInches } from "@/lib/format";
 import { isEstimate, type Pick } from "@/lib/pick";
+import { skill, SKILLS } from "@/lib/skills";
 import { shape, Figure } from "./caricature";
 
 type Row = {
@@ -11,20 +12,26 @@ type Row = {
   show: (v: number) => string;
 };
 
-const ROWS: Row[] = [
+const score = (v: number) => String(Math.round(v));
+
+const BODY: Row[] = [
   { label: "Height", get: (p) => p.profile.body.heightIn, show: feetInches },
   { label: "Weight", get: (p) => p.profile.body.weightLb, show: (v) => `${Math.round(v)} lb` },
   { label: "Wingspan", get: (p) => p.profile.body.wingspanIn, show: feetInches },
   { label: "Standing reach", get: (p) => p.profile.body.standingReachIn, show: feetInches },
-  { label: "First step", get: (p) => p.profile.body.firstStep, show: (v) => String(Math.round(v)) },
-  {
-    label: "Side to side",
-    get: (p) => p.profile.body.lateralQuickness,
-    show: (v) => String(Math.round(v)),
-  },
-  { label: "Bounce", get: (p) => p.profile.body.vertical, show: (v) => String(Math.round(v)) },
-  { label: "Strength", get: (p) => p.profile.body.strength, show: (v) => String(Math.round(v)) },
-  { label: "Handle", get: (p) => p.profile.body.handle, show: (v) => String(Math.round(v)) },
+  { label: "Speed", get: (p) => p.profile.body.firstStep, show: score },
+  { label: "Agility", get: (p) => p.profile.body.lateralQuickness, show: score },
+  { label: "Bounce", get: (p) => p.profile.body.vertical, show: score },
+  { label: "Strength", get: (p) => p.profile.body.strength, show: score },
+  { label: "Handle", get: (p) => p.profile.body.handle, show: score },
+];
+
+/** Game skills from box scores, as a percentile of the player&apos;s own era. */
+const GAME: Row[] = SKILLS.map((s) => ({ label: s.label, get: (p) => skill(p, s), show: score }));
+
+const GROUPS: { title: string; rows: Row[] }[] = [
+  { title: "Body", rows: BODY },
+  { title: "Game · vs. his era", rows: GAME },
 ];
 
 function Value({
@@ -176,7 +183,8 @@ export function TaleOfTape({
       </svg>
       <table className="w-full border-t-2 border-ink text-sm">
         <caption className="sr-only">
-          Measurements. Athletic ratings are 0 to 100 on one all-time scale.
+          Body measurements, athletic ratings from 0 to 100 on one all-time scale, and game skills
+          as a percentile of the player&apos;s own era.
         </caption>
         <thead>
           <tr className="font-display text-label tracking-wide text-ink">
@@ -191,33 +199,46 @@ export function TaleOfTape({
             </th>
           </tr>
         </thead>
-        <tbody>
-          {ROWS.map((r) => {
-            const va = r.get(a);
-            const vb = r.get(b);
-            const same = r.show(va.v) === r.show(vb.v);
-            return (
-              <tr key={r.label} className="border-t border-line">
-                <td className="px-3 py-1.5">
-                  <Value {...va} show={r.show} edge={!same && va.v > vb.v} align="left" />
-                </td>
-                <th
-                  scope="row"
-                  className="px-1 py-1.5 text-center text-label font-bold uppercase text-muted-foreground"
-                >
-                  {r.label}
-                </th>
-                <td className="px-3 py-1.5 text-right">
-                  <Value {...vb} show={r.show} edge={!same && vb.v > va.v} align="right" />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
+        {GROUPS.map((g) => (
+          <tbody key={g.title}>
+            <tr className="border-t-2 border-ink bg-board">
+              <th
+                scope="colgroup"
+                colSpan={3}
+                className="px-3 py-1 text-center font-display text-label font-normal tracking-wide text-board-text"
+              >
+                {g.title}
+              </th>
+            </tr>
+            {g.rows.map((r) => {
+              const va = r.get(a);
+              const vb = r.get(b);
+              const same = r.show(va.v) === r.show(vb.v);
+              return (
+                <tr key={r.label} className="border-t border-line">
+                  <td className="px-3 py-1.5">
+                    <Value {...va} show={r.show} edge={!same && va.v > vb.v} align="left" />
+                  </td>
+                  <th
+                    scope="row"
+                    className="px-1 py-1.5 text-center text-label font-bold uppercase text-muted-foreground"
+                  >
+                    {r.label}
+                  </th>
+                  <td className="px-3 py-1.5 text-right">
+                    <Value {...vb} show={r.show} edge={!same && vb.v > va.v} align="right" />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
       </table>
       <p className="border-t border-line px-3 py-2 text-xs text-muted-foreground">
-        First step, side to side, bounce, strength and handle: 0 to 100 on one all-time scale.
-        Bigger isn&apos;t always better: the game decides.
+        Speed, agility, bounce, strength and handle: 0 to 100 on one all-time scale, scouted for
+        featured players and estimated from size and stats for the rest. Game skills come from box
+        scores, as a percentile of players in his own seasons: 50 is average. Bigger isn&apos;t
+        always better: the game decides.
       </p>
     </section>
   );
