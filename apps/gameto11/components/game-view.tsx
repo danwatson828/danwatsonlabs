@@ -1,15 +1,16 @@
 "use client";
 /**
- * The game on screen, as a highlight reel: the best plays in order, with the scoreboard jumping
- * between them. Everything here reads the event log through its beats: the court, the
- * scoreboard, the arena's sounds, Gus Glass's written play-by-play and his shouted calls.
- * No randomness; the same link plays (and sounds) the same game.
+ * The game on screen, cut like a TV highlight package. Every play ticks through the scoreboard
+ * and the play-by-play; the best ones play out on the court, with a replay wipe between them,
+ * a highlight count in the corner, and Gus's call on a lower-third strip under the court.
+ * Everything reads the event log through its beats. No randomness; the same link plays (and
+ * sounds) the same game.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
 import { callout } from "@/lib/callouts";
-import { pickHighlights } from "@/lib/highlights";
+import { lineSoFar, pickHighlights, timeline } from "@/lib/highlights";
 import type { Kit } from "@/lib/colors";
 import { crowdLevel, cuesFor } from "@/lib/sound-cues";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -19,8 +20,12 @@ import { Scoreboard } from "./scoreboard";
 import { Stage, type StagePlayer } from "./stage";
 
 /** Setup, move, result. The result holds while Gus calls it, never less than this. */
-const PHASE_MS = [500, 550, 650];
-const END_MS = [0, 0, 1400];
+const PHASE_MS = [380, 500, 600];
+const END_MS = [0, 0, 1100];
+/** The plays between two highlights tick by in about this long, however many there are. */
+const GAP_MS = 420;
+
+const other = (s: Side): Side => (s === "a" ? "b" : "a");
 
 export function GameView({
   log,
@@ -38,8 +43,10 @@ export function GameView({
   onDone: () => void;
 }) {
   const reduced = useReducedMotion();
-  const beats = useMemo(() => pickHighlights(buildBeats(log, pbp)), [log, pbp]);
-  const total = beats.length * 3;
+  const all = useMemo(() => buildBeats(log, pbp), [log, pbp]);
+  const reel = useMemo(() => pickHighlights(all), [all]);
+  const steps = useMemo(() => timeline(all, reel), [all, reel]);
+  const total = steps.length;
   const [step, setStep] = useState(0);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [playing, setPlaying] = useState(true);
@@ -47,21 +54,25 @@ export function GameView({
   const audio = useSound();
   const { arena } = audio;
 
-  const bi = Math.min(Math.floor(step / 3), beats.length - 1);
-  const phase = step % 3;
-  const beat = beats[bi]!;
+  const st = steps[Math.min(step, total - 1)]!;
+  const tick = st.kind === "tick";
+  const j = st.j;
+  const phase = st.phase;
+  const beat = reel[j]!;
   const isEnd = beat.kind === "end";
-  const ms = (isEnd ? END_MS : PHASE_MS)[phase]! / speed / (reduced ? 1.5 : 1);
+  const base = tick
+    ? Math.min(110, Math.max(35, GAP_MS / st.gap))
+    : (isEnd ? END_MS : PHASE_MS)[phase]!;
+  const ms = base / speed / (reduced ? 1.5 : 1);
 
-  // Gus shouts a call as each play lands, and finishes it before the next one starts.
+  // Gus calls each highlight as it lands, and finishes before the next one starts.
   const ha = players.a.body.heightIn;
   const hb = players.b.body.heightIn;
   const call = useMemo(
-    () => (phase === 2 ? callout(beat, names, { a: ha, b: hb }) : null),
-    [beat, phase, names, ha, hb],
+    () => (!tick && phase === 2 ? callout(beat, names, { a: ha, b: hb }) : null),
+    [beat, tick, phase, names, ha, hb],
   );
-  const line = call;
-  const talking = audio.voice && playing && line !== null && spokeAt !== step;
+  const talking = audio.voice && playing && call !== null && spokeAt !== step;
 
   // The step's clock starts when it appears (or play resumes), so Gus's call and the hold run
   // together: the next play comes when both are done, not one after the other.
@@ -81,12 +92,33 @@ export function GameView({
     return () => clearTimeout(t);
   }, [step, playing, talking, ms, total, onDone, speed]);
 
-  const shown = beats.slice(0, phase === 2 ? bi + 1 : bi);
-  const score: [number, number] = phase === 2 ? beat.score : beat.before;
-  const ball: Side = phase === 2 ? beat.next : beat.off;
-  const lastLine = shown[shown.length - 1]?.line.text ?? "";
+  const latest = st.shown >= 0 ? all[st.shown]! : null;
+  const score: [number, number] = latest ? latest.score : [0, 0];
+  const ball: Side = tick ? (latest?.next ?? beat.off) : phase === 2 ? beat.next : beat.off;
   const tags = beat.tags;
-  const note = phase === 2 && tags?.includes("gamePoint") && !isEnd ? "GAME POINT" : undefined;
+  const note =
+    !tick && phase === 2 && tags.includes("gamePoint") && !isEnd ? "GAME POINT" : undefined;
+  const listed = all.slice(0, st.shown + 1);
+  const starred = useMemo(() => new Set(reel.map((h) => h.line.i)), [reel]);
+
+  // The lower third: Gus's call and the player's line, or the latest play as it ticks by.
+  const statSide: Side = isEnd
+    ? beat.next
+    : beat.kind === "block" || beat.kind === "turnover"
+      ? other(beat.off)
+      : beat.off;
+  const stat = lineSoFar(all, st.shown, statSide);
+  const strip = call
+    ? {
+        tag: "GUS",
+        main: call,
+        sub: `${names[statSide].toUpperCase()} · ${stat.pts} PTS · ${stat.made}-${stat.tried} FG`,
+      }
+    : {
+        tag: tick ? "▸▸" : "LIVE",
+        main: latest?.line.text ?? `${names.a} checks the ball…`,
+        sub: `${names.a.toUpperCase()} ${score[0]} · ${names.b.toUpperCase()} ${score[1]} · GAME TO 11`,
+      };
 
   // The arena: a crowd under the whole game, louder late and close, and a sound for each play.
   const [sa, sb] = score;
@@ -96,7 +128,7 @@ export function GameView({
   }, [arena, sa, sb]);
   useEffect(() => () => arena?.stopCrowd(), [arena]);
   useEffect(() => {
-    if (arena && playing) arena.play(cuesFor(beat, phase, tags ?? []));
+    if (arena && playing && !tick) arena.play(cuesFor(beat, phase, tags));
     // Each step sounds once; the beat, phase and tags all follow from it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, arena]);
@@ -108,29 +140,63 @@ export function GameView({
 
   // Gus, out loud.
   useEffect(() => {
-    if (!talking || !line) return;
+    if (!talking || !call) return;
     let live = true;
-    void say(line, speed === 2).then(() => live && setSpokeAt(step));
+    void say(call, speed === 2).then(() => live && setSpokeAt(step));
     return () => {
       live = false;
       hush();
     };
-  }, [talking, line, step, speed]);
+  }, [talking, call, step, speed]);
+
+  // A replay wipe opens every highlight after the first, while the plays before it tick by.
+  const wipe = j > 0 && (tick || phase === 0);
 
   return (
     <section aria-label="The game" className="space-y-3">
       <Scoreboard names={names} score={score} ball={ball} kits={kits} note={note} />
-      {!reduced && (
-        <div className="cel overflow-hidden p-0">
-          <Stage beat={beat} phase={phase} ms={ms} players={players} ball={ball} />
+      <div className="cel overflow-hidden p-0">
+        {!reduced && (
+          <div className="relative">
+            <Stage beat={beat} phase={phase} ms={ms} players={players} ball={ball} />
+            <span
+              aria-hidden
+              className="absolute left-2 top-2 rounded border-2 border-ink bg-board px-1.5 py-0.5 font-display text-[10px] tracking-wider text-board-text sm:text-xs"
+            >
+              {isEnd ? "FINAL" : `HIGHLIGHT ${j + 1}/${reel.length - 1}`}
+            </span>
+            {wipe && (
+              <div
+                key={`wipe-${j}`}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+              >
+                <div className="tv-wipe absolute inset-y-[-20%] flex w-3/5 items-center justify-center border-x-4 border-ink bg-hot">
+                  <span className="font-display text-2xl text-ink sm:text-4xl">GAME TO 11</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        <div aria-hidden className="flex min-h-14 items-stretch border-t-[3px] border-ink bg-board">
+          <span
+            className={`flex w-12 shrink-0 items-center justify-center font-display text-xs text-ink ${call ? "bg-hot" : "bg-pop"}`}
+          >
+            {strip.tag}
+          </span>
+          <div className="min-w-0 flex-1 px-2 py-1">
+            <p
+              key={`${step}-${strip.main}`}
+              className={`font-display text-sm leading-tight text-board-text sm:text-lg ${call ? "animate-bounce-in" : ""}`}
+            >
+              {strip.main}
+            </p>
+            <p className="truncate text-[10px] font-bold tracking-wider text-board-muted sm:text-xs">
+              {strip.sub}
+            </p>
+          </div>
         </div>
-      )}
-      <p
-        aria-hidden
-        className="min-h-8 text-center font-display text-lg leading-tight text-ink sm:text-xl"
-      >
-        {call ? <span className="inline-block animate-bounce-in">{call}</span> : null}
-      </p>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setPlaying((p) => !p)} className="btn-ghost">
           {playing ? "Pause" : "Play"}
@@ -174,20 +240,20 @@ export function GameView({
         </button>
       </div>
       <p className="sr-only" aria-live="polite">
-        {lastLine}
+        {!tick && phase === 2 ? (latest?.line.text ?? "") : ""}
       </p>
       <section aria-labelledby="pbp" className="cel p-3">
         <h2 id="pbp" className="flex items-center justify-between font-display text-sm text-ink">
-          Highlights{" "}
+          Play-by-play{" "}
           <span className="text-xs font-sans font-bold text-muted-foreground">
-            Play {bi + 1} of {beats.length} · with Gus Glass
+            with Gus Glass · ★ highlight
           </span>
         </h2>
         <ol
           className="mt-2 max-h-56 space-y-1.5 overflow-y-auto text-sm"
-          aria-label="Highlights, newest first"
+          aria-label="Every play, newest first"
         >
-          {[...shown].reverse().map((b, k) => (
+          {[...listed].reverse().map((b, k) => (
             <li
               key={b.line.i}
               className={`flex gap-2 ${k === 0 ? "font-semibold text-ink animate-bounce-in" : ""}`}
@@ -195,10 +261,17 @@ export function GameView({
               <span className="w-12 shrink-0 font-display text-xs tabular-nums text-muted-foreground">
                 {b.score[0]}–{b.score[1]}
               </span>
-              <span>{b.line.text}</span>
+              <span>
+                {starred.has(b.line.i) && (
+                  <span aria-label="highlight" className="mr-1 text-ink">
+                    ★
+                  </span>
+                )}
+                {b.line.text}
+              </span>
             </li>
           ))}
-          {!shown.length && <li className="text-muted-foreground">{names.a} checks the ball…</li>}
+          {!listed.length && <li className="text-muted-foreground">{names.a} checks the ball…</li>}
         </ol>
       </section>
     </section>

@@ -33,6 +33,16 @@ const CROWD = [
   "var(--skin-5)",
 ];
 
+/** Where a spot this many feet from the rim stands across the stage (the same scale as `place`). */
+const feetX = (r: number) => RIM_X - 44 - r * 12 * 0.9;
+/** Floor lines lean a little toward the camera, so the floor reads as flat. */
+const onFloor = (x: number, y: number) => x - (14 / FLOOR) * (y - 12);
+/** The foul line, 15 feet from the backboard; the three-point line, 22 feet from the rim. */
+const FT_X = feetX(13.75);
+const ARC_X = feetX(22);
+/** The lane's back and front edges on the floor. */
+const LANE = [4, 27] as const;
+
 /** Distance from the basket (feet, top-down) → across the stage; sideways → a little depth. */
 function place(p: Pos): { x: number; y: number } {
   const r = Math.hypot(p.x, p.y);
@@ -87,8 +97,25 @@ function Gym() {
           strokeWidth={0.8}
         />
       ))}
-      <path d={`M 300 0 L ${W} 0 L ${W} ${FLOOR} L 286 ${FLOOR} Z`} fill="var(--court-paint)" />
-      <line x1={300} y1={0} x2={286} y2={FLOOR} stroke="var(--court-line)" strokeWidth={1.5} />
+      {/* the lane, the foul line and its circle, and the three-point line */}
+      <path
+        d={`M ${onFloor(FT_X, LANE[0])} ${LANE[0]} L ${W} ${LANE[0]} L ${W} ${LANE[1]} L ${onFloor(FT_X, LANE[1])} ${LANE[1]} Z`}
+        fill="var(--court-paint)"
+        stroke="var(--court-line)"
+        strokeWidth={1.5}
+      />
+      <path
+        d={`M ${onFloor(FT_X, LANE[0])} ${LANE[0]} A 30 ${(LANE[1] - LANE[0]) / 2} 0 0 0 ${onFloor(FT_X, LANE[1])} ${LANE[1]}`}
+        fill="none"
+        stroke="var(--court-line)"
+        strokeWidth={1.5}
+      />
+      <path
+        d={`M ${onFloor(ARC_X + 12, 0)} 0 Q ${ARC_X - 18} ${FLOOR * 0.4} ${onFloor(ARC_X + 12, FLOOR)} ${FLOOR}`}
+        fill="none"
+        stroke="var(--court-line)"
+        strokeWidth={1.8}
+      />
     </g>
   );
 }

@@ -67,10 +67,15 @@ export function callout(b: Beat, names: CallNames, heights: Record<Side, number>
       const big = t.has("leadChange") || t.has("gamePoint") || run(b) === 3;
       const call = dunk && big ? "Boomshakalaka!" : shot(b, n, dunk);
       const streak = run(b);
+      // The score goes in when it's the story, like a TV highlight voice-over.
+      const k = b.off === "a" ? 0 : 1;
+      const mine = b.score[k];
+      const theirs = b.score[1 - k];
       if (streak === 4) return `${call} ${n} is on fire!`;
       if (streak === 3) return `${call} ${n} is heating up!`;
-      if (t.has("gamePoint")) return `${call} Game point!`;
-      if (t.has("leadChange")) return `${call} ${n} takes the lead!`;
+      if (t.has("gamePoint")) return `${call} Game point, ${mine}–${theirs}!`;
+      if (t.has("leadChange")) return `${call} ${n} takes the lead, ${mine}–${theirs}!`;
+      if (t.has("tied")) return `${call} All tied at ${mine}!`;
       return call;
     }
     case "block":
