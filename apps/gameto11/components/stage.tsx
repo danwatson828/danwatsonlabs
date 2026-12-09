@@ -1,12 +1,15 @@
 /**
  * The game, side on: a construction-paper gym with the hoop on the right. Players and ball move
- * in choppy stop-motion steps. Everything comes from the current beat (lib/beats.ts), which comes
+ * in choppy stop-motion steps, and each move has its own look (lib/moves.ts): a dunk hangs on
+ * the rim, a fadeaway leans back, a three hangs high. Everything comes from the current beat (lib/beats.ts), which comes
  * from the event log: this file decides only how a moment looks. Units are inches; floor y = 0.
  */
+import type { CSSProperties } from "react";
 import type { Side } from "@dwl/gameto11-engine";
 import type { Beat, Pos } from "@/lib/beats";
 import type { Kit } from "@/lib/colors";
 import type { Look } from "@/lib/looks";
+import { choreograph, type Motion } from "@/lib/moves";
 import { Figure, shape, type Pose } from "./caricature";
 
 export interface StagePlayer {
@@ -86,7 +89,14 @@ function Gym() {
       ))}
       <path d={`M 300 0 L ${W} 0 L ${W} ${FLOOR} L 286 ${FLOOR} Z`} fill="var(--court-paint)" />
       <line x1={300} y1={0} x2={286} y2={FLOOR} stroke="var(--court-line)" strokeWidth={1.5} />
-      {/* the hoop: stanchion, backboard, rim and net */}
+    </g>
+  );
+}
+
+/** The hoop. The rim rattles on a dunk or a clank; the net snaps on a make. */
+function Hoop({ shake, snap }: { shake: boolean; snap: boolean }) {
+  return (
+    <g>
       <rect x={424} y={-112} width={8} height={112 + FLOOR - 6} fill="var(--ink)" />
       <rect x={412} y={-150} width={22} height={6} fill="var(--ink)" />
       <rect
@@ -98,23 +108,37 @@ function Gym() {
         stroke="var(--ink)"
         strokeWidth={1.2}
       />
-      <path
-        d={`M ${RIM_X - 11} ${RIM_Y} L ${RIM_X - 7} ${RIM_Y + 18} L ${RIM_X + 7} ${RIM_Y + 18} L ${RIM_X + 11} ${RIM_Y}`}
-        fill="none"
-        stroke="var(--panel)"
-        strokeWidth={1.3}
-        strokeDasharray="3 2"
-      />
-      <ellipse
-        cx={RIM_X}
-        cy={RIM_Y}
-        rx={12}
-        ry={3}
-        fill="none"
-        stroke="var(--rim)"
-        strokeWidth={2.4}
-      />
-      <line x1={RIM_X + 12} y1={RIM_Y} x2={406} y2={RIM_Y} stroke="var(--rim)" strokeWidth={2.4} />
+      <g
+        className={shake ? "rim-shake" : undefined}
+        style={{ transformBox: "view-box", transformOrigin: `406px ${RIM_Y}px` }}
+      >
+        <g className={snap ? "net-snap" : undefined}>
+          <path
+            d={`M ${RIM_X - 11} ${RIM_Y} L ${RIM_X - 7} ${RIM_Y + 18} L ${RIM_X + 7} ${RIM_Y + 18} L ${RIM_X + 11} ${RIM_Y}`}
+            fill="none"
+            stroke="var(--panel)"
+            strokeWidth={1.3}
+            strokeDasharray="3 2"
+          />
+        </g>
+        <ellipse
+          cx={RIM_X}
+          cy={RIM_Y}
+          rx={12}
+          ry={3}
+          fill="none"
+          stroke="var(--rim)"
+          strokeWidth={2.4}
+        />
+        <line
+          x1={RIM_X + 12}
+          y1={RIM_Y}
+          x2={406}
+          y2={RIM_Y}
+          stroke="var(--rim)"
+          strokeWidth={2.4}
+        />
+      </g>
     </g>
   );
 }
@@ -179,10 +203,18 @@ export function Stage({
   }
   const shot =
     beat.kind === "make" || beat.kind === "miss" || beat.kind === "block" || beat.kind === "foul";
-  const rim = po.x > RIM_X - 110; // close enough to take it to the rim
-  const jumpO = phase === 1 && shot ? (rim ? -26 : -18) : 0;
-  const leanO = phase === 1 && shot && rim ? 18 : 0;
-  const jumpD = phase === 1 && beat.kind === "block" ? -30 : 0;
+  // The jump that puts the shooter's hand (arm nearly straight up, the "shoot" pose) over the rim.
+  const handTop = so.y0 + 0.05 * so.H - so.armL * Math.cos((12 * Math.PI) / 180);
+  const dunkJump = Math.max(-80, Math.min(-24, RIM_Y - 12 - (po.y + handTop)));
+  const c = choreograph(beat, phase, players[off].body.heightIn, {
+    o: po,
+    d: pd,
+    rimX: RIM_X - so.sw - 12,
+    dunkJump,
+  });
+  const oAt = { x: po.x + c.o.dx, y: po.y };
+  const dAt = { x: pd.x + c.d.dx, y: pd.y };
+  const contest = c.style === "fadeaway" || c.style === "three" || c.style === "pullup";
 
   const poseO: Pose =
     phase === 0
@@ -202,7 +234,7 @@ export function Stage({
     phase === 0
       ? "guard"
       : phase === 1
-        ? beat.kind === "block"
+        ? beat.kind === "block" || contest
           ? "block"
           : beat.kind === "turnover"
             ? "dribble"
@@ -215,9 +247,10 @@ export function Stage({
             ? "sad"
             : "guard";
 
-  const handO = { x: po.x + leanO + so.sw + 12, y: po.y - so.H * 0.42 + jumpO };
-  const handD = { x: pd.x - sd.sw - 12, y: pd.y - sd.H * 0.42 };
+  const handO = { x: oAt.x + so.sw + 12, y: oAt.y - so.H * 0.42 + c.o.jump };
+  const handD = { x: dAt.x - sd.sw - 12, y: dAt.y - sd.H * 0.42 };
   const rimPt = { x: RIM_X, y: RIM_Y - 6 };
+  const dunk = c.style === "dunk";
   let b: { x: number; y: number };
   if (phase === 0) b = handO;
   else if (phase === 1)
@@ -225,74 +258,118 @@ export function Stage({
       beat.kind === "turnover"
         ? handD
         : beat.kind === "block"
-          ? { x: pd.x - 14, y: pd.y - sd.H - 26 }
+          ? { x: dAt.x - 14, y: dAt.y - sd.H - 26 + c.d.jump }
           : beat.kind === "offReb"
-            ? { x: po.x, y: po.y - so.H - 14 }
-            : rimPt;
+            ? { x: oAt.x, y: oAt.y - so.H - 14 }
+            : dunk
+              ? { x: RIM_X - 4, y: RIM_Y - 14 }
+              : rimPt;
   else
     b =
-      beat.kind === "make" || beat.kind === "end"
-        ? { x: RIM_X, y: RIM_Y + 26 }
-        : beat.kind === "miss"
-          ? { x: RIM_X - 46, y: -70 }
-          : beat.kind === "block"
-            ? { x: Math.max(20, pd.x - 110), y: -40 }
-            : ball === off
-              ? handO
-              : handD;
-  const flying = phase === 1 && shot;
+      dunk && beat.kind === "make"
+        ? { x: RIM_X, y: -6 }
+        : beat.kind === "make" || beat.kind === "end"
+          ? { x: RIM_X, y: RIM_Y + 26 }
+          : beat.kind === "miss"
+            ? { x: RIM_X - 46, y: -70 }
+            : beat.kind === "block"
+              ? { x: Math.max(20, dAt.x - 110), y: -40 }
+              : ball === off
+                ? handO
+                : handD;
+  const flying = phase === 1 && shot && c.arc !== 0;
 
   const burstAt =
     beat.kind === "make"
       ? { x: RIM_X - 96, y: -136 }
       : beat.kind === "block"
-        ? { x: pd.x - 30, y: pd.y - sd.H - 40 }
+        ? { x: dAt.x - 30, y: dAt.y - sd.H - 40 }
         : beat.kind === "end"
           ? { x: W / 2, y: -120 }
-          : { x: po.x, y: po.y - so.H - 40 };
+          : { x: oAt.x, y: oAt.y - so.H - 40 };
 
+  const t = Math.max(80, ms * 0.8);
   const figure = (
     side: Side,
     p: { x: number; y: number },
     pose: Pose,
-    jump: number,
-    lean: number,
+    m: Motion,
     mirror: boolean,
   ) => {
     const pl = players[side];
+    const sh = side === off ? so : sd;
+    const lead = side === off;
     return (
       <g
         key={side}
         style={{
-          transform: `translate(${p.x + lean}px, ${p.y + jump}px)`,
-          transition: `transform ${Math.max(80, ms * 0.8)}ms ${STEPS}`,
+          transform: `translate(${p.x}px, ${p.y + m.jump}px)`,
+          transition: `transform ${t}ms ${STEPS}`,
         }}
       >
+        <ellipse
+          cx={0}
+          cy={-m.jump - 1}
+          rx={pl.body.heightIn * 0.22}
+          ry={4}
+          fill="var(--ink)"
+          opacity={0.18}
+        />
+        {lead && c.aura && (
+          <g key={`aura-${beat.line.i}`} className="aura">
+            <circle
+              cy={-sh.H * 0.55}
+              r={sh.H * 0.7}
+              fill="var(--pop)"
+              fillOpacity={0.35}
+              stroke="var(--hot)"
+              strokeWidth={4}
+              strokeDasharray="7 6"
+            />
+          </g>
+        )}
+        {lead && c.speed && (
+          <g key={`speed-${beat.line.i}`} className="speed-lines">
+            {[0.35, 0.55, 0.75].map((f, i) => (
+              <line
+                key={f}
+                x1={-sh.half - 40 + i * 6}
+                x2={-sh.half - 8}
+                y1={-sh.H * f}
+                y2={-sh.H * f}
+                stroke="var(--ink)"
+                strokeWidth={3}
+                strokeLinecap="round"
+              />
+            ))}
+          </g>
+        )}
         <g className={phase === 0 ? "waddle" : undefined}>
-          <ellipse
-            cx={0}
-            cy={-jump - 1}
-            rx={pl.body.heightIn * 0.22}
-            ry={4}
-            fill="var(--ink)"
-            opacity={0.18}
-          />
-          <Figure
-            body={pl.body}
-            kit={pl.kit}
-            number={pl.number}
-            look={pl.look}
-            pose={pose}
-            mirror={mirror}
-          />
+          <g
+            style={{
+              rotate: `${mirror ? -m.tilt : m.tilt}deg`,
+              transformBox: "fill-box",
+              transformOrigin: "50% 100%",
+              transition: `rotate ${t}ms ${STEPS}`,
+            }}
+          >
+            <Figure
+              body={pl.body}
+              kit={pl.kit}
+              number={pl.number}
+              look={pl.look}
+              pose={pose}
+              mirror={mirror}
+            />
+          </g>
         </g>
       </g>
     );
   };
   // Whoever stands deeper (higher on the floor) is drawn first.
   const order: [Side, { x: number; y: number }][] = [
-    [off, po],
-    [def, pd],
+    [off, oAt],
+    [def, dAt],
   ];
   order.sort((m, n) => m[1].y - n[1].y);
 
@@ -303,35 +380,45 @@ export function Stage({
       role="img"
       aria-label="The game, drawn as a paper-cutout gym"
     >
-      <Gym />
-      {order.map(([side, p]) =>
-        side === off
-          ? figure(off, p, poseO, jumpO, leanO, false)
-          : figure(def, p, poseD, jumpD, 0, true),
-      )}
-      <g
-        style={{
-          transform: `translate(${b.x}px, ${b.y}px)`,
-          transition: `transform ${Math.max(80, ms * 0.85)}ms steps(6, end)`,
-        }}
-      >
+      <g className={c.shake ? "cam-shake" : undefined}>
+        <Gym />
+        <Hoop shake={c.rimShake} snap={c.netSnap} />
+        {order.map(([side, p]) =>
+          side === off ? figure(off, p, poseO, c.o, false) : figure(def, p, poseD, c.d, true),
+        )}
         <g
-          key={`${phase}-${beat.line.i}`}
-          className={flying ? "ball-hang" : phase === 0 ? "dribble" : undefined}
-          style={flying ? { animationDuration: `${Math.max(80, ms * 0.85)}ms` } : undefined}
+          style={{
+            transform: `translate(${b.x}px, ${b.y}px)`,
+            transition: `transform ${Math.max(80, ms * 0.85)}ms steps(6, end)`,
+          }}
         >
-          <circle r={7} fill="var(--ball)" stroke="var(--ink)" strokeWidth={1.2} />
-          <path
-            d="M -7 0 H 7 M 0 -7 V 7 M -5 -5 Q 0 0 -5 5 M 5 -5 Q 0 0 5 5"
-            fill="none"
-            stroke="var(--ink)"
-            strokeWidth={0.8}
-          />
+          <g
+            key={`${phase}-${beat.line.i}`}
+            className={flying ? "ball-hang" : phase === 0 ? "dribble" : undefined}
+            style={
+              flying
+                ? ({
+                    animationDuration: `${Math.max(80, ms * 0.85)}ms`,
+                    "--arc": `${c.arc}px`,
+                  } as CSSProperties)
+                : undefined
+            }
+          >
+            <g className={c.spin ? "ball-spin" : undefined}>
+              <circle r={7} fill="var(--ball)" stroke="var(--ink)" strokeWidth={1.2} />
+              <path
+                d="M -7 0 H 7 M 0 -7 V 7 M -5 -5 Q 0 0 -5 5 M 5 -5 Q 0 0 5 5"
+                fill="none"
+                stroke="var(--ink)"
+                strokeWidth={0.8}
+              />
+            </g>
+          </g>
         </g>
+        {phase === 2 && (
+          <Burst key={beat.line.i} at={burstAt} main={beat.pop.main} sub={beat.pop.sub} />
+        )}
       </g>
-      {phase === 2 && (
-        <Burst key={beat.line.i} at={burstAt} main={beat.pop.main} sub={beat.pop.sub} />
-      )}
     </svg>
   );
 }
