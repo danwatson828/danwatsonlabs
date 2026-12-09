@@ -5,18 +5,18 @@
  * Units are stage units (inches); up is negative y.
  */
 import type { Beat } from "./beats";
-import { DUNK_HEIGHT_IN } from "./callouts";
+import { isDunk, type Hops } from "./dunks";
 
 export type Style =
   "dunk" | "layup" | "post" | "floater" | "pullup" | "fadeaway" | "three" | "putback" | "none";
 
 const SHOTS = new Set<Beat["kind"]>(["make", "miss", "block", "foul"]);
 
-/** Which animation a beat gets. A big man's drive is a dunk unless he simply misses it. */
-export function styleOf(beat: Beat, heightIn: number): Style {
+/** Which animation a beat gets. A dunker's finish at the rim is a dunk (lib/dunks.ts). */
+export function styleOf(beat: Beat, hops: Hops): Style {
   if (!SHOTS.has(beat.kind) || !beat.move) return "none";
-  if (beat.move === "drive")
-    return heightIn >= DUNK_HEIGHT_IN && beat.kind !== "miss" ? "dunk" : "layup";
+  if (isDunk(beat, hops)) return "dunk";
+  if (beat.move === "drive") return "layup";
   return beat.move;
 }
 
@@ -78,10 +78,10 @@ export interface Spot {
 export function choreograph(
   beat: Beat,
   phase: number,
-  heightIn: number,
+  hops: Hops,
   at: { o: Spot; d: Spot; rimX: number; dunkJump: number },
 ): Choreography {
-  const style = styleOf(beat, heightIn);
+  const style = styleOf(beat, hops);
   const none: Choreography = {
     style,
     o: STILL,

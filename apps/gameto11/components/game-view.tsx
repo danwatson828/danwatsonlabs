@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
 import { buildBeats } from "@/lib/beats";
 import { callout } from "@/lib/callouts";
-import { lineSoFar, pickHighlights, timeline } from "@/lib/highlights";
+import { lineSoFar, pickHighlights, REEL_LENGTH, timeline } from "@/lib/highlights";
 import type { Kit } from "@/lib/colors";
 import { crowdLevel, cuesFor } from "@/lib/sound-cues";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -44,7 +44,8 @@ export function GameView({
 }) {
   const reduced = useReducedMotion();
   const all = useMemo(() => buildBeats(log, pbp), [log, pbp]);
-  const reel = useMemo(() => pickHighlights(all), [all]);
+  const hops = useMemo(() => ({ a: players.a.body, b: players.b.body }), [players]);
+  const reel = useMemo(() => pickHighlights(all, REEL_LENGTH, hops), [all, hops]);
   const steps = useMemo(() => timeline(all, reel), [all, reel]);
   const total = steps.length;
   const [step, setStep] = useState(0);
@@ -66,11 +67,9 @@ export function GameView({
   const ms = base / speed / (reduced ? 1.5 : 1);
 
   // Gus calls each highlight as it lands, and finishes before the next one starts.
-  const ha = players.a.body.heightIn;
-  const hb = players.b.body.heightIn;
   const call = useMemo(
-    () => (!tick && phase === 2 ? callout(beat, names, { a: ha, b: hb }) : null),
-    [beat, tick, phase, names, ha, hb],
+    () => (!tick && phase === 2 ? callout(beat, names, hops) : null),
+    [beat, tick, phase, names, hops],
   );
   const talking = audio.voice && playing && call !== null && spokeAt !== step;
 

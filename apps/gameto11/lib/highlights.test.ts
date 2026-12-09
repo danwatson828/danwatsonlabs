@@ -10,7 +10,7 @@ import { lineSoFar, pickHighlights, REEL_LENGTH, timeline } from "./highlights";
 const a = fromExport(shaq as unknown as ExportedProfile, "peak");
 const b = fromExport(curry as unknown as ExportedProfile, "peak");
 const names = { a: "Shaq", b: "Curry" };
-const heights = { a: 85, b: 74 };
+const heights = { a: { heightIn: 85, vertical: 80 }, b: { heightIn: 74, vertical: 60 } };
 
 describe("the highlight reel", () => {
   it("shows a few plays in order, ending on the winner and the final whistle", () => {

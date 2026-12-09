@@ -2,7 +2,9 @@
  * The reel: the game's best plays, in order, instead of every possession. Pure and
  * deterministic, like the beats it picks from, so the same link shows the same highlights.
  */
+import type { Side } from "@dwl/gameto11-engine";
 import type { Beat } from "./beats";
+import { isDunk, type Hops } from "./dunks";
 
 export interface Highlight extends Beat {
   /** The score just before this play, so the scoreboard can jump between highlights. */
@@ -14,8 +16,8 @@ export const REEL_LENGTH = 8;
 const run = (b: Beat) =>
   Math.max(0, ...b.tags.filter((t) => t.startsWith("run:")).map((t) => Number(t.slice(4))));
 
-/** How much a play deserves a spot in the reel. */
-export function excitement(b: Beat): number {
+/** How much a play deserves a spot in the reel. A dunk is the best thing in basketball. */
+export function excitement(b: Beat, hops?: Record<Side, Hops>): number {
   const t = new Set(b.tags);
   let x = 0;
   switch (b.kind) {
@@ -23,6 +25,7 @@ export function excitement(b: Beat): number {
       x = 2;
       if (b.move === "three" || b.move === "fadeaway" || b.move === "putback") x += 1;
       if (b.move === "drive" || b.move === "post") x += 0.5;
+      if (hops && isDunk(b, hops[b.off])) x += 2.5;
       break;
     case "block":
       x = 4;
@@ -50,7 +53,11 @@ export function excitement(b: Beat): number {
  * Picks up to `length` plays, always ending with the winning play and the final whistle. Ties
  * go to the later play: the end of a game is where the drama is.
  */
-export function pickHighlights(beats: readonly Beat[], length = REEL_LENGTH): Highlight[] {
+export function pickHighlights(
+  beats: readonly Beat[],
+  length = REEL_LENGTH,
+  hops?: Record<Side, Hops>,
+): Highlight[] {
   const withBefore: Highlight[] = beats.map((b, k) => ({
     ...b,
     before: k ? [...beats[k - 1]!.score] : [0, 0],
@@ -60,7 +67,7 @@ export function pickHighlights(beats: readonly Beat[], length = REEL_LENGTH): Hi
   const keep = new Set<number>([last]);
   if (end >= 0) keep.add(end);
   const ranked = withBefore
-    .map((b, k) => ({ k, x: excitement(b) }))
+    .map((b, k) => ({ k, x: excitement(b, hops) }))
     .filter(({ k, x }) => x > 0 && !keep.has(k))
     .sort((p, q) => q.x - p.x || q.k - p.k);
   for (const { k } of ranked) {
