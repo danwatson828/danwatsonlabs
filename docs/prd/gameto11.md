@@ -105,7 +105,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - AI-written recaps. When they come, they're written from the event log only and default to replay mode ([ADR-002](../adr/002-ai-modes.md)).
 - Best-of-seven series, brackets, an all-time tournament.
 - A "time machine" switch between era-adjusted and raw numbers, and an era-strength slider.
-- Sound and voice. 2-on-2. Other leagues.
+- 2-on-2. Other leagues.
 - Accounts, saved games, leaderboards, custom players, editable ratings.
 - The season under way. Active players are rated on completed seasons only (through 2025-26).
 
@@ -153,7 +153,9 @@ Era badges label each player card and work as a search filter. They follow real 
 
 1. **v1: the game.** Everything in [v1 scope](#v1-scope).
 2. **v2: the argument goes deeper.** Pick one season. AI recaps (replay by default, bring-your-own-key for live). Best-of-seven and brackets. The time-machine switch and era-strength slider. Shapley values for the "why" if the simple method leaves too much unexplained ([model spec](../gameto11/model-spec.md#8-the-why-factor-ablation)).
-3. **Later.** Sound, 2-on-2, other leagues.
+3. **Later.** 2-on-2, other leagues.
+
+**Added after v1: sound and voice.** A crowd hums under the game, louder late and close, with a sound for each play: dribbles, swish, rim, block, whistle, buzzer. All of it is synthesized in the browser, so nothing is recorded or downloaded. Gus's lines are read aloud by the device's own speech voice, never a recording or sound-alike of a real announcer, and the game waits for him to finish each line. Both are on by default, have their own buttons, and are remembered on the device. Browsers block sound until the page has had a click, so a game opened from a shared link shows "Tap for sound" until then.
 
 ## Decisions recorded as ADRs
 
