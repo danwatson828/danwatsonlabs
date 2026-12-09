@@ -8,7 +8,12 @@
  */
 import type { Cue } from "./sound-cues";
 
-const MASTER = 0.5;
+/**
+ * Loud enough for a phone speaker. Everything goes through a compressor, so the big moments
+ * (a roar, the buzzer) can be pushed up without clipping, and the quiet ones come up with them.
+ */
+const MASTER = 0.9;
+const MAKEUP = 2;
 
 /** A fixed noise source. The UI has no randomness (model spec, section 9), even in its hiss. */
 function noiseSource(seed: number): () => number {
@@ -43,7 +48,15 @@ export class Arena {
     this.ctx = new AudioContext();
     this.master = this.ctx.createGain();
     this.master.gain.value = MASTER;
-    this.master.connect(this.ctx.destination);
+    const squash = this.ctx.createDynamicsCompressor();
+    squash.threshold.value = -24;
+    squash.knee.value = 12;
+    squash.ratio.value = 6;
+    squash.attack.value = 0.003;
+    squash.release.value = 0.25;
+    const makeup = this.ctx.createGain();
+    makeup.gain.value = MAKEUP;
+    this.master.connect(squash).connect(makeup).connect(this.ctx.destination);
     this.crowd = this.ctx.createGain();
     this.crowd.gain.value = 0;
     this.crowd.connect(this.master);
@@ -94,7 +107,8 @@ export class Arena {
       const src = this.ctx.createBufferSource();
       src.buffer = this.noise;
       src.loop = true;
-      const murmur = this.band(500, 0.7);
+      // Phone speakers drop the rumble, so the murmur sits where they can play it.
+      const murmur = this.band(900, 0.5);
       const rumble = this.ctx.createBiquadFilter();
       rumble.type = "lowpass";
       rumble.frequency.value = 220;
@@ -118,7 +132,7 @@ export class Arena {
   setCrowd(level: number): void {
     const t = this.ctx.currentTime;
     this.crowd.gain.cancelScheduledValues(t);
-    this.crowd.gain.setTargetAtTime(0.05 + 0.1 * level, t, 0.6);
+    this.crowd.gain.setTargetAtTime(0.14 + 0.2 * level, t, 0.6);
   }
 
   stopCrowd(): void {
@@ -154,7 +168,8 @@ export class Arena {
     o.connect(g);
     o.start(t);
     o.stop(t + 0.12);
-    this.burst(t, 0.03, 0.15, this.lowpass(900));
+    // The slap on the floor, in the range a phone speaker can play.
+    this.burst(t, 0.035, 0.45, this.band(1000, 1.2));
   }
 
   private bounce(delay: number) {
@@ -194,7 +209,7 @@ export class Arena {
     o.connect(this.env(t, 0.003, 0.18, 0.6));
     o.start(t);
     o.stop(t + 0.2);
-    this.burst(t, 0.06, 0.4, this.lowpass(1200));
+    this.burst(t, 0.07, 0.7, this.band(650, 1));
   }
 
   private whistle(delay: number) {
@@ -214,19 +229,19 @@ export class Arena {
   }
 
   private cheer(delay: number) {
-    this.crowdBurst(delay, 0.35, 1.1, 1100);
+    this.crowdBurst(delay, 0.5, 1.1, 1300);
   }
 
   private roar(delay: number) {
-    this.crowdBurst(delay, 0.6, 2.2, 1200);
+    this.crowdBurst(delay, 0.85, 2.2, 1400);
   }
 
   private ooh(delay: number) {
-    this.crowdBurst(delay, 0.3, 0.9, 650);
+    this.crowdBurst(delay, 0.45, 0.9, 850);
   }
 
   private groan(delay: number) {
-    this.crowdBurst(delay, 0.18, 0.8, 380);
+    this.crowdBurst(delay, 0.3, 0.8, 600);
   }
 
   private buzzer(delay: number) {
