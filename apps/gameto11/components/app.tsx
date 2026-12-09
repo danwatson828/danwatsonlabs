@@ -448,11 +448,12 @@ export function App() {
         />
       )}
 
-      {phase === "result" && log && a && b && sims?.wp && sims.why && sims.range && (
+      {phase === "result" && log && a && b && players && sims?.wp && sims.why && sims.range && (
         <ResultView
           log={log}
           names={names}
           kits={kits}
+          players={players}
           wp={sims.wp}
           why={sims.why}
           onShare={share}

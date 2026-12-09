@@ -37,6 +37,16 @@ function Score({ g }: { g: SharedGame }) {
       </div>
       <div
         style={{
+          width: 240,
+          height: 18,
+          marginTop: 10,
+          borderRadius: 9,
+          background: g.kits[i].jersey ?? OG.accent,
+          border: `4px solid ${OG.boardMuted}`,
+        }}
+      />
+      <div
+        style={{
           fontFamily: "Bungee",
           fontSize: 170,
           lineHeight: 1,
@@ -53,8 +63,8 @@ function Score({ g }: { g: SharedGame }) {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        marginTop: 36,
-        padding: "28px 24px 24px",
+        marginTop: 24,
+        padding: "24px 24px 20px",
         background: OG.board,
         border: `8px solid ${OG.ink}`,
         borderRadius: 32,

@@ -11,20 +11,98 @@ import { boxScore } from "@/lib/box";
 import type { Kit } from "@/lib/colors";
 import { MOVE_LABELS, pct } from "@/lib/format";
 import { firstBallLine, noEdgeLine, points, takeaway, topFactors } from "@/lib/scorecard";
+import { Figure, shape } from "./caricature";
 import { Court } from "./court";
+import { FinalBoard } from "./final-board";
 import { ShareBar } from "./share-bar";
+import type { StagePlayer } from "./stage";
 
-function Bar({ value, max, color }: { value: number; max: number; color: string }) {
+/** The two players standing over their sides of the scorecard, drawn to scale. */
+function Corners({
+  players,
+  names,
+  wp,
+}: {
+  players: Record<Side, StagePlayer>;
+  names: { a: string; b: string };
+  wp: WinProbability;
+}) {
+  const sa = shape(players.a.body);
+  const sb = shape(players.b.body);
+  const top = Math.max(sa.H, sb.H) * 1.1;
+  const w = Math.max(sa.half, sb.half) * 2 + 10;
+  const corner = (s: Side, i: 0 | 1) => {
+    const p = players[s];
+    const odds = pct(s === "a" ? wp.pA : 1 - wp.pA);
+    return (
+      <div className="flex min-w-0 flex-col items-center text-center">
+        <svg viewBox={`${-w / 2} ${-top} ${w} ${top + 2}`} className="h-36 w-full" aria-hidden>
+          <ellipse cx={0} cy={0} rx={w * 0.32} ry={2} fill="var(--line)" />
+          <Figure body={p.body} kit={p.kit} number={p.number} look={p.look} mirror={i === 1} />
+        </svg>
+        <span className="mt-1 max-w-full font-display text-sm leading-tight break-words text-ink">
+          {names[s]}
+        </span>
+        <span
+          aria-hidden
+          className="mt-1 h-2 w-12 rounded-full border-2 border-ink"
+          style={{ background: p.kit.jersey ?? "var(--accent)" }}
+        />
+        <span className="mt-1 text-xs">Wins {odds} of 100</span>
+      </div>
+    );
+  };
   return (
-    <span
-      aria-hidden
-      className="block h-3 overflow-hidden rounded-full border-2 border-ink bg-slot"
-    >
+    <div className="grid grid-cols-2 gap-2">
+      {corner("a", 0)}
+      {corner("b", 1)}
+    </div>
+  );
+}
+
+/** One edge: a bar that grows from the middle toward the player it favors. */
+function Edge({
+  label,
+  favors,
+  value,
+  max,
+  name,
+  color,
+}: {
+  label: string;
+  favors: Side;
+  value: number;
+  max: number;
+  name: string;
+  color: string;
+}) {
+  const width = `${Math.max(6, (value / max) * 100)}%`;
+  const num = <span className="font-display tabular-nums text-ink">+{points(value)}</span>;
+  const fill = (s: Side) =>
+    favors === s && (
       <span
-        className="block h-full"
-        style={{ width: `${Math.max(4, (value / max) * 100)}%`, background: color }}
+        className={`block h-full border-ink ${s === "a" ? "border-l-2" : "border-r-2"}`}
+        style={{ width, background: color }}
       />
-    </span>
+    );
+  return (
+    <li>
+      <p className="sr-only">
+        {label}: {name} +{points(value)}
+      </p>
+      <div aria-hidden className="grid grid-cols-[2.5rem_1fr_2.5rem] items-baseline text-sm">
+        <span>{favors === "a" && num}</span>
+        <span className="text-center font-bold text-ink">{label}</span>
+        <span className="text-right">{favors === "b" && num}</span>
+      </div>
+      <div
+        aria-hidden
+        className="mt-1 grid h-4 grid-cols-2 overflow-hidden rounded-full border-2 border-ink bg-slot"
+      >
+        <span className="flex justify-end border-r-2 border-ink">{fill("a")}</span>
+        <span className="flex">{fill("b")}</span>
+      </div>
+    </li>
   );
 }
 
@@ -32,6 +110,7 @@ export function ResultView({
   log,
   names,
   kits,
+  players,
   wp,
   why,
   onShare,
@@ -42,6 +121,7 @@ export function ResultView({
   log: GameLog;
   names: { a: string; b: string };
   kits: [Kit, Kit];
+  players: Record<Side, StagePlayer>;
   wp: WinProbability;
   why: Why;
   onShare: () => void;
@@ -59,6 +139,7 @@ export function ResultView({
 
   return (
     <div className="space-y-4">
+      <FinalBoard names={names} score={log.final.score} winner={log.final.winner} kits={kits} />
       <section aria-labelledby="takeaway" className="cel p-4 animate-bounce-in">
         {t.upset && <span className="chip mb-2 bg-hot text-ink">Upset</span>}
         <h2 id="takeaway" className="font-display text-title text-ink">
@@ -76,20 +157,23 @@ export function ResultView({
           Why: the scorecard
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Each edge in points of win probability: how much the odds move when both players are given
-          the same value for it.
+          Each bar grows toward the player with the edge. The number is how many points of win
+          probability it&apos;s worth.
         </p>
+        <div className="mt-3">
+          <Corners players={players} names={names} wp={wp} />
+        </div>
         <ol className="mt-3 space-y-3">
           {factors.map((f) => (
-            <li key={f.group}>
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="font-bold text-ink">{f.label}</span>
-                <span className="font-display tabular-nums text-ink">
-                  {names[f.favors]} +{points(f.points)}
-                </span>
-              </div>
-              <Bar value={f.points} max={max} color={color(f.favors)} />
-            </li>
+            <Edge
+              key={f.group}
+              label={f.label}
+              favors={f.favors}
+              value={f.points}
+              max={max}
+              name={names[f.favors]}
+              color={color(f.favors)}
+            />
           ))}
           {!factors.length && <li className="text-sm">{noEdgeLine(wp)}</li>}
         </ol>

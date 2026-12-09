@@ -9,6 +9,7 @@ import {
   type ExportedProfile,
   type Side,
 } from "@dwl/gameto11-engine";
+import { matchupKits, type Kit } from "./colors";
 import type { IndexFile } from "./data";
 import { matchupNames } from "./names";
 import { resolver } from "./search";
@@ -17,6 +18,8 @@ export interface SharedGame {
   names: { a: string; b: string };
   score: [number, number];
   winner: Side;
+  /** The jerseys the game was played in, for the card's color stripes. */
+  kits: [Kit, Kit];
 }
 
 /** "Jordan beats LeBron 11–8": the preview's title. */
@@ -56,6 +59,7 @@ export async function sharedGame(query: string, origin: string): Promise<SharedG
       names: matchupNames(ea, link.aw, eb, link.bw),
       score: log.final.score,
       winner: log.final.winner,
+      kits: matchupKits(pa[link.aw].team?.colors, pb[link.bw].team?.colors),
     };
   } catch {
     return null;

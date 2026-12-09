@@ -57,8 +57,8 @@ Era badges label each player card and work as a search filter. They follow real 
    Taking a few seconds is fine if the answer is better. The warm-up is part of the show, and it plays in order: the warm-up bars fill one after another, the tale of the tape comes up one row at a time (the page follows it down), then "Check up!" pops up and docks at the bottom of the screen as the play button. The game waits for that tap, so the matchup is there to look over for as long as anyone wants. "Skip intro" jumps to the check. A shared link waits for the tap too, which is also what lets the browser start the sound.
 
 4. **The game.** The first player picked starts with the ball. A half-court animation, the play-by-play under it, the scoreboard on top. Play at 1x or 2x, or skip to the end. With reduced motion turned on, it's text play-by-play and the scoreboard.
-5. **The result, takeaway first.** "Jordan wins 11–8, and would win 63 of 100. Quickness is the difference." Under it:
-   - the scorecard: the top three factors, each in points of win probability, and whom it favors;
+5. **The result, takeaway first.** First the final scoreboard, drawn like the share card: both names in their jersey colors and the score. Then "Jordan beats LeBron 11–8, and would win 63 of 100. Quickness is the difference." Under it:
+   - the scorecard: both players standing at its two ends, and the top three factors, each a bar that grows from the middle toward the player it favors, labeled in points of win probability;
    - what having the ball first was worth in this matchup;
    - this game's shot chart and box score (made and tried, by move);
 6. **Share and run it back.** "Share" copies a link that replays this exact game. "Run it back" plays a new game between the same two, with no warm-up, since the win probability doesn't change. Only the game does.
