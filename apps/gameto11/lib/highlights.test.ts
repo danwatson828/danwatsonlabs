@@ -5,7 +5,14 @@ import curry from "../../../data/gameto11/players/curry.json";
 import { buildBeats, type Beat } from "./beats";
 import { callout } from "./callouts";
 import { boxScore } from "./box";
-import { lineSoFar, lookOf, pickHighlights, REEL_LENGTH, timeline } from "./highlights";
+import {
+  lineSoFar,
+  lookOf,
+  pickHighlights,
+  REEL_LENGTH,
+  startsAtTop,
+  timeline,
+} from "./highlights";
 
 const a = fromExport(shaq as unknown as ExportedProfile, "peak");
 const b = fromExport(curry as unknown as ExportedProfile, "peak");
@@ -103,16 +110,18 @@ describe("the broadcast timeline", () => {
       ]);
       for (const p of all) expect(scores.has(p.score.join())).toBe(true);
       steps.forEach((s, n) => {
-        if (s.kind === "play" && s.phase === 0) {
+        const first = s.kind === "play" && n > 0 && steps[n - 1]!.kind === "tick";
+        if (s.kind === "play" && s.phase === 0 && !s.check) {
           const k = all.findIndex((p) => p.line.i === reel[s.j]!.line.i);
           expect(s.shown).toBe(k - 1);
-          // A break before every highlight (the first only if plays come before it), but none
-          // before the final whistle.
-          const breakBefore = (s.j > 0 || k > 0) && reel[s.j]!.kind !== "end";
-          expect(steps[n - 1]?.kind === "tick").toBe(breakBefore);
+          // Every possession checks at the top of the key first, except a putback.
+          expect(steps[n - 1]!.check === true).toBe(startsAtTop(reel[s.j]!));
         }
+        // A break before every highlight (the first only if plays come before it), but none
+        // before the final whistle.
+        if (first) expect(reel[s.j]!.kind).not.toBe("end");
       });
-      expect(steps.filter((s) => s.kind === "play")).toHaveLength(reel.length * 3);
+      expect(steps.filter((s) => s.kind === "play" && !s.check)).toHaveLength(reel.length * 3);
       const last = steps.at(-1)!;
       expect([last.kind, last.phase, last.shown]).toEqual(["play", 2, all.length - 1]);
     }

@@ -9,13 +9,14 @@
 import type { Cue } from "./sound-cues";
 
 /**
- * Loud enough for a phone speaker. Everything goes through a compressor, so the big moments
- * (a roar, the buzzer) can be pushed up without clipping, and the quiet ones come up with them.
+ * The arena sits well under Gus. Browser speech can't be turned up, so the only way to make him
+ * loud is to keep everything else down: a soft crowd bed, short warm reactions, and a gentle
+ * compressor that only catches the peaks.
  */
-const MASTER = 0.9;
-const MAKEUP = 2;
-/** The arena's level under Gus's voice. */
-const DUCK = 0.2;
+const MASTER = 0.55;
+const MAKEUP = 1.3;
+/** The arena's level under Gus's voice: almost gone. */
+const DUCK = 0.06;
 
 /** A fixed noise source. The UI has no randomness (model spec, section 9), even in its hiss. */
 function noiseSource(seed: number): () => number {
@@ -53,9 +54,9 @@ export class Arena {
     this.master = this.ctx.createGain();
     this.master.gain.value = MASTER;
     const squash = this.ctx.createDynamicsCompressor();
-    squash.threshold.value = -24;
-    squash.knee.value = 12;
-    squash.ratio.value = 6;
+    squash.threshold.value = -18;
+    squash.knee.value = 10;
+    squash.ratio.value = 4;
     squash.attack.value = 0.003;
     squash.release.value = 0.25;
     const makeup = this.ctx.createGain();
@@ -106,17 +107,15 @@ export class Arena {
     if (this.ctx.state === "running") await this.ctx.suspend().catch(() => undefined);
   }
 
-  /** The crowd's hum under the game: filtered noise, two bands, a slow swell. */
+  /** The crowd's hum under the game: warm filtered noise with a slow swell, no hiss. */
   startCrowd(level: number): void {
     if (!this.bed) {
       const src = this.ctx.createBufferSource();
       src.buffer = this.noise;
       src.loop = true;
-      // Phone speakers drop the rumble, so the murmur sits where they can play it.
-      const murmur = this.band(900, 0.5);
-      const rumble = this.ctx.createBiquadFilter();
-      rumble.type = "lowpass";
-      rumble.frequency.value = 220;
+      // Phone speakers drop the low rumble, and anything bright sounds like static: the murmur
+      // sits between, where voices in a crowd would.
+      const murmur = this.soft(200, 800);
       const swell = this.ctx.createGain();
       swell.gain.value = 0.8;
       const lfo = this.ctx.createOscillator();
@@ -124,8 +123,8 @@ export class Arena {
       lfo.frequency.value = 0.13;
       depth.gain.value = 0.2;
       lfo.connect(depth).connect(swell.gain);
-      src.connect(murmur).connect(swell);
-      src.connect(rumble).connect(swell);
+      src.connect(murmur[0]);
+      murmur[1].connect(swell);
       swell.connect(this.crowd);
       src.start();
       lfo.start();
@@ -137,7 +136,7 @@ export class Arena {
   setCrowd(level: number): void {
     const t = this.ctx.currentTime;
     this.crowd.gain.cancelScheduledValues(t);
-    this.crowd.gain.setTargetAtTime(0.14 + 0.2 * level, t, 0.6);
+    this.crowd.gain.setTargetAtTime(0.05 + 0.08 * level, t, 0.6);
   }
 
   stopCrowd(): void {
@@ -182,7 +181,7 @@ export class Arena {
     o.start(t);
     o.stop(t + 0.12);
     // The slap on the floor, in the range a phone speaker can play.
-    this.burst(t, 0.035, 0.45, this.band(1000, 1.2));
+    this.burst(t, 0.035, 0.25, this.band(1000, 1.2));
   }
 
   private bounce(delay: number) {
@@ -194,7 +193,7 @@ export class Arena {
     const hp = this.ctx.createBiquadFilter();
     hp.type = "highpass";
     hp.frequency.value = 3500;
-    this.burst(t, 0.28, 0.35, hp, 0.04);
+    this.burst(t, 0.28, 0.12, hp, 0.04);
   }
 
   private rim(delay: number) {
@@ -222,7 +221,7 @@ export class Arena {
     o.connect(this.env(t, 0.003, 0.18, 0.6));
     o.start(t);
     o.stop(t + 0.2);
-    this.burst(t, 0.07, 0.7, this.band(650, 1));
+    this.burst(t, 0.07, 0.4, this.band(650, 1));
   }
 
   private whistle(delay: number) {
@@ -242,25 +241,25 @@ export class Arena {
   }
 
   private cheer(delay: number) {
-    this.crowdBurst(delay, 0.5, 1.1, 1300);
+    this.crowdBurst(delay, 0.22, 1.1, 1100);
   }
 
   private roar(delay: number) {
-    this.crowdBurst(delay, 0.85, 2.2, 1400);
+    this.crowdBurst(delay, 0.34, 2, 1200);
   }
 
   private ooh(delay: number) {
-    this.crowdBurst(delay, 0.45, 0.9, 850);
+    this.crowdBurst(delay, 0.2, 0.9, 800);
   }
 
   private groan(delay: number) {
-    this.crowdBurst(delay, 0.3, 0.8, 600);
+    this.crowdBurst(delay, 0.14, 0.8, 600);
   }
 
   private buzzer(delay: number) {
     const t = this.ctx.currentTime + delay;
     const lp = this.lowpass(1600);
-    lp.connect(this.env(t, 0.01, 0.9, 0.18, 0.75));
+    lp.connect(this.env(t, 0.01, 0.9, 0.08, 0.75));
     for (const f of [196, 198.5]) {
       const o = this.ctx.createOscillator();
       o.type = "square";
@@ -282,7 +281,9 @@ export class Arena {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(level, t + 0.15);
     g.gain.setTargetAtTime(0, t + 0.15 + length * 0.3, length / 3);
-    src.connect(this.band(center, 0.6)).connect(g).connect(this.master);
+    const [into, out] = this.soft(220, center);
+    src.connect(into);
+    out.connect(g).connect(this.master);
     src.start(t, this.offset() * 1.5);
     src.stop(t + length + 1);
   }
@@ -315,6 +316,20 @@ export class Arena {
     return f;
   }
 
+  /** A gentle band: everything between `low` and `high` Hz, with soft edges. */
+  private soft(low: number, high: number): [BiquadFilterNode, BiquadFilterNode] {
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = low;
+    hp.Q.value = 0.5;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = high;
+    lp.Q.value = 0.5;
+    hp.connect(lp);
+    return [hp, lp];
+  }
+
   private lowpass(freq: number): BiquadFilterNode {
     const f = this.ctx.createBiquadFilter();
     f.type = "lowpass";
@@ -332,7 +347,7 @@ export class Arena {
     for (let i = 0; i < n; i++) {
       const white = r() * 2 - 1;
       last = (last + 0.04 * white) / 1.04;
-      d[i] = last * 3.5 + white * 0.15;
+      d[i] = last * 3.5 + white * 0.03;
     }
     return buf;
   }

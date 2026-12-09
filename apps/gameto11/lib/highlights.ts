@@ -110,7 +110,14 @@ export interface Step {
   shown: number;
   /** For ticks: how many ticks this break has. */
   gap: number;
+  /** The check: the ball handler at the top of the key, before he dribbles to his spot. */
+  check?: boolean;
 }
+
+/** Every possession starts with a check at the top of the key, except a putback (he's under
+ * the rim already) and the final whistle. */
+export const startsAtTop = (b: Beat): boolean =>
+  b.kind !== "end" && b.kind !== "offReb" && b.move !== "putback";
 
 const scoreAt = (all: readonly Beat[], k: number) => (k >= 0 ? all[k]!.score.join() : "0,0");
 
@@ -119,6 +126,7 @@ const scoreAt = (all: readonly Beat[], k: number) => (k >= 0 ? all[k]!.score.joi
  * tick, and the empty trips after the last one are another), so the scoreboard counts up at a
  * pace you can follow instead of flickering through every trip. Back-to-back highlights still
  * get one tick, for the replay wipe; the final whistle follows the winning play straight away.
+ * Each highlight then checks the ball at the top of the key and dribbles to its spot.
  */
 export function timeline(all: readonly Beat[], reel: readonly Highlight[]): Step[] {
   const at = new Map(all.map((b, k) => [b.line.i, k]));
@@ -131,6 +139,7 @@ export function timeline(all: readonly Beat[], reel: readonly Highlight[]): Step
       if (s === k - 1 || scoreAt(all, s) !== scoreAt(all, s - 1)) stops.push(s);
     if (j > 0 && !stops.length && h.kind !== "end") stops.push(last);
     for (const s of stops) out.push({ kind: "tick", j, phase: 0, shown: s, gap: stops.length });
+    if (startsAtTop(h)) out.push({ kind: "play", j, phase: 0, shown: k - 1, gap: 0, check: true });
     out.push({ kind: "play", j, phase: 0, shown: k - 1, gap: 0 });
     out.push({ kind: "play", j, phase: 1, shown: k - 1, gap: 0 });
     out.push({ kind: "play", j, phase: 2, shown: k, gap: 0 });
