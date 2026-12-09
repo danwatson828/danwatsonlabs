@@ -2,7 +2,7 @@
  * The animation's script, read from the event log: one beat per play-by-play line, with where
  * each player stands and where the ball goes. Presentation only; the log decides everything.
  */
-import type { GameEvent, GameLog, PlayByPlay, Side } from "@dwl/gameto11-engine";
+import type { GameEvent, GameLog, Move, PlayByPlay, Side, Tag } from "@dwl/gameto11-engine";
 
 export interface Pos {
   x: number;
@@ -13,6 +13,9 @@ export interface Beat {
   line: PlayByPlay;
   off: Side;
   kind: "make" | "miss" | "block" | "foul" | "turnover" | "offReb" | "end";
+  /** The move this play came from, when there was one. */
+  move?: Move;
+  tags: readonly Tag[];
   offPos: Pos;
   defPos: Pos;
   /** Where the ball flies during the action, and where it ends up. */
@@ -61,7 +64,16 @@ export function buildBeats(log: GameLog, pbp: readonly PlayByPlay[]): Beat[] {
     }
     const offPos = move ? { x: move.x, y: Math.max(move.y, 0.6) } : TOP;
     const defPos = defenderFor(offPos, level);
-    const base = { line, off: e.off, offPos, defPos, score: e.score, next: e.off };
+    const base = {
+      line,
+      off: e.off,
+      offPos,
+      defPos,
+      score: e.score,
+      next: e.off,
+      move: e.type === "shot" ? e.move : move?.move,
+      tags: e.tags ?? [],
+    };
     switch (e.type) {
       case "shot": {
         const reb = ev

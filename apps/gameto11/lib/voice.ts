@@ -1,5 +1,5 @@
 /**
- * Gus Glass, read aloud by the browser's own speech voice. Gus is a fictional commentator; the
+ * Gus Glass's calls, shouted by the browser's own speech voice: short and fast, like an arcade. Gus is a fictional commentator; the
  * voice is whatever the device provides, never a recording of a real announcer (PRD, likeness
  * rules). Nothing is sent anywhere: speechSynthesis runs on the device.
  */
@@ -25,10 +25,10 @@ export function say(text: string, fast: boolean): Promise<void> {
   const u = new SpeechSynthesisUtterance(spoken(text));
   const voice = pickVoice();
   if (voice) u.voice = voice;
-  u.rate = fast ? 1.45 : 1.15;
-  u.pitch = 0.95;
+  u.rate = fast ? 1.5 : 1.25;
+  u.pitch = 1.1;
   return new Promise((resolve) => {
-    const limit = setTimeout(resolve, 7000);
+    const limit = setTimeout(resolve, 4000);
     const done = () => {
       clearTimeout(limit);
       resolve();
