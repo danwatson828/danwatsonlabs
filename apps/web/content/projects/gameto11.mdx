@@ -1,0 +1,52 @@
+## Problem
+
+"Jordan or LeBron?" never gets settled, because there's no game to watch and nobody brings numbers. I wanted to stage the game: pick any two players from any era, watch them play one-on-one to 11, and come away with a winner, how often he'd win, and a reason you can argue with.
+
+That makes it a simulation problem with no answer key. Nobody has ever recorded 1-on-1 games between NBA players, so the model can't be fitted to what it predicts. It has to be built from what box scores do show and checked against them.
+
+## Data
+
+- **Box scores, 1946-47 to 2025-26,** from my NBA database. 2,121 players with 200 or more games are in the pool.
+- **Early box scores are thin.** Threes start in 1979-80. Steals, blocks and turnovers aren't fully recorded until 1983-84. Even a full career can be patchy: rebounds exist for 8% of George Mikan's games. So each player's coverage is measured, and it feeds a confidence label ("solid", "some gaps", "thin") on every matchup.
+- **What box scores never had:** wingspan, quickness, vertical, strength and shot mix. For 16 featured players these are hand-entered, with a source on every row. For everyone else they're estimated from size and stats, and marked as estimates.
+
+## Architecture
+
+- **Pipeline.** Python reads the database, rates every player and writes one small JSON file per player. The app has no database and no server.
+- **Engine.** A pure TypeScript package. A possession runs step by step: turnover, which move, how open, block, make, foul, rebound. Each step is one seeded roll, written to a log with the odds behind it. The animation and the play-by-play only read that log, so a shared link replays the exact same game.
+- **Odds and the "why".** 10,000 games run in a background worker, half with each player starting. The "why" evens out one trait at a time (size, quickness, shooting, defense…), reruns the same games, and measures how far the odds move.
+- **App.** Next.js, phone first. The players are paper-cutout cartoons sized from their real measurements, and the commentator is a fictional one, written from templates. Nothing calls an AI model, so it costs nothing to run.
+
+## Decisions
+
+**Skills are measured against the player's own era; bodies are not.** A z-score for shooting, rebounding or turnovers compares a player with his peers in the same seasons. That's the only fair way to put a 1962 center next to a 2016 guard. Inches stay inches.
+
+**Missing stats are estimated, then blended by evidence.** A model fitted on fully recorded seasons fills the gaps. The more games a stat was actually recorded in, the more the measured value counts, and the estimate's error becomes the player's uncertainty. Thin-data matchups show a wider range of outcomes, not false precision.
+
+**Calibrate against box scores, then report the misses.** The first run missed four of five targets. Athletic, high-usage wings out-shot far better real shooters. Quickness counted twice in turnovers. Players leaned toward their best shot twice, once in their real shot mix and again in the model. After calibration the model ranks players by shooting efficiency like real games do (0.69), ranks turnovers the same way (0.85), and has blocks rise with height at 82% of the real rate.
+
+**Pick the honest measure.** True shooting was the obvious benchmark, but the game has no free throws: a foul just keeps the ball. True shooting docked Wilt Chamberlain for free throws he never shoots here, so the check uses field-goal efficiency.
+
+**Lower a target rather than fake it.** The spec asked for a 0.8 efficiency rank. Even a weight that has Curry making 88% of contested threes only gets to 0.77. I kept realistic shooting, lowered the target to 0.65, and wrote down why.
+
+**Outcomes and wording never share random numbers.** Game results and commentary draw from separate seeded streams. Rewording a line can't change who wins, and a test checks that.
+
+## How the model is evaluated
+
+Every check runs in CI:
+
+- Two average players score on 42–48% of possessions (it's 46.9%).
+- A player against himself wins half the time.
+- Saved game logs replay byte for byte.
+- Every probability stays in bounds.
+- More skill, or a longer, quicker defender, never moves the odds the wrong way.
+- The calibration checks run against real numbers for all 4,240 player-windows.
+
+The full results, before and after, are in the [eval write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-v0.md).
+
+## What I'd do next
+
+- Give each player a "usual opponent" baseline, so a quick guard against an average defender plays his real shot mix. Today he still leans up to 18 points toward the rim.
+- Let shooting skill count differently by shot. One weight covers drives, post-ups and threes alike.
+- Check simulated efficiency against published isolation numbers since 2015-16.
+- Hand-draw more players' looks. Today only the 16 featured players have their own.

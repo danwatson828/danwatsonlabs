@@ -11,12 +11,12 @@ export const home = {
   primaryCta: { label: "See my work", href: "#work" },
   secondaryCta: { label: "About me", href: "/about" },
   work: {
-    heading: "Two live apps I built from scratch",
+    heading: "Three live apps I built from scratch",
     intro:
-      "I build in my own time too, from the data pipeline to the screen. Both apps run on real public data with tested rules underneath, and each has a write-up of how I built it.",
+      "I build in my own time too, from the data pipeline to the screen. All three run on real public data with tested rules or models underneath, and each has a write-up of how I built it.",
   },
   /** Slugs shown on Home, in order. */
-  featured: ["aco", "trades"],
+  featured: ["aco", "trades", "gameto11"],
   contact: {
     heading: "Let's talk.",
     body: "Email is the fastest way to reach me.",
