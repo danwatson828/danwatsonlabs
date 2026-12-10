@@ -15,6 +15,9 @@ const KNOWN_AS: Record<string, string> = {
   hakeem: "Hakeem",
 };
 
+/** Legends everyone knows by one name: the tale of the tape shows that, not the full name. */
+const ONE_NAME: Record<string, string> = { ...KNOWN_AS, jordan: "Jordan" };
+
 /** "Larry Nance Jr." → "Nance"; "Kareem Abdul-Jabbar" → "Abdul-Jabbar". */
 export function shortName(full: string): string {
   const parts = full.trim().split(/\s+/);
@@ -27,14 +30,25 @@ export function displayName(p: { slug: string; name: string }): string {
   return KNOWN_AS[p.slug] ?? shortName(p.name);
 }
 
+/** "Paul Pierce", or "Jordan" for the legends known by one name. */
+export function fullName(p: { slug: string; name: string }): string {
+  return ONE_NAME[p.slug] ?? p.name;
+}
+
+/**
+ * Both players' names for one matchup: short ("Pierce") for the scoreboard and the calls, or
+ * full ("Paul Pierce") for the tale of the tape. Mirrors and shared surnames stay apart.
+ */
 export function matchupNames(
   a: { slug: string; name: string },
   aw: Window,
   b: { slug: string; name: string },
   bw: Window,
+  style: "short" | "full" = "short",
 ): { a: string; b: string } {
-  const sa = displayName(a);
-  const sb = displayName(b);
+  const name = style === "full" ? fullName : displayName;
+  const sa = name(a);
+  const sb = name(b);
   if (a.slug === b.slug)
     return aw === bw ? { a: sa, b: `${sb} (mirror)` } : { a: `${sa} (${aw})`, b: `${sb} (${bw})` };
   if (sa === sb) return { a: a.name, b: b.name };

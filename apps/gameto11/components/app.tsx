@@ -100,6 +100,11 @@ export function App() {
         : { a: a?.entry.name ?? "", b: b?.entry.name ?? "" },
     [a, b],
   );
+  // The tale of the tape introduces them: full names, except the legends known by one.
+  const fullNames = useMemo(
+    () => (a && b ? matchupNames(a.entry, a.window, b.entry, b.window, "full") : names),
+    [a, b, names],
+  );
   const kits = useMemo(
     () => matchupKits(a?.profile[a.window].team?.colors, b?.profile[b.window].team?.colors),
     [a, b],
@@ -372,7 +377,7 @@ export function App() {
                   Play to 11 ▶
                 </button>
               </div>
-              <TaleOfTape a={a} b={b} kits={kits} names={names} looks={[lookA!, lookB!]} />
+              <TaleOfTape a={a} b={b} kits={kits} names={fullNames} looks={[lookA!, lookB!]} />
             </>
           ) : (
             index && (
@@ -421,7 +426,7 @@ export function App() {
             a={a}
             b={b}
             kits={kits}
-            names={names}
+            names={fullNames}
             looks={[lookA!, lookB!]}
             reveal={reduced ? undefined : intro !== "bars"}
             onRevealed={tapeShown}

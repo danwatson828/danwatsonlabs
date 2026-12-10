@@ -4,7 +4,7 @@ import { fromExport } from "@dwl/gameto11-engine";
 import jordan from "../../../data/gameto11/players/jordan.json";
 import scalabrine from "../../../data/gameto11/players/scalabrine.json";
 import { boxScore } from "./box";
-import { matchupNames, shortName } from "./names";
+import { fullName, matchupNames, shortName } from "./names";
 import { firstBallLine, noEdgeLine, takeaway, topFactors } from "./scorecard";
 import { contrast, matchupKits } from "./colors";
 
@@ -52,6 +52,31 @@ describe("names and kits", () => {
     expect(
       matchupNames({ slug: "x", name: "Ann Lee" }, "peak", { slug: "y", name: "Bo Lee" }, "peak"),
     ).toEqual({ a: "Ann Lee", b: "Bo Lee" });
+  });
+  it("the tale of the tape uses full names, except for one-name legends", () => {
+    expect(fullName({ slug: "paul-pierce", name: "Paul Pierce" })).toBe("Paul Pierce");
+    expect(fullName({ slug: "jordan", name: "Michael Jordan" })).toBe("Jordan");
+    expect(fullName({ slug: "lebron", name: "LeBron James" })).toBe("LeBron");
+    expect(fullName({ slug: "kobe", name: "Kobe Bryant" })).toBe("Kobe");
+    expect(fullName({ slug: "wilt", name: "Wilt Chamberlain" })).toBe("Wilt");
+    expect(
+      matchupNames(
+        { slug: "joe-johnson", name: "Joe Johnson" },
+        "peak",
+        { slug: "paul-pierce", name: "Paul Pierce" },
+        "peak",
+        "full",
+      ),
+    ).toEqual({ a: "Joe Johnson", b: "Paul Pierce" });
+    // The scoreboard keeps short names.
+    expect(
+      matchupNames(
+        { slug: "joe-johnson", name: "Joe Johnson" },
+        "peak",
+        { slug: "paul-pierce", name: "Paul Pierce" },
+        "peak",
+      ),
+    ).toEqual({ a: "Johnson", b: "Pierce" });
   });
   it("same colors: the second player switches; numbers stay readable", () => {
     const [a, b] = matchupKits(["#552583", "#FDB927"], ["#552583", "#FDB927"]);
