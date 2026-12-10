@@ -374,6 +374,16 @@ C1–C14 are targets the weights were tuned toward. These aren't, and the model 
 
 Two learned pieces feed the export: the imputation correction (section 4) and a position classifier. The classifier is a logistic regression trained on the database's own labels, with out-of-fold probabilities. Where the height rule kept a label and the classifier gives it under 5%, the export takes the classifier's pick (8 players).
 
+### How tightly the targets hold each weight (ADR-017)
+
+The weights were set by hand sweeps. `src/sensitivity.test.ts` scores every target above under any setting, and two analyses use it: a Morris screen (each weight alone, 0.5× to 1.5×) and 512 Latin hypercube draws (all 30 at once, 0.75× to 1.25×). `pipelines/nba/gameto11_sensitivity.py` summarizes them into `data/gameto11/sensitivity.json`, which the app doesn't load. Results: [sensitivity eval](../evals/gameto11-sensitivity.md).
+
+- **Pinned** (a target moves half its scale or more per step; the targets decide them): shooting skill, fight on defense, weak handle on turnovers and on getting open, game-day form, the proven shot-maker bonus, clutch, rim protection, signature move (how well), rebounding skill, ball security, aura, quickness on turnovers.
+- **Nudged** (a fifth to half a scale): fight on offense, post weight and strength, quickness on getting open, leap on blocks and rebounds, signature move (how often), reach, on-ball defense, strong handle on getting open.
+- **Free** (under a fifth of a scale on every target, so still judgment): leap at the rim, strong handle on turnovers, sagging off a non-shooter, post height, shot creation on getting open, size on open shots, drawing fouls.
+
+The shipped settings pass everything with little room: the least margin is 0.01 of a scale (C10, C2). Only 25 of the 512 draws pass every target. The Hall of Fame check (V1) stays within 0.857–0.883 over all of them.
+
 ## 7. Win probability
 
 - **10,000 games per matchup, in a Web Worker,** half with each player starting with the ball. The headline number averages the two, so it answers "who's better" without depending on who was picked first.
@@ -547,6 +557,7 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 - **Event log.** Every event matches the schema. Each event's score equals the points so far. Tags are right on hand-built logs.
 - **Commentary.** No line makes a player the speaker. Every event type has at least three lines.
 - **Progress.** The worker reports each warm-up stage in order and ends at 100%.
+- **Sensitivity harness.** At the shipped settings, the harness that scores every target under any setting (ADR-017) agrees with the real tests.
 
 **Pipeline** (`pipelines/tests/test_gameto11_export.py`, pytest)
 
@@ -554,6 +565,7 @@ Tests come before the code they cover, as in the other rules packages. Every fix
 - **Coverage.** A zero in minutes and a null steal both count as missing, not as zero. Coverage boundaries match the database's own (`v_stat_first_tracked`).
 - **Imputation.** The correction bends ridge's line inside the data and leaves it alone far outside it. A season the model trained on is never shrunk toward a prior that saw it. The backcast on 1983–1990 players (in `gameto11_validate.py`) lands near 68% within ±1 `sd`.
 - **Validation helpers.** Three well-separated groups come back as three player types, and a player's comps are his own group, never himself.
+- **Sensitivity summary.** A target that depends on one weight is found to depend on it and on no other, and settings inside every band all pass.
 - **Three-point shooting.** Low-volume shooters are pulled toward their FT%-predicted 3P%, high-volume shooters barely move, and pre-1979 players get the FT%-predicted value with its `sd`.
 - **Windows.** Peak picks the best three-season stretch. Career weights every qualifying season by minutes. Both handle short careers, short seasons and seasons under 40 games.
 - **Teams.** Each window's team is the one with the most games in it. Names, cities and colors come from the franchise-history table for those seasons (a moved franchise shows its old name). Every franchise-season in the database has a row in the table.

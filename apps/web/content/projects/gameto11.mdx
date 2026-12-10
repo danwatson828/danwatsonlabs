@@ -59,6 +59,16 @@ Two learned models now feed the data. Missing old-era stats come from a regressi
 
 One finding I kept rather than hid: real game-to-game shooting form is about a quarter of what the game uses. The rest is a design choice, so every star can lose. Details: [validation write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-validation.md).
 
+### Which judgment calls the data pins down
+
+The engine has 30 weights I set by hand, with no real 1-on-1 games to fit them to. So I measured how much each one matters, first one at a time, then all 30 at once in 512 random settings:
+
+- **13 are pinned by a target, 10 only nudge one, and 7 move nothing the tests measure.** Shooting skill is held tightest: in the settings that pass everything, it stays within 5% below and 12% above where I set it. The free seven, including every height term on the shot, are still judgment, and the spec says so.
+- **My settings passed, but only just.** Two tests passed by about a hundredth of their scale. Raising shooting skill 7% and lowering one bonus 3% would give six times the room.
+- **The Hall of Fame result isn't an artifact of my tuning.** It stays between 0.86 and 0.88 across all 512 settings.
+
+Details: [sensitivity write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-sensitivity.md).
+
 ## What I'd do next
 
 - Credit shot creation. In 1-on-1 every shot is self-created, and the model rates high-usage scorers like Tatum on efficiency alone.

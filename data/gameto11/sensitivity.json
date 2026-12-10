@@ -1,0 +1,4393 @@
+{
+ "about": "Sensitivity of Game to 11's targets to its judgment weights (ADR-017).",
+ "constrainedBy": {
+  "block.leap": [],
+  "block.rimProtection": [
+   "C9 worst underdog"
+  ],
+  "form.sd": [
+   "C10 shutouts vs a fighter, ratio",
+   "C11 legend mind vs twin",
+   "C11 much better vs legend mind",
+   "C12 LeBron vs Garnett",
+   "C12 LeBron's shutouts",
+   "C14 guard body vs center body",
+   "C7 Scalabrine's worst",
+   "C8 Shaq vs Tatum",
+   "C9 worst underdog"
+  ],
+  "foul.foulDraw": [],
+  "make.postHeight": [],
+  "make.postStrength": [],
+  "make.postWeight": [],
+  "make.rimLeap": [],
+  "make.selfCreation": [
+   "C11 much better vs legend mind",
+   "C12 LeBron vs Garnett",
+   "C13 SGA vs Towns",
+   "C9 worst underdog"
+  ],
+  "make.signature": [
+   "C2 shooting rank, featured",
+   "C2 worst overshoot"
+  ],
+  "make.sizeAtLevel.open": [],
+  "make.skill": [
+   "C10 better vs fighter",
+   "C11 much better vs legend mind",
+   "C2 shooting rank, featured",
+   "C2 shooting slope",
+   "C2 worst overshoot",
+   "C9 worst underdog"
+  ],
+  "mental.aura": [
+   "C11 much better vs legend mind"
+  ],
+  "mental.clutch": [
+   "C11 much better vs legend mind"
+  ],
+  "mental.fightDefense": [
+   "C10 better vs fighter",
+   "C10 shutouts vs a fighter, ratio",
+   "C11 legend mind vs twin",
+   "C11 much better vs legend mind",
+   "C12 LeBron's shutouts"
+  ],
+  "mental.fightOffense": [],
+  "moveChoice.signatureBoost": [],
+  "rebound.leap": [],
+  "rebound.skill": [
+   "C13 SGA vs Towns"
+  ],
+  "separation.creation": [],
+  "separation.handleAbove": [],
+  "separation.handleBelow": [
+   "C8 Shaq vs Tatum"
+  ],
+  "separation.onBallDefense": [],
+  "separation.quickness": [],
+  "separation.reach": [],
+  "separation.sag": [],
+  "turnover.ballSecurity": [
+   "C13 SGA vs Towns"
+  ],
+  "turnover.handleAbove": [],
+  "turnover.handleBelow": [
+   "C8 Shaq vs Tatum"
+  ],
+  "turnover.quickness": [
+   "C5 turnover rank, featured"
+  ]
+ },
+ "feasibility": {
+  "feasibleRange": {
+   "block.leap": {
+    "p5": 0.795,
+    "p95": 1.245
+   },
+   "block.rimProtection": {
+    "p5": 0.807,
+    "p95": 1.199
+   },
+   "form.sd": {
+    "p5": 1.013,
+    "p95": 1.226
+   },
+   "foul.foulDraw": {
+    "p5": 0.765,
+    "p95": 1.226
+   },
+   "make.postHeight": {
+    "p5": 0.753,
+    "p95": 1.21
+   },
+   "make.postStrength": {
+    "p5": 0.776,
+    "p95": 1.206
+   },
+   "make.postWeight": {
+    "p5": 0.788,
+    "p95": 1.182
+   },
+   "make.rimLeap": {
+    "p5": 0.806,
+    "p95": 1.182
+   },
+   "make.selfCreation": {
+    "p5": 0.786,
+    "p95": 1.091
+   },
+   "make.signature": {
+    "p5": 0.753,
+    "p95": 1.113
+   },
+   "make.sizeAtLevel.open": {
+    "p5": 0.756,
+    "p95": 1.219
+   },
+   "make.skill": {
+    "p5": 0.945,
+    "p95": 1.117
+   },
+   "mental.aura": {
+    "p5": 0.823,
+    "p95": 1.206
+   },
+   "mental.clutch": {
+    "p5": 0.835,
+    "p95": 1.203
+   },
+   "mental.fightDefense": {
+    "p5": 0.777,
+    "p95": 1.109
+   },
+   "mental.fightOffense": {
+    "p5": 0.772,
+    "p95": 1.119
+   },
+   "moveChoice.signatureBoost": {
+    "p5": 0.814,
+    "p95": 1.238
+   },
+   "rebound.leap": {
+    "p5": 0.796,
+    "p95": 1.195
+   },
+   "rebound.skill": {
+    "p5": 0.863,
+    "p95": 1.212
+   },
+   "separation.creation": {
+    "p5": 0.759,
+    "p95": 1.195
+   },
+   "separation.handleAbove": {
+    "p5": 0.775,
+    "p95": 1.206
+   },
+   "separation.handleBelow": {
+    "p5": 0.774,
+    "p95": 1.222
+   },
+   "separation.onBallDefense": {
+    "p5": 0.842,
+    "p95": 1.229
+   },
+   "separation.quickness": {
+    "p5": 0.784,
+    "p95": 1.206
+   },
+   "separation.reach": {
+    "p5": 0.817,
+    "p95": 1.229
+   },
+   "separation.sag": {
+    "p5": 0.806,
+    "p95": 1.115
+   },
+   "turnover.ballSecurity": {
+    "p5": 0.816,
+    "p95": 1.183
+   },
+   "turnover.handleAbove": {
+    "p5": 0.764,
+    "p95": 1.232
+   },
+   "turnover.handleBelow": {
+    "p5": 0.814,
+    "p95": 1.225
+   },
+   "turnover.quickness": {
+    "p5": 0.825,
+    "p95": 1.174
+   }
+  },
+  "hallOfFameAuc": {
+   "allMax": 0.883,
+   "allMin": 0.857,
+   "feasibleMax": 0.879,
+   "feasibleMin": 0.865
+  },
+  "onlyFailure": {
+   "C1 average scoring rate": 0,
+   "C10 better vs fighter": 4,
+   "C10 shutouts vs a fighter, ratio": 0,
+   "C11 legend mind vs twin": 3,
+   "C11 much better vs legend mind": 3,
+   "C12 LeBron vs Garnett": 1,
+   "C12 LeBron's shutouts": 1,
+   "C13 SGA vs Towns": 0,
+   "C14 guard body vs center body": 2,
+   "C2 shooting rank, all": 17,
+   "C2 shooting rank, featured": 0,
+   "C2 shooting slope": 0,
+   "C2 worst overshoot": 56,
+   "C3 shot mix gap": 0,
+   "C4 blocks per inch, ratio": 4,
+   "C5 turnover rank, all": 0,
+   "C5 turnover rank, featured": 0,
+   "C7 Scalabrine's worst": 0,
+   "C8 Shaq vs Tatum": 1,
+   "C9 worst underdog": 5
+  },
+  "passEvery": 25,
+  "passRate": {
+   "C1 average scoring rate": 1.0,
+   "C10 better vs fighter": 0.514,
+   "C10 shutouts vs a fighter, ratio": 1.0,
+   "C11 legend mind vs twin": 0.57,
+   "C11 much better vs legend mind": 0.729,
+   "C12 LeBron vs Garnett": 0.996,
+   "C12 LeBron's shutouts": 0.994,
+   "C13 SGA vs Towns": 0.988,
+   "C14 guard body vs center body": 0.707,
+   "C2 shooting rank, all": 0.586,
+   "C2 shooting rank, featured": 1.0,
+   "C2 shooting slope": 1.0,
+   "C2 worst overshoot": 0.646,
+   "C3 shot mix gap": 1.0,
+   "C4 blocks per inch, ratio": 0.975,
+   "C5 turnover rank, all": 1.0,
+   "C5 turnover rank, featured": 1.0,
+   "C7 Scalabrine's worst": 0.979,
+   "C8 Shaq vs Tatum": 0.867,
+   "C9 worst underdog": 0.668
+  },
+  "samples": 512
+ },
+ "morris": {
+  "byWeight": {
+   "block.leap": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.125,
+     "muStar": 0.125,
+     "sigma": 0.103
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.02,
+     "muStar": 0.033,
+     "sigma": 0.045
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.358,
+     "muStar": 0.358,
+     "sigma": 0.091
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.274,
+     "muStar": 0.274,
+     "sigma": 0.047
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.047,
+     "muStar": 0.047,
+     "sigma": 0.012
+    },
+    "C2 shooting rank, featured": {
+     "mu": -0.274,
+     "muStar": 0.274,
+     "sigma": 0.134
+    },
+    "C2 shooting slope": {
+     "mu": 0.027,
+     "muStar": 0.027,
+     "sigma": 0.001
+    },
+    "C2 worst overshoot": {
+     "mu": 0.111,
+     "muStar": 0.121,
+     "sigma": 0.112
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.298,
+     "muStar": 0.298,
+     "sigma": 0.027
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.148,
+     "muStar": 0.148,
+     "sigma": 0.088
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.325,
+     "muStar": 0.325,
+     "sigma": 0.079
+    },
+    "C9 worst underdog": {
+     "mu": 0.025,
+     "muStar": 0.128,
+     "sigma": 0.159
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.049,
+     "muStar": 0.062,
+     "sigma": 0.067
+    }
+   },
+   "block.rimProtection": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.246,
+     "muStar": 0.246,
+     "sigma": 0.076
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.037,
+     "muStar": 0.043,
+     "sigma": 0.066
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.182,
+     "muStar": 0.182,
+     "sigma": 0.071
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.482,
+     "muStar": 0.482,
+     "sigma": 0.036
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.404,
+     "muStar": 0.404,
+     "sigma": 0.132
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.315,
+     "muStar": 0.315,
+     "sigma": 0.071
+    },
+    "C9 worst underdog": {
+     "mu": -0.685,
+     "muStar": 0.685,
+     "sigma": 0.204
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": -0.148,
+     "muStar": 0.188,
+     "sigma": 0.194
+    }
+   },
+   "form.sd": {
+    "C1 average scoring rate": {
+     "mu": -0.224,
+     "muStar": 0.224,
+     "sigma": 0.032
+    },
+    "C10 better vs fighter": {
+     "mu": 0.05,
+     "muStar": 0.247,
+     "sigma": 0.28
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.621,
+     "muStar": 0.621,
+     "sigma": 0.265
+    },
+    "C11 legend mind vs twin": {
+     "mu": -1.05,
+     "muStar": 1.05,
+     "sigma": 0.097
+    },
+    "C11 much better vs legend mind": {
+     "mu": -0.425,
+     "muStar": 0.607,
+     "sigma": 0.587
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.666,
+     "muStar": 0.666,
+     "sigma": 0.199
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.75,
+     "muStar": 0.75,
+     "sigma": 0.33
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.171,
+     "muStar": 0.209,
+     "sigma": 0.206
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.747,
+     "muStar": 0.747,
+     "sigma": 0.083
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.522,
+     "muStar": 0.522,
+     "sigma": 0.167
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.523,
+     "muStar": 0.533,
+     "sigma": 0.256
+    },
+    "C9 worst underdog": {
+     "mu": 1.134,
+     "muStar": 1.134,
+     "sigma": 0.171
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": -0.536,
+     "muStar": 0.536,
+     "sigma": 0.477
+    }
+   },
+   "foul.foulDraw": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.008,
+     "muStar": 0.022,
+     "sigma": 0.029
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.013,
+     "muStar": 0.013,
+     "sigma": 0.032
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.049,
+     "muStar": 0.049,
+     "sigma": 0.038
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.02,
+     "muStar": 0.032,
+     "sigma": 0.043
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.059,
+     "muStar": 0.059,
+     "sigma": 0.028
+    },
+    "C9 worst underdog": {
+     "mu": 0.018,
+     "muStar": 0.018,
+     "sigma": 0.025
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.034,
+     "muStar": 0.036,
+     "sigma": 0.028
+    }
+   },
+   "make.postHeight": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.075,
+     "muStar": 0.075,
+     "sigma": 0.045
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.013,
+     "muStar": 0.013,
+     "sigma": 0.017
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.115,
+     "muStar": 0.121,
+     "sigma": 0.065
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.081,
+     "muStar": 0.081,
+     "sigma": 0.024
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.001,
+     "muStar": 0.001,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.006,
+     "muStar": 0.014,
+     "sigma": 0.019
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.094,
+     "muStar": 0.094,
+     "sigma": 0.044
+    },
+    "C9 worst underdog": {
+     "mu": -0.074,
+     "muStar": 0.074,
+     "sigma": 0.032
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": -0.013,
+     "muStar": 0.027,
+     "sigma": 0.031
+    }
+   },
+   "make.postStrength": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.211,
+     "muStar": 0.211,
+     "sigma": 0.141
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.027,
+     "muStar": 0.04,
+     "sigma": 0.052
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.005,
+     "muStar": 0.026,
+     "sigma": 0.035
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.04,
+     "muStar": 0.04,
+     "sigma": 0.011
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.001,
+     "muStar": 0.001,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.002,
+     "muStar": 0.01,
+     "sigma": 0.018
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.017,
+     "muStar": 0.037,
+     "sigma": 0.044
+    },
+    "C9 worst underdog": {
+     "mu": 0.038,
+     "muStar": 0.088,
+     "sigma": 0.122
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.07,
+     "muStar": 0.07,
+     "sigma": 0.045
+    }
+   },
+   "make.postWeight": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.012,
+     "muStar": 0.042,
+     "sigma": 0.051
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.013,
+     "muStar": 0.013,
+     "sigma": 0.017
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.421,
+     "muStar": 0.421,
+     "sigma": 0.137
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.185,
+     "muStar": 0.185,
+     "sigma": 0.033
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.002,
+     "muStar": 0.002,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.014,
+     "muStar": 0.018,
+     "sigma": 0.016
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.381,
+     "muStar": 0.381,
+     "sigma": 0.09
+    },
+    "C9 worst underdog": {
+     "mu": -0.396,
+     "muStar": 0.396,
+     "sigma": 0.187
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": -0.003,
+     "muStar": 0.044,
+     "sigma": 0.059
+    }
+   },
+   "make.rimLeap": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.089,
+     "muStar": 0.097,
+     "sigma": 0.075
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.027,
+     "muStar": 0.04,
+     "sigma": 0.041
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.11,
+     "muStar": 0.11,
+     "sigma": 0.058
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.168,
+     "muStar": 0.168,
+     "sigma": 0.043
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": -0.001,
+     "muStar": 0.001,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.01,
+     "muStar": 0.026,
+     "sigma": 0.034
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.093,
+     "muStar": 0.093,
+     "sigma": 0.035
+    },
+    "C9 worst underdog": {
+     "mu": -0.076,
+     "muStar": 0.076,
+     "sigma": 0.059
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.001,
+     "muStar": 0.039,
+     "sigma": 0.058
+    }
+   },
+   "make.selfCreation": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.996,
+     "muStar": 0.996,
+     "sigma": 0.173
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.597,
+     "muStar": 0.597,
+     "sigma": 0.234
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.27,
+     "muStar": 0.27,
+     "sigma": 0.216
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.893,
+     "muStar": 0.893,
+     "sigma": 0.251
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.036,
+     "muStar": 0.12,
+     "sigma": 0.144
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.263,
+     "muStar": 0.279,
+     "sigma": 0.167
+    },
+    "C9 worst underdog": {
+     "mu": -0.565,
+     "muStar": 0.581,
+     "sigma": 0.368
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 1.084,
+     "muStar": 1.084,
+     "sigma": 0.447
+    }
+   },
+   "make.signature": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.207,
+     "muStar": 0.207,
+     "sigma": 0.123
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.037,
+     "muStar": 0.043,
+     "sigma": 0.046
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": -0.001,
+     "muStar": 0.001,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": -0.578,
+     "muStar": 0.578,
+     "sigma": 0.12
+    },
+    "C2 shooting slope": {
+     "mu": 0.008,
+     "muStar": 0.008,
+     "sigma": 0.001
+    },
+    "C2 worst overshoot": {
+     "mu": 0.611,
+     "muStar": 0.611,
+     "sigma": 0.107
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.036,
+     "muStar": 0.072,
+     "sigma": 0.088
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.193,
+     "muStar": 0.193,
+     "sigma": 0.068
+    },
+    "C9 worst underdog": {
+     "mu": -0.163,
+     "muStar": 0.212,
+     "sigma": 0.252
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.001,
+     "muStar": 0.001,
+     "sigma": 0.002
+    }
+   },
+   "make.sizeAtLevel.open": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.018,
+     "muStar": 0.034,
+     "sigma": 0.042
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.003,
+     "muStar": 0.01,
+     "sigma": 0.025
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.079,
+     "muStar": 0.084,
+     "sigma": 0.057
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.041,
+     "muStar": 0.041,
+     "sigma": 0.016
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.002,
+     "muStar": 0.002,
+     "sigma": 0.001
+    },
+    "C2 shooting rank, featured": {
+     "mu": -0.023,
+     "muStar": 0.023,
+     "sigma": 0.038
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": -0.001,
+     "muStar": 0.001,
+     "sigma": 0.001
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.016,
+     "muStar": 0.016,
+     "sigma": 0.006
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.012,
+     "muStar": 0.016,
+     "sigma": 0.019
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.047,
+     "muStar": 0.049,
+     "sigma": 0.041
+    },
+    "C9 worst underdog": {
+     "mu": -0.007,
+     "muStar": 0.017,
+     "sigma": 0.02
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.007,
+     "muStar": 0.012,
+     "sigma": 0.015
+    }
+   },
+   "make.skill": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 1.412,
+     "muStar": 1.412,
+     "sigma": 0.165
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.168,
+     "muStar": 0.168,
+     "sigma": 0.125
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 2.68,
+     "muStar": 2.68,
+     "sigma": 0.3
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.365,
+     "muStar": 0.365,
+     "sigma": 0.168
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.06,
+     "muStar": 0.087,
+     "sigma": 0.113
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.069,
+     "muStar": 0.105,
+     "sigma": 0.108
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.482,
+     "muStar": 0.482,
+     "sigma": 0.228
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.983,
+     "muStar": 0.983,
+     "sigma": 0.375
+    },
+    "C2 shooting slope": {
+     "mu": 0.853,
+     "muStar": 0.853,
+     "sigma": 0.007
+    },
+    "C2 worst overshoot": {
+     "mu": 2.645,
+     "muStar": 2.645,
+     "sigma": 0.351
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.244,
+     "muStar": 0.308,
+     "sigma": 0.286
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.483,
+     "muStar": 0.483,
+     "sigma": 0.17
+    },
+    "C9 worst underdog": {
+     "mu": -0.564,
+     "muStar": 0.564,
+     "sigma": 0.34
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.025,
+     "muStar": 0.382,
+     "sigma": 0.472
+    }
+   },
+   "mental.aura": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.386,
+     "muStar": 0.386,
+     "sigma": 0.071
+    },
+    "C11 much better vs legend mind": {
+     "mu": -0.525,
+     "muStar": 0.525,
+     "sigma": 0.144
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.215,
+     "muStar": 0.255,
+     "sigma": 0.211
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.166,
+     "muStar": 0.166,
+     "sigma": 0.044
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.052,
+     "muStar": 0.052,
+     "sigma": 0.047
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.181,
+     "muStar": 0.181,
+     "sigma": 0.051
+    },
+    "C9 worst underdog": {
+     "mu": -0.015,
+     "muStar": 0.1,
+     "sigma": 0.135
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    }
+   },
+   "mental.clutch": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.453,
+     "muStar": 0.453,
+     "sigma": 0.08
+    },
+    "C11 much better vs legend mind": {
+     "mu": -0.716,
+     "muStar": 0.716,
+     "sigma": 0.169
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.211,
+     "muStar": 0.211,
+     "sigma": 0.103
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.337,
+     "muStar": 0.337,
+     "sigma": 0.069
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.07,
+     "muStar": 0.09,
+     "sigma": 0.099
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.122,
+     "muStar": 0.122,
+     "sigma": 0.054
+    },
+    "C9 worst underdog": {
+     "mu": 0.067,
+     "muStar": 0.082,
+     "sigma": 0.086
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    }
+   },
+   "mental.fightDefense": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": -1.177,
+     "muStar": 1.177,
+     "sigma": 0.177
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": -0.757,
+     "muStar": 0.757,
+     "sigma": 0.33
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.767,
+     "muStar": 0.767,
+     "sigma": 0.15
+    },
+    "C11 much better vs legend mind": {
+     "mu": -1.634,
+     "muStar": 1.634,
+     "sigma": 0.284
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.104,
+     "muStar": 0.164,
+     "sigma": 0.155
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.69,
+     "muStar": 0.69,
+     "sigma": 0.27
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.471,
+     "muStar": 0.471,
+     "sigma": 0.092
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.088,
+     "muStar": 0.148,
+     "sigma": 0.161
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.033,
+     "muStar": 0.081,
+     "sigma": 0.106
+    },
+    "C9 worst underdog": {
+     "mu": 0.3,
+     "muStar": 0.3,
+     "sigma": 0.188
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    }
+   },
+   "mental.fightOffense": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": -0.342,
+     "muStar": 0.342,
+     "sigma": 0.075
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": -0.161,
+     "muStar": 0.161,
+     "sigma": 0.078
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.256,
+     "muStar": 0.256,
+     "sigma": 0.065
+    },
+    "C11 much better vs legend mind": {
+     "mu": -0.48,
+     "muStar": 0.48,
+     "sigma": 0.101
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.073,
+     "muStar": 0.125,
+     "sigma": 0.142
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.113,
+     "muStar": 0.113,
+     "sigma": 0.15
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.172,
+     "muStar": 0.172,
+     "sigma": 0.068
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.058,
+     "muStar": 0.062,
+     "sigma": 0.052
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.125,
+     "muStar": 0.125,
+     "sigma": 0.04
+    },
+    "C9 worst underdog": {
+     "mu": 0.099,
+     "muStar": 0.107,
+     "sigma": 0.065
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    }
+   },
+   "moveChoice.signatureBoost": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.311,
+     "muStar": 0.311,
+     "sigma": 0.098
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.107,
+     "muStar": 0.107,
+     "sigma": 0.095
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": -0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": -0.158,
+     "muStar": 0.158,
+     "sigma": 0.074
+    },
+    "C2 shooting slope": {
+     "mu": 0.002,
+     "muStar": 0.002,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.22,
+     "muStar": 0.22,
+     "sigma": 0.129
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.002,
+     "muStar": 0.066,
+     "sigma": 0.087
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.088,
+     "muStar": 0.088,
+     "sigma": 0.033
+    },
+    "C9 worst underdog": {
+     "mu": -0.055,
+     "muStar": 0.095,
+     "sigma": 0.101
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    }
+   },
+   "rebound.leap": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.072,
+     "muStar": 0.076,
+     "sigma": 0.053
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.037,
+     "muStar": 0.037,
+     "sigma": 0.058
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.265,
+     "muStar": 0.265,
+     "sigma": 0.091
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.318,
+     "muStar": 0.318,
+     "sigma": 0.092
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.142,
+     "muStar": 0.142,
+     "sigma": 0.076
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.288,
+     "muStar": 0.288,
+     "sigma": 0.085
+    },
+    "C9 worst underdog": {
+     "mu": 0.011,
+     "muStar": 0.103,
+     "sigma": 0.155
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.086,
+     "muStar": 0.094,
+     "sigma": 0.086
+    }
+   },
+   "rebound.skill": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.472,
+     "muStar": 0.472,
+     "sigma": 0.093
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.153,
+     "muStar": 0.16,
+     "sigma": 0.155
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.585,
+     "muStar": 0.585,
+     "sigma": 0.142
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.336,
+     "muStar": 0.336,
+     "sigma": 0.127
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.235,
+     "muStar": 0.235,
+     "sigma": 0.058
+    },
+    "C9 worst underdog": {
+     "mu": 0.256,
+     "muStar": 0.278,
+     "sigma": 0.193
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": -0.444,
+     "muStar": 0.444,
+     "sigma": 0.282
+    }
+   },
+   "separation.creation": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.048,
+     "muStar": 0.048,
+     "sigma": 0.035
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.061,
+     "muStar": 0.083,
+     "sigma": 0.077
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.03,
+     "muStar": 0.037,
+     "sigma": 0.037
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.043,
+     "muStar": 0.043,
+     "sigma": 0.033
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": -0.072,
+     "muStar": 0.072,
+     "sigma": 0.01
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.032,
+     "muStar": 0.05,
+     "sigma": 0.048
+    },
+    "C2 shooting slope": {
+     "mu": -0.006,
+     "muStar": 0.006,
+     "sigma": 0.001
+    },
+    "C2 worst overshoot": {
+     "mu": 0.06,
+     "muStar": 0.06,
+     "sigma": 0.024
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.002,
+     "muStar": 0.034,
+     "sigma": 0.045
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.005,
+     "muStar": 0.029,
+     "sigma": 0.04
+    },
+    "C9 worst underdog": {
+     "mu": -0.018,
+     "muStar": 0.104,
+     "sigma": 0.161
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.061,
+     "muStar": 0.069,
+     "sigma": 0.071
+    }
+   },
+   "separation.handleAbove": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.263,
+     "muStar": 0.263,
+     "sigma": 0.088
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.057,
+     "muStar": 0.057,
+     "sigma": 0.047
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.239,
+     "muStar": 0.239,
+     "sigma": 0.065
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.072,
+     "muStar": 0.08,
+     "sigma": 0.066
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.059,
+     "muStar": 0.059,
+     "sigma": 0.029
+    },
+    "C9 worst underdog": {
+     "mu": -0.045,
+     "muStar": 0.069,
+     "sigma": 0.078
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.277,
+     "muStar": 0.277,
+     "sigma": 0.094
+    }
+   },
+   "separation.handleBelow": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.028,
+     "muStar": 0.029,
+     "sigma": 0.019
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.887,
+     "muStar": 0.887,
+     "sigma": 0.172
+    },
+    "C9 worst underdog": {
+     "mu": -0.238,
+     "muStar": 0.238,
+     "sigma": 0.178
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.11,
+     "muStar": 0.196,
+     "sigma": 0.266
+    }
+   },
+   "separation.onBallDefense": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.094,
+     "muStar": 0.094,
+     "sigma": 0.073
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.04,
+     "muStar": 0.06,
+     "sigma": 0.07
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.139,
+     "muStar": 0.139,
+     "sigma": 0.045
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": -0.032,
+     "muStar": 0.032,
+     "sigma": 0.002
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.272,
+     "muStar": 0.272,
+     "sigma": 0.119
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.066,
+     "muStar": 0.066,
+     "sigma": 0.03
+    },
+    "C9 worst underdog": {
+     "mu": -0.14,
+     "muStar": 0.15,
+     "sigma": 0.157
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.252,
+     "muStar": 0.252,
+     "sigma": 0.145
+    }
+   },
+   "separation.quickness": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.218,
+     "muStar": 0.218,
+     "sigma": 0.097
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.067,
+     "muStar": 0.073,
+     "sigma": 0.074
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.37,
+     "muStar": 0.37,
+     "sigma": 0.084
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.145,
+     "muStar": 0.145,
+     "sigma": 0.029
+    },
+    "C2 shooting rank, all": {
+     "mu": -0.036,
+     "muStar": 0.036,
+     "sigma": 0.005
+    },
+    "C2 shooting rank, featured": {
+     "mu": -0.137,
+     "muStar": 0.137,
+     "sigma": 0.062
+    },
+    "C2 shooting slope": {
+     "mu": 0.01,
+     "muStar": 0.01,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.123,
+     "muStar": 0.123,
+     "sigma": 0.014
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": -0.045,
+     "muStar": 0.045,
+     "sigma": 0.003
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.028,
+     "muStar": 0.032,
+     "sigma": 0.032
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.145,
+     "muStar": 0.145,
+     "sigma": 0.052
+    },
+    "C9 worst underdog": {
+     "mu": -0.053,
+     "muStar": 0.053,
+     "sigma": 0.063
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.205,
+     "muStar": 0.205,
+     "sigma": 0.079
+    }
+   },
+   "separation.reach": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.156,
+     "muStar": 0.156,
+     "sigma": 0.059
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.027,
+     "muStar": 0.027,
+     "sigma": 0.034
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.274,
+     "muStar": 0.274,
+     "sigma": 0.053
+    },
+    "C14 guard body vs center body": {
+     "mu": -0.281,
+     "muStar": 0.281,
+     "sigma": 0.067
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.018,
+     "muStar": 0.018,
+     "sigma": 0.005
+    },
+    "C2 shooting rank, featured": {
+     "mu": -0.025,
+     "muStar": 0.041,
+     "sigma": 0.049
+    },
+    "C2 shooting slope": {
+     "mu": 0.007,
+     "muStar": 0.007,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.001,
+     "muStar": 0.034,
+     "sigma": 0.037
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.046,
+     "muStar": 0.046,
+     "sigma": 0.004
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.042,
+     "muStar": 0.05,
+     "sigma": 0.053
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.161,
+     "muStar": 0.161,
+     "sigma": 0.031
+    },
+    "C9 worst underdog": {
+     "mu": -0.01,
+     "muStar": 0.098,
+     "sigma": 0.117
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": -0.03,
+     "muStar": 0.071,
+     "sigma": 0.083
+    }
+   },
+   "separation.sag": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": -0.021,
+     "muStar": 0.031,
+     "sigma": 0.032
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": -0.009,
+     "muStar": 0.019,
+     "sigma": 0.026
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": -0.075,
+     "muStar": 0.113,
+     "sigma": 0.109
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.002,
+     "muStar": 0.044,
+     "sigma": 0.062
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.003,
+     "muStar": 0.017,
+     "sigma": 0.029
+    },
+    "C13 SGA vs Towns": {
+     "mu": -0.021,
+     "muStar": 0.067,
+     "sigma": 0.083
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.008,
+     "muStar": 0.008,
+     "sigma": 0.002
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.061,
+     "muStar": 0.075,
+     "sigma": 0.079
+    },
+    "C2 shooting slope": {
+     "mu": -0.033,
+     "muStar": 0.033,
+     "sigma": 0.001
+    },
+    "C2 worst overshoot": {
+     "mu": -0.123,
+     "muStar": 0.123,
+     "sigma": 0.078
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.032,
+     "muStar": 0.072,
+     "sigma": 0.096
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.034,
+     "muStar": 0.041,
+     "sigma": 0.045
+    },
+    "C9 worst underdog": {
+     "mu": -0.024,
+     "muStar": 0.11,
+     "sigma": 0.182
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.039,
+     "muStar": 0.056,
+     "sigma": 0.067
+    }
+   },
+   "turnover.ballSecurity": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": -0.068,
+     "muStar": 0.084,
+     "sigma": 0.089
+    },
+    "C12 LeBron's shutouts": {
+     "mu": -0.0,
+     "muStar": 0.02,
+     "sigma": 0.031
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.565,
+     "muStar": 0.565,
+     "sigma": 0.104
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.094,
+     "muStar": 0.094,
+     "sigma": 0.053
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.366,
+     "muStar": 0.366,
+     "sigma": 0.152
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.18,
+     "muStar": 0.18,
+     "sigma": 0.096
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": 0.31,
+     "muStar": 0.31,
+     "sigma": 0.147
+    },
+    "C9 worst underdog": {
+     "mu": -0.143,
+     "muStar": 0.168,
+     "sigma": 0.16
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.202,
+     "muStar": 0.29,
+     "sigma": 0.383
+    }
+   },
+   "turnover.handleAbove": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.124,
+     "muStar": 0.128,
+     "sigma": 0.079
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.043,
+     "muStar": 0.05,
+     "sigma": 0.067
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.076,
+     "muStar": 0.076,
+     "sigma": 0.038
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": -0.044,
+     "muStar": 0.064,
+     "sigma": 0.102
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.012,
+     "muStar": 0.017,
+     "sigma": 0.018
+    },
+    "C9 worst underdog": {
+     "mu": 0.005,
+     "muStar": 0.083,
+     "sigma": 0.155
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.107,
+     "muStar": 0.107,
+     "sigma": 0.043
+    }
+   },
+   "turnover.handleBelow": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.053,
+     "muStar": 0.053,
+     "sigma": 0.026
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -1.601,
+     "muStar": 1.601,
+     "sigma": 0.432
+    },
+    "C9 worst underdog": {
+     "mu": -0.328,
+     "muStar": 0.328,
+     "sigma": 0.198
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.385,
+     "muStar": 0.434,
+     "sigma": 0.387
+    }
+   },
+   "turnover.quickness": {
+    "C1 average scoring rate": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 better vs fighter": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C10 shutouts vs a fighter, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 legend mind vs twin": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C11 much better vs legend mind": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C12 LeBron vs Garnett": {
+     "mu": 0.081,
+     "muStar": 0.091,
+     "sigma": 0.059
+    },
+    "C12 LeBron's shutouts": {
+     "mu": 0.03,
+     "muStar": 0.03,
+     "sigma": 0.043
+    },
+    "C13 SGA vs Towns": {
+     "mu": 0.188,
+     "muStar": 0.188,
+     "sigma": 0.055
+    },
+    "C14 guard body vs center body": {
+     "mu": 0.038,
+     "muStar": 0.038,
+     "sigma": 0.01
+    },
+    "C2 shooting rank, all": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting rank, featured": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 shooting slope": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C2 worst overshoot": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C3 shot mix gap": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C4 blocks per inch, ratio": {
+     "mu": 0.0,
+     "muStar": 0.0,
+     "sigma": 0.0
+    },
+    "C5 turnover rank, all": {
+     "mu": -0.115,
+     "muStar": 0.115,
+     "sigma": 0.091
+    },
+    "C5 turnover rank, featured": {
+     "mu": -0.503,
+     "muStar": 0.503,
+     "sigma": 0.353
+    },
+    "C7 Scalabrine's worst": {
+     "mu": 0.022,
+     "muStar": 0.026,
+     "sigma": 0.026
+    },
+    "C8 Shaq vs Tatum": {
+     "mu": -0.025,
+     "muStar": 0.027,
+     "sigma": 0.028
+    },
+    "C9 worst underdog": {
+     "mu": -0.088,
+     "muStar": 0.124,
+     "sigma": 0.152
+    },
+    "V1 Hall of Fame AUC": {
+     "mu": 0.111,
+     "muStar": 0.111,
+     "sigma": 0.089
+    }
+   }
+  },
+  "trajectories": 10
+ },
+ "regression": {
+  "C1 average scoring rate": {
+   "r2": 0.99,
+   "src": {
+    "block.leap": -0.004,
+    "block.rimProtection": -0.006,
+    "form.sd": -0.994,
+    "foul.foulDraw": 0.004,
+    "make.postHeight": 0.001,
+    "make.postStrength": 0.001,
+    "make.postWeight": -0.0,
+    "make.rimLeap": 0.002,
+    "make.selfCreation": -0.004,
+    "make.signature": 0.004,
+    "make.sizeAtLevel.open": 0.004,
+    "make.skill": 0.0,
+    "mental.aura": 0.003,
+    "mental.clutch": -0.002,
+    "mental.fightDefense": -0.0,
+    "mental.fightOffense": 0.003,
+    "moveChoice.signatureBoost": -0.004,
+    "rebound.leap": -0.001,
+    "rebound.skill": 0.006,
+    "separation.creation": 0.003,
+    "separation.handleAbove": 0.006,
+    "separation.handleBelow": 0.001,
+    "separation.onBallDefense": 0.007,
+    "separation.quickness": 0.0,
+    "separation.reach": 0.004,
+    "separation.sag": -0.002,
+    "turnover.ballSecurity": 0.003,
+    "turnover.handleAbove": -0.007,
+    "turnover.handleBelow": -0.002,
+    "turnover.quickness": -0.008
+   }
+  },
+  "C10 better vs fighter": {
+   "r2": 0.979,
+   "src": {
+    "block.leap": 0.001,
+    "block.rimProtection": 0.007,
+    "form.sd": 0.077,
+    "foul.foulDraw": 0.001,
+    "make.postHeight": 0.001,
+    "make.postStrength": -0.008,
+    "make.postWeight": -0.009,
+    "make.rimLeap": 0.005,
+    "make.selfCreation": 0.005,
+    "make.signature": -0.011,
+    "make.sizeAtLevel.open": -0.002,
+    "make.skill": 0.716,
+    "mental.aura": 0.012,
+    "mental.clutch": 0.006,
+    "mental.fightDefense": -0.592,
+    "mental.fightOffense": -0.218,
+    "moveChoice.signatureBoost": -0.003,
+    "rebound.leap": -0.007,
+    "rebound.skill": -0.003,
+    "separation.creation": -0.006,
+    "separation.handleAbove": -0.004,
+    "separation.handleBelow": -0.005,
+    "separation.onBallDefense": -0.01,
+    "separation.quickness": -0.003,
+    "separation.reach": -0.009,
+    "separation.sag": -0.007,
+    "turnover.ballSecurity": -0.004,
+    "turnover.handleAbove": -0.004,
+    "turnover.handleBelow": 0.005,
+    "turnover.quickness": 0.008
+   }
+  },
+  "C10 shutouts vs a fighter, ratio": {
+   "r2": 0.958,
+   "src": {
+    "block.leap": -0.009,
+    "block.rimProtection": -0.004,
+    "form.sd": 0.556,
+    "foul.foulDraw": 0.005,
+    "make.postHeight": 0.001,
+    "make.postStrength": -0.012,
+    "make.postWeight": 0.009,
+    "make.rimLeap": -0.006,
+    "make.selfCreation": -0.014,
+    "make.signature": -0.005,
+    "make.sizeAtLevel.open": -0.025,
+    "make.skill": 0.151,
+    "mental.aura": -0.003,
+    "mental.clutch": -0.008,
+    "mental.fightDefense": -0.712,
+    "mental.fightOffense": -0.137,
+    "moveChoice.signatureBoost": 0.009,
+    "rebound.leap": -0.002,
+    "rebound.skill": -0.005,
+    "separation.creation": 0.002,
+    "separation.handleAbove": 0.017,
+    "separation.handleBelow": -0.012,
+    "separation.onBallDefense": -0.003,
+    "separation.quickness": 0.001,
+    "separation.reach": 0.004,
+    "separation.sag": 0.015,
+    "turnover.ballSecurity": -0.005,
+    "turnover.handleAbove": 0.011,
+    "turnover.handleBelow": 0.022,
+    "turnover.quickness": -0.01
+   }
+  },
+  "C11 legend mind vs twin": {
+   "r2": 0.949,
+   "src": {
+    "block.leap": 0.011,
+    "block.rimProtection": -0.001,
+    "form.sd": -0.712,
+    "foul.foulDraw": -0.012,
+    "make.postHeight": -0.002,
+    "make.postStrength": -0.016,
+    "make.postWeight": -0.004,
+    "make.rimLeap": 0.012,
+    "make.selfCreation": 0.006,
+    "make.signature": 0.004,
+    "make.sizeAtLevel.open": -0.005,
+    "make.skill": 0.012,
+    "mental.aura": 0.202,
+    "mental.clutch": 0.318,
+    "mental.fightDefense": 0.475,
+    "mental.fightOffense": 0.208,
+    "moveChoice.signatureBoost": 0.012,
+    "rebound.leap": -0.009,
+    "rebound.skill": -0.021,
+    "separation.creation": -0.021,
+    "separation.handleAbove": 0.003,
+    "separation.handleBelow": -0.008,
+    "separation.onBallDefense": -0.004,
+    "separation.quickness": 0.0,
+    "separation.reach": 0.005,
+    "separation.sag": 0.002,
+    "turnover.ballSecurity": 0.01,
+    "turnover.handleAbove": 0.01,
+    "turnover.handleBelow": -0.002,
+    "turnover.quickness": 0.001
+   }
+  },
+  "C11 much better vs legend mind": {
+   "r2": 0.963,
+   "src": {
+    "block.leap": 0.004,
+    "block.rimProtection": -0.011,
+    "form.sd": -0.102,
+    "foul.foulDraw": 0.002,
+    "make.postHeight": 0.012,
+    "make.postStrength": -0.006,
+    "make.postWeight": 0.003,
+    "make.rimLeap": -0.002,
+    "make.selfCreation": 0.253,
+    "make.signature": 0.006,
+    "make.sizeAtLevel.open": -0.007,
+    "make.skill": 0.802,
+    "mental.aura": -0.137,
+    "mental.clutch": -0.252,
+    "mental.fightDefense": -0.397,
+    "mental.fightOffense": -0.101,
+    "moveChoice.signatureBoost": -0.012,
+    "rebound.leap": -0.006,
+    "rebound.skill": 0.003,
+    "separation.creation": 0.022,
+    "separation.handleAbove": -0.003,
+    "separation.handleBelow": 0.01,
+    "separation.onBallDefense": 0.018,
+    "separation.quickness": -0.0,
+    "separation.reach": -0.015,
+    "separation.sag": 0.041,
+    "turnover.ballSecurity": 0.007,
+    "turnover.handleAbove": -0.013,
+    "turnover.handleBelow": 0.008,
+    "turnover.quickness": 0.007
+   }
+  },
+  "C12 LeBron vs Garnett": {
+   "r2": 0.827,
+   "src": {
+    "block.leap": 0.029,
+    "block.rimProtection": -0.172,
+    "form.sd": -0.484,
+    "foul.foulDraw": -0.026,
+    "make.postHeight": -0.045,
+    "make.postStrength": 0.162,
+    "make.postWeight": -0.023,
+    "make.rimLeap": -0.039,
+    "make.selfCreation": 0.428,
+    "make.signature": 0.149,
+    "make.sizeAtLevel.open": -0.014,
+    "make.skill": -0.287,
+    "mental.aura": 0.106,
+    "mental.clutch": 0.099,
+    "mental.fightDefense": 0.048,
+    "mental.fightOffense": -0.094,
+    "moveChoice.signatureBoost": 0.171,
+    "rebound.leap": -0.048,
+    "rebound.skill": -0.288,
+    "separation.creation": 0.1,
+    "separation.handleAbove": 0.153,
+    "separation.handleBelow": -0.01,
+    "separation.onBallDefense": 0.043,
+    "separation.quickness": 0.134,
+    "separation.reach": -0.105,
+    "separation.sag": 0.012,
+    "turnover.ballSecurity": -0.071,
+    "turnover.handleAbove": 0.076,
+    "turnover.handleBelow": 0.006,
+    "turnover.quickness": 0.008
+   }
+  },
+  "C12 LeBron's shutouts": {
+   "r2": 0.875,
+   "src": {
+    "block.leap": -0.041,
+    "block.rimProtection": -0.059,
+    "form.sd": 0.693,
+    "foul.foulDraw": 0.024,
+    "make.postHeight": -0.028,
+    "make.postStrength": -0.039,
+    "make.postWeight": -0.022,
+    "make.rimLeap": 0.0,
+    "make.selfCreation": 0.206,
+    "make.signature": 0.084,
+    "make.sizeAtLevel.open": -0.005,
+    "make.skill": -0.032,
+    "mental.aura": -0.003,
+    "mental.clutch": -0.007,
+    "mental.fightDefense": -0.48,
+    "mental.fightOffense": -0.096,
+    "moveChoice.signatureBoost": 0.038,
+    "rebound.leap": -0.018,
+    "rebound.skill": -0.055,
+    "separation.creation": 0.059,
+    "separation.handleAbove": 0.089,
+    "separation.handleBelow": -0.002,
+    "separation.onBallDefense": -0.057,
+    "separation.quickness": 0.036,
+    "separation.reach": 0.004,
+    "separation.sag": 0.003,
+    "turnover.ballSecurity": 0.067,
+    "turnover.handleAbove": 0.071,
+    "turnover.handleBelow": 0.003,
+    "turnover.quickness": 0.017
+   }
+  },
+  "C13 SGA vs Towns": {
+   "r2": 0.937,
+   "src": {
+    "block.leap": -0.198,
+    "block.rimProtection": -0.149,
+    "form.sd": -0.109,
+    "foul.foulDraw": 0.063,
+    "make.postHeight": -0.078,
+    "make.postStrength": -0.0,
+    "make.postWeight": -0.217,
+    "make.rimLeap": -0.077,
+    "make.selfCreation": 0.529,
+    "make.signature": -0.014,
+    "make.sizeAtLevel.open": -0.046,
+    "make.skill": 0.12,
+    "mental.aura": 0.083,
+    "mental.clutch": 0.206,
+    "mental.fightDefense": 0.28,
+    "mental.fightOffense": 0.091,
+    "moveChoice.signatureBoost": -0.005,
+    "rebound.leap": -0.174,
+    "rebound.skill": -0.383,
+    "separation.creation": 0.019,
+    "separation.handleAbove": 0.066,
+    "separation.handleBelow": 0.019,
+    "separation.onBallDefense": 0.1,
+    "separation.quickness": 0.151,
+    "separation.reach": -0.121,
+    "separation.sag": -0.017,
+    "turnover.ballSecurity": 0.316,
+    "turnover.handleAbove": 0.036,
+    "turnover.handleBelow": 0.023,
+    "turnover.quickness": 0.132
+   }
+  },
+  "C14 guard body vs center body": {
+   "r2": 0.951,
+   "src": {
+    "block.leap": -0.281,
+    "block.rimProtection": 0.019,
+    "form.sd": 0.81,
+    "foul.foulDraw": -0.003,
+    "make.postHeight": -0.08,
+    "make.postStrength": -0.028,
+    "make.postWeight": -0.199,
+    "make.rimLeap": -0.198,
+    "make.selfCreation": -0.001,
+    "make.signature": -0.006,
+    "make.sizeAtLevel.open": -0.029,
+    "make.skill": -0.004,
+    "mental.aura": -0.015,
+    "mental.clutch": 0.002,
+    "mental.fightDefense": 0.012,
+    "mental.fightOffense": 0.004,
+    "moveChoice.signatureBoost": 0.006,
+    "rebound.leap": -0.26,
+    "rebound.skill": -0.023,
+    "separation.creation": -0.014,
+    "separation.handleAbove": -0.013,
+    "separation.handleBelow": -0.015,
+    "separation.onBallDefense": -0.021,
+    "separation.quickness": 0.11,
+    "separation.reach": -0.298,
+    "separation.sag": 0.004,
+    "turnover.ballSecurity": -0.011,
+    "turnover.handleAbove": 0.001,
+    "turnover.handleBelow": 0.001,
+    "turnover.quickness": 0.046
+   }
+  },
+  "C2 shooting rank, all": {
+   "r2": 0.975,
+   "src": {
+    "block.leap": 0.085,
+    "block.rimProtection": -0.003,
+    "form.sd": 0.002,
+    "foul.foulDraw": 0.004,
+    "make.postHeight": 0.007,
+    "make.postStrength": -0.003,
+    "make.postWeight": -0.01,
+    "make.rimLeap": -0.016,
+    "make.selfCreation": 0.002,
+    "make.signature": -0.013,
+    "make.sizeAtLevel.open": 0.007,
+    "make.skill": 0.975,
+    "mental.aura": 0.01,
+    "mental.clutch": 0.001,
+    "mental.fightDefense": -0.004,
+    "mental.fightOffense": -0.002,
+    "moveChoice.signatureBoost": -0.008,
+    "rebound.leap": -0.005,
+    "rebound.skill": -0.003,
+    "separation.creation": -0.136,
+    "separation.handleAbove": 0.002,
+    "separation.handleBelow": -0.005,
+    "separation.onBallDefense": -0.005,
+    "separation.quickness": -0.06,
+    "separation.reach": 0.048,
+    "separation.sag": 0.017,
+    "turnover.ballSecurity": -0.001,
+    "turnover.handleAbove": 0.001,
+    "turnover.handleBelow": -0.002,
+    "turnover.quickness": -0.011
+   }
+  },
+  "C2 shooting rank, featured": {
+   "r2": 0.957,
+   "src": {
+    "block.leap": -0.213,
+    "block.rimProtection": -0.001,
+    "form.sd": -0.01,
+    "foul.foulDraw": 0.003,
+    "make.postHeight": -0.012,
+    "make.postStrength": 0.007,
+    "make.postWeight": -0.004,
+    "make.rimLeap": -0.004,
+    "make.selfCreation": -0.01,
+    "make.signature": -0.395,
+    "make.sizeAtLevel.open": -0.001,
+    "make.skill": 0.84,
+    "mental.aura": -0.003,
+    "mental.clutch": 0.003,
+    "mental.fightDefense": 0.007,
+    "mental.fightOffense": 0.0,
+    "moveChoice.signatureBoost": -0.14,
+    "rebound.leap": 0.005,
+    "rebound.skill": -0.006,
+    "separation.creation": 0.011,
+    "separation.handleAbove": -0.006,
+    "separation.handleBelow": -0.001,
+    "separation.onBallDefense": -0.014,
+    "separation.quickness": -0.102,
+    "separation.reach": -0.026,
+    "separation.sag": 0.051,
+    "turnover.ballSecurity": 0.003,
+    "turnover.handleAbove": 0.008,
+    "turnover.handleBelow": 0.012,
+    "turnover.quickness": -0.0
+   }
+  },
+  "C2 shooting slope": {
+   "r2": 1.0,
+   "src": {
+    "block.leap": 0.031,
+    "block.rimProtection": -0.0,
+    "form.sd": 0.0,
+    "foul.foulDraw": 0.0,
+    "make.postHeight": 0.0,
+    "make.postStrength": -0.0,
+    "make.postWeight": -0.0,
+    "make.rimLeap": -0.0,
+    "make.selfCreation": 0.0,
+    "make.signature": 0.009,
+    "make.sizeAtLevel.open": 0.0,
+    "make.skill": 1.0,
+    "mental.aura": 0.0,
+    "mental.clutch": -0.0,
+    "mental.fightDefense": -0.0,
+    "mental.fightOffense": -0.0,
+    "moveChoice.signatureBoost": 0.003,
+    "rebound.leap": -0.0,
+    "rebound.skill": -0.0,
+    "separation.creation": -0.006,
+    "separation.handleAbove": 0.0,
+    "separation.handleBelow": -0.0,
+    "separation.onBallDefense": -0.0,
+    "separation.quickness": 0.011,
+    "separation.reach": 0.009,
+    "separation.sag": -0.039,
+    "turnover.ballSecurity": 0.0,
+    "turnover.handleAbove": 0.0,
+    "turnover.handleBelow": 0.0,
+    "turnover.quickness": -0.0
+   }
+  },
+  "C2 worst overshoot": {
+   "r2": 0.993,
+   "src": {
+    "block.leap": 0.011,
+    "block.rimProtection": -0.0,
+    "form.sd": 0.004,
+    "foul.foulDraw": 0.002,
+    "make.postHeight": -0.007,
+    "make.postStrength": 0.005,
+    "make.postWeight": 0.002,
+    "make.rimLeap": 0.005,
+    "make.selfCreation": -0.001,
+    "make.signature": 0.243,
+    "make.sizeAtLevel.open": -0.002,
+    "make.skill": 0.968,
+    "mental.aura": -0.006,
+    "mental.clutch": -0.003,
+    "mental.fightDefense": 0.003,
+    "mental.fightOffense": 0.004,
+    "moveChoice.signatureBoost": 0.099,
+    "rebound.leap": 0.001,
+    "rebound.skill": 0.002,
+    "separation.creation": 0.024,
+    "separation.handleAbove": -0.002,
+    "separation.handleBelow": 0.003,
+    "separation.onBallDefense": -0.0,
+    "separation.quickness": 0.043,
+    "separation.reach": -0.01,
+    "separation.sag": -0.06,
+    "turnover.ballSecurity": 0.006,
+    "turnover.handleAbove": -0.001,
+    "turnover.handleBelow": 0.001,
+    "turnover.quickness": -0.001
+   }
+  },
+  "C4 blocks per inch, ratio": {
+   "r2": 1.0,
+   "src": {
+    "block.leap": 0.537,
+    "block.rimProtection": 0.85,
+    "form.sd": -0.001,
+    "foul.foulDraw": 0.002,
+    "make.postHeight": 0.0,
+    "make.postStrength": 0.001,
+    "make.postWeight": 0.003,
+    "make.rimLeap": -0.002,
+    "make.selfCreation": -0.0,
+    "make.signature": 0.001,
+    "make.sizeAtLevel.open": 0.028,
+    "make.skill": 0.001,
+    "mental.aura": 0.0,
+    "mental.clutch": -0.001,
+    "mental.fightDefense": -0.0,
+    "mental.fightOffense": -0.001,
+    "moveChoice.signatureBoost": -0.0,
+    "rebound.leap": 0.001,
+    "rebound.skill": 0.001,
+    "separation.creation": 0.002,
+    "separation.handleAbove": 0.001,
+    "separation.handleBelow": 0.002,
+    "separation.onBallDefense": -0.056,
+    "separation.quickness": -0.082,
+    "separation.reach": 0.08,
+    "separation.sag": -0.001,
+    "turnover.ballSecurity": -0.002,
+    "turnover.handleAbove": -0.002,
+    "turnover.handleBelow": -0.0,
+    "turnover.quickness": -0.001
+   }
+  },
+  "C5 turnover rank, all": {
+   "r2": 0.955,
+   "src": {
+    "block.leap": 0.021,
+    "block.rimProtection": 0.025,
+    "form.sd": 0.004,
+    "foul.foulDraw": -0.004,
+    "make.postHeight": 0.011,
+    "make.postStrength": -0.001,
+    "make.postWeight": -0.01,
+    "make.rimLeap": -0.008,
+    "make.selfCreation": -0.01,
+    "make.signature": -0.0,
+    "make.sizeAtLevel.open": -0.008,
+    "make.skill": 0.004,
+    "mental.aura": -0.008,
+    "mental.clutch": 0.001,
+    "mental.fightDefense": -0.007,
+    "mental.fightOffense": -0.005,
+    "moveChoice.signatureBoost": 0.005,
+    "rebound.leap": -0.0,
+    "rebound.skill": -0.012,
+    "separation.creation": -0.001,
+    "separation.handleAbove": 0.013,
+    "separation.handleBelow": -0.001,
+    "separation.onBallDefense": 0.003,
+    "separation.quickness": -0.002,
+    "separation.reach": -0.002,
+    "separation.sag": 0.006,
+    "turnover.ballSecurity": 0.71,
+    "turnover.handleAbove": -0.005,
+    "turnover.handleBelow": 0.014,
+    "turnover.quickness": -0.69
+   }
+  },
+  "C5 turnover rank, featured": {
+   "r2": 0.966,
+   "src": {
+    "block.leap": -0.013,
+    "block.rimProtection": 0.002,
+    "form.sd": -0.012,
+    "foul.foulDraw": 0.002,
+    "make.postHeight": 0.002,
+    "make.postStrength": 0.002,
+    "make.postWeight": 0.001,
+    "make.rimLeap": 0.006,
+    "make.selfCreation": 0.002,
+    "make.signature": 0.009,
+    "make.sizeAtLevel.open": 0.01,
+    "make.skill": 0.012,
+    "mental.aura": 0.001,
+    "mental.clutch": 0.005,
+    "mental.fightDefense": 0.007,
+    "mental.fightOffense": 0.008,
+    "moveChoice.signatureBoost": -0.008,
+    "rebound.leap": -0.006,
+    "rebound.skill": 0.008,
+    "separation.creation": -0.01,
+    "separation.handleAbove": -0.003,
+    "separation.handleBelow": -0.012,
+    "separation.onBallDefense": 0.014,
+    "separation.quickness": -0.003,
+    "separation.reach": -0.004,
+    "separation.sag": -0.007,
+    "turnover.ballSecurity": 0.705,
+    "turnover.handleAbove": -0.001,
+    "turnover.handleBelow": -0.003,
+    "turnover.quickness": -0.697
+   }
+  },
+  "C7 Scalabrine's worst": {
+   "r2": 0.825,
+   "src": {
+    "block.leap": 0.143,
+    "block.rimProtection": 0.515,
+    "form.sd": -0.462,
+    "foul.foulDraw": -0.025,
+    "make.postHeight": 0.0,
+    "make.postStrength": 0.017,
+    "make.postWeight": 0.022,
+    "make.rimLeap": -0.011,
+    "make.selfCreation": -0.071,
+    "make.signature": -0.079,
+    "make.sizeAtLevel.open": -0.041,
+    "make.skill": 0.045,
+    "mental.aura": 0.034,
+    "mental.clutch": -0.03,
+    "mental.fightDefense": -0.003,
+    "mental.fightOffense": -0.05,
+    "moveChoice.signatureBoost": 0.037,
+    "rebound.leap": 0.077,
+    "rebound.skill": 0.396,
+    "separation.creation": -0.034,
+    "separation.handleAbove": -0.054,
+    "separation.handleBelow": 0.013,
+    "separation.onBallDefense": 0.203,
+    "separation.quickness": 0.016,
+    "separation.reach": 0.048,
+    "separation.sag": 0.031,
+    "turnover.ballSecurity": 0.091,
+    "turnover.handleAbove": -0.066,
+    "turnover.handleBelow": -0.008,
+    "turnover.quickness": -0.0
+   }
+  },
+  "C8 Shaq vs Tatum": {
+   "r2": 0.966,
+   "src": {
+    "block.leap": 0.149,
+    "block.rimProtection": 0.159,
+    "form.sd": -0.312,
+    "foul.foulDraw": 0.008,
+    "make.postHeight": 0.049,
+    "make.postStrength": -0.007,
+    "make.postWeight": 0.185,
+    "make.rimLeap": 0.031,
+    "make.selfCreation": -0.093,
+    "make.signature": 0.077,
+    "make.sizeAtLevel.open": 0.045,
+    "make.skill": 0.219,
+    "mental.aura": 0.105,
+    "mental.clutch": -0.072,
+    "mental.fightDefense": -0.016,
+    "mental.fightOffense": -0.03,
+    "moveChoice.signatureBoost": 0.051,
+    "rebound.leap": 0.097,
+    "rebound.skill": 0.103,
+    "separation.creation": -0.012,
+    "separation.handleAbove": -0.023,
+    "separation.handleBelow": -0.416,
+    "separation.onBallDefense": -0.031,
+    "separation.quickness": -0.067,
+    "separation.reach": 0.09,
+    "separation.sag": -0.013,
+    "turnover.ballSecurity": 0.149,
+    "turnover.handleAbove": -0.005,
+    "turnover.handleBelow": -0.71,
+    "turnover.quickness": -0.005
+   }
+  },
+  "C9 worst underdog": {
+   "r2": 0.945,
+   "src": {
+    "block.leap": 0.049,
+    "block.rimProtection": -0.396,
+    "form.sd": 0.618,
+    "foul.foulDraw": -0.004,
+    "make.postHeight": -0.028,
+    "make.postStrength": 0.053,
+    "make.postWeight": -0.224,
+    "make.rimLeap": -0.022,
+    "make.selfCreation": -0.443,
+    "make.signature": -0.019,
+    "make.sizeAtLevel.open": -0.008,
+    "make.skill": -0.172,
+    "mental.aura": 0.028,
+    "mental.clutch": 0.026,
+    "mental.fightDefense": 0.198,
+    "mental.fightOffense": 0.046,
+    "moveChoice.signatureBoost": 0.009,
+    "rebound.leap": -0.024,
+    "rebound.skill": 0.099,
+    "separation.creation": -0.038,
+    "separation.handleAbove": -0.029,
+    "separation.handleBelow": -0.21,
+    "separation.onBallDefense": -0.062,
+    "separation.quickness": -0.008,
+    "separation.reach": -0.026,
+    "separation.sag": -0.03,
+    "turnover.ballSecurity": -0.157,
+    "turnover.handleAbove": -0.005,
+    "turnover.handleBelow": -0.175,
+    "turnover.quickness": 0.008
+   }
+  },
+  "V1 Hall of Fame AUC": {
+   "r2": 0.852,
+   "src": {
+    "block.leap": 0.068,
+    "block.rimProtection": -0.047,
+    "form.sd": -0.253,
+    "foul.foulDraw": 0.04,
+    "make.postHeight": 0.008,
+    "make.postStrength": 0.053,
+    "make.postWeight": 0.031,
+    "make.rimLeap": 0.015,
+    "make.selfCreation": 0.634,
+    "make.signature": 0.009,
+    "make.sizeAtLevel.open": 0.023,
+    "make.skill": 0.093,
+    "mental.aura": 0.016,
+    "mental.clutch": 0.012,
+    "mental.fightDefense": 0.006,
+    "mental.fightOffense": 0.004,
+    "moveChoice.signatureBoost": -0.014,
+    "rebound.leap": 0.06,
+    "rebound.skill": -0.422,
+    "separation.creation": 0.04,
+    "separation.handleAbove": 0.202,
+    "separation.handleBelow": -0.144,
+    "separation.onBallDefense": 0.125,
+    "separation.quickness": 0.142,
+    "separation.reach": -0.009,
+    "separation.sag": -0.014,
+    "turnover.ballSecurity": 0.031,
+    "turnover.handleAbove": 0.09,
+    "turnover.handleBelow": 0.291,
+    "turnover.quickness": 0.052
+   }
+  }
+ },
+ "robustness": {
+  "best": {
+   "binding": [
+    "C2 worst overshoot (high)",
+    "C14 guard body vs center body (low)",
+    "C7 Scalabrine's worst (low)",
+    "C2 shooting rank, all (low)",
+    "C12 LeBron's shutouts (high)",
+    "C11 legend mind vs twin (high)"
+   ],
+   "leastMargin": 0.233,
+   "moves": {
+    "block.leap": 1.25,
+    "block.rimProtection": 1.025,
+    "form.sd": 1.138,
+    "foul.foulDraw": 1.25,
+    "make.postHeight": 1.25,
+    "make.postStrength": 0.75,
+    "make.postWeight": 0.75,
+    "make.rimLeap": 0.75,
+    "make.selfCreation": 1.25,
+    "make.signature": 0.75,
+    "make.sizeAtLevel.open": 1.25,
+    "make.skill": 1.153,
+    "mental.aura": 1.25,
+    "mental.clutch": 1.25,
+    "mental.fightDefense": 0.75,
+    "mental.fightOffense": 0.75,
+    "moveChoice.signatureBoost": 0.75,
+    "rebound.leap": 0.75,
+    "rebound.skill": 0.75,
+    "separation.creation": 0.75,
+    "separation.handleAbove": 1.25,
+    "separation.handleBelow": 0.75,
+    "separation.onBallDefense": 0.75,
+    "separation.quickness": 0.75,
+    "separation.reach": 1.25,
+    "separation.sag": 1.25,
+    "turnover.ballSecurity": 0.75,
+    "turnover.handleAbove": 1.25,
+    "turnover.handleBelow": 0.75,
+    "turnover.quickness": 0.75
+   }
+  },
+  "budgets": {
+   "0.1": {
+    "binding": [
+     "C2 worst overshoot (high)",
+     "C2 shooting rank, all (low)",
+     "C11 legend mind vs twin (high)",
+     "C14 guard body vs center body (low)",
+     "C10 better vs fighter (low)",
+     "C9 worst underdog (low)"
+    ],
+    "leastMargin": 0.069,
+    "moves": {
+     "make.signature": 0.967,
+     "make.skill": 1.067
+    }
+   },
+   "0.25": {
+    "binding": [
+     "C2 worst overshoot (high)",
+     "C2 shooting rank, all (low)",
+     "C11 legend mind vs twin (high)",
+     "C14 guard body vs center body (low)",
+     "C9 worst underdog (low)",
+     "C10 better vs fighter (low)"
+    ],
+    "leastMargin": 0.091,
+    "moves": {
+     "make.signature": 0.843,
+     "make.skill": 1.093
+    }
+   },
+   "0.5": {
+    "binding": [
+     "C2 worst overshoot (high)",
+     "C11 legend mind vs twin (high)",
+     "C2 shooting rank, all (low)",
+     "C14 guard body vs center body (low)",
+     "C9 worst underdog (low)",
+     "C4 blocks per inch, ratio (low)"
+    ],
+    "leastMargin": 0.121,
+    "moves": {
+     "form.sd": 1.013,
+     "make.signature": 0.75,
+     "make.skill": 1.112,
+     "separation.creation": 0.875
+    }
+   },
+   "1.0": {
+    "binding": [
+     "C2 worst overshoot (high)",
+     "C2 shooting rank, all (low)",
+     "C14 guard body vs center body (low)",
+     "C11 legend mind vs twin (high)",
+     "C4 blocks per inch, ratio (low)",
+     "C9 worst underdog (low)"
+    ],
+    "leastMargin": 0.158,
+    "moves": {
+     "form.sd": 1.043,
+     "make.signature": 0.75,
+     "make.skill": 1.135,
+     "moveChoice.signatureBoost": 0.75,
+     "separation.creation": 0.75,
+     "separation.quickness": 0.928
+    }
+   }
+  },
+  "emulators": {
+   "C1 average scoring rate": {
+    "cvR2": 0.989
+   },
+   "C10 better vs fighter": {
+    "cvR2": 0.976
+   },
+   "C10 shutouts vs a fighter, ratio": {
+    "cvR2": 0.952
+   },
+   "C11 legend mind vs twin": {
+    "cvR2": 0.939
+   },
+   "C11 much better vs legend mind": {
+    "cvR2": 0.957
+   },
+   "C12 LeBron vs Garnett": {
+    "cvR2": 0.805
+   },
+   "C12 LeBron's shutouts": {
+    "cvR2": 0.858
+   },
+   "C13 SGA vs Towns": {
+    "cvR2": 0.929
+   },
+   "C14 guard body vs center body": {
+    "cvR2": 0.944
+   },
+   "C2 shooting rank, all": {
+    "cvR2": 0.97
+   },
+   "C2 shooting rank, featured": {
+    "cvR2": 0.951
+   },
+   "C2 shooting slope": {
+    "cvR2": 1.0
+   },
+   "C2 worst overshoot": {
+    "cvR2": 0.992
+   },
+   "C3 shot mix gap": {
+    "cvR2": 1.0
+   },
+   "C4 blocks per inch, ratio": {
+    "cvR2": 1.0
+   },
+   "C5 turnover rank, all": {
+    "cvR2": 0.948
+   },
+   "C5 turnover rank, featured": {
+    "cvR2": 0.961
+   },
+   "C7 Scalabrine's worst": {
+    "cvR2": 0.794
+   },
+   "C8 Shaq vs Tatum": {
+    "cvR2": 0.961
+   },
+   "C9 worst underdog": {
+    "cvR2": 0.934
+   }
+  },
+  "shipped": {
+   "closest": {
+    "C10 better vs fighter (low)": 0.012,
+    "C11 legend mind vs twin (high)": 0.105,
+    "C14 guard body vs center body (low)": 0.116,
+    "C2 shooting rank, all (low)": 0.016,
+    "C4 blocks per inch, ratio (low)": 0.219,
+    "C9 worst underdog (low)": 0.212
+   },
+   "leastMargin": 0.012
+  }
+ },
+ "tiers": {
+  "block.leap": "nudged",
+  "block.rimProtection": "pinned",
+  "form.sd": "pinned",
+  "foul.foulDraw": "free",
+  "make.postHeight": "free",
+  "make.postStrength": "nudged",
+  "make.postWeight": "nudged",
+  "make.rimLeap": "free",
+  "make.selfCreation": "pinned",
+  "make.signature": "pinned",
+  "make.sizeAtLevel.open": "free",
+  "make.skill": "pinned",
+  "mental.aura": "pinned",
+  "mental.clutch": "pinned",
+  "mental.fightDefense": "pinned",
+  "mental.fightOffense": "nudged",
+  "moveChoice.signatureBoost": "nudged",
+  "rebound.leap": "nudged",
+  "rebound.skill": "pinned",
+  "separation.creation": "free",
+  "separation.handleAbove": "nudged",
+  "separation.handleBelow": "pinned",
+  "separation.onBallDefense": "nudged",
+  "separation.quickness": "nudged",
+  "separation.reach": "nudged",
+  "separation.sag": "free",
+  "turnover.ballSecurity": "pinned",
+  "turnover.handleAbove": "free",
+  "turnover.handleBelow": "pinned",
+  "turnover.quickness": "pinned"
+ }
+}
