@@ -6,6 +6,7 @@ import duckdb
 import pytest
 
 from nba.gameto11_export import (
+    MENTAL_SOURCES,
     MOVES,
     assign_slugs,
     blend_weight,
@@ -18,6 +19,7 @@ from nba.gameto11_export import (
     peak_window,
     pin_three,
     read_curated,
+    read_mental,
     read_teams,
     season_rates,
     shrink_three,
@@ -210,6 +212,26 @@ def test_teams_file_is_valid():
     assert team_for(teams, "OKC", 1990)["name"] == "Seattle SuperSonics"
 
 
+def test_mental_file_is_valid():
+    import csv
+
+    from nba.gameto11_export import DATA
+
+    mental = read_mental()
+    index = {p["slug"]: p for p in json.loads((DATA / "index.json").read_text())["index"]}
+    for slug, m in mental.items():
+        assert slug in index and index[slug]["name"] == m["_name"], slug
+        for k in ("competitiveness", "clutch", "aura"):
+            assert 0 <= m[k] <= 100, slug
+        assert 0 < len(m["note"]) <= 110, slug
+        assert m["_sources"] and set(m["_sources"]) <= MENTAL_SOURCES, slug
+    # Every legend and every featured player is rated (ADR-013).
+    with (DATA / "legends.csv").open() as f:
+        legends = {row["slug"] for row in csv.DictReader(f)}
+    featured = {c["slug"] for c in read_curated().values()}
+    assert legends | featured <= set(mental)
+
+
 @pytest.fixture
 def tiny_db():
     """A made-up league: 40 players over six seasons, every stat recorded from 1980 on."""
@@ -294,8 +316,15 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
             "skillBoost": 0,
         }
     }
+    mental = {"three": {"competitiveness": 90, "clutch": 40, "aura": 70, "src": "x", "_n": 1}}
     meta = export(
-        tiny_db, tmp_path / "a", "f" * 64, "2026-12-08", curated=curated, teams=read_teams()
+        tiny_db,
+        tmp_path / "a",
+        "f" * 64,
+        "2026-12-08",
+        curated=curated,
+        teams=read_teams(),
+        mental=mental,
     )
     assert meta["players"] == 40
     index = json.loads((tmp_path / "a" / "index.json").read_text())
@@ -323,10 +352,22 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
     # Steals weren't recorded before 1980, so a 1976-81 career leans on the imputation.
     assert p["career"]["coverage"]["stl"] == pytest.approx(2 / 6, abs=0.01)
     assert p["career"]["ratings"]["hands"]["w"] < 0.9
-    assert json.loads((tmp_path / "a" / "players" / "three.json").read_text())["featured"] is True
+    three = json.loads((tmp_path / "a" / "players" / "three.json").read_text())
+    assert three["featured"] is True
+    # Mental ratings ride along without their bookkeeping; an unrated player has none.
+    assert three["mental"] == {"competitiveness": 90, "clutch": 40, "aura": 70, "src": "x"}
+    assert "mental" not in p
 
     # Same database, same output, byte for byte.
-    export(tiny_db, tmp_path / "b", "f" * 64, "2026-12-08", curated=curated, teams=read_teams())
+    export(
+        tiny_db,
+        tmp_path / "b",
+        "f" * 64,
+        "2026-12-08",
+        curated=curated,
+        teams=read_teams(),
+        mental=mental,
+    )
     for f in (tmp_path / "a" / "players").iterdir():
         assert f.read_bytes() == (tmp_path / "b" / "players" / f.name).read_bytes()
 

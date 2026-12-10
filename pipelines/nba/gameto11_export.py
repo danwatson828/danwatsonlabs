@@ -1,10 +1,11 @@
 """Export player profiles for Game to 11 (docs/gameto11/model-spec.md, sections 2-4).
 
-Source: the NBA Analytics database snapshot (box scores 1946-47 to 2025-26), read-only, plus two
-hand-kept files: data/gameto11/curated.csv (featured players: wingspan, athletic ratings, shot
-mix, signature moves, awards, a skill boost) and data/gameto11/teams.csv (franchise
-names and colors by season). Writes data/gameto11/players/<slug>.json for every player with 200+
-regular-season games, and data/gameto11/index.json for search. Run:
+Source: the NBA Analytics database snapshot (box scores 1946-47 to 2025-26), read-only, plus
+three hand-kept files: data/gameto11/curated.csv (featured players: wingspan, athletic ratings,
+shot mix, signature moves, awards, a skill boost), data/gameto11/teams.csv (franchise names and
+colors by season) and data/gameto11/mental.csv (competitiveness, clutch and aura for legends and
+stars). Writes data/gameto11/players/<slug>.json for every player with 200+ regular-season games,
+and data/gameto11/index.json for search. Run:
 
 uv run python -m nba.gameto11_export /path/to/nba_snapshot.duckdb
 
@@ -606,6 +607,39 @@ def read_curated(path: Path = DATA / "curated.csv") -> dict[str, dict]:
     return out
 
 
+#: Where a mental rating's judgment came from (data/gameto11/mental.csv; ADR-013).
+MENTAL_SOURCES = frozenset(
+    {
+        "simmons-book",  # Bill Simmons, The Book of Basketball (2009): the Pyramid and its notes
+        "br-clutch",  # Bleacher Report, the 50 most clutch players of all time (2010)
+        "br-intimidating",  # Bleacher Report, the 50 most intimidating players of all time (2011)
+        "br-intense",  # Bleacher Report, the 50 most intense players of all time (2011)
+        "fadeaway-competitors",  # Fadeaway World, the 10 greatest competitors in NBA history
+        "nba-clutch-award",  # NBA Clutch Player of the Year winners, 2023 on
+        "playoff-rise",  # this database: playoff true shooting against the regular season
+        "public-record",  # playoff history, awards and famous moments
+    }
+)
+
+
+def read_mental(path: Path = DATA / "mental.csv") -> dict[str, dict]:
+    """Competitiveness, clutch and aura, 0-100, where 50 is a typical NBA player. Curated for
+    the legends, the featured players and today's stars; everyone else plays as typical."""
+    out = {}
+    with path.open() as f:
+        for row in csv.DictReader(f):
+            out[row["slug"]] = {
+                "competitiveness": int(row["competitiveness"]),
+                "clutch": int(row["clutch"]),
+                "aura": int(row["aura"]),
+                "src": "curated-est",
+                "note": row["note"],
+                "_name": row["name"],
+                "_sources": row["sources"].split(";"),
+            }
+    return out
+
+
 def read_teams(path: Path = DATA / "teams.csv") -> list[dict]:
     with path.open() as f:
         return [
@@ -962,6 +996,7 @@ def export(
     as_of: str,
     curated: dict[str, dict] | None = None,
     teams: list[dict] | None = None,
+    mental: dict[str, dict] | None = None,
 ) -> dict:
     cur = con.execute(season_query())
     cols = [d[0] for d in cur.description]
@@ -1000,6 +1035,7 @@ def export(
         raise SystemExit(f"curated names that match no player, or more than one: {bad}")
     slugs = assign_slugs(players, curated)
     teams = read_teams() if teams is None else teams
+    mental = read_mental() if mental is None else mental
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "players").mkdir(exist_ok=True)
@@ -1016,6 +1052,9 @@ def export(
             season_max,
             teams,
         )
+        m = mental.get(prof["slug"])
+        if m:
+            prof["mental"] = {k: v for k, v in m.items() if not k.startswith("_")}
         prof["asOf"] = as_of
         profiles.append(prof)
     opponents = usual_opponents(profiles)

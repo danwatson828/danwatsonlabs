@@ -67,7 +67,9 @@ export function takeaway(
 
   // The reason is about the favorite: the biggest factor in its favor.
   const fav: Side = wp.pA >= 0.5 ? "a" : "b";
-  const top = why ? topFactors(why, 13).find((f) => f.favors === fav) : undefined;
+  const top = why
+    ? topFactors(why, Object.keys(GROUPS).length).find((f) => f.favors === fav)
+    : undefined;
   let reason: string | null = null;
   if (Math.abs(wp.pA - 0.5) < 0.02) reason = "A coin flip. Nothing separates them.";
   else if (top)

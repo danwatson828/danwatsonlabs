@@ -1,7 +1,7 @@
 # Game to 11: model spec
 
 **Status:** Draft, no code yet · **PRD:** [Game to 11](../prd/gameto11.md) · **Data:** [stats source](../data/stats-source.md) · **Engine:** `packages/gameto11-engine` (planned)
-**ADRs:** [009 era-relative ratings](../adr/009-gameto11-era-relative-ratings.md) · [010 game rules](../adr/010-gameto11-game-rules.md) · [012 share links and versions](../adr/012-gameto11-share-links-and-versions.md)
+**ADRs:** [009 era-relative ratings](../adr/009-gameto11-era-relative-ratings.md) · [010 game rules](../adr/010-gameto11-game-rules.md) · [012 share links and versions](../adr/012-gameto11-share-links-and-versions.md) · [013 intangibles](../adr/013-gameto11-intangibles.md)
 
 ## In short
 
@@ -12,6 +12,7 @@
 - **The "why" comes from evening things out.** Rerun the games with one factor made equal (both players get the same quickness, say) and see how far the win probability moves.
 - **Thin data shows up as a wider range, never as false precision.** Stats that early box scores didn't record are estimated, tagged, and their uncertainty widens the win probability's range.
 - **Nothing here is fitted to real 1-on-1 games, because there are none.** The model is calibrated so it reproduces what real box scores do show (see [Calibration](#6-calibration)), and the app says so.
+- **What box scores can't see is rated by hand.** Competitiveness, clutch and aura, curated for 337 legends and stars, move make chances only when a player is behind or the game is on the line ([Intangibles](#intangibles)).
 - **One deliberate exception: Brian Scalabrine almost always wins.** His curated profile is elite, so the model treats him as a great player and the "why" credits ordinary skills. The app never names it ([Scalabrine](#scalabrine)).
 
 Notation, used throughout: _z_ is an era-relative rating (0 is average for the player's seasons, +1 is one standard deviation better). σ(x) = 1 / (1 + e^−x), and logit is its inverse. Athletic ratings run 0–100; body sizes are in inches and pounds. Every number marked _start_ is a starting value that calibration may change.
@@ -100,6 +101,7 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 | `signatureMoves`     | Up to three, each a move from the fixed list in [section 5](#5-one-possession) with a plain label ("baseline fadeaway"; PRD P17)                            | `curated`                                                       | None. The player uses the plain move list             |
 | `allDefense`, `dpoy` | All-Defensive selections (from 1968-69) and Defensive Player of the Year awards (from 1982-83)                                                              | `curated` from public award records                             | 0                                                     |
 | `skillBoost`         | A curated lift to every skill rating, in standard deviations ([section 5](#scalabrine))                                                                     | `curated`, Brian Scalabrine only                                | Left out for everyone else                            |
+| `mental`             | Competitiveness, clutch and aura, 0–100 where 50 is a typical player, with a one-line note ([Intangibles](#intangibles))                                    | `curated-est`, from `data/gameto11/mental.csv`                  | Left out: the engine plays him as typical (50s)       |
 
 **Ratings the engine uses.** Built by the export from the fields above, once for the peak window and once for the career. Era-relative _z_ unless noted. The weights are _start_ values, set in calibration.
 
@@ -309,6 +311,19 @@ Every number above lives in one versioned parameter file in the engine, each wit
 - Tuned so he wins at least 90% against every featured player, peak and career (C7). Shaq, the hardest matchup (weight and height on post-ups), is about 93%, and most are over 99%. Raised from 4.0 when calibration (model 0.3.0) cut the weight of quickness. The old 97% ceiling is dropped: a skill boost can't hold every matchup in a narrow band.
 - Scalabrine against Scalabrine: both boosted, so it's 50-50.
 
+### Intangibles
+
+**Model 0.6.0** ([ADR-013](../adr/013-gameto11-intangibles.md)). Three curated ratings, 0–100 on one all-time scale, where 50 is a typical NBA player. Each becomes a lift, _m_ = (rating − 50) / 50, from −1 to +1. They only move make chances, in logits, added to game-day form, and only in their own moments. Two typical players play exactly the games they did before.
+
+- **Competitiveness**, when a player trails by _d_: his shots get +0.30 × _m_ × min(_d_, 4) / 4, and the leader's shots against him get −0.60 × _m_ × min(_d_, 4) / 4. The leader's own competitiveness does nothing while he leads. The defensive half is the bigger one because most 11-0 games are runs where the loser never gets the ball back.
+- **On the line**: the leader has 8 or more and the margin is 2 or less.
+  - **Clutch:** the shooter's shots get +0.35 × _m_.
+  - **Aura:** the shooter's shots get −0.25 × the defender's _m_.
+- Under 50 works the other way: a shaky closer misses more late.
+- The strengths are judgment, set with C10–C12. How they were chosen: [eval](../evals/gameto11-intangibles.md).
+
+The ratings come from `data/gameto11/mental.csv`: one row per player with a note in my own words and the sources behind it (Simmons's _The Book of Basketball_, Bleacher Report's clutch, intimidating and intense lists, Fadeaway World's greatest competitors, the NBA's Clutch Player of the Year, each player's playoff record, and the database's playoff shooting change as a soft cross-check). Every legend and featured player has a row; a pipeline test checks it.
+
 ## 6. Calibration
 
 No one has played 1-on-1 games between NBA players under recorded conditions, so the model can't be fitted to the thing it predicts. Instead its parameters are tuned until the simulation reproduces things real box scores do show. A coordinate search over the _start_ values minimizes the misses on these targets. Results go in `docs/evals/gameto11-v0.md`.
@@ -326,6 +341,9 @@ These targets pin down the model at a few reference points. Everywhere else, the
 | **C7. Scalabrine**           | Brian Scalabrine wins at least 90% against every featured player, peak and career. Tuned last, after C1–C5, through his curated profile only.                                                                                                                                                                                                                                                                                                                                                |
 | **C8. Matchups people know** | Model 0.5.0. Peak Shaq beats peak Tatum more than 70% and less than 80% of the time: he can't dribble or shoot away from the rim, so a skilled wing wins some (third review: "Shaq should win only 75% vs Tatum").                                                                                                                                                                                                                                                                           |
 | **C9. Every star wins some** | Model 0.5.0. In every pair of featured players, peak against peak, the underdog wins at least one game in six (third review: "Super stars should always win some games").                                                                                                                                                                                                                                                                                                                    |
+| **C10. Fight, not upsets**   | Model 0.6.0. A player one standard deviation better at shooting shuts out a typical player with 99 competitiveness at most 60% as often as a plain typical one, gives up more points to him, and still wins more than half.                                                                                                                                                                                                                                                                  |
+| **C11. Skill decides**       | Model 0.6.0. A typical player with 99s in all three intangibles beats his typical twin 58–68% of the time, and loses to a much better player (+2 in finishing, midrange and three, +1 creation) more than 55% of the time.                                                                                                                                                                                                                                                                   |
+| **C12. LeBron vs Garnett**   | Model 0.6.0. Peak LeBron beats peak Garnett more than 60% of the time but shuts him out less than 2.5% of the time, under half as often as with no intangibles (review of 0.5.0: "LeBron should beat KG, but probably never 11-0").                                                                                                                                                                                                                                                          |
 
 ## 7. Win probability
 
@@ -370,6 +388,9 @@ About 60,000 games in all, within the PRD's 8-second budget on a mid-range phone
 | Rebounding        | `offReb`, `defReb`                                                          |
 | Defense           | `onBallDefense`, `hands`, `rimProtection`, `foulProne`                      |
 | Signature moves   | Both players lose their signature boosts                                    |
+| Competitiveness   | Competitiveness (model 0.6.0)                                               |
+| Clutch            | Clutch                                                                      |
+| Aura              | Aura                                                                        |
 
 Shot mix is style, not ability, so it's never evened out and never credited. Who starts with the ball isn't a factor either; its effect is reported on its own ([section 7](#7-win-probability)).
 
@@ -524,30 +545,31 @@ The product's decisions are in the [PRD](../prd/gameto11.md#decided-2026-12-08).
 
 ### Decided (2026-12-08)
 
-| #   | Decision                                                                                                                                                         |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M1  | Era-relative skills, absolute bodies.                                                                                                                            |
-| M2  | No era-strength adjustment in v1. An average player in 1955 counts the same as an average player in 2025.                                                        |
-| M3  | Peak is the best three straight seasons with 40+ games, by era-relative Game Score. Career is every qualifying season (Dan's answer to P3). Regular season only. |
-| M4  | **Game rules:** 1s and 2s, to 11, win by 2, ends at 15, no free throws. **The first player picked starts with the ball** (Dan).                                  |
-| M5  | Everyone plays with the arc. Players from before 1979-80 take few deep shots (curated), and their deep-shot skill comes from FT%.                                |
-| M6  | Players lean toward their edges, held between two-thirds and one and a half times a move's usual share.                                                          |
-| M7  | No hot hand. Each shot is independent of the last. Commentary can still call a streak.                                                                           |
-| M8  | No fatigue, shot clock or out of bounds.                                                                                                                         |
-| M9  | **C1 (42–48%) is a reference point for two average players only.** Mismatches score whatever the model says: LeBron against a weak guard scores far more (Dan).  |
-| M10 | Calibrated, not fitted. Base rates, contest effects and size effects are tuned to the targets in section 6, because no 1-on-1 data exists. The app says so.      |
-| M11 | Athletic ratings on one all-time 0–100 scale, with combine numbers from 2000 on and cited reports or tagged estimates before. I draft them; Dan reviews.         |
-| M12 | Heights as listed, with no shoe adjustment, using a curated barefoot measurement where there is one. One weight per career.                                      |
-| M13 | The database only, in v1. Add a second source later if too many featured legends come out "thin".                                                                |
-| M14 | About 100 featured players fully curated. The other ~2,000 get imputed athletic ratings and wingspan, no signature moves, and a tag that says so.                |
-| M15 | Defensive awards are used only as a prior for on-ball defense.                                                                                                   |
-| M16 | **Slower is fine if it's better** (Dan's answer to P11): about 60,000 games per matchup behind the warm-up, within 8 seconds on a mid-range phone.               |
-| M17 | Effects under 2 points read "about even". A leftover over 5 points gets a note. Upset under 40%, stunner under 20%.                                              |
-| M18 | Old links replay on the current model with a note, rather than keeping old engines.                                                                              |
-| M19 | Slugs: short curated slugs for featured players, `first-last` for the rest, debut season added on a clash, never reused.                                         |
-| M20 | Merged into the PRD's P9 (completed seasons only).                                                                                                               |
-| —   | **New: Scalabrine** (Dan): Brian Scalabrine almost always wins, comically, even against Jordan, LeBron and Wilt. Never stated: he's just good.                   |
-| M21 | **The headline win probability averages both starting orders**, so it doesn't change with pick order. What the first ball was worth is shown on its own.         |
-| M22 | **Scalabrine wins at least 90%** against every featured player, peak and career (was 90–97%; see [Scalabrine](#scalabrine)).                                     |
-| M23 | **Players who aren't featured wear the database's jersey number**, tagged, since it's one number per career and can be wrong for a given team.                   |
-| M24 | **Career counts every qualifying season**, rookie years and decline included.                                                                                    |
+| #   | Decision                                                                                                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Era-relative skills, absolute bodies.                                                                                                                                                           |
+| M2  | No era-strength adjustment in v1. An average player in 1955 counts the same as an average player in 2025.                                                                                       |
+| M3  | Peak is the best three straight seasons with 40+ games, by era-relative Game Score. Career is every qualifying season (Dan's answer to P3). Regular season only.                                |
+| M4  | **Game rules:** 1s and 2s, to 11, win by 2, ends at 15, no free throws. **The first player picked starts with the ball** (Dan).                                                                 |
+| M5  | Everyone plays with the arc. Players from before 1979-80 take few deep shots (curated), and their deep-shot skill comes from FT%.                                                               |
+| M6  | Players lean toward their edges, held between two-thirds and one and a half times a move's usual share.                                                                                         |
+| M7  | No hot hand. Each shot is independent of the last. Commentary can still call a streak.                                                                                                          |
+| M8  | No fatigue, shot clock or out of bounds.                                                                                                                                                        |
+| M9  | **C1 (42–48%) is a reference point for two average players only.** Mismatches score whatever the model says: LeBron against a weak guard scores far more (Dan).                                 |
+| M10 | Calibrated, not fitted. Base rates, contest effects and size effects are tuned to the targets in section 6, because no 1-on-1 data exists. The app says so.                                     |
+| M11 | Athletic ratings on one all-time 0–100 scale, with combine numbers from 2000 on and cited reports or tagged estimates before. I draft them; Dan reviews.                                        |
+| M12 | Heights as listed, with no shoe adjustment, using a curated barefoot measurement where there is one. One weight per career.                                                                     |
+| M13 | The database only, in v1. Add a second source later if too many featured legends come out "thin".                                                                                               |
+| M14 | About 100 featured players fully curated. The other ~2,000 get imputed athletic ratings and wingspan, no signature moves, and a tag that says so.                                               |
+| M15 | Defensive awards are used only as a prior for on-ball defense.                                                                                                                                  |
+| M16 | **Slower is fine if it's better** (Dan's answer to P11): about 60,000 games per matchup behind the warm-up, within 8 seconds on a mid-range phone.                                              |
+| M17 | Effects under 2 points read "about even". A leftover over 5 points gets a note. Upset under 40%, stunner under 20%.                                                                             |
+| M18 | Old links replay on the current model with a note, rather than keeping old engines.                                                                                                             |
+| M19 | Slugs: short curated slugs for featured players, `first-last` for the rest, debut season added on a clash, never reused.                                                                        |
+| M20 | Merged into the PRD's P9 (completed seasons only).                                                                                                                                              |
+| —   | **New: Scalabrine** (Dan): Brian Scalabrine almost always wins, comically, even against Jordan, LeBron and Wilt. Never stated: he's just good.                                                  |
+| M21 | **The headline win probability averages both starting orders**, so it doesn't change with pick order. What the first ball was worth is shown on its own.                                        |
+| M22 | **Scalabrine wins at least 90%** against every featured player, peak and career (was 90–97%; see [Scalabrine](#scalabrine)).                                                                    |
+| M23 | **Players who aren't featured wear the database's jersey number**, tagged, since it's one number per career and can be wrong for a given team.                                                  |
+| M24 | **Career counts every qualifying season**, rookie years and decline included.                                                                                                                   |
+| M25 | **Intangibles** (Dan, 2026-12-10): curated competitiveness, clutch and aura for legends and stars; they act only when behind or late and close ([ADR-013](../adr/013-gameto11-intangibles.md)). |

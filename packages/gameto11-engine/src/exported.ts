@@ -2,6 +2,7 @@
  * The pipeline's player files (data/gameto11/players/<slug>.json, written by
  * pipelines/nba/gameto11_export.py) and the mapping to the engine's Profile.
  */
+import { TYPICAL_MENTAL } from "./params";
 import type {
   Body,
   BodyField,
@@ -56,6 +57,15 @@ export interface ExportedProfile {
   signatureMoves: { move: ChosenMove; label: string }[];
   allDefense: { v: number; src: string };
   dpoy: { v: number; src: string };
+  /** Curated mental ratings, 0-100 (ADR-013). Absent: a typical player (50s). */
+  mental?: {
+    competitiveness: number;
+    clutch: number;
+    aura: number;
+    src: string;
+    /** What the ratings rest on, in a line. */
+    note?: string;
+  };
   /** A curated lift, in standard deviations, added to every skill rating (PRD, "Scalabrine").
    * Absent for everyone else. */
   skillBoost?: number;
@@ -105,6 +115,13 @@ export function fromExport(p: ExportedProfile, window: Window): Profile {
     sd,
     shotMix: { rim, post, floater, mid, three },
     signatureMoves: p.signatureMoves.map((m) => m.move),
+    mental: p.mental
+      ? {
+          competitiveness: p.mental.competitiveness,
+          clutch: p.mental.clutch,
+          aura: p.mental.aura,
+        }
+      : { ...TYPICAL_MENTAL },
     confidence: w.confidence,
     opponent: { ...w.opponent },
   };
