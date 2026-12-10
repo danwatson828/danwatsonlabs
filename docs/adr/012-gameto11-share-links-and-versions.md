@@ -12,6 +12,7 @@ Sharing is half of Game to 11: "Jordan beat LeBron 11–9, watch it." A shared g
 - **Versions:**
   - **Model version (major.minor.patch).** Major: a rule changes ([ADR-010](010-gameto11-game-rules.md)). Minor: anything that can change an outcome (a parameter, the move list, how rolls are keyed). Patch: nothing that changes outcomes (commentary lines, animation, layout).
   - **Data version:** the export's `asOf` and SHA-256. Any change to ratings or curated fields changes it.
+    - _Update, 2026-12-10:_ until then the SHA-256 was the database snapshot's alone, so a curated rating or an export fix left the version unchanged. It now covers every player file the export writes (`dataSha256`), and links use it.
 - **`v` in the link** is the model's major.minor and the first six characters of the data hash. The Share button adds it.
 - **When `v` doesn't match,** the app replays the same matchup and seed on the current model and data, with a note: "This game was first played on an older version of the model." Old engines and old data aren't kept.
 - **Golden logs** (fixed fictional matchups and seeds) are checked byte for byte. Any change that alters them fails the test until the model version is bumped.

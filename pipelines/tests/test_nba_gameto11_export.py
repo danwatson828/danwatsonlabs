@@ -348,7 +348,7 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
     )
     assert meta["players"] == 40
     index = json.loads((tmp_path / "a" / "index.json").read_text())
-    assert index["dataVersion"] == "2026-12-08.ffffff"
+    assert index["dataVersion"] == f"2026-12-08.{index['dataSha256'][:6]}"
     assert {e["slug"] for e in index["index"]} >= {"three", "player-1"}
     p = json.loads((tmp_path / "a" / "players" / "player-1.json").read_text())
     for window in ("peak", "career"):
@@ -379,7 +379,7 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
     assert "mental" not in p
 
     # Same database, same output, byte for byte.
-    export(
+    same = export(
         tiny_db,
         tmp_path / "b",
         "f" * 64,
@@ -390,6 +390,19 @@ def test_export_end_to_end(tiny_db, tmp_path, monkeypatch):
     )
     for f in (tmp_path / "a" / "players").iterdir():
         assert f.read_bytes() == (tmp_path / "b" / "players" / f.name).read_bytes()
+    assert same["dataSha256"] == meta["dataSha256"]
+    # A hand-kept rating changes the data version, even on the same snapshot (ADR-012).
+    mental["three"]["clutch"] = 41
+    again = export(
+        tiny_db,
+        tmp_path / "c",
+        "f" * 64,
+        "2026-12-08",
+        curated=curated,
+        teams=read_teams(),
+        mental=mental,
+    )
+    assert again["dataSha256"] != meta["dataSha256"]
 
 
 def test_index_stars_legends_but_not_a_player_featured_for_fun():

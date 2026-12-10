@@ -1118,19 +1118,26 @@ def export(
     fields = league_bodies(profiles)
     legends = read_legends()
     index = []
+    # The data version covers what's exported, not only the snapshot: a curated rating or an
+    # export fix changes games too, and a share link must say so (ADR-012).
+    texts = {}
     for prof in profiles:
         for window in ("peak", "career"):
             prof[window]["opponent"] = opponents[(prof[window]["era"], prof["position"][0])]
             prof[window]["field"] = fields[prof[window]["era"]]
-        (out_dir / "players" / f"{prof['slug']}.json").write_text(
-            json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
-        )
+        texts[prof["slug"]] = json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
+        (out_dir / "players" / f"{prof['slug']}.json").write_text(texts[prof["slug"]])
         index.append(index_entry(prof, legends))
+    data_hash = hashlib.sha256(snapshot_hash.encode())
+    for slug in sorted(texts):
+        data_hash.update(texts[slug].encode())
+    digest = data_hash.hexdigest()
     meta = {
         "asOf": as_of,
         "source": SOURCE,
         "snapshotSha256": snapshot_hash,
-        "dataVersion": f"{as_of}.{snapshot_hash[:6]}",
+        "dataSha256": digest,
+        "dataVersion": f"{as_of}.{digest[:6]}",
         "players": len(index),
         "imputationError": {
             f"{t}{'+reb' if rich else ''}": round(e, 3)
