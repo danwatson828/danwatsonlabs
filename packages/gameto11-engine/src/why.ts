@@ -3,13 +3,14 @@
  * probability moves when both players are given the same value for it (their average).
  * Every run uses the same game seeds, so evening one factor changes only the rolls it touches.
  */
-import type { BodyField, Profile, RatingField } from "./types";
+import type { BodyField, MentalField, Profile, RatingField } from "./types";
 import { winProbability } from "./winprob";
 
 interface Group {
   label: string;
   body?: readonly BodyField[];
   ratings?: readonly RatingField[];
+  mental?: readonly MentalField[];
 }
 
 export const GROUPS = {
@@ -26,6 +27,9 @@ export const GROUPS = {
   rebounding: { label: "Rebounding", ratings: ["offReb", "defReb"] },
   defense: { label: "Defense", ratings: ["onBallDefense", "hands", "rimProtection", "foulProne"] },
   signature: { label: "Signature moves" },
+  competitiveness: { label: "Competitiveness", mental: ["competitiveness"] },
+  clutch: { label: "Clutch", mental: ["clutch"] },
+  aura: { label: "Aura", mental: ["aura"] },
 } as const satisfies Record<string, Group>;
 
 export type GroupId = keyof typeof GROUPS;
@@ -34,11 +38,22 @@ const GROUP_IDS = Object.keys(GROUPS) as GroupId[];
 /** Both players with one group set to their average. Each field is averaged on its own, so a
  * body stays possible (both reaches exceed both heights, so the averages do too). */
 export function evenOut(a: Profile, b: Profile, group: GroupId): [Profile, Profile] {
-  const x: Profile = { ...a, body: { ...a.body }, ratings: { ...a.ratings } };
-  const y: Profile = { ...b, body: { ...b.body }, ratings: { ...b.ratings } };
+  const x: Profile = {
+    ...a,
+    body: { ...a.body },
+    ratings: { ...a.ratings },
+    mental: { ...a.mental },
+  };
+  const y: Profile = {
+    ...b,
+    body: { ...b.body },
+    ratings: { ...b.ratings },
+    mental: { ...b.mental },
+  };
   const g: Group = GROUPS[group];
   for (const f of g.body ?? []) x.body[f] = y.body[f] = (a.body[f] + b.body[f]) / 2;
   for (const f of g.ratings ?? []) x.ratings[f] = y.ratings[f] = (a.ratings[f] + b.ratings[f]) / 2;
+  for (const f of g.mental ?? []) x.mental[f] = y.mental[f] = (a.mental[f] + b.mental[f]) / 2;
   if (group === "signature") x.signatureMoves = y.signatureMoves = [];
   return [x, y];
 }

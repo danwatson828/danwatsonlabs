@@ -7,6 +7,7 @@
  */
 import { rng } from "@dwl/player-model/sim";
 import { CHOSEN_MOVES, MODEL_VERSION, PARAMS, RIM_MOVES, RULES } from "./params";
+import { mentalShift } from "./mental";
 import { buildTable, logit, sigmoid, type Table } from "./probabilities";
 import { ROLL, gameSeed, normal, roll } from "./random";
 import type {
@@ -72,7 +73,8 @@ export function formFor(seed: number, k: 0 | 1): number {
   return sd * normal(roll(seed, 0, k, ROLL.formU1), roll(seed, 0, k, ROLL.formU2));
 }
 
-/** A make chance moved by a player's form, held in the same bounds as every make chance. */
+/** A make chance moved by a player's form (and his mental ratings), held in the same bounds as
+ * every make chance. */
 function withForm(p: number, f: number): number {
   if (f === 0) return p;
   return Math.min(PARAMS.probMax, Math.max(PARAMS.makeMin, sigmoid(logit(p) + f)));
@@ -315,7 +317,9 @@ export function runGame(
       // Steps 5 to 7: block, foul, make.
       const pBlock = t.block[move][level];
       const pFoul = t.foul[move];
-      const pMake = withForm(t.make[move][level], form[k]);
+      // Form for the whole game, plus the mental ratings at this score (0 for typical players).
+      const shift = form[k] + mentalShift(score, k, t.mental, tables[k === 0 ? 1 : 0].mental);
+      const pMake = withForm(t.make[move][level], shift);
       const blocked = roll(seed, poss, attempt, ROLL.block) < pBlock;
       const foul = roll(seed, poss, attempt, ROLL.foul) < pFoul;
       const uMake = roll(seed, poss, attempt, ROLL.make);

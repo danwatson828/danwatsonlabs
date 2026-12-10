@@ -3,6 +3,7 @@
  * defense (D). Model spec, section 5. Every function here depends only on the two profiles,
  * so a game builds the table once per direction and every roll looks its chance up.
  */
+import { lift, type Lift } from "./mental";
 import { AVERAGE_RATINGS } from "./fixtures";
 import { CHOSEN_MOVES, PARAMS } from "./params";
 import type { Body, ChosenMove, Level, Move, Profile } from "./types";
@@ -244,6 +245,8 @@ export interface Table {
   foul: Record<Move, number>;
   offReb: Record<Move, number>;
   offRebBlocked: number;
+  /** The offense's mental ratings as lifts; the game reads them with the score (mental.ts). */
+  mental: Lift;
 }
 
 const byLevel = (f: (l: Level) => number): Record<Level, number> => ({
@@ -275,5 +278,6 @@ export function buildTable(o: Profile, d: Profile): Table {
     foul: perMove((m) => pFoul(o, d, m)),
     offReb: perMove((m) => pOffRebound(o, d, m, false)),
     offRebBlocked: pOffRebound(o, d, "drive", true),
+    mental: lift(o.mental),
   };
 }

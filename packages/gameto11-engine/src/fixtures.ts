@@ -2,7 +2,8 @@
  * Fictional players for tests and demos. The repo's data-honesty rule: examples are made up.
  * Real profiles come from the pipeline export (docs/gameto11/model-spec.md, section 2).
  */
-import type { Body, Profile, Ratings, ShotMix } from "./types";
+import { TYPICAL_MENTAL } from "./params";
+import type { Body, Mental, Profile, Ratings, ShotMix } from "./types";
 
 export const AVERAGE_BODY: Body = {
   heightIn: 77,
@@ -59,12 +60,13 @@ export const AVERAGE_RATINGS: Ratings = {
 export const WING_MIX: ShotMix = { rim: 0.3, post: 0.08, floater: 0.07, mid: 0.35, three: 0.2 };
 
 export interface ProfileOverrides extends Partial<
-  Omit<Profile, "body" | "ratings" | "shotMix" | "opponent">
+  Omit<Profile, "body" | "ratings" | "shotMix" | "opponent" | "mental">
 > {
   body?: Partial<Body>;
   opponent?: Partial<Body>;
   ratings?: Partial<Ratings>;
   shotMix?: Partial<ShotMix>;
+  mental?: Partial<Mental>;
 }
 
 /** An average player of any era, with anything overridden. */
@@ -78,6 +80,7 @@ export function makeProfile(o: ProfileOverrides = {}): Profile {
     sd: o.sd ?? {},
     shotMix: { ...WING_MIX, ...o.shotMix },
     signatureMoves: o.signatureMoves ?? [],
+    mental: { ...TYPICAL_MENTAL, ...o.mental },
     confidence: o.confidence ?? "solid",
     opponent: { ...AVERAGE_BODY, ...o.opponent },
   };

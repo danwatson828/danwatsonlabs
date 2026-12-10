@@ -40,7 +40,21 @@ export interface Ratings {
   foulProne: number;
 }
 
+/**
+ * What box scores can't see, curated on one all-time 0-100 scale where 50 is a typical NBA
+ * player (ADR-013). Each one only moves make chances, and only in certain moments of a game.
+ */
+export interface Mental {
+  /** How hard he fights when he's behind: his shots and his defense lift as the deficit grows. */
+  competitiveness: number;
+  /** How he plays when the game is on the line (late and close): his own shots. */
+  clutch: number;
+  /** Presence that rattles the other player when the game is on the line: his opponent's shots. */
+  aura: number;
+}
+
 export type BodyField = keyof Body;
+export type MentalField = keyof Mental;
 export type RatingField = keyof Ratings;
 export type Field = BodyField | RatingField;
 
@@ -67,6 +81,8 @@ export interface Profile {
   sd: Partial<Record<Field, number>>;
   shotMix: ShotMix;
   signatureMoves: ChosenMove[];
+  /** Curated for legends and stars; everyone else is a typical player (TYPICAL_MENTAL). */
+  mental: Mental;
   confidence: Confidence;
   /**
    * The body this player usually faced: the average for his era and position. His ratings were

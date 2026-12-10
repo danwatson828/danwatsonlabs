@@ -47,7 +47,7 @@ Era badges label each player card and work as a search filter. They follow real 
 
    Each pick shows a card with the caricature, team, best seasons and position (era badges and data-confidence chips were dropped: testers didn't care). A toggle on each card picks **Peak** (best three seasons, the default) or **Career**.
 
-2. **Tale of the tape.** The two caricatures side by side, drawn to the players' real proportions in their team's colors and numbers, with the measurements under them. Under the body rows (size, speed, agility, bounce, strength, handle) come the game skills the engine plays with: finishing, midrange, three, 1-on-1, ball security, rebounding, defense and rim protection, each a percentile of the player's own era from box scores. This is the eye-catching visual, right under the header.
+2. **Tale of the tape.** The two caricatures side by side, drawn to the players' real proportions in their team's colors and numbers, with the measurements under them. Under the body rows (size, speed, agility, bounce, strength, handle) come the game skills the engine plays with: finishing, midrange, three, 1-on-1, ball security, rebounding, defense and rim protection, each a percentile of the player's own era from box scores. Last come the intangibles, competitiveness, clutch and aura (0–100, 50 is a typical player), with a line on each player in plain words. This is the eye-catching visual, right under the header.
 3. **Warm-up.** While the engine works, the players get ready, and each step is a real stage of the work with a real progress bar:
    - **Lacing up:** loading both profiles.
    - **Stretching:** playing 10,000 games for the win probability.
@@ -162,6 +162,7 @@ Era badges label each player card and work as a search filter. They follow real 
 - [ADR-010](../adr/010-gameto11-game-rules.md): the game rules and what counts as a possession.
 - [ADR-011](../adr/011-gameto11-names-likeness-teams.md): names, likeness and teams (the decision above).
 - [ADR-012](../adr/012-gameto11-share-links-and-versions.md): links recreate games, and old links replay on the current model.
+- [ADR-013](../adr/013-gameto11-intangibles.md): curated competitiveness, clutch and aura for legends and stars.
 
 ## Decided (2026-12-08)
 

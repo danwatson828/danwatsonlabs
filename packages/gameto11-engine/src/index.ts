@@ -1,5 +1,6 @@
 export * from "./types";
-export { MODEL_VERSION, PARAMS, RULES } from "./params";
+export { MODEL_VERSION, PARAMS, RULES, TYPICAL_MENTAL } from "./params";
+export { lift, mentalShift, onTheLine, type Lift } from "./mental";
 export { gameSeed, hashString, matchupSeed } from "./random";
 export {
   LEVELS,

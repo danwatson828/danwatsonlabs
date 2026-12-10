@@ -4,10 +4,10 @@
  * bumps MODEL_VERSION's minor number (ADR-012). Units: logits unless noted; athletic ratings
  * 0-100; sizes in inches and pounds.
  */
-import type { ChosenMove, Level, Move, Rules } from "./types";
+import type { ChosenMove, Level, Mental, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.5.0";
+export const MODEL_VERSION = "0.6.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -163,6 +163,26 @@ export const PARAMS = {
    * "super stars should always win some games"). Judgment, set with C8. */
   form: { sd: 0.6 },
 
+  /**
+   * The mental ratings (ADR-013), in logits on a make chance for a rating of 100; a rating of 50
+   * moves nothing, and lower ratings move the other way. Judgment, set with C10-C12 (model spec, section 6).
+   */
+  mental: {
+    /** Trailing by `deficitCap` or more: his own shots lift ... */
+    fightOffense: 0.3,
+    /** ... and so does his defense, against the leader's. Most 11-0 games are runs where the
+     * loser never gets the ball back, so this is the half that stops them. */
+    fightDefense: 0.6,
+    deficitCap: 4,
+    /** When the game is on the line: the shooter's clutch ... */
+    clutch: 0.35,
+    /** ... and the defender's aura, against the shooter. */
+    aura: 0.25,
+    /** On the line: the leader has at least `late` points and the margin is `close` or less. */
+    late: 8,
+    close: 2,
+  },
+
   rebound: {
     /** Offensive rebound chance after a miss, by the missed move; blocked shots use `blocked`. */
     base: byMove({
@@ -182,6 +202,9 @@ export const PARAMS = {
     putback: 0.6,
   },
 } as const;
+
+/** A typical NBA player: what everyone without curated mental ratings gets. */
+export const TYPICAL_MENTAL: Mental = { competitiveness: 50, clutch: 50, aura: 50 };
 
 /** Moves whose misses come off at the rim, so an offensive rebound can be put back. */
 export const RIM_MOVES: ReadonlySet<Move> = new Set<Move>(["drive", "post", "putback"]);

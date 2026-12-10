@@ -16,6 +16,7 @@ import shaqJson from "../../../data/gameto11/players/shaq.json";
 import wiltJson from "../../../data/gameto11/players/wilt.json";
 import scalabrineJson from "../../../data/gameto11/players/scalabrine.json";
 import tatumJson from "../../../data/gameto11/players/jayson-tatum.json";
+import garnettJson from "../../../data/gameto11/players/kevin-garnett.json";
 import { fromExport, type ExportedProfile } from "./exported";
 import type { Window } from "./types";
 import { winProbability } from "./winprob";
@@ -116,6 +117,32 @@ describe("C8: matchups people know", () => {
         if (under < worst[1]) worst = [`${stars[i]} vs ${stars[j]}`, under];
       }
     expect(worst[1], worst[0]).toBeGreaterThan(1 / 6);
+  });
+});
+
+// Review of 0.5.0: "LeBron should beat KG, but probably never 11-0 cuz he's too competitive."
+describe("C12: real mental ratings (ADR-013)", () => {
+  const kg = garnettJson as unknown as ExportedProfile;
+  const plain = (p: ExportedProfile): ExportedProfile => ({ ...p, mental: undefined });
+  const lebron = load("lebron");
+  const run = (a: ExportedProfile, b: ExportedProfile) =>
+    winProbability(fromExport(a, "peak"), fromExport(b, "peak"), { games: 10_000, seed: 12 });
+
+  it("every featured player is rated, and the file's notes come along", () => {
+    for (const s of [...FEATURED, "scalabrine"]) {
+      const m = load(s).mental;
+      expect(m, s).toBeDefined();
+      expect(m!.note, s).toBeTruthy();
+    }
+    expect(kg.mental!.competitiveness).toBeGreaterThan(95);
+  });
+
+  it("LeBron beats KG, but almost never 11-0", () => {
+    const before = run(plain(lebron), plain(kg));
+    const after = run(lebron, kg);
+    expect(after.pA).toBeGreaterThan(0.6);
+    expect(after.shutouts[0]).toBeLessThan(0.025);
+    expect(after.shutouts[0]).toBeLessThan(before.shutouts[0] / 2);
   });
 });
 

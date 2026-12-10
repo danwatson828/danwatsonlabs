@@ -1,5 +1,6 @@
 /** Tale of the tape: both players drawn to the same scale, measurements underneath. */
 import type { AnimationEvent } from "react";
+import type { MentalField } from "@dwl/gameto11-engine";
 import type { Kit } from "@/lib/colors";
 import type { Look } from "@/lib/looks";
 import { feetInches } from "@/lib/format";
@@ -39,9 +40,25 @@ const BODY: Row[] = [
 /** Game skills from box scores, as a percentile of the player&apos;s own era. */
 const GAME: Row[] = SKILLS.map((s) => ({ label: s.label, get: (p) => skill(p, s), show: score }));
 
-const GROUPS: { title: string; rows: Row[] }[] = [
+/**
+ * What box scores can't see (ADR-013): judged from each player's career and what's been written
+ * about him. A player nobody rated plays as a typical one, 50, and shows as an estimate.
+ */
+const mind =
+  (k: MentalField) =>
+  (p: Pick): { v: number; src: string } =>
+    p.profile.mental ? { v: p.profile.mental[k], src: "curated" } : { v: 50, src: "default" };
+
+const INTANGIBLES: Row[] = [
+  { label: "Competitiveness", get: mind("competitiveness"), show: score },
+  { label: "Clutch", get: mind("clutch"), show: score },
+  { label: "Aura", get: mind("aura"), show: score },
+];
+
+const GROUPS: { title: string; rows: Row[]; notes?: boolean }[] = [
   { title: "Body", rows: BODY },
   { title: "Game skills", rows: GAME },
+  { title: "Intangibles", rows: INTANGIBLES, notes: true },
 ];
 
 /** A number nobody can measure: a lucky shamrock that sways, in place of the number. */
@@ -140,7 +157,9 @@ export function TaleOfTape({
   const ub = mystery(b);
   // Each row of the table, headers included, in order: the nth comes up n steps in.
   let n = 0;
-  const last = GROUPS.reduce((k, g) => k + g.rows.length + 1, 0) - 1;
+  const notes = [a, b].filter((p) => p.profile.mental?.note);
+  const last =
+    GROUPS.reduce((k, g) => k + g.rows.length + 1 + (g.notes && notes.length ? 1 : 0), 0) - 1;
   const row = (base: string) => {
     const i = n++;
     if (reveal === undefined) return { className: base };
@@ -254,8 +273,8 @@ export function TaleOfTape({
       </svg>
       <table className="w-full border-t-2 border-ink text-sm">
         <caption className="sr-only">
-          Body measurements, athletic ratings from 0 to 100 on one all-time scale, and game skills
-          as a percentile of the player&apos;s own era.
+          Body measurements, athletic ratings from 0 to 100 on one all-time scale, game skills as a
+          percentile of the player&apos;s own era, and intangibles from 0 to 100.
         </caption>
         <thead>
           <tr className="font-display text-label tracking-wide text-ink">
@@ -315,14 +334,30 @@ export function TaleOfTape({
                 </tr>
               );
             })}
+            {g.notes && notes.length > 0 && (
+              <tr {...row("border-t border-line")}>
+                <td colSpan={3} className="space-y-1 px-3 py-2 text-xs text-body">
+                  {[a, b].map((p, i) =>
+                    p.profile.mental?.note ? (
+                      <p key={i}>
+                        <span className="font-bold text-ink">{i === 0 ? names.a : names.b}:</span>{" "}
+                        {p.profile.mental.note}
+                      </p>
+                    ) : null,
+                  )}
+                </td>
+              </tr>
+            )}
           </tbody>
         ))}
       </table>
       <p className="border-t border-line px-3 py-2 text-xs text-muted-foreground">
         Speed, agility, bounce, strength and handle: 0 to 100 on one all-time scale, scouted for
         featured players and estimated from size and stats for the rest. Game skills come from box
-        scores, as a percentile of players in his own seasons: 50 is average. Bigger isn&apos;t
-        always better: the game decides.
+        scores, as a percentile of players in his own seasons: 50 is average. Intangibles: 0 to 100,
+        judged from his career and what&apos;s been written about him, where 50 is a typical player;
+        they count when he&apos;s behind and when the game is on the line. Bigger isn&apos;t always
+        better: the game decides.
       </p>
     </section>
   );
