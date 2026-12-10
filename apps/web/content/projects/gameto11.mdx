@@ -46,6 +46,19 @@ Every check runs in CI:
 
 The full results, before and after, are in the [eval write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-v0.md).
 
+### Checked against what it never saw
+
+Those checks are targets I tuned toward, so passing them proves less than it seems. These checks use outcomes the model never saw:
+
+- **It finds the Hall of Fame without being told.** Rank every player by his chance of beating a typical player of his era: a random Hall of Famer outranks a random non-member 88% of the time (AUC 0.88). Box-score value does a little better, at 92%. The Hall rewards passing and titles, and 1-on-1 doesn't. Before 1974, where box scores are thinnest, the sim matches it.
+- **Similar players get similar results.** Each player's five nearest neighbors are found by era-adjusted ratings and size: Hakeem's include Anthony Davis and Kareem, and Curry's include Kyrie and Ray Allen. A player's strength tracks his neighbors' (rank correlation 0.89).
+- **No style wins by itself.** Four player types come out of clustering. Random pairs make shooters look like they beat rim-running bigs 70% of the time. Matched on strength, every style matchup lands between 47% and 53%: the 70% was quality, not style.
+- **The ranges are honest.** I hid 1983–90 stats, filled them in from a model fit on later years, and checked: the truth landed inside the stated range 67–81% of the time, against a target of 68%.
+
+Two learned models now feed the data. Missing old-era stats come from a regression corrected by nearest neighbors and boosted trees, which cuts the error 2–12% without pulling legends like Bill Russell toward average. A classifier trained on the database's own position labels flagged the ones it was sure were wrong. It confirmed 39 of the 100 I'd already fixed and found 8 more, including a 7'3" "forward."
+
+One finding I kept rather than hid: real game-to-game shooting form is about a quarter of what the game uses. The rest is a design choice, so every star can lose. Details: [validation write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-validation.md).
+
 ## What I'd do next
 
 - Credit shot creation. In 1-on-1 every shot is self-created, and the model rates high-usage scorers like Tatum on efficiency alone.

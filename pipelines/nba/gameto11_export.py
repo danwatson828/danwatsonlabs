@@ -14,10 +14,10 @@ How ratings are built:
 - Each rate stat gets a z-score against that season's peers (500+ minutes, or 40+ games where
   minutes weren't recorded), computed only over games where the stat was recorded. A missing
   value is never read as zero. Per-36 rates where minutes were recorded, per game otherwise.
-- Stats with gaps are blended with a ridge-regression estimate from what every era recorded
-  (points, FT%, size, position, and rebounds and assists where recorded):
-  z = w × measured + (1 − w) × imputed, w = n / (n + k). The regression's 5-fold held-out error,
-  grouped by player, is the imputed part's uncertainty.
+- Stats with gaps are blended with an estimate from what every era recorded (points, FT%,
+  size, position, and rebounds and assists where recorded): ridge, corrected by nearest
+  neighbors and boosted trees. z = w × measured + (1 − w) × imputed, w = n / (n + k). The
+  model's 5-fold held-out error, grouped by player, is the imputed part's uncertainty.
 - Two windows: peak (best three consecutive qualifying seasons by era-relative Game Score) and
   career (every qualifying season), each weighted by minutes, or games where minutes are thin.
 - Bodies are absolute. Wingspan, reach and athletic ratings are curated for featured players
@@ -281,19 +281,87 @@ def features(s: dict, rich: bool, target: str = "") -> list[float]:
     return base
 
 
+IMPUTE_FROM = 1983  # the first season every target is recorded
+
+
+def imputation_models() -> dict:
+    """The models behind the imputer (ADR-016): nearest neighbors copies similar
+    player-seasons, boosted trees find interactions. Both learn what ridge gets wrong."""
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    from sklearn.neighbors import KNeighborsRegressor
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    return {
+        "knn": make_pipeline(StandardScaler(), KNeighborsRegressor(30, weights="distance")),
+        "trees": HistGradientBoostingRegressor(
+            max_iter=200, learning_rate=0.05, early_stopping=False, random_state=0
+        ),
+    }
+
+
+@dataclass
+class ResidualModel:
+    """Ridge, plus the average of nearest neighbors and boosted trees fitted to ridge's
+    residuals. Neighbors and trees can't predict past the most extreme player they trained on,
+    so on their own they pull legends toward the middle; on residuals they only correct the
+    line. And only where there's data to correct it with: the correction fades out as a
+    player-season's distance to its 30 nearest training neighbors goes from the training
+    rows' 90th percentile to their 99th. Russell and Wilt sit past it, so they keep the line
+    (ADR-016)."""
+
+    linear: object = None
+    correctors: list = field(default_factory=list)
+    trusted: float = 0.0  # mean neighbor distance up to which the correction counts in full
+    untrusted: float = 0.0  # ... and past which it doesn't count at all
+
+    def fit(self, x, y) -> ResidualModel:
+        import numpy as np
+        from sklearn.linear_model import Ridge
+
+        self.linear = Ridge(alpha=1.0).fit(x, y)
+        r = y - self.linear.predict(x)
+        self.correctors = [m.fit(x, r) for m in imputation_models().values()]
+        own = self.neighbor_distance(x, extra=1)  # each row's first neighbor is itself
+        self.trusted, self.untrusted = (float(v) for v in np.percentile(own, [90, 99]))
+        return self
+
+    def neighbor_distance(self, x, extra: int = 0):
+        scaler, knn = self.correctors[0][0], self.correctors[0][1]
+        d, _ = knn.kneighbors(scaler.transform(x), n_neighbors=knn.n_neighbors + extra)
+        return d[:, extra:].mean(axis=1)
+
+    def trust(self, x):
+        import numpy as np
+
+        d = self.neighbor_distance(x)
+        return np.clip((self.untrusted - d) / (self.untrusted - self.trusted), 0.0, 1.0)
+
+    def predict(self, x):
+        fix = sum(m.predict(x) for m in self.correctors) / len(self.correctors)
+        return self.linear.predict(x) + self.trust(x) * fix
+
+
+def ensemble_fit(x, y) -> ResidualModel:
+    return ResidualModel().fit(x, y)
+
+
 @dataclass
 class Imputer:
-    """Ridge regressions predicting each target's z from what every era recorded."""
+    """Predicts each target's z from what every era recorded: ridge, corrected by nearest
+    neighbors and boosted trees (ResidualModel). Its held-out error, from 5 folds grouped by
+    player, is the imputed value's sd. A season the models trained on gets its
+    out-of-fold prediction, so the prior that shrinks a measured value never saw that value."""
 
     models: dict = field(default_factory=dict)
     errors: dict = field(default_factory=dict)
+    oof: dict = field(default_factory=dict)
 
-    def fit(self, seasons: list[dict]) -> Imputer:
+    def fit(self, seasons: list[dict], years: tuple[int, int] = (IMPUTE_FROM, 9999)) -> Imputer:
         import numpy as np
-        from sklearn.linear_model import Ridge
         from sklearn.model_selection import GroupKFold
 
-        train = [s for s in seasons if s["season"] >= 1983 and is_peer(s)]
+        train = [s for s in seasons if years[0] <= s["season"] <= years[1] and is_peer(s)]
         for target in TARGETS:
             rows = [s for s in train if target in s["z"]]
             if len(rows) < 50:
@@ -302,22 +370,36 @@ class Imputer:
                 x = np.array([features(s, rich, target) for s in rows])
                 y = np.array([s["z"][target] for s in rows])
                 groups = np.array([s["player_id"] for s in rows])
-                folds = GroupKFold(n_splits=5)
-                err = []
-                for tr, te in folds.split(x, y, groups):
-                    m = Ridge(alpha=1.0).fit(x[tr], y[tr])
-                    err.extend((m.predict(x[te]) - y[te]).tolist())
-                self.models[(target, rich)] = Ridge(alpha=1.0).fit(x, y)
-                self.errors[(target, rich)] = float(np.sqrt(np.mean(np.square(err))))
+                pred = np.zeros(len(y))
+                for tr, te in GroupKFold(n_splits=5).split(x, y, groups):
+                    pred[te] = ensemble_fit(x[tr], y[tr]).predict(x[te])
+                key = (target, rich)
+                self.models[key] = ensemble_fit(x, y)
+                self.errors[key] = float(np.sqrt(np.mean(np.square(pred - y))))
+                self.oof[key] = {id(s): float(p) for s, p in zip(rows, pred, strict=True)}
         return self
+
+    def impute_all(self, seasons: list[dict]) -> None:
+        """Predict every season at once (one call per model, not one per season)."""
+        import numpy as np
+
+        for key, model in self.models.items():
+            target, rich = key
+            todo = [s for s in seasons if id(s) not in self.oof[key]]
+            if not todo:
+                continue
+            pred = model.predict(np.array([features(s, rich, target) for s in todo]))
+            self.oof[key].update({id(s): float(p) for s, p in zip(todo, pred, strict=True)})
 
     def predict(self, s: dict, target: str) -> tuple[float, float]:
         rich = s.get("rich", False)
         key = (target, rich) if (target, rich) in self.models else (target, False)
         if key not in self.models:
             return (0.0, 1.0)
-        m = self.models[key]
-        return (float(m.predict([features(s, key[1], target)])[0]), self.errors[key])
+        z = self.oof[key].get(id(s))
+        if z is None:
+            z = float(self.models[key].predict([features(s, key[1], target)])[0])
+        return (z, self.errors[key])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -495,6 +577,55 @@ def infer_position(position: str | None, height: float) -> str:
     if (position.startswith("G") and height >= 81) or (position.startswith("C") and height <= 76):
         return by_height
     return position
+
+
+RATING_NAMES = (
+    "finishing",
+    "midrange",
+    "three",
+    "creation",
+    "ballSecurity",
+    "offReb",
+    "defReb",
+    "hands",
+    "rimProtection",
+    "onBallDefense",
+    "foulDraw",
+    "foulProne",
+)
+POSITION_FLAG = 0.05  # below this, the classifier is sure the database's label is wrong
+
+
+def position_flags(
+    profiles: list[dict], labels: list[str | None]
+) -> list[tuple[float, str] | None]:
+    """Confident learning (ADR-016): a classifier trained on the database's own labels (G, F or
+    C) from each player's peak ratings, height and weight, with 5-fold out-of-fold
+    probabilities, so no player votes on his own label. Per player: the probability it gives
+    his label, and its own pick. Catches what the height rule can't, like a 6'5" "center"."""
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedKFold, cross_val_predict
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    keep = [i for i, label in enumerate(labels) if label]
+    x = np.array(
+        [
+            [profiles[i]["peak"]["ratings"][r]["z"] for r in RATING_NAMES]
+            + [profiles[i]["body"]["heightIn"]["v"], profiles[i]["body"]["weightLb"]["v"]]
+            for i in keep
+        ]
+    )
+    y = np.array([labels[i][0] for i in keep])
+    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+    folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+    proba = cross_val_predict(model, x, y, cv=folds, method="predict_proba")
+    classes = sorted(set(y))
+    out: list[tuple[float, str] | None] = [None] * len(labels)
+    for row, i in enumerate(keep):
+        out[i] = (float(proba[row, classes.index(y[row])]), classes[int(proba[row].argmax())])
+    return out
 
 
 def wingspan_gap(position: str) -> float:
@@ -704,8 +835,9 @@ def build_profile(
     fit_r: float,
     season_max_games: dict[int, int],
     teams: list[dict],
+    position: str | None = None,
 ) -> dict:
-    position = infer_position(p["position"], p["height"])
+    position = position or infer_position(p["position"], p["height"])
     q = qualifying(seasons, season_max_games)
     career_z = {
         stat: sum(s["z"][stat] * weight(s) for s in q if stat in s["z"])
@@ -1046,15 +1178,9 @@ def fill_bios(rows: list[dict]) -> dict[int, dict]:
     return out
 
 
-def export(
-    con,
-    out_dir: Path,
-    snapshot_hash: str,
-    as_of: str,
-    curated: dict[str, dict] | None = None,
-    teams: list[dict] | None = None,
-    mental: dict[str, dict] | None = None,
-) -> dict:
+def load_seasons(con) -> tuple[list[dict], dict[int, dict], float]:
+    """Every player-season with its era-relative z-scores, the players' bios, and how well FT%
+    predicts 3P% (for players before the line)."""
     cur = con.execute(season_query())
     cols = [d[0] for d in cur.description]
     seasons = [normalize_season(dict(zip(cols, r, strict=True))) for r in cur.fetchall()]
@@ -1070,7 +1196,21 @@ def export(
     prepare(seasons, bios)
     add_context_z(seasons)
     _, _, fit_r = add_z_scores(seasons)
+    return seasons, bios, fit_r
+
+
+def export(
+    con,
+    out_dir: Path,
+    snapshot_hash: str,
+    as_of: str,
+    curated: dict[str, dict] | None = None,
+    teams: list[dict] | None = None,
+    mental: dict[str, dict] | None = None,
+) -> dict:
+    seasons, bios, fit_r = load_seasons(con)
     imputer = Imputer().fit(seasons)
+    imputer.impute_all(seasons)
 
     teams_by: dict[int, dict[int, Counter]] = defaultdict(lambda: defaultdict(Counter))
     for pid, season, franchise, games in con.execute(TEAM_QUERY).fetchall():
@@ -1096,8 +1236,9 @@ def export(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "players").mkdir(exist_ok=True)
-    profiles = []
-    for p in sorted(players, key=lambda p: slugs[p["player_id"]]):
+    ordered = sorted(players, key=lambda p: slugs[p["player_id"]])
+
+    def build(p: dict, position: str | None = None) -> dict:
         prof = build_profile(
             p,
             by_player[p["player_id"]],
@@ -1108,12 +1249,23 @@ def export(
             fit_r,
             season_max,
             teams,
+            position,
         )
         m = mental.get(prof["slug"])
         if m:
             prof["mental"] = {k: v for k, v in m.items() if not k.startswith("_")}
         prof["asOf"] = as_of
-        profiles.append(prof)
+        return prof
+
+    profiles = [build(p) for p in ordered]
+    # A label the height rule kept but the position classifier is sure is wrong gets the
+    # classifier's pick: the player's body and shot mix follow his position.
+    labels = [p["position"] for p in ordered]
+    flags = position_flags(profiles, labels) if len(profiles) >= 50 else [None] * len(profiles)
+    for i, (p, flag) in enumerate(zip(ordered, flags, strict=True)):
+        kept = profiles[i]["position"] == p["position"]
+        if flag and kept and flag[0] < POSITION_FLAG and not curated.get(p["name"]):
+            profiles[i] = build(p, flag[1])
     opponents = usual_opponents(profiles)
     fields = league_bodies(profiles)
     legends = read_legends()
