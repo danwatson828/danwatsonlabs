@@ -90,6 +90,11 @@ export interface Profile {
    * (model spec, section 5).
    */
   opponent: Body;
+  /**
+   * The average body in his era across every position. Blocks, rebounds and finishes at the rim
+   * were earned against the whole defense, so those edges are measured from it (ADR-015).
+   */
+  field: Body;
 }
 
 export type Tag =

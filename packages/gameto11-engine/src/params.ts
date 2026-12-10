@@ -7,7 +7,7 @@
 import type { ChosenMove, Level, Mental, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.7.0";
+export const MODEL_VERSION = "0.8.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -77,7 +77,8 @@ export const PARAMS = {
     sag: 0.3,
     threatCap: 2,
     onBallDefense: 0.25,
-    /** Per inch of the defender's reach edge. */
+    /** Per inch of the defender's reach edge. Kept in 0.8.0 when the other height weights were
+     * cut: lower fails C2 (simulated shooting stops ranking like real shooting). */
     reach: 0.03,
     /** Cut points so an average pair is smothered 20% and open 30% of the time. */
     cutSmothered: Math.log(0.2 / 0.8),
@@ -135,22 +136,27 @@ export const PARAMS = {
      * just not have been asked. C2 reads shooting before this step, as C1-C5 do before form.
      * Judgment (0.7.0, ADR-014). */
     selfCreation: 0.22,
-    /** Per inch the defender gets higher than the ones the shooter usually faced, at the rim. */
-    rimLeap: 0.02,
+    /** Per inch the defender gets higher than the ones the shooter usually faced, at the rim.
+     * Judgment, halved in 0.8.0 (review: "we're giving too much weight to height"): real
+     * defenses hunt bigs on switches, because they don't stop guards one-on-one. */
+    rimLeap: 0.01,
     /** Post-ups: per inch, per 10 lb and per 10 points of strength the defender gives up to the
-     * ones the shooter usually faced. Judgment, halved in 0.4.0: no box score measures them. */
+     * ones the shooter usually faced. Judgment, halved in 0.4.0: no box score measures them.
+     * Weight and strength doubled back in 0.8.0 while height was cut elsewhere: a post-up is
+     * power more than length (C8, Shaq). */
     postHeight: 0.03,
-    postWeight: 0.05,
-    postStrength: 0.05,
-    /** Per inch of the defender's reach edge. */
+    postWeight: 0.1,
+    postStrength: 0.1,
+    /** Per inch of the defender's reach edge, on the shot. Judgment, halved in 0.8.0 with
+     * `rimLeap`. */
     reach: byMove({
       drive: 0,
       post: 0,
       putback: 0,
-      floater: 0.02,
-      pullup: 0.01,
-      three: 0.01,
-      fadeaway: 0.005,
+      floater: 0.01,
+      pullup: 0.005,
+      three: 0.005,
+      fadeaway: 0.0025,
     }),
   },
 
@@ -214,7 +220,9 @@ export const PARAMS = {
      * 0.7.0: real rebound rates are partly role (guards are told to get back, bigs to crash),
      * and 1-on-1 has no roles. Size still counts through `leap`. */
     skill: 0.2,
-    /** Per inch of the offense's leap edge. */
+    /** Per inch of the offense's leap edge, measured from the whole league since 0.8.0
+     * (`field`): rebound rates were earned against everyone, so a center's height was in his
+     * rating once and in the edge again. */
     leap: 0.04,
     /** A miss at the rim that the offense rebounds becomes a putback this often. */
     putback: 0.6,

@@ -36,6 +36,8 @@ export interface ExportedWindow {
   ratings: Record<RatingField, Rating>;
   /** The average body for this window's era and the player's position: his usual opponent. */
   opponent: Body;
+  /** The average body for this window's era, every position. */
+  field: Body;
   coverage: Record<string, number>;
   confidence: Confidence;
 }
@@ -124,5 +126,6 @@ export function fromExport(p: ExportedProfile, window: Window): Profile {
       : { ...TYPICAL_MENTAL },
     confidence: w.confidence,
     opponent: { ...w.opponent },
+    field: { ...w.field },
   };
 }

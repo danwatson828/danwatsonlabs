@@ -60,10 +60,11 @@ export const AVERAGE_RATINGS: Ratings = {
 export const WING_MIX: ShotMix = { rim: 0.3, post: 0.08, floater: 0.07, mid: 0.35, three: 0.2 };
 
 export interface ProfileOverrides extends Partial<
-  Omit<Profile, "body" | "ratings" | "shotMix" | "opponent" | "mental">
+  Omit<Profile, "body" | "ratings" | "shotMix" | "opponent" | "field" | "mental">
 > {
   body?: Partial<Body>;
   opponent?: Partial<Body>;
+  field?: Partial<Body>;
   ratings?: Partial<Ratings>;
   shotMix?: Partial<ShotMix>;
   mental?: Partial<Mental>;
@@ -83,6 +84,7 @@ export function makeProfile(o: ProfileOverrides = {}): Profile {
     mental: { ...TYPICAL_MENTAL, ...o.mental },
     confidence: o.confidence ?? "solid",
     opponent: { ...AVERAGE_BODY, ...o.opponent },
+    field: { ...AVERAGE_BODY, ...o.field },
   };
 }
 
