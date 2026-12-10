@@ -482,9 +482,19 @@ def era_for(season: int) -> str:
 
 
 def infer_position(position: str | None, height: float) -> str:
-    if position:
-        return position
-    return "G" if height <= 76 else "C" if height >= 82 else "F"
+    """The database's position, unless it's missing or the height contradicts it.
+
+    The database lists some big men as guards: Dikembe Mutombo (7'2"), Vlade Divac and Kevin
+    Garnett among 100 players in the export. A guard's label put them up against guards'
+    bodies in every matchup edge (model spec, section 5). A guard 6'9" or taller, or a center
+    6'4" or shorter, goes by height instead.
+    """
+    by_height = "G" if height <= 76 else "C" if height >= 82 else "F"
+    if not position:
+        return by_height
+    if (position.startswith("G") and height >= 81) or (position.startswith("C") and height <= 76):
+        return by_height
+    return position
 
 
 def wingspan_gap(position: str) -> float:

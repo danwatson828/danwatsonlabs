@@ -147,6 +147,11 @@ def test_slugs_add_the_debut_season_on_a_clash():
 def test_small_helpers():
     assert infer_position(None, 74) == "G" and infer_position(None, 84) == "C"
     assert infer_position("F-C", 74) == "F-C"
+    # The database lists some big men as guards: height wins when it contradicts the label.
+    assert infer_position("G", 86) == "C"  # Dikembe Mutombo
+    assert infer_position("G", 81) == "F"
+    assert infer_position("G-F", 80) == "G-F"
+    assert infer_position("C", 75) == "G"
     assert era_for(1950) == "before-the-shot-clock" and era_for(1990) == "three-point-line"
     assert 100 < estimated_reach(78, 82) < 108
     mix = pin_three({"rim": 0.3, "post": 0.1, "floater": 0.1, "mid": 0.3, "three": 0.2}, 0.4)

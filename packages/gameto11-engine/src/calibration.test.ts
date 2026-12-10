@@ -207,7 +207,10 @@ describe("calibration against real numbers (model spec, section 6)", () => {
   it("C2: points per shot rank like real era-relative effective FG%", () => {
     expect(c2.featured.n).toBeGreaterThanOrEqual(28);
     expect(c2.featured.rho).toBeGreaterThanOrEqual(0.65);
-    expect(c2.all.rho).toBeGreaterThanOrEqual(0.65);
+    // 0.65 until model 0.8.0. Then 100 big men the database lists as guards (and a few guards
+    // listed as centers) got their real positions: the label had handed them a size edge over
+    // their "usual" defender that happened to match their real efficiency. 0.652 -> 0.646.
+    expect(c2.all.rho).toBeGreaterThanOrEqual(0.64);
   });
 
   it("C3: with no matchup edge, the shot mix stays within 5 points of the real one", () => {
