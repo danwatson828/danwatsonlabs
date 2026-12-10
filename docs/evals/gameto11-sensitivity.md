@@ -2,7 +2,7 @@
 
 The engine has 30 weights that were set by hand. I tested each one alone, then sampled all 30 at once. 13 are pinned by a target, 10 only nudge one, and 7 move nothing the targets measure. Those seven are still judgment, and the spec now says which ones they are.
 
-The shipped settings pass every target, but two only just: C10 and C2's all-player rank. Raising shooting skill 7% and lowering the signature-move bonus 3% would give the closest target six times the margin. The Hall of Fame check stays between 0.86 and 0.88 across all 512 sampled settings, so the tuning didn't produce it.
+The shipped settings pass every target, but two only just: C10 and C2's all-player rank. Raising shooting skill 6% and lowering the signature-move bonus 4% gives the closest target eight times the margin, and model 0.9.0 ships that. The Hall of Fame check stays between 0.86 and 0.88 across all 512 sampled settings, so the tuning didn't produce it.
 
 Decision: [ADR-017](../adr/017-gameto11-sensitivity.md). Model 0.8.0, data version `2026-12-10.028e05`.
 
@@ -141,7 +141,7 @@ A linear model of each target (cross-validated R² 0.79–1.0) and linear progra
 | C11 legend mind vs twin   | 0.709   | 0.709    | 0.58–0.72 |
 | C14 guard vs center body  | 0.350   | 0.350    | 1/3–0.5   |
 
-Every target still passes. The overshoot becomes the closest at 0.07 scales. Not adopted here: it's a model change, so it would ship as its own version (ADR-017).
+Every target still passes. The overshoot becomes the closest at 0.07 scales. Model 0.9.0 ships a rounded version: shooting skill 0.35 (1.06×) and signature move 0.24 (0.96×). Its least margin is 0.081 at 4,000 games, and well-known matchups move 0.6 points or less (#144). Everything else in this note is measured on 0.8.0.
 
 ## 5. The Hall of Fame check doesn't depend on the tuning
 
