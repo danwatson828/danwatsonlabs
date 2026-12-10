@@ -107,6 +107,8 @@ describe("C8: matchups people know", () => {
 
   // Third review: "Super stars should always win some games" (model 0.5.0, game-day form). One
   // in six until 0.7.0; one in seven since, when shot creation made Hakeem harder for Russell.
+  // 1,000 games is ±0.011, so a pair that looks close gets a 10,000-game recount: Russell vs
+  // Hakeem is 0.16 over 20,000 games but drew 0.141 from seed 5's first 1,000 (ADR-016).
   it("every featured player wins at least one game in seven against any other", () => {
     const stars = [...FEATURED, "jayson-tatum"];
     const get = (s: string) =>
@@ -117,7 +119,10 @@ describe("C8: matchups people know", () => {
     let worst: [string, number] = ["", 1];
     for (let i = 0; i < stars.length; i++)
       for (let j = i + 1; j < stars.length; j++) {
-        const p = winProbability(get(stars[i]!), get(stars[j]!), { games: 1_000, seed: 5 }).pA;
+        const a = get(stars[i]!);
+        const b = get(stars[j]!);
+        let p = winProbability(a, b, { games: 1_000, seed: 5 }).pA;
+        if (Math.min(p, 1 - p) < 0.17) p = winProbability(a, b, { games: 10_000, seed: 5 }).pA;
         const under = Math.min(p, 1 - p);
         if (under < worst[1]) worst = [`${stars[i]} vs ${stars[j]}`, under];
       }

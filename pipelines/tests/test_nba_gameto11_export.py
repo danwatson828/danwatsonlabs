@@ -8,6 +8,8 @@ import pytest
 from nba.gameto11_export import (
     MENTAL_SOURCES,
     MOVES,
+    Imputer,
+    ResidualModel,
     assign_slugs,
     award_prior,
     blend_weight,
@@ -16,6 +18,7 @@ from nba.gameto11_export import (
     estimated_athletic,
     estimated_reach,
     export,
+    features,
     infer_position,
     league_bodies,
     peak_window,
@@ -458,3 +461,51 @@ def test_awards_that_did_not_exist_yet_are_not_evidence():
     assert award_prior(0, 0, [1950, 1951]) == 0
     # Without seasons, counts are taken as they are.
     assert award_prior(2, 1) == pytest.approx(0.35 * 2 + 0.8)
+
+
+def test_residual_model_corrects_the_line_where_there_is_data_and_keeps_it_past_the_edge():
+    """ADR-016: neighbors and trees fix ridge's misses inside the data. Far outside it (a
+    Russell or a Wilt) they'd only copy the edge of the data, so the line stands alone."""
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(2000, 2))
+    y = x[:, 0] + np.sin(3 * x[:, 1]) + rng.normal(scale=0.1, size=2000)
+    m = ResidualModel().fit(x, y)
+    inside = np.array([[0.0, 0.5]])
+    assert m.trust(inside)[0] == 1.0
+    assert abs(m.predict(inside)[0] - np.sin(1.5)) < 0.15  # ridge alone says about 0
+    outside = np.array([[9.0, 0.5]])
+    assert m.trust(outside)[0] == 0.0
+    assert m.predict(outside)[0] == pytest.approx(m.linear.predict(outside)[0])
+
+
+def test_imputer_never_shrinks_a_season_toward_a_prior_that_saw_it():
+    """A season the imputer trained on gets its out-of-fold prediction, not its own value."""
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    seasons = []
+    for i in range(300):
+        z = {"pts": float(rng.normal()), "ft_pct": float(rng.normal())}
+        z["blk"] = 0.5 * z["pts"] + float(rng.normal())
+        seasons.append(
+            {
+                "player_id": i,
+                "season": 1990,
+                "position": "F",
+                "height": 79.0,
+                "weight": 220.0,
+                "z": z,
+                "min": 2000,
+                "g_min": 70,
+                "g": 70,
+            }
+        )
+    imp = Imputer().fit(seasons)
+    imp.impute_all(seasons)
+    s = seasons[0]
+    full = imp.models[("blk", False)].predict(np.array([features(s, False, "blk")]))[0]
+    oof, sd = imp.predict(s, "blk")
+    assert oof != pytest.approx(full)
+    assert 0.8 < sd < 1.3  # the noise is 1.0

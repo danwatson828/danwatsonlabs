@@ -14,10 +14,10 @@ How ratings are built:
 - Each rate stat gets a z-score against that season's peers (500+ minutes, or 40+ games where
   minutes weren't recorded), computed only over games where the stat was recorded. A missing
   value is never read as zero. Per-36 rates where minutes were recorded, per game otherwise.
-- Stats with gaps are blended with a ridge-regression estimate from what every era recorded
-  (points, FT%, size, position, and rebounds and assists where recorded):
-  z = w × measured + (1 − w) × imputed, w = n / (n + k). The regression's 5-fold held-out error,
-  grouped by player, is the imputed part's uncertainty.
+- Stats with gaps are blended with an estimate from what every era recorded (points, FT%,
+  size, position, and rebounds and assists where recorded): ridge, corrected by nearest
+  neighbors and boosted trees. z = w × measured + (1 − w) × imputed, w = n / (n + k). The
+  model's 5-fold held-out error, grouped by player, is the imputed part's uncertainty.
 - Two windows: peak (best three consecutive qualifying seasons by era-relative Game Score) and
   career (every qualifying season), each weighted by minutes, or games where minutes are thin.
 - Bodies are absolute. Wingspan, reach and athletic ratings are curated for featured players
@@ -281,19 +281,87 @@ def features(s: dict, rich: bool, target: str = "") -> list[float]:
     return base
 
 
+IMPUTE_FROM = 1983  # the first season every target is recorded
+
+
+def imputation_models() -> dict:
+    """The models behind the imputer (ADR-016): nearest neighbors copies similar
+    player-seasons, boosted trees find interactions. Both learn what ridge gets wrong."""
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    from sklearn.neighbors import KNeighborsRegressor
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    return {
+        "knn": make_pipeline(StandardScaler(), KNeighborsRegressor(30, weights="distance")),
+        "trees": HistGradientBoostingRegressor(
+            max_iter=200, learning_rate=0.05, early_stopping=False, random_state=0
+        ),
+    }
+
+
+@dataclass
+class ResidualModel:
+    """Ridge, plus the average of nearest neighbors and boosted trees fitted to ridge's
+    residuals. Neighbors and trees can't predict past the most extreme player they trained on,
+    so on their own they pull legends toward the middle; on residuals they only correct the
+    line. And only where there's data to correct it with: the correction fades out as a
+    player-season's distance to its 30 nearest training neighbors goes from the training
+    rows' 90th percentile to their 99th. Russell and Wilt sit past it, so they keep the line
+    (ADR-016)."""
+
+    linear: object = None
+    correctors: list = field(default_factory=list)
+    trusted: float = 0.0  # mean neighbor distance up to which the correction counts in full
+    untrusted: float = 0.0  # ... and past which it doesn't count at all
+
+    def fit(self, x, y) -> ResidualModel:
+        import numpy as np
+        from sklearn.linear_model import Ridge
+
+        self.linear = Ridge(alpha=1.0).fit(x, y)
+        r = y - self.linear.predict(x)
+        self.correctors = [m.fit(x, r) for m in imputation_models().values()]
+        own = self.neighbor_distance(x, extra=1)  # each row's first neighbor is itself
+        self.trusted, self.untrusted = (float(v) for v in np.percentile(own, [90, 99]))
+        return self
+
+    def neighbor_distance(self, x, extra: int = 0):
+        scaler, knn = self.correctors[0][0], self.correctors[0][1]
+        d, _ = knn.kneighbors(scaler.transform(x), n_neighbors=knn.n_neighbors + extra)
+        return d[:, extra:].mean(axis=1)
+
+    def trust(self, x):
+        import numpy as np
+
+        d = self.neighbor_distance(x)
+        return np.clip((self.untrusted - d) / (self.untrusted - self.trusted), 0.0, 1.0)
+
+    def predict(self, x):
+        fix = sum(m.predict(x) for m in self.correctors) / len(self.correctors)
+        return self.linear.predict(x) + self.trust(x) * fix
+
+
+def ensemble_fit(x, y) -> ResidualModel:
+    return ResidualModel().fit(x, y)
+
+
 @dataclass
 class Imputer:
-    """Ridge regressions predicting each target's z from what every era recorded."""
+    """Predicts each target's z from what every era recorded: ridge, corrected by nearest
+    neighbors and boosted trees (ResidualModel). Its held-out error, from 5 folds grouped by
+    player, is the imputed value's sd. A season the models trained on gets its
+    out-of-fold prediction, so the prior that shrinks a measured value never saw that value."""
 
     models: dict = field(default_factory=dict)
     errors: dict = field(default_factory=dict)
+    oof: dict = field(default_factory=dict)
 
-    def fit(self, seasons: list[dict]) -> Imputer:
+    def fit(self, seasons: list[dict], years: tuple[int, int] = (IMPUTE_FROM, 9999)) -> Imputer:
         import numpy as np
-        from sklearn.linear_model import Ridge
         from sklearn.model_selection import GroupKFold
 
-        train = [s for s in seasons if s["season"] >= 1983 and is_peer(s)]
+        train = [s for s in seasons if years[0] <= s["season"] <= years[1] and is_peer(s)]
         for target in TARGETS:
             rows = [s for s in train if target in s["z"]]
             if len(rows) < 50:
@@ -302,22 +370,36 @@ class Imputer:
                 x = np.array([features(s, rich, target) for s in rows])
                 y = np.array([s["z"][target] for s in rows])
                 groups = np.array([s["player_id"] for s in rows])
-                folds = GroupKFold(n_splits=5)
-                err = []
-                for tr, te in folds.split(x, y, groups):
-                    m = Ridge(alpha=1.0).fit(x[tr], y[tr])
-                    err.extend((m.predict(x[te]) - y[te]).tolist())
-                self.models[(target, rich)] = Ridge(alpha=1.0).fit(x, y)
-                self.errors[(target, rich)] = float(np.sqrt(np.mean(np.square(err))))
+                pred = np.zeros(len(y))
+                for tr, te in GroupKFold(n_splits=5).split(x, y, groups):
+                    pred[te] = ensemble_fit(x[tr], y[tr]).predict(x[te])
+                key = (target, rich)
+                self.models[key] = ensemble_fit(x, y)
+                self.errors[key] = float(np.sqrt(np.mean(np.square(pred - y))))
+                self.oof[key] = {id(s): float(p) for s, p in zip(rows, pred, strict=True)}
         return self
+
+    def impute_all(self, seasons: list[dict]) -> None:
+        """Predict every season at once (one call per model, not one per season)."""
+        import numpy as np
+
+        for key, model in self.models.items():
+            target, rich = key
+            todo = [s for s in seasons if id(s) not in self.oof[key]]
+            if not todo:
+                continue
+            pred = model.predict(np.array([features(s, rich, target) for s in todo]))
+            self.oof[key].update({id(s): float(p) for s, p in zip(todo, pred, strict=True)})
 
     def predict(self, s: dict, target: str) -> tuple[float, float]:
         rich = s.get("rich", False)
         key = (target, rich) if (target, rich) in self.models else (target, False)
         if key not in self.models:
             return (0.0, 1.0)
-        m = self.models[key]
-        return (float(m.predict([features(s, key[1], target)])[0]), self.errors[key])
+        z = self.oof[key].get(id(s))
+        if z is None:
+            z = float(self.models[key].predict([features(s, key[1], target)])[0])
+        return (z, self.errors[key])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1071,6 +1153,7 @@ def export(
     add_context_z(seasons)
     _, _, fit_r = add_z_scores(seasons)
     imputer = Imputer().fit(seasons)
+    imputer.impute_all(seasons)
 
     teams_by: dict[int, dict[int, Counter]] = defaultdict(lambda: defaultdict(Counter))
     for pid, season, franchise, games in con.execute(TEAM_QUERY).fetchall():
