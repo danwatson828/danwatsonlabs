@@ -482,9 +482,19 @@ def era_for(season: int) -> str:
 
 
 def infer_position(position: str | None, height: float) -> str:
-    if position:
-        return position
-    return "G" if height <= 76 else "C" if height >= 82 else "F"
+    """The database's position, unless it's missing or the height contradicts it.
+
+    The database lists some big men as guards: Dikembe Mutombo (7'2"), Vlade Divac and Kevin
+    Garnett among 100 players in the export. A guard's label put them up against guards'
+    bodies in every matchup edge (model spec, section 5). A guard 6'9" or taller, or a center
+    6'4" or shorter, goes by height instead.
+    """
+    by_height = "G" if height <= 76 else "C" if height >= 82 else "F"
+    if not position:
+        return by_height
+    if (position.startswith("G") and height >= 81) or (position.startswith("C") and height <= 76):
+        return by_height
+    return position
 
 
 def wingspan_gap(position: str) -> float:
@@ -1108,19 +1118,26 @@ def export(
     fields = league_bodies(profiles)
     legends = read_legends()
     index = []
+    # The data version covers what's exported, not only the snapshot: a curated rating or an
+    # export fix changes games too, and a share link must say so (ADR-012).
+    texts = {}
     for prof in profiles:
         for window in ("peak", "career"):
             prof[window]["opponent"] = opponents[(prof[window]["era"], prof["position"][0])]
             prof[window]["field"] = fields[prof[window]["era"]]
-        (out_dir / "players" / f"{prof['slug']}.json").write_text(
-            json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
-        )
+        texts[prof["slug"]] = json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
+        (out_dir / "players" / f"{prof['slug']}.json").write_text(texts[prof["slug"]])
         index.append(index_entry(prof, legends))
+    data_hash = hashlib.sha256(snapshot_hash.encode())
+    for slug in sorted(texts):
+        data_hash.update(texts[slug].encode())
+    digest = data_hash.hexdigest()
     meta = {
         "asOf": as_of,
         "source": SOURCE,
         "snapshotSha256": snapshot_hash,
-        "dataVersion": f"{as_of}.{snapshot_hash[:6]}",
+        "dataSha256": digest,
+        "dataVersion": f"{as_of}.{digest[:6]}",
         "players": len(index),
         "imputationError": {
             f"{t}{'+reb' if rich else ''}": round(e, 3)

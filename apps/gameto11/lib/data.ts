@@ -6,6 +6,8 @@ export interface IndexFile {
   asOf: string;
   source: string;
   snapshotSha256: string;
+  /** Covers everything exported, hand-kept ratings included: the share link's data hash. */
+  dataSha256: string;
   dataVersion: string;
   players: number;
   index: IndexEntry[];

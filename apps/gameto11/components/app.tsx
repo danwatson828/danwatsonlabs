@@ -91,7 +91,7 @@ export function App() {
   /** The seed from a shared link, played once both players load. */
   const seedRef = useRef<number>(0);
 
-  const version = index ? linkVersion(MODEL_VERSION, index.snapshotSha256) : "";
+  const version = index ? linkVersion(MODEL_VERSION, index.dataSha256) : "";
   const { a, b } = picks;
   const names = useMemo(
     () =>
@@ -154,7 +154,7 @@ export function App() {
         if (
           link.a &&
           link.b &&
-          versionStatus(link.v, linkVersion(MODEL_VERSION, idx.snapshotSha256)) === "older"
+          versionStatus(link.v, linkVersion(MODEL_VERSION, idx.dataSha256)) === "older"
         )
           notes.push(
             "This link is from an older version of the model or data, so the replay may differ from the original.",

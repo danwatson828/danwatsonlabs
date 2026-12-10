@@ -64,3 +64,23 @@ Variants that failed: reach in separation at 0.015–0.02 (C2 at 0.648–0.650, 
 ## Calibration
 
 All targets pass: C1–C14. C8 Shaq beats Tatum 68% (65–80%). C13 SGA beats Towns 58% (52–65%).
+
+## Follow-up: LeBron vs Garnett
+
+Review: "Does LeBron beating KG 77% of the time feel right? ... What are we missing?" Peak against peak, 10,000 games, seed 12. Each step adds to the one before:
+
+| Change                                                              | LeBron wins | LeBron 11-0 |
+| ------------------------------------------------------------------- | ----------- | ----------- |
+| None (0.8.0 as first proposed)                                      | 77.0%       | 2.54%       |
+| Garnett's usual opponent a forward's body, not a guard's            | 74.1%       | 2.24%       |
+| + his 12 All-Defensive teams and DPOY                               | 73.6%       | 2.03%       |
+| + scouted athletic ratings (first step 70, lateral 75, vertical 75) | 71.8%       | 1.80%       |
+| + elbow turnaround as his signature move                            | 71.3%       | 1.77%       |
+| + clutch 70 (was 50)                                                | 68.8%       | 1.77%       |
+| Shipped: all of it, through the export (a center's body)            | 64.9%       | 1.45%       |
+
+What still favors LeBron after the fixes, from the factor ablation: shot creation (+7.5 points), signature moves (+4.4) and handle (+3.5). Garnett leads on rebounding (−4.6) and size (−2.9).
+
+Other matchups after the fixes: Duncan beats Garnett 46%, Garnett beats Nowitzki 50%, Jordan beats Garnett 63%, Garnett beats Olajuwon 34%, Iverson beats Mutombo 80%.
+
+C2 across all players: 0.652 → 0.646 (bar now 0.64); featured 0.789 → 0.804.
