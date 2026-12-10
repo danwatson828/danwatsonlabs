@@ -316,6 +316,10 @@ Every number above lives in one versioned parameter file in the engine, each wit
 - **Positions the height contradicts are fixed.** The database lists 100 players wrong, among them Dikembe Mutombo (7'2"), Vlade Divac, Alonzo Mourning and Kevin Garnett as guards. A guard's label made a 7-footer's usual opponent a guard, so every edge against a real big looked like a mismatch. A guard 6'9" or taller, or a center 6'4" or shorter, now goes by height.
 - **Kevin Garnett is hand-rated** like the other featured players (review: "LeBron beating KG 77% of the time... What are we missing?"). His 12 All-Defensive teams and Defensive Player of the Year now count toward his defense, his elbow turnaround jumper is his signature move, and his athletic ratings are scouted rather than estimated. His clutch rating goes from 50 to 70. LeBron vs Garnett: 77% → 65%.
 
+**Model 0.9.0** ([ADR-017](../adr/017-gameto11-sensitivity.md)). A sensitivity analysis of every judgment weight found that 0.8.0 passed every target with almost no room. C10's "still wins" was at 50.05% against a bar of 50%, and C2's all-player rank at 0.644 against 0.64. The cheapest way to add room:
+
+- **Step 6 skill 0.33 → 0.35, signature move 0.25 → 0.24.** The least margin to any band's edge goes from 0.010 to 0.081 of that target's scale (4,000 games). Well-known matchups move 0.6 points or less: Jordan vs LeBron 50.2% → 50.5%, Curry vs Giannis 53.2% → 53.8%, Shaq vs Tatum 68.1% → 68.3%.
+
 ### Scalabrine
 
 **Brian Scalabrine almost always wins, and nothing says why.** Decision (Dan, 2026-12-09): no named factor, no tag, no line from Gus, no row on the scorecard. He's just good.

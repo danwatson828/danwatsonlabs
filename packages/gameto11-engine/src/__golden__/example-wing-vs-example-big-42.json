@@ -1,5 +1,5 @@
 {
-  "modelVersion": "0.8.0",
+  "modelVersion": "0.9.0",
   "dataVersion": "fixtures",
   "a": {
     "slug": "example-wing",
@@ -66,7 +66,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.8109,
+      "pMake": 0.8157,
       "made": true,
       "pts": 1,
       "score": [
@@ -124,7 +124,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.7712,
+      "pMake": 0.775,
       "made": true,
       "pts": 1,
       "score": [
@@ -182,7 +182,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5885,
+      "pMake": 0.5905,
       "made": false,
       "pts": 0,
       "score": [
@@ -250,7 +250,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": true,
-      "pMake": 0.5526,
+      "pMake": 0.5551,
       "made": true,
       "pts": 1,
       "score": [
@@ -305,7 +305,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": false,
-      "pMake": 0.5526,
+      "pMake": 0.5551,
       "made": false,
       "pts": 0,
       "score": [
@@ -373,7 +373,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5885,
+      "pMake": 0.5905,
       "made": false,
       "pts": 0,
       "score": [
@@ -441,7 +441,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": true,
-      "pMake": 0.5526,
+      "pMake": 0.5551,
       "made": true,
       "pts": 1,
       "score": [
@@ -521,7 +521,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.742,
+      "pMake": 0.7481,
       "made": true,
       "pts": 1,
       "score": [
@@ -576,7 +576,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.8109,
+      "pMake": 0.8157,
       "made": false,
       "pts": 0,
       "score": [
@@ -644,7 +644,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": true,
-      "pMake": 0.5526,
+      "pMake": 0.5551,
       "made": false,
       "pts": 0,
       "score": [
@@ -721,7 +721,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.8109,
+      "pMake": 0.8157,
       "made": true,
       "pts": 1,
       "score": [
@@ -776,7 +776,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.5885,
+      "pMake": 0.5905,
       "made": false,
       "pts": 0,
       "score": [
@@ -834,7 +834,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.742,
+      "pMake": 0.7481,
       "made": true,
       "pts": 1,
       "score": [
@@ -889,7 +889,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.8109,
+      "pMake": 0.8157,
       "made": false,
       "pts": 0,
       "score": [
@@ -957,7 +957,7 @@
       "blocked": false,
       "pFoul": 0.0189,
       "foul": false,
-      "pMake": 0.3305,
+      "pMake": 0.3283,
       "made": true,
       "pts": 1,
       "score": [
@@ -982,7 +982,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5399,
+      "p": 0.5397,
       "x": -7.4,
       "y": 2.4,
       "score": [
@@ -1040,7 +1040,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5399,
+      "p": 0.5397,
       "x": -2.9,
       "y": 6.4,
       "score": [
@@ -1099,7 +1099,7 @@
       "off": "b",
       "move": "fadeaway",
       "signature": false,
-      "p": 0.0308,
+      "p": 0.0309,
       "x": -7.7,
       "y": 12.6,
       "score": [
@@ -1129,7 +1129,7 @@
       "blocked": false,
       "pFoul": 0.0189,
       "foul": false,
-      "pMake": 0.4013,
+      "pMake": 0.3989,
       "made": true,
       "pts": 1,
       "score": [
@@ -1187,7 +1187,7 @@
       "blocked": false,
       "pFoul": 0.0947,
       "foul": false,
-      "pMake": 0.5526,
+      "pMake": 0.5551,
       "made": false,
       "pts": 0,
       "score": [
@@ -1255,7 +1255,7 @@
       "blocked": false,
       "pFoul": 0.0475,
       "foul": false,
-      "pMake": 0.6612,
+      "pMake": 0.669,
       "made": true,
       "pts": 1,
       "score": [
@@ -1313,7 +1313,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.742,
+      "pMake": 0.7481,
       "made": true,
       "pts": 1,
       "score": [
@@ -1368,7 +1368,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.7712,
+      "pMake": 0.775,
       "made": false,
       "pts": 0,
       "score": [
@@ -1458,7 +1458,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.8109,
+      "pMake": 0.8157,
       "made": true,
       "pts": 1,
       "score": [
@@ -1513,7 +1513,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.7712,
+      "pMake": 0.775,
       "made": false,
       "pts": 0,
       "score": [
@@ -1551,7 +1551,7 @@
       "off": "b",
       "move": "post",
       "signature": true,
-      "p": 0.5399,
+      "p": 0.5397,
       "x": 7.3,
       "y": 5.8,
       "score": [
@@ -1619,7 +1619,7 @@
       "off": "a",
       "move": "drive",
       "signature": false,
-      "p": 0.2909,
+      "p": 0.291,
       "x": 3.6,
       "y": 0.3,
       "score": [
@@ -1649,7 +1649,7 @@
       "blocked": false,
       "pFoul": 0.1174,
       "foul": false,
-      "pMake": 0.8945,
+      "pMake": 0.898,
       "made": true,
       "pts": 1,
       "score": [
@@ -1707,7 +1707,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.6472,
+      "pMake": 0.6544,
       "made": true,
       "pts": 1,
       "score": [
@@ -1768,7 +1768,7 @@
       "blocked": false,
       "pFoul": 0.0239,
       "foul": false,
-      "pMake": 0.8109,
+      "pMake": 0.8157,
       "made": true,
       "pts": 1,
       "score": [

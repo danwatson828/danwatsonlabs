@@ -7,7 +7,7 @@
 import type { ChosenMove, Level, Mental, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.8.0";
+export const MODEL_VERSION = "0.9.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -118,14 +118,17 @@ export const PARAMS = {
     }),
     /** Per z of the move's shooting rating. 0.45 ranked shooters well (C2) but made a standard
      * deviation worth two to three times what it is in real shooting, so a +3 shooter made 69% of
-     * contested threes. 0.33 keeps the ranks (C2) and halves that overshoot (C2, level). */
-    skill: 0.33,
+     * contested threes. 0.33 keeps the ranks (C2) and halves that overshoot (C2, level). 0.35 since
+     * 0.9.0 (ADR-017): the most tightly held weight, and the one that bought the most margin on
+     * the closest targets (C10, C2's all-player rank) for the least change. */
+    skill: 0.35,
     level: { open: 0.35, contested: 0, smothered: -0.45 } satisfies Record<Level, number>,
     /** How much of the defender's size edge reaches the shot, by how open it is: an open shot
      * means he was beaten and is trailing, so his height, reach and leap count for less. Only his
      * edge shrinks; a shooter who is bigger keeps his. Judgment (0.7.0). */
     sizeAtLevel: { open: 0.3, contested: 1, smothered: 1 } satisfies Record<Level, number>,
-    signature: 0.25,
+    /** On a signature move. 0.25 until 0.9.0 (ADR-017), cut with the skill weight's rise. */
+    signature: 0.24,
     /** On jumpers (pull-ups, fadeaways, threes). 0 since calibration (C2): high-usage creators
      * aren't more accurate in real games; creation buys open looks, through separation. */
     creation: 0,
