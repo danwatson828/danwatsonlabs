@@ -100,6 +100,12 @@ export function App() {
         : { a: a?.entry.name ?? "", b: b?.entry.name ?? "" },
     [a, b],
   );
+  // The tale of the tape and the result use full names, except for legends known by one name.
+  // The scoreboard and the calls keep short ones.
+  const fullNames = useMemo(
+    () => (a && b ? matchupNames(a.entry, a.window, b.entry, b.window, "full") : names),
+    [a, b, names],
+  );
   const kits = useMemo(
     () => matchupKits(a?.profile[a.window].team?.colors, b?.profile[b.window].team?.colors),
     [a, b],
@@ -279,7 +285,9 @@ export function App() {
   const share = async () => {
     const url = window.location.href;
     const text =
-      log && sim?.wp ? takeaway(names, log.final, sim.wp, sim.why ?? null).headline : "Game to 11";
+      log && sim?.wp
+        ? takeaway(fullNames, log.final, sim.wp, sim.why ?? null).headline
+        : "Game to 11";
     try {
       if (navigator.share) await navigator.share({ title: "Game to 11", text, url });
       else {
@@ -372,7 +380,7 @@ export function App() {
                   Play to 11 ▶
                 </button>
               </div>
-              <TaleOfTape a={a} b={b} kits={kits} names={names} looks={[lookA!, lookB!]} />
+              <TaleOfTape a={a} b={b} kits={kits} names={fullNames} looks={[lookA!, lookB!]} />
             </>
           ) : (
             index && (
@@ -421,7 +429,7 @@ export function App() {
             a={a}
             b={b}
             kits={kits}
-            names={names}
+            names={fullNames}
             looks={[lookA!, lookB!]}
             reveal={reduced ? undefined : intro !== "bars"}
             onRevealed={tapeShown}
@@ -451,7 +459,7 @@ export function App() {
       {phase === "result" && log && a && b && players && sims?.wp && sims.why && sims.range && (
         <ResultView
           log={log}
-          names={names}
+          names={fullNames}
           kits={kits}
           players={players}
           wp={sims.wp}

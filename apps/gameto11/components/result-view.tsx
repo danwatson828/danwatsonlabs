@@ -232,10 +232,10 @@ export function ResultView({
                   <th scope="col" className="py-1 font-bold">
                     Move
                   </th>
-                  <th scope="col" className="py-1 text-right font-bold">
+                  <th scope="col" className="py-1 pl-3 text-right font-bold">
                     {names.a}
                   </th>
-                  <th scope="col" className="py-1 text-right font-bold">
+                  <th scope="col" className="py-1 pl-3 text-right font-bold">
                     {names.b}
                   </th>
                 </tr>
