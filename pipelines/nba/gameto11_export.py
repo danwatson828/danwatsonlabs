@@ -579,6 +579,55 @@ def infer_position(position: str | None, height: float) -> str:
     return position
 
 
+RATING_NAMES = (
+    "finishing",
+    "midrange",
+    "three",
+    "creation",
+    "ballSecurity",
+    "offReb",
+    "defReb",
+    "hands",
+    "rimProtection",
+    "onBallDefense",
+    "foulDraw",
+    "foulProne",
+)
+POSITION_FLAG = 0.05  # below this, the classifier is sure the database's label is wrong
+
+
+def position_flags(
+    profiles: list[dict], labels: list[str | None]
+) -> list[tuple[float, str] | None]:
+    """Confident learning (ADR-016): a classifier trained on the database's own labels (G, F or
+    C) from each player's peak ratings, height and weight, with 5-fold out-of-fold
+    probabilities, so no player votes on his own label. Per player: the probability it gives
+    his label, and its own pick. Catches what the height rule can't, like a 6'5" "center"."""
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedKFold, cross_val_predict
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    keep = [i for i, label in enumerate(labels) if label]
+    x = np.array(
+        [
+            [profiles[i]["peak"]["ratings"][r]["z"] for r in RATING_NAMES]
+            + [profiles[i]["body"]["heightIn"]["v"], profiles[i]["body"]["weightLb"]["v"]]
+            for i in keep
+        ]
+    )
+    y = np.array([labels[i][0] for i in keep])
+    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+    folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+    proba = cross_val_predict(model, x, y, cv=folds, method="predict_proba")
+    classes = sorted(set(y))
+    out: list[tuple[float, str] | None] = [None] * len(labels)
+    for row, i in enumerate(keep):
+        out[i] = (float(proba[row, classes.index(y[row])]), classes[int(proba[row].argmax())])
+    return out
+
+
 def wingspan_gap(position: str) -> float:
     """Average wingspan minus height by position, in inches (combine-era start values)."""
     return 4.5 if "C" in position else 3.5 if position.startswith("G") else 4.0
@@ -786,8 +835,9 @@ def build_profile(
     fit_r: float,
     season_max_games: dict[int, int],
     teams: list[dict],
+    position: str | None = None,
 ) -> dict:
-    position = infer_position(p["position"], p["height"])
+    position = position or infer_position(p["position"], p["height"])
     q = qualifying(seasons, season_max_games)
     career_z = {
         stat: sum(s["z"][stat] * weight(s) for s in q if stat in s["z"])
@@ -1128,15 +1178,9 @@ def fill_bios(rows: list[dict]) -> dict[int, dict]:
     return out
 
 
-def export(
-    con,
-    out_dir: Path,
-    snapshot_hash: str,
-    as_of: str,
-    curated: dict[str, dict] | None = None,
-    teams: list[dict] | None = None,
-    mental: dict[str, dict] | None = None,
-) -> dict:
+def load_seasons(con) -> tuple[list[dict], dict[int, dict], float]:
+    """Every player-season with its era-relative z-scores, the players' bios, and how well FT%
+    predicts 3P% (for players before the line)."""
     cur = con.execute(season_query())
     cols = [d[0] for d in cur.description]
     seasons = [normalize_season(dict(zip(cols, r, strict=True))) for r in cur.fetchall()]
@@ -1152,6 +1196,19 @@ def export(
     prepare(seasons, bios)
     add_context_z(seasons)
     _, _, fit_r = add_z_scores(seasons)
+    return seasons, bios, fit_r
+
+
+def export(
+    con,
+    out_dir: Path,
+    snapshot_hash: str,
+    as_of: str,
+    curated: dict[str, dict] | None = None,
+    teams: list[dict] | None = None,
+    mental: dict[str, dict] | None = None,
+) -> dict:
+    seasons, bios, fit_r = load_seasons(con)
     imputer = Imputer().fit(seasons)
     imputer.impute_all(seasons)
 
@@ -1179,8 +1236,9 @@ def export(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "players").mkdir(exist_ok=True)
-    profiles = []
-    for p in sorted(players, key=lambda p: slugs[p["player_id"]]):
+    ordered = sorted(players, key=lambda p: slugs[p["player_id"]])
+
+    def build(p: dict, position: str | None = None) -> dict:
         prof = build_profile(
             p,
             by_player[p["player_id"]],
@@ -1191,12 +1249,23 @@ def export(
             fit_r,
             season_max,
             teams,
+            position,
         )
         m = mental.get(prof["slug"])
         if m:
             prof["mental"] = {k: v for k, v in m.items() if not k.startswith("_")}
         prof["asOf"] = as_of
-        profiles.append(prof)
+        return prof
+
+    profiles = [build(p) for p in ordered]
+    # A label the height rule kept but the position classifier is sure is wrong gets the
+    # classifier's pick: the player's body and shot mix follow his position.
+    labels = [p["position"] for p in ordered]
+    flags = position_flags(profiles, labels) if len(profiles) >= 50 else [None] * len(profiles)
+    for i, (p, flag) in enumerate(zip(ordered, flags, strict=True)):
+        kept = profiles[i]["position"] == p["position"]
+        if flag and kept and flag[0] < POSITION_FLAG and not curated.get(p["name"]):
+            profiles[i] = build(p, flag[1])
     opponents = usual_opponents(profiles)
     fields = league_bodies(profiles)
     legends = read_legends()

@@ -509,3 +509,21 @@ def test_imputer_never_shrinks_a_season_toward_a_prior_that_saw_it():
     oof, sd = imp.predict(s, "blk")
     assert oof != pytest.approx(full)
     assert 0.8 < sd < 1.3  # the noise is 1.0
+
+
+def test_validation_types_and_comps_find_obvious_groups():
+    """ADR-016: three well-separated groups come back as three types, and a player's comps are
+    his own group, never himself."""
+    import numpy as np
+
+    from nba.gameto11_validate import comps, player_types
+
+    rng = np.random.default_rng(0)
+    x = np.vstack([rng.normal(loc=c, scale=0.3, size=(40, 4)) for c in (-3, 0, 3)])
+    slugs = [f"p{i}" for i in range(len(x))]
+    types = player_types(x, ["a", "b", "c", "d"], ks=range(2, 6))
+    assert types["k"] == 3
+    assert types["byK"][3]["stability"] > 0.95
+    near = comps(x, slugs)
+    assert "p0" not in near["p0"] and len(near["p0"]) == 5
+    assert all(int(s[1:]) < 40 for s in near["p0"])
