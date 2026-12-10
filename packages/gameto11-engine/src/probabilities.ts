@@ -46,9 +46,14 @@ const leapOnBlocker = (o: Profile, d: Profile): number => leap(d.opponent) - lea
 const reachEdge = (o: Profile, d: Profile): number =>
   (reachOnShooter(o, d) + d.opponent.standingReachIn - o.body.standingReachIn) / 2;
 
-/** The defender's leap edge seen from both sides, in inches. Positive favors the defense. */
-const leapEdge = (o: Profile, d: Profile): number =>
-  (leapOnShooter(o, d) + leapOnBlocker(o, d)) / 2;
+/**
+ * The defender's leap edge on a rebound, seen from both sides, in inches. Positive favors the
+ * defense. Real rebound rates were earned against everyone crashing the glass, not only the man
+ * guarding him, so each side is measured from his era's average body across every position
+ * (ADR-015), where the other edges use the usual opponent at his position.
+ */
+const reboundEdge = (o: Profile, d: Profile): number =>
+  (leap(d.body) - leap(o.field) + leap(d.field) - leap(o.body)) / 2;
 
 /** First step against lateral quickness, seen from both sides, in tens of points. Positive
  * favors the offense. */
@@ -229,7 +234,7 @@ export function pOffRebound(o: Profile, d: Profile, m: Move, blocked: boolean): 
   return toProb(
     logit(blocked ? r.blocked : r.base[m]) +
       r.skill * (o.ratings.offReb - d.ratings.defReb) -
-      r.leap * leapEdge(o, d),
+      r.leap * reboundEdge(o, d),
   );
 }
 

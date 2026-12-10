@@ -4,6 +4,7 @@
  */
 import {
   fromExport,
+  MODEL_VERSION,
   parseLink,
   playGame,
   type ExportedProfile,
@@ -37,8 +38,12 @@ export function shareTitle(g: SharedGame): string {
  */
 export async function sharedGame(query: string, origin: string): Promise<SharedGame | null> {
   if (!new URLSearchParams(query).get("seed")) return null;
+  // Cached for an hour, keyed on the model version: a new model ships with its own export, so
+  // a cached file from the old one must not reach the new engine.
   const get = async <T>(path: string): Promise<T> => {
-    const r = await fetch(new URL(path, origin), { next: { revalidate: 3600 } });
+    const url = new URL(path, origin);
+    url.searchParams.set("m", MODEL_VERSION);
+    const r = await fetch(url, { next: { revalidate: 3600 } });
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
     return (await r.json()) as T;
   };

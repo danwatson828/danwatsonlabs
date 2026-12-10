@@ -20,6 +20,7 @@ import garnettJson from "../../../data/gameto11/players/kevin-garnett.json";
 import sgaJson from "../../../data/gameto11/players/shai-gilgeous-alexander.json";
 import townsJson from "../../../data/gameto11/players/karl-anthony-towns.json";
 import { fromExport, type ExportedProfile } from "./exported";
+import { makeProfile } from "./fixtures";
 import type { Window } from "./types";
 import { winProbability } from "./winprob";
 
@@ -161,6 +162,26 @@ describe("C13: speed and shot creation (ADR-014)", () => {
     ).pA;
     expect(p).toBeGreaterThan(0.52);
     expect(p).toBeLessThan(0.65);
+  });
+});
+
+// Review of 0.7.0: "We're giving too much weight to height." Real defenses hunt bigs on
+// switches, because they don't stop guards one-on-one.
+describe("C14: height alone (ADR-015)", () => {
+  // Today's average guard's and center's bodies, with the same athleticism and skills: only
+  // height, length and weight differ. 33% in 0.7.0.
+  it("a guard's body beats a center's more than a third of the time, all else equal", () => {
+    const sga = (sgaJson as unknown as ExportedProfile).peak;
+    const kat = (townsJson as unknown as ExportedProfile).peak;
+    const same = { firstStep: 50, lateralQuickness: 50, vertical: 50, strength: 50, handle: 50 };
+    const average = (slug: string, w: typeof sga) =>
+      makeProfile({ slug, body: { ...w.opponent, ...same }, opponent: w.opponent, field: w.field });
+    const p = winProbability(average("guard", sga), average("center", kat), {
+      games: 10_000,
+      seed: 14,
+    }).pA;
+    expect(p).toBeGreaterThan(0.35);
+    expect(p).toBeLessThan(0.5);
   });
 });
 

@@ -852,6 +852,37 @@ def usual_opponents(profiles: list[dict]) -> dict[tuple[str, str], dict]:
     return out
 
 
+def league_bodies(profiles: list[dict]) -> dict[str, dict]:
+    """The average body in each era across every position: who a player met at the rim.
+
+    Blocks, rebounds and finishes at the rim were earned against the whole defense (help
+    defenders, whoever crashed the glass), not only the man guarding him, so the engine measures
+    those edges from this body (model spec, section 5). Featured players are left out, as in
+    `usual_opponents`.
+    """
+    sums: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    counts: dict[str, int] = defaultdict(int)
+    for p in profiles:
+        if p["featured"]:
+            continue
+        for window in ("peak", "career"):
+            era = p[window]["era"]
+            counts[era] += 1
+            for k, v in p["body"].items():
+                sums[era][k] += v["v"]
+    out = {
+        era: {k: round(v / counts[era], 1) for k, v in total.items()} for era, total in sums.items()
+    }
+    everyone = {
+        k: round(sum(sums[e][k] for e in sums) / sum(counts.values()), 1)
+        for k in next(iter(sums.values()))
+    }
+    for p in profiles:
+        for window in ("peak", "career"):
+            out.setdefault(p[window]["era"], everyone)
+    return out
+
+
 def index_entry(profile: dict, legends: frozenset[str] = frozenset()) -> dict:
     return {
         "slug": profile["slug"],
@@ -1074,11 +1105,13 @@ def export(
         prof["asOf"] = as_of
         profiles.append(prof)
     opponents = usual_opponents(profiles)
+    fields = league_bodies(profiles)
     legends = read_legends()
     index = []
     for prof in profiles:
         for window in ("peak", "career"):
             prof[window]["opponent"] = opponents[(prof[window]["era"], prof["position"][0])]
+            prof[window]["field"] = fields[prof[window]["era"]]
         (out_dir / "players" / f"{prof['slug']}.json").write_text(
             json.dumps(prof, separators=(",", ":"), sort_keys=False) + "\n"
         )

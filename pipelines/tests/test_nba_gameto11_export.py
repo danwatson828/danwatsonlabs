@@ -17,6 +17,7 @@ from nba.gameto11_export import (
     estimated_reach,
     export,
     infer_position,
+    league_bodies,
     peak_window,
     pin_three,
     read_curated,
@@ -182,6 +183,19 @@ def test_usual_opponents_average_each_era_and_position_without_featured():
     # A featured player alone in his era still gets an opponent: that era's average.
     out = usual_opponents([prof("G", 74), prof("F", 80, featured=True, era="b")])
     assert out[("b", "F")]["heightIn"] == 74.0
+
+
+def test_league_bodies_average_every_position_in_each_era_without_featured():
+    def prof(pos, height, featured=False, era="a"):
+        body = {"heightIn": {"v": height}}
+        w = {"era": era}
+        return {"position": pos, "featured": featured, "body": body, "peak": w, "career": w}
+
+    out = league_bodies([prof("G", 74), prof("C", 84), prof("C", 90, featured=True)])
+    assert out["a"]["heightIn"] == 79.0  # every position counts; the featured center doesn't
+    # A featured player alone in his era still gets one: the average of everyone.
+    out = league_bodies([prof("G", 74), prof("C", 84), prof("F", 80, featured=True, era="b")])
+    assert out["b"]["heightIn"] == 79.0
 
 
 def test_curated_file_is_valid():
