@@ -527,3 +527,38 @@ def test_validation_types_and_comps_find_obvious_groups():
     near = comps(x, slugs)
     assert "p0" not in near["p0"] and len(near["p0"]) == 5
     assert all(int(s[1:]) < 40 for s in near["p0"])
+
+
+def test_sensitivity_summary_finds_the_weight_that_moves_a_target():
+    """ADR-017: a target that depends on one weight is found to depend on it and on no other,
+    and settings that keep every target inside its band all pass."""
+    import random as rnd
+
+    from nba import gameto11_sensitivity as sens
+
+    targets = list(sens.TARGETS)
+    base = {t: (lo + hi) / 2 for t, (lo, hi, _) in sens.TARGETS.items()}
+
+    def y(mult):
+        out = dict(base)
+        out["C13 SGA vs Towns"] = 0.585 + 0.2 * (mult["a"] - 1)  # moves with "a" only
+        out[sens.EXTERNAL] = 0.88
+        return out
+
+    r = rnd.Random(0)
+    trajectories = []
+    for t in range(4):
+        x = {"a": 0.5 + r.choice([0, 1 / 3]), "b": 0.5 + r.choice([0, 1 / 3])}
+        steps = [{"mult": dict(x), "moved": None, "y": y(x)}]
+        for w in ("a", "b"):
+            x[w] += 2 / 3
+            steps.append({"mult": dict(x), "moved": w, "y": y(x)})
+        trajectories.append({"trajectory": t, "steps": steps})
+    m = sens.morris(trajectories)
+    assert m["a"]["C13 SGA vs Towns"]["muStar"] > sens.CONSTRAINED
+    assert m["b"]["C13 SGA vs Towns"]["muStar"] == 0
+    samples = [{"mult": {"a": 0.75 + i / 100, "b": 1.25 - i / 100}, "y": None} for i in range(51)]
+    for s in samples:
+        s["y"] = y(s["mult"])
+    assert sens.feasibility(samples)["passEvery"] == 51
+    assert targets  # every target has a band
