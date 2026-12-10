@@ -47,7 +47,7 @@ export function offense(
     for (const l of LEVELS) {
       const pb = pBlock(o, d, m, l);
       blocked += sep[l] * pb;
-      points += w[m] * sep[l] * (1 - pb) * pMake(o, d, m, l) * pts;
+      points += w[m] * sep[l] * (1 - pb) * pMake(o, d, m, l, false) * pts;
     }
     if (m === "drive" || m === "post") {
       rimBlocks += w[m] * blocked;
