@@ -186,13 +186,13 @@ export function pBlock(o: Profile, d: Profile, m: Move, l: Level): number {
   return toProb(
     logit(b.base[m]) +
       b.rimProtection * d.ratings.rimProtection +
-      b.leap * leapOnBlocker(o, d) +
+      (leapOnBlocker(o, d) > 0 ? PARAMS.make.sizeAtLevel[l] : 1) * b.leap * leapOnBlocker(o, d) +
       b.level[l],
   );
 }
 
 /** Step 6: the chance an unblocked shot goes in. */
-export function pMake(o: Profile, d: Profile, m: Move, l: Level): number {
+export function pMake(o: Profile, d: Profile, m: Move, l: Level, selfCreated = true): number {
   const k = PARAMS.make;
   let size: number;
   const u = o.opponent;
@@ -207,9 +207,10 @@ export function pMake(o: Profile, d: Profile, m: Move, l: Level): number {
     logit(k.base[m]) +
       k.skill * skill(o, m, l) +
       k.level[l] +
-      size +
+      (size < 0 ? k.sizeAtLevel[l] : 1) * size +
       (isSignature(o, m) ? k.signature : 0) +
-      (JUMPERS.has(m) ? k.creation * o.ratings.creation : 0),
+      (JUMPERS.has(m) ? k.creation * o.ratings.creation : 0) +
+      (selfCreated && m !== "putback" ? k.selfCreation * Math.max(0, o.ratings.creation) : 0),
     PARAMS.makeMin,
   );
 }

@@ -7,7 +7,7 @@
 import type { ChosenMove, Level, Mental, Move, Rules } from "./types";
 
 /** major: a rule changed. minor: an outcome can change. patch: nothing that changes outcomes. */
-export const MODEL_VERSION = "0.6.0";
+export const MODEL_VERSION = "0.7.0";
 
 /** ADR-010. The first player picked starts; the win probability runs both starts. */
 export const RULES: Rules & { safetyStop: number } = {
@@ -59,13 +59,15 @@ export const PARAMS = {
   separation: {
     /** Per 10 points of (first step − defender lateral quickness); drives, pull-ups, threes,
      * floaters. Calibrated (C2): at 0.35 athletic wings out-shot far better real shooters. Cut
-     * by a third in 0.4.0 with the skill weight, so the two keep their balance. */
-    quickness: 0.1,
+     * by a third in 0.4.0 with the skill weight. Raised in 0.7.0 (review: "we're underrating
+     * speed/shiftiness"), to about where C2 still holds. */
+    quickness: 0.17,
     creation: 0.07,
     /** Per 10 points of ball handling below and above an average player's (50), every move.
-     * Judgment, set with C8 (review: "91% is too high"). */
+     * Judgment, set with C8 (review: "91% is too high"). An elite handle (shiftiness) counts
+     * four times what it did before 0.7.0. */
     handleBelow: 0.8,
-    handleAbove: 0.03,
+    handleAbove: 0.12,
     /** Post-ups and fadeaways start at the check, 20 feet out: the back-down is all dribbling,
      * so it needs the whole handle. */
     postHandleShare: 1,
@@ -118,10 +120,21 @@ export const PARAMS = {
      * contested threes. 0.33 keeps the ranks (C2) and halves that overshoot (C2, level). */
     skill: 0.33,
     level: { open: 0.35, contested: 0, smothered: -0.45 } satisfies Record<Level, number>,
+    /** How much of the defender's size edge reaches the shot, by how open it is: an open shot
+     * means he was beaten and is trailing, so his height, reach and leap count for less. Only his
+     * edge shrinks; a shooter who is bigger keeps his. Judgment (0.7.0). */
+    sizeAtLevel: { open: 0.3, contested: 1, smothered: 1 } satisfies Record<Level, number>,
     signature: 0.25,
     /** On jumpers (pull-ups, fadeaways, threes). 0 since calibration (C2): high-usage creators
      * aren't more accurate in real games; creation buys open looks, through separation. */
     creation: 0,
+    /** On every shot but putbacks, per standard deviation of `creation` above average. 1-on-1
+     * has no assists, so every shot is self-created, and a real shooting percentage was earned at
+     * the player's own usage. A player who carried a big load has shown his shooting holds up
+     * when he makes his own shot; a low-usage player gets nothing taken away, because he may
+     * just not have been asked. C2 reads shooting before this step, as C1-C5 do before form.
+     * Judgment (0.7.0, ADR-014). */
+    selfCreation: 0.22,
     /** Per inch the defender gets higher than the ones the shooter usually faced, at the rim. */
     rimLeap: 0.02,
     /** Post-ups: per inch, per 10 lb and per 10 points of strength the defender gives up to the
@@ -165,19 +178,21 @@ export const PARAMS = {
 
   /**
    * The mental ratings (ADR-013), in logits on a make chance for a rating of 100; a rating of 50
-   * moves nothing, and lower ratings move the other way. Judgment, set with C10-C12 (model spec, section 6).
+   * moves nothing, and lower ratings move the other way. Judgment, set with C10-C13 (model spec,
+   * section 6). Raised by 40% in 0.7.0, the fight on defense by 60% (review: "Competitiveness
+   * maybe?"), up to where C10 and C11 say skill still decides.
    */
   mental: {
     /** Trailing by `deficitCap` or more: his own shots lift ... */
-    fightOffense: 0.3,
+    fightOffense: 0.42,
     /** ... and so does his defense, against the leader's. Most 11-0 games are runs where the
      * loser never gets the ball back, so this is the half that stops them. */
-    fightDefense: 0.6,
+    fightDefense: 0.97,
     deficitCap: 4,
     /** When the game is on the line: the shooter's clutch ... */
-    clutch: 0.35,
+    clutch: 0.49,
     /** ... and the defender's aura, against the shooter. */
-    aura: 0.25,
+    aura: 0.35,
     /** On the line: the leader has at least `late` points and the margin is `close` or less. */
     late: 8,
     close: 2,
@@ -195,7 +210,10 @@ export const PARAMS = {
       three: 0.25,
     }),
     blocked: 0.2,
-    skill: 0.3,
+    /** Per z of (offensive rebounding − the defender's defensive rebounding). Cut from 0.3 in
+     * 0.7.0: real rebound rates are partly role (guards are told to get back, bigs to crash),
+     * and 1-on-1 has no roles. Size still counts through `leap`. */
+    skill: 0.2,
     /** Per inch of the offense's leap edge. */
     leap: 0.04,
     /** A miss at the rim that the offense rebounds becomes a putback this often. */

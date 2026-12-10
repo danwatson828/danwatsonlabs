@@ -395,12 +395,26 @@ def r2(x: float) -> float:
     return round(x, 2) + 0.0
 
 
-def award_prior(all_defense: int, dpoy: int) -> float:
+ALL_DEFENSE_FIRST = 1968  # first season (start year) with All-Defensive teams: 1968-69
+DPOY_FIRST = 1982  # first Defensive Player of the Year: 1982-83
+
+
+def award_prior(all_defense: int, dpoy: int, seasons: list[int] | None = None) -> float:
+    """Defensive awards as a prior, in standard deviations. An award that didn't exist yet isn't
+    evidence: with `seasons`, each award counts at its rate over the seasons it existed, spread
+    over the whole career. One All-Defensive team in Bill Russell's only eligible season is a
+    full career of them; Kareem's 11 in 20 eligible seasons stay 11."""
+    if seasons:
+        n = len(seasons)
+        n_ad = sum(1 for s in seasons if s >= ALL_DEFENSE_FIRST)
+        n_dp = sum(1 for s in seasons if s >= DPOY_FIRST)
+        all_defense = all_defense * n / n_ad if n_ad else 0
+        dpoy = dpoy * n / n_dp if n_dp else 0
     return min(2.5, 0.35 * all_defense + 0.8 * dpoy)
 
 
 def build_ratings(
-    window: list[dict], imputer: Imputer, fit_r: float, lateral_z: float, awards: tuple[int, int]
+    window: list[dict], imputer: Imputer, fit_r: float, lateral_z: float, awards: tuple
 ) -> dict:
     st = {stat: window_stat(window, stat, imputer) for stat in TARGETS}
 
@@ -723,7 +737,9 @@ def build_profile(
         **athletic,
     }
     lateral_z = (body["lateralQuickness"]["v"] - 50) / 20
-    awards = (curated["allDefense"], curated["dpoy"]) if curated else (0, 0)
+    awards = (
+        (curated["allDefense"], curated["dpoy"], [s["season"] for s in q]) if curated else (0, 0)
+    )
 
     fga = sum(s["fga"] or 0 for s in q if s["season"] >= 1983)
     fg3a = sum(s["fg3a"] or 0 for s in q if s["season"] >= 1983)

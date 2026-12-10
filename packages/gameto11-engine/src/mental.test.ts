@@ -87,6 +87,6 @@ describe("C11: skill still decides", () => {
     });
     const p = winProbability(legend, makeProfile(), { games: 10_000, seed: 6 }).pA;
     expect(p).toBeGreaterThan(0.58);
-    expect(p).toBeLessThan(0.68);
+    expect(p).toBeLessThan(0.72);
   });
 });

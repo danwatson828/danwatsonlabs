@@ -105,19 +105,19 @@ A **possession** runs from a check or a clear until the ball changes hands or so
 
 **Ratings the engine uses.** Built by the export from the fields above, once for the peak window and once for the career. Era-relative _z_ unless noted. The weights are _start_ values, set in calibration.
 
-| Rating             | Built from                                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `finishing`        | 0.7 × _z_(2P%) + 0.3 × _z_(FT rate). FG% stands in for 2P% before 1979-80, when every shot was a two.                   |
-| `midrange`         | 0.75 × _z_(FT%) + 0.25 × _z_(2P%). FT% measures touch and is recorded in nearly every game of every era.                |
-| `three`            | 3P% pulled toward the 3P% that FT% predicts (see [Three-point shooting](#three-point-shooting)).                        |
-| `creation`         | _z_(usage). High-usage players are used to making their own shot, which is all 1-on-1 is.                               |
-| `ballSecurity`     | −*z*(turnover ratio).                                                                                                   |
-| `offReb`, `defReb` | _z_(offensive rebound %), _z_(defensive rebound %).                                                                     |
-| `hands`            | _z_(steals per 36).                                                                                                     |
-| `rimProtection`    | _z_(blocks per 36).                                                                                                     |
-| `onBallDefense`    | 0.4 × `hands` + 0.3 × lateral quickness (as a _z_ across the pool) + 0.3 × an award prior from `allDefense` and `dpoy`. |
-| `foulDraw`         | _z_(FT rate).                                                                                                           |
-| `foulProne`        | _z_(fouls per 36).                                                                                                      |
+| Rating             | Built from                                                                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `finishing`        | 0.7 × _z_(2P%) + 0.3 × _z_(FT rate). FG% stands in for 2P% before 1979-80, when every shot was a two.                                                                                              |
+| `midrange`         | 0.75 × _z_(FT%) + 0.25 × _z_(2P%). FT% measures touch and is recorded in nearly every game of every era.                                                                                           |
+| `three`            | 3P% pulled toward the 3P% that FT% predicts (see [Three-point shooting](#three-point-shooting)).                                                                                                   |
+| `creation`         | _z_(usage). High-usage players are used to making their own shot, which is all 1-on-1 is.                                                                                                          |
+| `ballSecurity`     | −*z*(turnover ratio).                                                                                                                                                                              |
+| `offReb`, `defReb` | _z_(offensive rebound %), _z_(defensive rebound %).                                                                                                                                                |
+| `hands`            | _z_(steals per 36).                                                                                                                                                                                |
+| `rimProtection`    | _z_(blocks per 36).                                                                                                                                                                                |
+| `onBallDefense`    | 0.4 × `hands` + 0.3 × lateral quickness (as a _z_ across the pool) + 0.3 × an award prior from `allDefense` and `dpoy`, each counted at its rate over the seasons the award existed (model 0.7.0). |
+| `foulDraw`         | _z_(FT rate).                                                                                                                                                                                      |
+| `foulProne`        | _z_(fouls per 36).                                                                                                                                                                                 |
 
 Every rating carries a value, a standard deviation (`sd`, its uncertainty) and a source tag.
 
@@ -301,6 +301,12 @@ Every number above lives in one versioned parameter file in the engine, each wit
 
 - **Game-day form.** At the start of each game, each player draws one number from a normal with standard deviation 0.6 logits, from the game stream (possession 0, two uniforms per side). It is added to every one of his make chances for the whole game, held in the usual bounds. Judgment, set with C8. C1–C5 read the chances before form.
 
+**Model 0.7.0** ([ADR-014](../adr/014-gameto11-speed-and-self-creation.md)). Review: "We're underrating speed/shiftiness. SGA losing 66/100 to KAT is wild."
+
+- **Speed beats size when the defender is beaten.** On an open shot, only 30% of the defender's size edge reaches it: height, reach and leap on the make (step 6) and leap on the block (step 5). A bigger shooter keeps all of his own edge.
+- **Self-creation.** Every shot but a putback gets +0.22 × max(0, `creation`). 1-on-1 has no assists, so every shot is self-created, and a real shooting percentage was earned at the player's own usage. A low-usage player loses nothing: he may not have been asked. C2 reads shooting before this step, as C1–C5 read it before form.
+- **Weights.** Step 4 quickness 0.10 → 0.17 (about the most C2 allows), handle above average 0.03 → 0.12. Step 8 rebounding skill 0.3 → 0.2: real rebound rates are partly role, and 1-on-1 has no roles. The intangibles are up 40%, fight on defense 60% ([Intangibles](#intangibles)).
+
 ### Scalabrine
 
 **Brian Scalabrine almost always wins, and nothing says why.** Decision (Dan, 2026-12-09): no named factor, no tag, no line from Gus, no row on the scorecard. He's just good.
@@ -315,12 +321,12 @@ Every number above lives in one versioned parameter file in the engine, each wit
 
 **Model 0.6.0** ([ADR-013](../adr/013-gameto11-intangibles.md)). Three curated ratings, 0–100 on one all-time scale, where 50 is a typical NBA player. Each becomes a lift, _m_ = (rating − 50) / 50, from −1 to +1. They only move make chances, in logits, added to game-day form, and only in their own moments. Two typical players play exactly the games they did before.
 
-- **Competitiveness**, when a player trails by _d_: his shots get +0.30 × _m_ × min(_d_, 4) / 4, and the leader's shots against him get −0.60 × _m_ × min(_d_, 4) / 4. The leader's own competitiveness does nothing while he leads. The defensive half is the bigger one because most 11-0 games are runs where the loser never gets the ball back.
+- **Competitiveness**, when a player trails by _d_: his shots get +0.42 × _m_ × min(_d_, 4) / 4, and the leader's shots against him get −0.97 × _m_ × min(_d_, 4) / 4 (0.30 and 0.60 before model 0.7.0). The leader's own competitiveness does nothing while he leads. The defensive half is the bigger one because most 11-0 games are runs where the loser never gets the ball back.
 - **On the line**: the leader has 8 or more and the margin is 2 or less.
-  - **Clutch:** the shooter's shots get +0.35 × _m_.
-  - **Aura:** the shooter's shots get −0.25 × the defender's _m_.
+  - **Clutch:** the shooter's shots get +0.49 × _m_ (0.35 before 0.7.0).
+  - **Aura:** the shooter's shots get −0.35 × the defender's _m_ (0.25 before 0.7.0).
 - Under 50 works the other way: a shaky closer misses more late.
-- The strengths are judgment, set with C10–C12. How they were chosen: [eval](../evals/gameto11-intangibles.md).
+- The strengths are judgment, set with C10–C13. How they were chosen: [eval](../evals/gameto11-intangibles.md).
 
 The ratings come from `data/gameto11/mental.csv`: one row per player with a note in my own words and the sources behind it (Simmons's _The Book of Basketball_, Bleacher Report's clutch, intimidating and intense lists, Fadeaway World's greatest competitors, the NBA's Clutch Player of the Year, each player's playoff record, and the database's playoff shooting change as a soft cross-check). Every legend and featured player has a row; a pipeline test checks it.
 
@@ -339,11 +345,12 @@ These targets pin down the model at a few reference points. Everywhere else, the
 | **C5. Ball security**        | Simulated turnovers per possession against the usual opponent rank like real turnover ratios (Spearman 0.7 or better), with ball handling held at average, as in C2.                                                                                                                                                                                                                                                                                                                         |
 | **C6. Isolation check**      | Optional. For players since 2015-16, simulated efficiency against an average defender is compared with NBA.com's published isolation points per possession, if that source can be read. Reported, not required.                                                                                                                                                                                                                                                                              |
 | **C7. Scalabrine**           | Brian Scalabrine wins at least 90% against every featured player, peak and career. Tuned last, after C1–C5, through his curated profile only.                                                                                                                                                                                                                                                                                                                                                |
-| **C8. Matchups people know** | Model 0.5.0. Peak Shaq beats peak Tatum more than 70% and less than 80% of the time: he can't dribble or shoot away from the rim, so a skilled wing wins some (third review: "Shaq should win only 75% vs Tatum").                                                                                                                                                                                                                                                                           |
-| **C9. Every star wins some** | Model 0.5.0. In every pair of featured players, peak against peak, the underdog wins at least one game in six (third review: "Super stars should always win some games").                                                                                                                                                                                                                                                                                                                    |
+| **C8. Matchups people know** | Model 0.5.0. Peak Shaq beats peak Tatum more than 65% (70% before 0.7.0) and less than 80% of the time: he can't dribble or shoot away from the rim, so a skilled wing wins some (third review: "Shaq should win only 75% vs Tatum").                                                                                                                                                                                                                                                        |
+| **C9. Every star wins some** | Model 0.5.0. In every pair of featured players, peak against peak, the underdog wins at least one game in seven (six before 0.7.0) (third review: "Super stars should always win some games").                                                                                                                                                                                                                                                                                               |
 | **C10. Fight, not upsets**   | Model 0.6.0. A player one standard deviation better at shooting shuts out a typical player with 99 competitiveness at most 60% as often as a plain typical one, gives up more points to him, and still wins more than half.                                                                                                                                                                                                                                                                  |
-| **C11. Skill decides**       | Model 0.6.0. A typical player with 99s in all three intangibles beats his typical twin 58–68% of the time, and loses to a much better player (+2 in finishing, midrange and three, +1 creation) more than 55% of the time.                                                                                                                                                                                                                                                                   |
-| **C12. LeBron vs Garnett**   | Model 0.6.0. Peak LeBron beats peak Garnett more than 60% of the time but shuts him out less than 2.5% of the time, under half as often as with no intangibles (review of 0.5.0: "LeBron should beat KG, but probably never 11-0").                                                                                                                                                                                                                                                          |
+| **C11. Skill decides**       | Model 0.6.0. A typical player with 99s in all three intangibles beats his typical twin 58–72% (58–68% before 0.7.0) of the time, and loses to a much better player (+2 in finishing, midrange and three, +1 creation) more than 55% of the time.                                                                                                                                                                                                                                             |
+| **C12. LeBron vs Garnett**   | Model 0.6.0. Peak LeBron beats peak Garnett more than 60% of the time but shuts him out less than 3% (2.5% before 0.7.0) of the time, under half as often as with no intangibles (review of 0.5.0: "LeBron should beat KG, but probably never 11-0").                                                                                                                                                                                                                                        |
+| **C13. Speed counts**        | Model 0.7.0. Peak Gilgeous-Alexander beats peak Towns 52–65% of the time (review of 0.6.0: "SGA losing 66/100 to KAT is wild"; then "the answer needs to be kinda both"). Was 34%.                                                                                                                                                                                                                                                                                                           |
 
 ## 7. Win probability
 

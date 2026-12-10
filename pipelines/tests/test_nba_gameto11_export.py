@@ -9,6 +9,7 @@ from nba.gameto11_export import (
     MENTAL_SOURCES,
     MOVES,
     assign_slugs,
+    award_prior,
     blend_weight,
     confidence,
     era_for,
@@ -412,3 +413,16 @@ def test_a_boosted_player_card_shows_estimated_athleticism():
     est = estimated_athletic(81, 235, {"usage": -0.5, "gmsc": -0.3})
     assert set(est) == {"firstStep", "lateralQuickness", "vertical", "strength", "handle"}
     assert all(5 <= v < 70 for v in est.values())
+
+
+def test_awards_that_did_not_exist_yet_are_not_evidence():
+    # Bill Russell: one All-Defensive team in his only season with the award (1968-69).
+    russell = list(range(1956, 1969))
+    assert award_prior(1, 0, russell) == pytest.approx(min(2.5, 0.35 * 13))
+    # Kareem, every season eligible: 11 All-Defensive teams count as 11.
+    kareem = list(range(1969, 1989))
+    assert award_prior(11, 0, kareem) == pytest.approx(min(2.5, 0.35 * 11))
+    # No eligible season, no evidence either way.
+    assert award_prior(0, 0, [1950, 1951]) == 0
+    # Without seasons, counts are taken as they are.
+    assert award_prior(2, 1) == pytest.approx(0.35 * 2 + 0.8)
