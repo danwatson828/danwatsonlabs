@@ -56,7 +56,7 @@ export async function sharedGame(query: string, origin: string): Promise<SharedG
     const ea = idx.index.find((p) => p.slug === link.a)!;
     const eb = idx.index.find((p) => p.slug === link.b)!;
     return {
-      names: matchupNames(ea, link.aw, eb, link.bw),
+      names: matchupNames(ea, link.aw, eb, link.bw, "full"),
       score: log.final.score,
       winner: log.final.winner,
       kits: matchupKits(pa[link.aw].team?.colors, pb[link.bw].team?.colors),
