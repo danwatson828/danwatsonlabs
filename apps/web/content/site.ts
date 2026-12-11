@@ -5,8 +5,11 @@ export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://danwatsonlab
 
 export const site = {
   name: "Dan Watson",
+  /** Top-left of the nav and the browser tab: "Dan Watson Labs". */
+  brand: { name: "Dan Watson", suffix: "Labs" },
+  title: "Dan Watson Labs",
   description:
-    "Dan Watson leads outcomes analytics at Innovaccer. He turns messy data into decisions that hold up, proves what they're worth, and builds the apps to show it.",
+    "Dan Watson is an analytics leader who helps businesses make sense of their data and turn it into better outcomes. Projects, background and resume.",
   navLabel: "Main",
   skipLink: "Skip to content",
 };
@@ -17,12 +20,20 @@ export const contact = {
   github: "https://github.com/danwatson828",
 };
 
-export const navHome = { label: site.name, href: "/" };
+/** The one resume source: the PDF in /public. /resume redirects here and it opens in the browser. */
+export const resumePdf = "/dan-watson-resume.pdf";
 
 export const nav: NavItem[] = [
   { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
-  { label: "Resume", href: "/resume", highlight: true },
+  {
+    label: "Resume",
+    href: resumePdf,
+    arrow: "↗",
+    highlight: true,
+    newTab: true,
+    hint: "PDF, opens in a new tab",
+  },
 ];
 
 export const footerLinks: FooterLink[] = [
@@ -30,5 +41,3 @@ export const footerLinks: FooterLink[] = [
   { label: "GitHub", href: contact.github },
   { label: "Email", href: contact.email },
 ];
-
-export const resumePdf = "/dan-watson-resume.pdf";

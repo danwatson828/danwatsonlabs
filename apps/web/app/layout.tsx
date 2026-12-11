@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { Footer } from "@dwl/ui/components/footer";
 import { SiteNav } from "@dwl/ui/components/site-nav";
-import { footerLinks, nav, navHome, site, siteUrl } from "@/content/site";
+import { Brand } from "@/components/brand";
+import { footerLinks, nav, site, siteUrl } from "@/content/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -15,7 +16,7 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: site.name, template: `%s | ${site.name}` },
+  title: { default: site.title, template: `%s | ${site.title}` },
   description: site.description,
 };
 
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {site.skipLink}
         </a>
         <header>
-          <SiteNav items={nav} label={site.navLabel} home={navHome} />
+          <SiteNav items={nav} label={site.navLabel} home={{ href: "/", label: <Brand /> }} />
         </header>
         <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}

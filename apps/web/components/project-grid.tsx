@@ -10,7 +10,9 @@ export function ProjectGrid({
   headingLevel: "h2" | "h3";
 }) {
   return (
-    <div className="grid gap-x-10 gap-y-16 md:grid-cols-2">
+    <div
+      className={`grid gap-x-10 gap-y-16 md:grid-cols-2 ${projects.length === 3 ? "lg:grid-cols-3" : ""}`}
+    >
       {projects.map((p) => (
         <ProjectCard
           key={p.slug}
@@ -26,7 +28,7 @@ export function ProjectGrid({
                 alt={p.screenshot.alt}
                 width={1500}
                 height={900}
-                sizes="(min-width: 1240px) 560px, (min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 768px) 50vw, 100vw"
                 className="size-full object-cover object-top"
               />
             )
