@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" width="400" height="288" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Catching up happens about as often as luck">
+<title>Catching up happens about as often as luck</title>
+<rect x="0.5" y="0.5" width="399" height="287" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">Catching up happens about as often as luck</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">ACOs behind their peers&#x27; top quarter, a year later. Dot: share</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">at the target, with its 95% range. Ring: the same count with</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">the years run backwards, which is luck alone.</text>
+<line x1="158.0" y1="98.0" x2="158.0" y2="256.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="158.0" y="269.0" font-size="10" fill="#6b7280" text-anchor="middle">0%</text>
+<line x1="230.7" y1="98.0" x2="230.7" y2="256.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="230.7" y="269.0" font-size="10" fill="#6b7280" text-anchor="middle">4%</text>
+<line x1="303.3" y1="98.0" x2="303.3" y2="256.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="303.3" y="269.0" font-size="10" fill="#6b7280" text-anchor="middle">8%</text>
+<line x1="376.0" y1="98.0" x2="376.0" y2="256.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="376.0" y="269.0" font-size="10" fill="#6b7280" text-anchor="middle">12%</text>
+<text x="150.0" y="119.0" font-size="11" fill="#374151" text-anchor="end">Hospital stays</text>
+<line x1="238.3" y1="115.0" x2="301.2" y2="115.0" stroke="#9aa8ff" stroke-width="3"/>
+<circle cx="270.3" cy="115.0" r="6" fill="none" stroke="#6b7280" stroke-width="1.5"><title>Hospital stays: luck 6.2%</title></circle>
+<circle cx="268.5" cy="115.0" r="4.5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Hospital stays: 55 of 904</title></circle>
+<text x="307.2" y="119.0" font-size="10" fill="#6b7280" text-anchor="start">55 of 904</text>
+<text x="150.0" y="149.0" font-size="11" fill="#374151" text-anchor="end">Nursing-facility stays</text>
+<line x1="253.1" y1="145.0" x2="317.1" y2="145.0" stroke="#9aa8ff" stroke-width="3"/>
+<circle cx="298.5" cy="145.0" r="6" fill="none" stroke="#6b7280" stroke-width="1.5"><title>Nursing-facility stays: luck 7.7%</title></circle>
+<circle cx="283.5" cy="145.0" r="4.5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Nursing-facility stays: 61 of 883</title></circle>
+<text x="323.1" y="149.0" font-size="10" fill="#6b7280" text-anchor="start">61 of 883</text>
+<text x="150.0" y="179.0" font-size="11" fill="#374151" text-anchor="end">Nursing-facility days</text>
+<line x1="260.6" y1="175.0" x2="329.1" y2="175.0" stroke="#9aa8ff" stroke-width="3"/>
+<circle cx="321.8" cy="175.0" r="6" fill="none" stroke="#6b7280" stroke-width="1.5"><title>Nursing-facility days: luck 9.0%</title></circle>
+<circle cx="294.5" cy="175.0" r="4.5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Nursing-facility days: 64 of 852</title></circle>
+<text x="335.1" y="179.0" font-size="10" fill="#6b7280" text-anchor="start">64 of 852</text>
+<text x="150.0" y="209.0" font-size="11" fill="#374151" text-anchor="end">ER visits, sent home</text>
+<line x1="217.6" y1="205.0" x2="271.4" y2="205.0" stroke="#9aa8ff" stroke-width="3"/>
+<circle cx="247.1" cy="205.0" r="6" fill="none" stroke="#6b7280" stroke-width="1.5"><title>ER visits, sent home: luck 4.9%</title></circle>
+<circle cx="243.6" cy="205.0" r="4.5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>ER visits, sent home: 43 of 913</title></circle>
+<text x="277.4" y="209.0" font-size="10" fill="#6b7280" text-anchor="start">43 of 913</text>
+<line x1="14.0" y1="225.0" x2="386.0" y2="225.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="150.0" y="238.0" font-size="11" fill="#111827" text-anchor="end" font-weight="650">Every lever it was</text>
+<text x="150.0" y="251.0" font-size="11" fill="#111827" text-anchor="end" font-weight="650">behind on</text>
+<line x1="162.5" y1="241.0" x2="179.2" y2="241.0" stroke="#9aa8ff" stroke-width="3"/>
+<circle cx="173.0" cy="241.0" r="6" fill="none" stroke="#6b7280" stroke-width="1.5"><title>Every lever it was behind on: luck 0.8%</title></circle>
+<circle cx="170.0" cy="241.0" r="4.5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Every lever it was behind on: 8 of 1208</title></circle>
+<text x="185.2" y="245.0" font-size="10" fill="#6b7280" text-anchor="start">8 of 1,208</text>
+</svg>
