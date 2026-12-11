@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 630" width="400" height="630" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="How far each setting moves the test it moves most">
+<title>How far each setting moves the test it moves most</title>
+<rect x="0.5" y="0.5" width="399" height="629" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">How far each setting moves the test it moves most</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Each of 30 hand-set weights, moved alone by two thirds of its</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">value (Morris screen, 310 runs). Bars are the average change,</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">in that test&#x27;s own scale.</text>
+<rect x="14.0" y="96.0" width="10.0" height="10.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"></rect>
+<text x="28.0" y="105.0" font-size="11" fill="#374151" text-anchor="start">Pinned (0.5+)</text>
+<rect x="118.4" y="96.0" width="10.0" height="10.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"></rect>
+<text x="132.4" y="105.0" font-size="11" fill="#374151" text-anchor="start">Nudged</text>
+<rect x="182.7" y="96.0" width="10.0" height="10.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"></rect>
+<text x="196.7" y="105.0" font-size="11" fill="#374151" text-anchor="start">Free (&lt; 0.2)</text>
+<line x1="190.0" y1="114.0" x2="190.0" y2="598.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="190.0" y="611.0" font-size="10" fill="#6b7280" text-anchor="middle">0</text>
+<line x1="248.0" y1="114.0" x2="248.0" y2="598.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="248.0" y="611.0" font-size="10" fill="#6b7280" text-anchor="middle">1</text>
+<line x1="306.0" y1="114.0" x2="306.0" y2="598.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="306.0" y="611.0" font-size="10" fill="#6b7280" text-anchor="middle">2</text>
+<line x1="364.0" y1="114.0" x2="364.0" y2="598.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="364.0" y="611.0" font-size="10" fill="#6b7280" text-anchor="middle">3</text>
+<line x1="201.6" y1="114.0" x2="201.6" y2="598.0" stroke="#c4c8cf" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="219.0" y1="114.0" x2="219.0" y2="598.0" stroke="#c4c8cf" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="182.0" y="129.5" font-size="11" fill="#374151" text-anchor="end">Shooting skill, makes</text>
+<rect x="190.0" y="121.0" width="155.4" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>make.skill: 2.68</title></rect>
+<text x="349.4" y="129.5" font-size="10" fill="#6b7280" text-anchor="start">2.68</text>
+<text x="182.0" y="145.5" font-size="11" fill="#374151" text-anchor="end">Fight when trailing, defense</text>
+<rect x="190.0" y="137.0" width="94.8" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>mental.fightDefense: 1.63</title></rect>
+<text x="288.8" y="145.5" font-size="10" fill="#6b7280" text-anchor="start">1.63</text>
+<text x="182.0" y="161.5" font-size="11" fill="#374151" text-anchor="end">Weak handle, on turnovers</text>
+<rect x="190.0" y="153.0" width="92.9" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>turnover.handleBelow: 1.60</title></rect>
+<text x="286.9" y="161.5" font-size="10" fill="#6b7280" text-anchor="start">1.60</text>
+<text x="182.0" y="177.5" font-size="11" fill="#374151" text-anchor="end">Game-day form, spread</text>
+<rect x="190.0" y="169.0" width="65.8" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>form.sd: 1.13</title></rect>
+<text x="259.8" y="177.5" font-size="10" fill="#6b7280" text-anchor="start">1.13</text>
+<text x="182.0" y="193.5" font-size="11" fill="#374151" text-anchor="end">Proven shot-maker bonus</text>
+<rect x="190.0" y="185.0" width="57.8" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>make.selfCreation: 1.00</title></rect>
+<text x="251.8" y="193.5" font-size="10" fill="#6b7280" text-anchor="start">1.00</text>
+<text x="182.0" y="209.5" font-size="11" fill="#374151" text-anchor="end">Weak handle, getting open</text>
+<rect x="190.0" y="201.0" width="51.4" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>separation.handleBelow: 0.89</title></rect>
+<text x="245.4" y="209.5" font-size="10" fill="#6b7280" text-anchor="start">0.89</text>
+<text x="182.0" y="225.5" font-size="11" fill="#374151" text-anchor="end">Clutch</text>
+<rect x="190.0" y="217.0" width="41.5" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>mental.clutch: 0.72</title></rect>
+<text x="235.5" y="225.5" font-size="10" fill="#6b7280" text-anchor="start">0.72</text>
+<text x="182.0" y="241.5" font-size="11" fill="#374151" text-anchor="end">Rim protection, blocks</text>
+<rect x="190.0" y="233.0" width="39.7" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>block.rimProtection: 0.69</title></rect>
+<text x="233.7" y="241.5" font-size="10" fill="#6b7280" text-anchor="start">0.69</text>
+<text x="182.0" y="257.5" font-size="11" fill="#374151" text-anchor="end">Signature move, how well</text>
+<rect x="190.0" y="249.0" width="35.4" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>make.signature: 0.61</title></rect>
+<text x="229.4" y="257.5" font-size="10" fill="#6b7280" text-anchor="start">0.61</text>
+<text x="182.0" y="273.5" font-size="11" fill="#374151" text-anchor="end">Rebounding skill</text>
+<rect x="190.0" y="265.0" width="33.9" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>rebound.skill: 0.58</title></rect>
+<text x="227.9" y="273.5" font-size="10" fill="#6b7280" text-anchor="start">0.58</text>
+<text x="182.0" y="289.5" font-size="11" fill="#374151" text-anchor="end">Ball security, on turnovers</text>
+<rect x="190.0" y="281.0" width="32.8" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>turnover.ballSecurity: 0.56</title></rect>
+<text x="226.8" y="289.5" font-size="10" fill="#6b7280" text-anchor="start">0.56</text>
+<text x="182.0" y="305.5" font-size="11" fill="#374151" text-anchor="end">Aura</text>
+<rect x="190.0" y="297.0" width="30.4" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>mental.aura: 0.53</title></rect>
+<text x="224.4" y="305.5" font-size="10" fill="#6b7280" text-anchor="start">0.53</text>
+<text x="182.0" y="321.5" font-size="11" fill="#374151" text-anchor="end">Quickness gap, on turnovers</text>
+<rect x="190.0" y="313.0" width="29.2" height="11.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>turnover.quickness: 0.50</title></rect>
+<text x="223.2" y="321.5" font-size="10" fill="#6b7280" text-anchor="start">0.50</text>
+<text x="182.0" y="337.5" font-size="11" fill="#374151" text-anchor="end">Fight when trailing, offense</text>
+<rect x="190.0" y="329.0" width="27.8" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>mental.fightOffense: 0.48</title></rect>
+<text x="221.8" y="337.5" font-size="10" fill="#6b7280" text-anchor="start">0.48</text>
+<text x="182.0" y="353.5" font-size="11" fill="#374151" text-anchor="end">Weight in the post</text>
+<rect x="190.0" y="345.0" width="24.4" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>make.postWeight: 0.42</title></rect>
+<text x="218.4" y="353.5" font-size="10" fill="#6b7280" text-anchor="start">0.42</text>
+<text x="182.0" y="369.5" font-size="11" fill="#374151" text-anchor="end">Quickness gap, getting open</text>
+<rect x="190.0" y="361.0" width="21.5" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>separation.quickness: 0.37</title></rect>
+<text x="215.5" y="369.5" font-size="10" fill="#6b7280" text-anchor="start">0.37</text>
+<text x="182.0" y="385.5" font-size="11" fill="#374151" text-anchor="end">Leap gap, blocks</text>
+<rect x="190.0" y="377.0" width="20.8" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>block.leap: 0.36</title></rect>
+<text x="214.8" y="385.5" font-size="10" fill="#6b7280" text-anchor="start">0.36</text>
+<text x="182.0" y="401.5" font-size="11" fill="#374151" text-anchor="end">Leap gap, rebounds</text>
+<rect x="190.0" y="393.0" width="18.4" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>rebound.leap: 0.32</title></rect>
+<text x="212.4" y="401.5" font-size="10" fill="#6b7280" text-anchor="start">0.32</text>
+<text x="182.0" y="417.5" font-size="11" fill="#374151" text-anchor="end">Signature move, how often</text>
+<rect x="190.0" y="409.0" width="18.0" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>moveChoice.signatureBoost: 0.31</title></rect>
+<text x="212.0" y="417.5" font-size="10" fill="#6b7280" text-anchor="start">0.31</text>
+<text x="182.0" y="433.5" font-size="11" fill="#374151" text-anchor="end">Defender&#x27;s reach, getting open</text>
+<rect x="190.0" y="425.0" width="16.3" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>separation.reach: 0.28</title></rect>
+<text x="210.3" y="433.5" font-size="10" fill="#6b7280" text-anchor="start">0.28</text>
+<text x="182.0" y="449.5" font-size="11" fill="#374151" text-anchor="end">On-ball defense, getting open</text>
+<rect x="190.0" y="441.0" width="15.8" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>separation.onBallDefense: 0.27</title></rect>
+<text x="209.8" y="449.5" font-size="10" fill="#6b7280" text-anchor="start">0.27</text>
+<text x="182.0" y="465.5" font-size="11" fill="#374151" text-anchor="end">Strong handle, getting open</text>
+<rect x="190.0" y="457.0" width="15.3" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>separation.handleAbove: 0.26</title></rect>
+<text x="209.3" y="465.5" font-size="10" fill="#6b7280" text-anchor="start">0.26</text>
+<text x="182.0" y="481.5" font-size="11" fill="#374151" text-anchor="end">Strength in the post</text>
+<rect x="190.0" y="473.0" width="12.2" height="11.0" rx="2" fill="#6377ff" stroke="none" stroke-width="1"><title>make.postStrength: 0.21</title></rect>
+<text x="206.2" y="481.5" font-size="10" fill="#6b7280" text-anchor="start">0.21</text>
+<text x="182.0" y="497.5" font-size="11" fill="#374151" text-anchor="end">Leap gap at the rim</text>
+<rect x="190.0" y="489.0" width="9.7" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>make.rimLeap: 0.17</title></rect>
+<text x="203.7" y="497.5" font-size="10" fill="#6b7280" text-anchor="start">0.17</text>
+<text x="182.0" y="513.5" font-size="11" fill="#374151" text-anchor="end">Strong handle, on turnovers</text>
+<rect x="190.0" y="505.0" width="7.4" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>turnover.handleAbove: 0.13</title></rect>
+<text x="201.4" y="513.5" font-size="10" fill="#6b7280" text-anchor="start">0.13</text>
+<text x="182.0" y="529.5" font-size="11" fill="#374151" text-anchor="end">Defender sags off a non-shooter</text>
+<rect x="190.0" y="521.0" width="7.1" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>separation.sag: 0.12</title></rect>
+<text x="201.1" y="529.5" font-size="10" fill="#6b7280" text-anchor="start">0.12</text>
+<text x="182.0" y="545.5" font-size="11" fill="#374151" text-anchor="end">Height in the post</text>
+<rect x="190.0" y="537.0" width="7.0" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>make.postHeight: 0.12</title></rect>
+<text x="201.0" y="545.5" font-size="10" fill="#6b7280" text-anchor="start">0.12</text>
+<text x="182.0" y="561.5" font-size="11" fill="#374151" text-anchor="end">Shot creation, getting open</text>
+<rect x="190.0" y="553.0" width="6.0" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>separation.creation: 0.10</title></rect>
+<text x="200.0" y="561.5" font-size="10" fill="#6b7280" text-anchor="start">0.10</text>
+<text x="182.0" y="577.5" font-size="11" fill="#374151" text-anchor="end">Defender&#x27;s size on open shots</text>
+<rect x="190.0" y="569.0" width="4.9" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>make.sizeAtLevel.open: 0.08</title></rect>
+<text x="198.9" y="577.5" font-size="10" fill="#6b7280" text-anchor="start">0.08</text>
+<text x="182.0" y="593.5" font-size="11" fill="#374151" text-anchor="end">Drawing fouls</text>
+<rect x="190.0" y="585.0" width="3.4" height="11.0" rx="2" fill="#9aa8ff" stroke="none" stroke-width="1"><title>foul.foulDraw: 0.06</title></rect>
+<text x="197.4" y="593.5" font-size="10" fill="#6b7280" text-anchor="start">0.06</text>
+</svg>

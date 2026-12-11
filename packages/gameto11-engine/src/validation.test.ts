@@ -223,6 +223,13 @@ describe("V3: player types (ADR-016)", () => {
 
 if (process.env.VALIDATION_REPORT) {
   it("writes the report", () => {
+    // Per player, for the figures in the write-ups (pipelines/nba/gameto11_figures.py).
+    report.players = Object.fromEntries(
+      exported.map((e) => [
+        e.slug,
+        { strength: strength.get(e.slug)!, hallOfFame: hallOfFame.has(e.slug), years: e.years },
+      ]),
+    );
     writeFileSync(process.env.VALIDATION_REPORT!, JSON.stringify(report, null, 1));
   });
 }

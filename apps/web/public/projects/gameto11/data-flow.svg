@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 562" width="400" height="562" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="From box scores to a game">
+<title>From box scores to a game</title>
+<rect x="0.5" y="0.5" width="399" height="561" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">From box scores to a game</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Where the data comes from and what happens to it. Nothing in</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">the app calls a server.</text>
+<rect x="14.0" y="76.0" width="180.0" height="90.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="94.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">NBA box scores</text>
+<text x="24.0" y="111.0" font-size="11" fill="#374151" text-anchor="start">Every game, 1946-47 to</text>
+<text x="24.0" y="126.0" font-size="11" fill="#374151" text-anchor="start">2025-26</text>
+<text x="24.0" y="141.0" font-size="11" fill="#374151" text-anchor="start">BallDontLie API, kept in my</text>
+<text x="24.0" y="156.0" font-size="11" fill="#374151" text-anchor="start">NBA database</text>
+<rect x="206.0" y="76.0" width="180.0" height="90.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="216.0" y="94.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Scouting file</text>
+<text x="216.0" y="111.0" font-size="11" fill="#374151" text-anchor="start">Wingspan, speed, strength,</text>
+<text x="216.0" y="126.0" font-size="11" fill="#374151" text-anchor="start">signature moves</text>
+<text x="216.0" y="141.0" font-size="11" fill="#374151" text-anchor="start">17 players, a source on</text>
+<text x="216.0" y="156.0" font-size="11" fill="#374151" text-anchor="start">every row</text>
+<line x1="104.0" y1="166.0" x2="104.0" y2="182.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M99.5,181.0 L104.0,188.0 L108.5,181.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="296.0" y1="166.0" x2="296.0" y2="182.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M291.5,181.0 L296.0,188.0 L300.5,181.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="188.0" width="372.0" height="105.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="24.0" y="206.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Pipeline · Python</text>
+<text x="24.0" y="223.0" font-size="11" fill="#374151" text-anchor="start">1. Rate every skill against the player&#x27;s own era (z-scores)</text>
+<text x="24.0" y="238.0" font-size="11" fill="#374151" text-anchor="start">2. Fill stats old box scores skipped: ridge + nearest</text>
+<text x="24.0" y="253.0" font-size="11" fill="#374151" text-anchor="start">neighbors + boosted trees</text>
+<text x="24.0" y="268.0" font-size="11" fill="#374151" text-anchor="start">3. Check position labels with a classifier</text>
+<text x="24.0" y="283.0" font-size="11" fill="#374151" text-anchor="start">→ one JSON file per player, 2,121 players with 200+ games</text>
+<line x1="200.0" y1="293.0" x2="200.0" y2="309.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M195.5,308.0 L200.0,315.0 L204.5,308.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="315.0" width="372.0" height="90.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="24.0" y="333.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Engine · TypeScript</text>
+<text x="24.0" y="350.0" font-size="11" fill="#374151" text-anchor="start">Play a possession step by step, one seeded roll each (next</text>
+<text x="24.0" y="365.0" font-size="11" fill="#374151" text-anchor="start">figure)</text>
+<text x="24.0" y="380.0" font-size="11" fill="#374151" text-anchor="start">Play 10,000 games → the win probability</text>
+<text x="24.0" y="395.0" font-size="11" fill="#374151" text-anchor="start">Even out one trait at a time and replay → the reason</text>
+<line x1="200.0" y1="405.0" x2="200.0" y2="421.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M195.5,420.0 L200.0,427.0 L204.5,420.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="427.0" width="372.0" height="45.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="445.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">App · Next.js</text>
+<text x="24.0" y="462.0" font-size="11" fill="#374151" text-anchor="start">Animates one game from its log. Same link, same game.</text>
+<rect x="14.0" y="488.0" width="372.0" height="60.0" rx="8" fill="#ffffff" stroke="#c4c8cf" stroke-width="1"></rect>
+<text x="24.0" y="506.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="650">Held out for checking only</text>
+<text x="24.0" y="523.0" font-size="11" fill="#374151" text-anchor="start">Hall of Fame list · 1983–90 stats hidden and refilled ·</text>
+<text x="24.0" y="538.0" font-size="11" fill="#374151" text-anchor="start">random settings</text>
+</svg>

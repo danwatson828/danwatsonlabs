@@ -382,7 +382,7 @@ The weights were set by hand sweeps. `src/sensitivity.test.ts` scores every targ
 - **Nudged** (a fifth to half a scale): fight on offense, post weight and strength, quickness on getting open, leap on blocks and rebounds, signature move (how often), reach, on-ball defense, strong handle on getting open.
 - **Free** (under a fifth of a scale on every target, so still judgment): leap at the rim, strong handle on turnovers, sagging off a non-shooter, post height, shot creation on getting open, size on open shots, drawing fouls.
 
-Model 0.8.0 passed everything with little room: the least margin was 0.01 of a scale (C10, C2). Model 0.9.0 raises it to 0.08. Only 25 of the 512 draws pass every target. The Hall of Fame check (V1) stays within 0.857–0.883 over all of them.
+Model 0.8.0 passed everything with little room: the least margin was 0.01 of a scale (C10, C2). A two-weight change would raise it to 0.08 (proposed as 0.9.0 in #144, not merged). Only 25 of the 512 draws pass every target. The Hall of Fame check (V1) stays within 0.857–0.883 over all of them.
 
 ## 7. Win probability
 

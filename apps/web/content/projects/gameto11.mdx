@@ -1,77 +1,180 @@
-## Problem
+Game to 11 plays a game of one-on-one between any two NBA players from any era. Under the cartoon is a model built on 80 years of box scores that plays out every possession. I checked it against things it never saw, like who made the Hall of Fame.
 
-"Jordan or LeBron?" never gets settled, because there's no game to watch and nobody brings numbers. I wanted to stage the game: pick any two players from any era, watch them play one-on-one to 11, and come away with a winner, how often he'd win, and a reason you can argue with.
+## The problem
 
-That makes it a simulation problem with no answer key. Nobody has ever recorded 1-on-1 games between NBA players, so the model can't be fitted to what it predicts. It has to be built from what box scores do show and checked against them.
+"Jordan or LeBron?" never gets settled. There's no game to watch, and nobody brings numbers. So I built the game: pick two players, watch them play to 11, and get a winner, how often he'd win, and a reason you can argue with.
 
-## Data
+There's no answer key. Nobody has ever recorded NBA players playing one-on-one, so I couldn't fit a model to the thing it predicts. I had to build it from what box scores do record, then find other ways to check it.
 
-- **Box scores, 1946-47 to 2025-26,** from my NBA database. 2,121 players with 200 or more games are in the pool.
-- **Early box scores are thin.** Threes start in 1979-80. Steals, blocks and turnovers aren't fully recorded until 1983-84. Even a full career can be patchy: rebounds exist for 8% of George Mikan's games. So each player's coverage is measured, and it widens the range of outcomes for thin-data matchups. An early version also put a confidence label ("solid", "some gaps", "thin") on every player and matchup. Testers didn't care, so the game screens dropped it: the data notes live here, linked from the footer of every page.
-- **What box scores never had:** wingspan, quickness, vertical, strength and shot mix. For 16 featured players these are hand-entered, with a source on every row. For everyone else they're estimated from size and stats, and marked as estimates.
+## Where the data comes from
 
-## Architecture
+Every regular-season box score from 1946-47 to 2025-26. They come from the BallDontLie API, and my NBA Analytics project keeps them in a database. The game uses the 2,121 players with 200 or more games.
 
-- **Pipeline.** Python reads the database, rates every player and writes one small JSON file per player. The app has no database and no server.
-- **Engine.** A pure TypeScript package. A possession runs step by step: turnover, which move, how open, block, make, foul, rebound. Each step is one seeded roll, written to a log with the odds behind it. The animation and the play-by-play only read that log, so a shared link replays the exact same game.
-- **Odds and the "why".** 10,000 games run in a background worker, half with each player starting. The "why" evens out one trait at a time (size, quickness, shooting, defense…), reruns the same games, and measures how far the odds move.
-- **App.** Next.js, phone first. The players are paper-cutout cartoons sized from their real measurements, and the commentator is a fictional one, written from templates. Nothing calls an AI model, so it costs nothing to run.
+Old box scores are thin, and that shaped the whole model. Threes weren't counted until 1979-80. Blocks, steals and turnovers weren't fully counted until 1983-84. Even a star's record can be patchy: rebounds exist for 8% of George Mikan's games.
 
-## Decisions
+<Figure
+  src="/projects/gameto11/coverage.svg"
+  height={360}
+  alt="Heat map of how often box scores recorded each stat, by era. Free throws are near 100% from the start. Steals, blocks and turnovers are 0% before 1973 and only reach 100% in 1983-84."
+/>
 
-**Skills are measured against the player's own era; bodies are not.** A z-score for shooting, rebounding or turnovers compares a player with his peers in the same seasons. That's the only fair way to put a 1962 center next to a 2016 guard. Inches stay inches.
+Box scores also never measured what decides a one-on-one game: wingspan, first step, vertical, strength, handle and shot mix. For 17 players I entered those by hand, with a source on every row. Everyone else gets estimates from a formula fit on those 17, and the data marks them as estimates.
 
-**Missing stats are estimated, then blended by evidence.** A model fitted on fully recorded seasons fills the gaps. The more games a stat was actually recorded in, the more the measured value counts, and the estimate's error becomes the player's uncertainty. Thin-data matchups show a wider range of outcomes, not false precision.
+<Figure
+  src="/projects/gameto11/data-flow.svg"
+  height={562}
+  alt="Diagram: box scores and a hand-made scouting file feed a Python pipeline, which writes one file per player. A TypeScript engine plays the games and the Next.js app animates them. The Hall of Fame list and a hidden era of stats are held out for checking."
+/>
 
-**Calibrate against box scores, then report the misses.** The first run missed four of five targets. Athletic, high-usage wings out-shot far better real shooters. Quickness counted twice in turnovers. Players leaned toward their best shot twice, once in their real shot mix and again in the model. After calibration the model ranks players by shooting efficiency like real games do (0.80), ranks turnovers the same way (0.94), and has blocks rise with height at 56% of the real rate.
+Nothing in the app calls a server. A Python pipeline turns the database into one small file per player, and everything after that runs in your browser.
 
-**Count every edge once.** The first live review was blunt: Shaq beat Tatum 998 times in 1,000. Shaq's ratings already described him against the centers he usually faced, and the model added his whole size edge over Tatum on top. Now every edge is measured from each player's usual opponent, the average body of his era and position. Box scores also can't see two things that decide 1-on-1: dribbling into a move from the check, and a defender sagging off a player who can't shoot. Both are in, along with a check that a standard deviation of shooting is worth about what it is in real games. The second review said 91 of 100 was still too high. The rest came from the players who aren't hand-rated: the formula gave a star like Tatum an average player's athleticism. Now it counts how good a player was, fitted on the hand-rated stars. That got Shaq to 83 of 100. The third review asked for 75, and said a star should always win some games. So each player now gets a good or bad night: one random draw that moves his shooting for the whole game. Shaq wins 75 of 100, and in every featured matchup the underdog wins at least one in six.
+## What the model is
 
-**Pick the honest measure.** True shooting was the obvious benchmark, but the game has no free throws: a foul just keeps the ball. True shooting docked Wilt Chamberlain for free throws he never shoots here, so the check uses field-goal efficiency.
+### Ratings: each player against his own era
 
-**Lower a target rather than fake it.** The spec asked for a 0.8 efficiency rank. Even a weight that has Curry making 88% of contested threes only gets to 0.77. I kept realistic shooting, lowered the target to 0.65, and wrote down why.
+Every skill is a z-score: how far above or below his peers in the same seasons a player was, over his best three-season stretch. That's the only fair way to put a 1962 center next to a 2016 guard. Bodies are different. An inch is an inch in any era, so height, weight and reach stay in real units.
 
-**Outcomes and wording never share random numbers.** Game results and commentary draw from separate seeded streams. Rewording a line can't change who wins, and a test checks that.
+Each player ends up with 12 skill ratings, from finishing and three-point shooting to rim protection and how often he fouls, plus his size.
 
-## How the model is evaluated
+### A game: one possession at a time
 
-Every check runs in CI:
+The engine plays a possession as a chain of chances. Each step is one roll of a seeded random number, written to a log with the odds behind it.
 
-- Two average players score on 42–48% of possessions (it's 46.9%).
-- A player against himself wins half the time.
-- Saved game logs replay byte for byte.
-- Every probability stays in bounds.
-- More skill, or a longer, quicker defender, never moves the odds the wrong way.
-- The calibration checks run against real numbers for all 4,240 player-windows.
+<Figure
+  src="/projects/gameto11/possession.svg"
+  height={733}
+  alt="Flowchart of one possession: check, turnover, pick a move, how open, block, make, foul, rebound. Each step is one seeded roll."
+/>
 
-The full results, before and after, are in the [eval write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-v0.md).
+Most of the game is decided at the make. It's a logistic model, the same shape as a logistic regression, with weights I set by hand and then tested:
 
-### Checked against what it never saw
+```
+log-odds of a make =
+    base rate for the move
+    (contested: drive 55%, three 33%)
+  + 0.33 × his z-score for that shot
+  + open +0.35 … smothered -0.45
+  + size edge: height, reach, weight
+  + signature move +0.25
+  + shot creation +0.22 per sd
+  + game-day form, sd 0.6 per game
+  + clutch, aura, fight when behind
+then held between 3% and 97%
+```
 
-Those checks are targets I tuned toward, so passing them proves less than it seems. These checks use outcomes the model never saw:
+### The odds and the reason
 
-- **It finds the Hall of Fame without being told.** Rank every player by his chance of beating a typical player of his era: a random Hall of Famer outranks a random non-member 88% of the time (AUC 0.88). Box-score value does a little better, at 92%. The Hall rewards passing and titles, and 1-on-1 doesn't. Before 1974, where box scores are thinnest, the sim matches it.
-- **Similar players get similar results.** Each player's five nearest neighbors are found by era-adjusted ratings and size: Hakeem's include Anthony Davis and Kareem, and Curry's include Kyrie and Ray Allen. A player's strength tracks his neighbors' (rank correlation 0.89).
-- **No style wins by itself.** Four player types come out of clustering. Random pairs make shooters look like they beat rim-running bigs 70% of the time. Matched on strength, every style matchup lands between 47% and 53%: the 70% was quality, not style.
-- **The ranges are honest.** I hid 1983–90 stats, filled them in from a model fit on later years, and checked: the truth landed inside the stated range 67–81% of the time, against a target of 68%.
+The game you watch is one story. The odds come from 10,000 more, half with each player starting, run in the background. Then the "why": the engine evens out one trait at a time (size, quickness, shooting, defense and so on), replays the games with the same random numbers, and sees how far the odds move. The trait that moves them most is the reason on the result screen.
 
-Two learned models now feed the data. Missing old-era stats come from a regression corrected by nearest neighbors and boosted trees, which cuts the error 2–12% without pulling legends like Bill Russell toward average. A classifier trained on the database's own position labels flagged the ones it was sure were wrong. It confirmed 39 of the 100 I'd already fixed and found 8 more, including a 7'3" "forward."
+The animation and the play-by-play only read the game's log, so a shared link replays the exact same game. The commentary draws from its own random stream. Rewording a line can't change who wins.
 
-One finding I kept rather than hid: real game-to-game shooting form is about a quarter of what the game uses. The rest is a design choice, so every star can lose. Details: [validation write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-validation.md).
+## The machine learning around it
 
-### Which judgment calls the data pins down
+The engine's weights aren't learned, because there's nothing to learn them from. The data going into the engine is another matter, and that's where I used learned models.
 
-The engine has 30 weights I set by hand, with no real 1-on-1 games to fit them to. So I measured how much each one matters, first one at a time, then all 30 at once in 512 random settings:
+### Filling in missing stats
 
-- **13 are pinned by a target, 10 only nudge one, and 7 move nothing the tests measure.** Shooting skill is held tightest: in the settings that pass everything, it stays within 5% below and 12% above where I set it. The free seven, including every height term on the shot, are still judgment, and the spec says so.
-- **My settings passed, but only just.** Two tests passed by about a hundredth of their scale. So the next version raises shooting skill 6% and lowers one bonus 4%, which gives eight times the room and moves no famous matchup more than a point.
-- **The Hall of Fame result isn't an artifact of my tuning.** It stays between 0.86 and 0.88 across all 512 settings.
+Before 1983-84, blocks, steals, turnovers and the offensive/defensive rebound split are often missing. A ridge regression predicts them from what was recorded: points, free-throw percentage, rebounds, assists, size and position. Then two models learn what ridge gets wrong, k-nearest neighbors and gradient-boosted trees, and their average correction is added to ridge's guess.
 
-Details: [sensitivity write-up](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-sensitivity.md).
+I scored the options with 5-fold cross-validation, grouped by player so no one's seasons land on both sides. A plain average of all three models was nearly as accurate overall. But it dragged extreme players toward the middle, and extreme players are who this game is about. Under the plain average, Bill Russell's rim protection fell from 1.6 to 1.2 sd above his era, and his chance against Hakeem fell from 16% to 12%.
+
+<Figure
+  src="/projects/gameto11/imputation.svg"
+  height={400}
+  alt="Two dot plots. Left: held-out error for ten stats, where ridge plus a correction beats ridge alone on every stat. Right: bias on the most extreme 2% of players, where a plain average pulls every stat toward the middle and the correction mostly doesn't."
+/>
+
+Neighbors and trees can't predict past the most extreme player they trained on, so the correction fades out for anyone far from every modern player. Russell and Wilt Chamberlain are past that line and keep ridge's estimate.
+
+### Checking position labels
+
+The database's guard, forward and center labels have mistakes. A multinomial logistic regression learns position from ratings, height and weight. It trains on those same labels, with out-of-fold predictions so no player votes on his own label. When it gives a label under a 5% chance, the label is probably wrong. It found 39 of the 100 labels a height rule had already fixed, without being told the rule, plus 8 more the rule missed. One was a 7'3" "forward."
+
+### Player types
+
+I clustered all 2,121 players with k-means on the same skills and size, trying 4 to 10 clusters. Four won on both silhouette score and stability: refit on random 80% samples, the same four groups came back (adjusted Rand index 0.93). The silhouette is low, 0.15, which says playing styles are a continuum. The four types summarize it. They aren't separate species.
+
+<Figure
+  src="/projects/gameto11/player-types.svg"
+  height={500}
+  alt="Four scatter plots of all players on two principal-component axes, one panel per type: shot-makers like Curry, rim bigs like Shaq, attacking guards like Jordan, and all-around frontcourt players like LeBron and Hakeem."
+/>
+
+The same space gives every player five nearest neighbors, his comps. Hakeem's are Anthony Davis, Kareem, Kevin Garnett, David Robinson and Patrick Ewing. Curry's include Kyrie Irving and Ray Allen.
+
+## How I know it works
+
+Two kinds of checks run on every change. The first are calibration targets. Two average players should score on 42–48% of possessions. Players should rank by shooting efficiency the way they do in real games. Every star should beat Brian Scalabrine at least 90% of the time. There are 14 of these, and I tuned the weights until they passed, so passing proves less than it looks like.
+
+The second kind use outcomes the model never saw. Full write-ups: [calibration](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-v0.md), [validation](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-validation.md), [sensitivity](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-sensitivity.md).
+
+### It finds the Hall of Fame without being told
+
+Nothing in the model knows who's in the Hall of Fame. Rank every player who retired by 2019 by his chance of beating a typical player from his era. A random Hall of Famer outranks a random non-member 88% of the time (AUC 0.88).
+
+<Figure
+  src="/projects/gameto11/hall-of-fame.svg"
+  height={340}
+  alt="ROC curves for picking Hall of Famers. The one-on-one sim reaches an AUC of 0.88 and Game Score 0.92. By debut era, the sim matches or beats Game Score before 1974."
+/>
+
+Game Score, a summary of the whole box score, does better at 0.92, and I think that's right. The Hall rewards passing, team defense and titles. One-on-one doesn't. Before 1974, where box scores are thinnest, the sim does slightly better. The Hall of Famers it rates lowest, like K.C. Jones, Dennis Rodman and Bill Bradley, got in for things one-on-one doesn't test.
+
+For this check I set the hand-rated intangibles to average for everyone. They're high for legends because they're legends, and leaving them in pushes the AUC to 0.95. That would be the answer leaking in.
+
+### Similar players get similar results
+
+If the model is consistent, a player's strength should look like his comps' strength. It does, with a rank correlation of 0.89. The players well above the line have something the comparison can't see, mostly hand-entered athleticism (Russell, Curry, Wilt).
+
+<Figure
+  src="/projects/gameto11/comps.svg"
+  height={442}
+  alt="Scatter of each player's chance against a typical player versus his five comps' average chance. Points follow the diagonal with a rank correlation of 0.89. Hakeem, Shaq, Jordan and Curry sit near the top."
+/>
+
+### No style wins by itself
+
+Pair random players from two types and shot-makers seem to beat rim bigs 69% of the time. But most rim bigs in the pool are role players. Match each pair on strength and every style matchup lands between 47% and 53%. No style wins on its own, which is what a fair game needs.
+
+<Figure
+  src="/projects/gameto11/type-matrix.svg"
+  height={318}
+  alt="Two four-by-four heat maps of win rates between player types. Random pairs range from 38% to 69%. Pairs matched on strength range from 47% to 53%."
+/>
+
+### The error bars are honest
+
+I hid every 1983–90 stat the model would normally fill in, fit the fill-in model on 1991 onward, and compared its guesses with what was recorded. A well-sized ±1 sd range should hold the truth 68% of the time. These held it 67–81% of the time: on target, or a little cautious.
+
+<Figure
+  src="/projects/gameto11/held-out-era.svg"
+  height={352}
+  alt="Dot plot of how often the true 1983–90 value fell inside the stated range, for ten stats. All are between 67% and 81%, against a 68% target."
+/>
+
+One result I kept rather than hid: real game-to-game shooting form, measured from free throws, is about a quarter of what the game uses. The rest is a choice I made so every star can lose a game.
+
+### Which hand-set weights matter
+
+The engine has 30 weights I set by hand. I moved each one alone (a Morris screen, 310 runs), then all 30 at once in 512 random settings. 13 are held tightly by a target, 10 only nudge one, and 7 move nothing the tests measure. Those seven are still my judgment, and the spec says so.
+
+<Figure
+  src="/projects/gameto11/sensitivity-weights.svg"
+  height={630}
+  alt="Ranked bars of how far each of 30 weights moves the target it affects most. Shooting skill is highest at 2.68 scales. Seven weights, including drawing fouls, move every target less than 0.2."
+/>
+
+My settings passed every target, but two only just, by about a hundredth of their scale. A two-weight change (shooting skill up 6%, one bonus down 4%) gives eight times the room and moves no famous matchup more than a point. I've tested it but haven't shipped it. And the Hall of Fame result stays between 0.86 and 0.88 across all 512 settings. It comes from the ratings. Where I happened to set the weights barely moves it.
+
+## Decisions worth explaining
+
+- Count every edge once. Early on, Shaq beat Jayson Tatum 998 times in 1,000. His ratings already described him against other centers, and the model added his whole size edge over Tatum on top. Now every edge is measured from the opponents a player usually faced. After three rounds of review, Shaq wins 68 of 100.
+- Let every star lose. Each player gets a good or bad night, one random draw that moves his shooting for the whole game, so the underdog in every featured matchup wins at least 1 in 7.
+- Judge shooting by effective field-goal percentage, not true shooting. The game has no free throws, and true shooting docked Wilt for free throws he never takes here.
+- Lower a target rather than fake it. The spec wanted the sim to rank shooters like real games at 0.8. Even a weight that had Curry making 88% of contested threes fell short, so I kept realistic shooting and set the target at 0.65.
 
 ## What I'd do next
 
-- Credit shot creation. In 1-on-1 every shot is self-created, and the model rates high-usage scorers like Tatum on efficiency alone.
+- Check one-on-one efficiency directly against NBA.com's isolation numbers, which exist from 2015-16.
+- Learn athleticism from draft combine measurements instead of a formula fit on 17 players.
 - Let shooting skill count differently by shot. One weight covers drives, post-ups and threes alike.
-- Check simulated efficiency against published isolation numbers since 2015-16.
-- Hand-draw more players' looks. Today only the 16 featured players have their own.

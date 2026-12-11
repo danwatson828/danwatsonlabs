@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" width="400" height="360" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="What box scores recorded, by era">
+<title>What box scores recorded, by era</title>
+<rect x="0.5" y="0.5" width="399" height="359" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">What box scores recorded, by era</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Share of player-games with each stat. Points and made shots</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">are there in every era. The gaps get filled by a model.</text>
+<text x="140.0" y="84.0" font-size="10" fill="#6b7280" text-anchor="middle">1946–51</text>
+<text x="184.0" y="84.0" font-size="10" fill="#6b7280" text-anchor="middle">1951–62</text>
+<text x="228.0" y="84.0" font-size="10" fill="#6b7280" text-anchor="middle">1962–73</text>
+<text x="272.0" y="84.0" font-size="10" fill="#6b7280" text-anchor="middle">1973–79</text>
+<text x="316.0" y="84.0" font-size="10" fill="#6b7280" text-anchor="middle">1979–83</text>
+<text x="360.0" y="84.0" font-size="10" fill="#6b7280" text-anchor="middle">1983 on</text>
+<text x="110.0" y="106.0" font-size="11.5" fill="#374151" text-anchor="end">Free throws tried</text>
+<rect x="119.0" y="91.0" width="42.0" height="22.0" rx="3" fill="#3f59fe" stroke="none" stroke-width="1"><title>Free throws tried, 1946–51: 92%</title></rect>
+<text x="140.0" y="106.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">92%</text>
+<rect x="163.0" y="91.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Free throws tried, 1951–62: 100%</title></rect>
+<text x="184.0" y="106.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<rect x="207.0" y="91.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Free throws tried, 1962–73: 100%</title></rect>
+<text x="228.0" y="106.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<rect x="251.0" y="91.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Free throws tried, 1973–79: 100%</title></rect>
+<text x="272.0" y="106.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<rect x="295.0" y="91.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Free throws tried, 1979–83: 100%</title></rect>
+<text x="316.0" y="106.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<rect x="339.0" y="91.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Free throws tried, 1983 on: 100%</title></rect>
+<text x="360.0" y="106.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="130.0" font-size="11.5" fill="#374151" text-anchor="end">Shots tried</text>
+<rect x="119.0" y="115.0" width="42.0" height="22.0" rx="3" fill="#e1e5f7" stroke="none" stroke-width="1"><title>Shots tried, 1946–51: 9%</title></rect>
+<text x="140.0" y="130.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">9%</text>
+<rect x="163.0" y="115.0" width="42.0" height="22.0" rx="3" fill="#9daafa" stroke="none" stroke-width="1"><title>Shots tried, 1951–62: 44%</title></rect>
+<text x="184.0" y="130.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">44%</text>
+<rect x="207.0" y="115.0" width="42.0" height="22.0" rx="3" fill="#455efe" stroke="none" stroke-width="1"><title>Shots tried, 1962–73: 89%</title></rect>
+<text x="228.0" y="130.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">89%</text>
+<rect x="251.0" y="115.0" width="42.0" height="22.0" rx="3" fill="#3550ff" stroke="none" stroke-width="1"><title>Shots tried, 1973–79: 97%</title></rect>
+<text x="272.0" y="130.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">97%</text>
+<rect x="295.0" y="115.0" width="42.0" height="22.0" rx="3" fill="#314dff" stroke="none" stroke-width="1"><title>Shots tried, 1979–83: 99%</title></rect>
+<text x="316.0" y="130.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">99%</text>
+<rect x="339.0" y="115.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Shots tried, 1983 on: 100%</title></rect>
+<text x="360.0" y="130.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="154.0" font-size="11.5" fill="#374151" text-anchor="end">Minutes</text>
+<rect x="119.0" y="139.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Minutes, 1946–51: 0%</title></rect>
+<text x="140.0" y="154.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="163.0" y="139.0" width="42.0" height="22.0" rx="3" fill="#ccd2f8" stroke="none" stroke-width="1"><title>Minutes, 1951–62: 20%</title></rect>
+<text x="184.0" y="154.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">20%</text>
+<rect x="207.0" y="139.0" width="42.0" height="22.0" rx="3" fill="#6479fd" stroke="none" stroke-width="1"><title>Minutes, 1962–73: 73%</title></rect>
+<text x="228.0" y="154.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">73%</text>
+<rect x="251.0" y="139.0" width="42.0" height="22.0" rx="3" fill="#3b55fe" stroke="none" stroke-width="1"><title>Minutes, 1973–79: 94%</title></rect>
+<text x="272.0" y="154.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">94%</text>
+<rect x="295.0" y="139.0" width="42.0" height="22.0" rx="3" fill="#314dff" stroke="none" stroke-width="1"><title>Minutes, 1979–83: 99%</title></rect>
+<text x="316.0" y="154.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">99%</text>
+<rect x="339.0" y="139.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Minutes, 1983 on: 100%</title></rect>
+<text x="360.0" y="154.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="178.0" font-size="11.5" fill="#374151" text-anchor="end">Rebounds</text>
+<rect x="119.0" y="163.0" width="42.0" height="22.0" rx="3" fill="#f1f2f6" stroke="none" stroke-width="1"><title>Rebounds, 1946–51: 1%</title></rect>
+<text x="140.0" y="178.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">1%</text>
+<rect x="163.0" y="163.0" width="42.0" height="22.0" rx="3" fill="#a5b0fa" stroke="none" stroke-width="1"><title>Rebounds, 1951–62: 40%</title></rect>
+<text x="184.0" y="178.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">40%</text>
+<rect x="207.0" y="163.0" width="42.0" height="22.0" rx="3" fill="#435cfe" stroke="none" stroke-width="1"><title>Rebounds, 1962–73: 90%</title></rect>
+<text x="228.0" y="178.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">90%</text>
+<rect x="251.0" y="163.0" width="42.0" height="22.0" rx="3" fill="#334eff" stroke="none" stroke-width="1"><title>Rebounds, 1973–79: 98%</title></rect>
+<text x="272.0" y="178.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">98%</text>
+<rect x="295.0" y="163.0" width="42.0" height="22.0" rx="3" fill="#314dff" stroke="none" stroke-width="1"><title>Rebounds, 1979–83: 99%</title></rect>
+<text x="316.0" y="178.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">99%</text>
+<rect x="339.0" y="163.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Rebounds, 1983 on: 100%</title></rect>
+<text x="360.0" y="178.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="202.0" font-size="11.5" fill="#374151" text-anchor="end">Assists</text>
+<rect x="119.0" y="187.0" width="42.0" height="22.0" rx="3" fill="#e7eaf7" stroke="none" stroke-width="1"><title>Assists, 1946–51: 6%</title></rect>
+<text x="140.0" y="202.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">6%</text>
+<rect x="163.0" y="187.0" width="42.0" height="22.0" rx="3" fill="#b6c0f9" stroke="none" stroke-width="1"><title>Assists, 1951–62: 31%</title></rect>
+<text x="184.0" y="202.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">31%</text>
+<rect x="207.0" y="187.0" width="42.0" height="22.0" rx="3" fill="#5269fd" stroke="none" stroke-width="1"><title>Assists, 1962–73: 82%</title></rect>
+<text x="228.0" y="202.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">82%</text>
+<rect x="251.0" y="187.0" width="42.0" height="22.0" rx="3" fill="#3550ff" stroke="none" stroke-width="1"><title>Assists, 1973–79: 97%</title></rect>
+<text x="272.0" y="202.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">97%</text>
+<rect x="295.0" y="187.0" width="42.0" height="22.0" rx="3" fill="#314dff" stroke="none" stroke-width="1"><title>Assists, 1979–83: 99%</title></rect>
+<text x="316.0" y="202.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">99%</text>
+<rect x="339.0" y="187.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Assists, 1983 on: 100%</title></rect>
+<text x="360.0" y="202.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="226.0" font-size="11.5" fill="#374151" text-anchor="end">Off./def. boards</text>
+<rect x="119.0" y="211.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Off./def. boards, 1946–51: 0%</title></rect>
+<text x="140.0" y="226.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="163.0" y="211.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Off./def. boards, 1951–62: 0%</title></rect>
+<text x="184.0" y="226.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="207.0" y="211.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Off./def. boards, 1962–73: 0%</title></rect>
+<text x="228.0" y="226.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="251.0" y="211.0" width="42.0" height="22.0" rx="3" fill="#91a0fa" stroke="none" stroke-width="1"><title>Off./def. boards, 1973–79: 50%</title></rect>
+<text x="272.0" y="226.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">50%</text>
+<rect x="295.0" y="211.0" width="42.0" height="22.0" rx="3" fill="#8595fb" stroke="none" stroke-width="1"><title>Off./def. boards, 1979–83: 56%</title></rect>
+<text x="316.0" y="226.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">56%</text>
+<rect x="339.0" y="211.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Off./def. boards, 1983 on: 100%</title></rect>
+<text x="360.0" y="226.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="250.0" font-size="11.5" fill="#374151" text-anchor="end">Steals</text>
+<rect x="119.0" y="235.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Steals, 1946–51: 0%</title></rect>
+<text x="140.0" y="250.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="163.0" y="235.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Steals, 1951–62: 0%</title></rect>
+<text x="184.0" y="250.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="207.0" y="235.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Steals, 1962–73: 0%</title></rect>
+<text x="228.0" y="250.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="251.0" y="235.0" width="42.0" height="22.0" rx="3" fill="#7f90fb" stroke="none" stroke-width="1"><title>Steals, 1973–79: 59%</title></rect>
+<text x="272.0" y="250.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">59%</text>
+<rect x="295.0" y="235.0" width="42.0" height="22.0" rx="3" fill="#6c7ffc" stroke="none" stroke-width="1"><title>Steals, 1979–83: 69%</title></rect>
+<text x="316.0" y="250.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">69%</text>
+<rect x="339.0" y="235.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Steals, 1983 on: 100%</title></rect>
+<text x="360.0" y="250.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="274.0" font-size="11.5" fill="#374151" text-anchor="end">Blocks</text>
+<rect x="119.0" y="259.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Blocks, 1946–51: 0%</title></rect>
+<text x="140.0" y="274.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="163.0" y="259.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Blocks, 1951–62: 0%</title></rect>
+<text x="184.0" y="274.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="207.0" y="259.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Blocks, 1962–73: 0%</title></rect>
+<text x="228.0" y="274.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="251.0" y="259.0" width="42.0" height="22.0" rx="3" fill="#798bfc" stroke="none" stroke-width="1"><title>Blocks, 1973–79: 62%</title></rect>
+<text x="272.0" y="274.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">62%</text>
+<rect x="295.0" y="259.0" width="42.0" height="22.0" rx="3" fill="#5068fd" stroke="none" stroke-width="1"><title>Blocks, 1979–83: 83%</title></rect>
+<text x="316.0" y="274.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">83%</text>
+<rect x="339.0" y="259.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Blocks, 1983 on: 100%</title></rect>
+<text x="360.0" y="274.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="298.0" font-size="11.5" fill="#374151" text-anchor="end">Turnovers</text>
+<rect x="119.0" y="283.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Turnovers, 1946–51: 0%</title></rect>
+<text x="140.0" y="298.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="163.0" y="283.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Turnovers, 1951–62: 0%</title></rect>
+<text x="184.0" y="298.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="207.0" y="283.0" width="42.0" height="22.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"><title>Turnovers, 1962–73: 0%</title></rect>
+<text x="228.0" y="298.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">0%</text>
+<rect x="251.0" y="283.0" width="42.0" height="22.0" rx="3" fill="#cad1f8" stroke="none" stroke-width="1"><title>Turnovers, 1973–79: 21%</title></rect>
+<text x="272.0" y="298.0" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="600">21%</text>
+<rect x="295.0" y="283.0" width="42.0" height="22.0" rx="3" fill="#6e81fc" stroke="none" stroke-width="1"><title>Turnovers, 1979–83: 68%</title></rect>
+<text x="316.0" y="298.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">68%</text>
+<rect x="339.0" y="283.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Turnovers, 1983 on: 100%</title></rect>
+<text x="360.0" y="298.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="110.0" y="322.0" font-size="11.5" fill="#374151" text-anchor="end">Threes tried</text>
+<rect x="119.0" y="307.0" width="42.0" height="22.0" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="140.0" y="322.0" font-size="9" fill="#6b7280" text-anchor="middle">no line</text>
+<rect x="163.0" y="307.0" width="42.0" height="22.0" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="184.0" y="322.0" font-size="9" fill="#6b7280" text-anchor="middle">no line</text>
+<rect x="207.0" y="307.0" width="42.0" height="22.0" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="228.0" y="322.0" font-size="9" fill="#6b7280" text-anchor="middle">no line</text>
+<rect x="251.0" y="307.0" width="42.0" height="22.0" rx="3" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="272.0" y="322.0" font-size="9" fill="#6b7280" text-anchor="middle">no line</text>
+<rect x="295.0" y="307.0" width="42.0" height="22.0" rx="3" fill="#475ffe" stroke="none" stroke-width="1"><title>Threes tried, 1979–83: 88%</title></rect>
+<text x="316.0" y="322.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">88%</text>
+<rect x="339.0" y="307.0" width="42.0" height="22.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"><title>Threes tried, 1983 on: 100%</title></rect>
+<text x="360.0" y="322.0" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="600">100%</text>
+<text x="14.0" y="348.0" font-size="10.5" fill="#6b7280" text-anchor="start">Source: my NBA database, regular season, checked 2026-12-08.</text>
+</svg>

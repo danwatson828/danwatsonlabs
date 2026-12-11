@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 454" width="400" height="454" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Which tests fail when every weight moves at once">
+<title>Which tests fail when every weight moves at once</title>
+<rect x="0.5" y="0.5" width="399" height="453" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">Which tests fail when every weight moves at once</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">512 random settings, each weight 0.75× to 1.25× its value.</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">Only 25 pass every test. Share of settings that pass each one:</text>
+<line x1="238.0" y1="82.0" x2="238.0" y2="424.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="238.0" y="437.0" font-size="10" fill="#6b7280" text-anchor="middle">0%</text>
+<line x1="302.0" y1="82.0" x2="302.0" y2="424.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="302.0" y="437.0" font-size="10" fill="#6b7280" text-anchor="middle">50%</text>
+<line x1="366.0" y1="82.0" x2="366.0" y2="424.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="366.0" y="437.0" font-size="10" fill="#6b7280" text-anchor="middle">100%</text>
+<text x="230.0" y="96.0" font-size="10.5" fill="#374151" text-anchor="end">C10 · Better shooter still beats a fighter</text>
+<rect x="238.0" y="87.0" width="65.8" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C10 better vs fighter: 51%</title></rect>
+<text x="307.8" y="96.0" font-size="10" fill="#6b7280" text-anchor="start">51%</text>
+<text x="230.0" y="113.0" font-size="10.5" fill="#374151" text-anchor="end">C11 · Legend mind beats his twin 58–72%</text>
+<rect x="238.0" y="104.0" width="73.0" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C11 legend mind vs twin: 57%</title></rect>
+<text x="315.0" y="113.0" font-size="10" fill="#6b7280" text-anchor="start">57%</text>
+<text x="230.0" y="130.0" font-size="10.5" fill="#374151" text-anchor="end">C2 · Everyone&#x27;s shooting ranks like real</text>
+<rect x="238.0" y="121.0" width="75.0" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C2 shooting rank, all: 59%</title></rect>
+<text x="317.0" y="130.0" font-size="10" fill="#6b7280" text-anchor="start">59%</text>
+<text x="230.0" y="147.0" font-size="10.5" fill="#374151" text-anchor="end">C2 · Nobody shoots far above real</text>
+<rect x="238.0" y="138.0" width="82.7" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C2 worst overshoot: 65%</title></rect>
+<text x="324.7" y="147.0" font-size="10" fill="#6b7280" text-anchor="start">65%</text>
+<text x="230.0" y="164.0" font-size="10.5" fill="#374151" text-anchor="end">C9 · Every underdog wins 1 in 7</text>
+<rect x="238.0" y="155.0" width="85.5" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C9 worst underdog: 67%</title></rect>
+<text x="327.5" y="164.0" font-size="10" fill="#6b7280" text-anchor="start">67%</text>
+<text x="230.0" y="181.0" font-size="10.5" fill="#374151" text-anchor="end">C14 · Guard&#x27;s body beats center&#x27;s 1/3–1/2</text>
+<rect x="238.0" y="172.0" width="90.5" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C14 guard body vs center body: 71%</title></rect>
+<text x="332.5" y="181.0" font-size="10" fill="#6b7280" text-anchor="start">71%</text>
+<text x="230.0" y="198.0" font-size="10.5" fill="#374151" text-anchor="end">C11 · Much better player beats a legend mind</text>
+<rect x="238.0" y="189.0" width="93.3" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C11 much better vs legend mind: 73%</title></rect>
+<text x="335.3" y="198.0" font-size="10" fill="#6b7280" text-anchor="start">73%</text>
+<text x="230.0" y="215.0" font-size="10.5" fill="#374151" text-anchor="end">C8 · Shaq beats Tatum 65–80%</text>
+<rect x="238.0" y="206.0" width="111.0" height="12.0" rx="2" fill="#2f4bff" stroke="none" stroke-width="1"><title>C8 Shaq vs Tatum: 87%</title></rect>
+<text x="353.0" y="215.0" font-size="10" fill="#6b7280" text-anchor="start">87%</text>
+<text x="230.0" y="232.0" font-size="10.5" fill="#374151" text-anchor="end">C4 · Blocks rise with size like real</text>
+<rect x="238.0" y="223.0" width="124.8" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C4 blocks per inch, ratio: 98%</title></rect>
+<text x="366.8" y="232.0" font-size="10" fill="#6b7280" text-anchor="start">98%</text>
+<text x="230.0" y="249.0" font-size="10.5" fill="#374151" text-anchor="end">C7 · Every star beats Scalabrine 90%+</text>
+<rect x="238.0" y="240.0" width="125.3" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C7 Scalabrine&#x27;s worst: 98%</title></rect>
+<text x="367.3" y="249.0" font-size="10" fill="#6b7280" text-anchor="start">98%</text>
+<text x="230.0" y="266.0" font-size="10.5" fill="#374151" text-anchor="end">C13 · SGA beats Towns 52–65%</text>
+<rect x="238.0" y="257.0" width="126.5" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C13 SGA vs Towns: 99%</title></rect>
+<text x="368.5" y="266.0" font-size="10" fill="#6b7280" text-anchor="start">99%</text>
+<text x="230.0" y="283.0" font-size="10.5" fill="#374151" text-anchor="end">C12 · LeBron rarely shuts Garnett out</text>
+<rect x="238.0" y="274.0" width="127.2" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C12 LeBron&#x27;s shutouts: 99%</title></rect>
+<text x="369.2" y="283.0" font-size="10" fill="#6b7280" text-anchor="start">99%</text>
+<text x="230.0" y="300.0" font-size="10.5" fill="#374151" text-anchor="end">C12 · LeBron beats Garnett 60%+</text>
+<rect x="238.0" y="291.0" width="127.5" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C12 LeBron vs Garnett: 100%</title></rect>
+<text x="369.5" y="300.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="317.0" font-size="10.5" fill="#374151" text-anchor="end">C1 · Average vs average scores 42–48%</text>
+<rect x="238.0" y="308.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C1 average scoring rate: 100%</title></rect>
+<text x="370.0" y="317.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="334.0" font-size="10.5" fill="#374151" text-anchor="end">C10 · Fighters get shut out less</text>
+<rect x="238.0" y="325.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C10 shutouts vs a fighter, ratio: 100%</title></rect>
+<text x="370.0" y="334.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="351.0" font-size="10.5" fill="#374151" text-anchor="end">C2 · Stars&#x27; shooting ranks like real</text>
+<rect x="238.0" y="342.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C2 shooting rank, featured: 100%</title></rect>
+<text x="370.0" y="351.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="368.0" font-size="10.5" fill="#374151" text-anchor="end">C2 · Shooting spread like real</text>
+<rect x="238.0" y="359.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C2 shooting slope: 100%</title></rect>
+<text x="370.0" y="368.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="385.0" font-size="10.5" fill="#374151" text-anchor="end">C3 · Shot mix matches real</text>
+<rect x="238.0" y="376.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C3 shot mix gap: 100%</title></rect>
+<text x="370.0" y="385.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="402.0" font-size="10.5" fill="#374151" text-anchor="end">C5 · Everyone&#x27;s turnovers rank like real</text>
+<rect x="238.0" y="393.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C5 turnover rank, all: 100%</title></rect>
+<text x="370.0" y="402.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+<text x="230.0" y="419.0" font-size="10.5" fill="#374151" text-anchor="end">C5 · Stars&#x27; turnovers rank like real</text>
+<rect x="238.0" y="410.0" width="128.0" height="12.0" rx="2" fill="#c4c8cf" stroke="none" stroke-width="1"><title>C5 turnover rank, featured: 100%</title></rect>
+<text x="370.0" y="419.0" font-size="10" fill="#6b7280" text-anchor="start">100%</text>
+</svg>
