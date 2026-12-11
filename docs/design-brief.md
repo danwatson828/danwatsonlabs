@@ -47,7 +47,7 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 
 ## Shared components (packages/ui)
 
-- SiteNav: "Dan Watson" at top-left (serif, links home, so every inner page has a way back), links Projects, About, Resume at right, all on one line down to 375px. (Writing is left out until there are posts.)
+- SiteNav: logo and "Dan Watson Labs" (Labs in accent) at top-left, linking home; Projects, About, Resume ↗ at right. Resume opens the PDF in a new tab. On phones the links sit on a row under the name. The logo is three rising bars on an accent tile (`apps/web/components/brand.tsx`; `app/icon.svg` is the favicon copy).
 - Footer: "Dan Watson", then LinkedIn, GitHub, Email. Hampton, NH is optional; confirm before launch.
 - Button (primary = accent fill, secondary = outline).
 - ProjectCard: screenshot in a 5:3 frame (border, card radius; hatched placeholder until a real image is dropped in; a click opens the live app), a context line from the tags ("Health tech · CMS public data · AI agent"), title, description, then a link row. Screenshots are 1500×900 captures of the live app at 1100×660, 2x.
@@ -58,26 +58,29 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 
 ### / (Home)
 
-Written for a recruiter or hiring manager who gives it 30 seconds: who I am, proof in numbers, then the work.
+Who I am in a few plain lines, then straight into the work.
 
 1. Nav
-2. "Hi, I'm Dan Watson." (accent, 34px)
-3. H1 (balanced lines): "I turn messy data into decisions that hold up, and _prove what they're worth._" (the last clause italic, accent)
-4. Intro: role, who I work with, what I do, and the AI angle, in three sentences (`content/home.ts`).
+2. "Hi, I'm Dan." (accent, 34px)
+3. H1 (balanced lines): "I help businesses make sense of their data, and _turn it into better outcomes._" (the last clause italic, accent)
+4. Intro: what kind of analytics leader I am, that I care about outcomes and the operations behind them, where I work today, and "On the side, I build things." (`content/home.ts`). No stats on Home.
 5. Buttons: "See my work" (primary, to #work), "About me" (secondary)
-6. Proof row (border-top, three Stats, the same ones as /about): $160M+, $2B+, 9 years.
-7. #work: H2 "Two live apps I built from scratch", one line on how, then both ProjectCards.
-8. "Let's talk." band (accent-soft fill): Email me (primary), LinkedIn ↗.
-9. Footer
+6. #work: H2 "Things I've built", one line, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
+7. "Let's talk." band (accent-soft fill): Email me (primary), LinkedIn ↗.
+8. Footer
 
 ### /about
 
-Headline and one-line lede across the top, then the story at left and an "at a glance" card at right (sticky on wide screens, first on phones).
+About me, with the resume's essentials built in. Headline and lede across the top, the story at left, an "at a glance" card at right (after the story on phones).
 
 - H1: "I find what's working, fix what isn't, and put a number on both."
 - Lede: name, role, who I work with.
-- Story (`content/about.mdx`), four short sections with 24px headings: What I do · Two things I'm proud of · How I got here · Off the clock.
-- Card: photo (only once one exists), the three Stats, Education, Email me / LinkedIn buttons, and a link to /resume.
+- Story (`content/about.mdx`), four short sections with 24px headings: What I do · Work I'm proud of · How I got here · Off the clock (a list, easy to add to).
+- Card: photo (only once one exists), two Stats ($160M+, 10 years), Experience and Education (title in ink, employer or school in accent, dates in subtle), Email me / LinkedIn, and "Full resume (PDF) ↗".
+
+### /resume
+
+No page. The resume is one file, `public/dan-watson-resume.pdf`, shown in the browser (`Content-Disposition: inline`); `/resume` redirects to it.
 
 ### /projects
 
@@ -86,10 +89,6 @@ Grid of ProjectCards driven by a `projects` data file (title, blurb, slug, githu
 ### /projects/[slug]
 
 MDX case study ("how I built it"): problem, data, architecture, decisions, how the agent is evaluated, what I'd do next, link to GitHub and to the live app (subdomain) when it exists. Start each as a short "In progress" stub.
-
-### /resume
-
-Short web version of experience plus a "Download PDF" button (file in /public). Resume content comes from Dan's resume; no client names.
 
 ## Content rules
 

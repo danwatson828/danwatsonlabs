@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Button } from "@dwl/ui/components/button";
-import { Stat } from "@dwl/ui/components/stat";
+import { LinkRow } from "@dwl/ui/components/link-row";
 import { ProjectGrid } from "@/components/project-grid";
-import { about } from "@/content/about";
 import { home } from "@/content/home";
 import { projects } from "@/content/projects";
 
@@ -11,7 +10,7 @@ const featured = home.featured.flatMap((slug) => projects.filter((p) => p.slug =
 export default function Home() {
   return (
     <>
-      <section className="page-container pt-4 pb-16 md:pt-12 md:pb-24">
+      <section className="page-container pt-4 pb-14 md:pt-12 md:pb-20">
         <p className="font-serif text-hello text-accent">{home.hello}</p>
         <h1 className="mt-4 max-w-[920px] font-serif text-display text-balance text-ink">
           {home.headline.lead}
@@ -26,11 +25,6 @@ export default function Home() {
             <Link href={home.secondaryCta.href}>{home.secondaryCta.label}</Link>
           </Button>
         </div>
-        <dl className="mt-12 grid gap-x-10 gap-y-7 border-t pt-8 sm:grid-cols-3 md:mt-14">
-          {about.stats.map((s) => (
-            <Stat key={s.value} {...s} />
-          ))}
-        </dl>
       </section>
 
       <section
@@ -45,6 +39,9 @@ export default function Home() {
           <p className="mt-3 text-lead text-muted-foreground">{home.work.intro}</p>
         </div>
         <ProjectGrid projects={featured} headingLevel="h3" />
+        {projects.length > featured.length && (
+          <LinkRow links={[home.allProjects]} className="mt-12" />
+        )}
       </section>
 
       <section aria-labelledby="contact-heading" className="page-container pb-20 md:pb-24">

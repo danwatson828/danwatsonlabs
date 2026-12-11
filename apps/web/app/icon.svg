@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Same drawing as Logo in components/brand.tsx. Favicons can't read CSS variables, so the
+       accent (#2F4BFF) and accent text (#FFFFFF) tokens are spelled out here. -->
+  <rect width="32" height="32" rx="8" fill="#2F4BFF" />
+  <rect x="8" y="17" width="4" height="7" rx="1.5" fill="#FFFFFF" />
+  <rect x="14" y="12.5" width="4" height="11.5" rx="1.5" fill="#FFFFFF" />
+  <rect x="20" y="8" width="4" height="16" rx="1.5" fill="#FFFFFF" />
+</svg>

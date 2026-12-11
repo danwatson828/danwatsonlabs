@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Button } from "@dwl/ui/components/button";
-import { LinkRow } from "@dwl/ui/components/link-row";
 import { Stat } from "@dwl/ui/components/stat";
-import { about } from "@/content/about";
+import { about, type CardItem } from "@/content/about";
 import AboutCopy from "@/content/about.mdx";
 
 export const metadata: Metadata = { title: about.title, description: about.headline };
@@ -15,6 +14,25 @@ const copyComponents = {
   ),
 };
 
+function CardList({ heading, items }: { heading: string; items: CardItem[] }) {
+  return (
+    <div className="border-t pt-6">
+      <h2 className="text-link font-semibold text-ink">{heading}</h2>
+      <ul className="mt-4 flex flex-col gap-4">
+        {items.map((item) => (
+          <li key={`${item.title}-${item.where}`}>
+            <p className="text-blurb font-semibold text-ink">{item.title}</p>
+            <p className="text-footer">
+              <span className="font-medium text-accent">{item.where}</span>
+              <span className="text-subtle"> · {item.dates}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function About() {
   return (
     <div className="page-container pt-4 pb-20 md:pt-10 md:pb-24">
@@ -23,10 +41,14 @@ export default function About() {
         <p className="mt-5 max-w-[680px] text-lead text-body">{about.lede}</p>
       </header>
 
+      {/* Story first on phones; the at-a-glance card follows it, and sits to the right on wide screens. */}
       <div className="mt-10 grid gap-12 md:mt-14 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+        <div className="flex max-w-[680px] flex-col gap-5">
+          <AboutCopy components={copyComponents} />
+        </div>
         <aside
           aria-label="At a glance"
-          className="flex flex-col gap-7 self-start rounded-card border p-6 md:p-8 lg:sticky lg:top-8 lg:order-2"
+          className="flex flex-col gap-7 self-start rounded-card border p-6 md:p-8"
         >
           {about.photo && (
             <Image
@@ -42,14 +64,8 @@ export default function About() {
               <Stat key={s.value} {...s} />
             ))}
           </dl>
-          <div className="border-t pt-6">
-            <h2 className="text-link font-semibold text-ink">{about.education.heading}</h2>
-            <ul className="mt-3 flex flex-col gap-1.5 text-blurb text-body">
-              {about.education.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
+          <CardList {...about.experience} />
+          <CardList {...about.education} />
           <div className="flex flex-col gap-5 border-t pt-6">
             <div className="flex flex-wrap gap-3">
               <Button asChild>
@@ -62,13 +78,18 @@ export default function About() {
                 </a>
               </Button>
             </div>
-            <LinkRow links={[about.resume]} />
+            <a
+              href={about.resume.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              {about.resume.label}
+              <span className="sr-only"> ({about.resume.hint})</span>
+              <span aria-hidden="true"> {about.resume.arrow}</span>
+            </a>
           </div>
         </aside>
-
-        <div className="flex max-w-[680px] flex-col gap-5 lg:order-1">
-          <AboutCopy components={copyComponents} />
-        </div>
       </div>
     </div>
   );

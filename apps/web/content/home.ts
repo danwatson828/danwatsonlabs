@@ -1,22 +1,23 @@
 import { contact } from "./site";
 
 export const home = {
-  hello: "Hi, I'm Dan Watson.",
+  hello: "Hi, I'm Dan.",
   headline: {
-    lead: "I turn messy data into decisions that hold up, and ",
-    emphasis: "prove what they're worth.",
+    lead: "I help businesses make sense of their data, and ",
+    emphasis: "turn it into better outcomes.",
   },
   intro:
-    "I lead outcomes analytics at Innovaccer, working alongside the leaders who run national health systems. I find what's driving cost and quality, help their teams act on it, and measure the result in dollars. More of that work now runs on AI agents.",
+    "I'm an analytics leader who works side by side with the people running the business, in operations, finance and strategy. I care about outcomes, and about the day-to-day operations that produce them. Today I lead outcomes analytics at Innovaccer, working with health systems across the country. On the side, I build things.",
   primaryCta: { label: "See my work", href: "#work" },
   secondaryCta: { label: "About me", href: "/about" },
   work: {
-    heading: "Three live apps I built from scratch",
-    intro:
-      "I build in my own time too, from the data pipeline to the screen. All three run on real public data with tested rules or models underneath, and each has a write-up of how I built it.",
+    heading: "Things I've built",
+    intro: "Working apps on real public data, each with a write-up of how I built it.",
   },
-  /** Slugs shown on Home, in order. */
+  /** Slugs shown on Home, in order. Keep it to 3 or 4; every project is on /projects. */
   featured: ["aco", "trades", "gameto11"],
+  /** Shown under the cards only when /projects has more than Home. */
+  allProjects: { label: "See all projects", href: "/projects", arrow: "→" },
   contact: {
     heading: "Let's talk.",
     body: "Email is the fastest way to reach me.",
