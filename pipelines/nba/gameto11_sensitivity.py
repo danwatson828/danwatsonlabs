@@ -236,7 +236,7 @@ def robustness(samples: list[dict], budgets=(0.1, 0.25, 0.5, 1.0)) -> dict:
     }
 
 
-# Plain names for the chart, in the words of params.ts.
+# Plain names for the figures (gameto11_figures.py), in the words of params.ts.
 LABELS = {
     "turnover.ballSecurity": "Ball security, on turnovers",
     "turnover.quickness": "Quickness gap, on turnovers",
@@ -276,85 +276,7 @@ def tier(mu_star: float) -> str:
     return "pinned" if mu_star >= CONSTRAINED else "nudged" if mu_star >= NUDGED else "free"
 
 
-def chart(by_weight: dict, out: Path) -> None:
-    """Ranked bars: each weight's largest mu* over the targets. An SVG that follows the reader's
-    light or dark setting; each bar's tooltip names the target it moves most."""
-    from html import escape
-
-    rows = []
-    for w, by_t in by_weight.items():
-        mu, t = max((v["muStar"], t) for t, v in by_t.items() if t in TARGETS)
-        rows.append((mu, w, t))
-    rows.sort(reverse=True)
-    width, left, right, top, row = 480, 196, 40, 74, 17
-    plot = width - left - right
-    top_mu = max(3.0, max(r[0] for r in rows))
-    x = lambda v: left + plot * v / top_mu  # noqa: E731
-    height = top + row * len(rows) + 30
-    svg = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        f'width="{width}" height="{height}" font-family="system-ui, sans-serif" font-size="11">',
-        "<style>",
-        ".bg{fill:#fff}.ink{fill:#191919}.ink2{fill:#666}.rule{stroke:#d9d9d9}",
-        ".pinned{fill:#1757ac}.nudged{fill:#338ced}.free{fill:#84b9f3}",
-        "@media (prefers-color-scheme: dark){.bg{fill:#191919}.ink{fill:#efefef}"
-        ".ink2{fill:#9c9c9c}.rule{stroke:#383838}.pinned{fill:#9dc8f7}.nudged{fill:#338ced}"
-        ".free{fill:#1757ac}}",
-        "</style>",
-        f'<rect class="bg" width="{width}" height="{height}"/>',
-        '<text class="ink" x="8" y="18" font-size="13" font-weight="600">'
-        "How far each setting moves the target it moves most</text>",
-        '<text class="ink2" x="8" y="34">Mean change per two-thirds step, in that target\'s'
-        " scale. Morris, 10 runs of 31.</text>",
-    ]
-    legend = [
-        ("pinned", "Pinned, 0.5+"),
-        ("nudged", "Nudged, 0.2-0.5"),
-        ("free", "Free, under 0.2"),
-    ]
-    lx = 8
-    for cls, text in legend:
-        svg.append(f'<rect class="{cls}" x="{lx}" y="45" width="10" height="10" rx="2"/>')
-        svg.append(f'<text class="ink" x="{lx + 14}" y="54">{text}</text>')
-        lx += 14 + 7 * len(text) + 16
-    bottom = top + row * len(rows)
-    for v in (0, 1, 2, 3, NUDGED, CONSTRAINED):  # ticks, then the tier lines, dashed
-        if v > top_mu:
-            continue
-        dash = ' stroke-dasharray="3 3"' if v in (NUDGED, CONSTRAINED) else ""
-        svg.append(
-            f'<line class="rule" x1="{x(v):.1f}" x2="{x(v):.1f}" y1="{top - 4}" '
-            f'y2="{bottom}" stroke-width="1"{dash}/>'
-        )
-        if not dash:
-            svg.append(
-                f'<text class="ink2" x="{x(v):.1f}" y="{bottom + 13}" '
-                f'text-anchor="middle">{v:g}</text>'
-            )
-    for i, (mu, w, t) in enumerate(rows):
-        y = top + i * row
-        svg.append(
-            f'<text class="ink" x="{left - 8}" y="{y + 11}" text-anchor="end">'
-            f"{escape(LABELS.get(w, w))}</text>"
-        )
-        svg.append(
-            f'<rect class="{tier(mu)}" x="{left}" y="{y + 3}" width="{max(x(mu) - left, 2):.1f}" '
-            f'height="{row - 6}" rx="2"><title>{escape(w)}: {mu:.2f} on {escape(t)}</title></rect>'
-        )
-        svg.append(f'<text class="ink2" x="{x(mu) + 4:.1f}" y="{y + 11}">{mu:.2f}</text>')
-    svg.append(
-        f'<text class="ink2" x="8" y="{height - 4}">Model 0.8.0. Each weight from 0.5x to 1.5x its'
-        " shipped value; 2,000 games a run.</text>"
-    )
-    svg.append("</svg>")
-    out.write_text("\n".join(svg) + "\n")
-
-
-def summarize(
-    shards: Path,
-    out: Path = DATA / "sensitivity.json",
-    figure: Path = DATA.parent.parent / "docs" / "evals" / "gameto11-sensitivity.svg",
-) -> dict:
+def summarize(shards: Path, out: Path = DATA / "sensitivity.json") -> dict:
     traj = load(shards, "morris")
     samples = load(shards, "sample")
     m = morris(traj)
@@ -374,7 +296,6 @@ def summarize(
         "robustness": robustness(samples),
     }
     out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
-    chart(m, figure)
     return report
 
 

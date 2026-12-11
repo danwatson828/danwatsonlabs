@@ -34,15 +34,15 @@ Each target has a scale, roughly a third to half of its band: how far counts as 
 - **Nudged:** the largest effect is a fifth to half a scale. A target notices, but the weight could move a long way before it fails.
 - **Free:** under a fifth of a scale on every target. Nothing measured checks it. It stays judgment, and the spec now says so.
 
-### 4. The analysis doesn't retune; model 0.9.0 does
+### 4. The analysis doesn't retune
 
-The analysis changes no weight. Its cheapest gain, rounded, ships separately as model 0.9.0 (#144): shooting skill 0.33 → 0.35 and the signature-move bonus 0.25 → 0.24. Moving to the most central setting would change every weight, so it isn't adopted.
+The analysis changes no weight. Its cheapest gain, rounded, was proposed separately as model 0.9.0 (#144): shooting skill 0.33 → 0.35 and the signature-move bonus 0.25 → 0.24. That pull request was closed without merging, so the game stays on 0.8.0. Moving to the most central setting would change every weight, so it isn't adopted either.
 
 ## Consequences
 
 - The model spec lists each weight's tier, and the eval shows which target pins each one. Results: [eval](../evals/gameto11-sensitivity.md).
   - 13 weights are pinned, 10 nudged and 7 free. The free ones include every height term on the shot, which model 0.8.0 cut.
-  - The shipped settings pass every target with a least margin of 0.01 scales (C10 and C2). Model 0.9.0's two changes make it 0.08 (#144).
+  - The shipped settings pass every target with a least margin of 0.01 scales (C10 and C2). The two changes proposed in #144, not merged, would make it 0.08.
   - The Hall of Fame AUC stays within 0.857–0.883 over all 512 sampled settings: the validation doesn't depend on the tuning.
 - A new weight, or a new target, can be screened with the same harness before a hand sweep.
 - The analyses take about 12 minutes on 10 cores. CI runs only the 3-second agreement check.
