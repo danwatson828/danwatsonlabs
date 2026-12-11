@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 678" width="400" height="678" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="From four sources to one hub">
+<title>From four sources to one hub</title>
+<rect x="0.5" y="0.5" width="399" height="677" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">From four sources to one hub</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Where the data comes from and what happens to it. The app has</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">no database: it builds from files in the repo, and a robot</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">refreshes them every morning.</text>
+<rect x="14.0" y="92.0" width="180.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="110.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Box scores</text>
+<text x="24.0" y="127.0" font-size="10.5" fill="#374151" text-anchor="start">Every game since 2001-02</text>
+<text x="24.0" y="142.0" font-size="10.5" fill="#374151" text-anchor="start">BallDontLie, kept in my NBA</text>
+<text x="24.0" y="157.0" font-size="10.5" fill="#374151" text-anchor="start">database</text>
+<rect x="206.0" y="92.0" width="180.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="216.0" y="110.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Contracts</text>
+<text x="216.0" y="127.0" font-size="10.5" fill="#374151" text-anchor="start">2026-27 salaries, plus every</text>
+<text x="216.0" y="142.0" font-size="10.5" fill="#374151" text-anchor="start">later season and option</text>
+<rect x="14.0" y="177.0" width="180.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="195.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">This season</text>
+<text x="24.0" y="212.0" font-size="10.5" fill="#374151" text-anchor="start">ESPN results, box scores</text>
+<text x="24.0" y="227.0" font-size="10.5" fill="#374151" text-anchor="start">and the injury report, daily</text>
+<rect x="206.0" y="177.0" width="180.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="216.0" y="195.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">The CBA</text>
+<text x="216.0" y="212.0" font-size="10.5" fill="#374151" text-anchor="start">The 2023 agreement, read</text>
+<text x="216.0" y="227.0" font-size="10.5" fill="#374151" text-anchor="start">article by article</text>
+<line x1="200.0" y1="252.0" x2="200.0" y2="268.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M195.5,267.0 L200.0,274.0 L204.5,267.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="274.0" width="372.0" height="105.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="24.0" y="292.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Pipelines · Python</text>
+<text x="24.0" y="309.0" font-size="11" fill="#374151" text-anchor="start">Pin each source file by its hash, so a changed file stops the</text>
+<text x="24.0" y="324.0" font-size="11" fill="#374151" text-anchor="start">run</text>
+<text x="24.0" y="339.0" font-size="11" fill="#374151" text-anchor="start">Check it: 30 teams, sane payroll totals, no player on two</text>
+<text x="24.0" y="354.0" font-size="11" fill="#374151" text-anchor="start">teams</text>
+<text x="24.0" y="369.0" font-size="11" fill="#374151" text-anchor="start">→ JSON with an as-of date on every file</text>
+<line x1="104.0" y1="379.0" x2="104.0" y2="395.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M99.5,394.0 L104.0,401.0 L108.5,394.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="296.0" y1="379.0" x2="296.0" y2="395.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M291.5,394.0 L296.0,401.0 L300.5,394.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="401.0" width="180.0" height="105.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="24.0" y="419.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Rules engine · TS</text>
+<text x="24.0" y="436.0" font-size="10.5" fill="#374151" text-anchor="start">Salary matching, aprons,</text>
+<text x="24.0" y="451.0" font-size="10.5" fill="#374151" text-anchor="start">exceptions, signings, the tax</text>
+<text x="24.0" y="466.0" font-size="10.5" fill="#374151" text-anchor="start">bill</text>
+<text x="24.0" y="481.0" font-size="10.5" fill="#374151" text-anchor="start">207 tests, each citing its</text>
+<text x="24.0" y="496.0" font-size="10.5" fill="#374151" text-anchor="start">article</text>
+<rect x="206.0" y="401.0" width="180.0" height="105.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="216.0" y="419.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Models · TS</text>
+<text x="216.0" y="436.0" font-size="10.5" fill="#374151" text-anchor="start">Player projections, market</text>
+<text x="216.0" y="451.0" font-size="10.5" fill="#374151" text-anchor="start">value, the season and playoff</text>
+<text x="216.0" y="466.0" font-size="10.5" fill="#374151" text-anchor="start">sim, pick value</text>
+<text x="216.0" y="481.0" font-size="10.5" fill="#374151" text-anchor="start">198 tests</text>
+<line x1="104.0" y1="506.0" x2="104.0" y2="522.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M99.5,521.0 L104.0,528.0 L108.5,521.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="296.0" y1="506.0" x2="296.0" y2="522.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M291.5,521.0 L296.0,528.0 L300.5,521.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="528.0" width="372.0" height="60.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="546.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">App · Next.js</text>
+<text x="24.0" y="563.0" font-size="11" fill="#374151" text-anchor="start">Shows verdicts and forecasts. It never computes a rule</text>
+<text x="24.0" y="578.0" font-size="11" fill="#374151" text-anchor="start">itself.</text>
+<rect x="14.0" y="604.0" width="372.0" height="60.0" rx="8" fill="#ffffff" stroke="#c4c8cf" stroke-width="1"></rect>
+<text x="24.0" y="622.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="650">Held out for checking only</text>
+<text x="24.0" y="639.0" font-size="11" fill="#374151" text-anchor="start">17 finished seasons, replayed as if live</text>
+<text x="24.0" y="654.0" font-size="11" fill="#374151" text-anchor="start">The same targets raced against standard learners in Python</text>
+</svg>

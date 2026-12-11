@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 366" width="400" height="366" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Next season&#x27;s Game Score: who misses least">
+<title>Next season&#x27;s Game Score: who misses least</title>
+<rect x="0.5" y="0.5" width="399" height="365" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">Next season&#x27;s Game Score: who misses least</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Average miss per player, 3,204 player-seasons, 2016-17 to</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">2025-26. Each season predicted only from the seasons before</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">it.</text>
+<line x1="220.8" y1="98.0" x2="220.8" y2="280.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="220.8" y="294.0" font-size="10" fill="#6b7280" text-anchor="middle">1.7</text>
+<line x1="255.6" y1="98.0" x2="255.6" y2="280.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="255.6" y="294.0" font-size="10" fill="#6b7280" text-anchor="middle">1.8</text>
+<line x1="290.4" y1="98.0" x2="290.4" y2="280.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="290.4" y="294.0" font-size="10" fill="#6b7280" text-anchor="middle">1.9</text>
+<line x1="325.2" y1="98.0" x2="325.2" y2="280.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="325.2" y="294.0" font-size="10" fill="#6b7280" text-anchor="middle">2.0</text>
+<text x="178.0" y="115.0" font-size="11" fill="#111827" text-anchor="end" font-weight="650">Ridge, 47 inputs: the app</text>
+<rect x="186.0" y="104.0" width="66.5" height="14.0" rx="3" fill="#2f4bff" stroke="none" stroke-width="1"></rect>
+<text x="257.5" y="115.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="650">1.79</text>
+<text x="178.0" y="141.0" font-size="11" fill="#374151" text-anchor="end">XGBoost</text>
+<rect x="186.0" y="130.0" width="74.5" height="14.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="265.5" y="141.0" font-size="10.5" fill="#111827" text-anchor="start">1.81</text>
+<text x="178.0" y="167.0" font-size="11" fill="#374151" text-anchor="end">Random forest</text>
+<rect x="186.0" y="156.0" width="79.0" height="14.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="270.0" y="167.0" font-size="10.5" fill="#111827" text-anchor="start">1.83</text>
+<text x="178.0" y="193.0" font-size="11" fill="#374151" text-anchor="end">Linear regression, 8 inputs</text>
+<rect x="186.0" y="182.0" width="79.3" height="14.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="270.3" y="193.0" font-size="10.5" fill="#111827" text-anchor="start">1.83</text>
+<text x="178.0" y="219.0" font-size="11" fill="#374151" text-anchor="end">GLM (gamma, log link)</text>
+<rect x="186.0" y="208.0" width="116.9" height="14.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="307.9" y="219.0" font-size="10.5" fill="#111827" text-anchor="start">1.94</text>
+<text x="178.0" y="245.0" font-size="11" fill="#374151" text-anchor="end">My first model: 3-2-1 average</text>
+<rect x="186.0" y="234.0" width="152.4" height="14.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="343.4" y="245.0" font-size="10.5" fill="#111827" text-anchor="start">2.04</text>
+<text x="178.0" y="271.0" font-size="11" fill="#374151" text-anchor="end">Repeat last season</text>
+<rect x="186.0" y="260.0" width="155.6" height="14.0" rx="3" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="346.6" y="271.0" font-size="10.5" fill="#111827" text-anchor="start">2.05</text>
+<text x="273.0" y="310.0" font-size="10.5" fill="#374151" text-anchor="middle">Game Score per game (lower is better)</text>
+<text x="14.0" y="332.0" font-size="10.5" fill="#6b7280" text-anchor="start">Game Score is a one-number summary of a box score. A regular</text>
+<text x="14.0" y="346.0" font-size="10.5" fill="#6b7280" text-anchor="start">starter averages about 14 a game. The bars start at 1.6.</text>
+</svg>

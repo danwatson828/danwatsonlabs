@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 366" width="400" height="366" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="When it says 30%, it happens about 30% of the time">
+<title>When it says 30%, it happens about 30% of the time</title>
+<rect x="0.5" y="0.5" width="399" height="365" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">When it says 30%, it happens about 30% of the time</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Midseason odds of making each round, from the playoffs to the</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">title, against how often teams got there. 2,550 calls in 17</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">replayed seasons.</text>
+<rect x="56.0" y="102.0" width="220.0" height="220.0" rx="0" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+<line x1="111.0" y1="102.0" x2="111.0" y2="322.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="56.0" y1="267.0" x2="276.0" y2="267.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="166.0" y1="102.0" x2="166.0" y2="322.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="56.0" y1="212.0" x2="276.0" y2="212.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="221.0" y1="102.0" x2="221.0" y2="322.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="56.0" y1="157.0" x2="276.0" y2="157.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="56.0" y1="322.0" x2="276.0" y2="102.0" stroke="#c4c8cf" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="179.2" y="229.6" font-size="10" fill="#6b7280" text-anchor="start" font-style="italic">perfect</text>
+<line x1="56.0" y1="322.0" x2="56.0" y2="319.8" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="56.0" cy="322.0" r="6.0" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>1079 calls: 0% → 0%</title></circle>
+<line x1="67.0" y1="315.4" x2="67.0" y2="308.8" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="67.0" cy="313.2" r="4.760286956775492" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>450 calls: 5% → 4%</title></circle>
+<line x1="91.2" y1="293.4" x2="91.2" y2="278.0" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="91.2" cy="286.8" r="4.403060799813024" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>319 calls: 16% → 16%</title></circle>
+<line x1="124.2" y1="262.6" x2="124.2" y2="236.2" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="124.2" cy="249.4" r="3.872812945967288" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>166 calls: 31% → 33%</title></circle>
+<line x1="163.8" y1="227.4" x2="163.8" y2="198.8" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="163.8" cy="214.2" r="3.897402595165394" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>172 calls: 49% → 49%</title></circle>
+<line x1="203.4" y1="194.4" x2="203.4" y2="159.2" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="203.4" cy="174.6" r="3.510831056801226" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>90 calls: 67% → 67%</title></circle>
+<line x1="238.6" y1="154.8" x2="238.6" y2="128.4" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="238.6" cy="139.4" r="3.586610735988866" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>104 calls: 83% → 83%</title></circle>
+<line x1="265.0" y1="115.2" x2="265.0" y2="102.0" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="265.0" cy="104.2" r="3.3850786553382193" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>69 calls: 95% → 99%</title></circle>
+<line x1="276.0" y1="108.6" x2="276.0" y2="102.0" stroke="#2f4bff" stroke-width="2"/>
+<circle cx="276.0" cy="102.0" r="3.570823784469914" fill="#2f4bff" stroke="#ffffff" stroke-width="1.2"><title>101 calls: 100% → 100%</title></circle>
+<text x="56.0" y="336.0" font-size="10" fill="#6b7280" text-anchor="middle">0%</text>
+<text x="50.0" y="326.0" font-size="10" fill="#6b7280" text-anchor="end">0%</text>
+<text x="166.0" y="336.0" font-size="10" fill="#6b7280" text-anchor="middle">50%</text>
+<text x="50.0" y="216.0" font-size="10" fill="#6b7280" text-anchor="end">50%</text>
+<text x="276.0" y="336.0" font-size="10" fill="#6b7280" text-anchor="middle">100%</text>
+<text x="50.0" y="106.0" font-size="10" fill="#6b7280" text-anchor="end">100%</text>
+<text x="166.0" y="352.0" font-size="10.5" fill="#374151" text-anchor="middle">Odds the forecast gave</text>
+<text transform="translate(20.0,212.0) rotate(-90)" font-size="10.5" fill="#374151" text-anchor="middle">How often it happened</text>
+<text x="292.0" y="112.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="650">Dot: one band</text>
+<text x="292.0" y="126.0" font-size="10.5" fill="#374151" text-anchor="start">of odds, sized by</text>
+<text x="292.0" y="140.0" font-size="10.5" fill="#374151" text-anchor="start">how many calls</text>
+<line x1="296.0" y1="156.0" x2="296.0" y2="178.0" stroke="#2f4bff" stroke-width="2"/>
+<text x="304.0" y="164.0" font-size="10.5" fill="#374151" text-anchor="start">the range luck</text>
+<text x="304.0" y="178.0" font-size="10.5" fill="#374151" text-anchor="start">allows (90%)</text>
+<text x="292.0" y="210.0" font-size="11" fill="#111827" text-anchor="start" font-weight="650">All 9 bands</text>
+<text x="292.0" y="224.0" font-size="10.5" fill="#374151" text-anchor="start">hold at midseason.</text>
+</svg>
