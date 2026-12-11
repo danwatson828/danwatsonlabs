@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 543" width="400" height="543" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="How a CBA rule gets into the engine">
+<title>How a CBA rule gets into the engine</title>
+<rect x="0.5" y="0.5" width="399" height="542" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">How a CBA rule gets into the engine</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Every rule takes the same four steps. Anything I couldn&#x27;t</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">confirm in the CBA text gets &quot;can&#x27;t tell&quot;, never a guess.</text>
+<rect x="14.0" y="76.0" width="372.0" height="100.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="33.0" cy="96.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="33.0" y="100.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="52.0" y="100.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Write the rule down</text>
+<text x="52.0" y="120.0" font-size="11" fill="#374151" text-anchor="start">In plain words, with its article and a worked example.</text>
+<text x="52.0" y="135.0" font-size="11" fill="#374151" text-anchor="start">A4: over the first apron after a trade, a team can take</text>
+<text x="52.0" y="150.0" font-size="11" fill="#374151" text-anchor="start">back 100% of the salary it sends out, no more. (Art. VII</text>
+<text x="52.0" y="165.0" font-size="11" fill="#374151" text-anchor="start">§6(j)(3))</text>
+<line x1="33.0" y1="176.0" x2="33.0" y2="182.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M28.5,181.0 L33.0,188.0 L37.5,181.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="188.0" width="372.0" height="85.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="33.0" cy="208.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="33.0" y="212.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="52.0" y="212.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Turn the example into a test</text>
+<text x="52.0" y="232.0" font-size="11" fill="#374151" text-anchor="start">Apron salary after the trade $210.0M, over the $209.0M</text>
+<text x="52.0" y="247.0" font-size="11" fill="#374151" text-anchor="start">line. Send out $10.0M, take in $10.1M: not legal. Take in</text>
+<text x="52.0" y="262.0" font-size="11" fill="#374151" text-anchor="start">$10.0M: legal. The test fails until the code exists.</text>
+<line x1="33.0" y1="273.0" x2="33.0" y2="279.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M28.5,278.0 L33.0,285.0 L37.5,278.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="285.0" width="372.0" height="70.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="33.0" cy="305.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="33.0" y="309.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="52.0" y="309.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Write the code</text>
+<text x="52.0" y="329.0" font-size="11" fill="#374151" text-anchor="start">A pure function in the rules engine. No database, no</text>
+<text x="52.0" y="344.0" font-size="11" fill="#374151" text-anchor="start">network: inputs in, a verdict out.</text>
+<line x1="33.0" y1="355.0" x2="33.0" y2="361.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M28.5,360.0 L33.0,367.0 L37.5,360.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="367.0" width="372.0" height="70.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<circle cx="33.0" cy="387.0" r="10" fill="#2f4bff" stroke="#ffffff" stroke-width="0"></circle>
+<text x="33.0" y="391.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<text x="52.0" y="391.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Return a verdict that explains itself</text>
+<text x="52.0" y="411.0" font-size="11" fill="#374151" text-anchor="start">Legal, not legal, or can&#x27;t tell. With the numbers, the</text>
+<text x="52.0" y="426.0" font-size="11" fill="#374151" text-anchor="start">article, and what would fix it.</text>
+<rect x="14.0" y="453.0" width="372.0" height="76.0" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1"></rect>
+<text x="26.0" y="473.0" font-size="12" fill="#c2410c" text-anchor="start" font-weight="650">Not legal</text>
+<text x="26.0" y="491.0" font-size="11" fill="#374151" text-anchor="start">Takes in $10,100,000, but the most it can take back is</text>
+<text x="26.0" y="506.0" font-size="11" fill="#374151" text-anchor="start">$10,000,000. It needs to send out more salary or take in</text>
+<text x="26.0" y="521.0" font-size="11" fill="#374151" text-anchor="start">$100,000 less.</text>
+<text x="374.0" y="473.0" font-size="10.5" fill="#6b7280" text-anchor="end">Art. VII §6(j)(3)</text>
+</svg>

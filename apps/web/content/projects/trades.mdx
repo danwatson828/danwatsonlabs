@@ -1,23 +1,198 @@
-## Problem
+The Front Office Hub is the desk an NBA capologist and an analyst would share. It checks a trade against the salary-cap rules and says why, lays out every team's payroll and tax bill, prices every player against his contract, and gives every team's odds from 10,000 simulated seasons. Under it are a rules engine where every rule starts as a test that cites the labor deal, and a forecast I replayed on 17 past seasons before I trusted it.
 
-A trade is where the rules, the money, and player value all meet.
+## The problem
 
-## Data
+A front office makes the same few calls over and over. Trade him or keep him. Re-sign him or let him walk. How far into the luxury tax to go. Each call needs three answers at once:
 
-Example data is fictional. Real data will come from a named source. The rest of this section is in progress.
+1. **Can we?** What the collective bargaining agreement (CBA) allows, given where the team sits against the cap, the tax and the two aprons.
+2. **What does it cost?** Salary and tax, this season and the next four.
+3. **Is it worth it?** How good the player is, how good he'll be, and what the team becomes.
 
-## Architecture
+Public tools answer one of these at a time. Trade machines check salary matching. Stat sites show what already happened. Nobody puts the rules, the money and the value on one screen with the reasons spelled out, so that's what I built.
 
-In progress.
+The rules are the hard part. The 2023 CBA added a second apron, a payroll line that takes tools away from the teams above it: they can't combine salaries in a trade, can't send cash, and can't sign with most exceptions. A trade that's fine in July can be illegal in January because of something the team did in between. Getting that right, and saying why, is most of the job.
 
-## Decisions
+## Where the data comes from
 
-In progress.
+Four sources, each pinned to an exact version:
 
-## How the agent is evaluated
+- **Box scores.** Every regular-season game since 2001-02, from the BallDontLie API. My NBA Analytics project keeps them in a database, the same one behind Game to 11.
+- **Contracts.** 2026-27 salaries for all 449 standard contracts, from a public snapshot, plus every later season and option from a second public dataset. Joined by name, 421 of the 449 match, and every match is on the same team.
+- **This season.** ESPN's results, box scores and injury report, pulled every morning.
+- **The CBA.** I read the 2023 agreement article by article from a transcription, then checked the trade rules, the apron table and the tax rates against the official PDF.
 
-In progress.
+<Figure
+  src="/projects/trades/data-flow.svg"
+  height={678}
+  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (207 tests) and a TypeScript model package (198 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
+/>
+
+The app has no database. A Python pipeline turns each source into a JSON file with an as-of date, and the site builds from those files. Every source file is pinned by its hash, so if the upstream file changes, the run stops instead of quietly loading something new. It also won't write anything unless there are 30 teams, each payroll lands between $100M and $280M, and no player is on two teams.
+
+A GitHub Action refreshes this season's data at 6 a.m. Eastern, after the night's games are final. It saves that morning's forecast too, so the title-race chart can show what the model said at the time instead of rewriting history. The refresh goes in as a pull request, so CI builds and tests the new numbers before they can reach the site.
+
+## The rules engine
+
+### Every rule starts as a failing test
+
+The engine is a TypeScript package with no framework in it: inputs in, a verdict out. The app only displays what it returns, so there's exactly one place a rule can be wrong.
+
+<Figure
+  src="/projects/trades/rule-to-verdict.svg"
+  height={543}
+  alt="Four steps: write the rule in plain words with its article and a worked example; turn the example into a failing test; write a pure function; return a verdict that explains itself. The example is the first-apron rule, and the verdict reads: takes in $10,100,000, but the most it can take back is $10,000,000; send out more salary or take in $100,000 less."
+/>
+
+There are 207 of these tests across trades, payroll and tax, exceptions, signings, re-signings, the rookie scale, the stretch provision and draft-pick rules. A [coverage map](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/cba/README.md) lists every article of the CBA and what the hub does with it, including the ones it ignores and why.
+
+"Can't tell" is a real answer. The CBA doesn't say whether outgoing salary leaves before cap room is measured, so for a team under the cap that depends on it, the checker says so instead of guessing.
+
+### The rule most fans know, in one picture
+
+Salary matching decides most trades. A team below the first apron can take back the most generous of three formulas. Above it, only what it sends out.
+
+<Figure
+  src="/projects/trades/salary-matching.svg"
+  height={457}
+  alt="Chart of the most salary a team can take back against the salary it sends out. Up to $8.8M it can double it plus $250K; from $8.8M to $35M it can add $9.1M; above $35M it can take 125% plus $250K. A dashed 100% line shows the limit for a team over the first apron."
+/>
+
+The league publishes the cap and the aprons, but I couldn't find its own number for that $9.1M. The CBA defines it as $7.5M grown with the cap since 2023-24, so the tests use the formula and not a number I typed in.
+
+The same engine powers a trade finder. Name the players you want to move, and it tries every package from all 29 other teams and keeps the ones that are legal for both sides.
+
+## What the models are
+
+### Player value: next season's Game Score
+
+To weigh a trade you need one number for "how good will he be." I used Game Score, John Hollinger's one-line summary of a box score. It needs only the columns I have, anyone can look it up, and it ranks every player on one scale. It also favors scorers and misses most defense, and the player pages say so.
+
+The projection is a ridge regression on 47 inputs: the last three seasons of Game Score, minutes and starts, age, years in the league, draft slot, the shape of the box score, and trends in the strongest of those. For every season it predicts, it's refit only on the seasons before it. Every projection has an 80% range set from the model's own past misses, and across ten seasons that range caught 79% of players.
+
+That's not where I started. My first model was the classic one: weight the last three seasons 3-2-1 and mix in some league-average play. It beat "repeat last season" by 3%. An age curve added 4%. Then I raced it against standard machine-learning models, and it lost to every one of them in every season. Ridge replaced it.
+
+<Figure
+  src="/projects/trades/projections.svg"
+  height={366}
+  alt="Bar chart of average miss per player over 3,204 player-seasons. The app's ridge regression misses by 1.79 Game Score, then XGBoost 1.81, random forest 1.83, linear regression 1.83, a gamma GLM 1.94, my first 3-2-1 model 2.04, and repeating last season 2.05."
+/>
+
+Rookies have no seasons to project from, so a rookie counts for what players taken at his draft slot averaged as rookies: 10.1 Game Score at No. 1, 2.8 at No. 30. On drafts it never saw, that misses by 1.95 against 2.51 for giving every rookie the average.
+
+### Worth versus cost
+
+Market value is what this league pays right now for a level of play. Replacement level is what minimum-salary players produce. Above that, pay rises in a straight line, fitted on everyone paid more. A player's surplus is market value minus salary.
+
+Run that forward over his contract, aging him a season at a time and growing market prices 6.6% a year with the cap, and you get his trade window: the season when the surplus left on his deal is largest. Options count only when they cost the team (a player option) or help it (a team option). On the first read, 180 players were at peak value now, 13 had it still ahead, and 187 had no surplus anywhere: contracts to move, not to sell high.
+
+Draft picks get the same treatment. For every pick from 2003 to 2022, I priced the player's first four seasons at today's market value and took off his rookie salary. That's 1,175 picks, fitted as a line in log(slot) for each round. The No. 1 pick returns $17.0M more than it costs.
+
+### The season forecast
+
+The title odds on the front page come from one simulated season, played 10,000 times.
+
+<Figure
+  src="/projects/trades/forecast.svg"
+  height={513}
+  alt="Flowchart: the roster and the results so far feed a blend, players on the injury report come off their team's games, then every game left is played with home edge, followed by seeds, tiebreakers, the play-in and four best-of-seven rounds. 10,000 seasons give the title odds and win ranges."
+/>
+
+The key step is the blend. Before a game is played, a team is its roster: a prior from its top 8 projected players and last season's rating. Each game adds evidence, and the forecast weighs the two by how sure each one is. One game's margin is noisy, so the record earns trust slowly.
+
+<Figure
+  src="/projects/trades/trust-in-results.svg"
+  height={372}
+  alt="Curve of the weight on a team's results against games played. It starts at 0%, passes 50% at about 18 games and reaches about 82% by game 82."
+/>
+
+The whole model fits in a few lines:
+
+```
+strength = points a game
+           against an average team
+
+roster = 0.16 × top-8 Game Score
+           (projected, vs the league)
+       + 0.49 × last season's rating
+         good to ±3.2
+record = margin so far, adjusted for
+         opponents and home court
+         ±13.7 a game
+
+weight on the record after g games =
+  (g/13.7²) / (1/3.2² + g/13.7²)
+
+P(home team wins) =
+  Φ((home − away + 1.84) / 12.6)
+```
+
+Every number in it is fitted on seasons before the one being forecast. A few more pieces sit on top:
+
+- **Injuries.** A player listed as out comes off his team until his expected return. The price of losing him is fitted on 9,840 real games: 0.23 points of margin for each point of Game Score the rotation loses.
+- **Tiebreakers.** Ties go through the NBA's actual procedure (head-to-head, division, conference record) before a coin flip.
+- **Playoffs.** The play-in, then four rounds of best-of-seven, each series decided by its exact win chance.
+
+### Trades, and when to make them
+
+The trade lab plays the rest of the season 2,000 times with the deal and 2,000 times without it, on the same random numbers. Same dice both ways, so the difference is the deal's and not luck's.
+
+Timing matters too. A deal made later helps fewer games. On December 8, a trade worth one point a game for a bubble team was worth about 1.6 wins right away and 0.7 to 0.8 at the deadline. Waiting buys certainty and costs games, and the hub puts a number on both.
+
+## How I know it works
+
+Everything below is out of sample: each past season replayed with only what was known before it. Full write-ups: [season forecast](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/season-sim-v1.md), [model bake-off](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/model-bakeoff.md), [projections](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nba-projections-v0.md), [draft value](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/draft-value-v0.md).
+
+### The forecast beats the eye test, all season
+
+I replayed 17 finished seasons from fixed points in the schedule and scored each forecast on how the season ended. Ten games in, the forecast misses a team's final wins by 5.8 on average. Record pace, today's win rate times 82, misses by 9.4.
+
+<Figure
+  src="/projects/trades/backtest.svg"
+  height={406}
+  alt="Line chart of the average miss on final wins by games played. The forecast falls from 7.4 wins on opening night to 2.2 at 60 games and stays below record pace, which starts at 9.4 at 10 games. The roster alone stays at 7.4. The 80% ranges held 81% to 86% of the time."
+/>
+
+The forecast's edge over pace is biggest early, when a record is mostly noise, and fades by midseason, as it should. Its 80% ranges hold 81% to 86% of the time: honest, leaning a little wide.
+
+### When it says 30%, it happens about 30% of the time
+
+Beating a baseline doesn't prove a 30% call comes true 30% of the time. So I grouped every midseason call, for every round from making the playoffs to winning the title, by the odds it gave, and checked how often teams got there.
+
+<Figure
+  src="/projects/trades/calibration.svg"
+  height={366}
+  alt="Calibration plot of nine bands of odds against how often the outcome happened. Every band sits on or near the diagonal, inside the range luck allows."
+/>
+
+All nine bands hold at midseason. By then, 13 of the 17 champions were in the model's top three. Across all five checkpoints, 39 of 45 bands hold, and luck alone would break 4 or 5. But the misses at 60 games all lean the same way: late in the season the odds are a little timid. I think I know why, and it's first on the list below.
+
+### Knowing who's out cuts the error by 3% to 5%
+
+Taking the players who sat off their team's games cuts the error on single-game calls by 3% to 5%, measured on eight seasons of real games. That's what a game-day injury report is worth to a forecast.
+
+### Seven forecasts, raced against standard models
+
+Nobody should take my word that a hand-built model is good enough. So I rebuilt the hub's models in Python, with tests pinning them to the app's numbers, and raced each of seven forecasts against OLS, ridge, GLMs, random forest, XGBoost and blends on the same past seasons.
+
+<Figure
+  src="/projects/trades/bakeoff.svg"
+  height={454}
+  alt="Dot plot of seven forecasts. For each, the best challenger's miss relative to the app's, with a 95% range. Six ranges cross zero and one, wins during the season, sits entirely on the side where the app is better."
+/>
+
+The rules were set before the race. Each season is predicted only from earlier seasons, challengers are tuned without peeking, and the 95% ranges come from a bootstrap that resamples whole players and team-seasons so related rows don't count twice. To replace mine, a challenger had to win by at least 1% with its whole range below zero.
+
+In the first round, two of my models lost clearly, the player projection and the records two and three seasons out, and I replaced both. So did the draft curve when I added it. In the third round, a ridge regression beat my preseason forecast. Its inputs weren't the reason: putting them in my model changed almost nothing. The real problem was that my forecasts sat too close to 41 wins. Every game was decided at the spread of final margins, but who wins is more predictable than by how much, because blowouts widen margins without changing the winner. Fitted on winners, that spread is 12.6 points, not 13.7. With that fixed, every one of my models is first or tied.
+
+## Decisions worth explaining
+
+- Say "can't tell" instead of guessing. A capologist would rather hear "check this yourself" than a confident wrong answer about the apron.
+- Game Score over a fancier impact metric. It's built from data I have, anyone can check it, and its blind spots are known and stated on the page.
+- Rate teams as they've played, not at full strength. I tested crediting teams for injured stars coming back, and it missed final wins by more at every point. Teams that lose players keep losing them: games missed in the first half predict the second half at r = 0.59.
+- Leave out a playoff term that looks real. Teams whose strength sits in their top three beat their playoff odds, by just under two standard errors. But a term fitted on those replays would be graded on its own fit, so it waits for a test on seasons it hasn't seen.
 
 ## What I'd do next
 
-In progress.
+- Fix the timid late-season odds. The model adds a "drift" term for teams changing during the season, and part of what it measured was injuries, which are now counted on their own. Refit drift without them.
+- Check the injury report's return dates. The refresh saves every morning's report, so after this season I can compare promised returns with real ones.
+- Backtest the trade window against real deals, once I have a few seasons of trades to score it on.

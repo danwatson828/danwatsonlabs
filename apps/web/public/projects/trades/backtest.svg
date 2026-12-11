@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 406" width="400" height="406" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The forecast beats the eye test, all season">
+<title>The forecast beats the eye test, all season</title>
+<rect x="0.5" y="0.5" width="399" height="405" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">The forecast beats the eye test, all season</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Average miss on a team&#x27;s final wins, replaying 17 past seasons</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">as if live. Record pace is today&#x27;s win rate × 82, which is</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">what most people eyeball.</text>
+<rect x="40.0" y="104.0" width="262.0" height="190.0" rx="0" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"></rect>
+<line x1="40.0" y1="256.0" x2="302.0" y2="256.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="40.0" y1="218.0" x2="302.0" y2="218.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="40.0" y1="180.0" x2="302.0" y2="180.0" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="40.0" y1="142.0" x2="302.0" y2="142.0" stroke="#e5e7eb" stroke-width="1"/>
+<path d="M40.0,153.4 L83.7,153.4 L127.3,153.4 L171.0,153.4 L219.0,153.4 L302.0,153.4" fill="none" stroke="#c4c8cf" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="308.0" y="147.4" font-size="10.5" fill="#c4c8cf" text-anchor="start" font-weight="650">Roster only, 7.4</text>
+<path d="M83.7,115.4 L127.3,172.4 L171.0,195.2 L219.0,218.0 L302.0,248.4" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="83.7" cy="115.4" r="3" fill="#c2410c" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="127.3" cy="172.4" r="3" fill="#c2410c" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="171.0" cy="195.2" r="3" fill="#c2410c" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="219.0" cy="218.0" r="3" fill="#c2410c" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="302.0" cy="248.4" r="3" fill="#c2410c" stroke="#ffffff" stroke-width="1"></circle>
+<text x="308.0" y="244.4" font-size="10.5" fill="#c2410c" text-anchor="start" font-weight="650">Record pace</text>
+<path d="M40.0,153.4 L83.7,183.8 L127.3,199.0 L171.0,212.3 L219.0,227.5 L302.0,252.2" fill="none" stroke="#2f4bff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="40.0" cy="153.4" r="3" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="83.7" cy="183.8" r="3" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="127.3" cy="199.0" r="3" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="171.0" cy="212.3" r="3" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="219.0" cy="227.5" r="3" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<circle cx="302.0" cy="252.2" r="3" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<text x="308.0" y="266.2" font-size="10.5" fill="#2f4bff" text-anchor="start" font-weight="650">Forecast</text>
+<text x="83.7" y="199.8" font-size="10" fill="#2f4bff" text-anchor="middle">5.8</text>
+<text x="127.3" y="215.0" font-size="10" fill="#2f4bff" text-anchor="middle">5.0</text>
+<text x="171.0" y="228.3" font-size="10" fill="#2f4bff" text-anchor="middle">4.3</text>
+<text x="219.0" y="243.5" font-size="10" fill="#2f4bff" text-anchor="middle">3.5</text>
+<text x="308.0" y="280.2" font-size="10" fill="#2f4bff" text-anchor="start">2.2</text>
+<text x="40.0" y="308.0" font-size="10" fill="#6b7280" text-anchor="middle">0</text>
+<text x="83.7" y="308.0" font-size="10" fill="#6b7280" text-anchor="middle">10</text>
+<text x="127.3" y="308.0" font-size="10" fill="#6b7280" text-anchor="middle">20</text>
+<text x="171.0" y="308.0" font-size="10" fill="#6b7280" text-anchor="middle">30</text>
+<text x="219.0" y="308.0" font-size="10" fill="#6b7280" text-anchor="middle">41</text>
+<text x="302.0" y="308.0" font-size="10" fill="#6b7280" text-anchor="middle">60</text>
+<text x="34.0" y="298.0" font-size="10" fill="#6b7280" text-anchor="end">0</text>
+<text x="34.0" y="260.0" font-size="10" fill="#6b7280" text-anchor="end">2</text>
+<text x="34.0" y="222.0" font-size="10" fill="#6b7280" text-anchor="end">4</text>
+<text x="34.0" y="184.0" font-size="10" fill="#6b7280" text-anchor="end">6</text>
+<text x="34.0" y="146.0" font-size="10" fill="#6b7280" text-anchor="end">8</text>
+<text x="34.0" y="108.0" font-size="10" fill="#6b7280" text-anchor="end">10</text>
+<text x="171.0" y="324.0" font-size="10.5" fill="#374151" text-anchor="middle">Games into the season</text>
+<text transform="translate(14.0,199.0) rotate(-90)" font-size="10.5" fill="#374151" text-anchor="middle">Miss, in wins</text>
+<text x="14.0" y="346.0" font-size="11" fill="#111827" text-anchor="start" font-weight="650">How often the 80% range held the final wins</text>
+<rect x="16.0" y="358.0" width="58.0" height="34.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="45.0" y="373.0" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="650">81%</text>
+<text x="45.0" y="386.0" font-size="9.5" fill="#6b7280" text-anchor="middle">0 games</text>
+<rect x="78.0" y="358.0" width="58.0" height="34.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="107.0" y="373.0" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="650">83%</text>
+<text x="107.0" y="386.0" font-size="9.5" fill="#6b7280" text-anchor="middle">10 games</text>
+<rect x="140.0" y="358.0" width="58.0" height="34.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="169.0" y="373.0" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="650">86%</text>
+<text x="169.0" y="386.0" font-size="9.5" fill="#6b7280" text-anchor="middle">20 games</text>
+<rect x="202.0" y="358.0" width="58.0" height="34.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="231.0" y="373.0" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="650">84%</text>
+<text x="231.0" y="386.0" font-size="9.5" fill="#6b7280" text-anchor="middle">30 games</text>
+<rect x="264.0" y="358.0" width="58.0" height="34.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="293.0" y="373.0" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="650">84%</text>
+<text x="293.0" y="386.0" font-size="9.5" fill="#6b7280" text-anchor="middle">41 games</text>
+<rect x="326.0" y="358.0" width="58.0" height="34.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1"></rect>
+<text x="355.0" y="373.0" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="650">86%</text>
+<text x="355.0" y="386.0" font-size="9.5" fill="#6b7280" text-anchor="middle">60 games</text>
+</svg>
