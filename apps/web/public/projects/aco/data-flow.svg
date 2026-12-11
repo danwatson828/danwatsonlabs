@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 667" width="400" height="667" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="From CMS files to a page">
+<title>From CMS files to a page</title>
+<rect x="0.5" y="0.5" width="399" height="666" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">From CMS files to a page</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">Public, aggregate files only. No patient data, and nothing in</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">the app needs a database.</text>
+<rect x="14.0" y="76.0" width="180.0" height="105.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="94.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Yearly results</text>
+<text x="24.0" y="111.0" font-size="11" fill="#374151" text-anchor="start">14 files, PY2013 to PY2025</text>
+<text x="24.0" y="126.0" font-size="11" fill="#374151" text-anchor="start">One row per ACO, up to 200</text>
+<text x="24.0" y="141.0" font-size="11" fill="#374151" text-anchor="start">columns</text>
+<text x="24.0" y="156.0" font-size="11" fill="#374151" text-anchor="start">5,948 ACO-years</text>
+<rect x="206.0" y="76.0" width="180.0" height="105.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="216.0" y="94.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Other CMS files</text>
+<text x="216.0" y="111.0" font-size="11" fill="#374151" text-anchor="start">ID crosswalk and ACO roster</text>
+<text x="216.0" y="126.0" font-size="11" fill="#374151" text-anchor="start">Where each ACO&#x27;s people</text>
+<text x="216.0" y="141.0" font-size="11" fill="#374151" text-anchor="start">live</text>
+<text x="216.0" y="156.0" font-size="11" fill="#374151" text-anchor="start">Medicare use and spend by</text>
+<text x="216.0" y="171.0" font-size="11" fill="#374151" text-anchor="start">county</text>
+<line x1="104.0" y1="181.0" x2="104.0" y2="197.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M99.5,196.0 L104.0,203.0 L108.5,196.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="296.0" y1="181.0" x2="296.0" y2="197.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M291.5,196.0 L296.0,203.0 L300.5,196.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="203.0" width="372.0" height="165.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="24.0" y="221.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Pipeline · Python and polars</text>
+<text x="24.0" y="238.0" font-size="11" fill="#374151" text-anchor="start">1. Download and pin every file by its hash, because CMS</text>
+<text x="24.0" y="253.0" font-size="11" fill="#374151" text-anchor="start">reissues them</text>
+<text x="24.0" y="268.0" font-size="11" fill="#374151" text-anchor="start">2. Declare each file&#x27;s units, never guess (percent one year,</text>
+<text x="24.0" y="283.0" font-size="11" fill="#374151" text-anchor="start">fraction the next)</text>
+<text x="24.0" y="298.0" font-size="11" fill="#374151" text-anchor="start">3. Keep the reason behind every blank: suppressed, not</text>
+<text x="24.0" y="313.0" font-size="11" fill="#374151" text-anchor="start">applicable, pay-for-reporting</text>
+<text x="24.0" y="328.0" font-size="11" fill="#374151" text-anchor="start">4. Check: benchmark − spending = savings, within $1, on all</text>
+<text x="24.0" y="343.0" font-size="11" fill="#374151" text-anchor="start">5,948 rows</text>
+<text x="24.0" y="358.0" font-size="11" fill="#374151" text-anchor="start">→ clean Parquet and JSON, committed to the repo</text>
+<line x1="104.0" y1="368.0" x2="104.0" y2="384.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M99.5,383.0 L104.0,390.0 L108.5,383.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="296.0" y1="368.0" x2="296.0" y2="384.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M291.5,383.0 L296.0,390.0 L300.5,383.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="390.0" width="180.0" height="90.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="24.0" y="408.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Payment engine</text>
+<text x="24.0" y="425.0" font-size="11" fill="#374151" text-anchor="start">TypeScript, from the</text>
+<text x="24.0" y="440.0" font-size="11" fill="#374151" text-anchor="start">regulation</text>
+<text x="24.0" y="455.0" font-size="11" fill="#374151" text-anchor="start">What an ACO keeps, and</text>
+<text x="24.0" y="470.0" font-size="11" fill="#374151" text-anchor="start">which rule decided it</text>
+<rect x="206.0" y="390.0" width="180.0" height="90.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<text x="216.0" y="408.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Statistics</text>
+<text x="216.0" y="425.0" font-size="11" fill="#374151" text-anchor="start">Python and statsmodels</text>
+<text x="216.0" y="440.0" font-size="11" fill="#374151" text-anchor="start">Rules written before each</text>
+<text x="216.0" y="455.0" font-size="11" fill="#374151" text-anchor="start">fit</text>
+<text x="216.0" y="470.0" font-size="11" fill="#374151" text-anchor="start">PY2025 held out</text>
+<line x1="104.0" y1="480.0" x2="104.0" y2="496.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M99.5,495.0 L104.0,502.0 L108.5,495.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="296.0" y1="480.0" x2="296.0" y2="496.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M291.5,495.0 L296.0,502.0 L300.5,495.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="502.0" width="372.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<text x="24.0" y="520.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">App · Next.js</text>
+<text x="24.0" y="537.0" font-size="11" fill="#374151" text-anchor="start">Every ACO, peers you pick, and what catching up is worth in</text>
+<text x="24.0" y="552.0" font-size="11" fill="#374151" text-anchor="start">dollars.</text>
+<text x="24.0" y="567.0" font-size="11" fill="#374151" text-anchor="start">Every number names its file, year and column.</text>
+<rect x="14.0" y="593.0" width="372.0" height="60.0" rx="8" fill="#ffffff" stroke="#c4c8cf" stroke-width="1"></rect>
+<text x="24.0" y="611.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="650">Agent · built, not yet run</text>
+<text x="24.0" y="628.0" font-size="11" fill="#374151" text-anchor="start">Read-only tools over the same data and engine. Code checks</text>
+<text x="24.0" y="643.0" font-size="11" fill="#374151" text-anchor="start">every figure it writes.</text>
+</svg>

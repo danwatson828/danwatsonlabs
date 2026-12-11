@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 374" width="400" height="374" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="7 of 10 local measures passed; two missed by a hair">
+<title>7 of 10 local measures passed; two missed by a hair</title>
+<rect x="0.5" y="0.5" width="399" height="373" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">7 of 10 local measures passed; two missed by a hair</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">How much of the link between an ACO and its counties survives</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">taking the ACO&#x27;s own people out of the county rate. 0.75 was</text>
+<text x="14.0" y="74.0" font-size="11.5" fill="#6b7280" text-anchor="start">needed.</text>
+<line x1="179.7" y1="104.0" x2="179.7" y2="326.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="179.7" y="339.0" font-size="10" fill="#6b7280" text-anchor="middle">0.7</text>
+<line x1="243.1" y1="104.0" x2="243.1" y2="326.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="243.1" y="339.0" font-size="10" fill="#6b7280" text-anchor="middle">0.8</text>
+<line x1="306.6" y1="104.0" x2="306.6" y2="326.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="306.6" y="339.0" font-size="10" fill="#6b7280" text-anchor="middle">0.9</text>
+<line x1="370.0" y1="104.0" x2="370.0" y2="326.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="370.0" y="339.0" font-size="10" fill="#6b7280" text-anchor="middle">1.0</text>
+<line x1="211.4" y1="96.0" x2="211.4" y2="326.0" stroke="#111827" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="215.4" y="102.0" font-size="10" fill="#111827" text-anchor="start">needed</text>
+<text x="140.0" y="123.0" font-size="11" fill="#374151" text-anchor="end">Home health spend</text>
+<line x1="148.0" y1="119.0" x2="332.1" y2="119.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="332.1" cy="119.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Home health spend: 0.940</title></circle>
+<text x="341.1" y="123.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.940</text>
+<text x="140.0" y="145.0" font-size="11" fill="#374151" text-anchor="end">Nursing-facility days</text>
+<line x1="148.0" y1="141.0" x2="301.5" y2="141.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="301.5" cy="141.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Nursing-facility days: 0.892</title></circle>
+<text x="310.5" y="145.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.892</text>
+<text x="140.0" y="167.0" font-size="11" fill="#374151" text-anchor="end">Outpatient spend</text>
+<line x1="148.0" y1="163.0" x2="288.1" y2="163.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="288.1" cy="163.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Outpatient spend: 0.871</title></circle>
+<text x="297.1" y="167.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.871</text>
+<text x="140.0" y="189.0" font-size="11" fill="#374151" text-anchor="end">Nursing-facility spend</text>
+<line x1="148.0" y1="185.0" x2="284.4" y2="185.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="284.4" cy="185.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Nursing-facility spend: 0.865</title></circle>
+<text x="293.4" y="189.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.865</text>
+<text x="140.0" y="211.0" font-size="11" fill="#374151" text-anchor="end">Hospital stays</text>
+<line x1="148.0" y1="207.0" x2="269.9" y2="207.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="269.9" cy="207.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Hospital stays: 0.842</title></circle>
+<text x="278.9" y="211.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.842</text>
+<text x="140.0" y="233.0" font-size="11" fill="#374151" text-anchor="end">Nursing-facility stays</text>
+<line x1="148.0" y1="229.0" x2="231.7" y2="229.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="231.7" cy="229.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Nursing-facility stays: 0.782</title></circle>
+<text x="240.7" y="233.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.782</text>
+<text x="140.0" y="255.0" font-size="11" fill="#374151" text-anchor="end">Hospice spend</text>
+<line x1="148.0" y1="251.0" x2="216.6" y2="251.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="216.6" cy="251.0" r="5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"><title>Hospice spend: 0.758</title></circle>
+<text x="225.6" y="255.0" font-size="10" fill="#374151" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.758</text>
+<text x="140.0" y="277.0" font-size="11" fill="#374151" text-anchor="end">Total spend</text>
+<line x1="148.0" y1="273.0" x2="210.8" y2="273.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="210.8" cy="273.0" r="5" fill="#c2410c" stroke="#ffffff" stroke-width="1"><title>Total spend: 0.749</title></circle>
+<text x="219.8" y="277.0" font-size="10" fill="#c2410c" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.749</text>
+<text x="140.0" y="299.0" font-size="11" fill="#374151" text-anchor="end">ER visits</text>
+<line x1="148.0" y1="295.0" x2="202.3" y2="295.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="202.3" cy="295.0" r="5" fill="#c2410c" stroke="#ffffff" stroke-width="1"><title>ER visits: 0.736</title></circle>
+<text x="211.3" y="299.0" font-size="10" fill="#c2410c" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.736</text>
+<text x="140.0" y="321.0" font-size="11" fill="#374151" text-anchor="end">Hospital spend</text>
+<line x1="148.0" y1="317.0" x2="191.1" y2="317.0" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="191.1" cy="317.0" r="5" fill="#c2410c" stroke="#ffffff" stroke-width="1"><title>Hospital spend: 0.718</title></circle>
+<text x="200.1" y="321.0" font-size="10" fill="#c2410c" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">0.718</text>
+<circle cx="20.0" cy="354.0" r="4.5" fill="#2f4bff" stroke="#ffffff" stroke-width="1"></circle>
+<text x="28.0" y="358.0" font-size="11" fill="#374151" text-anchor="start">Shown beside the ACO&#x27;s own rate</text>
+<circle cx="226.0" cy="354.0" r="4.5" fill="#c2410c" stroke="#ffffff" stroke-width="1"></circle>
+<text x="234.0" y="358.0" font-size="11" fill="#374151" text-anchor="start">Left off the page</text>
+</svg>

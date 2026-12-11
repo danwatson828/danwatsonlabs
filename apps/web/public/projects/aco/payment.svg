@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 630" width="400" height="630" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="What the engine is: one ACO-year">
+<title>What the engine is: one ACO-year</title>
+<rect x="0.5" y="0.5" width="399" height="629" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="14.0" y="26.0" font-size="15" fill="#111827" text-anchor="start" font-weight="650">What the engine is: one ACO-year</text>
+<text x="14.0" y="42.0" font-size="11.5" fill="#6b7280" text-anchor="start">How gross savings becomes what the ACO keeps. Each step can be</text>
+<text x="14.0" y="58.0" font-size="11.5" fill="#6b7280" text-anchor="start">the one that decides, and the engine says which.</text>
+<rect x="14.0" y="76.0" width="372.0" height="60.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="31.0" cy="93.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="31.0" y="97.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="50.0" y="97.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Gross savings</text>
+<text x="50.0" y="114.0" font-size="11" fill="#374151" text-anchor="start">Benchmark minus what Medicare spent on the ACO&#x27;s people</text>
+<text x="50.0" y="129.0" font-size="11" fill="#374151" text-anchor="start">that year.</text>
+<line x1="31.0" y1="136.0" x2="31.0" y2="142.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M26.5,141.0 L31.0,148.0 L35.5,141.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="148.0" width="372.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="31.0" cy="165.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="31.0" y="169.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="50.0" y="169.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Past the minimum?</text>
+<text x="50.0" y="186.0" font-size="11" fill="#374151" text-anchor="start">Savings must clear a minimum share of the benchmark, so</text>
+<text x="50.0" y="201.0" font-size="11" fill="#374151" text-anchor="start">luck alone doesn&#x27;t pay. Since 2024 some low-revenue</text>
+<text x="50.0" y="216.0" font-size="11" fill="#374151" text-anchor="start">ACOs on new agreements share at half rate below it.</text>
+<line x1="31.0" y1="223.0" x2="31.0" y2="229.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M26.5,228.0 L31.0,235.0 L35.5,228.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="235.0" width="372.0" height="75.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="31.0" cy="252.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="31.0" y="256.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="50.0" y="256.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Quality met?</text>
+<text x="50.0" y="273.0" font-size="11" fill="#374151" text-anchor="start">Miss the quality standard and nothing is shared. Under</text>
+<text x="50.0" y="288.0" font-size="11" fill="#374151" text-anchor="start">the alternative standard the rate scales with the</text>
+<text x="50.0" y="303.0" font-size="11" fill="#374151" text-anchor="start">score.</text>
+<line x1="31.0" y1="310.0" x2="31.0" y2="316.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M26.5,315.0 L31.0,322.0 L35.5,315.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="322.0" width="372.0" height="45.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
+<circle cx="31.0" cy="339.0" r="10" fill="#2f4bff" stroke="#ffffff" stroke-width="0"></circle>
+<text x="31.0" y="343.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<text x="50.0" y="343.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Sharing rate</text>
+<text x="50.0" y="360.0" font-size="11" fill="#374151" text-anchor="start">40% in BASIC A–B, 50% in BASIC C–E, 75% in ENHANCED.</text>
+<line x1="31.0" y1="367.0" x2="31.0" y2="373.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M26.5,372.0 L31.0,379.0 L35.5,372.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="379.0" width="372.0" height="45.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="31.0" cy="396.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="31.0" y="400.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<text x="50.0" y="400.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Sequestration</text>
+<text x="50.0" y="417.0" font-size="11" fill="#374151" text-anchor="start">2% off what&#x27;s shared, by law.</text>
+<line x1="31.0" y1="424.0" x2="31.0" y2="430.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M26.5,429.0 L31.0,436.0 L35.5,429.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="436.0" width="372.0" height="45.0" rx="8" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="1"></rect>
+<circle cx="31.0" cy="453.0" r="10" fill="#111827" stroke="#ffffff" stroke-width="0"></circle>
+<text x="31.0" y="457.0" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<text x="50.0" y="457.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Payment limit</text>
+<text x="50.0" y="474.0" font-size="11" fill="#374151" text-anchor="start">No more than 10% of the benchmark (20% in ENHANCED).</text>
+<line x1="200.0" y1="481.0" x2="200.0" y2="489.0" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M195.5,488.0 L200.0,495.0 L204.5,488.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="14.0" y="495.0" width="372.0" height="46.0" rx="8" fill="#2f4bff" stroke="#2f4bff" stroke-width="1"></rect>
+<text x="200.0" y="514.0" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="650">What the ACO keeps</text>
+<text x="200.0" y="531.0" font-size="11" fill="#ffffff" text-anchor="middle">and the rule that set it</text>
+<text x="14.0" y="567.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">If spending ran over</text>
+<text x="14.0" y="582.0" font-size="11" fill="#374151" text-anchor="start">One-sided tracks owe nothing. Two-sided tracks owe a share of</text>
+<text x="14.0" y="597.0" font-size="11" fill="#374151" text-anchor="start">the loss past a minimum, up to a limit set by benchmark or</text>
+<text x="14.0" y="612.0" font-size="11" fill="#374151" text-anchor="start">revenue.</text>
+</svg>
