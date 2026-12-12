@@ -279,6 +279,283 @@
      "title": 0
     }
    }
+  },
+  {
+   "date": "2026-12-12",
+   "asOf": "2026-12-11",
+   "season": 2026,
+   "teams": {
+    "ATL": {
+     "wins": 47,
+     "top6": 0.722,
+     "playoffs": 0.875,
+     "round2": 0.43,
+     "confFinals": 0.188,
+     "finals": 0.086,
+     "title": 0.024
+    },
+    "BKN": {
+     "wins": 26.4,
+     "top6": 0.008,
+     "playoffs": 0.047,
+     "round2": 0.008,
+     "confFinals": 0.002,
+     "finals": 0,
+     "title": 0
+    },
+    "BOS": {
+     "wins": 54.8,
+     "top6": 0.956,
+     "playoffs": 0.985,
+     "round2": 0.752,
+     "confFinals": 0.504,
+     "finals": 0.307,
+     "title": 0.132
+    },
+    "CHA": {
+     "wins": 27.3,
+     "top6": 0.014,
+     "playoffs": 0.083,
+     "round2": 0.018,
+     "confFinals": 0.008,
+     "finals": 0.003,
+     "title": 0.001
+    },
+    "CHI": {
+     "wins": 30.1,
+     "top6": 0.031,
+     "playoffs": 0.127,
+     "round2": 0.024,
+     "confFinals": 0.007,
+     "finals": 0.002,
+     "title": 0
+    },
+    "CLE": {
+     "wins": 38,
+     "top6": 0.214,
+     "playoffs": 0.487,
+     "round2": 0.164,
+     "confFinals": 0.067,
+     "finals": 0.026,
+     "title": 0.006
+    },
+    "DAL": {
+     "wins": 43.3,
+     "top6": 0.295,
+     "playoffs": 0.545,
+     "round2": 0.153,
+     "confFinals": 0.046,
+     "finals": 0.016,
+     "title": 0.006
+    },
+    "DEN": {
+     "wins": 45.2,
+     "top6": 0.386,
+     "playoffs": 0.64,
+     "round2": 0.22,
+     "confFinals": 0.074,
+     "finals": 0.028,
+     "title": 0.014
+    },
+    "DET": {
+     "wins": 52.2,
+     "top6": 0.904,
+     "playoffs": 0.964,
+     "round2": 0.673,
+     "confFinals": 0.393,
+     "finals": 0.218,
+     "title": 0.081
+    },
+    "GSW": {
+     "wins": 41.7,
+     "top6": 0.209,
+     "playoffs": 0.459,
+     "round2": 0.127,
+     "confFinals": 0.044,
+     "finals": 0.016,
+     "title": 0.008
+    },
+    "HOU": {
+     "wins": 59.7,
+     "top6": 0.972,
+     "playoffs": 0.991,
+     "round2": 0.738,
+     "confFinals": 0.455,
+     "finals": 0.241,
+     "title": 0.166
+    },
+    "IND": {
+     "wins": 34.3,
+     "top6": 0.09,
+     "playoffs": 0.289,
+     "round2": 0.071,
+     "confFinals": 0.024,
+     "finals": 0.008,
+     "title": 0.001
+    },
+    "LAC": {
+     "wins": 28.5,
+     "top6": 0.004,
+     "playoffs": 0.038,
+     "round2": 0.007,
+     "confFinals": 0.002,
+     "finals": 0.001,
+     "title": 0
+    },
+    "LAL": {
+     "wins": 53,
+     "top6": 0.822,
+     "playoffs": 0.92,
+     "round2": 0.46,
+     "confFinals": 0.189,
+     "finals": 0.079,
+     "title": 0.044
+    },
+    "MEM": {
+     "wins": 45.9,
+     "top6": 0.431,
+     "playoffs": 0.677,
+     "round2": 0.224,
+     "confFinals": 0.076,
+     "finals": 0.029,
+     "title": 0.014
+    },
+    "MIA": {
+     "wins": 47.9,
+     "top6": 0.756,
+     "playoffs": 0.893,
+     "round2": 0.433,
+     "confFinals": 0.182,
+     "finals": 0.08,
+     "title": 0.023
+    },
+    "MIL": {
+     "wins": 24.1,
+     "top6": 0.003,
+     "playoffs": 0.027,
+     "round2": 0.005,
+     "confFinals": 0.002,
+     "finals": 0.001,
+     "title": 0
+    },
+    "MIN": {
+     "wins": 53.8,
+     "top6": 0.855,
+     "playoffs": 0.944,
+     "round2": 0.556,
+     "confFinals": 0.267,
+     "finals": 0.122,
+     "title": 0.08
+    },
+    "NOP": {
+     "wins": 28.3,
+     "top6": 0.004,
+     "playoffs": 0.03,
+     "round2": 0.005,
+     "confFinals": 0.002,
+     "finals": 0.001,
+     "title": 0
+    },
+    "NYK": {
+     "wins": 45.2,
+     "top6": 0.624,
+     "playoffs": 0.835,
+     "round2": 0.406,
+     "confFinals": 0.18,
+     "finals": 0.08,
+     "title": 0.026
+    },
+    "OKC": {
+     "wins": 44.2,
+     "top6": 0.332,
+     "playoffs": 0.643,
+     "round2": 0.27,
+     "confFinals": 0.122,
+     "finals": 0.059,
+     "title": 0.035
+    },
+    "ORL": {
+     "wins": 41.2,
+     "top6": 0.387,
+     "playoffs": 0.651,
+     "round2": 0.231,
+     "confFinals": 0.091,
+     "finals": 0.031,
+     "title": 0.008
+    },
+    "PHI": {
+     "wins": 49,
+     "top6": 0.818,
+     "playoffs": 0.925,
+     "round2": 0.451,
+     "confFinals": 0.198,
+     "finals": 0.085,
+     "title": 0.026
+    },
+    "PHX": {
+     "wins": 36.5,
+     "top6": 0.06,
+     "playoffs": 0.213,
+     "round2": 0.045,
+     "confFinals": 0.016,
+     "finals": 0.005,
+     "title": 0.002
+    },
+    "POR": {
+     "wins": 49.3,
+     "top6": 0.638,
+     "playoffs": 0.833,
+     "round2": 0.39,
+     "confFinals": 0.157,
+     "finals": 0.069,
+     "title": 0.041
+    },
+    "SAC": {
+     "wins": 19.6,
+     "top6": 0,
+     "playoffs": 0.001,
+     "round2": 0,
+     "confFinals": 0,
+     "finals": 0,
+     "title": 0
+    },
+    "SAS": {
+     "wins": 60.9,
+     "top6": 0.982,
+     "playoffs": 0.995,
+     "round2": 0.791,
+     "confFinals": 0.546,
+     "finals": 0.334,
+     "title": 0.244
+    },
+    "TOR": {
+     "wins": 42.3,
+     "top6": 0.456,
+     "playoffs": 0.722,
+     "round2": 0.322,
+     "confFinals": 0.15,
+     "finals": 0.073,
+     "title": 0.02
+    },
+    "UTA": {
+     "wins": 31.4,
+     "top6": 0.009,
+     "playoffs": 0.072,
+     "round2": 0.014,
+     "confFinals": 0.005,
+     "finals": 0.002,
+     "title": 0
+    },
+    "WAS": {
+     "wins": 28.7,
+     "top6": 0.016,
+     "playoffs": 0.089,
+     "round2": 0.013,
+     "confFinals": 0.004,
+     "finals": 0,
+     "title": 0
+    }
+   }
   }
  ]
 }
