@@ -47,7 +47,7 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 
 ## Shared components (packages/ui)
 
-- SiteNav: logo and "Dan Watson Labs" (Labs in accent) at top-left, linking home; Projects, About, Resume ↗ at right. Resume opens the PDF in a new tab. On phones the links sit on a row under the name. The logo is three rising bars on an accent tile (`apps/web/components/brand.tsx`; `app/icon.svg` is the favicon copy).
+- SiteNav: logo and "Dan Watson Labs" (Labs in accent) at top-left, linking home; Projects, About, Resume ↗ at right. Resume opens the PDF in a new tab. On phones the links sit on a row under the name. The logo is a W drawn as a line chart, ending on a high point, on an accent tile (`apps/web/components/brand.tsx`; `app/icon.svg` is the favicon copy).
 - Footer: "Dan Watson", then LinkedIn, GitHub, Email. Hampton, NH is optional; confirm before launch.
 - Button (primary = accent fill, secondary = outline).
 - ProjectCard: screenshot in a 5:3 frame (border, card radius; hatched placeholder until a real image is dropped in; a click opens the live app), a context line from the tags ("Health tech · CMS public data · AI agent"), title, description, then a link row. Screenshots are 1500×900 captures of the live app at 1100×660, 2x.

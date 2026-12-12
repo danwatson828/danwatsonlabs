@@ -1,13 +1,21 @@
 import { site } from "@/content/site";
 
-/** The site mark: three rising bars on a cobalt tile. app/icon.svg is the same drawing. */
+/**
+ * The site mark: a W drawn as a line chart, ending on a high point, on a cobalt tile.
+ * app/icon.svg is the same drawing.
+ */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
       <rect width="32" height="32" rx="8" className="fill-accent" />
-      <rect x="8" y="17" width="4" height="7" rx="1.5" className="fill-accent-foreground" />
-      <rect x="14" y="12.5" width="4" height="11.5" rx="1.5" className="fill-accent-foreground" />
-      <rect x="20" y="8" width="4" height="16" rx="1.5" className="fill-accent-foreground" />
+      <path
+        d="M6.5 13 11 23.5 15.8 15 20.3 21 25 8.5"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="fill-none stroke-accent-foreground"
+      />
+      <circle cx="25" cy="8.5" r="3" className="fill-accent-foreground" />
     </svg>
   );
 }

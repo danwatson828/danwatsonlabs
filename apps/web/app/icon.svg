@@ -2,7 +2,6 @@
   <!-- Same drawing as Logo in components/brand.tsx. Favicons can't read CSS variables, so the
        accent (#2F4BFF) and accent text (#FFFFFF) tokens are spelled out here. -->
   <rect width="32" height="32" rx="8" fill="#2F4BFF" />
-  <rect x="8" y="17" width="4" height="7" rx="1.5" fill="#FFFFFF" />
-  <rect x="14" y="12.5" width="4" height="11.5" rx="1.5" fill="#FFFFFF" />
-  <rect x="20" y="8" width="4" height="16" rx="1.5" fill="#FFFFFF" />
+  <path d="M6.5 13 11 23.5 15.8 15 20.3 21 25 8.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="25" cy="8.5" r="3" fill="#FFFFFF" />
 </svg>
