@@ -1,0 +1,171 @@
+# PRD: Gamecall, an NFL decision tool
+
+**Status:** Plan confirmed, no code yet · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
+
+Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
+
+## Problem
+
+Fourth-down numbers are everywhere on Sundays, and most arrive as one confident figure: "Go for it, +2.1%." Three things are missing:
+
+1. **How sure is it?** One study found that only 48% of fourth-down decisions from 2018 to 2022 could be called with confidence, and 27% were uncertain ([Brill, Yurko and Wyner](https://arxiv.org/abs/2311.03490)). A viewer can't tell a clear call from a coin flip.
+2. **What would change it?** The answer depends on the teams, the clock and the yard line. A single number hides how close it is to flipping.
+3. **Who decides well?** Coach rankings often measure how _aggressive_ a coach is, or mix in whether the play worked. Neither is the quality of the decision.
+
+## Who it's for
+
+- **Fans** who want to settle "should they have gone for it?" and send the link.
+- **Analysts and writers** who want the evidence, the sample sizes and the data behind a call.
+- **Hiring managers** in sports tech and analytics, judging the modeling, the honesty about uncertainty and the product.
+
+## What it does
+
+### 1. The decision tool
+
+**The inputs.** Score, quarter and time, timeouts for each team, down, distance, field position, who gets the second-half kickoff, home or away, roof, season rules, and the strength of the team and its opponent (entered as a point spread, with plain labels such as "slight favorite"). Every input has a sensible default, so a reader can change two things and get an answer. Impossible states are refused with the reason.
+
+**The answer, takeaway first.** One sentence on top: "Go for it. It's worth about 3 points of win probability over a field goal." Then one row per available decision:
+
+| Shown for each option         | Example                                 |
+| ----------------------------- | --------------------------------------- |
+| Success rate                  | Converts 58% of the time                |
+| Win probability if chosen     | 61%                                     |
+| Change against the best other | +3.0 points                             |
+| Uncertainty                   | A 90% range, drawn as a band, in points |
+
+_(Numbers in this section are made up to show the layout.)_
+
+**The label.** Every answer is **clear** or **close**. "Close" names every option still in contention, not just two: "Close: go and field goal. Punting is out." or "Too close to call: all three are within the model's uncertainty." The rule is in the [methodology](../nfl/methodology.md#clear-and-close).
+
+**What would flip this call.** Under the answer, the nearest changes that would alter it: "A field goal is better at 4th-and-4 or longer", "or if they convert less than 51% of the time", "or if they were 6-point underdogs".
+
+### 2. Similar situations
+
+The real plays behind the answer. A list of past decisions in comparable spots, with what the coach chose and what happened, and the sample size in large type. If the filter finds too few, it widens one step at a time and says what it loosened. When few comparable plays exist, the page says the answer rests on the model rather than on examples.
+
+These are evidence, not the calculation: raw averages of similar plays are biased by which teams chose to go ([why](../nfl/methodology.md#8-selection-bias-in-go-for-it-attempts)).
+
+### 3. Rankings: teams, seasons and coaches
+
+- Ranked by **decision value over average**, in points of win probability, where 100 points is about one win. Total and by decision type.
+- Beside it, the **correct-on-clear-calls rate** with its count ("41 of 48").
+- **Luck** is shown in its own column and never used to rank.
+- Every rank has a range ("4th, likely 2nd to 13th"). If a score turns out not to repeat from year to year, it's shown as a range with no rank.
+- **Trends** by season for a coach, a team and the league, from **1999** on ([why 1999](../nfl/methodology.md#why-rankings-start-in-1999)).
+- The page says that the head coach is the decision-maker of record, and that coordinators and analytics staff influence calls.
+
+### 4. "Would you make the call?"
+
+A quiz of ten real situations with team, date and result hidden. Pick an option, then see the model's answer, what the real coach did, how often the league chose each option, and what happened. At the end: how often you matched the model on clear calls, against the coaches who faced the same ones. On a close call, any option in contention counts as right.
+
+### 5. Share links
+
+A link holds the full game state and the model version, so a friend sees the same situation. If the model has changed since, the page shows the current answer and says so. The preview card shows the situation, the answer and its clear or close label.
+
+### 6. "How good is this model?"
+
+A public page: calibration charts, error scores against nflfastR, agreement with `nfl4th`, how often our ranges held up, and what we tested and dropped. An **open decisions dataset** is linked from it.
+
+## Decision catalog
+
+Readiness: **A**, the outcomes and the choice are both recorded in clean fields. **B**, usable with real work (text parsing, or few seasons under current rules). **C**, the choice or its alternatives are mostly unobserved, so only tendencies are defensible.
+
+| Decision                             | Options                          | Readiness | When  | Why                                                                                                                       |
+| ------------------------------------ | -------------------------------- | --------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
+| Fourth down                          | Go, field goal, punt             | A         | v1    | About 4,000 decisions a season; 931 went for it in 2025                                                                   |
+| After a touchdown                    | Extra point, two-point try       | A         | v1    | Both recorded since 1999; the extra point moved back in 2015. Only 130 two-point tries in 2025, so rates have wide ranges |
+| Accept or decline a penalty          | Accept, decline                  | B         | Next  | Accepted penalties have fields; declined ones appear only in the play text                                                |
+| Kickoff                              | Deep, short or touchback, onside | B         | Next  | Rules changed in 2024, 2025 and 2026, so only recent seasons apply, and the kicker's intent isn't recorded                |
+| Timeouts and clock                   | Use, hold; hurry, drain          | C         | Later | We see timeouts used, not the ones considered                                                                             |
+| Replay challenge                     | Challenge, hold                  | C         | Later | We see challenges made, not the ones passed up. Since 2026 a designee may throw the flag                                  |
+| Early-down run or pass               | Run, pass                        | C         | Later | The play called depends on the defense shown and on personnel we can't see                                                |
+| Specific play design                 | n/a                              | n/a       | Never | Needs film and tracking data                                                                                              |
+| Anything needing inches or positions | n/a                              | n/a       | Never | Public data records whole yards                                                                                           |
+
+**Later** items ship as **situational tendencies with wide uncertainty, not advice**: "Teams in this spot pass 62% of the time", never "you should pass". They carry no clear or close label and don't count toward coach scores.
+
+## v1 scope
+
+- Fourth down and extra point versus two, in regulation and overtime.
+- The decision tool with ranges, the clear or close label and the flip view.
+- Similar situations, rankings with trends, the quiz, share links, the model-quality page and the dataset.
+- Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
+- No accounts, no database and no AI calls. Data refreshes weekly in season.
+- Footer: the case-study link (`<CaseStudyLink slug="gamecall" />`) and the unofficial notice below.
+
+## Names, marks and wording
+
+- **Team abbreviations only** (DET, KC). No team or league logos, wordmarks, uniforms or trademarks in the app, share cards or app name.
+- **Footer on every page:** "Unofficial. Not affiliated with or endorsed by the NFL or its teams."
+- **Results are model estimates.** Write "the model estimates", not "the right call was". A coach's grade describes calls under this model, not the person's ability.
+- Coaches' real names appear as public record, with no photos or likenesses.
+- Data credit to nflverse on the data page. The underlying NFL data belongs to its owners and is governed by their terms ([details](../nfl/methodology.md#source-and-license)).
+- This differs on purpose from [ADR-011](../adr/011-gameto11-names-likeness-teams.md), which chose no disclaimer for Game to 11. That decision covers only that app.
+
+## Non-goals
+
+- Not a live in-game product. Answers use the state you enter.
+- Not betting advice. The spread is an input for team strength, never an output.
+- No play design, no player tracking, no injury or lineup adjustments.
+- No single "best coach" claim that the ranges don't support.
+
+## Success measures
+
+- **Accuracy:** on held-out 2024–25 games, win probability log loss is no worse than nflfastR's `vegas_wp` beyond sampling error, and calibration error is under 1.5 points.
+- **Honest ranges:** in simulation, 90% ranges contain the truth at least 88% of the time.
+- **Agreement:** our best option matches `nfl4th` on at least 90% of calls we label clear. Every larger pattern of disagreement is explained on the model page.
+- **Readers:** three testers can say, from a phone screen alone, what the model prefers, whether it's close, and one thing that would flip it.
+- **Speed:** changing an input updates the answer in under half a second on a phone.
+
+## Assumptions
+
+All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can still change with evaluation.
+
+**Product**
+
+1. The name "Gamecall", the address `gamecall.danwatsonlabs.com` and the case-study slug `gamecall` are provisional.
+2. The unofficial footer applies here, although ADR-011 chose none for Game to 11.
+3. Coaches' real names are shown, without photos.
+4. Team strength is entered as a point spread, because that's what the data has back to 1999.
+5. v1 uses no AI features and no database.
+6. The dataset is published under CC BY 4.0 with credit to nflverse. It holds our estimates plus game, team, season, situation and choice, but not full play rows or play descriptions.
+7. Similar situations show facts about each play in our own words, not the source's play text.
+
+**Rankings**
+
+8. Rankings start in 1999, not 2006.
+9. Playoff decisions count, and can be filtered out.
+10. A coach is graded on the games they're listed for, so an interim coach gets their own row. Ranks need at least 100 graded decisions; anyone below that is listed unranked.
+11. Total score adds the decision types in win-probability points. Clear-call rate and luck stay out of it.
+
+**Model**
+
+12. "Clear" needs a joint 90% range above zero **and** a lead of at least 0.5 points over every other option. Otherwise "close".
+13. 200 game-level resamples for the full version, 50 for the first slice.
+14. Train through 2021, tune on 2022–23, test on 2024–25. The 2026 season stays sealed until it ends.
+15. Overtime ties count as half a win.
+16. No weather in v1: temperature and wind are missing for a fifth or more of plays in every season sampled, and for most of 2022 and 2026.
+17. Models are fitted in Python and exported as compact files. Whether they run in the browser or on the server is decided by an ADR in step 4 below.
+18. The success-measure thresholds above are starting targets.
+
+## Build order
+
+One session per step. A working slice ships as soon as the first outcome models exist, so the product gets tested before the rest of the modeling is built on it.
+
+| Step | Session                    | Done when                                                                                                                                                                                          |
+| ---- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Data pipeline              | Plays and schedules pinned by hash, field checks as tests, a derived decisions table, raw plays out of git                                                                                         |
+| 2    | Win probability            | First-down model, kickoff bridge and overtime model fitted; every state in the [coverage table](../nfl/methodology.md#states-the-win-probability-model-must-cover) has a value and a test          |
+| 3    | Fourth-down outcome models | Go, field goal and punt fitted and checked on held-out seasons                                                                                                                                     |
+| 4    | **Thin working slice**     | Fourth-down go, kick or punt with a basic range (50 game resamples, marked "preview, not yet calibrated"), live at an unlisted, no-index URL. Includes the runtime ADR. Two or three people try it |
+| 5    | Full engine                | Module contract, extra point versus two, 200 resamples, tested ranges, clear and close, flip view                                                                                                  |
+| 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                           |
+| 7    | Coach grading              | Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on                                                                                                                            |
+| 8    | Full decision tool         | Both v1 decisions, share links and preview cards, designed from what step 4 taught us                                                                                                              |
+| 9    | Rankings and similar plays | Coach, team and season pages; evidence view                                                                                                                                                        |
+| 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                  |
+| 11   | Public launch              | "How good is this model?" page, open dataset, case study, listed on danwatsonlabs.com                                                                                                              |
+| 12   | Next decisions             | Penalties, then kickoffs, each as its own module and session                                                                                                                                       |
+
+The step 4 URL is hidden, not protected: anyone with the link can open it. Nothing on it is private.
