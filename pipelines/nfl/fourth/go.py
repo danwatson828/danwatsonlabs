@@ -190,21 +190,29 @@ class Failures:
 
 # --- Clock ---------------------------------------------------------------------------------------
 
-PACES = ["normal", "chasing", "leading", "hurrying", "protecting"]
+PACES = [
+    "normal", "chasing", "leading", "hurrying", "hurrying, no timeouts", "last seconds",
+    "last seconds, no timeouts", "protecting",
+]  # fmt: skip
 CLOCK_BINS = [9, 20, 32]
-UNCUT = 40  # with less time left the half often ends first, which hides how long plays take
+# With less time left the half often ends first, which hides how long plays take.
+LAST, UNCUT = 40, 20
 
 
-def pace(quarter: np.ndarray, diff: np.ndarray, seconds: np.ndarray) -> np.ndarray:
+def pace(
+    quarter: np.ndarray, diff: np.ndarray, seconds: np.ndarray, timeouts: np.ndarray
+) -> np.ndarray:
+    """How much hurry the team with the ball is in, as a place in `PACES`."""
     fourth, last = quarter == 4, seconds <= 120
+    hurry = 3 + 2 * (seconds <= LAST) + (timeouts == 0)
     return np.select(
         [
             fourth & (diff > 0) & last,
-            np.isin(quarter, (2, 4)) & last,
+            ((quarter == 2) | fourth) & last,
             fourth & (diff > 0) & (seconds <= 300),
             fourth & (diff < 0) & (seconds <= 600),
         ],
-        [4, 3, 2, 1],
+        [7, hurry, 2, 1],
         0,
     )
 
@@ -222,10 +230,10 @@ class Clock:
             (pl.col("outcome") == "first_down")
             & pl.col("seconds").is_not_null()
             & pl.col("timeouts_used").is_not_null()
-            & (pl.col("half_seconds") >= UNCUT)
+            & (pl.col("half_seconds") > UNCUT)
             & (pl.col("qtr") <= 4)
         )
-        at = pace(*(rows[c].to_numpy() for c in ("qtr", "score_diff", "half_seconds")))
+        at = pace(*(rows[c].to_numpy() for c in ("qtr", "score_diff", "half_seconds", "timeouts")))
         seconds, w = rows["seconds"].to_numpy(), rows["w"].to_numpy()
         own, theirs = (
             rows[c].to_numpy().astype(int) for c in ("timeouts_used", "opponent_timeouts_used")
@@ -302,7 +310,7 @@ class Go:
         distance, line = s["yards_to_go"], s["yards_to_goal"]
         room = np.rint(line - distance).astype(int)
         reach = survival(self.gain, distance, room)
-        at = pace(s["quarter"], s["score_diff"], s["seconds_left"])
+        at = pace(s["quarter"], s["score_diff"], s["seconds_left"], s["timeouts"])
         stop, rows = self.clock.stop, []
         for i, p in enumerate(converts):
             if room[i] <= 0:

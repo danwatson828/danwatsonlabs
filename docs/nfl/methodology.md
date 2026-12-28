@@ -1,6 +1,6 @@
 # Gamecall: methodology
 
-**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md) and [win probability](../evals/nfl-win-probability-v0.md) are built; no decision models yet · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
+**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md) and [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
 **Data checked:** 2026-12-28
 
 ## In short
@@ -10,7 +10,7 @@
 - **Games are the unit of evidence, not plays.** Uncertainty comes from refitting on resampled games.
 - **"Close" means more than one option is still in contention,** whether that's two or all of them.
 - **Coaches are graded on the choice, not the result,** with shrinkage and ranges, from 1999.
-- **Only win probability has been fitted.** Other numbers marked _start_ are starting values that evaluation may change.
+- **Win probability and the three fourth-down models have been fitted.** Other numbers marked _start_ are starting values that evaluation may change.
 
 A "point" always means one percentage point of win probability.
 
@@ -146,19 +146,19 @@ Very late tries are rare: 53 to 84 a season come in the last two minutes of the 
 
 - **Predicts where the play ends,** not just whether it converts: a touchdown, a first down and how far past the line, or a failure and where.
 - **Trained on third and fourth downs together,** with a separate fourth-down curve. In 2023–25, teams converted 3rd-and-1 at 68–70% and 4th-and-1 at 66–73%: similar, not identical.
-- **Inputs:** distance, field position including goal-to-go, spread and total, era, and a desperation flag.
+- **Inputs:** distance, room to the goal line, spread and total, score, the end of the half, and a desperation flag. **Era was tested and dropped:** once the total is in, it adds nothing. The separate fourth-down curve and the flag show no proven gain either ([results](../evals/nfl-fourth-down-outcomes-v0.md#does-it-convert)).
 - One model for runs and passes in v1. **The split by run and pass comes later,** and carries its own selection problem: the defense reacts to what it expects.
 
 ### Field goals
 
 - Make chance by distance, roof and era, falling smoothly.
-- Teams try very long kicks only with a strong kicker, so observed long makes flatter the average. Where few teams try, the curve leans on distances where nearly all do.
-- Weather and the individual kicker are tested as additions, not assumed.
+- Teams try very long kicks mostly with a strong kicker, so observed long makes flatter the average. **The effect we can measure is small, and leaning only on shorter kicks predicted worse,** so every kick is used and the far end is steadied by the fact that nobody makes one from 75.
+- Weather and the individual kicker were tested as additions. **Neither made it:** wind helps where it was recorded, but most recent games have no reading.
 - A miss gives the ball to the opponent at the spot of the kick, or its 20 if that's better for it.
 
 ### Punts
 
-The spread of where the opponent starts, by line of scrimmage, including touchbacks, blocks, return touchdowns and muffs. Recent seasons only (_start:_ last eight), because net punting has improved.
+The spread of where the opponent starts, by line of scrimmage, including touchbacks, blocks, return touchdowns and muffs. Recent seasons only, because net punting has improved: **the last four,** which beat the planned eight on seasons before 2024. Rare results still use eight.
 
 ### Extra points and two-point tries
 

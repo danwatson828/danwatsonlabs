@@ -152,6 +152,15 @@ def test_plays_that_stop_the_clock_are_quick(model):
     assert model.punt.seconds <= 12
 
 
+def test_a_team_chasing_late_gets_another_snap(model):
+    """1999-2023: with 21 to 40 seconds left and no timeouts, the half ended before the next snap
+    after 1 to 5 of every 100 conversions."""
+    late = replace(BASE, seconds_left=30, score_diff=-3, timeouts=0)
+    kept = model.outcomes(late, "go").filter(pl.col("outcome") == "first_down")
+    out = kept.filter(pl.col("seconds_left") == 0)["chance"].sum()
+    assert out / kept["chance"].sum() < 0.06
+
+
 def test_a_muff_near_the_goal_line_stays_where_the_punt_came_down(model):
     punt = model.outcomes(replace(BASE, yards_to_goal=40, yards_to_go=8), "punt")
     muff = punt.filter(pl.col("outcome") == "muff_recovered")["yards_to_goal"][0]

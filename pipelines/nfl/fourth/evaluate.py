@@ -252,7 +252,8 @@ def against_nfl4th(folder: Path) -> None:
     rows = joined.filter(pl.Series(ok)).with_columns(ours=pl.Series(a), theirs=pl.Series(b))
     group = pl.when(pl.col("yards_to_go") <= 2).then(pl.lit("1-2")).when(pl.col("yards_to_go") <= 5).then(pl.lit("3-5")).otherwise(pl.lit("6+"))  # fmt: skip  # noqa: E501
     agree = (pl.col("ours") > 0) == (pl.col("theirs") > 0)
-    for by in (group.alias("distance"), pl.col("quarter")):
+    rows = rows.with_columns(distance=group)
+    for by in ("distance", "quarter"):
         print(rows.group_by(by).agg(pl.len(), agree=agree.mean(), gap=(pl.col("ours") - pl.col("theirs")).mean()).sort(by))  # fmt: skip  # noqa: E501
     show = ["game_id", "quarter", "half_seconds_left", "team_score", "opponent_score",
             "yards_to_goal", "yards_to_go", "team_timeouts", "opponent_timeouts", "ours", "theirs"]  # fmt: skip  # noqa: E501

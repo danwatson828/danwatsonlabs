@@ -1,6 +1,6 @@
 # pipelines/nfl
 
-Turns public NFL play-by-play into one table of coaching decisions, 1999 on, for Gamecall. The win probability model built on the same plays is in [`wp/`](#win-probability).
+Turns public NFL play-by-play into one table of coaching decisions, 1999 on, for Gamecall. Two sets of models are built on the same plays: [win probability](#win-probability) in `wp/`, and [fourth-down outcomes](#fourth-down-outcomes) in `fourth/`.
 
 Run from `pipelines/`:
 
@@ -70,6 +70,32 @@ load().win_probability(
 - A state it can't value raises `UnknownState`.
 - `fit(tables, draws)` in `wp/engine.py` refits everything on a resampled set of games, in a few seconds. `draws` maps each game to how many times it was drawn.
 - Commands to search for a better model, tune, score and ship are in the eval note. Season 2026 is sealed and never read.
+
+## Fourth-down outcomes
+
+`fourth/` says what going for it, a field goal and a punt each lead to. The fitted model is `data/nfl/fourth-down.json`. Results: [eval note](../../docs/evals/nfl-fourth-down-outcomes-v0.md).
+
+```python
+from nfl.fourth.engine import Fourth, load
+from nfl.wp import engine as wp
+
+state = Fourth(
+    season=2025,
+    quarter=4,
+    seconds_left=300,
+    score_diff=-2,
+    favored_by=1.5,
+    yards_to_goal=40,
+    yards_to_go=3,
+)
+load().value(state, wp.load())  # legal, chance of success and win probability, by action
+```
+
+- `outcomes(state, "go")` lists every result with its chance and the next state. `mine` says whose side that state is seen from.
+- Pass a list of states, or a polars table with the same columns, to value many at once.
+- `fit(tables, draws)` in `fourth/engine.py` refits all three in about 2 seconds. `draws` works as it does for win probability, so one resample can refit everything.
+- Field goals over 70 yards aren't legal here. A state that makes no sense raises `UnknownState`.
+- Known weak spots: conversions ran 3.1 points above predictions in 2024–25, and win probability is too kind to a trailing team without the ball in the last minute.
 
 ## Source, license and credit
 
