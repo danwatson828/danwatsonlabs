@@ -1,6 +1,6 @@
 # Gamecall: methodology
 
-**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md) is built, no models yet · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
+**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md) and [win probability](../evals/nfl-win-probability-v0.md) are built; no decision models yet · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
 **Data checked:** 2026-12-28
 
 ## In short
@@ -10,7 +10,7 @@
 - **Games are the unit of evidence, not plays.** Uncertainty comes from refitting on resampled games.
 - **"Close" means more than one option is still in contention,** whether that's two or all of them.
 - **Coaches are graded on the choice, not the result,** with shrinkage and ranges, from 1999.
-- **Nothing here has been fitted yet.** Numbers marked _start_ are starting values that evaluation may change.
+- **Only win probability has been fitted.** Other numbers marked _start_ are starting values that evaluation may change.
 
 A "point" always means one percentage point of win probability.
 
@@ -101,7 +101,7 @@ An early draft started in 2006. That was a convention, not a data limit: the pap
 
 **First-down model.** The chance the team with the ball wins, at the start of a first down, in regulation. Inputs: score difference, time left in the game and half, field position, both teams' timeouts, the spread faded by time left, home field, and who receives the second-half kickoff. First downs only, because nearly every state after a decision is one. The paper found this predicted better than training on all downs.
 
-- Gradient-boosted trees over a simple score-and-spread baseline. A smooth additive model is the challenger; the simpler one wins ties.
+- Gradient-boosted trees over a simple score-and-spread baseline. A smooth additive model is the challenger; the simpler one wins ties. **The additive model tied; averaging it with small trees then beat it, so both ship** ([results](../evals/nfl-win-probability-v0.md#which-first-down-model)).
 - **Can't-go-wrong rules:** more points, a better spread, better field position or more timeouts never lower win probability.
 - **Exact cases are computed, not learned:** kneeling out a lead, a kick as time expires, the clock at zero.
 

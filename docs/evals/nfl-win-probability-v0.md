@@ -1,0 +1,194 @@
+# NFL win probability, v0
+
+The chance of winning from any state a fourth down or a try can lead to: first downs, kickoffs, the end of regulation and overtime. Code: `pipelines/nfl/wp`. Method: [methodology](../nfl/methodology.md), section 3. Targets: [PRD](../prd/nfl-decisions.md#success-measures). Run 2026-12-28.
+
+## Does it meet the targets?
+
+| PRD target on 2024–25                                    | First look                      | Second look, improved model (ships) | Met?    |
+| -------------------------------------------------------- | ------------------------------- | ----------------------------------- | ------- |
+| Log loss no worse than `vegas_wp`, beyond sampling error | 0.0027 worse (0.0007 to 0.0044) | 0.0015 worse (0.0001 to 0.0028)     | **No**  |
+| Calibration error under 1.5 points                       | 1.2 points (1.1 to 2.8)         | 1.1 points (1.1 to 2.8)             | **Yes** |
+
+**The accuracy target is still missed,** narrowly. The improved model closes nearly half the gap.
+
+**The comparison isn't even.** nflfastR's training script uses every finished season, so `vegas_wp` very likely trained on 2024 and 2025. [We measured what that is worth](#how-much-of-the-gap-is-a-head-start): about 0.0030 on 2022–23, twice the gap that's left. Trained on the same seasons as ours, the public recipe is no better than our model. That's a good reason to expect a tie on equal terms, but not proof of one for 2024–25.
+
+**The calibration pass is weak evidence.** A perfectly calibrated model would show about 1.3 points on this many games by chance, so 1.1 says "no problem found", not "proven to 1.5".
+
+**This was a second look at the same seasons.** The improved model was chosen only on seasons before 2024, then scored once. Nothing was tuned afterward. 2026 is the clean test once it ends.
+
+## What was built
+
+- **First downs:** the average of a smooth additive model and 300 small boosted trees. In both, score, spread, field position and timeouts can only push win probability the right way.
+- **Kickoffs:** the first-down model averaged over everything a kick can lead to under that season's rules, with late onside kicks at the rate teams try them.
+- **Overtime:** how drives end is learned from regulation, then played out under each season's rules. The start averages both coin-toss results.
+- **Exact cases:** kneeling out a lead, and the clock at zero.
+
+**Tied games** stay in, as half a win for each side, in fitting and in scoring. There are 15 through 2025.
+
+**Splits:** trained on 1999–2021, chosen on seasons before 2024, scored on 2024–25. Whole games stay together. The 2026 file is never opened. Ranges are 90%, from resampling games 1,000 times. Every model is held between 0.1% and 99.9% when scored.
+
+The committed model is refitted on 1999–2025 with the same settings, so **don't score it on those seasons.** For honest test values, fit through 2021. The file is 628 KB, nearly all of it trees. A full refit takes about 4 seconds, so 50 take about 3.5 minutes.
+
+## How much of the gap is a head start?
+
+We refitted [nfl4th's public recipe](https://github.com/nflverse/nfl4th/blob/HEAD/data-raw/_wp_model.R) in Python. It follows nflfastR's `vegas_wp` but trains on first downs, as ours does. Left out: its smoothing over nearby states in the last four minutes and its rule for a team behind with seconds left.
+
+Log loss on 2022–23, 569 games:
+
+| Comparison                                           | Difference                       |
+| ---------------------------------------------------- | -------------------------------- |
+| The recipe trained on 2022–23 as well, minus without | **−0.0030 (−0.0040 to −0.0020)** |
+| Our first model minus the recipe, both through 2021  | −0.0003 (−0.0026 to +0.0020)     |
+| Our first model minus the recipe that saw 2022–23    | +0.0027 (+0.0008 to +0.0047)     |
+
+Having seen the scored games is worth as much as the whole gap in our first look.
+
+## Which first-down model?
+
+**First round,** log loss on 2022–23. Code: commit `7ff32aa9`.
+
+| Model                                            | All plays | Fourth quarter | Last 2:00, one-score game |
+| ------------------------------------------------ | --------: | -------------: | ------------------------: |
+| Score and spread only                            |    0.4877 |         0.3573 |                    0.5765 |
+| **Additive (v0)**                                |    0.4829 |         0.3445 |                    0.4735 |
+| Additive, recent seasons weighted (half-life 16) |    0.4834 |         0.3448 |                    0.4749 |
+| Best boosted trees overall                       |    0.4830 |         0.3459 |                    0.5035 |
+| Best boosted trees late                          |    0.4841 |         0.3441 |                    0.4752 |
+
+The additive model tied the trees and was simpler, so it was v0.
+
+**Second round: beating v0.** Two seasons can't detect small gains, so each candidate was trained through 2009, 2013, 2017 and 2021 and scored on the seasons that followed, 2010–23 in all. A change is kept only if the 90% range of its gain excludes zero and calibration doesn't get worse. Differences are log loss times 1,000; negative is better.
+
+| Candidate                                           | 2010–23 against v0     | 2022–23 only           | Fourth quarter         | Calibration, 2010–23 | Kept?                   |
+| --------------------------------------------------- | ---------------------- | ---------------------- | ---------------------- | -------------------: | ----------------------- |
+| v0                                                  |                        |                        |                        |                 0.68 |                         |
+| Lighter penalty on the curves                       | −0.21 (−0.33 to −0.08) | +0.13 (−0.27 to +0.68) | −0.53 (−0.65 to −0.42) |                 0.62 | In the final model      |
+| Score and field position followed more closely late | −0.25 (−0.45 to −0.07) | −0.36 (−0.92 to +0.21) | −0.87 (−1.43 to −0.28) |                 0.62 | In the final model      |
+| Both of those                                       | −0.43 (−0.65 to −0.20) | −0.31 (−0.94 to +0.36) | −1.33 (−1.92 to −0.70) |                 0.57 | In the final model      |
+| **Both, averaged with 300 small trees**             | −0.87 (−1.23 to −0.50) | −0.63 (−1.98 to +0.87) | −2.36 (−3.08 to −1.55) |                 0.49 | **Ships**               |
+| Both, averaged with 600 trees                       | −0.87 (−1.23 to −0.48) | −0.62 (−1.98 to +0.87) | −2.35 (−3.12 to −1.50) |                 0.50 | No: 300 does the same   |
+| Both, averaged with 1,000 deeper trees              | −0.84 (−1.27 to −0.39) | −0.32 (−1.80 to +1.33) | −2.12 (−3.00 to −1.10) |                 0.54 | No: no better           |
+| Both, averaged with nfl4th's recipe                 | −1.08 (−1.54 to −0.56) | −0.37 (−1.69 to +0.96) | −2.53 (−3.45 to −1.56) |                 0.47 | No: see below           |
+| Both, with a still lighter penalty                  | −0.50 (−0.76 to −0.24) | −0.26 (−1.02 to +0.63) | −1.49 (−2.08 to −0.90) |                 0.59 | No: about the same      |
+| v0 averaged with small trees                        | −0.55 (−0.87 to −0.25) | −0.43 (−1.63 to +0.77) | −1.39 (−1.99 to −0.78) |                 0.53 | No: beaten by the above |
+| v0 averaged with nfl4th's recipe                    | −0.98 (−1.38 to −0.51) | −0.33 (−1.47 to +0.83) | −2.09 (−2.85 to −1.29) |                 0.52 | No: see below           |
+| nfl4th's recipe alone                               | −0.81 (−1.63 to +0.13) | +0.29 (−1.96 to +2.56) | −2.18 (−3.70 to −0.59) |                 0.63 | No: range includes zero |
+| 600 trees alone, more used late                     | −0.61 (−1.27 to +0.05) | −0.23 (−2.65 to +2.35) | −1.99 (−3.25 to −0.58) |                 0.54 | No: range includes zero |
+| Boosted corrections on top of v0                    | −0.31 (−0.69 to +0.13) | +0.89 (−0.16 to +1.99) | −0.38 (−0.76 to +0.05) |                 0.58 | No: range includes zero |
+| Lead curve that changes more freely over the game   | −0.38 (−0.80 to +0.04) | +0.92 (−0.21 to +2.16) | −0.94 (−1.60 to −0.31) |                 0.65 | No: range includes zero |
+| Learning the final margin first                     | −0.02 (−0.33 to +0.30) | +1.07 (+0.23 to +1.86) | +0.34 (−0.15 to +0.82) |                 0.78 | No: no gain             |
+| End-of-first-half terms                             | +0.03 (−0.01 to +0.07) | +0.06 (−0.03 to +0.16) | +0.02 (−0.04 to +0.08) |                 0.66 | No: no gain             |
+| The game total                                      | +1.18 (+0.60 to +1.71) | +0.98 (−0.26 to +2.27) | +0.27 (−0.23 to +0.75) |                 1.16 | No: worse               |
+
+- **The trees earn their place.** Averaging them in beats the improved smooth model alone by 0.44 (0.14 to 0.75).
+- **Averaging in nfl4th's recipe instead isn't clearly better** than the model that ships: 0.20 ahead, range 0.51 ahead to 0.13 behind. It needs 1,500 deep trees, and nothing guarantees it follows the direction rules. Ours does.
+- **On 2022–23 alone the gain isn't clear,** and calibration there moved from 1.63 to 1.70 points, where chance gives 1.5.
+- **Trying 17 candidates flatters the winner a little.** On 2024–25 the shipped model gained 1.1 over v0, in line with the 0.9 seen here.
+
+## Test seasons, 2024 and 2025 (second look)
+
+"By chance" is the average calibration error a perfect model would show on the same games. The range for calibration error leans high, because noise can only add to it, and sometimes sits wholly above the result.
+
+| Slice                      |   Rows | Games | Log loss                  | Brier                     | Calibration error, points | By chance | Predicted minus won |
+| -------------------------- | -----: | ----: | ------------------------- | ------------------------- | ------------------------- | --------: | ------------------: |
+| Every first down           | 31,220 |   570 | 0.4453 (0.4183 to 0.4725) | 0.1470 (0.1364 to 0.1576) | 1.1 (1.1 to 2.8)          |       1.3 |                −0.1 |
+| Quarter 1                  |  7,051 |   570 | 0.5788 (0.5521 to 0.6055) | 0.1974 (0.1859 to 0.2091) | 3.0 (2.6 to 5.3)          |       2.4 |                +0.8 |
+| Quarter 2                  |  8,559 |   570 | 0.5038 (0.4737 to 0.5374) | 0.1670 (0.1546 to 0.1797) | 1.9 (2.0 to 4.5)          |       2.3 |                −0.5 |
+| Quarter 3                  |  7,225 |   570 | 0.4176 (0.3836 to 0.4544) | 0.1354 (0.1225 to 0.1494) | 2.2 (2.3 to 4.0)          |       2.2 |                −0.5 |
+| Quarter 4                  |  8,385 |   570 | 0.2969 (0.2657 to 0.3288) | 0.0943 (0.0830 to 0.1055) | 1.0 (1.3 to 2.5)          |       1.5 |                +0.1 |
+| First snap after a kickoff |  5,776 |   570 | 0.4534 (0.4259 to 0.4813) | 0.1501 (0.1390 to 0.1609) | 1.9 (2.0 to 3.6)          |       1.9 |                +0.0 |
+| Before a kickoff           |  5,763 |   570 | 0.4544 (0.4271 to 0.4821) | 0.1504 (0.1394 to 0.1613) | 1.8 (2.0 to 3.6)          |       1.9 |                −0.1 |
+| Before a try, last 2:00    |    155 |   142 | 0.2791 (0.2250 to 0.3364) | 0.0891 (0.0682 to 0.1115) | 7.9 (7.9 to 13.4)         |       6.6 |                +3.4 |
+| After a try, last 2:00     |    155 |   142 | 0.2677 (0.2145 to 0.3302) | 0.0851 (0.0652 to 0.1077) | 7.5 (7.2 to 12.8)         |       6.7 |                −2.3 |
+| Overtime starts            |     32 |    32 | 0.6560 (0.6301 to 0.6854) | 0.2237 (0.2062 to 0.2416) | 27.3 (21.8 to 40.1)       |      13.1 |                −9.8 |
+
+- **Late tries and overtime starts are too few to judge.** Their calibration errors are above chance. Home teams won overtime about 10 points more often than predicted across 32 games. Treat extra-point answers late in games as uncertain.
+- "Before a try" takes the better of the two tries at league-average rates. The real try models come later.
+- **2024 and 2025 kickoff rules didn't exist in training.** Each test game is valued using where drives started in the _other_ test games, and never who won.
+
+### Against nflfastR
+
+The same 31,220 first downs. **`vegas_wp` very likely trained on these seasons; ours didn't.**
+
+| Model            | Log loss |  Brier | Calibration error, points | Ours minus theirs, log loss  |
+| ---------------- | -------: | -----: | ------------------------: | ---------------------------- |
+| Ours             |   0.4453 | 0.1470 |                       1.1 |                              |
+| Ours, first look |   0.4464 | 0.1474 |                       1.2 |                              |
+| `vegas_wp`       |   0.4438 | 0.1467 |                       1.4 | +0.0015 (+0.0001 to +0.0028) |
+| `wp`             |   0.4840 | 0.1635 |                       1.4 | −0.0387 (−0.0519 to −0.0244) |
+
+`wp` doesn't know the spread, so beating it is expected. Against `vegas_wp`, ours is behind by 0.0015, 0.0008, 0.0012 and 0.0023 in quarters one to four, and by 0.0013 (0.0001 to 0.0025) on the first snap after a kickoff. In the first look the gaps were 0.0020, 0.0021, 0.0034, 0.0031 and 0.0028.
+
+## Kickoffs: is the full spread better than the average start?
+
+**No measurable gain.** The two differ by 0.04 points of win probability on average.
+
+| Spread minus average (negative favors the spread) | 2022–23                               | 2024–25                               |
+| ------------------------------------------------- | ------------------------------------- | ------------------------------------- |
+| Log loss, all kickoffs                            | +0.0000 (−0.0000 to +0.0001)          | −0.0000 (−0.0001 to +0.0000)          |
+| Log loss, last 2:00                               | **+0.0017 (+0.0006 to +0.0028)**      | −0.0005 (−0.0017 to +0.0006)          |
+| Squared error against the value after the kick    | −0.0000007 (−0.0000019 to +0.0000005) | −0.0000002 (−0.0000033 to +0.0000030) |
+
+In the last two minutes of 2022–23 the spread was worse, and the test seasons didn't repeat it. We keep the spread because it carries return touchdowns, recovered kicks and time used, and costs nothing. It isn't more accurate.
+
+**Continuity.** With a quarter or more left, the value before a kick matches the value after it to within 0.02 points in both 2024 and 2025.
+
+## Overtime
+
+All 444 overtime games from 1999 to 2025. Overtime results are never used to fit the overtime model, but most of these games' regulation drives are in its training data.
+
+| Rule                               | Games | Receiving team wins, predicted | Actual (90% range) |
+| ---------------------------------- | ----: | -----------------------------: | ------------------ |
+| Any score wins                     |   214 |                          58.1% | 58.4% (53% to 64%) |
+| First-drive field goal is answered |   213 |                          55.2% | 57.7% (52% to 63%) |
+| Both teams get the ball            |    17 |                          54.2% | 55.9% (35% to 76%) |
+
+Ties count as half. Overtime starts score 0.6825 in log loss; a coin flip scores 0.6931. Today's rule rests on 17 games before 2026, so it's barely tested.
+
+## 1999 to 2005
+
+Each season is predicted by a model that left it out.
+
+| Seasons      | Log loss                  | Calibration error, points | By chance |
+| ------------ | ------------------------- | ------------------------- | --------: |
+| 1999 to 2005 | 0.4538 (0.4382 to 0.4687) | 1.1 (0.9 to 1.8)          |       0.8 |
+| 1999         | 0.4663                    | 3.4 (2.3 to 5.7)          |       2.1 |
+| 2000         | 0.4523                    | 2.4 (1.9 to 4.8)          |       2.1 |
+| 2001         | 0.4806                    | 2.2 (2.0 to 4.5)          |       2.1 |
+| 2002         | 0.4849                    | 3.0 (1.8 to 5.8)          |       2.1 |
+| 2003         | 0.4363                    | 1.8 (1.7 to 3.8)          |       1.9 |
+| 2004         | 0.4378                    | 2.2 (2.1 to 4.0)          |       1.9 |
+| 2005         | 0.4187                    | 3.2 (2.1 to 5.4)          |       1.9 |
+
+Together these seasons are under 1.5 points, so rankings can start in 1999. 1999 is the weakest season.
+
+## The four required tests
+
+| Test                                                    | Result                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Every reachable state has a value                       | Passes, on a sample of real regulation decisions and a grid of overtime states. Anything else raises `UnknownState` |
+| Held-out calibration for kickoffs, late tries, overtime | Reported above. Kickoffs are near chance level. Late tries and overtime are above it, on few games                  |
+| Continuity across a kickoff                             | Passes                                                                                                              |
+| Down 1, 2 or 8 after a touchdown, or tied, at 0:00      | Passes                                                                                                              |
+
+Tests: `pipelines/tests/test_nfl_win_probability.py`.
+
+## Known limits
+
+- **2026 kickoffs use 2025's drive starts,** because 2026 is sealed.
+- **Overtime ignores timeouts and home field** beyond what the spread carries, and moves in 30-second steps.
+- **Defensive returns of a try** for two points aren't modeled.
+- **Kickoffs after a safety** pool every season, about 16 a year.
+- Kneeling out a lead counts as a certain win. One team in 2022 scored instead of kneeling and lost.
+
+## Run it
+
+From `pipelines/`, with the raw files in place:
+
+| Command                                 | What it does                                                   |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `uv run python -m nfl.wp.search recipe` | nfl4th's recipe and the head start. Other candidates by name   |
+| `uv run python -m nfl.wp.evaluate tune` | Every slice on 2022–23                                         |
+| `uv run python -m nfl.wp.evaluate test` | The 2024–25 scores. Used twice: don't choose settings on it    |
+| `uv run python -m nfl.wp.ship`          | Refits on 1999–2025 and writes `data/nfl/win-probability.json` |

@@ -1,6 +1,6 @@
 # pipelines/nfl
 
-Turns public NFL play-by-play into one table of coaching decisions, 1999 on, for Gamecall. No models here.
+Turns public NFL play-by-play into one table of coaching decisions, 1999 on, for Gamecall. The win probability model built on the same plays is in [`wp/`](#win-probability).
 
 Run from `pipelines/`:
 
@@ -52,6 +52,24 @@ Team codes are today's (LV, LAC, LA) for every season, as nflverse has them; `ga
 - **The seasons don't share one nflfastR version.** Each file records its own (listed in the manifest): 1999 is 5.0, 2000 is 5.1, 2001-05 and 2021-26 are 7.0, and 2006-20 are 6.0 development builds. nflverse no longer rebuilds 1999 and 2000. The table takes no model columns (`wp`, `ep` and the like), and the fields it does use pass the same checks in every season. **Don't compare against nflfastR's `wp` across seasons** without accounting for this.
 - **`home_opening_kickoff` is wrong in 149 games,** mostly Jacksonville and Oakland at home. The table reads the opening kickoff itself, which matches the real second half in all but 7 games.
 - **Five impossible values** are repaired: two negative timeout counts, two distances past the goal line and one try spotted at the 70.
+
+## Win probability
+
+`wp/` values any state a decision can lead to. The fitted model is `data/nfl/win-probability.json`. Results: [eval note](../../docs/evals/nfl-win-probability-v0.md).
+
+```python
+from nfl.wp.engine import State, load
+
+load().win_probability(
+    State("kickoff", season=2025, quarter=4, seconds_left=90, score_diff=-3, favored_by=2.5)
+)
+```
+
+- The answer is for the team that has the ball, is about to receive the kick, or just scored the touchdown. For the other team, take one minus it.
+- Pass a polars table with the same columns to value many states at once.
+- A state it can't value raises `UnknownState`.
+- `fit(tables, draws)` in `wp/engine.py` refits everything on a resampled set of games, in a few seconds. `draws` maps each game to how many times it was drawn.
+- Commands to search for a better model, tune, score and ship are in the eval note. Season 2026 is sealed and never read.
 
 ## Source, license and credit
 
