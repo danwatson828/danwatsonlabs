@@ -87,7 +87,10 @@ export function readFits(buffer: ArrayBuffer): Fit[] {
   return fits;
 }
 
-export async function gunzip(data: Blob | ArrayBuffer): Promise<ArrayBuffer> {
+/** Some servers unzip on the way, so a file that already is comes back as it was. */
+export async function gunzip(data: ArrayBuffer): Promise<ArrayBuffer> {
+  const [a, b] = new Uint8Array(data, 0, 2);
+  if (a !== 0x1f || b !== 0x8b) return data;
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Response(stream).arrayBuffer();
 }

@@ -1,0 +1,13 @@
+@import "@dwl/ui/globals.css";
+
+/* A native range input, big enough for a thumb. */
+@utility dial-range {
+  @apply h-11 w-full min-w-0 cursor-pointer;
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

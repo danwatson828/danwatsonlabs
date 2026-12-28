@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gunzip, readFits } from "./fit";
 import { engine, type Fourth, type Roof } from "./fourth";
+import { DEFAULT, toFourth } from "./situation";
+import { lateWarning } from "./warning";
 
 const DATA = new URL("../../../data/nfl/gamecall/", import.meta.url);
 /** 0.01 points of win probability. The page shows tenths of a point. */
@@ -68,12 +70,21 @@ describe("matches the Python engine to 0.01 points", async () => {
   const draws = await load("draws.bin.gz");
 
   it("with the shipped fit", () => {
-    const { worst, far } = compare(engine(shipped!), checks.shipped);
-    console.log(`shipped fit: worst gap ${(worst * 100).toFixed(5)} points`);
+    const { far } = compare(engine(shipped!), checks.shipped);
     expect(far.slice(0, 5)).toEqual([]);
   });
 
   it.each(Object.entries(checks.draws))("with draw %s", (number, python) => {
     expect(compare(engine(draws[Number(number)]!), python).far.slice(0, 5)).toEqual([]);
   });
+});
+
+it("reproduces the known late-game mistake the warning is for", async () => {
+  // Down 2, own 35, 4th and 16, 0:48 left: a punt by 1.6 points, where going is surely right.
+  const [shipped] = await load("model.bin.gz");
+  const s = { ...DEFAULT, quarter: 4, minutes: 0, seconds: 48, margin: -2 } as const;
+  const f = toFourth({ ...s, yardsToGoal: 65, yardsToGo: 16, place: "neutral" });
+  const { values } = engine(shipped!)(f);
+  expect((values.punt! - values.go!) * 100).toBeCloseTo(1.6, 0);
+  expect(lateWarning(f)).not.toBeNull();
 });

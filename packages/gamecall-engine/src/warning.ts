@@ -1,0 +1,31 @@
+/**
+ * When not to trust the answer: one-score games in the last two minutes. The model's two known
+ * mistakes there are in docs/evals/nfl-win-probability-v0.md ("Known limits"), and what they do to
+ * a punt is in docs/evals/nfl-fourth-down-outcomes-v0.md ("A problem in the win probability model").
+ */
+import type { Fourth } from "./fourth";
+
+export const ONE_SCORE = 8;
+/** The eval counts the bad punt calls over the last two minutes. */
+export const LATE = 120;
+/** A snap takes 5 to 10 seconds, so from here the next state can have under ten left. */
+export const LAST_SNAPS = 20;
+
+export interface Warning {
+  title: string;
+  reasons: string[];
+}
+
+export function lateWarning(s: Fourth): Warning | null {
+  if (s.quarter !== 4 || s.secondsLeft > LATE || Math.abs(s.scoreDiff) > ONE_SCORE) return null;
+  const reasons = [
+    s.scoreDiff < 0
+      ? "It probably gives a trailing team too much hope after it gives up the ball, most of all with timeouts left. That makes a punt look better than it is."
+      : "It is probably too kind to a team that trails late without the ball, so a lead can be safer than it looks here.",
+  ];
+  if (s.secondsLeft <= LAST_SNAPS)
+    reasons.push(
+      "With under 10 seconds left and a long way to go, it gives a trailing team with the ball about a 7% chance. Teams in that spot won about 2% of the time.",
+    );
+  return { title: "Weak spot: close game, last two minutes", reasons };
+}

@@ -11,11 +11,13 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 | `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com         |
 | `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: frontoffice.danwatsonlabs.com |
 | `apps/gameto11`                      | Game to 11: any two NBA players, one-on-one to 11, and why         | Vercel: gameto11.danwatsonlabs.com    |
+| `apps/gamecall`                      | NFL fourth-down tool. Unlisted preview, no case-study link yet     | Vercel: not deployed yet              |
 | `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                                   |
 | `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                                   |
 | `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                                   |
 | `packages/player-model`              | NBA player projections and value (pure TS, Vitest)                 | n/a                                   |
 | `packages/gameto11-engine`           | Game to 11 simulation, win odds and the "why" (pure TS, Vitest)    | n/a                                   |
+| `packages/gamecall-engine`           | Gamecall engine: a port of `pipelines/nfl`, checked against it     | n/a                                   |
 | `packages/config`                    | Shared tsconfig + ESLint configs                                   | n/a                                   |
 | `services/api`                       | FastAPI: AI provider layer + data endpoints                        | Cloud Run: api.danwatsonlabs.com      |
 | `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)               | run locally / scheduled               |
@@ -29,7 +31,7 @@ Why this split: `docs/adr/001-hosting-split.md`. AI modes: `docs/adr/002-ai-mode
 | Task                               | Command                                                                                   |
 | ---------------------------------- | ----------------------------------------------------------------------------------------- |
 | Install                            | `pnpm install` (Node 24+, pnpm 12)                                                        |
-| Dev, all apps                      | `pnpm dev` (web :3000, aco :3001, trades :3002)                                           |
+| Dev, all apps                      | `pnpm dev` (web :3000 … gameto11 :3003, gamecall :3004)                                   |
 | Dev, one app                       | `pnpm --filter @dwl/trades dev`                                                           |
 | TS lint / typecheck / test / build | `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build`                               |
 | Format TS                          | `pnpm format`                                                                             |
