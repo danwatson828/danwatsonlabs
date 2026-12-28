@@ -28,7 +28,7 @@ const signed = (p: number) => {
 function Band({ range, gap, reach }: { range: Range; gap: number; reach: number }) {
   const x = (v: number) => `${50 + (50 * v) / reach}%`;
   return (
-    <div aria-hidden className="relative mt-2 h-6">
+    <div aria-hidden className="relative mt-1 h-6">
       <div className="absolute inset-x-0 top-1/2 border-t border-slot-border" />
       <div className="absolute inset-y-0 left-1/2 border-l-2 border-ink" />
       <div
@@ -56,25 +56,26 @@ function OptionRow({ row, reach, kick }: { row: Row; reach: number; kick: number
       <div className="flex justify-between gap-3 text-sm text-muted-foreground">
         <p>
           {row.success !== null &&
-            `${row.action === "go" ? "Converts" : `Good from ${kick}`} ${percent(row.success)} of the time`}
+            (row.action === "go"
+              ? `Converts ${percent(row.success)} of the time`
+              : `${kick} yards, good ${percent(row.success)}`)}
         </p>
         {row.winRange && (
           <p className="shrink-0 tabular-nums">
-            range {percent(row.winRange[0])} to {percent(row.winRange[1])}
+            range {[...new Set(row.winRange.map(percent))].join(" to ")}
           </p>
         )}
       </div>
       <p className="mt-2 text-sm">
         <strong className="font-semibold text-ink tabular-nums">{signed(row.gap)} points</strong>{" "}
-        against {OTHER[row.versus]}
-        {row.gapRange && (
-          <span className="tabular-nums">
-            {" "}
-            (range {signed(row.gapRange[0])} to {signed(row.gapRange[1])})
-          </span>
-        )}
+        against {OTHER[row.versus]}.
         {row.tooClose && <span className="font-semibold text-ink"> Too close to separate.</span>}
       </p>
+      {row.gapRange && (
+        <p className="text-sm text-muted-foreground tabular-nums">
+          range {signed(row.gapRange[0])} to {signed(row.gapRange[1])} points
+        </p>
+      )}
       {row.gapRange && <Band range={row.gapRange} gap={row.gap} reach={reach} />}
       {row.action === "field_goal" && kick >= 60 && (
         <p className="mt-1 text-sm">Kicks this long are probably better than shown.</p>
