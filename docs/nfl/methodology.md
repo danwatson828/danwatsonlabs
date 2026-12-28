@@ -326,6 +326,6 @@ Third downs help but aren't a cure: a defense may play 3rd-and-2 and 4th-and-2 d
 
 **Sensitivity check.** We can't remove bias we can't see, but we can show how much it would take to matter. For every go recommendation we report the break-even conversion rate, and mark it **fragile** if lowering the conversion estimate by 3 points (_start_) would change the best option. The model page reports how many clear go calls are fragile. We also compare predicted and actual conversions in the situations where teams rarely went before 2018 and often do now: if hidden selection were strong, rates there should have fallen as attempts rose.
 
-## Open choices
+## Assumptions and build order
 
-The assumptions to confirm and the build order are in the [PRD](../prd/nfl-decisions.md#assumptions-to-confirm).
+The confirmed assumptions and the build order are in the [PRD](../prd/nfl-decisions.md#assumptions).
