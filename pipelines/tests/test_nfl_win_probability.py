@@ -15,6 +15,7 @@ from nfl import build
 from nfl.download import RAW
 from nfl.eras import era_columns
 from nfl.wp import data, evaluate, search
+from nfl.wp import first_down as first_down_model
 from nfl.wp.engine import MODEL, State, UnknownState, fit, load
 from nfl.wp.kickoff import Kickoffs
 from nfl.wp.overtime import overtime_rule, overtime_seconds
@@ -198,6 +199,61 @@ def test_kneeling_out_a_lead(engine):
     assert engine.win_probability(replace(lead, score_diff=0)) < 1
 
 
+# --- Running out the clock ------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("seconds", "opponent_timeouts", "left"),
+    [
+        (48, 3, 24),  # three runs of 5 seconds, each stopped by a timeout, then a 9-second punt
+        (24, 3, 0),
+        (64, 2, 0),  # one gap runs the full 40-second play clock
+        (100, 2, 36),
+        (120, 1, 16),
+        (120, 0, 0),
+        (125, 0, 21),  # the two-minute warning stops the first gap for free
+        (125, 1, 61),
+    ],
+)
+def test_how_much_clock_a_leader_can_run_off(seconds, opponent_timeouts, left):
+    s = first_down_model.inputs(
+        pl.DataFrame({c: [0.0] for c in first_down_model.INPUTS}).with_columns(
+            half_seconds=pl.lit(float(seconds)), opponent_timeouts=pl.lit(float(opponent_timeouts))
+        )
+    )
+    assert first_down_model.seconds_handed_back(s, s["opponent_timeouts"])[0] == left
+
+
+def test_a_leader_with_the_ball_uses_up_the_last_minute(engine):
+    """Up 2 at its own 22 against three timeouts. In 1999-2023 teams up 1 to 3, in their own half
+    with 20 to 60 seconds left and two or more timeouts against them, won 19 of 19."""
+    lead = first_down(score_diff=2, yards_to_goal=78, timeouts=0)
+
+    def trailing(seconds: float, timeouts: int = 3) -> float:
+        now = replace(lead, seconds_left=seconds, opponent_timeouts=timeouts)
+        return 1 - engine.win_probability(now)
+
+    # No time is left after three runs and a punt.
+    assert trailing(24) <= 0.011
+    assert trailing(64, 2) <= 0.011
+    # At 40 seconds it gets the ball back at its own 38 with 16 seconds and no timeouts.
+    back = replace(lead, score_diff=-2, seconds_left=16, yards_to_goal=62, opponent_timeouts=0)
+    assert trailing(40) == pytest.approx(engine.win_probability(back))
+    assert trailing(24) < trailing(40) < trailing(100)
+    # Nothing changes for a team that is level or behind, or with time to spare.
+    for state in (replace(lead, score_diff=0, seconds_left=48), replace(lead, seconds_left=600)):
+        rows = engine_inputs(state)
+        assert engine.win_probability(state) == pytest.approx(engine.first_down.predict(rows)[0])
+
+
+def engine_inputs(state: State) -> dict[str, np.ndarray]:
+    frame = pl.DataFrame([vars(state)], infer_schema_length=None).with_columns(
+        first_half=pl.lit(state.quarter <= 2), half_seconds="seconds_left",
+        receives_second_half=pl.lit(0.0),
+    )  # fmt: skip
+    return first_down_model.inputs(frame)
+
+
 def test_the_first_half_ends_with_the_second_half_kickoff(engine):
     over = first_down(quarter=2, seconds_left=0, receives_second_half=True, timeouts=0)
     kick = State("kickoff", 2025, 3, 1800, 0, 0.0)
@@ -260,6 +316,23 @@ def test_a_better_state_never_lowers_win_probability(engine, field, values):
         rows = pl.DataFrame([vars(replace(base, **{field: v})) for v in values],
                             infer_schema_length=None)  # fmt: skip
         assert np.diff(engine.win_probability(rows)).min() >= -1e-9
+
+
+def test_the_same_holds_for_late_leads(engine):
+    """Where running out the clock takes over from the fitted model."""
+    grid = itertools.product(range(5, 185, 12), (1, 3, 6), (20, 65, 85), range(4), range(4))
+    rows = pl.DataFrame(
+        [vars(first_down(seconds_left=t, score_diff=d, yards_to_goal=y, timeouts=a,
+                         opponent_timeouts=b)) for t, d, y, a, b in grid],
+        infer_schema_length=None,
+    )  # fmt: skip
+    now = engine.win_probability(rows)
+    better = [
+        pl.col("score_diff") + 1, pl.col("favored_by") + 3, pl.col("yards_to_goal") - 10,
+        (pl.col("timeouts") + 1).clip(0, 3), (pl.col("opponent_timeouts") - 1).clip(0, 3),
+    ]  # fmt: skip
+    for change in better:
+        assert (engine.win_probability(rows.with_columns(change)) - now).min() >= -1e-9
 
 
 # --- Data rules ----------------------------------------------------------------------------------

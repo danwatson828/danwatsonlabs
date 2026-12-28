@@ -59,6 +59,81 @@ def can_kneel_out(s: State) -> np.ndarray:
     )
 
 
+# Measured on fourth quarters of 1999-2023, teams ahead by 1 to 8 with under two minutes left.
+SNAP = 5  # seconds a run takes when a timeout follows it
+PUNT, PUNT_NET = 9, 40  # seconds and yards
+PUNT_TOUCHBACK = 80  # yards to goal from the 20
+RUN_OUT_FROM = 180  # with more time than this, running out the clock isn't the plan
+SURE = 0.99  # a run can be fumbled away and a punt blocked
+
+
+def seconds_handed_back(s: State, timeouts_used: np.ndarray) -> np.ndarray:
+    """Time left after three runs that go nowhere and a punt. The play clock runs down after each
+    run unless the defense spends a timeout or the two-minute warning stops it."""
+    left, saved = s["half_seconds"].astype(float), np.array(timeouts_used, float)
+    for _ in range(KNEELS):
+        before, left = left, left - SNAP
+        warning = (before > TWO_MINUTE_WARNING) & (left <= TWO_MINUTE_WARNING)
+        stopped = ~warning & (saved > 0)
+        ran = left - PLAY_CLOCK
+        ran = np.where(left > TWO_MINUTE_WARNING, np.maximum(ran, TWO_MINUTE_WARNING), ran)
+        left, saved = np.where(warning | stopped, left, ran), saved - stopped
+    return np.maximum(left - PUNT, 0)
+
+
+def run_out_the_clock(
+    predict: Callable[[State], np.ndarray], s: State, first_down: float = 0.0
+) -> np.ndarray:
+    """What a leader's chance is worth, at least, if it runs three times and then punts.
+
+    The trailing team picks how many timeouts to spend, so having more never hurts it. Zero where
+    this doesn't apply. `first_down` is the chance the series wins the game outright instead, past
+    the two-minute warning. The shipped rule leaves it at zero: see nfl.wp.search.
+    """
+    out = np.zeros(len(s["score_diff"]))
+    here = (
+        (s["first_half"] == 0)
+        & (s["score_diff"] > 0)
+        & (s["half_seconds"] <= RUN_OUT_FROM)
+        & (s["yards_to_goal"] <= KNEEL_ROOM)
+    )
+    if not here.any():
+        return out
+    lead = {c: s[c][here] for c in INPUTS}
+    best = np.zeros(int(here.sum()))
+    for spent in range(4):
+        left = seconds_handed_back(lead, np.full(len(best), spent))
+        able = (lead["opponent_timeouts"] >= spent) & (left > 0)
+        if not able.any():
+            continue
+        spot = np.minimum(100 - lead["yards_to_goal"] + PUNT_NET, PUNT_TOUCHBACK)
+        after = {
+            **lead,
+            "score_diff": -lead["score_diff"],
+            "favored_by": -lead["favored_by"],
+            "home": 1 - lead["home"],
+            "half_seconds": left,
+            "yards_to_goal": spot,
+            "timeouts": lead["opponent_timeouts"] - spent,
+            "opponent_timeouts": lead["timeouts"],
+        }
+        chance = predict({k: v[able] for k, v in after.items()})
+        best[able] = np.maximum(best[able], chance)
+    held = np.where(lead["half_seconds"] <= TWO_MINUTE_WARNING, 1 - first_down, 1)
+    out[here] = np.minimum(1 - held * best, SURE)
+    return out
+
+
+def with_clock_rules(predict: Callable[[State], np.ndarray], s: State) -> np.ndarray:
+    """A fitted model's answer, corrected where the clock settles more than it could learn.
+
+    The fit leaves out leads that kneeling protects and has few close games in the last minute, so
+    on its own it doesn't see that a leader with the ball uses up the time.
+    """
+    held = np.maximum(predict(s), run_out_the_clock(predict, s))
+    return np.where(can_kneel_out(s), 1.0, held)
+
+
 # --- Baseline ------------------------------------------------------------------------------------
 
 
