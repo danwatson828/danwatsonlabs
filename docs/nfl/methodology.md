@@ -1,6 +1,6 @@
 # Gamecall: methodology
 
-**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md) and [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
+**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md), [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
 **Data checked:** 2026-12-28
 
 ## In short
