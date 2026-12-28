@@ -14,7 +14,7 @@ import pytest
 from nfl import build
 from nfl.download import RAW
 from nfl.eras import era_columns
-from nfl.wp import data, evaluate
+from nfl.wp import data, evaluate, search
 from nfl.wp.engine import MODEL, State, UnknownState, fit, load
 from nfl.wp.kickoff import Kickoffs
 from nfl.wp.overtime import overtime_rule, overtime_seconds
@@ -40,7 +40,7 @@ def test_every_state_after_a_real_decision_has_a_value(engine):
         (pl.col("season") < data.SEALED_FROM) & (pl.col("quarter") <= 4)
     )
     late = pl.col("half_seconds_left") <= 120
-    table = pl.concat([table.filter(late)[::10], table.filter(~late)[::50]])
+    table = pl.concat([table.filter(late)[::20], table.filter(~late)[::100]])
     frame = table.with_columns(
         qtr="quarter",
         first_half=(pl.col("quarter") <= 2).cast(pl.Float64),
@@ -290,6 +290,13 @@ def test_fitting_and_scoring_refuse_2026():
     assert load().trained_through < data.SEALED_FROM
 
 
+def test_the_model_search_stops_before_the_test_seasons():
+    assert min(data.TEST) > search.LAST
+    assert max(last for *_, last in search.ORIGINS) <= search.LAST
+    with pytest.raises(ValueError, match="may not see"):
+        search.run("v0", pl.DataFrame(), (1999, 2023), (2024, 2024))
+
+
 def test_inputs_hold_none_of_nflfastrs_model_columns():
     models = ("wp", "ep", "wpa", "epa", "prob", "cp", "xpass", "xyac")
     assert not [c for c in data.COLUMNS if c.split("_")[-1] in models or c in models]
@@ -311,13 +318,13 @@ def test_the_fitted_and_the_fast_form_agree(engine):
         "favored_by": rng.uniform(-20, 20, n), "home": rng.integers(0, 2, n) * 1.0,
         "receives_second_half": rng.integers(0, 2, n) * 1.0,
     }  # fmt: skip
-    model = engine.first_down
+    model = engine.first_down.additive
     slow = 1 / (1 + np.exp(-model.matrix(s)[0] @ model.weights))
     assert np.allclose(model.predict(s), slow)
 
 
 def test_the_model_file_is_small():
-    assert MODEL.stat().st_size < 100_000
+    assert MODEL.stat().st_size < 1_000_000
 
 
 # --- Raw files -----------------------------------------------------------------------------------

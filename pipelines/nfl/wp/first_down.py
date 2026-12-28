@@ -1,20 +1,25 @@
 """The chance the team with the ball wins, at the start of a regulation first down.
 
-Two candidates, both of which can only rise with score, spread, field position and own timeouts, and
-only fall with the opponent's timeouts:
+Two models, averaged:
 
-- `Trees`: gradient-boosted trees on top of a score-and-spread baseline.
 - `Additive`: a sum of smooth curves, each with weights that can't be negative.
+- `Trees`: small gradient-boosted trees on top of a score-and-spread baseline.
+
+Each can only rise with score, spread, field position and own timeouts, and only fall with the
+opponent's timeouts, so their average can't break those rules either. How they were chosen:
+nfl.wp.search and docs/evals/nfl-win-probability-v0.md.
 """
 
-from dataclasses import dataclass, field
+import base64
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 import polars as pl
 import xgboost as xgb
 from scipy.interpolate import BSpline
 from scipy.optimize import minimize
-from scipy.special import expit
+from scipy.special import expit, logit
 
 from nfl.wp.data import check_unsealed, row_weights
 
@@ -96,10 +101,14 @@ TREE_FEATURES = {  # name: direction it may move win probability (0: free)
 @dataclass(frozen=True)
 class TreeSettings:
     rounds: int = 300
+    early: int = 100  # trees used before the fourth quarter, when results say less
     depth: int = 4
     rate: float = 0.03
-    leaf: float = 200.0
+    leaf: float = 50.0
     ridge: float = 10.0
+
+
+ALL_TREES, FEW_TREES = 210, 900  # seconds left in the game; blended in between
 
 
 def tree_matrix(s: State, baseline: np.ndarray) -> np.ndarray:
@@ -117,13 +126,19 @@ def tree_matrix(s: State, baseline: np.ndarray) -> np.ndarray:
 class Trees:
     baseline: Baseline
     booster: xgb.Booster
+    early: int
 
     def predict(self, s: State) -> np.ndarray:
         margin = self.baseline.margin(s)
         if not len(margin):
             return margin
         data = xgb.DMatrix(tree_matrix(s, margin), base_margin=margin)
-        return self.booster.predict(data).astype(float)
+        few, every = (
+            self.booster.predict(data, output_margin=True, iteration_range=(0, n))
+            for n in (self.early, self.booster.num_boosted_rounds())
+        )
+        late = np.interp(share_left(s) * 3600, [ALL_TREES, FEW_TREES], [1, 0])
+        return expit((1 - late) * few + late * every)
 
     @classmethod
     def fit(cls, s: State, y: np.ndarray, w: np.ndarray, settings: TreeSettings) -> "Trees":
@@ -143,10 +158,11 @@ class Trees:
             "tree_method": "hist",
             "seed": 11,
         }
-        return cls(baseline, xgb.train(params, data, num_boost_round=settings.rounds))
+        booster = xgb.train(params, data, num_boost_round=settings.rounds)
+        return cls(baseline, booster, min(settings.early, settings.rounds))
 
 
-# --- Additive challenger -------------------------------------------------------------------------
+# --- Additive -------------------------------------------------------------------------
 
 
 class Curve:
@@ -202,9 +218,11 @@ SCORE_AWAY = (-8, -3, -2)
 CHUNK = 100_000  # rows valued at once, to keep memory flat
 
 
-def additive_terms(s: State) -> tuple[list[tuple], list[tuple]]:
-    """(curve, input, multipliers). Weights on the first list can't be negative, and its curves
-    rise and its multipliers are never negative, so a better state can't lower the total."""
+def base_terms(s: State) -> tuple[list[tuple], list[tuple]]:
+    """The first version's terms, as (curve, input, multipliers).
+
+    Weights on the first list can't be negative, its curves rise and its multipliers are never
+    negative, so a better state can't lower the total."""
     left = share_left(s)
     seconds, one = left * 3600, np.ones_like(left)
     swing = np.sqrt(left + 0.01)
@@ -229,16 +247,33 @@ def additive_terms(s: State) -> tuple[list[tuple], list[tuple]]:
     return rising, free
 
 
+def late_terms(s: State) -> tuple[list[tuple], list[tuple]]:
+    """The same, with the score and field position followed more closely as time runs out."""
+    seconds = share_left(s) * 3600
+    now, last, late, early = (np.exp(-seconds / t) for t in (40, 120, 600, 1500))
+    diff = s["score_diff"]
+    reach = [(diff >= k) * w for k in (-8, -3, -2, 1, 4) for w in (now, late)]
+    rising, free = base_terms(s)
+    return [
+        *rising,
+        (KEY_LEADS, diff, [now, early]),
+        (FIELD, -s["yards_to_goal"], [(diff >= 1) * last, (diff >= 4) * last, *reach]),
+    ], [*free, (Line(), np.ones_like(diff), [now, early])]
+
+
+Terms = Callable[[State], tuple[list[tuple], list[tuple]]]
+
+
 @dataclass
 class Additive:
     weights: np.ndarray
-    ridge: float = field(default=1e-5)
+    terms: Terms = late_terms
 
     def predict(self, s: State) -> np.ndarray:
         n = len(s["score_diff"])
         out = np.zeros(n)
         for i in range(0, n, CHUNK):
-            rising, free = additive_terms({k: s[k][i : i + CHUNK] for k in INPUTS})
+            rising, free = self.terms({k: v[i : i + CHUNK] for k, v in s.items()})
             total, used = 0.0, 0
             for curve, x, by in rising + free:
                 size = curve.size * len(by)
@@ -249,16 +284,18 @@ class Additive:
         return out
 
     @staticmethod
-    def matrix(s: State) -> tuple[np.ndarray, int]:
+    def matrix(s: State, terms: Terms = late_terms) -> tuple[np.ndarray, int]:
         """One column per weight, and how many of them come from the rising terms."""
-        rising, free = additive_terms(s)
+        rising, free = terms(s)
         blocks = [curve.columns(x) * m[:, None] for curve, x, by in rising + free for m in by]
         count = sum(curve.size * len(by) for curve, _, by in rising)
         return np.column_stack(blocks), count
 
     @classmethod
-    def fit(cls, s: State, y: np.ndarray, w: np.ndarray, ridge: float = 1e-5) -> "Additive":
-        x, positive = cls.matrix(s)
+    def fit(
+        cls, s: State, y: np.ndarray, w: np.ndarray, ridge: float, terms: Terms = late_terms
+    ) -> "Additive":
+        x, positive = cls.matrix(s, terms)
         w = w / w.sum()
 
         def loss(b: np.ndarray) -> tuple[float, np.ndarray]:
@@ -270,28 +307,48 @@ class Additive:
         start = np.full(x.shape[1], 0.01)
         options = {"maxiter": 1500, "maxfun": 2000}
         found = minimize(loss, start, jac=True, bounds=bounds, method="L-BFGS-B", options=options)
-        return cls(found.x, ridge)
+        return cls(found.x, terms)
 
 
-# --- Fitting -------------------------------------------------------------------------------------
+# --- Both ----------------------------------------------------------------------------------------
+
+RIDGE = 1e-5
 
 
-def fit_first_down(
-    first_downs: pl.DataFrame,
-    settings: TreeSettings | float,
-    draws: dict[str, int] | None = None,
-    half_life: float | None = None,
-) -> Trees | Additive:
-    """Trees for `TreeSettings`, the additive model for a ridge penalty."""
+@dataclass
+class Blend:
+    """The average of the two, on the log-odds scale."""
+
+    additive: Additive
+    trees: Trees
+
+    def predict(self, s: State) -> np.ndarray:
+        parts = [np.clip(m.predict(s), 1e-6, 1 - 1e-6) for m in (self.additive, self.trees)]
+        return expit((logit(parts[0]) + logit(parts[1])) / 2)
+
+    @classmethod
+    def fit(cls, s: State, y: np.ndarray, w: np.ndarray) -> "Blend":
+        return cls(Additive.fit(s, y, w, RIDGE), Trees.fit(s, y, w, TreeSettings()))
+
+    def to_dict(self) -> dict:
+        return {
+            "additive": np.round(self.additive.weights, 6).tolist(),
+            "baseline": self.trees.baseline.params.tolist(),
+            "early": self.trees.early,
+            "trees": base64.b64encode(self.trees.booster.save_raw("ubj")).decode(),
+        }
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Blend":
+        booster = xgb.Booster()
+        booster.load_model(bytearray(base64.b64decode(d["trees"])))
+        trees = Trees(Baseline(np.array(d["baseline"])), booster, d["early"])
+        return cls(Additive(np.array(d["additive"])), trees)
+
+
+def fit_first_down(first_downs: pl.DataFrame, draws: dict[str, int] | None = None) -> Blend:
     check_unsealed(first_downs)
-    s = inputs(first_downs)
-    w = row_weights(first_downs, draws)
-    if half_life:
-        season = first_downs["season"].to_numpy()
-        w = w * 0.5 ** ((season.max() - season) / half_life)
+    s, w = inputs(first_downs), row_weights(first_downs, draws)
     keep = (w > 0) & ~can_kneel_out(s)
-    s = {k: v[keep] for k, v in s.items()}
-    y = first_downs["won"].to_numpy()[keep]
-    if isinstance(settings, TreeSettings):
-        return Trees.fit(s, y, w[keep], settings)
-    return Additive.fit(s, y, w[keep], settings)
+    y = first_downs["won"].to_numpy()
+    return Blend.fit({k: v[keep] for k, v in s.items()}, y[keep], w[keep])

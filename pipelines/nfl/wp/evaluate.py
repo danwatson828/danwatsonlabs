@@ -1,4 +1,6 @@
-"""Choose settings on 2022 and 2023, then score 2024 and 2025 once.
+"""Check every part on 2022 and 2023, then score 2024 and 2025.
+
+The first-down model is chosen in nfl.wp.search, on seasons before 2024.
 
 uv run python -m nfl.wp.evaluate tune
 uv run python -m nfl.wp.evaluate test
@@ -15,15 +17,8 @@ import polars as pl
 
 from nfl.download import RAW, verify_inputs
 from nfl.wp.data import BENCHMARKS, TEST, TRAIN_THROUGH, TUNE, Tables, build_tables, load_plays
-from nfl.wp.engine import FIRST_SEASON, RIDGE, Engine, fit
-from nfl.wp.first_down import (
-    Baseline,
-    TreeSettings,
-    can_kneel_out,
-    expit,
-    fit_first_down,
-    inputs,
-)
+from nfl.wp.engine import FIRST_SEASON, Engine, fit
+from nfl.wp.first_down import can_kneel_out, fit_first_down, inputs
 from nfl.wp.kickoff import Kickoffs
 from nfl.wp.overtime import Overtime, overtime_rule, overtime_seconds
 
@@ -187,58 +182,11 @@ def continuity(engine: Engine, kicks: pl.DataFrame) -> None:
 # --- Tune ----------------------------------------------------------------------------------------
 
 
-def candidates() -> dict[str, tuple]:
-    named = {f"additive, ridge {r:g}": (r, None) for r in (1e-5, RIDGE, 1e-4, 3e-4)}
-    named |= {f"additive, half-life {h}": (RIDGE, h) for h in (8, 16)}
-    for depth, rounds, leaf in [
-        (2, 300, 200), (3, 100, 200), (3, 300, 200), (4, 150, 50), (4, 150, 200), (5, 300, 50),
-    ]:  # fmt: skip
-        named[f"trees, depth {depth}, {rounds} rounds, leaf {leaf}"] = (
-            TreeSettings(rounds, depth, leaf=leaf),
-            None,
-        )
-    named["trees, half-life 16"] = (TreeSettings(100, 3), 16)
-    return named
-
-
-def first_down_choice(train: pl.DataFrame, held_out: pl.DataFrame) -> None:
-    s, won = inputs(held_out), held_out["won"].to_numpy()
-    kneel = can_kneel_out(s)
-    close = np.abs(s["score_diff"]) <= 8
-    left = s["half_seconds"] + 1800 * s["first_half"]
-    slices = {
-        "all": np.ones(len(won), bool),
-        "Q4": left <= 900,
-        "last 2:00, one score": (left <= 120) & close & ~kneel,
-    }
-
-    def score(settings: tuple) -> np.ndarray:
-        model = fit_first_down(train, settings[0], half_life=settings[1])
-        return losses(np.where(kneel, 1.0, model.predict(s)), won)
-
-    base = Baseline.fit(inputs(train), train["won"].to_numpy(), np.ones(train.height))
-    found = {"score and spread only": losses(np.where(kneel, 1.0, expit(base.margin(s))), won)}
-    named = candidates()
-    with ThreadPoolExecutor(3) as pool:
-        found |= zip(named, pool.map(score, named.values()), strict=True)
-    print("| Model | " + " | ".join(slices) + " |")
-    for name, loss in found.items():
-        print(f"| {name} | " + " | ".join(f"{loss[m].mean():.4f}" for m in slices.values()) + " |")
-    chosen = found[f"additive, ridge {RIDGE:g}"]
-    best = min((n for n in found if n.startswith("trees")), key=lambda n: found[n].mean())
-    for name, m in slices.items():
-        gap(
-            f"additive minus {best}, {name}", held_out.filter(pl.Series(m)),
-            chosen[m], found[best][m],
-        )  # fmt: skip
-
-
 def tune(tables: Tables) -> None:
     train, held_out = tables.seasons(FIRST_SEASON, TRAIN_THROUGH), tables.seasons(*TUNE)
-    first_down_choice(train.first_downs, held_out.first_downs)
     engine = fit(train)
     kicks = usable_kicks(held_out)
-    print("\nKickoffs")
+    print("Kickoffs")
     spread_or_average(engine, kicks)
     continuity(engine, kicks)
     print("\n" + HEADER)
@@ -378,7 +326,7 @@ def test(tables: Tables) -> None:
     old = tables.seasons(1999, 2005)
 
     def left_out(season: int) -> np.ndarray:
-        model = fit_first_down(train.without(season).first_downs, RIDGE)
+        model = fit_first_down(train.without(season).first_downs)
         s = inputs(old.first_downs.filter(pl.col("season") == season))
         return np.where(can_kneel_out(s), 1.0, model.predict(s))
 

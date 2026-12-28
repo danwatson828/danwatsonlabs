@@ -15,7 +15,7 @@ import numpy as np
 import polars as pl
 
 from nfl.wp.data import SEALED_FROM, Tables, check_unsealed, row_weights
-from nfl.wp.first_down import Additive, Trees, can_kneel_out, fit_first_down
+from nfl.wp.first_down import Blend, can_kneel_out, fit_first_down
 from nfl.wp.kickoff import KICKING_TD, RECOVERED, RETURN_TD, Kickoffs, Spread
 from nfl.wp.overtime import (
     Drives,
@@ -27,7 +27,6 @@ from nfl.wp.overtime import (
 )
 
 MODEL = Path(__file__).parents[3] / "data" / "nfl" / "win-probability.json"
-RIDGE = 3e-5  # chosen on 2022 and 2023 (docs/evals/nfl-win-probability-v0.md)
 FIRST_SEASON, LAST_SEASON = 1999, SEALED_FROM
 KINDS = ("first_down", "kickoff", "free_kick", "touchdown", "regulation_over")
 HALF = 1800.0
@@ -89,7 +88,7 @@ def _flip(s: Arrays) -> Arrays:
 
 @dataclass
 class Engine:
-    first_down: Additive | Trees
+    first_down: Blend
     kickoffs: Kickoffs
     overtime: Overtime
     tries: TryRates
@@ -279,11 +278,9 @@ class Engine:
     # --- Files -----------------------------------------------------------------------------------
 
     def save(self, path: Path = MODEL) -> None:
-        if not isinstance(self.first_down, Additive):
-            raise TypeError("only the additive first-down model is shipped")
         body = {
             "trained_through": self.trained_through,
-            "first_down": np.round(self.first_down.weights, 6).tolist(),
+            "first_down": self.first_down.to_dict(),
             "kickoffs": self.kickoffs.to_dict(),
             "drives": self.overtime.drives.to_dict(),
             "tries": asdict(self.tries),
@@ -297,8 +294,7 @@ def load(path: Path = MODEL) -> Engine:
     tries = TryRates(kick, d["tries"]["two_point"])
     kickoffs = Kickoffs.from_dict(d["kickoffs"])
     overtime = Overtime(Drives.from_dict(d["drives"]), kickoffs, tries)
-    first_down = Additive(np.array(d["first_down"]))
-    return Engine(first_down, kickoffs, overtime, tries, d["trained_through"])
+    return Engine(Blend.from_dict(d["first_down"]), kickoffs, overtime, tries, d["trained_through"])
 
 
 # --- Fitting -------------------------------------------------------------------------------------
@@ -317,14 +313,14 @@ def fit_tries(tries: pl.DataFrame, draws: dict[str, int] | None = None) -> TryRa
     return TryRates({int(x): rate(kick & (line == x)) for x in lines}, rate(~kick))
 
 
-def fit(tables: Tables, draws: dict[str, int] | None = None, settings=RIDGE) -> Engine:
+def fit(tables: Tables, draws: dict[str, int] | None = None) -> Engine:
     """Fit every part. `draws` says how many times each game was drawn, for a resampled fit;
     leave it out to use each game once."""
     check_unsealed(*tables.all())
     kickoffs = Kickoffs.fit(tables.kickoffs, draws)
     tries = fit_tries(tables.tries, draws)
     return Engine(
-        fit_first_down(tables.first_downs, settings, draws),
+        fit_first_down(tables.first_downs, draws),
         kickoffs,
         Overtime(Drives.fit(tables.first_downs, draws), kickoffs, tries),
         tries,

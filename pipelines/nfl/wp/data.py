@@ -22,7 +22,7 @@ TEST = (2024, 2025)
 COLUMNS = [
     "game_id", "play_id", "season", "season_type", "home_team", "away_team", "posteam", "defteam",
     "home_score", "away_score", "posteam_score", "defteam_score", "posteam_timeouts_remaining",
-    "defteam_timeouts_remaining", "spread_line", "location", "qtr", "down", "ydstogo",
+    "defteam_timeouts_remaining", "spread_line", "total_line", "location", "qtr", "down", "ydstogo",
     "yardline_100", "half_seconds_remaining", "desc", "kickoff_attempt", "extra_point_attempt",
     "two_point_attempt", "extra_point_result", "two_point_conv_result", "touchback", "td_team",
     "safety", "fixed_drive", "fixed_drive_result", "posteam_score_post", "defteam_score_post",
@@ -90,6 +90,7 @@ def _with_state(plays: pl.DataFrame) -> pl.DataFrame:
             timeouts=pl.col("posteam_timeouts_remaining").clip(0, 3).cast(pl.Float64),
             opponent_timeouts=pl.col("defteam_timeouts_remaining").clip(0, 3).cast(pl.Float64),
             favored_by=pl.when(home).then("spread_line").otherwise(-pl.col("spread_line")),
+            total=pl.col("total_line").cast(pl.Float64),
             # 1 at home, 0 away, 0.5 at a neutral site.
             home=pl.when(pl.col("location") == "Neutral")
             .then(0.5)
@@ -99,15 +100,16 @@ def _with_state(plays: pl.DataFrame) -> pl.DataFrame:
             ).cast(pl.Float64),
             # A tied game is half a win for each side: the label is 0.5, and it is never dropped.
             won=(margin.sign() + 1) / 2,
+            final_margin=margin.cast(pl.Float64),
         )
     )
 
 
 STATE = [
     "game_id", "play_id", "season", "playoff", "qtr", "posteam", "first_half", "half_seconds",
-    "score_diff", "yards_to_goal", "timeouts", "opponent_timeouts", "favored_by", "home",
+    "score_diff", "yards_to_goal", "timeouts", "opponent_timeouts", "favored_by", "total", "home",
     "receives_second_half", "overtime_rule", "overtime_minutes", "extra_point_line",
-    "kickoff_era", "won",
+    "kickoff_era", "won", "final_margin",
 ]  # fmt: skip
 
 
