@@ -206,18 +206,6 @@ def lead_by_time(s: State) -> Terms:
     return [*rising, (curve, lead, [np.ones_like(left), 1 - left, left * (1 - left)])], free
 
 
-def merged(*parts: Callable[[State], Terms]) -> Callable[[State], Terms]:
-    def terms(s: State) -> Terms:
-        rising, free = fd.base_terms(s)
-        base = len(rising), len(free)
-        for part in parts:
-            more = part(s)
-            rising, free = rising + more[0][base[0] :], free + more[1][base[1] :]
-        return rising, free
-
-    return terms
-
-
 def from_margin(s: State, y: np.ndarray) -> Predict:
     """Learn the final margin first, which says more than who won, then turn it into a chance."""
 
@@ -257,7 +245,6 @@ CANDIDATES: dict[str, Callable[[State, np.ndarray], Predict]] = {
     "half-end": shaped(half_end),
     "lead-by-time": shaped(lead_by_time),
     "margin": from_margin,
-    "all-terms": shaped(merged(fd.late_terms, half_end, lead_by_time)),
     "shipped": shipped,
     "late-low": shaped(fd.late_terms, 1e-5),
     "late-lower": shaped(fd.late_terms, 3e-6),
@@ -269,7 +256,6 @@ CANDIDATES: dict[str, Callable[[State, np.ndarray], Predict]] = {
     ),
     "late-low+recipe": blend(shaped(fd.late_terms, 1e-5), fit_recipe),
     "ridge-1e-05": shaped(fd.base_terms, 1e-5),
-    "ridge-3e-06": shaped(fd.base_terms, 3e-6),
 }
 
 

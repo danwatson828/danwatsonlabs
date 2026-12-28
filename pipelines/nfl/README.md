@@ -69,7 +69,7 @@ load().win_probability(
 - Pass a polars table with the same columns to value many states at once.
 - A state it can't value raises `UnknownState`.
 - `fit(tables, draws)` in `wp/engine.py` refits everything on a resampled set of games, in a few seconds. `draws` maps each game to how many times it was drawn.
-- Commands to tune, score and ship are in the eval note. Season 2026 is sealed and never read.
+- Commands to search for a better model, tune, score and ship are in the eval note. Season 2026 is sealed and never read.
 
 ## Source, license and credit
 
