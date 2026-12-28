@@ -8,6 +8,7 @@ the sealed season's file is never opened (nfl.wp.data).
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 
 from nfl.decisions import RAW_COLUMNS, classify
@@ -109,3 +110,11 @@ def build_tables(plays: pl.DataFrame) -> Tables:
         field_goals=rows.filter(fourth & (pl.col("choice") == "field_goal")),
         punts=rows.filter(fourth & (pl.col("choice") == "punt")),
     )
+
+
+def typical_seconds(rows: pl.DataFrame) -> float:
+    """The middle time a play took, by weight `w`. A few clocks are misread by minutes, so an
+    average would be far too long."""
+    timed = rows.filter(pl.col("seconds").is_not_null() & (pl.col("w") > 0)).sort("seconds")
+    reached = np.cumsum(timed["w"].to_numpy())
+    return float(timed["seconds"][int(np.searchsorted(reached, reached[-1] / 2))])

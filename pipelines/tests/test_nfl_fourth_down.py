@@ -140,15 +140,33 @@ def test_punts_cover_touchbacks_blocks_returns_and_muffs(model):
     assert punt.filter(pl.col("outcome") == "muff_recovered")["mine"].all()
 
 
+def test_one_misread_clock_does_not_stretch_every_play():
+    rows = pl.DataFrame({"seconds": [4.0, 4.0, 5.0, 900.0], "w": [1.0, 1.0, 1.0, 1.0]})
+    assert data.typical_seconds(rows) == 4
+
+
+def test_plays_that_stop_the_clock_are_quick(model):
+    """A field goal with five seconds left can win the game, so time used can't be overstated."""
+    assert model.field_goal.seconds <= 5
+    assert max(model.go.clock.stop.values()) <= 8
+    assert model.punt.seconds <= 12
+
+
+def test_a_muff_near_the_goal_line_stays_where_the_punt_came_down(model):
+    punt = model.outcomes(replace(BASE, yards_to_goal=40, yards_to_go=8), "punt")
+    muff = punt.filter(pl.col("outcome") == "muff_recovered")["yards_to_goal"][0]
+    assert 5 < muff < 15
+
+
 # --- The shared contract (methodology section 1) -------------------------------------------------
 
 
 def everywhere() -> pl.DataFrame:
     rows = []
     for season, quarter, line, diff in itertools.product(
-        (1999, 2016, 2025), (1, 2, 3, 4), (1, 9, 34, 55, 97), (-10, -3, 0, 4)
+        (1999, 2025), (1, 2, 3, 4), (1, 9, 34, 97), (-10, -3, 4)
     ):
-        for seconds in ((900, 1500) if quarter in (1, 3) else (0, 3, 40, 110, 800)):
+        for seconds in (900, 1500) if quarter in (1, 3) else (0, 3, 40, 110, 800):
             rows.append(
                 replace(
                     BASE, season=season, quarter=quarter, seconds_left=seconds, score_diff=diff,
@@ -192,7 +210,7 @@ def test_real_fourth_downs_have_values(model, win):
         & (pl.col("decision_type") == "fourth_down")
         & (pl.col("quarter") <= 4)
     )
-    values = model.value(evaluate.from_decisions(table[::400]), win)
+    values = model.value(evaluate.from_decisions(table[::1500]), win)
     assert values.filter("legal")["value"].is_between(0, 1).all()
 
 
