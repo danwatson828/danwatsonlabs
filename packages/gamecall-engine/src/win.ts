@@ -1,0 +1,134 @@
+/**
+ * The chance of winning from any state a regulation fourth down can lead to. A port of
+ * pipelines/nfl/wp/engine.py for the current regular season's rules.
+ */
+import { below } from "./curve";
+import { firstDownModel, flip, type Side } from "./first-down";
+import type { Fit, Kicks } from "./fit";
+import { overtimeStart } from "./overtime";
+
+/** The season whose rules apply. 2026 results are sealed, so its kickoffs use 2025's returns. */
+export const SEASON = 2026;
+const HALF = 1800;
+const LEAD_BINS = [3, 8, 16];
+const TIME_BINS = [30, 60, 120, 180, 300, 600];
+const [RECEIVED, RECOVERED, RETURN_TD, KICKING_TD] = [0, 1, 2, 3];
+
+export function winModel(fit: Fit) {
+  const firstDowns = firstDownModel(fit.first_down);
+  const { extra_point: made, two_point: two } = fit;
+  // Many results lead to the same kickoff or the same end of a half, so each is worked out once.
+  const known = new Map<string, number>();
+  const once = (key: string, work: () => number) => {
+    let v = known.get(key);
+    if (v === undefined) known.set(key, (v = work()));
+    return v;
+  };
+  const name = (s: Side) =>
+    `${s.firstHalf}|${s.diff}|${s.favored}|${s.home}|${s.timeouts}|${s.opponentTimeouts}|${s.secondHalfBall}`;
+
+  /** The half is over: the second-half kickoff, a result, or overtime. */
+  function settle(s: Side): number {
+    if (!s.firstHalf) {
+      if (s.diff !== 0) return s.diff > 0 ? 1 : 0;
+      return once(`ot|${s.favored}`, () => overtimeStart(fit, s.favored, SEASON));
+    }
+    const receiver = {
+      ...(s.secondHalfBall === 1 ? s : flip(s)),
+      firstHalf: false,
+      timeouts: 3,
+      opponentTimeouts: 3,
+      secondHalfBall: 0,
+    };
+    const value = kickoff(receiver, HALF);
+    return s.secondHalfBall === 1 ? value : 1 - value;
+  }
+
+  function firstDownsAt(s: Side, seconds: number[], yards: number[]): Float64Array {
+    const out = new Float64Array(seconds.length);
+    if (seconds.every((t) => t > 0)) {
+      firstDowns(s, seconds, yards, out);
+      return out;
+    }
+    const over = settle(s);
+    const on = seconds.flatMap((t, i) => (t > 0 ? [i] : []));
+    const some = new Float64Array(on.length);
+    if (on.length)
+      firstDowns(
+        s,
+        on.map((i) => seconds[i]!),
+        on.map((i) => yards[i]!),
+        some,
+      );
+    out.fill(over);
+    on.forEach((i, j) => (out[i] = some[j]!));
+    return out;
+  }
+
+  /** Averaged over every way the kick can turn out. `s` is the receiving team's side. */
+  function average(s: Side, seconds: number, kicks: Kicks, nested: boolean): number {
+    let total = 0;
+    let weight = 0;
+    const other = flip(s);
+    for (const result of [RECEIVED, RECOVERED, RETURN_TD, KICKING_TD]) {
+      const scored = result === RETURN_TD || result === KICKING_TD;
+      if (scored && nested) continue; // a second straight kick returned for a touchdown
+      const ways = kicks.result.flatMap((r, i) => (r === result ? [i] : []));
+      if (!ways.length) continue;
+      const mine = result === RECEIVED || result === RETURN_TD;
+      const side = mine ? s : other;
+      const left = ways.map((i) => Math.max(seconds - kicks.seconds[i]!, 0));
+      let values: ArrayLike<number>;
+      if (scored) {
+        const after = { ...side, diff: side.diff + 6 };
+        values = left.map(
+          (t) =>
+            made * thenKickOff(after, t, 1, true) + (1 - made) * thenKickOff(after, t, 0, true),
+        );
+      } else
+        values = firstDownsAt(
+          side,
+          left,
+          ways.map((i) => kicks.start[i]!),
+        );
+      ways.forEach((i, j) => {
+        const p = kicks.chance[i]!;
+        total += p * (mine ? values[j]! : 1 - values[j]!);
+        weight += p;
+      });
+    }
+    return total / weight;
+  }
+
+  /** `s` is about to receive a kickoff. */
+  function kickoff(s: Side, seconds: number, free = false, nested = false): number {
+    if (seconds <= 0) return settle(s);
+    return once(`${name(s)}|${seconds}|${free}|${nested}`, () => {
+      const { normal, onside, free_kick, onside_rate } = fit.kickoffs;
+      if (free) return average(s, seconds, free_kick, nested);
+      const value = average(s, seconds, normal, nested);
+      if (s.firstHalf || s.diff <= 0 || seconds > 600) return value;
+      const chance = onside_rate[below(LEAD_BINS, s.diff)]![below(TIME_BINS, seconds)]!;
+      if (chance <= 0) return value;
+      return (1 - chance) * value + chance * average(s, seconds, onside, nested);
+    });
+  }
+
+  function thenKickOff(s: Side, seconds: number, points: number, nested = false): number {
+    return 1 - kickoff(flip({ ...s, diff: s.diff + points }), seconds, false, nested);
+  }
+
+  /** `s` just scored a touchdown (its six points are in) and takes the better of the two tries. */
+  function touchdown(s: Side, seconds: number): number {
+    const [none, one, both] = [0, 1, 2].map((p) => thenKickOff(s, seconds, p)) as [
+      number,
+      number,
+      number,
+    ];
+    return Math.max(made * one + (1 - made) * none, two * both + (1 - two) * none);
+  }
+
+  return { firstDownsAt, kickoff, touchdown };
+}
+
+export type WinModel = ReturnType<typeof winModel>;
