@@ -1,0 +1,453 @@
+{
+  "source": "nflverse-data (https://github.com/nflverse/nflverse-data), CC BY 4.0",
+  "inputs": {
+    "games": "0adeade47e10c3d177967d6f58b30c27b448a3c716b9b13bb87a575570ff2802",
+    "pbp_1999": "dcf640fd18e4cdea03dba14c733bbcbd89796f100c509249b6ba5e3cff9e904c",
+    "pbp_2000": "595c3b0eefeb91afd6f08c629669823b31e63c34304c98faed09adf4fbd54706",
+    "pbp_2001": "ab3fa79c848b070a6970d159553f9c2fbbefd5f7693a7cd9a8a889af3773168e",
+    "pbp_2002": "a50beed77391d3dc425adb581f1705edc9b3d28e107b3d86f83ddab0def6d055",
+    "pbp_2003": "85e23abb2cd895d7ce356c1516e652beeb410f4dfbaec97b797abf93e19e6e14",
+    "pbp_2004": "70e07337e466c3eb14b29f8f54ece498c3d482a3f3f9d4412839b12229169bbd",
+    "pbp_2005": "1c9e1ba8b7ad8cb1c1faa7d8bdfd4ad2d2885eac4350ece786d8069f89d52d12",
+    "pbp_2006": "78a1f320575b8a8f5678f50a4d57e2fc847ac2bdcc180202b4ebb2dc92202928",
+    "pbp_2007": "44b1ae45868d6e86ee41abcebc60c4a2574817a60e2b6f1a84065c18d9f98cfb",
+    "pbp_2008": "ec3bf1fd5d7ba77be313635568c55981dd7ce68cdfce3ae3fbc59cdf7a73d547",
+    "pbp_2009": "2cd62a5e629219fad7fdcec125126051e370b08894792250fa3612f38f51bac0",
+    "pbp_2010": "3cde8e856a5b26652cd8419e35476f9e68139f0bca65e2f05c1087f778366ea0",
+    "pbp_2011": "cf8385a1c160b5b4148a73adb4b1898300119b1fdec5346d874c55801364df6d",
+    "pbp_2012": "5ef7dfde98d5f14131d42ee8d161bd69616694952f93c577ed074d5974684988",
+    "pbp_2013": "4fb81b357bc309385fd816139f3c60c1d98fd689a57684430bd02c3beac5a7dc",
+    "pbp_2014": "27f73b65f29256b9ba030035407fa9b7b9539d7656f257ab13417288fb800f1f",
+    "pbp_2015": "88e7e4aa8284ce74bcd7dac513ea1f6cfcd37c5dbe70597328ebc5006f7c86b7",
+    "pbp_2016": "38d95978904775106a5687e35595049da688df73b820c7f654631aacc28edf2a",
+    "pbp_2017": "0d7f3508ce655da12672c92341159e058640f80b3d8f0c8b1b649b77e4b520e2",
+    "pbp_2018": "f7094b6b7e823a7fbd77702200a96596ca8ae838764eb43237df2b4f2f3006dc",
+    "pbp_2019": "c336c366cdbc64eed18ada671a8dbe916051ea975f87ca2c454827633ed5353d",
+    "pbp_2020": "05542194fdf3eed4b99d52847bba784bea3bea77448efa3b3acd6b640b5ab554",
+    "pbp_2021": "4fa691f7e5db3c4ddb61b244f221e993779380166ed6cd20da7673a5bf3cc176",
+    "pbp_2022": "0016adff5a7aa07463042cabea026fd2e002d2fa013f54ee7a4650b90181e59f",
+    "pbp_2023": "9e829a9dc15d240de5254e4c1dc965507a980bc30db59ec80293505c09c0005f",
+    "pbp_2024": "21965d501d33380e2f20a0b3330be18317c0111eb22e0b58e06f58c8dbc628d9",
+    "pbp_2025": "2630195f81ef6ddbcc163fd9167eff2ea7a6a0a2bfc38fefbaaa59e7f5897321",
+    "pbp_2026": "c44cb1be824c7fb4e5596af51c8429508f6d2a8b90bb5ff53902e29291bb7e51"
+  },
+  "nflfastr_versions": {
+    "1999": "5.0.0.9005",
+    "2000": "5.1.0.9001",
+    "2001": "7.0.0.9003",
+    "2002": "7.0.0.9003",
+    "2003": "7.0.0.9003",
+    "2004": "7.0.0.9003",
+    "2005": "7.0.0.9003",
+    "2006": "6.0.0.9003",
+    "2007": "6.0.0.9003",
+    "2008": "6.0.0.9003",
+    "2009": "6.0.0.9003",
+    "2010": "6.0.0.9003",
+    "2011": "6.0.0.9003",
+    "2012": "6.0.0.9003",
+    "2013": "6.0.0.9003",
+    "2014": "6.0.0.9003",
+    "2015": "6.0.0.9002",
+    "2016": "6.0.0.9002",
+    "2017": "6.0.0.9002",
+    "2018": "6.0.0.9002",
+    "2019": "6.0.0.9002",
+    "2020": "6.0.0.9002",
+    "2021": "7.0.0.9002",
+    "2022": "7.0.0.9002",
+    "2023": "7.0.0.9002",
+    "2024": "7.0.0.9002",
+    "2025": "7.0.0.9002",
+    "2026": "7.0.0.9003"
+  },
+  "outputs": {
+    "decisions.parquet": "d636dca86cb0189415c02996b1b91db49d3f17c775fb9941065ce1b2b4b238a6"
+  },
+  "rows": {
+    "decisions": 148667
+  },
+  "decisions_by_season": {
+    "1999": {
+      "go": 481,
+      "field_goal": 947,
+      "punt": 2706,
+      "extra_point": 1108,
+      "two_point": 89
+    },
+    "2000": {
+      "go": 474,
+      "field_goal": 879,
+      "punt": 2594,
+      "extra_point": 1097,
+      "two_point": 85
+    },
+    "2001": {
+      "go": 473,
+      "field_goal": 935,
+      "punt": 2607,
+      "extra_point": 1078,
+      "two_point": 91
+    },
+    "2002": {
+      "go": 512,
+      "field_goal": 935,
+      "punt": 2562,
+      "extra_point": 1227,
+      "two_point": 102
+    },
+    "2003": {
+      "go": 528,
+      "field_goal": 915,
+      "punt": 2661,
+      "extra_point": 1178,
+      "two_point": 67
+    },
+    "2004": {
+      "go": 482,
+      "field_goal": 839,
+      "punt": 2633,
+      "extra_point": 1253,
+      "two_point": 74
+    },
+    "2005": {
+      "go": 492,
+      "field_goal": 935,
+      "punt": 2630,
+      "extra_point": 1165,
+      "two_point": 51
+    },
+    "2006": {
+      "go": 484,
+      "field_goal": 931,
+      "punt": 2615,
+      "extra_point": 1187,
+      "two_point": 41
+    },
+    "2007": {
+      "go": 550,
+      "field_goal": 916,
+      "punt": 2464,
+      "extra_point": 1237,
+      "two_point": 60
+    },
+    "2008": {
+      "go": 505,
+      "field_goal": 952,
+      "punt": 2423,
+      "extra_point": 1230,
+      "two_point": 67
+    },
+    "2009": {
+      "go": 584,
+      "field_goal": 881,
+      "punt": 2563,
+      "extra_point": 1251,
+      "two_point": 59
+    },
+    "2010": {
+      "go": 505,
+      "field_goal": 936,
+      "punt": 2577,
+      "extra_point": 1281,
+      "two_point": 54
+    },
+    "2011": {
+      "go": 457,
+      "field_goal": 975,
+      "punt": 2607,
+      "extra_point": 1263,
+      "two_point": 52
+    },
+    "2012": {
+      "go": 481,
+      "field_goal": 957,
+      "punt": 2579,
+      "extra_point": 1302,
+      "two_point": 58
+    },
+    "2013": {
+      "go": 507,
+      "field_goal": 982,
+      "punt": 2614,
+      "extra_point": 1321,
+      "two_point": 73
+    },
+    "2014": {
+      "go": 473,
+      "field_goal": 960,
+      "punt": 2497,
+      "extra_point": 1289,
+      "two_point": 60
+    },
+    "2015": {
+      "go": 514,
+      "field_goal": 959,
+      "punt": 2565,
+      "extra_point": 1257,
+      "two_point": 96
+    },
+    "2016": {
+      "go": 501,
+      "field_goal": 980,
+      "punt": 2449,
+      "extra_point": 1249,
+      "two_point": 111
+    },
+    "2017": {
+      "go": 523,
+      "field_goal": 985,
+      "punt": 2545,
+      "extra_point": 1194,
+      "two_point": 85
+    },
+    "2018": {
+      "go": 578,
+      "field_goal": 903,
+      "punt": 2334,
+      "extra_point": 1285,
+      "two_point": 133
+    },
+    "2019": {
+      "go": 642,
+      "field_goal": 945,
+      "punt": 2254,
+      "extra_point": 1268,
+      "two_point": 116
+    },
+    "2020": {
+      "go": 709,
+      "field_goal": 922,
+      "punt": 2003,
+      "extra_point": 1401,
+      "two_point": 136
+    },
+    "2021": {
+      "go": 846,
+      "field_goal": 974,
+      "punt": 2208,
+      "extra_point": 1324,
+      "two_point": 156
+    },
+    "2022": {
+      "go": 779,
+      "field_goal": 1014,
+      "punt": 2307,
+      "extra_point": 1256,
+      "two_point": 125
+    },
+    "2023": {
+      "go": 858,
+      "field_goal": 1044,
+      "punt": 2365,
+      "extra_point": 1241,
+      "two_point": 128
+    },
+    "2024": {
+      "go": 839,
+      "field_goal": 1074,
+      "punt": 2129,
+      "extra_point": 1303,
+      "two_point": 146
+    },
+    "2025": {
+      "go": 960,
+      "field_goal": 1039,
+      "punt": 2053,
+      "extra_point": 1324,
+      "two_point": 130
+    },
+    "2026": {
+      "go": 707,
+      "field_goal": 923,
+      "punt": 1827,
+      "extra_point": 1102,
+      "two_point": 99
+    }
+  },
+  "games": 7512,
+  "games_dropped_score_check": [],
+  "games_without_plays": [
+    "1999_01_BAL_STL",
+    "2000_03_SD_KC",
+    "2000_06_BUF_MIA"
+  ],
+  "corrected_values": {
+    "timeouts_below_zero": 2,
+    "distance_past_goal_line": 2,
+    "try_spot_past_midfield": 1
+  },
+  "fourth_downs_left_out": {
+    "1999": {
+      "replayed": 96,
+      "pre_snap": 126,
+      "kneel": 3,
+      "gave_safety": 3
+    },
+    "2000": {
+      "replayed": 82,
+      "pre_snap": 126,
+      "kneel": 0,
+      "gave_safety": 1
+    },
+    "2001": {
+      "replayed": 80,
+      "pre_snap": 117,
+      "kneel": 3,
+      "gave_safety": 3
+    },
+    "2002": {
+      "replayed": 73,
+      "pre_snap": 108,
+      "kneel": 4,
+      "gave_safety": 1
+    },
+    "2003": {
+      "replayed": 83,
+      "pre_snap": 123,
+      "kneel": 0,
+      "gave_safety": 1
+    },
+    "2004": {
+      "replayed": 94,
+      "pre_snap": 157,
+      "kneel": 2,
+      "gave_safety": 1
+    },
+    "2005": {
+      "replayed": 71,
+      "pre_snap": 114,
+      "kneel": 2,
+      "gave_safety": 0
+    },
+    "2006": {
+      "replayed": 45,
+      "pre_snap": 114,
+      "kneel": 10,
+      "gave_safety": 1
+    },
+    "2007": {
+      "replayed": 52,
+      "pre_snap": 102,
+      "kneel": 5,
+      "gave_safety": 0
+    },
+    "2008": {
+      "replayed": 39,
+      "pre_snap": 99,
+      "kneel": 3,
+      "gave_safety": 2
+    },
+    "2009": {
+      "replayed": 48,
+      "pre_snap": 112,
+      "kneel": 2,
+      "gave_safety": 1
+    },
+    "2010": {
+      "replayed": 59,
+      "pre_snap": 120,
+      "kneel": 3,
+      "gave_safety": 0
+    },
+    "2011": {
+      "replayed": 45,
+      "pre_snap": 119,
+      "kneel": 4,
+      "gave_safety": 1
+    },
+    "2012": {
+      "replayed": 40,
+      "pre_snap": 103,
+      "kneel": 5,
+      "gave_safety": 2
+    },
+    "2013": {
+      "replayed": 56,
+      "pre_snap": 127,
+      "kneel": 3,
+      "gave_safety": 0
+    },
+    "2014": {
+      "replayed": 45,
+      "pre_snap": 139,
+      "kneel": 2,
+      "gave_safety": 1
+    },
+    "2015": {
+      "replayed": 52,
+      "pre_snap": 104,
+      "kneel": 3,
+      "gave_safety": 2
+    },
+    "2016": {
+      "replayed": 48,
+      "pre_snap": 101,
+      "kneel": 2,
+      "gave_safety": 1
+    },
+    "2017": {
+      "replayed": 46,
+      "pre_snap": 129,
+      "kneel": 5,
+      "gave_safety": 0
+    },
+    "2018": {
+      "replayed": 41,
+      "pre_snap": 117,
+      "kneel": 4,
+      "gave_safety": 0
+    },
+    "2019": {
+      "replayed": 35,
+      "pre_snap": 162,
+      "kneel": 3,
+      "gave_safety": 1
+    },
+    "2020": {
+      "replayed": 38,
+      "pre_snap": 156,
+      "kneel": 3,
+      "gave_safety": 1
+    },
+    "2021": {
+      "replayed": 46,
+      "pre_snap": 179,
+      "kneel": 1,
+      "gave_safety": 0
+    },
+    "2022": {
+      "replayed": 30,
+      "pre_snap": 166,
+      "kneel": 2,
+      "gave_safety": 2
+    },
+    "2023": {
+      "replayed": 47,
+      "pre_snap": 168,
+      "kneel": 7,
+      "gave_safety": 1
+    },
+    "2024": {
+      "replayed": 50,
+      "pre_snap": 185,
+      "kneel": 1,
+      "gave_safety": 1
+    },
+    "2025": {
+      "replayed": 37,
+      "pre_snap": 196,
+      "kneel": 4,
+      "gave_safety": 1
+    },
+    "2026": {
+      "replayed": 39,
+      "pre_snap": 184,
+      "kneel": 2,
+      "gave_safety": 0
+    }
+  },
+  "tries_left_out": {
+    "kneel": 14
+  }
+}

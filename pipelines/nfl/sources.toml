@@ -1,0 +1,207 @@
+# nflverse files used by the NFL pipeline. Hashes live in sources.lock.json.
+# nflverse replaces release files in place, so a pin can go stale: see README.md.
+# in_progress marks files that are expected to change until the season ends.
+
+[[source]]
+id = "games"
+kind = "games"
+filename = "games.csv"
+url = "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"
+in_progress = true
+
+[[source]]
+id = "pbp_1999"
+kind = "pbp"
+season = 1999
+filename = "play_by_play_1999.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_1999.parquet"
+
+[[source]]
+id = "pbp_2000"
+kind = "pbp"
+season = 2000
+filename = "play_by_play_2000.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2000.parquet"
+
+[[source]]
+id = "pbp_2001"
+kind = "pbp"
+season = 2001
+filename = "play_by_play_2001.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2001.parquet"
+
+[[source]]
+id = "pbp_2002"
+kind = "pbp"
+season = 2002
+filename = "play_by_play_2002.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2002.parquet"
+
+[[source]]
+id = "pbp_2003"
+kind = "pbp"
+season = 2003
+filename = "play_by_play_2003.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2003.parquet"
+
+[[source]]
+id = "pbp_2004"
+kind = "pbp"
+season = 2004
+filename = "play_by_play_2004.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2004.parquet"
+
+[[source]]
+id = "pbp_2005"
+kind = "pbp"
+season = 2005
+filename = "play_by_play_2005.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2005.parquet"
+
+[[source]]
+id = "pbp_2006"
+kind = "pbp"
+season = 2006
+filename = "play_by_play_2006.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2006.parquet"
+
+[[source]]
+id = "pbp_2007"
+kind = "pbp"
+season = 2007
+filename = "play_by_play_2007.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2007.parquet"
+
+[[source]]
+id = "pbp_2008"
+kind = "pbp"
+season = 2008
+filename = "play_by_play_2008.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2008.parquet"
+
+[[source]]
+id = "pbp_2009"
+kind = "pbp"
+season = 2009
+filename = "play_by_play_2009.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2009.parquet"
+
+[[source]]
+id = "pbp_2010"
+kind = "pbp"
+season = 2010
+filename = "play_by_play_2010.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2010.parquet"
+
+[[source]]
+id = "pbp_2011"
+kind = "pbp"
+season = 2011
+filename = "play_by_play_2011.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2011.parquet"
+
+[[source]]
+id = "pbp_2012"
+kind = "pbp"
+season = 2012
+filename = "play_by_play_2012.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2012.parquet"
+
+[[source]]
+id = "pbp_2013"
+kind = "pbp"
+season = 2013
+filename = "play_by_play_2013.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2013.parquet"
+
+[[source]]
+id = "pbp_2014"
+kind = "pbp"
+season = 2014
+filename = "play_by_play_2014.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2014.parquet"
+
+[[source]]
+id = "pbp_2015"
+kind = "pbp"
+season = 2015
+filename = "play_by_play_2015.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2015.parquet"
+
+[[source]]
+id = "pbp_2016"
+kind = "pbp"
+season = 2016
+filename = "play_by_play_2016.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2016.parquet"
+
+[[source]]
+id = "pbp_2017"
+kind = "pbp"
+season = 2017
+filename = "play_by_play_2017.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2017.parquet"
+
+[[source]]
+id = "pbp_2018"
+kind = "pbp"
+season = 2018
+filename = "play_by_play_2018.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2018.parquet"
+
+[[source]]
+id = "pbp_2019"
+kind = "pbp"
+season = 2019
+filename = "play_by_play_2019.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2019.parquet"
+
+[[source]]
+id = "pbp_2020"
+kind = "pbp"
+season = 2020
+filename = "play_by_play_2020.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2020.parquet"
+
+[[source]]
+id = "pbp_2021"
+kind = "pbp"
+season = 2021
+filename = "play_by_play_2021.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2021.parquet"
+
+[[source]]
+id = "pbp_2022"
+kind = "pbp"
+season = 2022
+filename = "play_by_play_2022.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2022.parquet"
+
+[[source]]
+id = "pbp_2023"
+kind = "pbp"
+season = 2023
+filename = "play_by_play_2023.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2023.parquet"
+
+[[source]]
+id = "pbp_2024"
+kind = "pbp"
+season = 2024
+filename = "play_by_play_2024.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2024.parquet"
+
+[[source]]
+id = "pbp_2025"
+kind = "pbp"
+season = 2025
+filename = "play_by_play_2025.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2025.parquet"
+
+[[source]]
+id = "pbp_2026"
+kind = "pbp"
+season = 2026
+filename = "play_by_play_2026.parquet"
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.parquet"
+in_progress = true
