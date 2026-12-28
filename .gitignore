@@ -36,3 +36,6 @@ pipelines/aco/data/raw/
 
 # ESPN raw responses (re-fetch with pipelines/nba/espn_feed.py)
 pipelines/nba/.cache/
+
+# nflverse source files (re-download with pipelines/nfl/download.py)
+pipelines/nfl/data/raw/

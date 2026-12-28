@@ -6,6 +6,7 @@ node_modules
 services
 pipelines
 data/aco
+data/nfl
 # Written by code, checked byte for byte
 docs/evals/aco-qa/*.json
 packages/gameto11-engine/src/__golden__/

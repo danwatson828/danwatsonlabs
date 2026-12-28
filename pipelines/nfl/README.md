@@ -1,0 +1,58 @@
+# pipelines/nfl
+
+Turns public NFL play-by-play into one table of coaching decisions, 1999 on, for Gamecall. No models here.
+
+Run from `pipelines/`:
+
+| Command                                                          | What it does                                                                     |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `uv run python -m nfl.download`                                  | Fetch to `nfl/data/raw/` (git-ignored, about 550 MB). Fails if a file differs from its pin |
+| `uv run python -m nfl.download --repin pbp_2026 --repin games`   | Take new files on purpose, by name. The old hash stays in the lock file's `history` |
+| `uv run python -m nfl.build`                                     | Verify hashes, write `data/nfl/decisions.parquet` and `manifest.json`. Deterministic |
+| `uv run pytest tests/test_nfl*`                                  | Rules on made-up plays, plus checks on the committed table. No downloads         |
+| `uv run pytest -m live tests/test_nfl_dataset.py`                | Field checks on the raw files                                                    |
+
+**Weekly 2026 update:** re-pin `pbp_2026` and `games`, build, run both test commands, commit the lock file and `data/nfl/`. nflverse replaces files in place, so once it does, the old bytes can't be downloaded again; `games.csv` changes daily in season. The committed table is the lasting copy.
+
+## The table
+
+One row per fourth-down choice (go, field goal, punt) and per try (extra point, two-point). Each row has the state from the deciding team's side, the coach listed for that game, that season's rules, the choice and what happened. Row counts by season are in `data/nfl/manifest.json`.
+
+| Column                 | Meaning                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `favored_by`           | Points the team was favored by before the game. Negative: underdog                          |
+| `receives_second_half` | Whether the team is due the second-half kickoff. Blank after halftime                       |
+| `game_seconds_left`    | In overtime, seconds left in the period                                                     |
+| `overtime_rule`        | `any_score` wins, `fg_answer` (a first-drive field goal can be answered), or `both_possess` |
+| `kickoff_era`          | First season of the kickoff rules in force                                                  |
+| `execution`            | `normal`, `fake` or `botched_snap`                                                          |
+| `success`              | Go: first down or touchdown. Kicks and tries: good. Blank for punts                         |
+
+Team codes are today's (LV, LAC, LA) for every season, as nflverse has them; `game_id` keeps the old ones.
+
+## What counts as a decision
+
+| Situation                                                            | Treatment                                       |
+| -------------------------------------------------------------------- | ----------------------------------------------- |
+| Penalty before the snap, or a declined delay penalty                 | Not a decision                                  |
+| Down replayed after a penalty                                        | Not counted. The snap that stood is             |
+| Penalty on the defense gives a first down after the snap             | Counted, with outcome `first_down_penalty`      |
+| Kneel-down, or running out of the end zone for a deliberate safety   | Not a decision                                  |
+| Fake punt or field goal                                              | A go, marked `fake`                             |
+| Botched snap in kick formation                                       | The kick it was meant to be, outcome `no_kick`  |
+| Botched snap on an ordinary play                                     | A go, marked `botched_snap`                     |
+| Two-point try run from kick formation at the 15 (2015 on)            | An extra point that went wrong                  |
+
+**Limits.** A bad snap that nobody noted looks like a fake, so `fake` is a little too large. A replayed go attempt (usually offensive holding) is left out, which makes going look slightly better than it is; the manifest counts every play left out. A go attempt can't be told from a plan to draw the defense offside unless the ball is snapped.
+
+## What the checks found
+
+- **Scores:** all 7,512 games reach their final score, so none were dropped. The errors nflverse reported (2001-02 Jacksonville home games, `2011_13_DET_NO`) are fixed in these files.
+- **Missing games:** `1999_01_BAL_STL`, `2000_03_SD_KC` and `2000_06_BUF_MIA` have no plays at nflverse.
+- **The seasons don't share one nflfastR version.** Each file records its own (listed in the manifest): 1999 is 5.0, 2000 is 5.1, 2001-05 and 2021-26 are 7.0, and 2006-20 are 6.0 development builds. nflverse no longer rebuilds 1999 and 2000. The table takes no model columns (`wp`, `ep` and the like), and the fields it does use pass the same checks in every season. **Don't compare against nflfastR's `wp` across seasons** without accounting for this.
+- **`home_opening_kickoff` is wrong in 149 games,** mostly Jacksonville and Oakland at home. The table reads the opening kickoff itself, which matches the real second half in all but 7 games.
+- **Five impossible values** are repaired: two negative timeout counts, two distances past the goal line and one try spotted at the 70.
+
+## Source, license and credit
+
+Data: [nflverse-data](https://github.com/nflverse/nflverse-data), `pbp` and `schedules` releases, built with [nflfastR](https://github.com/nflverse/nflfastR). The repository is marked CC BY 4.0, so keep this credit wherever the table is used. The underlying NFL data belongs to its owners and is governed by their terms. No play descriptions or full play rows are stored in this repo.
