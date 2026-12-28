@@ -15,7 +15,7 @@ import numpy as np
 import polars as pl
 
 from nfl.wp.data import SEALED_FROM, Tables, check_unsealed, row_weights
-from nfl.wp.first_down import Blend, can_kneel_out, fit_first_down
+from nfl.wp.first_down import Blend, fit_first_down, with_clock_rules
 from nfl.wp.kickoff import KICKING_TD, RECOVERED, RETURN_TD, Kickoffs, Spread
 from nfl.wp.overtime import (
     Drives,
@@ -125,12 +125,9 @@ class Engine:
     def _first_down(self, s: Arrays) -> np.ndarray:
         out = np.zeros(len(s["half_seconds"]))
         over = s["half_seconds"] <= 0
-        kneel = ~over & can_kneel_out(s)
-        out[kneel] = 1.0
         if over.any():
             out[over] = self._settle(_take(s, over))
-        play = ~over & ~kneel
-        out[play] = self.first_down.predict(_take(s, play))
+        out[~over] = with_clock_rules(self.first_down.predict, _take(s, ~over))
         return out
 
     def _settle(self, s: Arrays) -> np.ndarray:

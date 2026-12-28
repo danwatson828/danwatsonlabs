@@ -234,6 +234,16 @@ def shipped(s: State, y: np.ndarray) -> Predict:
     return fd.Blend.fit(s, y, np.ones(len(y))).predict
 
 
+def run_out(first_down: float):
+    """The shipped model, with a floor for a leader who can run out the clock."""
+
+    def fit(s: State, y: np.ndarray) -> Predict:
+        model = shipped(s, y)
+        return lambda s: np.maximum(model(s), fd.run_out_the_clock(model, s, first_down))
+
+    return fit
+
+
 CANDIDATES: dict[str, Callable[[State, np.ndarray], Predict]] = {
     CURRENT: additive,
     "recipe": fit_recipe,
@@ -256,6 +266,8 @@ CANDIDATES: dict[str, Callable[[State, np.ndarray], Predict]] = {
     ),
     "late-low+recipe": blend(shaped(fd.late_terms, 1e-5), fit_recipe),
     "ridge-1e-05": shaped(fd.base_terms, 1e-5),
+    "run-out": run_out(0.0),
+    "run-out+first-down": run_out(0.45),  # how often leaders got one, 1999-2023
 }
 
 
@@ -301,6 +313,8 @@ def compare(names: list[str], rows: pl.DataFrame, against: str = CURRENT) -> Non
     left = held_out["half_seconds"].to_numpy() + 1800 * held_out["first_half"].to_numpy()
     recent = season >= ORIGINS[-1][1]
     masks = {"all": left >= 0, "2022-23": recent, "Q4": left <= 900, "Q1-Q3": left > 900}
+    lead = held_out["score_diff"].is_between(1, 8).to_numpy()
+    masks["late leads"] = lead & (left <= 120) & ~fd.can_kneel_out(inputs(held_out))
     games = {k: Games(held_out.filter(pl.Series(m))["game_id"]) for k, m in masks.items()}
     base = losses(found[against], won)
     for name in found:
@@ -311,7 +325,7 @@ def compare(names: list[str], rows: pl.DataFrame, against: str = CURRENT) -> Non
                 d = (loss - base)[m]
                 low, high = games[k].mean_range(d)
                 line.append(f"{k} {1000 * d.mean():+.2f} ({1000 * low:+.2f} to {1000 * high:+.2f})")
-        for k in ("all", "2022-23"):
+        for k in ("all", "2022-23", "late leads"):
             c = games[k].calibration(found[name][masks[k]], won[masks[k]])
             line.append(f"cal {c[0]:.2f}")
         print(" | ".join(line), flush=True)

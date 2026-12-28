@@ -17,12 +17,15 @@ The chance of winning from any state a fourth down or a try can lead to: first d
 
 **This was a second look at the same seasons.** The improved model was chosen only on seasons before 2024, then scored once. Nothing was tuned afterward. 2026 is the clean test once it ends.
 
+**One rule was added after both looks:** [running out the clock](#running-out-the-clock). It was chosen on seasons before 2024, and 2024–25 was **not** scored again, so the 2024–25 numbers on this page are from just before it. It only touches leads in the last three minutes.
+
 ## What was built
 
 - **First downs:** the average of a smooth additive model and 300 small boosted trees. In both, score, spread, field position and timeouts can only push win probability the right way.
 - **Kickoffs:** the first-down model averaged over everything a kick can lead to under that season's rules, with late onside kicks at the rate teams try them.
 - **Overtime:** how drives end is learned from regulation, then played out under each season's rules. The start averages both coin-toss results.
 - **Exact cases:** kneeling out a lead, and the clock at zero.
+- **Running out the clock:** a leader's chance is never lower than what three runs and a punt would leave it with.
 
 **Tied games** stay in, as half a win for each side, in fitting and in scoring. There are 15 through 2025.
 
@@ -85,6 +88,39 @@ The additive model tied the trees and was simpler, so it was v0.
 - **Averaging in nfl4th's recipe instead isn't clearly better** than the model that ships: 0.20 ahead, range 0.51 ahead to 0.13 behind. It needs 1,500 deep trees, and nothing guarantees it follows the direction rules. Ours does.
 - **On 2022–23 alone the gain isn't clear,** and calibration there moved from 1.63 to 1.70 points, where chance gives 1.5.
 - **Trying 17 candidates flatters the winner a little.** On 2024–25 the shipped model gained 1.1 over v0, in line with the 0.9 seen here.
+
+## Running out the clock
+
+**The flaw.** The model was too kind to a trailing team without the ball. Up 2 at its own 22 with no timeouts, against three, a leader was given only about 79% with 24 seconds left.
+
+**The cause.** In the smooth model, timeouts add the same amount whatever the score, and nothing ties them to the time a leader can burn. The fit also leaves out leads that kneeling already protects, so few last-minute leads are left to learn from. Kneeling was all or nothing: one timeout too many, and the chance fell from 100% to about 80%.
+
+**The rule.** Suppose the leader runs three times for nothing and punts. Each run takes 5 seconds, then 40 more unless a timeout or the two-minute warning stops the clock. The punt takes 9 seconds and nets 40 yards. Whatever the trailing team's chance is from there, the leader has at least the rest. The trailing team picks the best number of timeouts to spend. The floor stops at 99%, because runs are fumbled and punts blocked. Timings are from 1999–2023.
+
+Trailing team's chance, down 2, leader at its own 22 without timeouts, even teams:
+
+| Seconds left | Three timeouts, before | After | Two timeouts, before | After |
+| -----------: | ---------------------: | ----: | -------------------: | ----: |
+|           24 |                  21.0% |  1.0% |                 0.0% |  0.0% |
+|           30 |                  19.9% | 11.0% |                 0.0% |  0.0% |
+|           40 |                  19.9% | 16.4% |                 0.0% |  0.0% |
+|           48 |                  20.3% | 20.1% |                20.0% |  1.0% |
+|           60 |                  20.0% | 20.0% |                19.8% |  1.0% |
+|           80 |                  20.6% | 20.6% |                20.3% | 16.4% |
+
+**Results,** same rolling seasons as above, against the model that shipped before. "Late leads" are first downs in the last 2:00 by a team up 1 to 8 that can't simply kneel: 547 of them in 506 games, of which the leader won 95.4%. Log loss times 1,000; negative is better.
+
+| Candidate                                   | 2010–23                | Late leads                | Calibration, all | Calibration, late leads | Predicted, late leads | Kept?             |
+| ------------------------------------------- | ---------------------- | ------------------------- | ---------------: | ----------------------: | --------------------: | ----------------- |
+| Before                                      |                        |                           |             0.49 |                    1.63 |                 94.2% |                   |
+| **Three runs and a punt**                   | −0.03 (−0.04 to −0.03) | −12.71 (−14.89 to −10.44) |             0.49 |                    0.83 |                 95.5% | **Ships**         |
+| The same, plus a 45% chance of a first down | −0.04 (−0.05 to −0.02) | −13.05 (−17.37 to −8.25)  |             0.49 |                    1.06 |                 96.1% | No: no added gain |
+
+- **The 19 games that exposed it:** a leader up 1 to 3, in its own half with 20 to 60 seconds left, facing two or more timeouts. All 19 won. The committed model now gives them 98.9% on average, up from 94.9%. Its training data includes them.
+- **On 2022–23 alone,** calibration moved from 1.70 to 1.71 points. That's no real change.
+- **Adding the first down** gained 0.00 more (0.01 better to 0.01 worse).
+
+**What it doesn't fix.** At 48 to 60 seconds against three timeouts, the trailing team really can get the ball back, and it still gets about 20%. That is probably high, since leaders in that spot often get the first down, but there are too few games to prove a lower number.
 
 ## Test seasons, 2024 and 2025 (second look)
 
@@ -180,15 +216,18 @@ Tests: `pipelines/tests/test_nfl_win_probability.py`.
 - **Overtime ignores timeouts and home field** beyond what the spread carries, and moves in 30-second steps.
 - **Defensive returns of a try** for two points aren't modeled.
 - **Kickoffs after a safety** pool every season, about 16 a year.
+- **A trailing team with the ball and under 10 seconds left gets too much.** Down 1 to 3 with 50 or more yards to go and no timeouts, it's given 7.2%. In 2010–23 such teams won 2.0% of 49.
+- **A leader facing three timeouts with 48 to 60 seconds left** [is probably still undervalued](#running-out-the-clock).
 - Kneeling out a lead counts as a certain win. One team in 2022 scored instead of kneeling and lost.
 
 ## Run it
 
 From `pipelines/`, with the raw files in place:
 
-| Command                                 | What it does                                                   |
-| --------------------------------------- | -------------------------------------------------------------- |
-| `uv run python -m nfl.wp.search recipe` | nfl4th's recipe and the head start. Other candidates by name   |
-| `uv run python -m nfl.wp.evaluate tune` | Every slice on 2022–23                                         |
-| `uv run python -m nfl.wp.evaluate test` | The 2024–25 scores. Used twice: don't choose settings on it    |
-| `uv run python -m nfl.wp.ship`          | Refits on 1999–2025 and writes `data/nfl/win-probability.json` |
+| Command                                                                         | What it does                                                                       |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `uv run python -m nfl.wp.search recipe`                                         | nfl4th's recipe and the head start. Other candidates by name                       |
+| `uv run python -m nfl.wp.search run-out "run-out+first-down" --against=shipped` | The clock rule                                                                     |
+| `uv run python -m nfl.wp.evaluate tune`                                         | Every slice on 2022–23                                                             |
+| `uv run python -m nfl.wp.evaluate test`                                         | The 2024–25 scores. Used twice, before the clock rule: don't choose settings on it |
+| `uv run python -m nfl.wp.ship`                                                  | Refits on 1999–2025 and writes `data/nfl/win-probability.json`                     |

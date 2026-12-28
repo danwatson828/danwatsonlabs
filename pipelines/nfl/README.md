@@ -68,6 +68,8 @@ load().win_probability(
 - The answer is for the team that has the ball, is about to receive the kick, or just scored the touchdown. For the other team, take one minus it.
 - Pass a polars table with the same columns to value many states at once.
 - A state it can't value raises `UnknownState`.
+- A leader in the last three minutes gets at least what [three runs and a punt](../../docs/evals/nfl-win-probability-v0.md#running-out-the-clock) would leave it with. This is a rule on top of the fitted model, not in the file.
+- Known weak spots: a trailing team still gets about 20% without the ball when it has three timeouts and 48 to 60 seconds, which is probably high. With the ball far from scoring and under 10 seconds left, it gets about 7%, and such teams won 2%.
 - `fit(tables, draws)` in `wp/engine.py` refits everything on a resampled set of games, in a few seconds. `draws` maps each game to how many times it was drawn.
 - Commands to search for a better model, tune, score and ship are in the eval note. Season 2026 is sealed and never read.
 
@@ -95,7 +97,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 - Pass a list of states, or a polars table with the same columns, to value many at once.
 - `fit(tables, draws)` in `fourth/engine.py` refits all three in about 2 seconds. `draws` works as it does for win probability, so one resample can refit everything.
 - Field goals over 70 yards aren't legal here. A state that makes no sense raises `UnknownState`.
-- Known weak spots: conversions ran 3.1 points above predictions in 2024–25, and win probability is too kind to a trailing team without the ball in the last minute.
+- Known weak spot: conversions ran 3.1 points above predictions in 2024–25.
 
 ## Source, license and credit
 

@@ -18,7 +18,7 @@ import polars as pl
 from nfl.download import RAW, verify_inputs
 from nfl.wp.data import BENCHMARKS, TEST, TRAIN_THROUGH, TUNE, Tables, build_tables, load_plays
 from nfl.wp.engine import FIRST_SEASON, Engine, fit
-from nfl.wp.first_down import can_kneel_out, fit_first_down, inputs
+from nfl.wp.first_down import fit_first_down, inputs, with_clock_rules
 from nfl.wp.kickoff import Kickoffs
 from nfl.wp.overtime import Overtime, overtime_rule, overtime_seconds
 
@@ -328,7 +328,7 @@ def test(tables: Tables) -> None:
     def left_out(season: int) -> np.ndarray:
         model = fit_first_down(train.without(season).first_downs)
         s = inputs(old.first_downs.filter(pl.col("season") == season))
-        return np.where(can_kneel_out(s), 1.0, model.predict(s))
+        return with_clock_rules(model.predict, s)
 
     with ThreadPoolExecutor(3) as pool:
         p = np.concatenate(list(pool.map(left_out, range(1999, 2006))))

@@ -15,7 +15,7 @@ Scored once on 2024–25, after every choice was made on earlier seasons.
 - **What the go-for-it miss is worth:** converting instead of failing moves win probability by about 11 points on average, so 3.1 points of conversion is about 0.3 points of value. That makes going look slightly worse than it is.
 - **A full refit takes about 2 seconds,** and the file is 22 KB.
 - **Nothing was changed after seeing these scores** except how the clock runs late in a half, which none of them measure ([details](#clock)).
-- **Late in close games, treat the values with care.** The win probability model is too kind to a trailing team without the ball ([details](#a-problem-in-the-win-probability-model)).
+- **Late in close games, treat the values with care.** The win probability model was too kind to a trailing team without the ball, and that is only partly fixed ([details](#a-problem-in-the-win-probability-model)).
 
 ## What was built
 
@@ -215,7 +215,9 @@ This fix came after the 2024–25 scores, but it was fitted on play timing, and 
 
 Take a team that leads by 2 and has the ball at its own 22. The accepted model still gives the trailing team **18 to 19% with 20 to 48 seconds left**. In 1999–2023 there were 19 games where a team led by 1 to 3, had the ball in its own half with 20 to 60 seconds left, and faced two or more timeouts. It won all 19.
 
-It makes punting look too good for a trailing team in the last minute. Example: down 2, own 35, 4th and 16, 48 seconds left. We prefer a punt by 3.9 points; `nfl4th` prefers going by 6.5, which is surely right. That model is accepted and out of scope here, so nothing was changed.
+It makes punting look too good for a trailing team in the last minute. Example: down 2, own 35, 4th and 16, 48 seconds left. We prefer a punt by 3.9 points; `nfl4th` prefers going by 6.5, which is surely right. That model was out of scope here, so nothing was changed.
+
+**Since then,** a [clock rule](nfl-win-probability-v0.md#running-out-the-clock) fixed most of this. On that play the punt's edge fell from 4.5 points to 1.6 with the committed models, so it still leans the wrong way. Before 2024, punting came out best for 11 of 265 similar fourth downs (behind by 1 to 3, own half, last 2:00), down from 17. The comparison with `nfl4th` above is from before the rule.
 
 ## Limits
 
