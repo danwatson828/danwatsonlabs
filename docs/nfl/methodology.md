@@ -1,6 +1,6 @@
 # Gamecall: methodology
 
-**Status:** Draft, no code yet · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
+**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md) is built, no models yet · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
 **Data checked:** 2026-12-28
 
 ## In short
@@ -76,13 +76,13 @@ We read 14 seasons (1999–2001, 2006, 2010, 2014, 2015, 2018, 2020 and 2022–2
 | Win probability               | `wp`, `vegas_wp`, `wpa`                                                                   | On 98–99% of rows. Used for comparison, not as our model                                                                                                 |
 | Extra points and two-pointers | `extra_point_attempt`, `extra_point_result`, `two_point_attempt`, `two_point_conv_result` | Present every season. 42 to 148 two-point tries a season in the sample                                                                                   |
 | Conversion                    | `ydstogo`, `fourth_down_converted`, `fourth_down_failed`                                  | Present. Distance is in whole yards                                                                                                                      |
-| Second-half kickoff           | none                                                                                      | No column for who receives. Derived from `home_opening_kickoff`                                                                                          |
+| Second-half kickoff           | none                                                                                      | No column for who receives. Read from the opening kickoff play, because `home_opening_kickoff` is wrong in 149 games                                     |
 | Declined penalties            | `desc` only                                                                               | Mentioned in the play text on about 370–550 plays a season. Needs parsing                                                                                |
 | Challenges                    | `replay_or_challenge`, `desc`                                                             | Challenges made are findable. Challenges considered aren't recorded                                                                                      |
 
-**Known errors.** nflverse reported wrong running scores in 2001–02 Jacksonville home games and duplicated plays in `2011_13_DET_NO`, and [fixed them in nflfastR 7.0.0](https://github.com/nflverse/nflfastR/blob/master/NEWS.md). The pipeline tests that running scores reach each game's final score, and drops games that fail.
+**Known errors.** nflverse reported wrong running scores in 2001–02 Jacksonville home games and duplicated plays in `2011_13_DET_NO`, and [fixed them in nflfastR 7.0.0](https://github.com/nflverse/nflfastR/blob/master/NEWS.md). The pipeline tests that running scores reach each game's final score, and drops games that fail. All 7,512 games pass, so none are dropped.
 
-**Version mixing.** nflfastR 7.0.0 changed most model columns. All seasons must come from one release.
+**Version mixing.** nflfastR 7.0.0 changed most model columns, and the released files don't share one version: 1999 is 5.0, 2000 is 5.1, 2006–20 are 6.0 development builds, and the rest are 7.0. So we use none of its model columns as inputs, and the fields we do use must pass the same checks in every season. The pipeline records each file's version.
 
 ### Why rankings start in 1999
 
@@ -247,7 +247,7 @@ After testing, the shipped models are refitted on all completed seasons with the
 
 - **Calibration curves** for win probability, conversion, field goals and tries: overall, by quarter, by score margin, for the kickoff and overtime slices, and for 1999–2005.
 - **Brier score and log loss** with ranges from resampling games.
-- **Against nflfastR:** the same plays, `wp` and `vegas_wp`. **This comparison favors nflfastR:** its published values may come from models trained on our test seasons. We say so, and use its method refitted on our training seasons if practical.
+- **Against nflfastR:** the same plays, `wp` and `vegas_wp`. **This comparison favors nflfastR:** its published values may come from models trained on our test seasons. We say so, and use its method refitted on our training seasons if practical. Its values come from different versions by season, so we compare only within one version; 2024–25 share one.
 - **Against `nfl4th`:** how often the best option agrees, overall and by label, distance, field position and quarter, and the average difference in the gain from going. Its models may also have seen the test seasons. Agreement isn't proof either is right; disagreements on clear calls are reviewed one by one.
 - **Decisions themselves:** when teams chose an option, did they win as often as its value predicted?
 - **Direction checks (monotonicity):** more points, more timeouts for the leader, a shorter distance or better field position never make things worse, tested on a grid.
