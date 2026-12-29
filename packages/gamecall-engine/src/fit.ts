@@ -41,6 +41,9 @@ export interface Fit {
     lengths: number[][][];
     next_spots: number[][];
   };
+  /** The chance of winning a game level after four quarters, by how much a team was favored by.
+   * Only packed for past seasons, whose overtime rules this port doesn't play out. */
+  overtime_start?: { favored: number[]; chance: number[] };
   extra_point: number;
   two_point: number;
   go: {

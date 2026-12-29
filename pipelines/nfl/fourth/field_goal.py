@@ -50,11 +50,13 @@ def make_terms(s: State) -> tuple[list[tuple], list[tuple]]:
     return rising, free
 
 
-def fit_make(s: State, made: np.ndarray, w: np.ndarray, terms=make_terms) -> Additive:
+def fit_make(
+    s: State, made: np.ndarray, w: np.ndarray, terms=make_terms, season: int | None = None
+) -> Additive:
     """The make curve, with the imagined misses from too far out added."""
     n = len(made)
     far = {k: np.append(v, v[-1]) for k, v in s.items()}
-    far["yards_to_goal"][n], far["season"][n] = BEYOND - KICK_YARDS, s["season"].max()
+    far["yards_to_goal"][n], far["season"][n] = BEYOND - KICK_YARDS, season or s["season"].max()
     far["roof"] = np.append(s["roof"], "outdoors")
     return Additive.fit(far, np.append(made, 0.0), np.append(w, BEYOND_KICKS), RIDGE, terms)
 
@@ -69,17 +71,22 @@ class FieldGoal:
     seconds: float
 
     @classmethod
-    def fit(cls, kicks: pl.DataFrame, draws: dict[str, int] | None = None) -> "FieldGoal":
+    def fit(
+        cls, kicks: pl.DataFrame, draws: dict[str, int] | None = None, around: int | None = None
+    ) -> "FieldGoal":
+        """`around` is the season to describe, the latest one if left out. Grading a past season
+        weighs the seasons on both sides of it."""
+        around = int(kicks["season"].max()) if around is None else around
         kicks = kicks.with_columns(w=pl.Series(row_weights(kicks, draws))).filter(pl.col("w") > 0)
         flagged = pl.col("outcome") == "first_down_penalty"
         tried, penalties = kicks.filter(~flagged), kicks.filter(flagged)
         w = tried["w"].to_numpy()
         made = (tried["outcome"] == "made").cast(pl.Float64).to_numpy()
         returned = (tried["touchdown"] == "opponent").fill_null(False).to_numpy()
-        fade = 0.5 ** ((kicks["season"].max() - tried["season"].to_numpy()) / HALF_LIFE)
+        fade = 0.5 ** (np.abs(around - tried["season"].to_numpy()) / HALF_LIFE)
         return cls(
-            fit_make(make_inputs(tried), made, w * fade),
-            int(kicks["season"].max()),
+            fit_make(make_inputs(tried), made, w * fade, season=around),
+            around,
             float(penalties["w"].sum() / kicks["w"].sum()),
             penalty_yards(penalties),
             float(w @ returned / (w @ (1 - made))),
