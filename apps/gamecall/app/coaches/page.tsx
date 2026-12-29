@@ -146,7 +146,9 @@ export default function Page() {
             <strong className="font-semibold text-ink">What could be wrong.</strong> Before 2024,
             teams that kicked when the model preferred going won a little more often than it
             expected, so it may rate going too highly. Cutting every edge for going in half{" "}
-            {data.steady.half_go.depends ? "changes the order a lot" : "leaves the order much the same"}
+            {data.steady.half_go.depends
+              ? "changes the order a lot"
+              : "leaves the order much the same"}
             .
           </p>
           <p>
