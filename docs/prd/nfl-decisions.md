@@ -85,6 +85,8 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 
 **Later** items ship as **situational tendencies with wide uncertainty, not advice**: "Teams in this spot pass 62% of the time", never "you should pass". They carry no clear or close label and don't count toward coach scores.
 
+**Added early to the preview:** the tool now covers first to third down, the try after a touchdown and the kickoff, not only fourth down. Run or pass leads with what teams do, then how runs and passes have worked out since 2018. Kickoffs compare deep and onside only, since a short kick isn't recorded as a choice.
+
 ## v1 scope
 
 - Fourth down and extra point versus two, in regulation and overtime.

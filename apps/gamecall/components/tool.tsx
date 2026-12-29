@@ -25,7 +25,7 @@ export function Tool() {
   const { shown, failed } = useAnswer(why.length ? null : situation);
 
   const best = shown?.summary.rows[0]!.action;
-  const action = picked && shown?.next[picked] ? picked : best;
+  const action = shown?.summary.rows.some((r) => r.action === picked) ? picked! : best;
   const next = action && shown?.next[action];
   const spoken = useSettled(
     why.length

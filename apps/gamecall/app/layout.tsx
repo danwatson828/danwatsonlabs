@@ -16,7 +16,7 @@ const condensed = Barlow_Condensed({
 
 export const metadata: Metadata = {
   title: "Gamecall (preview)",
-  description: "Go for it, kick or punt: what each choice does to the chance of winning.",
+  description: "Run, pass, kick, punt or go for it: what each call does to the chance of winning.",
   robots: { index: false, follow: false },
 };
 
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Gamecall
               </span>
             </a>
-            <h1 className="text-pretty">Explore the best fourth-down call for any situation</h1>
+            <h1 className="text-pretty">Explore the best call for any situation</h1>
           </div>
           <span className="max-w-24 shrink-0 self-start text-right text-xs text-muted-foreground md:max-w-none md:self-center md:text-sm">
             Preview, not yet calibrated

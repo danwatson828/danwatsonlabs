@@ -1,5 +1,5 @@
 import {
-  ACTIONS,
+  choices,
   density,
   KICK_YARDS,
   label,
@@ -13,14 +13,8 @@ import {
   type Situation,
   type Summary,
 } from "@dwl/gamecall-engine";
+import { FILL, NAME } from "@/lib/options";
 import type { Shown } from "@/lib/use-answer";
-
-const NAME: Record<Action, string> = { go: "Go for it", field_goal: "Field goal", punt: "Punt" };
-const FILL: Record<Action, string> = {
-  go: "var(--option-go)",
-  field_goal: "var(--option-kick)",
-  punt: "var(--option-punt)",
-};
 
 const percent = (p: number) =>
   p > 0 && p < 0.01 ? "<1%" : p < 1 && p > 0.99 ? ">99%" : `${Math.round(p * 100)}%`;
@@ -125,20 +119,34 @@ function Hills({ rows, axis, picked }: { rows: Row[]; axis: Axis; picked: Action
 
 function success(row: Row, kick: number) {
   if (row.success === null) return null;
-  return row.action === "go"
-    ? `Picks it up ${percent(row.success)} of the time`
-    : `${kick} yards, good ${percent(row.success)} of the time`;
+  const often = `${percent(row.success)} of the time`;
+  switch (row.action) {
+    case "run":
+    case "pass":
+      return `First down ${often}`;
+    case "go":
+      return `Picks it up ${often}`;
+    case "field_goal":
+      return `${kick} yards, good ${often}${kick >= 60 ? ", probably more" : ""}`;
+    case "onside":
+      return `Gets the ball back ${often}`;
+    default:
+      return `Good ${often}`;
+  }
 }
 
 const RESULT: Record<Result, (us: string, them: string) => string> = {
   touchdown: (us) => `${us} touchdown`,
   first_down: (us) => `${us} first down`,
   field_goal: () => "Kick is good",
+  next_down: () => "Comes up short",
   turnover: (_, them) => `${them} ball`,
   return_touchdown: (_, them) => `${them} touchdown`,
   safety: (_, them) => `${them} safety`,
 };
-const VERB: Record<Action, string> = {
+const VERB: Partial<Record<Action, string>> = {
+  run: "runs",
+  pass: "passes",
   go: "goes for it",
   field_goal: "tries the field goal",
   punt: "punts",
@@ -174,7 +182,9 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
 
 function standing(row: Row, summary: Summary) {
   if (!row.gapRange) return null;
-  if (row.tooClose) return "Too close to separate";
+  if (row.tooClose) return summary.rows.length > 2 ? "Too close" : null;
+  // Run or pass isn't a recommendation, so neither is called best.
+  if (row.usual !== null && row === summary.rows[0]) return null;
   return row === summary.rows[0] ? "Best" : `${signed(row.gap)} points`;
 }
 
@@ -216,10 +226,11 @@ export function AnswerCard({
         aria-label="Chance to win with each option"
         className="-mx-2 mt-4 grid gap-1"
       >
-        {ACTIONS.map((action) => {
+        {choices(situation.moment).map((action) => {
           const row = summary.rows.find((r) => r.action === action);
+          // On fourth down a kick that's too long is worth saying. Earlier, nobody would ask.
           if (!row)
-            return (
+            return situation.moment !== 4 ? null : (
               <p key={action} className="px-2 py-2 text-sm text-muted-foreground">
                 <span className="font-display text-xl font-semibold">{NAME[action]}</span>{" "}
                 <span className="ml-1">
@@ -236,7 +247,7 @@ export function AnswerCard({
               className={`block w-full rounded-lg px-2 py-2.5 text-left transition-colors ${picked === action ? "bg-slot" : "hover:bg-slot/50"}`}
             >
               <span className="flex items-baseline justify-between gap-3">
-                <span className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
+                <span className="flex items-center gap-2 font-display text-xl font-semibold whitespace-nowrap text-ink">
                   <span
                     aria-hidden
                     className="size-3 rounded-full"
@@ -244,7 +255,7 @@ export function AnswerCard({
                   />
                   {NAME[action]}
                 </span>
-                <span className="text-sm">
+                <span className="text-sm whitespace-nowrap">
                   <span className="mr-2 text-muted-foreground">{standing(row, summary)}</span>
                   <strong className="font-display text-3xl leading-none font-bold text-ink tabular-nums">
                     {percent(row.win)}
@@ -252,14 +263,17 @@ export function AnswerCard({
                   to win
                 </span>
               </span>
-              <span className="block text-sm text-muted-foreground">
-                {success(row, kick)}
-                {action === "field_goal" && kick >= 60 && ", probably more"}
-              </span>
+              <span className="block text-sm text-muted-foreground">{success(row, kick)}</span>
             </button>
           );
         })}
       </div>
+      {summary.rows.some((r) => r.usual !== null) && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          This is how each call has worked out on average, not advice. Coaches pick plays to fit the
+          defense in front of them, and the data doesn&apos;t show it.
+        </p>
+      )}
       {chosen && <Endings action={picked} next={chosen} s={situation} />}
       {summary.rows[0]!.wins && (
         <div className="mt-5 border-t pt-3">

@@ -9,6 +9,8 @@ export type Range = [low: number, high: number];
 export interface Row {
   action: Action;
   success: number | null;
+  /** How often teams make this call here, where that's known. */
+  usual: number | null;
   win: number;
   winRange: Range | null;
   /** The chance of winning in every refit, for drawing. */
@@ -48,11 +50,23 @@ const range90 = (values: readonly number[]): Range => [
 ];
 
 const PICK: Record<Action, string> = {
+  run: "Run",
+  pass: "Pass",
+  kick_one: "Kick the extra point",
+  go_two: "Go for two",
+  deep: "Kick it deep",
+  onside: "Try the onside kick",
   go: "Go for it",
   field_goal: "Kick the field goal",
   punt: "Punt",
 };
 const NOUN: Record<Action, string> = {
+  run: "a run",
+  pass: "a pass",
+  kick_one: "the extra point",
+  go_two: "going for two",
+  deep: "kicking deep",
+  onside: "an onside kick",
   go: "going for it",
   field_goal: "a field goal",
   punt: "a punt",
@@ -81,7 +95,7 @@ export function density(values: readonly number[], xs: readonly number[], floor:
 }
 
 export function summarize(main: Answer, draws: readonly Values[] | null, warned = false): Summary {
-  const legal = ACTIONS.filter((a) => main.values[a] !== null).sort(
+  const legal = ACTIONS.filter((a) => typeof main.values[a] === "number").sort(
     (a, b) => main.values[b]! - main.values[a]!,
   );
   const [best, second] = legal as [Action, Action];
@@ -91,7 +105,8 @@ export function summarize(main: Answer, draws: readonly Values[] | null, warned 
     const gapRange = draws && range90(draws.map((d) => d[action]! - d[versus]!));
     return {
       action,
-      success: main.success[action],
+      success: main.success[action] ?? null,
+      usual: main.usual?.[action] ?? null,
       win: main.values[action]!,
       winRange: draws && range90(draws.map((d) => d[action]!)),
       wins: draws && draws.map((d) => d[action]!),
@@ -111,6 +126,14 @@ export function summarize(main: Answer, draws: readonly Values[] | null, warned 
   if (!draws) {
     headline = `${capital(NOUN[best])} is ahead by ${points(rows[0]!.gap)}.`;
     detail = "Still working out how sure that is.";
+  } else if (rows[0]!.usual !== null) {
+    // What teams do, not what to do: the play depends on a defense the data can't see.
+    const passes = rows.find((r) => r.action === "pass")!.usual!;
+    headline = `Teams ${passes >= 0.5 ? "pass" : "run"} ${Math.round(100 * Math.max(passes, 1 - passes))}% of the time here.`;
+    const other = rows.find((r) => r.usual !== null && r !== rows[0])!;
+    detail = close.includes(other.action)
+      ? "Runs and passes have worked out about the same."
+      : `${best === "pass" ? "Passes" : "Runs"} have worked out better: about ${wins(other.gap)} more in 100 games like this one.`;
   } else if (close.length === legal.length - 1) {
     headline =
       legal.length === 2

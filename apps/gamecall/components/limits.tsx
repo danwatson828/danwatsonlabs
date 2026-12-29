@@ -1,5 +1,13 @@
 const LIMITS: [string, string][] = [
   [
+    "Run or pass is an average, not advice.",
+    "It's what each call has led to since 2018. Coaches pick plays to fit the defense they see, and we can't see it. Both teams' styles are left out too, so the real doubt is wider than the curves.",
+  ],
+  [
+    "The extra point, two-point and onside rates are league averages.",
+    "Onside kicks have few tries under today's rules, so treat that one loosely.",
+  ],
+  [
     "The curves are a first version.",
     "We haven't checked that they're wide enough, and they may be too narrow.",
   ],

@@ -1,11 +1,12 @@
 """The refits behind Gamecall's ranges, and the files the app downloads."""
 
 import gzip
+import json
 
 import numpy as np
 import xgboost as xgb
 
-from nfl import draws, export_web
+from nfl import draws, early, export_web
 from nfl.fourth import engine as fourth
 from nfl.wp import engine as wp
 
@@ -37,6 +38,7 @@ def test_packed_trees_give_the_same_answer():
 
 
 def test_the_app_has_the_shipped_models():
-    packed = export_web.pack([export_web.one_fit(wp.MODEL, fourth.MODEL)])
+    plays = json.loads(early.MODEL.read_text())
+    packed = export_web.pack([export_web.one_fit(wp.MODEL, fourth.MODEL, plays)])
     committed = (export_web.OUT / "model.bin.gz").read_bytes()
     assert gzip.decompress(packed) == gzip.decompress(committed), "run nfl.export_web"

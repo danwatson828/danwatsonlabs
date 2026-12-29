@@ -106,6 +106,9 @@
 .grip-flag > g {
   transform-origin: 50% 100%;
 }
+.grip.still {
+  cursor: default;
+}
 .grip:focus-visible .halo {
   stroke-opacity: 1;
 }

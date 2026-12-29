@@ -23,6 +23,8 @@ interface Props {
   value: Situation;
   onChange: (next: Situation) => void;
 }
+/** What the lit football means, when it isn't simply having the ball. */
+const HOLDS: Record<string, string> = { try: "Just scored", kickoff: "Kicking" };
 const QUARTERS = [1, 2, 3, 4] as const;
 
 /** A native select behind plain text, so it opens the phone's own picker. */
@@ -131,8 +133,8 @@ function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
       <button
         type="button"
         aria-pressed={hasBall}
-        aria-label={`${code} has the ball`}
-        title={hasBall ? undefined : `Click if ${code} has the ball`}
+        aria-label={`${code}: ${(HOLDS[String(s.moment)] ?? "Has the ball").toLowerCase()}`}
+        title={hasBall ? undefined : `Switch to ${code}`}
         onClick={() => onChange({ ...s, ball: side })}
         className="group flex h-11 flex-col items-center justify-center rounded-md px-3 transition active:scale-95"
       >
@@ -147,7 +149,7 @@ function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
           aria-hidden
           className={`text-xs leading-4 font-semibold ${hasBall ? "" : "invisible"}`}
         >
-          Has the ball
+          {HOLDS[String(s.moment)] ?? "Has the ball"}
         </span>
       </button>
       <button

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * Values fourth downs off the main thread. Each worker holds a share of the refits; the first also
+ * Values decisions off the main thread. Each worker holds a share of the refits; the first also
  * holds the shipped fit, a small file that arrives and answers well before the refits do.
  */
 import {
@@ -18,7 +18,7 @@ import {
 export type ToWorker =
   { type: "start"; worker: number; workers: number } | { type: "value"; id: number; state: Fourth };
 /** What each option can lead to, or null for a kick that isn't offered. */
-export type Endings = Record<Action, Next | null>;
+export type Endings = Partial<Record<Action, Next | null>>;
 export type FromWorker =
   | { type: "main"; id: number; answer: Answer; next: Endings }
   | { type: "draws"; id: number; worker: number; values: Values[] }

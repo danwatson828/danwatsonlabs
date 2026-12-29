@@ -7,26 +7,25 @@ import {
   label,
   moveBall,
   moveLine,
+  onDowns,
   other,
+  setMoment,
   spotText,
   yards,
   type Action,
+  type Moment,
   type Next,
   type Side,
   type Situation,
 } from "@dwl/gamecall-engine";
 import { colors } from "@/lib/league";
+import { FILL } from "@/lib/options";
 import { Football } from "./football";
 import { across, away, HEIGHT, patch, px, py, WIDTH, yardAt } from "@/lib/projection";
 
 const MIDDLE = 0.46; // how deep the ball sits
 /** Yards between the two labels, so they never touch. */
 const APART = 24;
-const COLOR: Record<Action, string> = {
-  go: "var(--option-go)",
-  field_goal: "var(--option-kick)",
-  punt: "var(--option-punt)",
-};
 
 function Turf() {
   return (
@@ -142,7 +141,7 @@ function Landing({ next, action }: { next: Next; action: Action }) {
           <polygon
             key={y}
             points={patch(109.5 - y, 110.5 - y)}
-            fill={COLOR[action]}
+            fill={FILL[action]}
             fillOpacity={0.12 + 0.68 * strength}
           />
         ) : null,
@@ -189,6 +188,15 @@ function Tags({ next, s }: { next: Next; s: Situation }) {
   );
 }
 
+const MOMENTS: [Moment, string][] = [
+  [1, "1st"],
+  [2, "2nd"],
+  [3, "3rd"],
+  [4, "4th"],
+  ["try", "After a TD"],
+  ["kickoff", "Kickoff"],
+];
+
 const STEP: Record<string, number> = {
   ArrowRight: 1,
   ArrowUp: 1,
@@ -211,7 +219,9 @@ export function Field({
   const drag = useRef<{ grip: "ball" | "line"; from: number; offset: number; moved: boolean }>(
     undefined,
   );
-  const ball = 110 - s.yardsToGoal;
+  const live = onDowns(s.moment);
+  // The two is run from the 2. Kickoffs leave from a team's own 35.
+  const ball = live ? 110 - s.yardsToGoal : s.moment === "try" ? 108 : 45;
   const first = ball + s.yardsToGo;
 
   function where(e: React.PointerEvent) {
@@ -224,7 +234,7 @@ export function Field({
     onChange(grip === "ball" ? moveBall(s, 110 - yard) : moveLine(s, yard - ball));
 
   function down(e: React.PointerEvent) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !live) return;
     const p = where(e);
     const onFlag = p.y < py(0.62) && Math.abs(p.x - px(first, 1)) < 90;
     const grip = onFlag ? "line" : "ball";
@@ -259,6 +269,19 @@ export function Field({
 
   return (
     <section aria-label="Field">
+      <div role="group" aria-label="What's next" className="flex rounded-lg bg-slot p-1">
+        {MOMENTS.map(([moment, text]) => (
+          <button
+            key={moment}
+            type="button"
+            aria-pressed={s.moment === moment}
+            onClick={() => onChange(setMoment(s, moment))}
+            className={`h-10 grow rounded-md px-1.5 font-display text-base font-semibold whitespace-nowrap transition active:scale-95 sm:text-lg ${s.moment === moment ? "bg-accent text-accent-foreground" : "text-ink hover:bg-slot-stripe"}`}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
       <svg
         ref={svg}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -266,7 +289,7 @@ export function Field({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={() => (drag.current = undefined)}
-        className="-mx-2 mt-2 block w-[calc(100%+1rem)] touch-pan-y overflow-visible select-none md:mx-0 md:w-full"
+        className="-mx-2 mt-6 block w-[calc(100%+1rem)] touch-pan-y overflow-visible select-none md:mx-0 md:w-full"
       >
         <Turf />
         <EndZone s={s} side={s.ball} from={0} />
@@ -282,64 +305,72 @@ export function Field({
           stroke="var(--scrimmage)"
           strokeWidth={6}
         />
-        <line
-          aria-hidden
-          x1={px(first, 0)}
-          y1={py(0)}
-          x2={px(first, 1)}
-          y2={py(1)}
-          stroke="var(--accent)"
-          strokeWidth={8}
-        />
+        {live && (
+          <line
+            aria-hidden
+            x1={px(first, 0)}
+            y1={py(0)}
+            x2={px(first, 1)}
+            y2={py(1)}
+            stroke="var(--accent)"
+            strokeWidth={8}
+          />
+        )}
         {next && <Tags next={next.next} s={s} />}
-        <g
-          role="slider"
-          tabIndex={0}
-          aria-label="First-down line"
-          aria-valuemin={fewestToGo(s.yardsToGoal)}
-          aria-valuemax={s.yardsToGoal}
-          aria-valuenow={s.yardsToGo}
-          aria-valuetext={`${yards(s.yardsToGo)} to go`}
-          onKeyDown={keys("line")}
-          transform={`translate(${px(first, 1)} ${py(1)})`}
-          className="grip grip-flag"
-        >
-          <g>
-            <rect
-              className="halo"
-              x={-43}
-              y={-52}
-              width={86}
-              height={48}
-              rx={12}
-              fill="none"
-              stroke="var(--ink)"
-              strokeWidth={5}
-              strokeOpacity={0}
-            />
-            <path d="M-36 -46h72v32h-26L0 0l-10 -14h-26z" fill="var(--accent)" />
-            <text
-              y={-21}
-              textAnchor="middle"
-              fontSize={29}
-              fill="var(--accent-text)"
-              className="font-display font-bold"
-            >
-              1st
-            </text>
+        {live && (
+          <g
+            role="slider"
+            tabIndex={0}
+            aria-label="First-down line"
+            aria-valuemin={fewestToGo(s.yardsToGoal)}
+            aria-valuemax={s.yardsToGoal}
+            aria-valuenow={s.yardsToGo}
+            aria-valuetext={`${yards(s.yardsToGo)} to go`}
+            onKeyDown={keys("line")}
+            transform={`translate(${px(first, 1)} ${py(1)})`}
+            className="grip grip-flag"
+          >
+            <g>
+              <rect
+                className="halo"
+                x={-43}
+                y={-52}
+                width={86}
+                height={48}
+                rx={12}
+                fill="none"
+                stroke="var(--ink)"
+                strokeWidth={5}
+                strokeOpacity={0}
+              />
+              <path d="M-36 -46h72v32h-26L0 0l-10 -14h-26z" fill="var(--accent)" />
+              <text
+                y={-21}
+                textAnchor="middle"
+                fontSize={29}
+                fill="var(--accent-text)"
+                className="font-display font-bold"
+              >
+                1st
+              </text>
+            </g>
           </g>
-        </g>
+        )}
         <g
-          role="slider"
-          tabIndex={0}
-          aria-label="Ball"
-          aria-valuemin={1}
-          aria-valuemax={99}
-          aria-valuenow={100 - s.yardsToGoal}
-          aria-valuetext={`${spotText(s)}, ${downText(s)}`}
-          onKeyDown={keys("ball")}
+          {...(live
+            ? {
+                role: "slider",
+                tabIndex: 0,
+                "aria-label": "Ball",
+                "aria-valuemin": 1,
+                "aria-valuemax": 99,
+                "aria-valuenow": 100 - s.yardsToGoal,
+                "aria-valuetext": `${spotText(s)}, ${downText(s)}`,
+                onKeyDown: keys("ball"),
+              }
+            : { "aria-hidden": true })}
           transform={`translate(${px(ball, MIDDLE)} ${py(MIDDLE)})`}
-          className="grip"
+          className={live ? "grip" : "grip still"}
         >
           <g>
             <circle r={40} fill="var(--bg)" fillOpacity={0.45} />
@@ -355,20 +386,28 @@ export function Field({
           </g>
         </g>
       </svg>
-      <div className="mt-3 flex items-center justify-between md:justify-center md:gap-10">
-        <Nudge
-          text={spotText(s)}
-          less="Move the ball back a yard"
-          more="Move the ball up a yard"
-          onStep={(by) => place("ball", ball + by)}
-        />
-        <Nudge
-          text={downText(s)}
-          less="One yard fewer to go"
-          more="One yard more to go"
-          onStep={(by) => place("line", first + by)}
-        />
-      </div>
+      {live ? (
+        <div className="mt-3 flex items-center justify-between md:justify-center md:gap-10">
+          <Nudge
+            text={spotText(s)}
+            less="Move the ball back a yard"
+            more="Move the ball up a yard"
+            onStep={(by) => place("ball", ball + by)}
+          />
+          <Nudge
+            text={downText(s)}
+            less="One yard fewer to go"
+            more="One yard more to go"
+            onStep={(by) => place("line", first + by)}
+          />
+        </div>
+      ) : (
+        <p className="mt-3 grid h-9 place-items-center text-center md:h-10">
+          {s.moment === "try"
+            ? "The touchdown's 6 points are already in the score."
+            : `${label(s, s.ball)} kicks off. Pick the kicking team on the scoreboard.`}
+        </p>
+      )}
     </section>
   );
 }

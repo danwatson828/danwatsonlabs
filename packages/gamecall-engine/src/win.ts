@@ -120,15 +120,33 @@ export function winModel(fit: Fit) {
 
   /** `s` just scored a touchdown (its six points are in) and takes the better of the two tries. */
   function touchdown(s: Side, seconds: number): number {
+    const { kick_one, go_two } = tries(s, seconds);
+    return Math.max(kick_one, go_two);
+  }
+
+  /** The two tries after a touchdown, each on its own. */
+  function tries(s: Side, seconds: number) {
     const [none, one, both] = [0, 1, 2].map((p) => thenKickOff(s, seconds, p)) as [
       number,
       number,
       number,
     ];
-    return Math.max(made * one + (1 - made) * none, two * both + (1 - two) * none);
+    return {
+      kick_one: made * one + (1 - made) * none,
+      go_two: two * both + (1 - two) * none,
+    };
   }
 
-  return { firstDownsAt, kickoff, touchdown };
+  /** The two kickoffs, for the team kicking. */
+  function kicks(s: Side, seconds: number) {
+    const them = flip(s);
+    return {
+      deep: 1 - average(them, seconds, fit.kickoffs.normal, false),
+      onside: 1 - average(them, seconds, fit.kickoffs.onside, false),
+    };
+  }
+
+  return { firstDownsAt, kickoff, touchdown, tries, kicks };
 }
 
 export type WinModel = ReturnType<typeof winModel>;

@@ -79,7 +79,7 @@ const spread = (a: Answer, noise: Partial<Record<keyof Values, number>>, shared 
   Array.from({ length: 50 }, (_, i) => {
     const t = (2 * i) / 49 - 1;
     const move = (k: keyof Values) =>
-      a.values[k] === null ? null : a.values[k] + shared * t + (noise[k] ?? 0) * t;
+      a.values[k] == null ? null : a.values[k] + shared * t + (noise[k] ?? 0) * t;
     return { go: move("go"), field_goal: move("field_goal"), punt: move("punt") };
   });
 

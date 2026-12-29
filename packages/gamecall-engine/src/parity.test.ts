@@ -28,6 +28,8 @@ const checks = JSON.parse(readFileSync(new URL("checks.json", DATA), "utf8")) as
   states: Row[];
   shipped: Python;
   draws: Record<string, Python>;
+  tries: [number, number][];
+  kickoffs: [number, number][];
 };
 const load = async (name: string) => {
   const file = readFileSync(new URL(name, DATA));
@@ -55,7 +57,7 @@ function compare(answer: ReturnType<typeof engine>, python: Python) {
   python.forEach((expected, i) => {
     const row = checks.states[i]!;
     const { values: v, success } = answer(state(row));
-    const got = [success.go, success.field_goal, v.go, v.field_goal, v.punt];
+    const got = [success.go, success.field_goal, v.go, v.field_goal, v.punt].map((x) => x ?? null);
     got.forEach((x, j) => {
       const gap =
         x === null || expected[j] === null ? Number(x !== expected[j]) : Math.abs(x - expected[j]!);
@@ -118,4 +120,20 @@ it("gives every option endings that add up to 1 and agree with its success rate"
       .reduce((a, r) => a + r.chance, 0);
     expect(kept).toBeCloseTo(success.go!, 6);
   }
+});
+
+it("matches Python on tries after a touchdown and on kickoffs", async () => {
+  const [shipped] = await load("model.bin.gz");
+  const answer = engine(shipped!);
+  const far: unknown[] = [];
+  const near = (x: number | null | undefined, y: number) => Math.abs((x ?? 9) - y) <= TOLERANCE;
+  checks.tries.forEach(([one, two], i) => {
+    const s = state(checks.states[i]!);
+    const t = answer({ ...s, moment: "try" }).values;
+    const k = answer({ ...s, moment: "kickoff" }).values;
+    const [deep, onside] = checks.kickoffs[i]!;
+    if (!near(t.kick_one, one) || !near(t.go_two, two)) far.push({ s, t, one, two });
+    if (!near(k.deep, deep) || !near(k.onside, onside)) far.push({ s, k, deep, onside });
+  });
+  expect(far.slice(0, 3)).toEqual([]);
 });

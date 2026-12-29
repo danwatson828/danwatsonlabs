@@ -1,6 +1,7 @@
 export { gunzip, readFits, type Fit } from "./fit";
 export {
   ACTIONS,
+  choices,
   endings,
   engine,
   KICK_YARDS,
@@ -8,6 +9,7 @@ export {
   type Action,
   type Answer,
   type Fourth,
+  type Moment,
   type Next,
   type Result,
   type Roof,

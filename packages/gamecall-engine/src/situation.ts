@@ -1,11 +1,12 @@
 /** What the reader sets, whether it can happen, and how to say it. */
-import type { Fourth, Roof } from "./fourth";
+import type { Fourth, Moment, Roof } from "./fourth";
 import { pregame, team, type League, type TeamSeason } from "./teams";
 
 export type Side = "home" | "away";
 export const other = (side: Side): Side => (side === "home" ? "away" : "home");
 
 export interface Situation {
+  moment: Moment;
   team: Record<Side, TeamSeason>;
   score: Record<Side, number>;
   timeouts: Record<Side, number>;
@@ -25,6 +26,7 @@ export interface Situation {
 }
 
 export const DEFAULT: Situation = {
+  moment: 4,
   team: { home: { code: "KC", year: 2026 }, away: { code: "BUF", year: 2026 } },
   score: { home: 20, away: 20 },
   timeouts: { home: 3, away: 3 },
@@ -48,6 +50,15 @@ const FARTHEST_LINE = 89;
 
 export const fewestToGo = (yardsToGoal: number) => Math.max(1, yardsToGoal - FARTHEST_LINE);
 const within = (x: number, low: number, high: number) => Math.min(Math.max(x, low), high);
+
+/** Whether the ball can be put anywhere. A try and a kickoff have their own spots. */
+export const onDowns = (m: Moment): m is 1 | 2 | 3 | 4 => typeof m === "number";
+
+/** A new series starts with ten to go, or the goal line if that's closer. */
+export function setMoment(s: Situation, moment: Moment): Situation {
+  if (moment !== 1 || s.moment === 1) return { ...s, moment };
+  return moveLine({ ...s, moment }, 10);
+}
 
 /** Moves the ball and keeps the distance, unless the goal line is in the way. */
 export function moveBall(s: Situation, to: number): Situation {
@@ -123,18 +134,32 @@ export function problems(s: Situation): string[] {
   else if (clock > QUARTER) why.push("A quarter is only 15 minutes long.");
   else if (clock === 0)
     why.push("At 0:00 the quarter is over, so there's no play left to call. Try 0:01 or more.");
-  else if (clock === QUARTER && (s.quarter === 1 || s.quarter === 3))
-    why.push("A half opens with a kickoff and three downs, so it can't be fourth down at 15:00.");
+  else if (
+    clock === QUARTER &&
+    (s.quarter === 1 || s.quarter === 3) &&
+    s.moment !== 1 &&
+    s.moment !== "kickoff"
+  )
+    why.push(
+      `A half opens with a kickoff, so it can't be ${onDowns(s.moment) ? `${ORDINAL[s.moment - 1]} down` : "after a touchdown"} at 15:00.`,
+    );
 
-  if (!whole(s.yardsToGoal, 1, 99)) why.push("The ball has to be between the two goal lines.");
-  else if (!whole(s.yardsToGo, 1, 99)) why.push("Fourth down needs at least 1 yard to go.");
+  if (s.moment === "try" && s.score[s.ball] < 6)
+    why.push(
+      `${label(s, s.ball)} just scored a touchdown, so its score includes those 6 points. Make it 6 or more.`,
+    );
+  if (!onDowns(s.moment)) {
+    // The ball is spotted by rule.
+  } else if (!whole(s.yardsToGoal, 1, 99))
+    why.push("The ball has to be between the two goal lines.");
+  else if (!whole(s.yardsToGo, 1, 99)) why.push("There has to be at least 1 yard to go.");
   else if (s.yardsToGo > s.yardsToGoal)
     why.push(
-      `It can't be 4th and ${s.yardsToGo} here: the goal line is only ${yards(s.yardsToGoal)} away. Use ${yards(s.yardsToGoal)} to go or fewer.`,
+      `It can't be ${ORDINAL[s.moment - 1]} and ${s.yardsToGo} here: the goal line is only ${yards(s.yardsToGoal)} away. Use ${yards(s.yardsToGoal)} to go or fewer.`,
     );
   else if (s.yardsToGo < fewestToGo(s.yardsToGoal))
     why.push(
-      `It can't be 4th and ${s.yardsToGo} this far back. A first down needs ten yards, so the line to gain is never inside a team's own 11. Use ${fewestToGo(s.yardsToGoal)} yards to go or more.`,
+      `It can't be ${ORDINAL[s.moment - 1]} and ${s.yardsToGo} this far back. A first down needs ten yards, so the line to gain is never inside a team's own 11. Use ${fewestToGo(s.yardsToGoal)} yards to go or more.`,
     );
   if (!whole(s.timeouts.home, 0, 3) || !whole(s.timeouts.away, 0, 3))
     why.push("Each team has 0 to 3 timeouts.");
@@ -159,6 +184,7 @@ export function toFourth(s: Situation, league: League): Fourth {
   const { spread, total } = line(s, league);
   const home = s.ball === "home";
   return {
+    moment: s.moment,
     quarter: s.quarter,
     secondsLeft: s.minutes * 60 + s.seconds + (s.quarter % 2 ? QUARTER : 0),
     scoreDiff: margin(s),
@@ -186,8 +212,13 @@ export function spotText(s: Situation, yardsToGoal = s.yardsToGoal): string {
     : `${label(s, other(s.ball))} ${yardsToGoal}`;
 }
 
-export const downText = (s: Pick<Situation, "yardsToGo" | "yardsToGoal">) =>
-  `4th and ${s.yardsToGo === s.yardsToGoal ? "goal" : s.yardsToGo}`;
+const ORDINAL = ["1st", "2nd", "3rd", "4th"];
+
+export function downText(s: Pick<Situation, "moment" | "yardsToGo" | "yardsToGoal">): string {
+  if (s.moment === "try") return "after a touchdown";
+  if (s.moment === "kickoff") return "kicking off";
+  return `${ORDINAL[s.moment - 1]} and ${s.yardsToGo === s.yardsToGoal ? "goal" : s.yardsToGo}`;
+}
 
 export const clockText = (s: Pick<Situation, "minutes" | "seconds">) =>
   `${s.minutes}:${String(s.seconds).padStart(2, "0")}`;
@@ -197,5 +228,6 @@ export function situationText(s: Situation): string {
   const [us, them] = [s.score[s.ball], s.score[other(s.ball)]];
   const score = by === 0 ? `tied ${us}–${them}` : `${by > 0 ? "up" : "down"} ${us}–${them}`;
   const spot = spotText(s);
-  return `${label(s, s.ball)} ${score}, ${downText(s)} at ${spot === "midfield" ? spot : `the ${spot}`}, ${clockText(s)} left in the ${["1st", "2nd", "3rd", "4th"][s.quarter - 1]}`;
+  const where = onDowns(s.moment) ? ` at ${spot === "midfield" ? spot : `the ${spot}`}` : "";
+  return `${label(s, s.ball)} ${score}, ${downText(s)}${where}, ${clockText(s)} left in the ${ORDINAL[s.quarter - 1]}`;
 }

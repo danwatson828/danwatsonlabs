@@ -17,7 +17,21 @@ export interface Trees {
   leaf: Float64Array; // 16 leaves a tree
 }
 
+/** Runs (0) and passes (1) on first to third down. Built by pipelines/nfl/early.py. */
+export interface Early {
+  /** By call, down, distance and zone: shares of 10,000 for lost, touchdown, incomplete, flag,
+   * then each size of gain. */
+  chance: number[][][][][];
+  gain: number[];
+  flag: number;
+  lost: number[];
+  returned: number[];
+  seconds: number[][];
+  passes: number[][][];
+}
+
 export interface Fit {
+  early: Early;
   first_down: { additive: number[]; baseline: number[]; early: number; trees: Trees };
   kickoffs: { normal: Kicks; onside: Kicks; free_kick: Kicks; onside_rate: number[][] };
   drives: {
