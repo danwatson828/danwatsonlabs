@@ -29,7 +29,7 @@ def main(step: str) -> None:
     elif step == "grade":
         from nfl.coaches import report
 
-        report.main(load_plays(RAW))
+        report.main(load_plays(RAW), DRAWS)
     else:
         raise SystemExit(__doc__)
 

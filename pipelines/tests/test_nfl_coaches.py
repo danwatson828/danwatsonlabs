@@ -135,3 +135,10 @@ def test_a_past_season_uses_the_seasons_nearest_to_it():
     assert sorted(nearest(seasons, 2010)[:4]) == [2009, 2010, 2011, 2012]
     assert sorted(nearest(seasons, 1999)[:4]) == [1999, 2000, 2001, 2002]
     assert sorted(nearest(seasons)[:4]) == [2022, 2023, 2024, 2025]
+
+
+def test_the_average_decision_scores_zero_in_every_season():
+    """Methodology section 7: average is zero by construction."""
+    over, group = np.array([1.0, 3.0, -2.0, np.nan]), np.array([0, 0, 1, 1])
+    assert scoring.centred(over, group).tolist()[:3] == [-1.0, 1.0, 0.0]
+    assert np.isnan(scoring.centred(over, group)[3])  # a refit that saw the game stays blank
