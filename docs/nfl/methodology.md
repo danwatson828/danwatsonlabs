@@ -259,7 +259,7 @@ All of it becomes the public **"How good is this model?"** page, generated from 
 
 ## 7. Coach grading
 
-Every graded decision uses models that **didn't train on that game.** For the main value, games are split into five groups and each is valued by models fitted on the other four. For ranges, each game uses only the bootstrap draws that happened to leave it out, about 37% of them, or some 73 of 200.
+Every graded decision uses models that **didn't train on that game.** For the main value, games are split into five groups and each is valued by models fitted on the other four. For ranges, each game uses only the bootstrap draws that happened to leave it out, about 37% of them. The grades use 100 draws, so about 37 a game: close to the 39 the ranges were tested with. 200 would take over twice as long to value.
 
 ### Three scores
 
@@ -303,6 +303,7 @@ This is decided before looking at any coach's name. **The exact rules, committed
 - A season counts in the test with at least 50 fourth downs, 15 tries, or 100 of both.
 - A score repeats if the 90% range of its correlation between one season and the next, from resampling coaches, is above zero.
 - Careers are compared per 160 decisions, about a season's worth, so a long career doesn't win by being long. Seasons are compared by their total.
+- Each season's average decision scores exactly zero. **Added after a first look at the numbers:** the model of usual choices can't see everything a coach can, so the average coach came out about 3 points a season ahead. Taking each season's average off fixes that. It was found from the league total, not from any coach's rank.
 - Skill variance is what consecutive seasons share (their covariance). Noise variance comes from how a coach's games differ within a season.
 
 ### How much depends on small go edges

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { between, record, share, signed, span, wins } from "@/lib/coach-text";
 import type { Board as Data, Career, Grade, Season, TeamGrade } from "@/lib/coaches";
+import { useFile } from "@/lib/use-file";
 import { Pick } from "./pick";
 import { RangeBar } from "./range-bar";
 
@@ -41,25 +42,6 @@ const seasons = (list: Season[]): Row[] =>
   })); // prettier-ignore
 const teams = (list: TeamGrade[]): Row[] =>
   list.map((t) => ({ ...t, key: t.team, name: t.team, about: "All coaches since 1999" }));
-
-/** A file fetched once, when it's first needed. */
-function useFile<T>(path: string | null): T | "failed" | undefined {
-  const [files, set] = useState<Record<string, T | "failed">>({});
-  const missing = path && !(path in files) ? path : null;
-  useEffect(() => {
-    if (!missing) return;
-    const load = async (): Promise<T | "failed"> => {
-      try {
-        const answer = await fetch(missing);
-        return answer.ok ? ((await answer.json()) as T) : "failed";
-      } catch {
-        return "failed";
-      }
-    };
-    void load().then((body) => set((was) => ({ ...was, [missing]: body })));
-  }, [missing]);
-  return path ? files[path] : undefined;
-}
 
 function Value({ row, sort, max }: { row: Row; sort: Sort; max: number }) {
   if (sort === "score")
