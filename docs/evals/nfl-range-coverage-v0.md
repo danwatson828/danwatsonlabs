@@ -44,16 +44,19 @@ With this few situations, the bold ones could be at target or several points und
 
 **The worst are late in one-score games.** The largest between two options: down 2 at the opponent's 24 with 54 seconds left, kicking is worth 65 points more than punting. The model says 48.
 
-The same mistakes show up in real games. From first downs through 2023, before the engine's rule for running out the clock:
+**Real games confirm only some of this.** Here is the engine as the app runs it. Real games are from 2010 to 2023, each scored by a model fitted on earlier seasons:
 
-| Team with the ball | Time left      | Too low, simulated | Too low, real games |
-| ------------------ | -------------- | -----------------: | ------------------: |
-| Down 6             | 2 to 5 minutes |         7.2 points |          5.6 (±3.1) |
-| Down 6             | 30 to 120 sec  |                8.6 |          6.8 (±3.6) |
-| Up 1               | 30 to 120 sec  |                7.1 |         12.3 (±2.0) |
-| Up 2               | 30 to 120 sec  |                3.8 |                 6.1 |
+| Team with the ball | Time left      | Off by, simulated | Off by, real games (90% range) |
+| ------------------ | -------------- | ----------------: | -----------------------------: |
+| Down 6             | 2 to 5 minutes |              −8.3 |           −6.7 (−13.0 to −0.5) |
+| Down 6             | 30 to 120 sec  |              −9.4 |           −3.9 (−11.5 to +3.1) |
+| Down 5             | 2 to 5 minutes |              −6.3 |           −2.4 (−10.1 to +4.6) |
+| Down 1             | 2 to 5 minutes |              +5.1 |            −2.8 (−9.7 to +4.6) |
+| Up 1               | 30 to 120 sec  |              −6.5 |           +0.3 (−9.5 to +13.3) |
 
-A smooth curve through the score can't show that down 6 is far better than down 7, or that a one-point lead late is nearly a win. **The real fix is to refit the win probability model with finer scores late.** That changes an accepted model, so it's a separate decision. It would also let late ranges shrink.
+Below zero means the model says too little. Only the first row is clear in real games. An earlier version of this note showed up 1 as 12 points too low in real games. That was measured before the engine's rule for running out the clock, which fixes it.
+
+**We tried to fix the model itself.** It worked in simulation but didn't show a gain on real games, so the model that ships is unchanged: [late scores](nfl-late-scores-v0.md).
 
 ## The correction
 
