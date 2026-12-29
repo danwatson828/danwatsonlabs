@@ -1,6 +1,6 @@
 # PRD: Gamecall, an NFL decision tool
 
-**Status:** Plan confirmed, no code yet · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Status:** Steps 1 to 3 built; step 4 (preview) built, not live yet · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
@@ -146,7 +146,7 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 14. Train through 2021, tune on 2022–23, test on 2024–25. The 2026 season stays sealed until it ends.
 15. Overtime ties count as half a win.
 16. No weather in v1: temperature and wind are missing for a fifth or more of plays in every season sampled, and for most of 2022 and 2026.
-17. Models are fitted in Python and exported as compact files. Whether they run in the browser or on the server is decided by an ADR in step 4 below.
+17. Models are fitted in Python and exported as compact files. Whether they run in the browser or on the server was decided in step 4: [the browser](../adr/018-gamecall-runs-in-the-browser.md).
 18. The success-measure thresholds above are starting targets.
 
 ## Build order

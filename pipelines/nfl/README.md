@@ -99,6 +99,17 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 - Field goals over 70 yards aren't legal here. A state that makes no sense raises `UnknownState`.
 - Known weak spot: conversions ran 3.1 points above predictions in 2024–25.
 
+## Refits and the app's files
+
+`draws.py` refits both sets of models on 50 resampled sets of games, for ranges. `export_web.py` packs the shipped fit and the refits into `data/nfl/gamecall/`, which `apps/gamecall` downloads. Why the app runs in the browser: [ADR-018](../../docs/adr/018-gamecall-runs-in-the-browser.md).
+
+| Command                            | What it does                                                                                  |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
+| `uv run python -m nfl.export_web`  | Packs them, and writes this engine's answers to 400 fourth downs for the app's engine to match |
+
+**After changing or refitting a model, run both,** then `pnpm --filter @dwl/gamecall-engine test`. A test here fails if the packed fit is out of date.
+
 ## Source, license and credit
 
 Data: [nflverse-data](https://github.com/nflverse/nflverse-data), `pbp` and `schedules` releases, built with [nflfastR](https://github.com/nflverse/nflfastR). The repository is marked CC BY 4.0, so keep this credit wherever the table is used. The underlying NFL data belongs to its owners and is governed by their terms. No play descriptions or full play rows are stored in this repo.

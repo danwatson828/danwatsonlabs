@@ -25,6 +25,9 @@ __pycache__/
 # copied from data/gameto11 at dev and build time
 apps/gameto11/public/data/
 
+# copied from data/nfl/gamecall at dev and build time
+apps/gamecall/public/data/
+
 # misc
 .DS_Store
 *.log
