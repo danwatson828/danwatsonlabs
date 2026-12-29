@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   lateWarning,
+  marginFor,
   summarize,
   toFourth,
   type Answer,
@@ -61,10 +62,11 @@ export function useAnswer(situation: Situation | null) {
     const show = (draws: Values[] | null) => {
       const q = open.current;
       if (!q?.main) return;
-      const warning = lateWarning(toFourth(q.situation, league));
+      const state = toFourth(q.situation, league);
+      const warning = lateWarning(state);
       setShown({
         situation: q.situation,
-        summary: summarize(q.main.answer, draws, warning !== null),
+        summary: summarize(q.main.answer, draws, marginFor(state), warning !== null),
         warning,
         next: q.main.next,
       });

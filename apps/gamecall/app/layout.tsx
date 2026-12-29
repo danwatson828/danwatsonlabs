@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <h1 className="text-pretty">Explore the best call for any situation</h1>
           </div>
           <span className="max-w-24 shrink-0 self-start text-right text-xs text-muted-foreground md:max-w-none md:self-center md:text-sm">
-            Preview, not yet calibrated
+            Preview
           </span>
         </header>
         <main

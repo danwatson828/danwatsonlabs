@@ -5,11 +5,11 @@ const LIMITS: [string, string][] = [
   ],
   [
     "The extra point, two-point and onside rates are league averages.",
-    "Onside kicks have few tries under today's rules, so treat that one loosely.",
+    "Onside kicks have few tries under today's rules, so treat that one loosely. Kickoff choices aren't labeled clear or close, because we haven't tested them.",
   ],
   [
-    "The curves are a first version.",
-    "We haven't checked that they're wide enough, and they may be too narrow.",
+    "Few late calls come out clear.",
+    "We tested the ranges on simulated seasons where the true odds are known. The model's mistakes were biggest in one-score games with under five minutes left, so its ranges are much wider there.",
   ],
   [
     "Going for it is probably a little better than shown.",
