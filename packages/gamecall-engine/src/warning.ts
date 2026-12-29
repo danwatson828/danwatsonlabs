@@ -16,11 +16,14 @@ export interface Warning {
   reasons: string[];
 }
 
+const GIVES: Record<string, string> = { 4: "a punt", kickoff: "kicking deep" };
+
 export function lateWarning(s: Fourth): Warning | null {
   if (s.quarter !== 4 || s.secondsLeft > LATE || Math.abs(s.scoreDiff) > ONE_SCORE) return null;
   const reasons = [
     s.scoreDiff < 0
-      ? "The model probably gives a trailing team too much hope after it gives up the ball, most of all with timeouts left. That makes a punt look better than it is."
+      ? "The model probably gives a trailing team too much hope after it gives up the ball, most of all with timeouts left. That makes " +
+        `${GIVES[String(s.moment ?? 4)] ?? "giving the ball up"} look better than it is.`
       : "The model is probably too kind to a team that trails late without the ball, so a lead can be safer than it looks here.",
   ];
   if (s.secondsLeft <= LAST_SNAPS)

@@ -3,21 +3,51 @@
  * pipelines/nfl/fourth for regulation under the current regular season's rules.
  */
 import { at, below, clamp, expit, reader, sum } from "./curve";
+import { earlyDowns, endingsOf, passShare, type Call, type Down, type LastDown } from "./early";
 import { flip, type Side } from "./first-down";
 import type { Fit } from "./fit";
 import { SEASON, winModel } from "./win";
 
 export type Roof = "outdoors" | "dome" | "closed" | "open";
-export type Action = "go" | "field_goal" | "punt";
-export const ACTIONS: readonly Action[] = ["go", "field_goal", "punt"];
+/** What's about to happen: a down, the try after a touchdown, or a kickoff. */
+export type Moment = 1 | 2 | 3 | 4 | "try" | "kickoff";
+export type Action =
+  "run" | "pass" | "go" | "field_goal" | "punt" | "kick_one" | "go_two" | "deep" | "onside";
+export const ACTIONS: readonly Action[] = [
+  "run",
+  "pass",
+  "go",
+  "field_goal",
+  "punt",
+  "kick_one",
+  "go_two",
+  "deep",
+  "onside",
+];
+/** Before fourth down, a kick is only worth showing when the half is about to end. */
+const RUSHED = 60;
+const EARLY: Action[] = ["run", "pass", "field_goal"];
+/** The choices at each moment, in the order they're shown. */
+export const choices = (m: Moment): Action[] =>
+  m === "try"
+    ? ["kick_one", "go_two"]
+    : m === "kickoff"
+      ? ["deep", "onside"]
+      : m === 4
+        ? ["go", "field_goal", "punt"]
+        : EARLY;
 
-/** A fourth down, from the side of the team with the ball. */
+/** A decision, from the side of the team making it. On a kickoff that's the team kicking. */
 export interface Fourth {
+  /** Fourth down unless it says otherwise. */
+  moment?: Moment;
   quarter: 1 | 2 | 3 | 4;
   /** Left in the half, not the quarter. */
   secondsLeft: number;
   scoreDiff: number;
   favoredBy: number;
+  /** Points expected in the game, both teams together. */
+  total: number;
   yardsToGoal: number;
   yardsToGo: number;
   roof: Roof;
@@ -28,21 +58,27 @@ export interface Fourth {
   receivesSecondHalf: boolean | null;
 }
 
-/** By action: chance of winning, or null where the kick isn't offered. */
-export type Values = Record<Action, number | null>;
+/** By action: chance of winning. Null where the kick is too long, missing if it isn't a choice. */
+export type Values = Partial<Record<Action, number | null>>;
 export interface Answer {
   values: Values;
   /** The chance of a conversion or a made kick. A punt has no such number. */
   success: Values;
+  /** How often teams make this call here, where that's known. */
+  usual?: Values;
 }
 
-/** Points expected in the game. The preview doesn't ask, so every game is an ordinary one. */
-const TOTAL = 44;
 export const KICK_YARDS = 18;
 export const LONGEST_KICK = 70;
 
-type Result =
-  "first_down" | "turnover" | "touchdown" | "return_touchdown" | "field_goal" | "safety";
+export type Result =
+  | "next_down"
+  | "first_down"
+  | "turnover"
+  | "touchdown"
+  | "return_touchdown"
+  | "field_goal"
+  | "safety";
 interface Outcome {
   result: Result;
   chance: number;
@@ -95,7 +131,7 @@ function convertModel(weights: readonly number[]) {
         at(ROOM, room, beyond) +
         (beyond >= 1 ? anyRoom : 0) +
         (spread * s.favoredBy) / 10 +
-        (total * TOTAL) / 10 +
+        (total * s.total) / 10 +
         one +
         fourth +
         (mustScore ? desperate + desperateFourth : 0) +
@@ -330,23 +366,62 @@ function puntOutcomes(fit: Fit["punt"], s: Fourth): Outcome[] {
 
 // --- All together --------------------------------------------------------------------------------
 
-/** One fit, ready to value fourth downs. */
+/** The chance the kicking team gets an onside kick back. */
+const recovered = (fit: Fit) => {
+  const { result, chance } = fit.kickoffs.onside;
+  return sum(chance.filter((_, i) => result[i] === 1 || result[i] === 3)) / sum(chance);
+};
+
+/** The fourth-down models, cut down to what the end of a series needs. */
+function lastDown(
+  fit: Fit,
+  converts: (s: Fourth) => number,
+  makes: (s: Fourth) => number | null,
+  from: Fourth,
+): LastDown {
+  const as = (d: Down): Fourth => ({
+    ...from,
+    secondsLeft: d.seconds,
+    yardsToGo: d.yardsToGo,
+    yardsToGoal: d.yardsToGoal,
+    timeouts: d.timeouts,
+    opponentTimeouts: d.opponentTimeouts,
+  });
+  return {
+    converts: (d) => converts(as(d)),
+    makes: (d) => makes(as(d)),
+    pace: (d) => pace(as(d)),
+    puntsTo: (yardsToGoal) => {
+      const kept = puntOutcomes(fit.punt, as({ ...from, down: 4, seconds: 0, yardsToGoal })).filter(
+        (o) => o.result === "turnover",
+      );
+      return sum(kept.map((o) => o.chance * o.spot!)) / sum(kept.map((o) => o.chance));
+    },
+  };
+}
+
+/** One fit, ready to value decisions. */
 export function engine(fit: Fit) {
   const go = goModel(fit.go);
   const fieldGoal = fieldGoalModel(fit.field_goal);
 
-  return function answer(s: Fourth): Answer {
+  /** The side of the team deciding, without the clock or the spot. */
+  const sideOf = (s: Fourth): Side => ({
+    firstHalf: s.quarter <= 2,
+    diff: s.scoreDiff,
+    favored: s.favoredBy,
+    home: s.home,
+    timeouts: s.timeouts,
+    opponentTimeouts: s.opponentTimeouts,
+    secondHalfBall: s.quarter <= 2 && s.receivesSecondHalf ? 1 : 0,
+  });
+  const downsFrom = (s: Fourth, win = winModel(fit)) =>
+    earlyDowns(fit, win, sideOf(s), lastDown(fit, go.success, fieldGoal.success, s));
+
+  function answer(s: Fourth): Answer {
     const win = winModel(fit);
-    const firstHalf = s.quarter <= 2;
-    const mine: Side = {
-      firstHalf,
-      diff: s.scoreDiff,
-      favored: s.favoredBy,
-      home: s.home,
-      timeouts: s.timeouts,
-      opponentTimeouts: s.opponentTimeouts,
-      secondHalfBall: firstHalf && s.receivesSecondHalf ? 1 : 0,
-    };
+    const moment = s.moment ?? 4;
+    const mine = sideOf(s);
     const theirs = flip(mine);
 
     function worth(outcomes: Outcome[]): number {
@@ -390,7 +465,40 @@ export function engine(fit: Fit) {
       return total;
     }
 
+    if (moment === "try")
+      return {
+        values: win.tries(mine, s.secondsLeft),
+        success: { kick_one: fit.extra_point, go_two: fit.two_point },
+      };
+    if (moment === "kickoff")
+      return {
+        values: win.kicks(mine, s.secondsLeft),
+        success: { deep: null, onside: recovered(fit) },
+      };
+
     const kick = fieldGoal.success(s);
+    if (moment !== 4) {
+      const downs = downsFrom(s, win);
+      const here = { ...s, down: moment, seconds: s.secondsLeft };
+      const passes = passShare(fit.early, pace(s), moment, s.yardsToGo);
+      const gets = (call: Call) =>
+        sum(
+          endingsOf(fit.early, call, here).map((e) =>
+            e.result === "first_down" || e.result === "touchdown" ? e.chance : 0,
+          ),
+        );
+      return {
+        values: {
+          run: downs.worth(here, 0),
+          pass: downs.worth(here, 1),
+          ...(kick !== null && s.secondsLeft <= RUSHED
+            ? { field_goal: worth(fieldGoal.outcomes(s)) }
+            : {}),
+        },
+        success: { run: gets(0), pass: gets(1), field_goal: kick },
+        usual: { run: 1 - passes, pass: passes },
+      };
+    }
     return {
       values: {
         go: worth(go.outcomes(s)),
@@ -399,5 +507,68 @@ export function engine(fit: Fit) {
       },
       success: { go: go.success(s), field_goal: kick, punt: null },
     };
+  }
+
+  /** The short version of fourth down that a series ends with, for checking it. */
+  const shortFourth = (s: Fourth) => downsFrom(s).fourth({ ...s, down: 4, seconds: s.secondsLeft });
+  return Object.assign(answer, { lastDown: shortFourth });
+}
+
+// --- What happens next ---------------------------------------------------------------------------
+
+/** One option's possible endings: how likely each is, and where the ball could be. */
+export interface Next {
+  results: { result: Result; chance: number }[];
+  /** By yard line, counted in yards from the goal the deciding team is attacking. */
+  spots: { yardsToGoal: number; ours: boolean; chance: number }[];
+}
+
+/** Every option's endings under one fit. Null for a kick that isn't offered. */
+export function endings(fit: Fit) {
+  const go = goModel(fit.go);
+  const fieldGoal = fieldGoalModel(fit.field_goal);
+
+  function next(outcomes: Outcome[]): Next | null {
+    if (!outcomes.length) return null;
+    const results = new Map<Result, number>();
+    const spots = new Map<string, Next["spots"][number]>();
+    for (const { result, chance, spot } of outcomes) {
+      if (chance <= 0) continue;
+      results.set(result, (results.get(result) ?? 0) + chance);
+      if (spot === undefined) continue;
+      const ours = result === "first_down" || result === "next_down";
+      const yardsToGoal = clamp(Math.round(ours ? spot : 100 - spot), 1, 99);
+      const at = `${ours}${yardsToGoal}`;
+      const seen = spots.get(at);
+      if (seen) seen.chance += chance;
+      else spots.set(at, { yardsToGoal, ours, chance });
+    }
+    return {
+      results: [...results].map(([result, chance]) => ({ result, chance })),
+      spots: [...spots.values()],
+    };
+  }
+  /** Where the ball is after a try or a kickoff says little, so those have no endings. */
+  return (s: Fourth): Partial<Record<Action, Next | null>> => {
+    const moment = s.moment ?? 4;
+    if (moment === "try" || moment === "kickoff") return {};
+    const field_goal = next(fieldGoal.outcomes(s));
+    if (moment === 4)
+      return { go: next(go.outcomes(s)), field_goal, punt: next(puntOutcomes(fit.punt, s)) };
+    const [run, pass] = ([0, 1] as const).map((call) =>
+      next(
+        endingsOf(fit.early, call, { ...s, down: moment, seconds: s.secondsLeft }).map(
+          ({ result, chance, spot }): Outcome => ({
+            result,
+            chance,
+            seconds: 0,
+            ...(result === "first_down" || result === "next_down" || result === "turnover"
+              ? { spot }
+              : {}),
+          }),
+        ),
+      ),
+    );
+    return { run: run!, pass: pass!, field_goal };
   };
 }

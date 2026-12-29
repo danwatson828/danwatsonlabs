@@ -1,13 +1,138 @@
 @import "@dwl/ui/globals.css";
+@import "@dwl/ui/theme-gamecall.css";
 
-/* A native range input, big enough for a thumb. */
-@utility dial-range {
-  @apply h-11 w-full min-w-0 cursor-pointer;
-  accent-color: var(--accent);
+/* Colors come from theme-gamecall.css. This file sets type and shape. */
+@theme inline {
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
+  --color-panel: var(--panel);
+  --color-chalk: var(--chalk);
+}
+
+@theme {
+  --text-score: clamp(2.75rem, 1.9rem + 4vw, 4.5rem);
+  --text-score--line-height: 0.95;
+  --text-clock: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --text-clock--line-height: 1;
+  --text-verdict: clamp(2.125rem, 1.7rem + 2vw, 3.25rem);
+  --text-verdict--line-height: 1;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.2;
+}
+
+@layer base {
+  body {
+    background: radial-gradient(110% 32rem at 50% -4rem, var(--glow), transparent) no-repeat
+      var(--bg);
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* A small button for one step up or down. */
+@utility nudge {
+  @apply grid size-9 shrink-0 md:size-10 place-items-center rounded-md bg-slot font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95 disabled:opacity-35;
+}
+
+/* A number you type into. It has to look like a box, or nobody tries. */
+@utility type-box {
+  @apply rounded-lg border-2 border-chalk/45 bg-black/30 py-1 text-center font-display tabular-nums transition-colors hover:border-chalk focus:border-accent focus:bg-black/45;
+}
+
+/* A block in a team's color, set by --team and --trim. */
+@utility team-block {
+  background: linear-gradient(170deg, rgb(255 255 255 / 0.1), transparent 45%) var(--team);
+  box-shadow: inset 0 -5px 0 var(--trim);
+  color: var(--chalk);
+}
+
+/* The game timeline: a native range input, so keys and screen readers work. */
+@utility timeline {
+  @apply relative z-10 h-9 w-full appearance-none bg-transparent;
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) var(--played),
+      var(--slot-stripe) var(--played)
+    );
+  }
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) var(--played),
+      var(--slot-stripe) var(--played)
+    );
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 5px solid var(--accent);
+    background: var(--bg);
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 5px solid var(--accent);
+    background: var(--bg);
+  }
+}
+
+/* What you can drag on the field is drawn larger on a phone, where the field is small. */
+.grip {
+  outline: none;
+  cursor: grab;
+}
+.grip > g,
+.tag {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: scale 150ms ease-out;
+}
+.grip-flag > g {
+  transform-origin: 50% 100%;
+}
+.grip.still {
+  cursor: default;
+}
+.grip:focus-visible .halo {
+  stroke-opacity: 1;
+}
+@media (max-width: 40rem) {
+  .grip > g,
+  .tag {
+    scale: 1.7;
+  }
+}
+
+.fade-in {
+  animation: fade-in 220ms ease-out both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }

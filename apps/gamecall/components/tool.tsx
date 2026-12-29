@@ -1,74 +1,98 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { DEFAULT, problems, situationText } from "@dwl/gamecall-engine";
+import { useEffect, useMemo, useState } from "react";
+import { DEFAULT, problems, situationText, type Action } from "@dwl/gamecall-engine";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
-import { Inputs } from "./inputs";
+import { Conditions, Matchup } from "./conditions";
+import { Field } from "./field";
+import { Scoreboard } from "./scoreboard";
+
+/** The text once it has stopped changing, so a drag isn't read out yard by yard. */
+function useSettled(text: string) {
+  const [settled, setSettled] = useState(text);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(text), 700);
+    return () => clearTimeout(timer);
+  }, [text]);
+  return settled;
+}
 
 export function Tool() {
   const [situation, setSituation] = useState(DEFAULT);
+  const [picked, setPicked] = useState<Action | null>(null);
   const why = useMemo(() => problems(situation), [situation]);
   const { shown, failed } = useAnswer(why.length ? null : situation);
 
+  const best = shown?.summary.rows[0]!.action;
+  const action = shown?.summary.rows.some((r) => r.action === picked) ? picked! : best;
+  const next = action && shown?.next[action];
+  const spoken = useSettled(
+    why.length
+      ? `That can't happen. ${why.join(" ")}`
+      : shown
+        ? [
+            `${situationText(shown.situation)}.`,
+            shown.summary.headline,
+            shown.summary.detail,
+            shown.warning ? `Warning. ${shown.warning.title}.` : "",
+          ].join(" ")
+        : "",
+  );
+
   return (
-    <div className="grid gap-8 md:grid-cols-2 md:items-start">
-      <section
-        aria-label="Answer"
-        className="min-h-96 rounded-card border p-4 md:sticky md:top-4 md:order-2 md:p-6"
-      >
-        <p role="status" className="sr-only">
-          {why.length > 0
-            ? `That can't happen. ${why.join(" ")}`
-            : shown &&
-              [
-                situationText(shown.situation),
-                shown.summary.headline,
-                shown.summary.detail,
-                shown.warning && `Warning. ${shown.warning.title}.`,
-              ]
-                .filter(Boolean)
-                .join(" ")}
-        </p>
-        {why.length > 0 ? (
-          <>
-            <h2 className="font-serif text-subheading text-ink">That can&apos;t happen.</h2>
-            {why.map((w) => (
-              <p key={w} className="mt-2">
-                {w}
-              </p>
-            ))}
-          </>
-        ) : failed === "main" ? (
-          <p>The model didn&apos;t load. Check your connection and reload the page.</p>
-        ) : shown ? (
-          <>
-            <AnswerCard shown={shown} />
-            {failed === "draws" && (
-              <p className="mt-3 font-semibold text-ink">
-                The ranges didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to try
-                again.
-              </p>
-            )}
-          </>
-        ) : (
-          <p>Working it out…</p>
-        )}
-      </section>
-      <section aria-labelledby="situation" className="md:order-1">
-        <h2 id="situation" className="mb-3 font-serif text-subheading text-ink">
-          Set the situation
-        </h2>
-        {/* On a phone the full answer is above the fold by now, so its first line comes along. The
-            status line above already reads it out. */}
-        <p
-          aria-hidden
-          className="sticky top-0 z-10 -mx-4 mb-4 border-y bg-background px-4 py-2 font-semibold text-ink md:hidden"
+    <div>
+      <p role="status" className="sr-only">
+        {spoken}
+      </p>
+      <Scoreboard value={situation} onChange={setSituation} />
+      <div className="mt-2 grid gap-x-8 gap-y-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+        <Field
+          value={situation}
+          onChange={setSituation}
+          next={!why.length && action && next ? { action, next } : null}
+        />
+        <section
+          aria-label="Answer"
+          className="min-h-120 rounded-card bg-panel p-4 md:p-6 lg:row-span-2 lg:mt-2"
         >
-          {why[0] ?? shown?.summary.headline ?? "…"}
-        </p>
-        <Inputs value={situation} onChange={setSituation} />
-      </section>
+          {why.length > 0 ? (
+            <>
+              <h2 className="font-display text-verdict font-bold text-ink">
+                That can&apos;t happen.
+              </h2>
+              {why.map((w) => (
+                <p key={w} className="mt-2">
+                  {w}
+                </p>
+              ))}
+            </>
+          ) : failed === "main" ? (
+            <p>The model didn&apos;t load. Check your connection and reload the page.</p>
+          ) : shown && action ? (
+            <>
+              <AnswerCard shown={shown} picked={action} onPick={setPicked} />
+              {failed === "draws" && (
+                <p className="mt-3 font-semibold text-ink">
+                  The curves didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to
+                  try again.
+                </p>
+              )}
+            </>
+          ) : (
+            <div aria-hidden className="animate-pulse space-y-6">
+              <div className="h-10 w-3/5 rounded-md bg-slot" />
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-24 rounded-md bg-slot" />
+              ))}
+            </div>
+          )}
+        </section>
+        <div className="grid gap-x-10 gap-y-8 px-1 md:grid-cols-2">
+          <Conditions value={situation} onChange={setSituation} />
+          <Matchup value={situation} />
+        </div>
+      </div>
     </div>
   );
 }

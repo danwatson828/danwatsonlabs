@@ -19,12 +19,15 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import polars as pl
 import xgboost as xgb
 
-from nfl.draws import DRAWS, SEED, folder
+from nfl import early
+from nfl.download import RAW
+from nfl.draws import DRAWS, SEED, folder, resample
 from nfl.fourth import engine as fourth
 from nfl.wp import engine as wp
-from nfl.wp.data import SEALED_FROM
+from nfl.wp.data import SEALED_FROM, load_sources
 from nfl.wp.kickoff import ONSIDE_RULES, kickoff_era
 
 OUT = wp.MODEL.parent / "gamecall"
@@ -77,7 +80,7 @@ def tree_bytes(booster: xgb.Booster) -> tuple[dict, bytes]:
     return {"trees": len(feature), "cuts": len(cuts), "step": step, "bytes": len(body)}, body
 
 
-def one_fit(wp_path: Path, fourth_path: Path) -> tuple[dict, bytes]:
+def one_fit(wp_path: Path, fourth_path: Path, plays: dict) -> tuple[dict, bytes]:
     w, f = json.loads(wp_path.read_text()), json.loads(fourth_path.read_text())
     booster = xgb.Booster()
     booster.load_model(bytearray(base64.b64decode(w["first_down"].pop("trees"))))
@@ -97,6 +100,7 @@ def one_fit(wp_path: Path, fourth_path: Path) -> tuple[dict, bytes]:
         "go": f["go"],
         "field_goal": f["field_goal"],
         "punt": f["punt"],
+        "early": plays,
         "trained_through": w["trained_through"],
     }, body
 
@@ -130,6 +134,7 @@ def check_states(n: int = 400, seed: int = SEED) -> list[dict]:
             "home": float(rng.choice([0, 0.5, 1])),
             "timeouts": int(rng.integers(0, 4)),
             "opponent_timeouts": int(rng.integers(0, 4)),
+            "total": float(np.rint(rng.normal(45, 4) * 2) / 2),
             "receives_second_half": bool(rng.integers(0, 2)) if quarter <= 2 else None,
         })  # fmt: skip
     return rows
@@ -147,16 +152,65 @@ def answers(paths: tuple[Path, Path], rows: list[dict]) -> list[list[float | Non
     ]
 
 
+def kick_answers(path: Path, rows: list[dict]) -> dict[str, list[list[float]]]:
+    """For each state: a touchdown just scored (kick, go for two), and a kickoff about to be made
+    (deep, onside), from the side of the team that chooses."""
+    engine = wp.load(path)
+    names = ["quarter", "seconds_left", "score_diff", "favored_by", "home", "timeouts",
+             "opponent_timeouts", "receives_second_half"]  # fmt: skip
+    s = wp._checked(
+        pl.DataFrame(rows, infer_schema_length=None)
+        .select(names)
+        .with_columns(kind=pl.lit("touchdown"), season=pl.lit(SEASON))
+    )
+    none, one, two = (engine._then_kick_off(s, p) for p in (0, 1, 2))
+    made, good = engine._made(s), engine.tries.two_point
+    receiver = wp._flip(s)
+    deep, onside = (
+        1 - engine._average(receiver, spread, False)
+        for spread in (engine.kickoffs.era(SEASON), engine.kickoffs.onside_kick(SEASON))
+    )
+
+    def pairs(a: np.ndarray, b: np.ndarray) -> list[list[float]]:
+        return [[round(float(x), 8), round(float(y), 8)] for x, y in zip(a, b, strict=True)]
+
+    return {
+        "tries": pairs(made * one + (1 - made) * none, good * two + (1 - good) * none),
+        "kickoffs": pairs(deep, onside),
+    }
+
+
+def game_ids() -> list[str]:
+    """Every game the refits drew from, so the plays are drawn with them."""
+    files = [s.filename for s in load_sources() if s.kind == "pbp" and s.season < SEALED_FROM]
+    return (
+        pl.scan_parquet([RAW / f for f in files])
+        .select(pl.col("game_id").unique())
+        .collect()["game_id"]
+        .to_list()
+    )
+
+
 if __name__ == "__main__":
     count = int(sys.argv[1]) if len(sys.argv) > 1 else DRAWS
     shipped = (wp.MODEL, fourth.MODEL)
     drawn = [(folder() / f"wp-{i:03}.json", folder() / f"fourth-{i:03}.json") for i in range(count)]
     OUT.mkdir(exist_ok=True)
-    (OUT / "model.bin.gz").write_bytes(pack([one_fit(*shipped)]))
-    (OUT / "draws.bin.gz").write_bytes(pack([one_fit(*p) for p in drawn]))
+    plays, ids = early.load(RAW), game_ids()
+    early.MODEL.write_text(json.dumps(early.fit(plays)) + "\n")
+    (OUT / "model.bin.gz").write_bytes(pack([one_fit(*shipped, early.fit(plays))]))
+    (OUT / "draws.bin.gz").write_bytes(
+        pack([one_fit(*p, early.fit(plays, resample(ids, i))) for i, p in enumerate(drawn)])
+    )
     rows = check_states()
     some = {str(i): answers(drawn[i], rows[:120]) for i in (0, count - 1)}
-    checks = {"season": SEASON, "states": rows, "shipped": answers(shipped, rows), "draws": some}
+    checks = {
+        "season": SEASON,
+        "states": rows,
+        "shipped": answers(shipped, rows),
+        "draws": some,
+        **kick_answers(wp.MODEL, rows[:120]),
+    }
     (OUT / "checks.json").write_text(json.dumps(checks, separators=(",", ":")) + "\n")
     for path in sorted(OUT.iterdir()):
         print(f"{path.name}: {path.stat().st_size:,} bytes")

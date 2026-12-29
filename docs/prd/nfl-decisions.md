@@ -85,6 +85,8 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 
 **Later** items ship as **situational tendencies with wide uncertainty, not advice**: "Teams in this spot pass 62% of the time", never "you should pass". They carry no clear or close label and don't count toward coach scores.
 
+**Added early to the preview:** the tool now covers first to third down, the try after a touchdown and the kickoff, not only fourth down. Run or pass leads with what teams do, then how runs and passes have worked out since 2018. Kickoffs compare deep and onside only, since a short kick isn't recorded as a choice.
+
 ## v1 scope
 
 - Fourth down and extra point versus two, in regulation and overtime.
@@ -147,7 +149,8 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 15. Overtime ties count as half a win.
 16. No weather in v1: temperature and wind are missing for a fifth or more of plays in every season sampled, and for most of 2022 and 2026.
 17. Models are fitted in Python and exported as compact files. Whether they run in the browser or on the server was decided in step 4: [the browser](../adr/018-gamecall-runs-in-the-browser.md).
-18. The success-measure thresholds above are starting targets.
+18. The preview picks real teams from any season since 1999, so a team can meet another era or its own past. Point spread and expected total come from each season's betting lines ([how](../../pipelines/nfl/README.md)), and the reader can change the spread. Teams are measured against their own season, so eras count as equally good, and every game uses 2026 rules. Season stats are shown for context and don't move the odds. Codes, cities and team colors only: no team logos.
+19. The success-measure thresholds above are starting targets.
 
 ## Build order
 
