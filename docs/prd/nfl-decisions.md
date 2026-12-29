@@ -40,6 +40,8 @@ _(Numbers in this section are made up to show the layout.)_
 
 **What would flip this call.** Under the answer, the nearest changes that would alter it: "A field goal is better at 4th-and-4 or longer", "or if they convert less than 51% of the time", "or if they were 6-point underdogs".
 
+In the preview, each change is a button that applies it. The search uses the shipped fit alone, so it finds where the best option changes, not yet where the label does. When the options are too close to separate, only the break-even rate shows.
+
 ### 2. Similar situations
 
 The real plays behind the answer. A list of past decisions in comparable spots, with what the coach chose and what happened, and the sample size in large type. If the filter finds too few, it widens one step at a time and says what it loosened. When few comparable plays exist, the page says the answer rests on the model rather than on examples.

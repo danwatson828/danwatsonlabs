@@ -132,6 +132,8 @@ export function winModel(fit: Fit) {
       number,
     ];
     return {
+      none,
+      both,
       kick_one: made * one + (1 - made) * none,
       go_two: two * both + (1 - two) * none,
     };
