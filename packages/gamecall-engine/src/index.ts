@@ -18,6 +18,15 @@ export {
 } from "./fourth";
 export * from "./situation";
 export * from "./teams";
-export { density, points, summarize, type Range, type Row, type Summary } from "./summary";
+export {
+  density,
+  jointRanges,
+  marginFor,
+  points,
+  summarize,
+  type Range,
+  type Row,
+  type Summary,
+} from "./summary";
 export { lateWarning, type Warning } from "./warning";
 export { flips, type Flip } from "./flips";

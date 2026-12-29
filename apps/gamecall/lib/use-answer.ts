@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   lateWarning,
   line,
+  marginFor,
   summarize,
   toFourth,
   type BreakEven,
@@ -22,7 +23,7 @@ export interface Shown {
   warning: Warning | null;
   next: Endings;
   breakEven: BreakEven | null;
-  /** Null until they're first worked out, and when the call is too close to have any. */
+  /** Null until they're first worked out, and when the call isn't clear. */
   flips: Flip[] | null;
   /** The flips are still the last situation's: worth keeping in place, not worth pressing. */
   stale: boolean;
@@ -68,25 +69,24 @@ export function useAnswer(situation: Situation | null) {
     const show = (draws: Values[] | null) => {
       const q = open.current;
       if (!q?.main) return;
-      const warning = lateWarning(toFourth(q.situation, league));
-      const summary = summarize(q.main.answer, draws, warning !== null);
+      const state = toFourth(q.situation, league);
+      const warning = lateWarning(state);
+      const summary = summarize(q.main.answer, draws, marginFor(state), warning !== null);
       const { situation } = q;
       const { next, breakEven } = q.main;
-      // A flip means nothing when the options can't be told apart, or in the model's weak spot.
-      const flippable = !summary.close.length && !warning && summary.rows[0]!.usual === null;
       setShown((last) => ({
         situation,
         summary,
         warning,
         next,
         breakEven,
-        flips: flippable ? (last?.flips ?? null) : null,
+        flips: summary.canFlip ? (last?.flips ?? null) : null,
         stale: true,
       }));
       if (waiting.current) ask(waiting.current);
       else if (draws) {
         open.current = undefined;
-        if (flippable)
+        if (summary.canFlip)
           pool.current[0]!.postMessage({
             type: "flips",
             id: q.id,

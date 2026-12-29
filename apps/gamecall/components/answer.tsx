@@ -33,7 +33,7 @@ interface Axis {
 }
 /** One scale for all the curves, with round ticks. */
 function axisFor(rows: Row[]): Axis {
-  const all = rows.flatMap((r) => [r.win, ...(r.wins ?? [])]);
+  const all = rows.flatMap((r) => [r.win, ...(r.wins ?? []), ...(r.winRange ?? [])]);
   const middle = (Math.min(...all) + Math.max(...all)) / 2;
   const reach = Math.max(0.05, ((Math.max(...all) - Math.min(...all)) / 2) * 1.2);
   const [low, high] = [middle - reach, middle + reach];
@@ -81,7 +81,7 @@ function Hills({ rows, axis, picked }: { rows: Row[]; axis: Axis; picked: Action
             .sort((a, b) => last(a) - last(b))
             .map((row) => {
               if (!row.wins) return null;
-              const line = density(row.wins, xs, (axis.high - axis.low) / 90)
+              const line = density(row.wins, xs, (axis.high - axis.low) / 90, row.margin)
                 .map((h, i) => `${(i / (POINTS - 1)) * 100},${100 - 94 * h}`)
                 .join(" ");
               return (
@@ -219,7 +219,7 @@ function Tipping({ shown, onChange }: { shown: Shown; onChange: (s: Situation) =
           </ul>
           <p className="mt-2 text-sm text-muted-foreground">
             Each changes one thing and keeps the rest. Tap to try it. Right at the tipping point,
-            it&apos;s usually too close to separate.
+            it&apos;s usually a close call.
           </p>
         </>
       )}
@@ -338,9 +338,9 @@ export function AnswerCard({
         <div className="mt-5 border-t pt-3">
           <h3 className="font-semibold text-ink">How sure is the model?</h3>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
-            We rebuilt it 50 times on reshuffled games. Each hill shows where that option&apos;s
-            chance to win landed. Hills far apart make an easy call. Hills on top of each other are
-            usually too close to separate.
+            We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
+            mistakes all 50 share. Each hill shows where that option&apos;s chance to win landed.
+            Hills far apart make an easy call. Hills on top of each other are usually a close call.
           </p>
           <Hills rows={summary.rows} axis={axis} picked={picked} />
         </div>
@@ -351,6 +351,7 @@ export function AnswerCard({
 }
 
 function Numbers({ summary }: { summary: Summary }) {
+  const versions = summary.rows[0]!.wins!.length;
   return (
     <details className="mt-5 border-t pt-3">
       <summary className="font-semibold text-ink">Exact numbers</summary>
@@ -381,10 +382,18 @@ function Numbers({ summary }: { summary: Summary }) {
         </tbody>
       </table>
       <p className="mt-3 text-sm text-muted-foreground">
-        The gray ranges hold 90% of 50 versions of the model, each fitted to a reshuffled set of
-        games. Options are compared inside each version, so two hills can overlap and still have a
-        winner. A gap under 0.5 points, or a range that crosses zero, counts as too close.
+        The gray ranges are 90% ranges from {versions} versions of the model, each fitted to a
+        reshuffled set of games, plus room for mistakes they all share. Options are compared inside
+        each version, so two hills can overlap and still have a winner. A gap under 0.5 points, or a
+        range that reaches zero, counts as too close.
       </p>
+      {summary.label && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Came out best: {summary.rows.map((r) => `${NAME[r.action]} in ${r.best}`).join(", ")} of{" "}
+          {versions}. The versions share mistakes, so even an option that always wins can be a close
+          call.
+        </p>
+      )}
     </details>
   );
 }

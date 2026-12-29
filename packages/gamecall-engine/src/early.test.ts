@@ -124,7 +124,10 @@ it("knows a few things every fan does", () => {
 
 it("says what teams do on early downs, not what to do", () => {
   const main = answer(at(3));
-  const { headline, detail, rows } = summarize(main, [main.values, main.values]);
+  const { headline, detail, rows } = summarize(main, [main.values, main.values], {
+    win: 0,
+    gap: 0,
+  });
   expect(headline).toMatch(/^Teams pass \d+% of the time here\.$/);
   expect(detail).toMatch(/^Passes have worked out better/);
   expect(rows.map((r) => r.action)).toEqual(["pass", "run"]); // no kick with a half to play

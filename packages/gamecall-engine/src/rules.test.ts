@@ -18,7 +18,7 @@ import {
   toFourth,
   type Situation,
 } from "./situation";
-import { density, quantile, summarize } from "./summary";
+import { density, jointRanges, marginFor, summarize } from "./summary";
 import { inYear, pregame, yearsOf, type League } from "./teams";
 import { lateWarning } from "./warning";
 import type { Answer, Values } from "./fourth";
@@ -83,69 +83,133 @@ const spread = (a: Answer, noise: Partial<Record<keyof Values, number>>, shared 
     return { go: move("go"), field_goal: move("field_goal"), punt: move("punt") };
   });
 
+const NO_MARGIN = { win: 0, gap: 0 };
+
 describe("the answer", () => {
-  it("reads a range the way numpy does", () => {
-    expect(quantile([3, 1, 2, 4], 0.05)).toBeCloseTo(1.15);
-    expect(quantile([3, 1, 2, 4], 0.95)).toBeCloseTo(3.85);
+  it("leaves 5% of the chance on each side of a range, counting by order", () => {
+    // Of 39 draws, 2 in 40 of the chance is below the 2nd and 2 in 40 above the 38th.
+    const thirtyNine = Array.from({ length: 39 }, (_, i) => i + 1);
+    const [[low, high]] = jointRanges([thirtyNine]) as [[number, number]];
+    expect([low, high]).toEqual([expect.closeTo(2), expect.closeTo(38)]);
+    // With 50 the ends fall between the 2nd and 3rd, and never past the last draw with 4.
+    const fifty = Array.from({ length: 50 }, (_, i) => i + 1);
+    expect(jointRanges([fifty])[0]![0]).toBeCloseTo(2.55);
+    expect(jointRanges([[3, 1, 2, 4]])[0]).toEqual([1, 4]);
+  });
+  it("widens two gaps until both hold together", () => {
+    const up = Array.from({ length: 39 }, (_, i) => i + 1);
+    // The same draws in another order: each misses on its own days, so together they miss more.
+    const mixed = up.map((_, i) => ((i * 7) % 39) + 1);
+    const [first, second] = jointRanges([up, mixed]);
+    expect(first![0]).toBeLessThan(2);
+    expect(second![0]).toBeCloseTo(first![0]);
+    expect(first![0]).toBeGreaterThanOrEqual(1);
+    // Two copies of one gap are no harder to hold than one.
+    expect(jointRanges([up, up])[0]![0]).toBeCloseTo(2);
   });
   it("compares options within a draw, so shared movement cancels", () => {
     const a = answer(0.5, 0.47, 0.4);
-    const s = summarize(a, spread(a, {}, 0.1));
+    const s = summarize(a, spread(a, {}, 0.1), NO_MARGIN);
     const go = s.rows.find((r) => r.action === "go")!;
     expect(go.winRange![1] - go.winRange![0]).toBeGreaterThan(0.15);
     expect(go.gapRange![0]).toBeCloseTo(0.03);
     expect(go.gapRange![1]).toBeCloseTo(0.03);
     expect(s.close).toEqual([]);
-    expect(s.headline).toMatch(/^Go for it\./);
+    expect(s.label).toBe("clear");
+    expect(s.headline).toBe("Clear call: go for it.");
   });
   it("sets the best against the runner-up and the rest against the best", () => {
     const a = answer(0.5, 0.47, 0.4);
-    const s = summarize(a, spread(a, {}));
+    const s = summarize(a, spread(a, {}), NO_MARGIN);
     expect(s.rows.map((r) => [r.action, r.versus, Math.round(r.gap * 1000)])).toEqual([
       ["go", "field_goal", 30],
       ["field_goal", "go", -30],
       ["punt", "go", -100],
     ]);
   });
-  it("won't separate options when the gap's range includes zero", () => {
+  it("calls it close when a gap's range includes zero, and says what's out", () => {
     const a = answer(0.5, 0.47, 0.4);
-    const s = summarize(a, spread(a, { field_goal: 0.05 }));
+    const s = summarize(a, spread(a, { field_goal: 0.05 }), NO_MARGIN);
     expect(s.close).toEqual(["field_goal"]);
-    expect(s.headline).toMatch(/too close to separate/i);
-    expect(s.headline).toMatch(/going for it/i);
-    expect(s.headline).toMatch(/field goal/i);
-    expect(s.detail).toMatch(/punt/i);
+    expect(s.label).toBe("close");
+    expect(s.headline).toBe("Close call: go for it or kick the field goal.");
+    expect(s.detail).toMatch(/^Punting is out/);
   });
-  it("won't separate a gap under half a point, however sure", () => {
+  it("calls a gap under half a point close, however sure", () => {
     const a = answer(0.5, 0.496, 0.3);
-    expect(summarize(a, spread(a, {})).close).toEqual(["field_goal"]);
+    expect(summarize(a, spread(a, {}), NO_MARGIN).close).toEqual(["field_goal"]);
   });
   it("names no pick when everything is close", () => {
     const a = answer(0.5, 0.499, 0.498);
-    expect(summarize(a, spread(a, {})).headline).toMatch(/all three/);
+    expect(summarize(a, spread(a, {}), NO_MARGIN).headline).toBe(
+      "Too close to call: all three options.",
+    );
   });
   it("leaves out a kick that isn't offered", () => {
     const a = answer(0.4, null, 0.45);
-    const s = summarize(a, spread(a, {}));
+    const s = summarize(a, spread(a, {}), NO_MARGIN);
     expect(s.rows.map((r) => r.action)).toEqual(["punt", "go"]);
-    expect(s.headline).toMatch(/^Punt\./);
+    expect(s.headline).toBe("Clear call: punt.");
   });
   it("doesn't call anything before the ranges are in", () => {
-    const s = summarize(answer(0.5, 0.4, 0.3), null);
+    const s = summarize(answer(0.5, 0.4, 0.3), null, NO_MARGIN);
     expect(s.rows[0]!.gapRange).toBeNull();
     expect(s.headline).toMatch(/ahead/);
-    expect(s.headline).not.toMatch(/^Go for it\./);
+    expect(s.label).toBeNull();
   });
-  it("never uses the step 5 labels", () => {
-    const a = answer(0.5, 0.47, 0.4);
-    for (const noise of [0, 0.05, 0.2]) {
-      const s = summarize(a, spread(a, { field_goal: noise, punt: noise }));
-      expect(`${s.headline} ${s.detail}`).not.toMatch(/\bclear\b|\bclose:|\bclose call\b/i);
-    }
+  it("counts how often each option comes out best, without letting it set the label", () => {
+    const a = answer(0.5, 0.49, 0.3);
+    // The field goal swings from 4 points below its value to 4 above: ahead in 19 of 50.
+    const s = summarize(a, spread(a, { field_goal: 0.04 }), NO_MARGIN);
+    expect(s.rows.map((r) => r.best)).toEqual([31, 19, 0]);
+    expect(s.label).toBe("close");
   });
   it("backs off its pick when the situation has a warning", () => {
     const a = answer(0.4, null, 0.45);
-    expect(summarize(a, spread(a, {}), true).headline).toMatch(/leans toward.*punt.*don't rely/i);
+    expect(summarize(a, spread(a, {}), NO_MARGIN, true)).toMatchObject({
+      label: null,
+      headline: expect.stringMatching(/leans toward.*punt.*don't rely/i),
+    });
+  });
+  it("adds room for model error, less as a game is decided", () => {
+    const margin = { win: 2, gap: 4 };
+    const even = answer(0.5, 0.47, 0.4);
+    const s = summarize(even, spread(even, {}), margin);
+    expect(s.rows[1]!.gapRange).toEqual([expect.closeTo(-0.07), expect.closeTo(0.01)]);
+    expect(s.rows[0]!.winRange).toEqual([expect.closeTo(0.48), expect.closeTo(0.52)]);
+    expect(s.close).toEqual(["field_goal"]);
+    // The widest an option at 91% can be off is 2 x sqrt(0.91 x 0.09) = 0.57 of that.
+    const won = answer(0.95, 0.92, 0.91);
+    expect(summarize(won, spread(won, {}), margin).label).toBe("clear");
+    const sure = answer(0.999, 0.99, 0.98);
+    expect(summarize(sure, spread(sure, {}), { win: 6, gap: 6 }).rows[0]!.winRange![1]).toBe(1);
+  });
+  it("allows for more model error late, most of all in one-score games", () => {
+    // Set and checked in docs/evals/nfl-range-coverage-v0.md.
+    const at = (quarter: 3 | 4, secondsLeft: number, scoreDiff: number) =>
+      marginFor({ quarter, secondsLeft, scoreDiff });
+    expect(at(3, 100, 0)).toEqual({ win: 1.3, gap: 0.5 });
+    expect(at(4, 301, 0)).toEqual({ win: 1.5, gap: 1.2 });
+    expect(at(4, 300, -9)).toEqual({ win: 1.5, gap: 1.2 });
+    expect(at(4, 300, -8)).toEqual({ win: 5.9, gap: 6.7 });
+  });
+  it("looks for flips only where the call is clear, going by the widened ranges", () => {
+    const a = answer(0.5, 0.47, 0.4);
+    const [refits, late] = [spread(a, {}), { win: 5.9, gap: 6.7 }];
+    expect(summarize(a, refits, NO_MARGIN)).toMatchObject({ label: "clear", canFlip: true });
+    // The same refits, late in a one-score game: the margin makes it close, so nothing to flip.
+    expect(summarize(a, refits, late)).toMatchObject({ label: "close", canFlip: false });
+    expect(summarize(a, refits, NO_MARGIN, true)).toMatchObject({ label: null, canFlip: false });
+    const kickoff: Answer = { success: {}, values: { deep: 0.5, onside: 0.3 } };
+    for (const draws of [null, spread(kickoff, {})])
+      expect(summarize(kickoff, draws, NO_MARGIN).canFlip).toBe(false);
+    // Until the ranges are in it might be clear, so the last list can stay in place.
+    expect(summarize(a, null, NO_MARGIN).canFlip).toBe(true);
+    expect(summarize(a, null, NO_MARGIN, true).canFlip).toBe(false);
+  });
+  it("gives kickoffs no label, since their ranges weren't tested", () => {
+    const a: Answer = { success: {}, values: { deep: 0.5, onside: 0.3 } };
+    expect(summarize(a, spread(a, {}), NO_MARGIN).label).toBeNull();
   });
 });
 
