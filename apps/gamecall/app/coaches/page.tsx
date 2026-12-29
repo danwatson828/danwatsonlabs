@@ -46,7 +46,7 @@ export default function Page() {
   const data = board();
   const judged = data.careers.filter((c) => c.n >= data.ranked_from);
   const lucky = [...judged].sort((a, b) => b.luck - a.luck);
-  const depends = data.steady.clear_only.depends || data.steady.no_small_go.depends;
+  const depends = Object.values(data.steady).some((s) => s.depends);
   const beat = judged.filter((c) => c.low > 0).length;
   const short = judged.filter((c) => c.high < 0).length;
   const [first, last] = [data.league[0]!, data.league.at(-1)!];
@@ -141,6 +141,13 @@ export default function Page() {
             <strong className="font-semibold text-ink">Clear calls.</strong> How often the coach
             chose the option the model clearly preferred. Overtime and close games in the last two
             minutes never count as clear, because the model is weakest there.
+          </p>
+          <p>
+            <strong className="font-semibold text-ink">What could be wrong.</strong> Before 2024,
+            teams that kicked when the model preferred going won a little more often than it
+            expected, so it may rate going too highly. Cutting every edge for going in half{" "}
+            {data.steady.half_go.depends ? "changes the order a lot" : "leaves the order much the same"}
+            .
           </p>
           <p>
             <strong className="font-semibold text-ink">Record.</strong> Games with at least one

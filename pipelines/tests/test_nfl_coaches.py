@@ -1,12 +1,16 @@
 """Coach grading rules (docs/nfl/methodology.md, section 7), on made-up numbers."""
 
+import json
+
 import numpy as np
 import polars as pl
 import pytest
 
 from nfl.coaches import scoring
+from nfl.coaches.report import EVAL
 from nfl.coaches.states import folds, one_person
 from nfl.fourth.punt import nearest
+from nfl.wp.engine import MODEL
 
 GO, KICK, PUNT = range(3)
 NAN = np.nan
@@ -47,6 +51,12 @@ def test_small_go_edges_become_ties():
     values = np.array([[0.51, 0.50, 0.48], [0.55, 0.50, 0.48], [0.40, 0.50, 0.48]])
     got = scoring.without_small_edges(values)
     assert got[:, GO] == pytest.approx([0.50, 0.55, 0.40])
+
+
+def test_every_go_lead_can_be_halved():
+    # methodology, "How much depends on small go edges": the third check
+    values = np.array([[0.54, 0.50, 0.45], [0.40, 0.45, np.nan]])
+    assert scoring.with_half_edges(values)[:, GO] == pytest.approx([0.52, 0.40])
 
 
 def test_shrinkage_follows_the_formula():
@@ -142,3 +152,32 @@ def test_the_average_decision_scores_zero_in_every_season():
     over, group = np.array([1.0, 3.0, -2.0, np.nan]), np.array([0, 0, 1, 1])
     assert scoring.centred(over, group).tolist()[:3] == [-1.0, 1.0, 0.0]
     assert np.isnan(scoring.centred(over, group)[3])  # a refit that saw the game stays blank
+
+
+# --- The committed grades -------------------------------------------------------------------------
+
+BOARD = json.loads((MODEL.parent / "gamecall/coaches/all.json").read_text())
+
+
+def test_the_committed_grades_leave_the_sealed_season_out():
+    assert BOARD["through"] == 2025
+    assert max(c["years"][1] for c in BOARD["careers"]) == 2025
+    assert [s["season"] for s in BOARD["league"]] == list(range(1999, 2026))
+
+
+def test_the_committed_grades_hold_together():
+    careers, checks = BOARD["careers"], json.loads(EVAL.read_text())
+    assert sum(c["n"] for c in careers) == BOARD["decisions"] == checks["decisions"]
+    assert BOARD["ranks"] == checks["repeats"]["over/all"]["next_season"]["passes"]
+    for c in careers + BOARD["teams"]:
+        assert c["low"] <= c["score"] <= c["high"]
+        assert c["clear_right"] <= c["clear"] <= c["n"]
+        ranked = BOARD["ranks"] and c["n"] >= scoring.RANKED_FROM
+        assert (c["rank"] is not None) == ranked
+        if ranked:
+            assert c["rank_low"] <= c["rank"] <= c["rank_high"]
+
+
+def test_every_coach_has_a_page():
+    pages = {p.stem for p in (MODEL.parent / "gamecall/coaches/coach").glob("*.json")}
+    assert pages == {c["id"] for c in BOARD["careers"]}

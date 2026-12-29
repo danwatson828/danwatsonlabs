@@ -1,6 +1,6 @@
 # Gamecall: methodology
 
-**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md), [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
+**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md), [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) and [coach grades](../evals/nfl-coach-grades-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
 **Data checked:** 2026-12-28
 
 ## In short
@@ -314,6 +314,8 @@ This is decided before looking at any coach's name. **The exact rules, committed
 2. **Small edges for going don't count:** where going leads the best kick by under 1.5 points, the two are treated as equal.
 
 The ranking **depends on them** if either way has a rank correlation under 0.8 with the main one, or keeps fewer than 7 of its top 10. If so, the page says it at the top. Also fixed before any score was worked out.
+
+A third way, **cutting every edge for going in half**, was added after the first results, because the unexplained gap turned out to be largest at edges over 1.5 points. [Results](../evals/nfl-coach-grades-v0.md): the ranking stays within the limits all three ways.
 
 ### Ranges for scores and ranks
 

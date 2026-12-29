@@ -96,10 +96,13 @@ def grades(v: Valued) -> pl.DataFrame:
     fourth = (v.d["decision_type"] == "fourth_down").to_numpy()
     group = season_and_kind(v.d)
     over = scoring.over_average(v.options, v.usual, v.chosen)
+    half = scoring.with_half_edges(v.options)
+    halved = scoring.over_average(np.where(fourth[:, None], half, v.options), v.usual, v.chosen)
     fewer = scoring.over_average(np.where(fourth[:, None], small, v.options), v.usual, v.chosen)
     return v.d.with_columns(
         over=scoring.centred(over, group),
         over_no_small=scoring.centred(fewer, group),
+        over_half=scoring.centred(halved, group),
         cost=scoring.given_up(v.options, v.chosen),
         luck=scoring.luck(v.main[:, 5], v.options, v.chosen),
         said=v.options[np.arange(v.d.height), v.chosen],
@@ -374,12 +377,13 @@ def go_check(g: pl.DataFrame) -> list[dict]:
 
 
 def stability(g: pl.DataFrame, main: pl.DataFrame) -> dict:
-    """The career ranking under the two other ways of scoring."""
+    """The career ranking under the other ways of scoring."""
     out, ranked = {}, main.filter(pl.col("n") >= scoring.RANKED_FROM).sort("coach")
     clear = pl.col("label") == "clear"
     ways = {
         "clear_only": g.with_columns(other=pl.when(clear).then("over").otherwise(0.0)),
         "no_small_go": g.with_columns(other=pl.col("over_no_small")),
+        "half_go": g.with_columns(other=pl.col("over_half")),
     }
     for name, rows in ways.items():
         found = board(rows, ["coach"], spreads(rows, "other"), None, score="other")

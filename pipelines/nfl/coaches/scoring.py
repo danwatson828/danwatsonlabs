@@ -62,6 +62,14 @@ def without_small_edges(values: np.ndarray, edge: float = SMALL_EDGE) -> np.ndar
     return out
 
 
+def with_half_edges(values: np.ndarray) -> np.ndarray:
+    """The same decisions if every lead going has over the best kick is only half as big."""
+    out, kick = values.copy(), np.nanmax(values[:, 1:], axis=1)
+    ahead = values[:, 0] > kick
+    out[ahead, 0] = ((values[:, 0] + kick) / 2)[ahead]
+    return out
+
+
 # --- Shrinkage -----------------------------------------------------------------------------------
 
 

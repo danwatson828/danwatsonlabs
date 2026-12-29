@@ -83,7 +83,7 @@ export interface Board {
   ranked_from: number;
   /** Whether scores repeat from season to season, so ranks can be shown. */
   ranks: boolean;
-  steady: { clear_only: Steady; no_small_go: Steady };
+  steady: { clear_only: Steady; no_small_go: Steady; half_go: Steady };
   repeats: Record<string, Repeat>;
   league: LeagueSeason[];
   careers: Career[];
