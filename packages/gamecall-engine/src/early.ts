@@ -19,6 +19,8 @@ const FIRST_GAIN = 4; // after lost, touchdown, incomplete and flag
 const NODES = [1, 3, 6, 10, 15, 25];
 const STOPPED = 6; // seconds a play takes when the defense calls timeout
 const WARNING = 120;
+const UNHURRIED = 300;
+const CLOCK_STEP = 60;
 /** With less than this left, a team short of time kicks early rather than run out of downs. */
 const LAST_KICK = 35;
 
@@ -96,7 +98,11 @@ export function earlyDowns(fit: Fit, win: WinModel, mine: Side, last: LastDown) 
         timeouts: d.timeouts,
         opponentTimeouts: d.opponentTimeouts - 1,
       };
-    let seconds = d.seconds - early.seconds[pace]![incomplete ? 2 : call]!;
+    const [run, pass, stopped] = early.seconds[pace] as [number, number, number];
+    // With time to spare, a run and a completed pass share a clock. They differ by a few seconds,
+    // and one branch in place of two makes a series much quicker to work out.
+    const running = d.seconds > UNHURRIED ? (run + pass) / 2 : call === 0 ? run : pass;
+    let seconds = d.seconds - (incomplete ? stopped : running);
     if (d.seconds > WARNING && seconds < WARNING)
       seconds = Math.max(seconds, Math.min(WARNING, d.seconds - STOPPED));
     return {
@@ -104,6 +110,22 @@ export function earlyDowns(fit: Fit, win: WinModel, mine: Side, last: LastDown) 
       timeouts: d.timeouts,
       opponentTimeouts: d.opponentTimeouts,
     };
+  }
+
+  // Working out what follows a touchdown takes most of the time, and many branches score at nearly
+  // the same moment. With time to spare it changes smoothly, so it's read between a few clocks.
+  const scores = new Map<string, number>();
+  function touchdown(side: Side, seconds: number): number {
+    if (seconds < UNHURRIED) return win.touchdown(side, seconds);
+    const low = Math.floor(seconds / CLOCK_STEP) * CLOCK_STEP;
+    const at = (clock: number) => {
+      const key = `${Object.values(side).join()}|${clock}`;
+      let value = scores.get(key);
+      if (value === undefined) scores.set(key, (value = win.touchdown(side, clock)));
+      return value;
+    };
+    const t = (seconds - low) / CLOCK_STEP;
+    return t === 0 ? at(low) : (1 - t) * at(low) + t * at(low + CLOCK_STEP);
   }
 
   const theirBall = (d: Down, seconds: number, spot: number) =>
@@ -128,7 +150,7 @@ export function earlyDowns(fit: Fit, win: WinModel, mine: Side, last: LastDown) 
     const seconds = Math.max(d.seconds - STOPPED, 0);
     const kept =
       room <= 0
-        ? win.touchdown({ ...side, diff: side.diff + 6 }, Math.max(d.seconds - stop.touchdown, 0))
+        ? touchdown({ ...side, diff: side.diff + 6 }, Math.max(d.seconds - stop.touchdown, 0))
         : win.firstDownsAt(side, [seconds], [Math.max(room - 4, 1)])[0]!;
     const go = p * kept + (1 - p) * theirBall(d, seconds, 100 - d.yardsToGoal);
     const punt = theirBall(
@@ -180,10 +202,10 @@ export function earlyDowns(fit: Fit, win: WinModel, mine: Side, last: LastDown) 
       if (e.result === "first_down") firsts.push(e);
       else if (e.result === "turnover") total += e.chance * theirBall(d, quick, e.spot);
       else if (e.result === "touchdown")
-        total += e.chance * win.touchdown({ ...side, diff: side.diff + 6 }, quick);
+        total += e.chance * touchdown({ ...side, diff: side.diff + 6 }, quick);
       else if (e.result === "return_touchdown") {
         const them = flip(side);
-        total += e.chance * (1 - win.touchdown({ ...them, diff: them.diff + 6 }, quick));
+        total += e.chance * (1 - touchdown({ ...them, diff: them.diff + 6 }, quick));
       } else if (e.result === "safety") {
         const them = flip(side);
         total += e.chance * (1 - win.kickoff({ ...them, diff: them.diff + 2 }, quick, true));
