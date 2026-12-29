@@ -239,7 +239,7 @@ export function summarize(
     detail = "The model can't tell which gives the better chance to win.";
   } else if (close.length) {
     headline = `${near}${say(best)} or ${say(close[0]!)}.`;
-    detail = `${OUT[behind[0]!.action]} is out. It wins about ${wins(behind[0]!.gap)} fewer in 100 games like this one.`;
+    detail = `${OUT[behind[0]!.action]} is out. It wins about ${points(behind[0]!.gap).replace("point", "fewer game")} in 100 like this one.`;
   } else {
     headline = warned
       ? `The model leans toward ${NOUN[best]}, but don't rely on it here.`
