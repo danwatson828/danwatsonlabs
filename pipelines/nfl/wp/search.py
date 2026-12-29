@@ -226,19 +226,100 @@ def from_margin(s: State, y: np.ndarray) -> Predict:
     return additive(s, y, terms)
 
 
+EVERY_LEAD = fd.Steps(-16, *range(-14, 13), 14, 17)
+CLOSE = (-8, -6, -5, -3, -2, -1, 1, 2, 3, 4, 7)  # leads where field position starts to matter more
+LEAD_FADES = 600  # seconds
+
+
+def lead_terms(s: State) -> Terms:
+    """Late in a close game a point can be worth nothing (down 6 or down 4, it takes a touchdown) or
+    a lot (down 7 or down 6). Here the smooth lead curve fades out as time runs down and a step at
+    every lead takes over. The shipped model keeps the curve and has steps at 14 leads."""
+    left = fd.share_left(s)
+    seconds, one = left * 3600, np.ones_like(left)
+    swing = np.sqrt(left + 0.01)
+    instant, now, last, soon, late, early = (
+        np.exp(-seconds / t) for t in (20, 40, 120, 300, 600, 1500)
+    )
+    half_late = np.exp(-s["half_seconds"] / 120) * s["first_half"]
+    fades = 1 - np.exp(-seconds / LEAD_FADES)
+    diff, saved = s["score_diff"], 3 - s["opponent_timeouts"]
+    spot = [(diff >= k) * w for k in CLOSE for w in (now, last, late)]
+    behind = [(diff >= k) * w for k in (-8, -3) for w in (now, last, late)]
+    ahead = [(diff >= k) * w for k in (1, 4) for w in (now, last, late)]
+    rising = [
+        (fd.LEAD, diff / swing, [fades, (1 - left) * fades]),
+        (fd.SPREAD, s["favored_by"], [left / swing, left**2 / swing, soon]),
+        (fd.FIELD, -s["yards_to_goal"], [one, late, last, half_late, *spot]),
+        (EVERY_LEAD, diff, [late, last, now, early, instant, soon]),
+        (fd.Line(), s["timeouts"], [late, last, *behind]),
+        (fd.Line(), saved, [late, last, *ahead]),
+    ]
+    free = [
+        (fd.Line(), one, [one, left, 1 / swing, late, last, half_late, now, early, instant, soon]),
+        (fd.Line(), s["home"], [one, left]),
+        (fd.Line(), s["receives_second_half"], [one, left - 0.5]),
+    ]
+    return rising, free
+
+
+def start_terms(s: State) -> Terms:
+    """Where the trees start late: score, spread and time only. They add the rest themselves."""
+    left = fd.share_left(s)
+    seconds, one = left * 3600, np.ones_like(left)
+    swing = np.sqrt(left + 0.01)
+    now, last, late = (np.exp(-seconds / t) for t in (40, 120, 600))
+    diff = s["score_diff"]
+    return [
+        (fd.LEAD, diff / swing, [1 - np.exp(-seconds / LEAD_FADES)]),
+        (fd.SPREAD, s["favored_by"], [left / swing, left**2 / swing]),
+        (EVERY_LEAD, diff, [now, last, late]),
+    ], [(fd.Line(), one, [one, now, last, late])]
+
+
+def started_trees(s: State, y: np.ndarray) -> Predict:
+    """The shipped trees, but late they start from `start_terms` instead of the baseline. Trees may
+    only push up with the score, so they can't undo the baseline's slope, which is too steep late in
+    close games."""
+    settings, one = fd.TreeSettings(), np.ones(len(y))
+    baseline = fd.Baseline.fit(s, y, one)
+    start = fd.Additive.fit(s, y, one, 1e-5, start_terms)
+
+    def begin(s: State) -> np.ndarray:
+        late = np.exp(-fd.share_left(s) * 3600 / LEAD_FADES)
+        p = np.clip(start.predict(s), 1e-6, 1 - 1e-6)
+        return (1 - late) * baseline.margin(s) + late * logit(p)
+
+    def matrix(s: State) -> np.ndarray:
+        return fd.tree_matrix(s, baseline.margin(s))
+
+    booster = fd.boost(xgb.DMatrix(matrix(s), label=y, base_margin=begin(s)), settings)
+
+    def predict(s: State) -> np.ndarray:
+        data = xgb.DMatrix(matrix(s), base_margin=begin(s))
+        few, every = (
+            booster.predict(data, output_margin=True, iteration_range=(0, n))
+            for n in (settings.early, settings.rounds)
+        )
+        late = np.interp(fd.share_left(s) * 3600, [fd.ALL_TREES, fd.FEW_TREES], [1, 0])
+        return expit((1 - late) * few + late * every)
+
+    return predict
+
+
 def shaped(terms: Callable[[State], Terms], ridge: float = RIDGE):
     return lambda s, y: additive(s, y, terms, ridge)
 
 
-def shipped(s: State, y: np.ndarray) -> Predict:
-    return fd.Blend.fit(s, y, np.ones(len(y))).predict
+shipped = blend(shaped(fd.late_terms, fd.RIDGE), trees(fd.TreeSettings()))
+every_lead = blend(shaped(lead_terms, 3e-6), started_trees)
 
 
-def run_out(first_down: float):
-    """The shipped model, with a floor for a leader who can run out the clock."""
+def run_out(first_down: float, fitted: Callable[[State, np.ndarray], Predict] = shipped):
+    """A model with a floor for a leader who can run out the clock."""
 
     def fit(s: State, y: np.ndarray) -> Predict:
-        model = shipped(s, y)
+        model = fitted(s, y)
         return lambda s: np.maximum(model(s), fd.run_out_the_clock(model, s, first_down))
 
     return fit
@@ -268,6 +349,8 @@ CANDIDATES: dict[str, Callable[[State, np.ndarray], Predict]] = {
     "ridge-1e-05": shaped(fd.base_terms, 1e-5),
     "run-out": run_out(0.0),
     "run-out+first-down": run_out(0.45),  # how often leaders got one, 1999-2023
+    "every-lead": run_out(0.0, blend(shaped(lead_terms, 3e-6), trees(fd.TreeSettings()))),
+    "every-lead+trees": run_out(0.0, every_lead),
 }
 
 
@@ -314,7 +397,10 @@ def compare(names: list[str], rows: pl.DataFrame, against: str = CURRENT) -> Non
     recent = season >= ORIGINS[-1][1]
     masks = {"all": left >= 0, "2022-23": recent, "Q4": left <= 900, "Q1-Q3": left > 900}
     lead = held_out["score_diff"].is_between(1, 8).to_numpy()
-    masks["late leads"] = lead & (left <= 120) & ~fd.can_kneel_out(inputs(held_out))
+    open_ = ~fd.can_kneel_out(inputs(held_out))
+    masks["late leads"] = lead & (left <= 120) & open_
+    close = held_out["score_diff"].is_between(-8, 8).to_numpy()
+    masks["late and close"] = close & (left <= 300) & open_
     games = {k: Games(held_out.filter(pl.Series(m))["game_id"]) for k, m in masks.items()}
     base = losses(found[against], won)
     for name in found:
@@ -325,7 +411,7 @@ def compare(names: list[str], rows: pl.DataFrame, against: str = CURRENT) -> Non
                 d = (loss - base)[m]
                 low, high = games[k].mean_range(d)
                 line.append(f"{k} {1000 * d.mean():+.2f} ({1000 * low:+.2f} to {1000 * high:+.2f})")
-        for k in ("all", "2022-23", "late leads"):
+        for k in ("all", "2022-23", "late leads", "late and close"):
             c = games[k].calibration(found[name][masks[k]], won[masks[k]])
             line.append(f"cal {c[0]:.2f}")
         print(" | ".join(line), flush=True)

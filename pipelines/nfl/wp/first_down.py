@@ -197,6 +197,23 @@ def tree_matrix(s: State, baseline: np.ndarray) -> np.ndarray:
     return np.column_stack([columns[c] for c in TREE_FEATURES]).astype(np.float32)
 
 
+def boost(data: xgb.DMatrix, settings: TreeSettings) -> xgb.Booster:
+    params = {
+        "objective": "binary:logistic",  # takes the 0.5 label of a tied game as it is
+        "base_score": 0.5,
+        "max_depth": settings.depth,
+        "eta": settings.rate,
+        "min_child_weight": settings.leaf,
+        "lambda": settings.ridge,
+        "subsample": 0.7,
+        "colsample_bytree": 0.8,
+        "monotone_constraints": tuple(TREE_FEATURES.values()),
+        "tree_method": "hist",
+        "seed": 11,
+    }
+    return xgb.train(params, data, num_boost_round=settings.rounds)
+
+
 @dataclass
 class Trees:
     baseline: Baseline
@@ -220,20 +237,7 @@ class Trees:
         baseline = Baseline.fit(s, y, w)
         margin = baseline.margin(s)
         data = xgb.DMatrix(tree_matrix(s, margin), label=y, weight=w, base_margin=margin)
-        params = {
-            "objective": "binary:logistic",  # takes the 0.5 label of a tied game as it is
-            "base_score": 0.5,
-            "max_depth": settings.depth,
-            "eta": settings.rate,
-            "min_child_weight": settings.leaf,
-            "lambda": settings.ridge,
-            "subsample": 0.7,
-            "colsample_bytree": 0.8,
-            "monotone_constraints": tuple(TREE_FEATURES.values()),
-            "tree_method": "hist",
-            "seed": 11,
-        }
-        booster = xgb.train(params, data, num_boost_round=settings.rounds)
+        booster = boost(data, settings)
         return cls(baseline, booster, min(settings.early, settings.rounds))
 
 
