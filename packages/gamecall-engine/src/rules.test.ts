@@ -133,7 +133,11 @@ describe("the answer", () => {
     expect(s.close).toEqual(["field_goal"]);
     expect(s.label).toBe("close");
     expect(s.headline).toBe("Close call: go for it or kick the field goal.");
-    expect(s.detail).toMatch(/^Punting is out/);
+    expect(s.detail).toBe("Punting is out. It wins about 10.0 fewer games in 100 like this one.");
+    const b = answer(0.5, 0.499, 0.49);
+    expect(summarize(b, spread(b, {}), NO_MARGIN).detail).toBe(
+      "Punting is out. It wins about 1.0 fewer game in 100 like this one.",
+    );
   });
   it("calls a gap under half a point close, however sure", () => {
     const a = answer(0.5, 0.496, 0.3);
