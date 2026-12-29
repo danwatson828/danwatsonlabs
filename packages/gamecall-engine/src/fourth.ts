@@ -6,7 +6,7 @@ import { at, below, clamp, expit, reader, sum } from "./curve";
 import { earlyDowns, endingsOf, passShare, type Call, type Down, type LastDown } from "./early";
 import { flip, type Side } from "./first-down";
 import type { Fit } from "./fit";
-import { SEASON, winModel } from "./win";
+import { SEASON, winModel, type WinModel } from "./win";
 
 export type Roof = "outdoors" | "dome" | "closed" | "open";
 /** What's about to happen: a down, the try after a touchdown, or a kickoff. */
@@ -400,6 +400,14 @@ function lastDown(
   };
 }
 
+export interface BreakEven {
+  action: Action;
+  versus: Action;
+  /** The success rate the model expects. */
+  model: number;
+  needs: number;
+}
+
 /** One fit, ready to value decisions. */
 export function engine(fit: Fit) {
   const go = goModel(fit.go);
@@ -418,58 +426,62 @@ export function engine(fit: Fit) {
   const downsFrom = (s: Fourth, win = winModel(fit)) =>
     earlyDowns(fit, win, sideOf(s), lastDown(fit, go.success, fieldGoal.success, s));
 
+  /** The chance of winning, averaged over what a play can lead to. */
+  function worthOf(s: Fourth, win: WinModel, outcomes: Outcome[]): number {
+    const mine = sideOf(s);
+    const theirs = flip(mine);
+    let total = 0;
+    // First downs that share a side and timeouts are valued together, which is much faster.
+    const groups = new Map<string, { side: Side; ours: boolean; rows: Outcome[] }>();
+    for (const o of outcomes) {
+      if (o.chance <= 0) continue;
+      const left = Math.max(s.secondsLeft - o.seconds, 0);
+      if (o.result === "first_down" || o.result === "turnover") {
+        const ours = o.result === "first_down";
+        const [a, b] = [o.timeouts ?? 0, o.opponentTimeouts ?? 0];
+        const key = `${ours}${a}${b}`;
+        let group = groups.get(key);
+        if (!group) {
+          const side = {
+            ...mine,
+            timeouts: Math.max(mine.timeouts - a, 0),
+            opponentTimeouts: Math.max(mine.opponentTimeouts - b, 0),
+          };
+          groups.set(key, (group = { side: ours ? side : flip(side), ours, rows: [] }));
+        }
+        group.rows.push(o);
+      } else if (o.result === "touchdown")
+        total += o.chance * win.touchdown({ ...mine, diff: mine.diff + 6 }, left);
+      else if (o.result === "return_touchdown")
+        total += o.chance * (1 - win.touchdown({ ...theirs, diff: theirs.diff + 6 }, left));
+      else if (o.result === "field_goal")
+        total += o.chance * (1 - win.kickoff({ ...theirs, diff: theirs.diff - 3 }, left));
+      else total += o.chance * (1 - win.kickoff({ ...theirs, diff: theirs.diff + 2 }, left, true));
+    }
+    for (const { side, ours, rows } of groups.values()) {
+      const p = win.firstDownsAt(
+        side,
+        rows.map((o) => Math.max(s.secondsLeft - o.seconds, 0)),
+        rows.map((o) => clamp(o.spot!, 1, 99)),
+      );
+      rows.forEach((o, i) => (total += o.chance * (ours ? p[i]! : 1 - p[i]!)));
+    }
+    return total;
+  }
+
   function answer(s: Fourth): Answer {
     const win = winModel(fit);
     const moment = s.moment ?? 4;
     const mine = sideOf(s);
-    const theirs = flip(mine);
+    const worth = (outcomes: Outcome[]) => worthOf(s, win, outcomes);
 
-    function worth(outcomes: Outcome[]): number {
-      let total = 0;
-      // First downs that share a side and timeouts are valued together, which is much faster.
-      const groups = new Map<string, { side: Side; ours: boolean; rows: Outcome[] }>();
-      for (const o of outcomes) {
-        if (o.chance <= 0) continue;
-        const left = Math.max(s.secondsLeft - o.seconds, 0);
-        if (o.result === "first_down" || o.result === "turnover") {
-          const ours = o.result === "first_down";
-          const [a, b] = [o.timeouts ?? 0, o.opponentTimeouts ?? 0];
-          const key = `${ours}${a}${b}`;
-          let group = groups.get(key);
-          if (!group) {
-            const side = {
-              ...mine,
-              timeouts: Math.max(mine.timeouts - a, 0),
-              opponentTimeouts: Math.max(mine.opponentTimeouts - b, 0),
-            };
-            groups.set(key, (group = { side: ours ? side : flip(side), ours, rows: [] }));
-          }
-          group.rows.push(o);
-        } else if (o.result === "touchdown")
-          total += o.chance * win.touchdown({ ...mine, diff: mine.diff + 6 }, left);
-        else if (o.result === "return_touchdown")
-          total += o.chance * (1 - win.touchdown({ ...theirs, diff: theirs.diff + 6 }, left));
-        else if (o.result === "field_goal")
-          total += o.chance * (1 - win.kickoff({ ...theirs, diff: theirs.diff - 3 }, left));
-        else
-          total += o.chance * (1 - win.kickoff({ ...theirs, diff: theirs.diff + 2 }, left, true));
-      }
-      for (const { side, ours, rows } of groups.values()) {
-        const p = win.firstDownsAt(
-          side,
-          rows.map((o) => Math.max(s.secondsLeft - o.seconds, 0)),
-          rows.map((o) => clamp(o.spot!, 1, 99)),
-        );
-        rows.forEach((o, i) => (total += o.chance * (ours ? p[i]! : 1 - p[i]!)));
-      }
-      return total;
-    }
-
-    if (moment === "try")
+    if (moment === "try") {
+      const { kick_one, go_two } = win.tries(mine, s.secondsLeft);
       return {
-        values: win.tries(mine, s.secondsLeft),
+        values: { kick_one, go_two },
         success: { kick_one: fit.extra_point, go_two: fit.two_point },
       };
+    }
     if (moment === "kickoff")
       return {
         values: win.kicks(mine, s.secondsLeft),
@@ -509,9 +521,38 @@ export function engine(fit: Fit) {
     };
   }
 
+  /**
+   * How often going for it (or for two) has to work to match the best other option. Under 0 means
+   * it's right even if it never works, over 1 that it never is.
+   */
+  function breakEven(s: Fourth): BreakEven | null {
+    const win = winModel(fit);
+    const { values, success } = answer(s);
+    const moment = s.moment ?? 4;
+    if (moment !== 4 && moment !== "try") return null;
+    const action = moment === 4 ? "go" : "go_two";
+    let works: number;
+    let fails: number;
+    if (moment === "try") {
+      const { both, none } = win.tries(sideOf(s), s.secondsLeft);
+      [works, fails] = [both, none];
+    } else {
+      const all = go.outcomes(s);
+      const good = (o: Outcome) => o.result === "first_down" || o.result === "touchdown";
+      [works, fails] = [all.filter(good), all.filter((o) => !good(o))].map(
+        (some) => worthOf(s, win, some) / sum(some.map((o) => o.chance)),
+      ) as [number, number];
+    }
+    const [versus, bar] = (Object.entries(values) as [Action, number | null][])
+      .filter((x): x is [Action, number] => x[0] !== action && x[1] !== null)
+      .sort((a, b) => b[1] - a[1])[0]!;
+    if (works - fails < 1e-6) return null;
+    return { action, versus, model: success[action]!, needs: (bar - fails) / (works - fails) };
+  }
+
   /** The short version of fourth down that a series ends with, for checking it. */
   const shortFourth = (s: Fourth) => downsFrom(s).fourth({ ...s, down: 4, seconds: s.secondsLeft });
-  return Object.assign(answer, { lastDown: shortFourth });
+  return Object.assign(answer, { lastDown: shortFourth, breakEven });
 }
 
 // --- What happens next ---------------------------------------------------------------------------

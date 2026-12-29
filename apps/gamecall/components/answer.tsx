@@ -6,6 +6,7 @@ import {
   LONGEST_KICK,
   other,
   type Action,
+  type BreakEven,
   type Next,
   type Range,
   type Result,
@@ -180,6 +181,61 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
   );
 }
 
+/** How often the bold call has to work, and the nearest changes that put another option ahead. */
+function Tipping({ shown, onChange }: { shown: Shown; onChange: (s: Situation) => void }) {
+  const { breakEven, flips, stale, summary, warning } = shown;
+  if (warning || !summary.rows[0]!.gapRange) return null;
+  const list = flips ?? [];
+  if (!breakEven && !flips) return null;
+  return (
+    <div className="mt-5 border-t pt-3">
+      <h3 className="font-semibold text-ink">
+        {flips ? "What would flip it?" : "How often it has to work"}
+      </h3>
+      {breakEven && <p className="mt-1">{needs(breakEven)}</p>}
+      {list.length > 0 && (
+        <>
+          <ul className={`mt-2 grid gap-1 transition-opacity ${stale ? "opacity-50" : ""}`}>
+            {list.map((f) => (
+              <li key={f.change}>
+                <button
+                  type="button"
+                  disabled={stale}
+                  onClick={() => onChange(f.situation)}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md bg-slot/50 px-3 text-left transition-colors hover:bg-slot"
+                >
+                  <span className="font-display text-lg font-semibold text-ink">{f.change}</span>
+                  <span className="flex items-center gap-2 text-sm whitespace-nowrap">
+                    <span
+                      aria-hidden
+                      className="size-2.5 rounded-full"
+                      style={{ background: FILL[f.action] }}
+                    />
+                    {NAME[f.action]}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Each changes one thing and keeps the rest. Tap to try it. Right at the tipping point,
+            it&apos;s usually a close call.
+          </p>
+        </>
+      )}
+      {flips?.length === 0 && <p className="mt-1">No single change we tried flips it.</p>}
+    </div>
+  );
+}
+
+function needs({ action, versus, model, needs: bar }: BreakEven) {
+  const it = action === "go" ? "Going for it" : "Going for two";
+  const rival = NAME[versus].toLowerCase();
+  if (bar <= 0) return `${it} is ahead even if it never works.`;
+  if (bar >= 1) return `${it} wouldn't beat the ${rival} even if it always worked.`;
+  return `${it} has to work ${percent(bar)} of the time to match the ${rival}. The model expects ${percent(model)}.`;
+}
+
 function standing(row: Row, summary: Summary) {
   if (!row.gapRange) return null;
   if (row.tooClose) return summary.rows.length > 2 ? "Too close" : null;
@@ -192,10 +248,12 @@ export function AnswerCard({
   shown,
   picked,
   onPick,
+  onChange,
 }: {
   shown: Shown;
   picked: Action;
   onPick: (action: Action) => void;
+  onChange: (s: Situation) => void;
 }) {
   const { summary, warning, situation, next } = shown;
   const kick = situation.yardsToGoal + KICK_YARDS;
@@ -274,6 +332,7 @@ export function AnswerCard({
           defense in front of them, and the data doesn&apos;t show it.
         </p>
       )}
+      <Tipping shown={shown} onChange={onChange} />
       {chosen && <Endings action={picked} next={chosen} s={situation} />}
       {summary.rows[0]!.wins && (
         <div className="mt-5 border-t pt-3">

@@ -31,6 +31,11 @@ export interface Row {
 export interface Summary {
   /** Null while the ranges load, for plays whose ranges weren't tested, and where there's a warning. */
   label: "clear" | "close" | null;
+  /**
+   * Whether to look for what would flip the call: only a clear one has a tipping point worth
+   * showing. While the ranges load, true if it could still turn out clear.
+   */
+  canFlip: boolean;
   headline: string;
   detail: string;
   /** Best first. */
@@ -243,5 +248,6 @@ export function summarize(
         : `${capital(DO[best])}.`;
     detail = `In 100 games like this one, that's about ${wins(rows[0]!.gap)} more than ${NOUN[second]}.`;
   }
-  return { label, headline, detail, rows, close };
+  const canFlip = !untested && !warned && close.length === 0;
+  return { label, canFlip, headline, detail, rows, close };
 }

@@ -3,23 +3,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   lateWarning,
+  line,
   marginFor,
   summarize,
   toFourth,
-  type Answer,
+  type BreakEven,
+  type Flip,
   type Situation,
   type Summary,
   type Values,
   type Warning,
 } from "@dwl/gamecall-engine";
 import { league } from "./league";
-import type { Endings, FromWorker, ToWorker } from "./engine.worker";
+import type { Endings, FromWorker, Main, ToWorker } from "./engine.worker";
 
 export interface Shown {
   situation: Situation;
   summary: Summary;
   warning: Warning | null;
   next: Endings;
+  breakEven: BreakEven | null;
+  /** Null until they're first worked out, and when the call isn't clear. */
+  flips: Flip[] | null;
+  /** The flips are still the last situation's: worth keeping in place, not worth pressing. */
+  stale: boolean;
 }
 
 const MOST_WORKERS = 4;
@@ -30,7 +37,7 @@ interface Question {
   id: number;
   asked: number;
   situation: Situation;
-  main?: { answer: Answer; next: Endings };
+  main?: Main;
   parts: Map<number, Values[]>;
 }
 
@@ -64,20 +71,40 @@ export function useAnswer(situation: Situation | null) {
       if (!q?.main) return;
       const state = toFourth(q.situation, league);
       const warning = lateWarning(state);
-      setShown({
-        situation: q.situation,
-        summary: summarize(q.main.answer, draws, marginFor(state), warning !== null),
+      const summary = summarize(q.main.answer, draws, marginFor(state), warning !== null);
+      const { situation } = q;
+      const { next, breakEven } = q.main;
+      setShown((last) => ({
+        situation,
+        summary,
         warning,
-        next: q.main.next,
-      });
+        next,
+        breakEven,
+        flips: summary.canFlip ? (last?.flips ?? null) : null,
+        stale: true,
+      }));
       if (waiting.current) ask(waiting.current);
-      else if (draws) open.current = undefined;
+      else if (draws) {
+        open.current = undefined;
+        if (summary.canFlip)
+          pool.current[0]!.postMessage({
+            type: "flips",
+            id: q.id,
+            situation,
+            line: line(situation, league),
+          } satisfies ToWorker);
+      }
     };
     pool.current = Array.from({ length: workers }, (_, worker) => {
       const w = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
       w.onerror = () => setFailed("main");
       w.onmessage = ({ data }: MessageEvent<FromWorker>) => {
         if (data.type === "failed") return setFailed((f) => (f === "main" ? f : data.part));
+        if (data.type === "flips") {
+          if (data.id === count.current)
+            setShown((s) => s && { ...s, flips: data.flips, stale: false });
+          return;
+        }
         const q = open.current;
         if (!q || data.id !== q.id) return;
         if (data.type === "main") {

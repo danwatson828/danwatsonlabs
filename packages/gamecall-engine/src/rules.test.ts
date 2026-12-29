@@ -193,6 +193,20 @@ describe("the answer", () => {
     expect(at(4, 300, -9)).toEqual({ win: 1.5, gap: 1.2 });
     expect(at(4, 300, -8)).toEqual({ win: 5.9, gap: 6.7 });
   });
+  it("looks for flips only where the call is clear, going by the widened ranges", () => {
+    const a = answer(0.5, 0.47, 0.4);
+    const [refits, late] = [spread(a, {}), { win: 5.9, gap: 6.7 }];
+    expect(summarize(a, refits, NO_MARGIN)).toMatchObject({ label: "clear", canFlip: true });
+    // The same refits, late in a one-score game: the margin makes it close, so nothing to flip.
+    expect(summarize(a, refits, late)).toMatchObject({ label: "close", canFlip: false });
+    expect(summarize(a, refits, NO_MARGIN, true)).toMatchObject({ label: null, canFlip: false });
+    const kickoff: Answer = { success: {}, values: { deep: 0.5, onside: 0.3 } };
+    for (const draws of [null, spread(kickoff, {})])
+      expect(summarize(kickoff, draws, NO_MARGIN).canFlip).toBe(false);
+    // Until the ranges are in it might be clear, so the last list can stay in place.
+    expect(summarize(a, null, NO_MARGIN).canFlip).toBe(true);
+    expect(summarize(a, null, NO_MARGIN, true).canFlip).toBe(false);
+  });
   it("gives kickoffs no label, since their ranges weren't tested", () => {
     const a: Answer = { success: {}, values: { deep: 0.5, onside: 0.3 } };
     expect(summarize(a, spread(a, {}), NO_MARGIN).label).toBeNull();

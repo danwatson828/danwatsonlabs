@@ -190,9 +190,11 @@ Every play in a game shares one winner, so 40,000 plays aren't 40,000 independen
 3. Repeat 200 times. Each draw is one complete, consistent version of the engine.
 4. Value every option under every draw. Compare options **within** a draw, so shared errors cancel.
 
-**These ranges can be too narrow.** The paper reports this for its own version, which resamples games and then drives within games. So we test ours on simulated seasons where the true win probability is known. If 90% ranges hold less than 88% of the time, we widen them with smaller (fractional) resamples and publish the correction.
+**On their own, these ranges are too narrow.** The paper reports this for its own version, which resamples games and then drives within games. We tested ours on simulated seasons where the true win probability is known, with a target of 88%. The 90% ranges held only 48% to 59% of the time, because every refit makes the same mistakes.
 
-**What it doesn't cover:** errors every refit shares, such as distance in whole yards or an unseen injury. We say this next to the ranges. Comparing with the challenger model and `nfl4th` gives a rough sense of its size.
+**So we add a margin for model error to each end.** It's larger late in one-score games and shrinks as a game is decided. We first planned to widen the ranges with smaller (fractional) resamples, but that only stretches what the refits already show, and needed longer ranges. Set on half the simulated situations, the margin brought the other half to 90%. [The test, the margins and the weak spots](../evals/nfl-range-coverage-v0.md).
+
+**What it still doesn't cover:** mistakes the simulator can't show either, such as distance in whole yards or an unseen injury. We say this next to the ranges. Comparing with the challenger model and `nfl4th` gives a rough sense of its size.
 
 ### Clear and close
 
@@ -200,7 +202,7 @@ Works for any number of legal options.
 
 1. Find the **best option:** highest value from the main fit.
 2. For every other option, compute its **gap:** best minus that option, in each of the 200 draws.
-3. Build 90% ranges for all the gaps **jointly.** With two rivals there are two chances to be wrong, so ranges are widened until all of them hold together 90% of the time. With one rival this is the ordinary range.
+3. Build 90% ranges for all the gaps **jointly**, then add the margin. With two rivals there are two chances to be wrong, so ranges are widened until all of them hold together 90% of the time. With one rival this is the ordinary range.
 4. An option is **in contention** if its gap range reaches zero **or** its gap is under 0.5 points (_start_). Otherwise it's **ruled out**.
 5. The best option is always in contention.
 
@@ -224,7 +226,7 @@ Three details:
 
 **In-game performance.** Does it help to know a team has moved the ball well today? We test efficiency so far, shrunk toward the pregame view, and success on earlier short-yardage plays.
 
-**The rule.** A feature stays only if it lowers log loss on validation seasons, the 90% range of the improvement (resampling games) excludes zero, and calibration doesn't get worse. Each candidate gets one final check on the test seasons. **Every result is published, including the features that failed.**
+**The rule.** A feature stays only if it lowers log loss on validation seasons, the 90% range of the improvement (resampling games) excludes zero, and calibration doesn't get worse. Each candidate gets one final check on the test seasons. **Every result is published, including the features that failed.** So far [neither ratings nor today's play passed](../evals/nfl-team-strength-v0.md).
 
 One caution: a good coach's team is favored partly because of the coach. The spread may absorb some of what grading tries to measure. Grades compare options within the same situation, which limits this, but doesn't remove it.
 

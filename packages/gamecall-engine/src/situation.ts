@@ -174,14 +174,24 @@ export function problems(s: Situation): string[] {
 
 export const margin = (s: Situation) => s.score[s.ball] - s.score[other(s.ball)];
 
+export interface Line {
+  /** Points the home team is favored by. */
+  spread: number;
+  total: number;
+}
+
 /** The line in use: the reader's, or the one this season's games suggest. */
-export function line(s: Situation, league: League) {
+export function line(s: Situation, league: League): Line {
   const usual = pregame(league, s.team.home, s.team.away, s.neutral);
   return { spread: s.spread ?? usual.spread, total: usual.total };
 }
 
-export function toFourth(s: Situation, league: League): Fourth {
-  const { spread, total } = line(s, league);
+export const toFourth = (s: Situation, league: League): Fourth => stateOf(s, line(s, league));
+
+/** The state with the point spread and total already known. The reader's own spread still wins. */
+export function stateOf(s: Situation, usual: Line): Fourth {
+  const { total } = usual;
+  const spread = s.spread ?? usual.spread;
   const home = s.ball === "home";
   return {
     moment: s.moment,
