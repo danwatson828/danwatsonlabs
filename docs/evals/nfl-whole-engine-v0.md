@@ -80,5 +80,4 @@ Small and rare. The drops come from several models meeting at one play, since ea
 
 ## Not done
 
-- **Agreement with `nfl4th` on clear calls** (target 90%). It needs a download of that package's data, which hasn't been approved yet.
 - **2024 and 2025.** The models have already been scored on them twice, so another look would mean less.
