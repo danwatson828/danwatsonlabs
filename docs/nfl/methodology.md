@@ -224,7 +224,7 @@ Three details:
 
 **In-game performance.** Does it help to know a team has moved the ball well today? We test efficiency so far, shrunk toward the pregame view, and success on earlier short-yardage plays.
 
-**The rule.** A feature stays only if it lowers log loss on validation seasons, the 90% range of the improvement (resampling games) excludes zero, and calibration doesn't get worse. Each candidate gets one final check on the test seasons. **Every result is published, including the features that failed.**
+**The rule.** A feature stays only if it lowers log loss on validation seasons, the 90% range of the improvement (resampling games) excludes zero, and calibration doesn't get worse. Each candidate gets one final check on the test seasons. **Every result is published, including the features that failed.** So far [neither ratings nor today's play passed](../evals/nfl-team-strength-v0.md).
 
 One caution: a good coach's team is favored partly because of the coach. The spread may absorb some of what grading tries to measure. Grades compare options within the same situation, which limits this, but doesn't remove it.
 
