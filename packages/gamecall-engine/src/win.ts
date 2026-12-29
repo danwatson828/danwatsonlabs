@@ -14,6 +14,18 @@ const LEAD_BINS = [3, 8, 16];
 const TIME_BINS = [30, 60, 120, 180, 300, 600];
 const [RECEIVED, RECOVERED, RETURN_TD, KICKING_TD] = [0, 1, 2, 3];
 
+/** Reads a table of overtime chances. The two teams' chances add up to one. */
+function lookUp({ favored, chance }: NonNullable<Fit["overtime_start"]>, by: number): number {
+  const x = Math.min(Math.abs(by), favored[favored.length - 1]!);
+  const i = Math.min(
+    favored.findLastIndex((v) => v <= x),
+    favored.length - 2,
+  );
+  const share = (x - favored[i]!) / (favored[i + 1]! - favored[i]!);
+  const p = chance[i]! * (1 - share) + chance[i + 1]! * share;
+  return by < 0 ? 1 - p : p;
+}
+
 export function winModel(fit: Fit) {
   const firstDowns = firstDownModel(fit.first_down);
   const { extra_point: made, two_point: two } = fit;
@@ -31,7 +43,11 @@ export function winModel(fit: Fit) {
   function settle(s: Side): number {
     if (!s.firstHalf) {
       if (s.diff !== 0) return s.diff > 0 ? 1 : 0;
-      return once(`ot|${s.favored}`, () => overtimeStart(fit, s.favored, SEASON));
+      return once(`ot|${s.favored}`, () =>
+        fit.overtime_start
+          ? lookUp(fit.overtime_start, s.favored)
+          : overtimeStart(fit, s.favored, SEASON),
+      );
     }
     const receiver = {
       ...(s.secondHalfBall === 1 ? s : flip(s)),

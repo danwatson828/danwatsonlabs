@@ -1,0 +1,183 @@
+"""Coach grading rules (docs/nfl/methodology.md, section 7), on made-up numbers."""
+
+import json
+
+import numpy as np
+import polars as pl
+import pytest
+
+from nfl.coaches import scoring
+from nfl.coaches.report import EVAL
+from nfl.coaches.states import folds, one_person
+from nfl.fourth.punt import nearest
+from nfl.wp.engine import MODEL
+
+GO, KICK, PUNT = range(3)
+NAN = np.nan
+
+
+def test_value_over_average_is_the_choice_less_the_usual_mix():
+    # "value over average = V(chosen) − Σ (how often the league picks each option) × V(option)"
+    values = np.array([[0.50, 0.46, 0.44]])
+    usual = np.array([[0.25, 0.25, 0.50]])
+    average = 0.25 * 0.50 + 0.25 * 0.46 + 0.50 * 0.44
+    for choice, value in enumerate(values[0]):
+        got = scoring.over_average(values, usual, np.array([choice]))
+        assert got[0] == pytest.approx(value - average)
+
+
+def test_the_usual_mix_scores_zero():
+    # "Average is zero by construction."
+    values, usual = np.array([[0.5, 0.4, 0.45]] * 3), np.array([[0.2, 0.3, 0.5]] * 3)
+    each = scoring.over_average(values, usual, np.arange(3))
+    assert each @ usual[0] == pytest.approx(0)
+
+
+def test_a_kick_that_isnt_legal_takes_no_share():
+    values = np.array([[0.50, NAN, 0.40]])
+    got = scoring.over_average(values, np.array([[0.3, 0.4, 0.3]]), np.array([GO]))
+    assert got[0] == pytest.approx(0.05)
+
+
+def test_luck_is_what_happened_less_what_was_expected():
+    # "Win probability after the play minus V(chosen)." A good call can be unlucky.
+    values = np.array([[0.50, 0.46, 0.44], [0.50, 0.46, 0.44]])
+    got = scoring.luck(np.array([0.30, 0.62]), values, np.array([GO, GO]))
+    assert got == pytest.approx([-0.20, 0.12])
+    assert scoring.given_up(values, np.array([GO, PUNT])) == pytest.approx([0, 0.06])
+
+
+def test_small_go_edges_become_ties():
+    values = np.array([[0.51, 0.50, 0.48], [0.55, 0.50, 0.48], [0.40, 0.50, 0.48]])
+    got = scoring.without_small_edges(values)
+    assert got[:, GO] == pytest.approx([0.50, 0.55, 0.40])
+
+
+def test_every_go_lead_can_be_halved():
+    # methodology, "How much depends on small go edges": the third check
+    values = np.array([[0.54, 0.50, 0.45], [0.40, 0.45, np.nan]])
+    assert scoring.with_half_edges(values)[:, GO] == pytest.approx([0.52, 0.40])
+
+
+def test_shrinkage_follows_the_formula():
+    # "w = skill variance ÷ (skill variance + noise variance ÷ number of decisions)"
+    spread = scoring.Spread(skill=1e-6, noise=1e-4)
+    assert spread.weight(np.array([100, 300])) == pytest.approx([0.5, 0.75])
+    # "A type with no repeatable skill contributes close to zero rather than noise."
+    assert scoring.Spread(0.0, 1e-4).weight(np.array([500])) == [0]
+
+
+def league(seed: int, skill: float, coaches=150, seasons=6, games=17, per_game=8, noise=0.02):
+    """A made-up league: game sums for coaches whose true skill is known."""
+    rng = np.random.default_rng(seed)
+    true = rng.normal(0, skill, coaches)
+    shape = (coaches, seasons, games)
+    sums = true[:, None, None] * per_game + rng.normal(0, noise * per_game**0.5, shape)
+    return true, sums, per_game
+
+
+def fitted(sums, per_game):
+    coaches, seasons, games = sums.shape
+    season = sums.sum(2) / (games * per_game)
+    first, second = season[:, :-1].ravel(), season[:, 1:].ravel()
+    who = np.repeat(np.arange(coaches), seasons - 1)
+    group = np.repeat(np.arange(coaches * seasons), games)
+    noise = scoring.noise_variance(sums.ravel(), np.full(sums.size, per_game), group)
+    return scoring.Spread(scoring.skill_variance(first, second), noise), (first, second, who)
+
+
+def test_the_two_variances_are_recovered():
+    _, sums, per_game = league(1, skill=0.003, coaches=600)
+    spread, _ = fitted(sums, per_game)
+    assert spread.noise == pytest.approx(0.02**2, rel=0.05)
+    assert spread.skill == pytest.approx(0.003**2, rel=0.25)
+
+
+def test_the_repeat_rule():
+    # "Repeats: show ranks. Range includes zero: no ranks."
+    _, sums, per_game = league(2, skill=0.003)
+    assert scoring.repeats(*fitted(sums, per_game)[1]).passes
+    _, sums, per_game = league(3, skill=0.0)
+    assert not scoring.repeats(*fitted(sums, per_game)[1]).passes
+
+
+def test_ranges_hold_true_skill_nine_times_in_ten():
+    held = []
+    for seed in range(12):
+        true, sums, per_game = league(seed, skill=0.002, seasons=2)
+        spread, _ = fitted(sums, per_game)
+        n = np.full(len(true), sums[0].size * per_game)
+        raw = sums.sum((1, 2)) / n
+        shrunk = spread.weight(n) * raw
+        draws = scoring.likely(shrunk, spread.doubt(n), np.zeros((1, len(true))))
+        low, high = scoring.ends(draws)
+        held.append(((low <= true) & (true <= high)).mean())
+    assert np.mean(held) == pytest.approx(0.9, abs=0.03)
+
+
+def test_ranks_and_comparing_two_rankings():
+    assert scoring.ranks(np.array([0.1, 0.5, 0.3])).tolist() == [3, 1, 2]
+    assert scoring.ranks(np.array([[1.0, 2.0], [2.0, 1.0]])).tolist() == [[2, 1], [1, 2]]
+    score = np.arange(40.0)
+    same = scoring.compare(score, score * 2)
+    assert same.correlation == pytest.approx(1) and same.kept == 10 and not same.depends
+    assert scoring.compare(score, -score).depends
+
+
+def test_every_season_is_dealt_evenly_and_the_same_way_each_time():
+    games = pl.DataFrame({"game_id": [f"{s}_{i}" for s in (2000, 2001) for i in range(50)],
+                          "season": [s for s in (2000, 2001) for _ in range(50)]})  # fmt: skip
+    dealt = games.join(folds(games.sample(fraction=1, shuffle=True)), on="game_id")
+    assert set(dealt.group_by("season", "fold").len()["len"]) == {10}
+    assert dealt.equals(games.join(folds(games), on="game_id"))
+
+
+def test_two_coaches_called_jim_mora_are_told_apart():
+    rows = pl.DataFrame({"coach": ["Jim Mora", "Jim Mora", "Jim Mora", "Andy Reid"],
+                         "team": ["IND", "ATL", "SEA", "KC"]})  # fmt: skip
+    names = rows.select(one_person("coach", "team")).to_series().to_list()
+    assert names == ["Jim E. Mora", "Jim L. Mora", "Jim L. Mora", "Andy Reid"]
+
+
+def test_a_past_season_uses_the_seasons_nearest_to_it():
+    # "Past decisions are graded under their own season's rules and rates."
+    seasons = list(range(1999, 2026))
+    assert sorted(nearest(seasons, 2010)[:4]) == [2009, 2010, 2011, 2012]
+    assert sorted(nearest(seasons, 1999)[:4]) == [1999, 2000, 2001, 2002]
+    assert sorted(nearest(seasons)[:4]) == [2022, 2023, 2024, 2025]
+
+
+def test_the_average_decision_scores_zero_in_every_season():
+    """Methodology section 7: average is zero by construction."""
+    over, group = np.array([1.0, 3.0, -2.0, np.nan]), np.array([0, 0, 1, 1])
+    assert scoring.centred(over, group).tolist()[:3] == [-1.0, 1.0, 0.0]
+    assert np.isnan(scoring.centred(over, group)[3])  # a refit that saw the game stays blank
+
+
+# --- The committed grades -------------------------------------------------------------------------
+
+BOARD = json.loads((MODEL.parent / "gamecall/coaches/all.json").read_text())
+
+
+def test_the_committed_grades_leave_the_sealed_season_out():
+    assert BOARD["through"] == 2025
+    assert max(c["years"][1] for c in BOARD["careers"]) == 2025
+    assert [s["season"] for s in BOARD["league"]] == list(range(1999, 2026))
+
+
+def test_the_committed_grades_hold_together():
+    careers, checks = BOARD["careers"], json.loads(EVAL.read_text())
+    assert sum(c["n"] for c in careers) == BOARD["decisions"] == checks["decisions"]
+    assert BOARD["ranks"] == checks["repeats"]["over/all"]["next_season"]["passes"]
+    for c in careers + BOARD["teams"]:
+        assert c["low"] <= c["score"] <= c["high"]
+        assert c["clear_right"] <= c["clear"] <= c["n"]
+        ranked = BOARD["ranks"] and c["n"] >= scoring.RANKED_FROM
+        assert (c["rank"] is not None) == ranked
+        if ranked:
+            assert c["rank_low"] <= c["rank"] <= c["rank_high"]
+
+
+def test_every_coach_has_a_page():
+    pages = {p.stem for p in (MODEL.parent / "gamecall/coaches/coach").glob("*.json")}
+    assert pages == {c["id"] for c in BOARD["careers"]}

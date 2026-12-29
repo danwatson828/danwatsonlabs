@@ -126,6 +126,17 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 
 **After changing or refitting a model, run both,** then `pnpm --filter @dwl/gamecall-engine test`. A test here fails if the packed fit is out of date.
 
+## Coach grades
+
+`coaches/` grades every head coach since 1999 on fourth downs and tries, always with models that never saw the game. The app's coach pages read its files. [Results](../../docs/evals/nfl-coach-grades-v0.md).
+
+| Command                              | What it does                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| `uv run python -m nfl.draws 100`     | 100 joint refits. Each game is judged by the ones that missed it                 |
+| `uv run python -m nfl.coaches fit`   | Five more fits that each miss a fifth of games, about 10 minutes                 |
+| `uv run python -m nfl.coaches value` | All 144,009 decisions under every fit, about 2 hours. Needs Node. Can be resumed |
+| `uv run python -m nfl.coaches grade` | Scores, tests and the app's files in `data/nfl/gamecall/coaches`, half a minute  |
+
 ## Source, license and credit
 
 Data: [nflverse-data](https://github.com/nflverse/nflverse-data), `pbp` and `schedules` releases, built with [nflfastR](https://github.com/nflverse/nflfastR). The repository is marked CC BY 4.0, so keep this credit wherever the table is used. The underlying NFL data belongs to its owners and is governed by their terms. No play descriptions or full play rows are stored in this repo.

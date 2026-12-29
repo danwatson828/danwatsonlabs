@@ -1,0 +1,96 @@
+# Do coaches differ in how well they make these calls?
+
+Every fourth down and every extra point or two-point choice from 1999 to 2025, graded for 174 head coaches. Code: `pipelines/nfl/coaches`. Method and rules: [methodology](../nfl/methodology.md), section 7. All numbers: [`nfl-coach-grades.json`](nfl-coach-grades.json). Run 2026-12-29. Season 2026 is sealed and isn't in here.
+
+## Answer
+
+- **Yes, a little.** A coach's score in one season helps predict the next (correlation 0.28, range 0.19 to 0.35), so ranks are shown.
+- **Only the ends can be told apart.** Of 162 coaches with 100 or more graded calls, 13 are clearly above average and 13 clearly below. The typical coach's rank range is 110 places wide.
+- **Choosing one point or two shows no repeatable skill.** It adds almost nothing to any score.
+- **Luck doesn't carry over**, as it shouldn't (0.05, range −0.02 to 0.11).
+- **The model may rate going for it too highly.** That barely moves the order, but it matters for any single call.
+
+## Who ranks where
+
+Points per 160 calls, about a season. 100 points is one win, so the best score is worth about a tenth of a win a season.
+
+| Rank | Coach           | Score (90% range)     | Rank range |
+| ---: | --------------- | --------------------- | ---------- |
+|    1 | Jack Del Rio    | +11.2 (+7.8 to +14.8) | 1 to 8     |
+|    2 | Kliff Kingsbury | +9.3 (+4.2 to +14.1)  | 1 to 28    |
+|    3 | Nick Sirianni   | +7.6 (+3.1 to +11.9)  | 2 to 41    |
+|    4 | Jim Haslett     | +7.2 (+3.3 to +12.0)  | 2 to 39    |
+|    5 | Tom Cable       | +7.2 (+0.8 to +13.2)  | 1 to 70    |
+|  158 | Ben McAdoo      | −6.1 (−12.2 to +0.6)  | 72 to 162  |
+|  159 | Brian Billick   | −6.1 (−10.3 to −2.4)  | 116 to 161 |
+|  160 | DeMeco Ryans    | −6.4 (−12.1 to −1.2)  | 100 to 162 |
+|  161 | Terry Robiskie  | −6.4 (−13.6 to +0.6)  | 74 to 162  |
+|  162 | Antonio Pierce  | −7.5 (−13.6 to −0.9)  | 94 to 162  |
+
+A score compares a coach with the league **that season**, so a coach from 2003 can lead one from 2023 while going for it far less.
+
+## Who had the most luck
+
+Career totals, in wins. This is how plays turned out against what the model expected from the choice. It mixes chance with how well the players did, and it isn't part of the score. A long career has room for a larger total.
+
+| Luckiest       | Wins (90% range)    | Unluckiest    | Wins (90% range)    |
+| -------------- | ------------------- | ------------- | ------------------- |
+| Bill Belichick | +6.3 (+5.3 to +6.9) | Mike Shanahan | −3.9 (−4.5 to −3.3) |
+| Andy Reid      | +6.3 (+5.2 to +7.1) | Herm Edwards  | −3.1 (−3.4 to −2.6) |
+| Jeff Fisher    | +4.4 (+3.6 to +5.1) | Matt LaFleur  | −2.4 (−2.8 to −2.1) |
+
+These ranges cover the model's uncertainty only. 26 of 162 coaches have more luck than chance alone would leave nine times in ten; about 16 would be expected. So some of it is probably the quality of the players.
+
+## Does each score repeat?
+
+The rule was set before any score was worked out: the 90% range of the correlation between one season and the next, same coach and team, must be above zero.
+
+| Score                  | Season to season (range) | Repeats |
+| ---------------------- | ------------------------ | ------- |
+| Decisions, all         | 0.28 (0.19 to 0.35)      | Yes     |
+| Fourth downs           | 0.28 (0.20 to 0.35)      | Yes     |
+| One point or two       | 0.02 (−0.02 to 0.08)     | **No**  |
+| Correct on clear calls | 0.61 (0.55 to 0.67)      | Yes     |
+| Luck, all              | 0.05 (−0.02 to 0.11)     | No      |
+| Luck on fourth downs   | 0.06 (0.01 to 0.12)      | Barely  |
+
+Correct on clear calls repeats best partly because it isn't compared with the league that season: every coach has got better at it, from 56% in 1999 to 79% in 2025.
+
+## Is going for it overrated?
+
+An [earlier check](nfl-whole-engine-v0.md) on 2022–23 found that teams which kicked when the model preferred going won 1.6 points more often than it said. Here is the same check on every season before 2024, with each game judged by models that never saw it. Ranges are 90%, from resampling games.
+
+| Kicked, and the model preferred going | Fourth downs | Edge it gave going | Won more than it said (range) |
+| ------------------------------------- | -----------: | -----------------: | ----------------------------- |
+| All                                   |       38,164 |                1.4 | **+0.5 (+0.2 to +0.7)**       |
+| Edge under 0.5                        |       12,547 |                0.2 | −0.3 (−0.7 to +0.2)           |
+| Edge 0.5 to 1.5                       |       12,112 |                0.9 | **+0.6 (+0.0 to +1.2)**       |
+| Edge 1.5 to 3                         |        8,929 |                2.1 | **+1.2 (+0.5 to +2.0)**       |
+| Edge 3 or more                        |        4,576 |                4.4 | +0.4 (−0.7 to +1.6)           |
+| Clear calls only                      |       16,203 |                2.4 | **+1.1 (+0.6 to +1.6)**       |
+| 1999 to 2005                          |       12,249 |                1.5 | **+0.7 (+0.2 to +1.2)**       |
+| 2006 to 2011                          |        9,714 |                1.4 | **+1.0 (+0.4 to +1.5)**       |
+| 2012 to 2017                          |        8,965 |                1.4 | 0.0 (−0.5 to +0.6)            |
+| 2018 to 2023                          |        7,236 |                1.2 | −0.2 (−0.8 to +0.5)           |
+
+- **The gap is real but smaller** than 2022–23 suggested, and it comes from before 2012.
+- **It isn't only small edges.** On clear calls it's about half the edge the model gave.
+- **It doesn't show going was wrong.** Teams that went when the model preferred a kick also won more than it said (+1.6). Coaches may know things the model doesn't.
+
+What that does to the ranking. The first two checks and their limits (correlation of at least 0.8, at least 7 of the top 10 kept) were set beforehand. **The third was added after seeing the table above**, because the second ignores edges over 1.5 points.
+
+| Scored another way                       | Rank correlation | Top 10 kept | Within the limits |
+| ---------------------------------------- | ---------------: | ----------: | ----------------- |
+| Only clear calls count                   |             0.87 |           8 | Yes               |
+| Edges for going under 1.5 points ignored |             0.99 |          10 | Yes               |
+| Every edge for going cut in half         |             0.95 |           8 | Yes               |
+
+## What to know before quoting this
+
+- **One rule changed after a first look.** The average coach came out about 3 points a season above average, which can't be right. Each season's average is now set to zero. That was found from the league total, not from any coach's rank.
+- **Ranges use 100 refits, not the planned 200.** Each game is valued by about 37 that never saw it, close to the 39 the ranges were tested with.
+- **A mistake every refit shares isn't in the ranges.** Conversions already run a little better than the model expects, which gives coaches who go often slightly more luck.
+- **The head coach gets the credit or blame** as listed for the game, even when someone stood in or an assistant made the call.
+- **Not checked:** the grades against another public ranking of coaches.
+
+Run it again: `uv run python -m nfl.coaches fit`, then `value`, then `grade` ([how](../../pipelines/nfl/README.md#coach-grades)).

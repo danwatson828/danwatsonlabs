@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { gunzip, readFits } from "./fit";
 import { endings, engine, type Fourth, type Roof } from "./fourth";
 import { lateWarning } from "./warning";
+import { winModel } from "./win";
 
 const DATA = new URL("../../../data/nfl/gamecall/", import.meta.url);
 /** 0.01 points of win probability. The page shows tenths of a point. */
@@ -136,4 +137,26 @@ it("matches Python on tries after a touchdown and on kickoffs", async () => {
     if (!near(k.deep, deep) || !near(k.onside, onside)) far.push({ s, k, deep, onside });
   });
   expect(far.slice(0, 3)).toEqual([]);
+});
+
+it("reads a past season's overtime from its table, with the two sides adding up to one", async () => {
+  const [shipped] = await load("model.bin.gz");
+  const fit = { ...shipped!, overtime_start: { favored: [0, 4, 8], chance: [0.5, 0.6, 0.7] } };
+  const tied = (favored: number) =>
+    winModel(fit).firstDownsAt(
+      {
+        firstHalf: false,
+        diff: 0,
+        favored,
+        home: 0.5,
+        timeouts: 3,
+        opponentTimeouts: 3,
+        secondHalfBall: 0,
+      },
+      [0],
+      [50],
+    )[0]!;
+  expect(tied(2)).toBeCloseTo(0.55, 10);
+  expect(tied(2) + tied(-2)).toBeCloseTo(1, 10);
+  expect(tied(20)).toBeCloseTo(0.7, 10); // past the table's end
 });

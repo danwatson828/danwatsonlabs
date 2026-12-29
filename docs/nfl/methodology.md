@@ -1,6 +1,6 @@
 # Gamecall: methodology
 
-**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md), [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
+**Status:** Draft; the [data pipeline](../../pipelines/nfl/README.md), [win probability](../evals/nfl-win-probability-v0.md) and [fourth-down outcomes](../evals/nfl-fourth-down-outcomes-v0.md) and [coach grades](../evals/nfl-coach-grades-v0.md) are built · **PRD:** [Gamecall](../prd/nfl-decisions.md) · **Prior work:** [landscape](landscape.md)
 **Data checked:** 2026-12-28
 
 ## In short
@@ -259,7 +259,7 @@ All of it becomes the public **"How good is this model?"** page, generated from 
 
 ## 7. Coach grading
 
-Every graded decision uses models that **didn't train on that game.** For the main value, games are split into five groups and each is valued by models fitted on the other four. For ranges, each game uses only the bootstrap draws that happened to leave it out, about 37% of them, or some 73 of 200.
+Every graded decision uses models that **didn't train on that game.** For the main value, games are split into five groups and each is valued by models fitted on the other four. For ranges, each game uses only the bootstrap draws that happened to leave it out, about 37% of them. The grades use 100 draws, so about 37 a game: close to the 39 the ranges were tested with. 200 would take over twice as long to value.
 
 ### Three scores
 
@@ -298,11 +298,32 @@ If this measures something real about a coach, one season should help predict th
 - **Repeats:** show ranks with ranges.
 - **Range includes zero:** show scores and ranges, **no ranks**, and say the difference between coaches can't be told from chance.
 
-This is decided before looking at any coach's name.
+This is decided before looking at any coach's name. **The exact rules, committed before any score was worked out** (`pipelines/nfl/coaches/scoring.py`):
+
+- A season counts in the test with at least 50 fourth downs, 15 tries, or 100 of both.
+- A score repeats if the 90% range of its correlation between one season and the next, from resampling coaches, is above zero.
+- Careers are compared per 160 decisions, about a season's worth, so a long career doesn't win by being long. Seasons are compared by their total.
+- Each season's average decision scores exactly zero. **Added after a first look at the numbers:** the model of usual choices can't see everything a coach can, so the average coach came out about 3 points a season ahead. Taking each season's average off fixes that. It was found from the league total, not from any coach's rank.
+- Skill variance is what consecutive seasons share (their covariance). Noise variance comes from how a coach's games differ within a season.
+
+### How much depends on small go edges
+
+[Real games didn't confirm](../evals/nfl-whole-engine-v0.md) the model's small edges for going for it, so the ranking is worked out two more ways:
+
+1. **Only clear calls count.**
+2. **Small edges for going don't count:** where going leads the best kick by under 1.5 points, the two are treated as equal.
+
+The ranking **depends on them** if either way has a rank correlation under 0.8 with the main one, or keeps fewer than 7 of its top 10. If so, the page says it at the top. Also fixed before any score was worked out.
+
+A third way, **cutting every edge for going in half**, was added after the first results, because the unexplained gap turned out to be largest at edges over 1.5 points. [Results](../evals/nfl-coach-grades-v0.md): the ranking stays within the limits all three ways.
 
 ### Ranges for scores and ranks
 
-For each draw, take one version of the models, resample the coach's games, and recompute scores, shrinkage and the full ranking. The middle 90% of draws gives the range for each score **and each rank.** That covers both model error and a coach's small sample.
+For each draw, take one version of the models and see how far it moves each coach's score. Add what shrinkage says is still unknown about the coach: a normal spread with variance skill variance × (1 − w). Then rank everyone. The middle 90% of draws gives the range for each score **and each rank.** That covers both model error and a coach's small sample.
+
+The first plan resampled each coach's games instead. That gives ranges that are too short around a shrunk score: with half the raw score shrunk away, they'd hold the truth 75% of the time. The version above holds it 90% of the time on made-up leagues (`pipelines/tests/test_nfl_coaches.py`).
+
+**What it doesn't cover:** a mistake that every refit of the models shares, such as valuing going too highly everywhere. The check above is there for that.
 
 ### Decision swing per game
 

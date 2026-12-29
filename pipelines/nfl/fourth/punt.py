@@ -22,6 +22,12 @@ TOUCHBACK = 80
 RARE = ["blocked", "return_touchdown", "muff_recovered", "touchdown", "safety", "first_down"]
 
 
+def nearest(seasons: list[int], around: int | None = None) -> list[int]:
+    """Seasons by how close they are to `around`, or to the latest. Of two as close, the later."""
+    around = max(seasons) if around is None else around
+    return sorted(seasons, key=lambda s: (abs(s - around), -s))
+
+
 def usual(punts: pl.DataFrame) -> pl.DataFrame:
     """Punts that got away and left the other team with the ball."""
     return punts.filter(
@@ -55,12 +61,16 @@ class Punt:
     seasons: tuple[int, int]
 
     @classmethod
-    def fit(cls, punts: pl.DataFrame, draws: dict[str, int] | None = None) -> "Punt":
-        last = int(punts["season"].max())
+    def fit(
+        cls, punts: pl.DataFrame, draws: dict[str, int] | None = None, around: int | None = None
+    ) -> "Punt":
+        """`around` is the season to describe, the latest one if left out. Grading a past season
+        uses the seasons nearest to it."""
+        near = nearest(punts["season"].unique().to_list(), around)
         punts = punts.with_columns(w=pl.Series(row_weights(punts, draws))).filter(
-            (pl.col("w") > 0) & (pl.col("season") > last - RARE_SEASONS)
+            (pl.col("w") > 0) & pl.col("season").is_in(near[:RARE_SEASONS])
         )
-        rows = usual(punts.filter(pl.col("season") > last - SEASONS))
+        rows = usual(punts.filter(pl.col("season").is_in(near[:SEASONS])))
         spots, chance, touchback = [], [], []
         for line in range(CLOSEST, FARTHEST + 1):
             x, w = nearby(rows, line)
@@ -107,7 +117,7 @@ class Punt:
             average("blocked", blocked),
             penalty_yards(every.filter(pl.col("kind") == "first_down")),
             typical_seconds(every.filter(pl.col("kind") == "usual")),
-            (last - SEASONS + 1, last),
+            (min(near[:SEASONS]), max(near[:SEASONS])),
         )  # fmt: skip
 
     def at(self, line: float) -> int:
