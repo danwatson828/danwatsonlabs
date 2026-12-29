@@ -18,6 +18,8 @@ export interface Fourth {
   secondsLeft: number;
   scoreDiff: number;
   favoredBy: number;
+  /** Points expected in the game, both teams together. */
+  total: number;
   yardsToGoal: number;
   yardsToGo: number;
   roof: Roof;
@@ -36,12 +38,10 @@ export interface Answer {
   success: Values;
 }
 
-/** Points expected in the game. The preview doesn't ask, so every game is an ordinary one. */
-const TOTAL = 44;
 export const KICK_YARDS = 18;
 export const LONGEST_KICK = 70;
 
-type Result =
+export type Result =
   "first_down" | "turnover" | "touchdown" | "return_touchdown" | "field_goal" | "safety";
 interface Outcome {
   result: Result;
@@ -95,7 +95,7 @@ function convertModel(weights: readonly number[]) {
         at(ROOM, room, beyond) +
         (beyond >= 1 ? anyRoom : 0) +
         (spread * s.favoredBy) / 10 +
-        (total * TOTAL) / 10 +
+        (total * s.total) / 10 +
         one +
         fourth +
         (mustScore ? desperate + desperateFourth : 0) +
@@ -400,4 +400,45 @@ export function engine(fit: Fit) {
       success: { go: go.success(s), field_goal: kick, punt: null },
     };
   };
+}
+
+// --- What happens next ---------------------------------------------------------------------------
+
+/** One option's possible endings: how likely each is, and where the ball could be. */
+export interface Next {
+  results: { result: Result; chance: number }[];
+  /** By yard line, counted in yards from the goal the deciding team is attacking. */
+  spots: { yardsToGoal: number; ours: boolean; chance: number }[];
+}
+
+/** Every option's endings under one fit. Null for a kick that isn't offered. */
+export function endings(fit: Fit) {
+  const go = goModel(fit.go);
+  const fieldGoal = fieldGoalModel(fit.field_goal);
+
+  function next(outcomes: Outcome[]): Next | null {
+    if (!outcomes.length) return null;
+    const results = new Map<Result, number>();
+    const spots = new Map<string, Next["spots"][number]>();
+    for (const { result, chance, spot } of outcomes) {
+      if (chance <= 0) continue;
+      results.set(result, (results.get(result) ?? 0) + chance);
+      if (spot === undefined) continue;
+      const ours = result === "first_down";
+      const yardsToGoal = clamp(Math.round(ours ? spot : 100 - spot), 1, 99);
+      const at = `${ours}${yardsToGoal}`;
+      const seen = spots.get(at);
+      if (seen) seen.chance += chance;
+      else spots.set(at, { yardsToGoal, ours, chance });
+    }
+    return {
+      results: [...results].map(([result, chance]) => ({ result, chance })),
+      spots: [...spots.values()],
+    };
+  }
+  return (s: Fourth): Record<Action, Next | null> => ({
+    go: next(go.outcomes(s)),
+    field_goal: next(fieldGoal.outcomes(s)),
+    punt: next(puntOutcomes(fit.punt, s)),
+  });
 }

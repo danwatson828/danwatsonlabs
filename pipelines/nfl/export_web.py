@@ -130,6 +130,7 @@ def check_states(n: int = 400, seed: int = SEED) -> list[dict]:
             "home": float(rng.choice([0, 0.5, 1])),
             "timeouts": int(rng.integers(0, 4)),
             "opponent_timeouts": int(rng.integers(0, 4)),
+            "total": float(np.rint(rng.normal(45, 4) * 2) / 2),
             "receives_second_half": bool(rng.integers(0, 2)) if quarter <= 2 else None,
         })  # fmt: skip
     return rows

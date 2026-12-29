@@ -102,3 +102,11 @@ MDX case study ("how I built it"): problem, data, architecture, decisions, how t
 - Color contrast AA on all text (muted text on white).
 - Link rows align on the same baseline at 1280 and stack cleanly at 390.
 - Tokens defined once; no hard-coded hex in components.
+
+## Gamecall (apps/gamecall)
+
+- **Feel:** a night game on TV. You set the play on a scoreboard and a field, not in a form, and the answer moves as you drag.
+- **Colors:** `packages/ui/src/styles/theme-gamecall.css`, applied with `<html data-theme="gamecall">`. Green-black stands, lit turf, and one accent: first-down-line yellow. Team colors are data (`pipelines/nfl/teams.csv`). Go, field goal and punt each keep one color everywhere, always beside words.
+- **Type:** Barlow Condensed for the scoreboard, field and headlines; Barlow for text.
+- **Field:** drag the ball or the yellow line, tap to place the ball, or use arrow keys or the − and + buttons. Shading shows where the ball could be after the chosen play.
+- **Answer:** the call in big type, then a curve and one large percentage per option. Exact ranges sit under "Exact numbers".

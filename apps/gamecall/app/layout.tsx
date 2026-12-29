@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader" });
+const barlow = Barlow({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-barlow",
+});
+const condensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-barlow-condensed",
+});
 
 export const metadata: Metadata = {
   title: "Gamecall (preview)",
@@ -13,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${newsreader.variable}`}>
+    <html lang="en" data-theme="gamecall" className={`${barlow.variable} ${condensed.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#content"
@@ -21,22 +29,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <span className="font-serif text-wordmark font-medium text-ink">Gamecall</span>
-          <span className="rounded-full border border-ink px-3 py-1 text-xs font-semibold text-ink">
-            Preview, not yet calibrated
+        <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:py-5">
+          <span className="font-display text-wordmark font-bold tracking-wide text-ink">
+            Gamecall
           </span>
+          <span className="text-sm text-muted-foreground">Preview, not yet calibrated</span>
         </header>
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto max-w-5xl px-4 pb-10 focus:outline-none"
+          className="mx-auto max-w-6xl px-4 pb-10 focus:outline-none"
         >
           {children}
         </main>
         {/* No case-study link yet: the write-up comes with the public launch. */}
         <footer className="border-t">
-          <div className="mx-auto max-w-5xl space-y-1 px-4 py-6 text-footer text-muted-foreground">
+          <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-footer text-muted-foreground">
             <p>Unofficial. Not affiliated with or endorsed by the NFL or its teams.</p>
             <p>
               Play data:{" "}

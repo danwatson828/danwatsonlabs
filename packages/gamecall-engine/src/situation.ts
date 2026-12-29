@@ -1,42 +1,105 @@
 /** What the reader sets, whether it can happen, and how to say it. */
 import type { Fourth, Roof } from "./fourth";
+import { homeRoof, pregame, team, type League } from "./teams";
+
+export type Side = "home" | "away";
+export const other = (side: Side): Side => (side === "home" ? "away" : "home");
 
 export interface Situation {
-  /** Points ahead. Negative: behind. */
-  margin: number;
+  team: Record<Side, string>;
+  score: Record<Side, number>;
+  timeouts: Record<Side, number>;
+  /** Who has the ball, and so who is deciding. */
+  ball: Side;
   quarter: 1 | 2 | 3 | 4;
   /** Time left in the quarter. */
   minutes: number;
   seconds: number;
   yardsToGoal: number;
   yardsToGo: number;
-  timeouts: number;
-  opponentTimeouts: number;
-  secondHalfKick: "us" | "them";
-  place: "home" | "away" | "neutral";
+  secondHalfKick: Side;
+  neutral: boolean;
   roof: Roof;
-  /** Points favored by before the game. Negative: underdog. */
-  favoredBy: number;
+  /** Points the home team is favored by. Null: whatever this season's lines say. */
+  spread: number | null;
 }
 
 export const DEFAULT: Situation = {
-  margin: 0,
-  quarter: 3,
+  team: { home: "KC", away: "BUF" },
+  score: { home: 20, away: 20 },
+  timeouts: { home: 3, away: 3 },
+  ball: "home",
+  quarter: 4,
   minutes: 8,
-  seconds: 0,
-  yardsToGoal: 45,
+  seconds: 30,
+  yardsToGoal: 42,
   yardsToGo: 2,
-  timeouts: 3,
-  opponentTimeouts: 3,
-  secondHalfKick: "us",
-  place: "home",
+  secondHalfKick: "home",
+  neutral: false,
   roof: "outdoors",
-  favoredBy: 0,
+  spread: null,
 };
 
 const QUARTER = 900;
 /** A series starts at the 1 or farther out and needs ten yards, so no line to gain is closer. */
 const FARTHEST_LINE = 89;
+
+// --- Changes that keep the rest possible ---------------------------------------------------------
+
+export const fewestToGo = (yardsToGoal: number) => Math.max(1, yardsToGoal - FARTHEST_LINE);
+const within = (x: number, low: number, high: number) => Math.min(Math.max(x, low), high);
+
+/** Moves the ball and keeps the distance, unless the goal line is in the way. */
+export function moveBall(s: Situation, to: number): Situation {
+  const yardsToGoal = within(Math.round(to), 1, 99);
+  return {
+    ...s,
+    yardsToGoal,
+    yardsToGo: within(s.yardsToGo, fewestToGo(yardsToGoal), yardsToGoal),
+  };
+}
+
+export const moveLine = (s: Situation, yardsToGo: number): Situation => ({
+  ...s,
+  yardsToGo: within(Math.round(yardsToGo), fewestToGo(s.yardsToGoal), s.yardsToGoal),
+});
+
+/** Puts a team on a side. Picking the other side's team swaps them. A new home brings its roof. */
+export function pickTeam(s: Situation, side: Side, code: string, league: League): Situation {
+  const teams = { ...s.team, [side]: code };
+  if (teams.home === teams.away) teams[other(side)] = s.team[side];
+  const moved = teams.home !== s.team.home;
+  return {
+    ...s,
+    team: teams,
+    spread: null,
+    roof: moved ? homeRoof(team(league, teams.home)) : s.roof,
+  };
+}
+
+/** No team can sit on 1 point, so taking a point off 2 goes to 0. */
+export function addPoints(s: Situation, side: Side, points: number): Situation {
+  const score = within(s.score[side] + points, 0, 99);
+  return { ...s, score: { ...s.score, [side]: score === 1 ? 0 : score } };
+}
+
+/** Seconds of regulation played, for a timeline. */
+export const played = (s: Pick<Situation, "quarter" | "minutes" | "seconds">) =>
+  s.quarter * QUARTER - s.minutes * 60 - s.seconds;
+export function playedTo(s: Situation, elapsed: number): Situation {
+  const at = within(Math.round(elapsed), 1, 4 * QUARTER - 1);
+  const quarter = (Math.floor(at / QUARTER) + 1) as Situation["quarter"];
+  // The second half opens with a kickoff, so its first fourth down comes a little later.
+  const left = Math.min(quarter * QUARTER - at, quarter === 3 ? QUARTER - 5 : QUARTER);
+  return { ...s, quarter, minutes: Math.floor(left / 60), seconds: left % 60 };
+}
+
+export function parseClock(text: string): Pick<Situation, "minutes" | "seconds"> | null {
+  const found = /^\s*(\d{1,2})?\s*:\s*(\d{1,2})\s*$/.exec(text);
+  return found ? { minutes: Number(found[1] ?? 0), seconds: Number(found[2]) } : null;
+}
+
+// --- What can't happen ---------------------------------------------------------------------------
 
 /** Why this can't happen, in plain words. Empty when it can. */
 export function problems(s: Situation): string[] {
@@ -59,30 +122,45 @@ export function problems(s: Situation): string[] {
     why.push(
       `It can't be 4th and ${s.yardsToGo} here: the goal line is only ${yards(s.yardsToGoal)} away. Use ${yards(s.yardsToGoal)} to go or fewer.`,
     );
-  else if (s.yardsToGoal - s.yardsToGo > FARTHEST_LINE)
+  else if (s.yardsToGo < fewestToGo(s.yardsToGoal))
     why.push(
-      `It can't be 4th and ${s.yardsToGo} this far back. A first down needs ten yards, so the line to gain is never inside a team's own 11. Use ${s.yardsToGoal - FARTHEST_LINE} yards to go or more.`,
+      `It can't be 4th and ${s.yardsToGo} this far back. A first down needs ten yards, so the line to gain is never inside a team's own 11. Use ${fewestToGo(s.yardsToGoal)} yards to go or more.`,
     );
-  if (!whole(s.timeouts, 0, 3) || !whole(s.opponentTimeouts, 0, 3))
+  if (!whole(s.timeouts.home, 0, 3) || !whole(s.timeouts.away, 0, 3))
     why.push("Each team has 0 to 3 timeouts.");
-  if (!whole(s.margin, -99, 99)) why.push("The score has to be in whole points.");
-  if (!(Math.abs(s.favoredBy) <= 40)) why.push("The point spread is out of range.");
+  for (const side of ["away", "home"] as const)
+    if (!whole(s.score[side], 0, 99)) why.push("Scores run from 0 to 99.");
+    else if (s.score[side] === 1)
+      why.push(`${s.team[side]} can't have 1 point. The smallest score is a 2-point safety.`);
+  if (s.team.home === s.team.away) why.push("A team can't play itself.");
+  if (s.spread !== null && !(Math.abs(s.spread) <= 30)) why.push("The spread stops at 30 points.");
   return why;
 }
 
-export function toFourth(s: Situation): Fourth {
+export const margin = (s: Situation) => s.score[s.ball] - s.score[other(s.ball)];
+
+/** The line in use: the reader's, or the one this season's games suggest. */
+export function line(s: Situation, league: League) {
+  const usual = pregame(league, s.team.home, s.team.away, s.neutral);
+  return { spread: s.spread ?? usual.spread, total: usual.total };
+}
+
+export function toFourth(s: Situation, league: League): Fourth {
+  const { spread, total } = line(s, league);
+  const home = s.ball === "home";
   return {
     quarter: s.quarter,
     secondsLeft: s.minutes * 60 + s.seconds + (s.quarter % 2 ? QUARTER : 0),
-    scoreDiff: s.margin,
-    favoredBy: s.favoredBy,
+    scoreDiff: margin(s),
+    favoredBy: home ? spread : -spread || 0,
+    total,
     yardsToGoal: s.yardsToGoal,
     yardsToGo: s.yardsToGo,
     roof: s.roof,
-    home: { home: 1, away: 0, neutral: 0.5 }[s.place],
-    timeouts: s.timeouts,
-    opponentTimeouts: s.opponentTimeouts,
-    receivesSecondHalf: s.quarter <= 2 ? s.secondHalfKick === "us" : null,
+    home: s.neutral ? 0.5 : home ? 1 : 0,
+    timeouts: s.timeouts[s.ball],
+    opponentTimeouts: s.timeouts[other(s.ball)],
+    receivesSecondHalf: s.quarter <= 2 ? s.secondHalfKick === s.ball : null,
   };
 }
 
@@ -90,30 +168,24 @@ export function toFourth(s: Situation): Fourth {
 
 export const yards = (n: number) => `${n} yard${n === 1 ? "" : "s"}`;
 
-export const scoreText = (margin: number) =>
-  margin === 0 ? "Tied" : margin > 0 ? `Up ${margin}` : `Down ${-margin}`;
-
-export const spotText = (yardsToGoal: number) =>
-  yardsToGoal === 50
-    ? "Midfield"
-    : yardsToGoal > 50
-      ? `Own ${100 - yardsToGoal}`
-      : `Opponent's ${yardsToGoal}`;
+/** "BUF 42", as a scoreboard has it. */
+export function spotText(s: Situation, yardsToGoal = s.yardsToGoal): string {
+  if (yardsToGoal === 50) return "midfield";
+  return yardsToGoal > 50
+    ? `${s.team[s.ball]} ${100 - yardsToGoal}`
+    : `${s.team[other(s.ball)]} ${yardsToGoal}`;
+}
 
 export const downText = (s: Pick<Situation, "yardsToGo" | "yardsToGoal">) =>
   `4th and ${s.yardsToGo === s.yardsToGoal ? "goal" : s.yardsToGo}`;
 
-export function strengthText(favoredBy: number): string {
-  const by = Math.abs(favoredBy);
-  if (by < 1) return "Even teams";
-  const side = favoredBy > 0 ? "favorite" : "underdog";
-  if (by <= 3) return `Slight ${side}`;
-  if (by <= 6.5) return side === "favorite" ? "Favorite" : "Underdog";
-  return by <= 10 ? `Big ${side}` : `Heavy ${side}`;
-}
-
 export const clockText = (s: Pick<Situation, "minutes" | "seconds">) =>
   `${s.minutes}:${String(s.seconds).padStart(2, "0")}`;
 
-export const situationText = (s: Situation) =>
-  `${downText(s)} at ${spotText(s.yardsToGoal).replace(/^O|^M/, (c) => c.toLowerCase())}. ${scoreText(s.margin)}, ${clockText(s)} left in the ${["1st", "2nd", "3rd", "4th"][s.quarter - 1]}.`;
+export function situationText(s: Situation): string {
+  const by = margin(s);
+  const [us, them] = [s.score[s.ball], s.score[other(s.ball)]];
+  const score = by === 0 ? `tied ${us}–${them}` : `${by > 0 ? "up" : "down"} ${us}–${them}`;
+  const spot = spotText(s);
+  return `${s.team[s.ball]} ${score}, ${downText(s)} at ${spot === "midfield" ? spot : `the ${spot}`}, ${clockText(s)} left in the ${["1st", "2nd", "3rd", "4th"][s.quarter - 1]}`;
+}

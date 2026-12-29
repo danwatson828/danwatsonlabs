@@ -1,10 +1,29 @@
 /** What the page may say: which situations it refuses, how it words an answer, when it warns. */
 import { describe, expect, it } from "vitest";
-import { DEFAULT, problems, toFourth, type Situation } from "./situation";
-import { quantile, summarize } from "./summary";
+import { readFileSync } from "node:fs";
+import {
+  addPoints,
+  DEFAULT,
+  line,
+  moveBall,
+  moveLine,
+  parseClock,
+  pickTeam,
+  played,
+  playedTo,
+  problems,
+  situationText,
+  toFourth,
+  type Situation,
+} from "./situation";
+import { density, quantile, summarize } from "./summary";
+import { pregame, type League } from "./teams";
 import { lateWarning } from "./warning";
 import type { Answer, Values } from "./fourth";
 
+const league = JSON.parse(
+  readFileSync(new URL("../../../data/nfl/gamecall/teams.json", import.meta.url), "utf8"),
+) as League;
 const at = (change: Partial<Situation>): Situation => ({ ...DEFAULT, ...change });
 
 describe("impossible situations", () => {
@@ -24,7 +43,9 @@ describe("impossible situations", () => {
     ["line to gain too far back", { yardsToGoal: 95, yardsToGo: 1 }, /own 11/],
     ["opening snap", { quarter: 1, minutes: 15, seconds: 0 }, /kickoff/],
     ["opening snap, second half", { quarter: 3, minutes: 15, seconds: 0 }, /kickoff/],
-    ["timeouts", { timeouts: 4 }, /timeouts/],
+    ["timeouts", { timeouts: { home: 4, away: 3 } }, /timeouts/],
+    ["one point", { score: { home: 1, away: 7 } }, /KC can't have 1 point/],
+    ["one team", { team: { home: "KC", away: "KC" } }, /itself/],
   ])("refuses: %s", (_, change, why) => {
     expect(problems(at(change)).join(" ")).toMatch(why);
   });
@@ -33,9 +54,15 @@ describe("impossible situations", () => {
     expect(problems(at({ yardsToGoal: 99, yardsToGo: 9 }))).not.toEqual([]);
   });
   it("counts the clock over the half and drops the kickoff question after halftime", () => {
-    const first = toFourth(at({ quarter: 1, minutes: 5, seconds: 30, secondHalfKick: "us" }));
+    const first = toFourth(
+      at({ quarter: 1, minutes: 5, seconds: 30, secondHalfKick: "home" }),
+      league,
+    );
     expect([first.secondsLeft, first.receivesSecondHalf]).toEqual([1230, true]);
-    const last = toFourth(at({ quarter: 4, minutes: 5, seconds: 30, secondHalfKick: "us" }));
+    const last = toFourth(
+      at({ quarter: 4, minutes: 5, seconds: 30, secondHalfKick: "home" }),
+      league,
+    );
     expect([last.secondsLeft, last.receivesSecondHalf]).toEqual([330, null]);
   });
 });
@@ -120,29 +147,119 @@ describe("the answer", () => {
 });
 
 describe("the late-game warning (docs/evals/nfl-win-probability-v0.md, Known limits)", () => {
+  const by = (margin: number) => ({ home: 20 + margin, away: 20 });
   const late = (change: Partial<Situation>) =>
-    lateWarning(toFourth(at({ quarter: 4, minutes: 0, seconds: 48, margin: -2, ...change })));
+    lateWarning(
+      toFourth(at({ quarter: 4, minutes: 0, seconds: 48, score: by(-2), ...change }), league),
+    );
   it("covers down 2, own 35, 4th and 16, 0:48 left", () => {
     const w = late({ yardsToGoal: 65, yardsToGo: 16 });
     expect(w?.reasons.join(" ")).toMatch(/punt/i);
   });
   it("covers a trailing team far from scoring with seconds left", () => {
-    const w = late({ seconds: 9, margin: -1, yardsToGoal: 60, timeouts: 0 });
+    const w = late({ seconds: 9, score: by(-1), yardsToGoal: 60, timeouts: { home: 0, away: 3 } });
     expect(w?.reasons.join(" ")).toMatch(/7%.*2%/);
   });
   it("covers the play before, which leaves under ten seconds", () => {
     expect(late({ seconds: 15 })?.reasons.join(" ")).toMatch(/7%.*2%/);
   });
   it("covers the leader's side of the same mistake, and ties", () => {
-    expect(late({ margin: 3 })).not.toBeNull();
-    expect(late({ margin: 0 })).not.toBeNull();
+    expect(late({ score: by(3) })).not.toBeNull();
+    expect(late({ score: by(0) })).not.toBeNull();
   });
   it("starts at two minutes and stops past one score", () => {
     expect(late({ minutes: 2, seconds: 0 })).not.toBeNull();
     expect(late({ minutes: 2, seconds: 1 })).toBeNull();
-    expect(late({ margin: -8 })).not.toBeNull();
-    expect(late({ margin: -9 })).toBeNull();
-    expect(late({ margin: 9 })).toBeNull();
+    expect(late({ score: by(-8) })).not.toBeNull();
+    expect(late({ score: by(-9) })).toBeNull();
+    expect(late({ score: by(9) })).toBeNull();
     expect(late({ quarter: 2 })).toBeNull();
   });
+});
+
+describe("setting it on the field and the scoreboard", () => {
+  it("drags the ball without ever making an impossible fourth down", () => {
+    for (let to = -3; to <= 103; to++)
+      for (const yardsToGo of [1, 7, 25])
+        expect(problems(moveBall(at({ yardsToGoal: 60, yardsToGo }), to))).toEqual([]);
+    expect(moveBall(at({ yardsToGo: 8 }), 5).yardsToGo).toBe(5);
+  });
+  it("stops the first-down line at the goal line", () => {
+    expect(moveLine(at({ yardsToGoal: 12 }), 30).yardsToGo).toBe(12);
+    expect(moveLine(at({ yardsToGoal: 12 }), -4).yardsToGo).toBe(1);
+  });
+  it("swaps teams rather than letting one play itself, and brings the home roof", () => {
+    expect(pickTeam(DEFAULT, "home", "BUF", league).team).toEqual({ home: "BUF", away: "KC" });
+    expect(pickTeam(DEFAULT, "home", "DET", league).roof).toBe("dome");
+    expect(pickTeam(at({ roof: "open" }), "away", "DET", league).roof).toBe("open");
+  });
+  it("runs the whole game on one timeline", () => {
+    for (const elapsed of [60, 899, 901, 1800, 2700, 3599]) {
+      const s = playedTo(DEFAULT, elapsed);
+      expect(problems(s)).toEqual([]);
+      if (elapsed !== 1800) expect(played(s)).toBe(elapsed);
+    }
+    expect(playedTo(DEFAULT, 3590)).toMatchObject({ quarter: 4, minutes: 0, seconds: 10 });
+  });
+  it("skips a score of 1", () => {
+    expect(addPoints(at({ score: { home: 2, away: 0 } }), "home", -1).score.home).toBe(0);
+    expect(addPoints(DEFAULT, "away", 7).score.away).toBe(27);
+  });
+  it("reads a typed clock", () => {
+    expect(parseClock("2:05")).toEqual({ minutes: 2, seconds: 5 });
+    expect(parseClock(":09")).toEqual({ minutes: 0, seconds: 9 });
+    expect(parseClock("soon")).toBeNull();
+  });
+  it("says it the way a scoreboard would", () => {
+    expect(situationText(DEFAULT)).toBe(
+      "KC tied 20–20, 4th and 2 at the BUF 42, 8:30 left in the 4th",
+    );
+    expect(situationText(at({ ball: "away", yardsToGoal: 80 }))).toMatch(/^BUF .* the BUF 20/);
+  });
+});
+
+describe("real teams", () => {
+  it("favors the better team, and the home team a little more", () => {
+    const [best, worst] = [...league.teams]
+      .sort((a, b) => b.strength - a.strength)
+      .flatMap((t, i) => (i === 0 || i === 31 ? [t.code] : [])) as [string, string];
+    const home = pregame(league, best, worst, false).spread;
+    const neutral = pregame(league, best, worst, true).spread;
+    expect(neutral).toBeGreaterThan(7);
+    expect(home).toBeGreaterThan(neutral);
+  });
+  it("turns every input around with the ball", () => {
+    const s = at({
+      spread: 4,
+      score: { home: 24, away: 17 },
+      timeouts: { home: 3, away: 1 },
+      quarter: 2,
+    });
+    expect(toFourth(s, league)).toMatchObject({
+      favoredBy: 4,
+      scoreDiff: 7,
+      home: 1,
+      timeouts: 3,
+      opponentTimeouts: 1,
+      receivesSecondHalf: true,
+    });
+    expect(toFourth({ ...s, ball: "away" }, league)).toMatchObject({
+      favoredBy: -4,
+      scoreDiff: -7,
+      home: 0,
+      timeouts: 1,
+      opponentTimeouts: 3,
+      receivesSecondHalf: false,
+    });
+  });
+  it("uses the reader's spread over the usual one", () => {
+    expect(line(at({ spread: -6 }), league).spread).toBe(-6);
+    expect(line(DEFAULT, league)).toEqual(pregame(league, "KC", "BUF", false));
+  });
+});
+
+it("draws a curve that peaks where the refits agree", () => {
+  const xs = [0.4, 0.5, 0.6];
+  expect(density([0.49, 0.5, 0.51], xs, 0.004)[1]).toBe(1);
+  expect(density([0.5, 0.5, 0.5], xs, 0.004).every(Number.isFinite)).toBe(true);
 });

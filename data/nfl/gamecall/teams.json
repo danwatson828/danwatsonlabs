@@ -1,0 +1,776 @@
+{
+ "season": 2026,
+ "through_week": 16,
+ "home_edge": 1.43,
+ "total": 44.83,
+ "teams": [
+  {
+   "code": "ARI",
+   "name": "Arizona",
+   "color": "#97233F",
+   "trim": "#FFB612",
+   "strength": -6.67,
+   "scoring": -0.61,
+   "roof": "open",
+   "record": [
+    4,
+    11,
+    0
+   ],
+   "scored": 18.5,
+   "allowed": 30.9,
+   "fourth": [
+    12,
+    25
+   ],
+   "kicks": [
+    26,
+    29
+   ]
+  },
+  {
+   "code": "ATL",
+   "name": "Atlanta",
+   "color": "#A71930",
+   "trim": "#A5ACAF",
+   "strength": -3.1,
+   "scoring": 0.03,
+   "roof": "closed",
+   "record": [
+    4,
+    11,
+    0
+   ],
+   "scored": 18.1,
+   "allowed": 25.3,
+   "fourth": [
+    13,
+    30
+   ],
+   "kicks": [
+    19,
+    25
+   ]
+  },
+  {
+   "code": "BAL",
+   "name": "Baltimore",
+   "color": "#241773",
+   "trim": "#9E7C0C",
+   "strength": -0.7,
+   "scoring": 0.19,
+   "roof": "outdoors",
+   "record": [
+    5,
+    9,
+    1
+   ],
+   "scored": 22.2,
+   "allowed": 25.7,
+   "fourth": [
+    8,
+    14
+   ],
+   "kicks": [
+    20,
+    25
+   ]
+  },
+  {
+   "code": "BUF",
+   "name": "Buffalo",
+   "color": "#00338D",
+   "trim": "#C60C30",
+   "strength": 5.97,
+   "scoring": 5.89,
+   "roof": "outdoors",
+   "record": [
+    13,
+    2,
+    0
+   ],
+   "scored": 29.9,
+   "allowed": 21.9,
+   "fourth": [
+    14,
+    18
+   ],
+   "kicks": [
+    27,
+    29
+   ]
+  },
+  {
+   "code": "CAR",
+   "name": "Carolina",
+   "color": "#0074AE",
+   "trim": "#BFC0BF",
+   "strength": 0.05,
+   "scoring": 2.02,
+   "roof": "outdoors",
+   "record": [
+    9,
+    6,
+    0
+   ],
+   "scored": 28.1,
+   "allowed": 25.3,
+   "fourth": [
+    20,
+    31
+   ],
+   "kicks": [
+    21,
+    24
+   ]
+  },
+  {
+   "code": "CHI",
+   "name": "Chicago",
+   "color": "#0B162A",
+   "trim": "#C83803",
+   "strength": 4.31,
+   "scoring": 2.08,
+   "roof": "outdoors",
+   "record": [
+    12,
+    3,
+    0
+   ],
+   "scored": 27.1,
+   "allowed": 21.1,
+   "fourth": [
+    18,
+    29
+   ],
+   "kicks": [
+    22,
+    28
+   ]
+  },
+  {
+   "code": "CIN",
+   "name": "Cincinnati",
+   "color": "#D13A0B",
+   "trim": "#101820",
+   "strength": 4.07,
+   "scoring": 5.37,
+   "roof": "outdoors",
+   "record": [
+    10,
+    5,
+    0
+   ],
+   "scored": 27.9,
+   "allowed": 22.6,
+   "fourth": [
+    7,
+    13
+   ],
+   "kicks": [
+    25,
+    26
+   ]
+  },
+  {
+   "code": "CLE",
+   "name": "Cleveland",
+   "color": "#311D00",
+   "trim": "#FF3C00",
+   "strength": -2.39,
+   "scoring": -4.76,
+   "roof": "outdoors",
+   "record": [
+    8,
+    7,
+    0
+   ],
+   "scored": 19.2,
+   "allowed": 20.2,
+   "fourth": [
+    9,
+    18
+   ],
+   "kicks": [
+    28,
+    32
+   ]
+  },
+  {
+   "code": "DAL",
+   "name": "Dallas",
+   "color": "#003594",
+   "trim": "#869397",
+   "strength": 0.74,
+   "scoring": 7.84,
+   "roof": "closed",
+   "record": [
+    5,
+    10,
+    0
+   ],
+   "scored": 28.8,
+   "allowed": 29.8,
+   "fourth": [
+    19,
+    28
+   ],
+   "kicks": [
+    23,
+    28
+   ]
+  },
+  {
+   "code": "DEN",
+   "name": "Denver",
+   "color": "#C83803",
+   "trim": "#002244",
+   "strength": 3.56,
+   "scoring": -1.59,
+   "roof": "outdoors",
+   "record": [
+    11,
+    4,
+    0
+   ],
+   "scored": 23.8,
+   "allowed": 21.5,
+   "fourth": [
+    9,
+    15
+   ],
+   "kicks": [
+    26,
+    30
+   ]
+  },
+  {
+   "code": "DET",
+   "name": "Detroit",
+   "color": "#0069A8",
+   "trim": "#B0B7BC",
+   "strength": 2.13,
+   "scoring": 6.75,
+   "roof": "dome",
+   "record": [
+    11,
+    3,
+    0
+   ],
+   "scored": 28.6,
+   "allowed": 22.8,
+   "fourth": [
+    13,
+    20
+   ],
+   "kicks": [
+    20,
+    22
+   ]
+  },
+  {
+   "code": "GB",
+   "name": "Green Bay",
+   "color": "#203731",
+   "trim": "#FFB612",
+   "strength": 2.49,
+   "scoring": 1.2,
+   "roof": "outdoors",
+   "record": [
+    8,
+    7,
+    0
+   ],
+   "scored": 23.7,
+   "allowed": 22.3,
+   "fourth": [
+    15,
+    22
+   ],
+   "kicks": [
+    21,
+    28
+   ]
+  },
+  {
+   "code": "HOU",
+   "name": "Houston",
+   "color": "#03202F",
+   "trim": "#A71930",
+   "strength": 3.16,
+   "scoring": -2.27,
+   "roof": "closed",
+   "record": [
+    6,
+    9,
+    0
+   ],
+   "scored": 22.7,
+   "allowed": 20.6,
+   "fourth": [
+    5,
+    14
+   ],
+   "kicks": [
+    30,
+    35
+   ]
+  },
+  {
+   "code": "IND",
+   "name": "Indianapolis",
+   "color": "#002C5F",
+   "trim": "#A2AAAD",
+   "strength": -4.85,
+   "scoring": 0.52,
+   "roof": "closed",
+   "record": [
+    4,
+    11,
+    0
+   ],
+   "scored": 20.3,
+   "allowed": 26.1,
+   "fourth": [
+    17,
+    29
+   ],
+   "kicks": [
+    27,
+    32
+   ]
+  },
+  {
+   "code": "JAX",
+   "name": "Jacksonville",
+   "color": "#006778",
+   "trim": "#D7A22A",
+   "strength": 3.94,
+   "scoring": 0.29,
+   "roof": "outdoors",
+   "record": [
+    11,
+    4,
+    0
+   ],
+   "scored": 27.1,
+   "allowed": 17.1,
+   "fourth": [
+    12,
+    18
+   ],
+   "kicks": [
+    31,
+    33
+   ]
+  },
+  {
+   "code": "KC",
+   "name": "Kansas City",
+   "color": "#C8102E",
+   "trim": "#FFB81C",
+   "strength": 4.59,
+   "scoring": -0.97,
+   "roof": "outdoors",
+   "record": [
+    10,
+    5,
+    0
+   ],
+   "scored": 23.9,
+   "allowed": 16.5,
+   "fourth": [
+    12,
+    21
+   ],
+   "kicks": [
+    20,
+    29
+   ]
+  },
+  {
+   "code": "LA",
+   "name": "LA (NFC)",
+   "color": "#003594",
+   "trim": "#FFA300",
+   "strength": 3.75,
+   "scoring": -0.5,
+   "roof": "dome",
+   "record": [
+    8,
+    7,
+    0
+   ],
+   "scored": 22.6,
+   "allowed": 19.1,
+   "fourth": [
+    11,
+    19
+   ],
+   "kicks": [
+    20,
+    24
+   ]
+  },
+  {
+   "code": "LAC",
+   "name": "LA (AFC)",
+   "color": "#0072B5",
+   "trim": "#FFC20E",
+   "strength": -2.99,
+   "scoring": -0.84,
+   "roof": "dome",
+   "record": [
+    3,
+    12,
+    0
+   ],
+   "scored": 18.3,
+   "allowed": 26.0,
+   "fourth": [
+    13,
+    28
+   ],
+   "kicks": [
+    25,
+    29
+   ]
+  },
+  {
+   "code": "LV",
+   "name": "Las Vegas",
+   "color": "#1A1A1A",
+   "trim": "#A5ACAF",
+   "strength": -2.93,
+   "scoring": 1.64,
+   "roof": "dome",
+   "record": [
+    6,
+    9,
+    0
+   ],
+   "scored": 23.7,
+   "allowed": 28.1,
+   "fourth": [
+    10,
+    24
+   ],
+   "kicks": [
+    31,
+    35
+   ]
+  },
+  {
+   "code": "MIA",
+   "name": "Miami",
+   "color": "#00777F",
+   "trim": "#FC4C02",
+   "strength": -8.45,
+   "scoring": -3.6,
+   "roof": "outdoors",
+   "record": [
+    1,
+    14,
+    0
+   ],
+   "scored": 15.3,
+   "allowed": 26.2,
+   "fourth": [
+    14,
+    31
+   ],
+   "kicks": [
+    23,
+    30
+   ]
+  },
+  {
+   "code": "MIN",
+   "name": "Minnesota",
+   "color": "#4F2683",
+   "trim": "#FFC62F",
+   "strength": 2.76,
+   "scoring": -3.45,
+   "roof": "dome",
+   "record": [
+    10,
+    5,
+    0
+   ],
+   "scored": 19.2,
+   "allowed": 16.3,
+   "fourth": [
+    10,
+    18
+   ],
+   "kicks": [
+    26,
+    30
+   ]
+  },
+  {
+   "code": "NE",
+   "name": "New England",
+   "color": "#002244",
+   "trim": "#C60C30",
+   "strength": -0.83,
+   "scoring": -2.76,
+   "roof": "outdoors",
+   "record": [
+    8,
+    7,
+    0
+   ],
+   "scored": 20.9,
+   "allowed": 22.7,
+   "fourth": [
+    14,
+    18
+   ],
+   "kicks": [
+    19,
+    22
+   ]
+  },
+  {
+   "code": "NO",
+   "name": "New Orleans",
+   "color": "#101820",
+   "trim": "#D3BC8D",
+   "strength": -2.36,
+   "scoring": 0.16,
+   "roof": "dome",
+   "record": [
+    5,
+    10,
+    0
+   ],
+   "scored": 23.5,
+   "allowed": 26.5,
+   "fourth": [
+    18,
+    29
+   ],
+   "kicks": [
+    20,
+    27
+   ]
+  },
+  {
+   "code": "NYG",
+   "name": "New York (NFC)",
+   "color": "#0B2265",
+   "trim": "#A71930",
+   "strength": -2.21,
+   "scoring": -1.24,
+   "roof": "outdoors",
+   "record": [
+    8,
+    5,
+    1
+   ],
+   "scored": 22.4,
+   "allowed": 23.4,
+   "fourth": [
+    16,
+    20
+   ],
+   "kicks": [
+    22,
+    32
+   ]
+  },
+  {
+   "code": "NYJ",
+   "name": "New York (AFC)",
+   "color": "#125740",
+   "trim": "#FFFFFF",
+   "strength": -2.15,
+   "scoring": -0.96,
+   "roof": "outdoors",
+   "record": [
+    6,
+    9,
+    0
+   ],
+   "scored": 22.3,
+   "allowed": 21.9,
+   "fourth": [
+    11,
+    17
+   ],
+   "kicks": [
+    38,
+    42
+   ]
+  },
+  {
+   "code": "PHI",
+   "name": "Philadelphia",
+   "color": "#004C54",
+   "trim": "#A5ACAF",
+   "strength": -4.61,
+   "scoring": -4.11,
+   "roof": "outdoors",
+   "record": [
+    4,
+    11,
+    0
+   ],
+   "scored": 18.3,
+   "allowed": 25.5,
+   "fourth": [
+    9,
+    29
+   ],
+   "kicks": [
+    17,
+    18
+   ]
+  },
+  {
+   "code": "PIT",
+   "name": "Pittsburgh",
+   "color": "#101820",
+   "trim": "#FFB612",
+   "strength": -0.93,
+   "scoring": -4.53,
+   "roof": "outdoors",
+   "record": [
+    8,
+    6,
+    1
+   ],
+   "scored": 18.8,
+   "allowed": 18.1,
+   "fourth": [
+    12,
+    20
+   ],
+   "kicks": [
+    29,
+    36
+   ]
+  },
+  {
+   "code": "SEA",
+   "name": "Seattle",
+   "color": "#002244",
+   "trim": "#69BE28",
+   "strength": 5.23,
+   "scoring": -2.9,
+   "roof": "outdoors",
+   "record": [
+    10,
+    5,
+    0
+   ],
+   "scored": 23.9,
+   "allowed": 16.3,
+   "fourth": [
+    6,
+    14
+   ],
+   "kicks": [
+    26,
+    30
+   ]
+  },
+  {
+   "code": "SF",
+   "name": "San Francisco",
+   "color": "#AA0000",
+   "trim": "#B3995D",
+   "strength": 5.76,
+   "scoring": 3.45,
+   "roof": "outdoors",
+   "record": [
+    13,
+    2,
+    0
+   ],
+   "scored": 29.1,
+   "allowed": 19.9,
+   "fourth": [
+    9,
+    13
+   ],
+   "kicks": [
+    17,
+    23
+   ]
+  },
+  {
+   "code": "TB",
+   "name": "Tampa Bay",
+   "color": "#B00A0A",
+   "trim": "#FF7900",
+   "strength": -0.24,
+   "scoring": -2.37,
+   "roof": "outdoors",
+   "record": [
+    6,
+    9,
+    0
+   ],
+   "scored": 22.8,
+   "allowed": 22.1,
+   "fourth": [
+    14,
+    26
+   ],
+   "kicks": [
+    29,
+    31
+   ]
+  },
+  {
+   "code": "TEN",
+   "name": "Tennessee",
+   "color": "#0C2340",
+   "trim": "#4B92DB",
+   "strength": -5.57,
+   "scoring": -0.11,
+   "roof": "outdoors",
+   "record": [
+    3,
+    12,
+    0
+   ],
+   "scored": 19.9,
+   "allowed": 27.2,
+   "fourth": [
+    12,
+    26
+   ],
+   "kicks": [
+    25,
+    27
+   ]
+  },
+  {
+   "code": "WAS",
+   "name": "Washington",
+   "color": "#5A1414",
+   "trim": "#FFB612",
+   "strength": -1.57,
+   "scoring": 0.14,
+   "roof": "outdoors",
+   "record": [
+    7,
+    7,
+    1
+   ],
+   "scored": 21.7,
+   "allowed": 22.5,
+   "fourth": [
+    9,
+    17
+   ],
+   "kicks": [
+    26,
+    32
+   ]
+  }
+ ]
+}

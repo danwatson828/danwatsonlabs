@@ -11,6 +11,8 @@ export interface Row {
   success: number | null;
   win: number;
   winRange: Range | null;
+  /** The chance of winning in every refit, for drawing. */
+  wins: number[] | null;
   /** The best other option: what `gap` is measured against. */
   versus: Action;
   gap: number;
@@ -61,6 +63,23 @@ export const points = (p: number) => {
   return `${text} point${text === "1.0" ? "" : "s"}`;
 };
 
+const wins = (p: number) => points(p).replace("point", "win");
+
+/**
+ * A smooth curve through the refits' answers: a normal bump on each one, summed and scaled so the
+ * peak is 1. `floor` is the narrowest bump, so near-identical answers still draw as a shape.
+ */
+export function density(values: readonly number[], xs: readonly number[], floor: number): number[] {
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const sd = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length);
+  const width = Math.max(1.06 * sd * values.length ** -0.2, floor);
+  const heights = xs.map((x) =>
+    values.reduce((sum, v) => sum + Math.exp(-0.5 * ((x - v) / width) ** 2), 0),
+  );
+  const peak = Math.max(...heights, Number.MIN_VALUE);
+  return heights.map((h) => h / peak);
+}
+
 export function summarize(main: Answer, draws: readonly Values[] | null, warned = false): Summary {
   const legal = ACTIONS.filter((a) => main.values[a] !== null).sort(
     (a, b) => main.values[b]! - main.values[a]!,
@@ -75,6 +94,7 @@ export function summarize(main: Answer, draws: readonly Values[] | null, warned 
       success: main.success[action],
       win: main.values[action]!,
       winRange: draws && range90(draws.map((d) => d[action]!)),
+      wins: draws && draws.map((d) => d[action]!),
       versus,
       gap,
       gapRange,
@@ -85,7 +105,6 @@ export function summarize(main: Answer, draws: readonly Values[] | null, warned 
   const close = rows.slice(1).flatMap((r) => (r.tooClose ? [r.action] : []));
   rows[0]!.tooClose = close.length > 0;
   const behind = rows.slice(1).filter((r) => !r.tooClose);
-  const lead = `${points(rows[0]!.gap)} of win probability`;
 
   let headline: string;
   let detail: string;
@@ -100,12 +119,12 @@ export function summarize(main: Answer, draws: readonly Values[] | null, warned 
     detail = "The model can't tell which gives the better chance to win.";
   } else if (close.length) {
     headline = `Too close to separate: ${NOUN[best]} or ${NOUN[close[0]!]}.`;
-    detail = `${capital(NOUN[behind[0]!.action])} trails by ${points(behind[0]!.gap)} of win probability.`;
+    detail = `${capital(NOUN[behind[0]!.action])} wins about ${wins(behind[0]!.gap)} fewer in 100 games like this one.`;
   } else {
     headline = warned
       ? `The model leans toward ${NOUN[best]}, but don't rely on it here.`
       : `${PICK[best]}.`;
-    detail = `The model puts it ${lead} ahead of ${NOUN[second]}.`;
+    detail = `In 100 games like this one, that's about ${wins(rows[0]!.gap)} more than ${NOUN[second]}.`;
   }
   return { headline, detail, rows, close };
 }

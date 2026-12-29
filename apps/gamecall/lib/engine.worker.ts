@@ -4,18 +4,23 @@
  * holds the shipped fit, a small file that arrives and answers well before the refits do.
  */
 import {
+  endings,
   engine,
   gunzip,
   readFits,
+  type Action,
   type Answer,
   type Fourth,
+  type Next,
   type Values,
 } from "@dwl/gamecall-engine";
 
 export type ToWorker =
   { type: "start"; worker: number; workers: number } | { type: "value"; id: number; state: Fourth };
+/** What each option can lead to, or null for a kick that isn't offered. */
+export type Endings = Record<Action, Next | null>;
 export type FromWorker =
-  | { type: "main"; id: number; answer: Answer }
+  | { type: "main"; id: number; answer: Answer; next: Endings }
   | { type: "draws"; id: number; worker: number; values: Values[] }
   | { type: "failed"; part: "main" | "draws" };
 
@@ -24,7 +29,7 @@ const send = (m: FromWorker) => ctx.postMessage(m);
 const AT_ONCE = 5; // refits valued before checking for a newer question
 
 let share = { worker: 0, workers: 1 };
-let main: ((s: Fourth) => Answer) | undefined;
+let main: ((s: Fourth) => { answer: Answer; next: Endings }) | undefined;
 let draws: ((s: Fourth) => Answer)[] | undefined;
 let asked: { id: number; state: Fourth } | undefined;
 
@@ -35,7 +40,7 @@ async function load(name: string) {
 }
 
 const answerMain = () => {
-  if (main && asked) send({ type: "main", id: asked.id, answer: main(asked.state) });
+  if (main && asked) send({ type: "main", id: asked.id, ...main(asked.state) });
 };
 
 async function answerDraws() {
@@ -60,7 +65,9 @@ ctx.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
   share = data;
   if (share.worker === 0)
     try {
-      main = engine((await load("model.bin.gz"))[0]!);
+      const [fit] = await load("model.bin.gz");
+      const [answer, next] = [engine(fit!), endings(fit!)];
+      main = (s) => ({ answer: answer(s), next: next(s) });
       answerMain();
     } catch {
       send({ type: "failed", part: "main" });
