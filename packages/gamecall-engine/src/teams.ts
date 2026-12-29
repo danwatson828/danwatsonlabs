@@ -55,6 +55,12 @@ export const yearsOf = (league: League, club: string): number[] =>
     .filter((year) => season(league, year).teams.some((t) => t.club === club))
     .sort((a, b) => b - a);
 
+/** The name a franchise went by in a season, from today's code: LV in 2007 is OAK. */
+export function asThen(league: League, club: string, year: number): TeamSeason | null {
+  const then = season(league, year).teams.find((t) => t.club === club);
+  return then ? { code: then.code, year } : null;
+}
+
 /** The same franchise in another season, under the code it had then. */
 export function inYear(league: League, from: TeamSeason, year: number): TeamSeason {
   const { club } = team(league, from);

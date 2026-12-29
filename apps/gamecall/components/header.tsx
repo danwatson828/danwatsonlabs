@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 const PAGES = [
   { href: "/", name: "Make the call" },
   { href: "/coaches", name: "Coaches" },
+  { href: "/games", name: "Past games" },
 ];
 
 export function Header() {

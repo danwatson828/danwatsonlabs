@@ -8,6 +8,8 @@ import {
   type Action,
   type Situation,
 } from "@dwl/gamecall-engine";
+import { playsOf, toSituation, type GameFile } from "@/lib/games";
+import { league } from "@/lib/league";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
 import { Conditions, Matchup } from "./conditions";
@@ -46,6 +48,20 @@ export function Tool() {
           ].join(" ")
         : "",
   );
+
+  // A past game can open one of its plays here: /?play=2014_20_GB_SEA.151
+  useEffect(() => {
+    const [id, index] = new URLSearchParams(window.location.search).get("play")?.split(".") ?? [];
+    if (!id || !/^\w+$/.test(id)) return;
+    fetch(`/data/games/${id}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<GameFile>) : null))
+      .then((game) => {
+        const play = game && playsOf(game)[Number(index)];
+        const found = play && toSituation(game, play, league);
+        if (found) setSituation(found);
+      })
+      .catch(() => {}); // the tool still works from its usual start
+  }, []);
 
   // The list the reader pressed is about to change, so take them back up to the new answer.
   const tryFlip = (s: Situation) => {
