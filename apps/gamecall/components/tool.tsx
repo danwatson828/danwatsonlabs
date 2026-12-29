@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { DEFAULT, problems, situationText, type Action } from "@dwl/gamecall-engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  DEFAULT,
+  problems,
+  situationText,
+  type Action,
+  type Situation,
+} from "@dwl/gamecall-engine";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
 import { Conditions, Matchup } from "./conditions";
@@ -21,6 +27,7 @@ function useSettled(text: string) {
 export function Tool() {
   const [situation, setSituation] = useState(DEFAULT);
   const [picked, setPicked] = useState<Action | null>(null);
+  const answer = useRef<HTMLElement>(null);
   const why = useMemo(() => problems(situation), [situation]);
   const { shown, failed } = useAnswer(why.length ? null : situation);
 
@@ -40,6 +47,13 @@ export function Tool() {
         : "",
   );
 
+  // The list the reader pressed is about to change, so take them back up to the new answer.
+  const tryFlip = (s: Situation) => {
+    setSituation(s);
+    setPicked(null);
+    answer.current?.focus();
+  };
+
   return (
     <div>
       <p role="status" className="sr-only">
@@ -54,7 +68,9 @@ export function Tool() {
         />
         <section
           aria-label="Answer"
-          className="min-h-120 rounded-card bg-panel p-4 md:p-6 lg:row-span-2 lg:mt-2"
+          ref={answer}
+          tabIndex={-1}
+          className="min-h-120 scroll-mt-4 outline-none rounded-card bg-panel p-4 md:p-6 lg:row-span-2 lg:mt-2"
         >
           {why.length > 0 ? (
             <>
@@ -71,7 +87,7 @@ export function Tool() {
             <p>The model didn&apos;t load. Check your connection and reload the page.</p>
           ) : shown && action ? (
             <>
-              <AnswerCard shown={shown} picked={action} onPick={setPicked} />
+              <AnswerCard shown={shown} picked={action} onPick={setPicked} onChange={tryFlip} />
               {failed === "draws" && (
                 <p className="mt-3 font-semibold text-ink">
                   The curves didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to

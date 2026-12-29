@@ -3,22 +3,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   lateWarning,
+  line,
   summarize,
   toFourth,
-  type Answer,
+  type BreakEven,
+  type Flip,
   type Situation,
   type Summary,
   type Values,
   type Warning,
 } from "@dwl/gamecall-engine";
 import { league } from "./league";
-import type { Endings, FromWorker, ToWorker } from "./engine.worker";
+import type { Endings, FromWorker, Main, ToWorker } from "./engine.worker";
 
 export interface Shown {
   situation: Situation;
   summary: Summary;
   warning: Warning | null;
   next: Endings;
+  breakEven: BreakEven | null;
+  /** Null until they're first worked out, and when the call is too close to have any. */
+  flips: Flip[] | null;
+  /** The flips are still the last situation's: worth keeping in place, not worth pressing. */
+  stale: boolean;
 }
 
 const MOST_WORKERS = 4;
@@ -29,7 +36,7 @@ interface Question {
   id: number;
   asked: number;
   situation: Situation;
-  main?: { answer: Answer; next: Endings };
+  main?: Main;
   parts: Map<number, Values[]>;
 }
 
@@ -62,20 +69,42 @@ export function useAnswer(situation: Situation | null) {
       const q = open.current;
       if (!q?.main) return;
       const warning = lateWarning(toFourth(q.situation, league));
-      setShown({
-        situation: q.situation,
-        summary: summarize(q.main.answer, draws, warning !== null),
+      const summary = summarize(q.main.answer, draws, warning !== null);
+      const { situation } = q;
+      const { next, breakEven } = q.main;
+      // A flip means nothing when the options can't be told apart, or in the model's weak spot.
+      const flippable = !summary.close.length && !warning && summary.rows[0]!.usual === null;
+      setShown((last) => ({
+        situation,
+        summary,
         warning,
-        next: q.main.next,
-      });
+        next,
+        breakEven,
+        flips: flippable ? (last?.flips ?? null) : null,
+        stale: true,
+      }));
       if (waiting.current) ask(waiting.current);
-      else if (draws) open.current = undefined;
+      else if (draws) {
+        open.current = undefined;
+        if (flippable)
+          pool.current[0]!.postMessage({
+            type: "flips",
+            id: q.id,
+            situation,
+            line: line(situation, league),
+          } satisfies ToWorker);
+      }
     };
     pool.current = Array.from({ length: workers }, (_, worker) => {
       const w = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
       w.onerror = () => setFailed("main");
       w.onmessage = ({ data }: MessageEvent<FromWorker>) => {
         if (data.type === "failed") return setFailed((f) => (f === "main" ? f : data.part));
+        if (data.type === "flips") {
+          if (data.id === count.current)
+            setShown((s) => s && { ...s, flips: data.flips, stale: false });
+          return;
+        }
         const q = open.current;
         if (!q || data.id !== q.id) return;
         if (data.type === "main") {

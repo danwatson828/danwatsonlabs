@@ -6,21 +6,34 @@
 import {
   endings,
   engine,
+  flips,
   gunzip,
   readFits,
   type Action,
   type Answer,
+  type BreakEven,
+  type Flip,
   type Fourth,
+  type Line,
   type Next,
+  type Situation,
   type Values,
 } from "@dwl/gamecall-engine";
 
 export type ToWorker =
-  { type: "start"; worker: number; workers: number } | { type: "value"; id: number; state: Fourth };
+  | { type: "start"; worker: number; workers: number }
+  | { type: "value"; id: number; state: Fourth }
+  | { type: "flips"; id: number; situation: Situation; line: Line };
 /** What each option can lead to, or null for a kick that isn't offered. */
 export type Endings = Partial<Record<Action, Next | null>>;
+export interface Main {
+  answer: Answer;
+  next: Endings;
+  breakEven: BreakEven | null;
+}
 export type FromWorker =
-  | { type: "main"; id: number; answer: Answer; next: Endings }
+  | ({ type: "main"; id: number } & Main)
+  | { type: "flips"; id: number; flips: Flip[] }
   | { type: "draws"; id: number; worker: number; values: Values[] }
   | { type: "failed"; part: "main" | "draws" };
 
@@ -29,7 +42,8 @@ const send = (m: FromWorker) => ctx.postMessage(m);
 const AT_ONCE = 5; // refits valued before checking for a newer question
 
 let share = { worker: 0, workers: 1 };
-let main: ((s: Fourth) => { answer: Answer; next: Endings }) | undefined;
+let main: ((s: Fourth) => Main) | undefined;
+let shipped: ReturnType<typeof engine> | undefined;
 let draws: ((s: Fourth) => Answer)[] | undefined;
 let asked: { id: number; state: Fourth } | undefined;
 
@@ -62,12 +76,23 @@ ctx.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
     void answerDraws();
     return;
   }
+  if (data.type === "flips") {
+    const { id, situation, line } = data;
+    if (!shipped || asked?.id !== id) return;
+    const found = await flips(shipped, situation, line, async () => {
+      await new Promise((next) => setTimeout(next));
+      return asked?.id === id;
+    });
+    if (found) send({ type: "flips", id, flips: found });
+    return;
+  }
   share = data;
   if (share.worker === 0)
     try {
       const [fit] = await load("model.bin.gz");
       const [answer, next] = [engine(fit!), endings(fit!)];
-      main = (s) => ({ answer: answer(s), next: next(s) });
+      shipped = answer;
+      main = (s) => ({ answer: answer(s), next: next(s), breakEven: answer.breakEven(s) });
       answerMain();
     } catch {
       send({ type: "failed", part: "main" });

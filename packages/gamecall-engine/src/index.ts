@@ -8,6 +8,7 @@ export {
   LONGEST_KICK,
   type Action,
   type Answer,
+  type BreakEven,
   type Fourth,
   type Moment,
   type Next,
@@ -19,3 +20,4 @@ export * from "./situation";
 export * from "./teams";
 export { density, points, summarize, type Range, type Row, type Summary } from "./summary";
 export { lateWarning, type Warning } from "./warning";
+export { flips, type Flip } from "./flips";
