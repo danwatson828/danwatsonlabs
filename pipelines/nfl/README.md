@@ -108,7 +108,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
 | `uv run python -m nfl.export_web`  | Packs them, and writes this engine's answers to 400 fourth downs for the app's engine to match |
 
-`teams.py` writes `teams.json`: how strong and how high-scoring this season's pregame lines say each team is, plus its record, scoring, fourth downs and field goals. The strength numbers set the point spread and expected total the model takes as inputs; the rest is only displayed. Season 2026 stays sealed: nothing here fits, chooses or scores a model on it, and the lines are set before kickoff. Two teams' derived line misses the real one by about 2 points on average. Rerun it for a new week: `uv run python -m nfl.teams`.
+`teams.py` writes `teams.json`: every team in every season since 1999, under the name it had then. It holds how strong and how high-scoring that season's pregame lines say each team was against its own season, its stadium and the roofs that place can have, and its record, scoring, fourth downs and field goals. The strength numbers set the point spread and expected total the model takes as inputs; the rest is only displayed. Season 2026 stays sealed: nothing here fits, chooses or scores a model on it, and the lines are set before kickoff. The derived spread misses the real one by about 2 points on average. Rerun it for a new week: `uv run python -m nfl.teams`.
 
 **After changing or refitting a model, run both,** then `pnpm --filter @dwl/gamecall-engine test`. A test here fails if the packed fit is out of date.
 

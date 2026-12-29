@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Logo } from "@/components/logo";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -30,10 +31,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:py-5">
-          <span className="font-display text-wordmark font-bold tracking-wide text-ink">
-            Gamecall
+          <div className="flex min-w-0 flex-col gap-x-5 gap-y-1 md:flex-row md:items-center">
+            {/* A plain link on purpose: it reloads, which clears the board. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/" className="flex w-fit items-center gap-2.5 rounded-md text-ink">
+              <Logo />
+              <span className="font-display text-3xl leading-none font-bold tracking-wide">
+                Gamecall
+              </span>
+            </a>
+            <h1 className="text-pretty">Explore the best fourth-down call for any situation</h1>
+          </div>
+          <span className="max-w-24 shrink-0 self-start text-right text-xs text-muted-foreground md:max-w-none md:self-center md:text-sm">
+            Preview, not yet calibrated
           </span>
-          <span className="text-sm text-muted-foreground">Preview, not yet calibrated</span>
         </header>
         <main
           id="content"

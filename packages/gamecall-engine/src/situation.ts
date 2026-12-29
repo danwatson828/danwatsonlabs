@@ -1,12 +1,12 @@
 /** What the reader sets, whether it can happen, and how to say it. */
 import type { Fourth, Roof } from "./fourth";
-import { homeRoof, pregame, team, type League } from "./teams";
+import { pregame, team, type League, type TeamSeason } from "./teams";
 
 export type Side = "home" | "away";
 export const other = (side: Side): Side => (side === "home" ? "away" : "home");
 
 export interface Situation {
-  team: Record<Side, string>;
+  team: Record<Side, TeamSeason>;
   score: Record<Side, number>;
   timeouts: Record<Side, number>;
   /** Who has the ball, and so who is deciding. */
@@ -25,7 +25,7 @@ export interface Situation {
 }
 
 export const DEFAULT: Situation = {
-  team: { home: "KC", away: "BUF" },
+  team: { home: { code: "KC", year: 2026 }, away: { code: "BUF", year: 2026 } },
   score: { home: 20, away: 20 },
   timeouts: { home: 3, away: 3 },
   ball: "home",
@@ -64,23 +64,33 @@ export const moveLine = (s: Situation, yardsToGo: number): Situation => ({
   yardsToGo: within(Math.round(yardsToGo), fewestToGo(s.yardsToGoal), s.yardsToGoal),
 });
 
+const same = (a: TeamSeason, b: TeamSeason) => a.code === b.code && a.year === b.year;
+
+/** The roofs a game can have: the home stadium's, or either kind at a neutral site. */
+export const roofs = (s: Situation, league: League): Roof[] =>
+  s.neutral ? ["outdoors", "dome"] : team(league, s.team.home).roofs;
+
+const withRoof = (s: Situation, league: League): Situation => {
+  const can = roofs(s, league);
+  return can.includes(s.roof) ? s : { ...s, roof: can[0]! };
+};
+
 /** Puts a team on a side. Picking the other side's team swaps them. A new home brings its roof. */
-export function pickTeam(s: Situation, side: Side, code: string, league: League): Situation {
-  const teams = { ...s.team, [side]: code };
-  if (teams.home === teams.away) teams[other(side)] = s.team[side];
-  const moved = teams.home !== s.team.home;
-  return {
-    ...s,
-    team: teams,
-    spread: null,
-    roof: moved ? homeRoof(team(league, teams.home)) : s.roof,
-  };
+export function pickTeam(s: Situation, side: Side, pick: TeamSeason, league: League): Situation {
+  const teams = { ...s.team, [side]: pick };
+  if (same(teams.home, teams.away)) teams[other(side)] = s.team[side];
+  const next = { ...s, team: teams, spread: null };
+  if (s.neutral || same(teams.home, s.team.home)) return next;
+  return { ...next, roof: roofs(next, league)[0]! };
 }
 
-/** No team can sit on 1 point, so taking a point off 2 goes to 0. */
-export function addPoints(s: Situation, side: Side, points: number): Situation {
-  const score = within(s.score[side] + points, 0, 99);
-  return { ...s, score: { ...s.score, [side]: score === 1 ? 0 : score } };
+export const setNeutral = (s: Situation, neutral: boolean, league: League): Situation =>
+  withRoof({ ...s, neutral }, league);
+
+/** What to call a side. The year is added only when both sides are the same team. */
+export function label(s: Situation, side: Side): string {
+  const { code, year } = s.team[side];
+  return s.team[other(side)].code === code ? `${code} ’${String(year).slice(2)}` : code;
 }
 
 /** Seconds of regulation played, for a timeline. */
@@ -131,8 +141,8 @@ export function problems(s: Situation): string[] {
   for (const side of ["away", "home"] as const)
     if (!whole(s.score[side], 0, 99)) why.push("Scores run from 0 to 99.");
     else if (s.score[side] === 1)
-      why.push(`${s.team[side]} can't have 1 point. The smallest score is a 2-point safety.`);
-  if (s.team.home === s.team.away) why.push("A team can't play itself.");
+      why.push(`${label(s, side)} can't have 1 point. The smallest score is a 2-point safety.`);
+  if (same(s.team.home, s.team.away)) why.push("A team can't play itself.");
   if (s.spread !== null && !(Math.abs(s.spread) <= 30)) why.push("The spread stops at 30 points.");
   return why;
 }
@@ -172,8 +182,8 @@ export const yards = (n: number) => `${n} yard${n === 1 ? "" : "s"}`;
 export function spotText(s: Situation, yardsToGoal = s.yardsToGoal): string {
   if (yardsToGoal === 50) return "midfield";
   return yardsToGoal > 50
-    ? `${s.team[s.ball]} ${100 - yardsToGoal}`
-    : `${s.team[other(s.ball)]} ${yardsToGoal}`;
+    ? `${label(s, s.ball)} ${100 - yardsToGoal}`
+    : `${label(s, other(s.ball))} ${yardsToGoal}`;
 }
 
 export const downText = (s: Pick<Situation, "yardsToGo" | "yardsToGoal">) =>
@@ -187,5 +197,5 @@ export function situationText(s: Situation): string {
   const [us, them] = [s.score[s.ball], s.score[other(s.ball)]];
   const score = by === 0 ? `tied ${us}–${them}` : `${by > 0 ? "up" : "down"} ${us}–${them}`;
   const spot = spotText(s);
-  return `${s.team[s.ball]} ${score}, ${downText(s)} at ${spot === "midfield" ? spot : `the ${spot}`}, ${clockText(s)} left in the ${["1st", "2nd", "3rd", "4th"][s.quarter - 1]}`;
+  return `${label(s, s.ball)} ${score}, ${downText(s)} at ${spot === "midfield" ? spot : `the ${spot}`}, ${clockText(s)} left in the ${["1st", "2nd", "3rd", "4th"][s.quarter - 1]}`;
 }

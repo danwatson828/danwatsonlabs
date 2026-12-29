@@ -147,7 +147,7 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 15. Overtime ties count as half a win.
 16. No weather in v1: temperature and wind are missing for a fifth or more of plays in every season sampled, and for most of 2022 and 2026.
 17. Models are fitted in Python and exported as compact files. Whether they run in the browser or on the server was decided in step 4: [the browser](../adr/018-gamecall-runs-in-the-browser.md).
-18. The preview picks real teams. Their point spread and expected total come from this season's betting lines ([how](../../pipelines/nfl/README.md)), and the reader can change the spread. Their 2026 results are shown for context and don't move the odds. Codes, cities and team colors only: no logos.
+18. The preview picks real teams from any season since 1999, so a team can meet another era or its own past. Point spread and expected total come from each season's betting lines ([how](../../pipelines/nfl/README.md)), and the reader can change the spread. Teams are measured against their own season, so eras count as equally good, and every game uses 2026 rules. Season stats are shown for context and don't move the odds. Codes, cities and team colors only: no team logos.
 19. The success-measure thresholds above are starting targets.
 
 ## Build order

@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
-  addPoints,
   DEFAULT,
+  label,
   line,
   moveBall,
   moveLine,
@@ -12,18 +12,21 @@ import {
   played,
   playedTo,
   problems,
+  roofs,
+  setNeutral,
   situationText,
   toFourth,
   type Situation,
 } from "./situation";
 import { density, quantile, summarize } from "./summary";
-import { pregame, type League } from "./teams";
+import { inYear, pregame, yearsOf, type League } from "./teams";
 import { lateWarning } from "./warning";
 import type { Answer, Values } from "./fourth";
 
 const league = JSON.parse(
   readFileSync(new URL("../../../data/nfl/gamecall/teams.json", import.meta.url), "utf8"),
 ) as League;
+const now = (code: string) => ({ code, year: 2026 });
 const at = (change: Partial<Situation>): Situation => ({ ...DEFAULT, ...change });
 
 describe("impossible situations", () => {
@@ -45,7 +48,7 @@ describe("impossible situations", () => {
     ["opening snap, second half", { quarter: 3, minutes: 15, seconds: 0 }, /kickoff/],
     ["timeouts", { timeouts: { home: 4, away: 3 } }, /timeouts/],
     ["one point", { score: { home: 1, away: 7 } }, /KC can't have 1 point/],
-    ["one team", { team: { home: "KC", away: "KC" } }, /itself/],
+    ["one team", { team: { home: now("KC"), away: now("KC") } }, /itself/],
   ])("refuses: %s", (_, change, why) => {
     expect(problems(at(change)).join(" ")).toMatch(why);
   });
@@ -188,10 +191,23 @@ describe("setting it on the field and the scoreboard", () => {
     expect(moveLine(at({ yardsToGoal: 12 }), 30).yardsToGo).toBe(12);
     expect(moveLine(at({ yardsToGoal: 12 }), -4).yardsToGo).toBe(1);
   });
-  it("swaps teams rather than letting one play itself, and brings the home roof", () => {
-    expect(pickTeam(DEFAULT, "home", "BUF", league).team).toEqual({ home: "BUF", away: "KC" });
-    expect(pickTeam(DEFAULT, "home", "DET", league).roof).toBe("dome");
-    expect(pickTeam(at({ roof: "open" }), "away", "DET", league).roof).toBe("open");
+  it("swaps teams rather than letting one play itself", () => {
+    expect(pickTeam(DEFAULT, "home", now("BUF"), league).team).toEqual({
+      home: now("BUF"),
+      away: now("KC"),
+    });
+  });
+  it("offers only the roofs the home stadium has", () => {
+    expect(roofs(DEFAULT, league)).toEqual(["outdoors"]);
+    const detroit = pickTeam(DEFAULT, "home", now("DET"), league);
+    expect([detroit.roof, roofs(detroit, league)]).toEqual(["dome", ["dome"]]);
+    const dallas = pickTeam(DEFAULT, "home", now("DAL"), league);
+    expect(new Set(roofs(dallas, league))).toEqual(new Set(["open", "closed"]));
+    // The visitors' stadium doesn't matter, and a neutral site forgets the home one.
+    expect(pickTeam(detroit, "away", now("KC"), league).roof).toBe("dome");
+    const away = setNeutral({ ...dallas, roof: "open" }, true, league);
+    expect(away.roof).toBe("outdoors");
+    expect(roofs(dallas, league)).toContain(setNeutral(away, false, league).roof);
   });
   it("runs the whole game on one timeline", () => {
     for (const elapsed of [60, 899, 901, 1800, 2700, 3599]) {
@@ -200,10 +216,6 @@ describe("setting it on the field and the scoreboard", () => {
       if (elapsed !== 1800) expect(played(s)).toBe(elapsed);
     }
     expect(playedTo(DEFAULT, 3590)).toMatchObject({ quarter: 4, minutes: 0, seconds: 10 });
-  });
-  it("skips a score of 1", () => {
-    expect(addPoints(at({ score: { home: 2, away: 0 } }), "home", -1).score.home).toBe(0);
-    expect(addPoints(DEFAULT, "away", 7).score.away).toBe(27);
   });
   it("reads a typed clock", () => {
     expect(parseClock("2:05")).toEqual({ minutes: 2, seconds: 5 });
@@ -220,13 +232,30 @@ describe("setting it on the field and the scoreboard", () => {
 
 describe("real teams", () => {
   it("favors the better team, and the home team a little more", () => {
-    const [best, worst] = [...league.teams]
-      .sort((a, b) => b.strength - a.strength)
-      .flatMap((t, i) => (i === 0 || i === 31 ? [t.code] : [])) as [string, string];
-    const home = pregame(league, best, worst, false).spread;
-    const neutral = pregame(league, best, worst, true).spread;
+    const [best, ...rest] = [...league.seasons["2026"]!.teams].sort(
+      (a, b) => b.strength - a.strength,
+    );
+    const worst = rest.at(-1)!;
+    const home = pregame(league, now(best!.code), now(worst.code), false).spread;
+    const neutral = pregame(league, now(best!.code), now(worst.code), true).spread;
     expect(neutral).toBeGreaterThan(7);
     expect(home).toBeGreaterThan(neutral);
+  });
+  it("follows a franchise through its moves", () => {
+    expect(inYear(league, now("LV"), 2007)).toEqual({ code: "OAK", year: 2007 });
+    expect(inYear(league, { code: "STL", year: 2001 }, 2026)).toEqual(now("LA"));
+    expect(yearsOf(league, "HOU").at(-1)).toBe(2002);
+  });
+  it("lets a team play its own past, and says which is which", () => {
+    const s = pickTeam(
+      pickTeam(DEFAULT, "home", { code: "NE", year: 2007 }, league),
+      "away",
+      { code: "NE", year: 2016 },
+      league,
+    );
+    expect(problems(s)).toEqual([]);
+    expect([label(s, "home"), label(s, "away")]).toEqual(["NE ’07", "NE ’16"]);
+    expect(label(DEFAULT, "home")).toBe("KC");
   });
   it("turns every input around with the ball", () => {
     const s = at({
@@ -254,7 +283,7 @@ describe("real teams", () => {
   });
   it("uses the reader's spread over the usual one", () => {
     expect(line(at({ spread: -6 }), league).spread).toBe(-6);
-    expect(line(DEFAULT, league)).toEqual(pregame(league, "KC", "BUF", false));
+    expect(line(DEFAULT, league)).toEqual(pregame(league, now("KC"), now("BUF"), false));
   });
 });
 

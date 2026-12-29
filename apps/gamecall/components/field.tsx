@@ -4,17 +4,19 @@ import { useMemo, useRef } from "react";
 import {
   downText,
   fewestToGo,
+  label,
   moveBall,
   moveLine,
   other,
   spotText,
-  team,
   yards,
   type Action,
   type Next,
+  type Side,
   type Situation,
 } from "@dwl/gamecall-engine";
-import { colors, league } from "@/lib/league";
+import { colors } from "@/lib/league";
+import { Football } from "./football";
 import { across, away, HEIGHT, patch, px, py, WIDTH, yardAt } from "@/lib/projection";
 
 const MIDDLE = 0.46; // how deep the ball sits
@@ -84,9 +86,9 @@ function Turf() {
   );
 }
 
-function EndZone({ code, from }: { code: string; from: number }) {
+function EndZone({ s, side, from }: { s: Situation; side: Side; from: number }) {
   return (
-    <g aria-hidden style={colors(team(league, code))}>
+    <g aria-hidden style={colors(s.team[side])}>
       <polygon points={patch(from, from + 10)} fill="var(--team)" />
       <polygon points={patch(from, from + 10, 0.965, 1)} fill="var(--trim)" />
       <polygon points={patch(from, from + 10, 0, 0.03)} fill="var(--trim)" />
@@ -98,7 +100,7 @@ function EndZone({ code, from }: { code: string; from: number }) {
         letterSpacing={10}
         className="font-display font-bold"
       >
-        {code}
+        {s.team[side].code}
       </text>
     </g>
   );
@@ -178,7 +180,7 @@ function Tags({ next, s }: { next: Next; s: Situation }) {
               fontSize={32}
               className="font-display font-semibold"
             >
-              {s.team[ours ? s.ball : other(s.ball)]} ball
+              {label(s, ours ? s.ball : other(s.ball))} ball
             </text>
           </g>
         </g>
@@ -267,8 +269,8 @@ export function Field({
         className="-mx-2 mt-2 block w-[calc(100%+1rem)] touch-pan-y overflow-visible select-none md:mx-0 md:w-full"
       >
         <Turf />
-        <EndZone code={s.team[s.ball]} from={0} />
-        <EndZone code={s.team[other(s.ball)]} from={110} />
+        <EndZone s={s} side={s.ball} from={0} />
+        <EndZone s={s} side={other(s.ball)} from={110} />
         {next && <Landing next={next.next} action={next.action} />}
         <Posts x={120} />
         <line
@@ -349,18 +351,7 @@ export function Field({
               strokeWidth={4}
               strokeOpacity={0.55}
             />
-            <path
-              d="M-28 0Q-14 -19 0 -19T28 0Q14 19 0 19T-28 0Z"
-              fill="var(--ball)"
-              stroke="var(--ball-dark)"
-              strokeWidth={3}
-            />
-            <path
-              d="M-10 -4H10M-6 -9V1M0 -9V1M6 -9V1"
-              stroke="var(--chalk)"
-              strokeWidth={3}
-              strokeLinecap="round"
-            />
+            <Football />
           </g>
         </g>
       </svg>

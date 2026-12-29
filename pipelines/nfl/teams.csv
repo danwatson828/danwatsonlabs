@@ -1,33 +1,33 @@
-code,name,color,trim
-ARI,Arizona,#97233F,#FFB612
-ATL,Atlanta,#A71930,#A5ACAF
-BAL,Baltimore,#241773,#9E7C0C
-BUF,Buffalo,#00338D,#C60C30
-CAR,Carolina,#0074AE,#BFC0BF
-CHI,Chicago,#0B162A,#C83803
-CIN,Cincinnati,#D13A0B,#101820
-CLE,Cleveland,#311D00,#FF3C00
-DAL,Dallas,#003594,#869397
-DEN,Denver,#C83803,#002244
-DET,Detroit,#0069A8,#B0B7BC
-GB,Green Bay,#203731,#FFB612
-HOU,Houston,#03202F,#A71930
-IND,Indianapolis,#002C5F,#A2AAAD
-JAX,Jacksonville,#006778,#D7A22A
-KC,Kansas City,#C8102E,#FFB81C
-LA,LA (NFC),#003594,#FFA300
-LAC,LA (AFC),#0072B5,#FFC20E
-LV,Las Vegas,#1A1A1A,#A5ACAF
-MIA,Miami,#00777F,#FC4C02
-MIN,Minnesota,#4F2683,#FFC62F
-NE,New England,#002244,#C60C30
-NO,New Orleans,#101820,#D3BC8D
-NYG,New York (NFC),#0B2265,#A71930
-NYJ,New York (AFC),#125740,#FFFFFF
-PHI,Philadelphia,#004C54,#A5ACAF
-PIT,Pittsburgh,#101820,#FFB612
-SEA,Seattle,#002244,#69BE28
-SF,San Francisco,#AA0000,#B3995D
-TB,Tampa Bay,#B00A0A,#FF7900
-TEN,Tennessee,#0C2340,#4B92DB
-WAS,Washington,#5A1414,#FFB612
+code,name,color,trim,until,past_code,past_name
+ARI,Arizona,#97233F,#FFB612,,,
+ATL,Atlanta,#A71930,#A5ACAF,,,
+BAL,Baltimore,#241773,#9E7C0C,,,
+BUF,Buffalo,#00338D,#C60C30,,,
+CAR,Carolina,#0074AE,#BFC0BF,,,
+CHI,Chicago,#0B162A,#C83803,,,
+CIN,Cincinnati,#D13A0B,#101820,,,
+CLE,Cleveland,#311D00,#FF3C00,,,
+DAL,Dallas,#003594,#869397,,,
+DEN,Denver,#C83803,#002244,,,
+DET,Detroit,#0069A8,#B0B7BC,,,
+GB,Green Bay,#203731,#FFB612,,,
+HOU,Houston,#03202F,#A71930,,,
+IND,Indianapolis,#002C5F,#A2AAAD,,,
+JAX,Jacksonville,#006778,#D7A22A,,,
+KC,Kansas City,#C8102E,#FFB81C,,,
+LA,LA Rams,#003594,#FFA300,2015,STL,St. Louis
+LAC,LA Chargers,#0072B5,#FFC20E,2016,SD,San Diego
+LV,Las Vegas,#1A1A1A,#A5ACAF,2019,OAK,Oakland
+MIA,Miami,#00777F,#FC4C02,,,
+MIN,Minnesota,#4F2683,#FFC62F,,,
+NE,New England,#002244,#C60C30,,,
+NO,New Orleans,#101820,#D3BC8D,,,
+NYG,NY Giants,#0B2265,#A71930,,,
+NYJ,NY Jets,#125740,#FFFFFF,,,
+PHI,Philadelphia,#004C54,#A5ACAF,,,
+PIT,Pittsburgh,#101820,#FFB612,,,
+SEA,Seattle,#002244,#69BE28,,,
+SF,San Francisco,#AA0000,#B3995D,,,
+TB,Tampa Bay,#B00A0A,#FF7900,,,
+TEN,Tennessee,#0C2340,#4B92DB,,,
+WAS,Washington,#5A1414,#FFB612,,,

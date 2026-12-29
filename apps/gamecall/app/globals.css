@@ -41,6 +41,11 @@
   @apply grid size-9 shrink-0 md:size-10 place-items-center rounded-md bg-slot font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95 disabled:opacity-35;
 }
 
+/* A number you type into. It has to look like a box, or nobody tries. */
+@utility type-box {
+  @apply rounded-lg border-2 border-chalk/45 bg-black/30 py-1 text-center font-display tabular-nums transition-colors hover:border-chalk focus:border-accent focus:bg-black/45;
+}
+
 /* A block in a team's color, set by --team and --trim. */
 @utility team-block {
   background: linear-gradient(170deg, rgb(255 255 255 / 0.1), transparent 45%) var(--team);

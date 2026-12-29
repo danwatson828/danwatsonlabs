@@ -1,6 +1,8 @@
 import {
+  label,
   line,
-  other,
+  roofs,
+  setNeutral,
   team,
   type Roof,
   type Side,
@@ -39,6 +41,20 @@ function Choice<T extends string>(p: {
   );
 }
 
+const ROOF: Record<Roof, string> = {
+  outdoors: "None",
+  dome: "Dome",
+  open: "Open",
+  closed: "Closed",
+};
+const SITE: Record<Roof, string> = { ...ROOF, outdoors: "Outdoors", dome: "Indoors" };
+const PLACE: Record<Roof, string> = {
+  outdoors: "outdoors",
+  dome: "indoors",
+  open: "roof opens",
+  closed: "roof opens",
+};
+
 export function Conditions({
   value: s,
   onChange,
@@ -47,6 +63,8 @@ export function Conditions({
   onChange: (next: Situation) => void;
 }) {
   const { spread } = line(s, league);
+  const can = roofs(s, league);
+  const home = team(league, s.team.home);
   const favorite: Side = spread >= 0 ? "home" : "away";
   const step = (by: number) =>
     onChange({ ...s, spread: Math.min(Math.max(spread + by, -30), 30) || 0 });
@@ -55,32 +73,35 @@ export function Conditions({
       <h2 id="conditions" className="font-display text-section font-semibold text-ink">
         Game conditions
       </h2>
+      <p className="text-sm text-muted-foreground">
+        {s.neutral
+          ? "Neutral site"
+          : `${home.stadium}, ${PLACE[can.length > 1 ? "closed" : s.roof]}`}
+      </p>
       <Choice
         label="Where"
         value={s.neutral ? "neutral" : "home"}
         options={[
-          ["home", `At ${s.team.home}`],
+          ["home", `At ${label(s, "home")}`],
           ["neutral", "Neutral"],
         ]}
-        onChange={(v) => onChange({ ...s, neutral: v === "neutral" })}
+        onChange={(v) => onChange(setNeutral(s, v === "neutral", league))}
       />
-      <Choice<Roof>
-        label="Roof"
-        value={s.roof === "closed" ? "dome" : s.roof}
-        options={[
-          ["outdoors", "None"],
-          ["open", "Open"],
-          ["dome", "Closed"],
-        ]}
-        onChange={(roof) => onChange({ ...s, roof })}
-      />
+      {can.length > 1 ? (
+        <Choice<Roof>
+          label="Roof"
+          value={s.roof}
+          options={[...can].sort().map((r) => [r, s.neutral ? SITE[r] : ROOF[r]])}
+          onChange={(roof) => onChange({ ...s, roof })}
+        />
+      ) : null}
       {s.quarter <= 2 && (
         <Choice<Side>
           label="Gets the ball after halftime"
           value={s.secondHalfKick}
           options={[
-            ["away", s.team.away],
-            ["home", s.team.home],
+            ["away", label(s, "away")],
+            ["home", label(s, "home")],
           ]}
           onChange={(secondHalfKick) => onChange({ ...s, secondHalfKick })}
         />
@@ -90,14 +111,14 @@ export function Conditions({
           Favorite
           <span className="block text-sm text-muted-foreground">
             {s.spread === null ? (
-              "From this season's betting lines"
+              "From real betting lines"
             ) : (
               <button
                 type="button"
                 onClick={() => onChange({ ...s, spread: null })}
                 className="underline underline-offset-4 hover:text-ink"
               >
-                Back to this season&apos;s lines
+                Back to the real lines
               </button>
             )}
           </span>
@@ -106,18 +127,18 @@ export function Conditions({
           <button
             type="button"
             className="nudge"
-            aria-label={`Half a point toward ${s.team.away}`}
+            aria-label={`Half a point toward ${label(s, "away")}`}
             onClick={() => step(-0.5)}
           >
             −
           </button>
           <span className="min-w-22 text-center font-display text-xl font-semibold text-ink tabular-nums">
-            {spread === 0 ? "Even" : `${s.team[favorite]} by ${Math.abs(spread)}`}
+            {spread === 0 ? "Even" : `${label(s, favorite)} by ${Math.abs(spread)}`}
           </span>
           <button
             type="button"
             className="nudge"
-            aria-label={`Half a point toward ${s.team.home}`}
+            aria-label={`Half a point toward ${label(s, "home")}`}
             onClick={() => step(0.5)}
           >
             +
@@ -138,24 +159,32 @@ const FACTS: [string, (t: Team) => string][] = [
 ];
 
 export function Matchup({ value: s }: { value: Situation }) {
-  const sides = (["away", "home"] as const).map((side) => team(league, s.team[side]));
+  const sides = (["away", "home"] as const).map((side) => ({
+    pick: s.team[side],
+    ...team(league, s.team[side]),
+  }));
   return (
     <section aria-labelledby="matchup">
       <h2 id="matchup" className="font-display text-section font-semibold text-ink">
-        {s.team[other("home")]} and {s.team.home} in {league.season}
+        Season stats
       </h2>
       <table className="mt-2 w-full text-left tabular-nums">
         <thead>
           <tr>
             <td />
             {sides.map((t) => (
-              <th key={t.code} scope="col" className="w-22 pb-2 pl-2 text-right">
+              <th
+                key={`${t.code}${t.pick.year}`}
+                scope="col"
+                className="w-22 pb-2 pl-2 text-right font-display text-base"
+              >
                 <span
-                  style={colors(t)}
-                  className="team-block inline-block rounded-sm px-2 pt-0.5 pb-1.5 font-display text-base font-bold"
+                  style={colors(t.pick)}
+                  className="team-block inline-block rounded-sm px-2 pt-0.5 pb-1.5 font-bold"
                 >
                   {t.code}
                 </span>
+                <span className="block font-medium text-muted-foreground">{t.pick.year}</span>
               </th>
             ))}
           </tr>
@@ -167,7 +196,10 @@ export function Matchup({ value: s }: { value: Situation }) {
                 {label}
               </th>
               {sides.map((t) => (
-                <td key={t.code} className="py-2 pl-2 text-right font-semibold text-ink">
+                <td
+                  key={`${t.code}${t.pick.year}`}
+                  className="py-2 pl-2 text-right font-semibold text-ink"
+                >
                   {say(t)}
                 </td>
               ))}
@@ -176,8 +208,12 @@ export function Matchup({ value: s }: { value: Situation }) {
         </tbody>
       </table>
       <p className="mt-2 text-sm text-muted-foreground">
-        Through week {league.through_week}. The odds use how strong and high-scoring the betting
-        lines say each team is. These stats are for context.
+        The odds use how strong and high-scoring the betting lines say each team was, compared with
+        its own season. These stats are for context.
+        {sides.some((t) => t.pick.year === league.season) &&
+          ` ${league.season} runs through week ${league.through_week}.`}
+        {sides.some((t) => t.pick.year !== league.season) &&
+          ` Every game is played under ${league.season} rules.`}
       </p>
     </section>
   );

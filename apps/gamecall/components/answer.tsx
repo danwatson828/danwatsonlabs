@@ -2,6 +2,7 @@ import {
   ACTIONS,
   density,
   KICK_YARDS,
+  label,
   LONGEST_KICK,
   other,
   type Action,
@@ -55,45 +56,69 @@ function axisFor(rows: Row[]): Axis {
 }
 const along = (v: number, { low, high }: Axis) => ((v - low) / (high - low)) * 100;
 
-/** How the 50 refits spread out over the chance of winning. */
-function Curve({ row, axis }: { row: Row; axis: Axis }) {
+/** Every option's 50 refits on one scale, as a hill each. The chosen one stands out. */
+function Hills({ rows, axis, picked }: { rows: Row[]; axis: Axis; picked: Action }) {
   const xs = Array.from(
     { length: POINTS },
     (_, i) => axis.low + ((axis.high - axis.low) * i) / (POINTS - 1),
   );
-  const top = row.wins && density(row.wins, xs, (axis.high - axis.low) / 90);
-  const line = top?.map((h, i) => `${(i / (POINTS - 1)) * 100},${40 - 36 * h}`).join(" ");
+  const last = (r: Row) => (r.action === picked ? 1 : 0);
   return (
-    <div aria-hidden className="relative mt-1 h-10">
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        {axis.ticks.map((t) => (
-          <line
-            key={t}
-            x1={along(t, axis)}
-            x2={along(t, axis)}
-            y1={0}
-            y2={40}
-            stroke="var(--line)"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        {line && (
-          <g className="fade-in">
-            <polygon points={`0,40 ${line} 100,40`} fill={FILL[row.action]} fillOpacity={0.35} />
-            <polyline
-              points={line}
-              fill="none"
-              stroke={FILL[row.action]}
-              strokeWidth={2}
+    <div aria-hidden>
+      <div className="relative h-28 border-b border-slot-border">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 size-full"
+        >
+          {axis.ticks.map((t) => (
+            <line
+              key={t}
+              x1={along(t, axis)}
+              x2={along(t, axis)}
+              y1={0}
+              y2={100}
+              stroke="var(--line)"
               vectorEffect="non-scaling-stroke"
             />
-          </g>
-        )}
-      </svg>
-      <span
-        className="absolute bottom-0 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-panel transition-[left] duration-150"
-        style={{ left: `${along(row.win, axis)}%`, background: FILL[row.action] }}
-      />
+          ))}
+          {[...rows]
+            .sort((a, b) => last(a) - last(b))
+            .map((row) => {
+              if (!row.wins) return null;
+              const line = density(row.wins, xs, (axis.high - axis.low) / 90)
+                .map((h, i) => `${(i / (POINTS - 1)) * 100},${100 - 94 * h}`)
+                .join(" ");
+              return (
+                <g key={row.action} className="fade-in">
+                  <polygon
+                    points={`0,100 ${line} 100,100`}
+                    fill={FILL[row.action]}
+                    fillOpacity={last(row) ? 0.5 : 0.18}
+                  />
+                  <polyline
+                    points={line}
+                    fill="none"
+                    stroke={FILL[row.action]}
+                    strokeWidth={2}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              );
+            })}
+        </svg>
+      </div>
+      <div className="relative mt-1 h-5 text-xs text-muted-foreground tabular-nums">
+        {axis.ticks.map((t) => (
+          <span
+            key={t}
+            className="absolute -translate-x-1/2"
+            style={{ left: `${along(t, axis)}%` }}
+          >
+            {percent(t)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -128,7 +153,7 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
   return (
     <div className="mt-5 border-t pt-3">
       <h3 className="font-semibold text-ink">
-        If {s.team[s.ball]} {VERB[action]}
+        If {label(s, s.ball)} {VERB[action]}
       </h3>
       <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {rows.map((r) => (
@@ -136,7 +161,7 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
             <strong className="font-display text-lg font-semibold text-ink tabular-nums">
               {percent(r.chance)}
             </strong>{" "}
-            {RESULT[r.result](s.team[s.ball], s.team[other(s.ball)])}
+            {RESULT[r.result](label(s, s.ball), label(s, other(s.ball)))}
           </li>
         ))}
       </ul>
@@ -208,10 +233,17 @@ export function AnswerCard({
               type="button"
               aria-pressed={picked === action}
               onClick={() => onPick(action)}
-              className={`block w-full rounded-lg px-2 pt-2 pb-3 text-left transition-colors ${picked === action ? "bg-slot" : "hover:bg-slot/50"}`}
+              className={`block w-full rounded-lg px-2 py-2.5 text-left transition-colors ${picked === action ? "bg-slot" : "hover:bg-slot/50"}`}
             >
               <span className="flex items-baseline justify-between gap-3">
-                <span className="font-display text-xl font-semibold text-ink">{NAME[action]}</span>
+                <span className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
+                  <span
+                    aria-hidden
+                    className="size-3 rounded-full"
+                    style={{ background: FILL[action] }}
+                  />
+                  {NAME[action]}
+                </span>
                 <span className="text-sm">
                   <span className="mr-2 text-muted-foreground">{standing(row, summary)}</span>
                   <strong className="font-display text-3xl leading-none font-bold text-ink tabular-nums">
@@ -224,26 +256,22 @@ export function AnswerCard({
                 {success(row, kick)}
                 {action === "field_goal" && kick >= 60 && ", probably more"}
               </span>
-              <Curve row={row} axis={axis} />
             </button>
           );
         })}
-        <div aria-hidden className="relative mx-2 h-5 text-xs text-muted-foreground tabular-nums">
-          {axis.ticks.map((t) => (
-            <span
-              key={t}
-              className="absolute -translate-x-1/2"
-              style={{ left: `${along(t, axis)}%` }}
-            >
-              {percent(t)}
-            </span>
-          ))}
-        </div>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Chance to win. A wider curve means the model is less sure.
-      </p>
       {chosen && <Endings action={picked} next={chosen} s={situation} />}
+      {summary.rows[0]!.wins && (
+        <div className="mt-5 border-t pt-3">
+          <h3 className="font-semibold text-ink">How sure is the model?</h3>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+            We rebuilt it 50 times on reshuffled games. Each hill shows where that option&apos;s
+            chance to win landed. Hills far apart make an easy call. Hills on top of each other are
+            usually too close to separate.
+          </p>
+          <Hills rows={summary.rows} axis={axis} picked={picked} />
+        </div>
+      )}
       {summary.rows[0]!.gapRange && <Numbers summary={summary} />}
     </>
   );
@@ -281,7 +309,7 @@ function Numbers({ summary }: { summary: Summary }) {
       </table>
       <p className="mt-3 text-sm text-muted-foreground">
         The gray ranges hold 90% of 50 versions of the model, each fitted to a reshuffled set of
-        games. Options are compared inside each version, so two curves can overlap and still have a
+        games. Options are compared inside each version, so two hills can overlap and still have a
         winner. A gap under 0.5 points, or a range that crosses zero, counts as too close.
       </p>
     </details>

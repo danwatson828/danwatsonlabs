@@ -2,106 +2,173 @@
 
 import { useState } from "react";
 import {
-  addPoints,
   clockText,
+  inYear,
+  label,
   parseClock,
   pickTeam,
   played,
   playedTo,
+  season,
   team,
+  yearsOf,
+  type TeamSeason,
   type Side,
   type Situation,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
+import { Football } from "./football";
 
 interface Props {
   value: Situation;
   onChange: (next: Situation) => void;
 }
 const QUARTERS = [1, 2, 3, 4] as const;
-const BY_NAME = [...league.teams].sort((a, b) => a.name.localeCompare(b.name));
+
+/** A native select behind plain text, so it opens the phone's own picker. */
+function Choose(p: {
+  label: string;
+  value: string;
+  options: [value: string, text: string][];
+  onChange: (value: string) => void;
+  className: string;
+}) {
+  return (
+    <label
+      className={`relative flex items-center gap-1.5 rounded-md px-2 py-1 leading-none hover:bg-white/10 has-focus-visible:outline-3 ${p.className}`}
+    >
+      <span aria-hidden>{p.value}</span>
+      <svg aria-hidden viewBox="0 0 10 6" className="w-2.5 fill-current opacity-80">
+        <path d="M0 0h10L5 6z" />
+      </svg>
+      <select
+        aria-label={p.label}
+        value={p.value}
+        onChange={(e) => p.onChange(e.target.value)}
+        className="absolute inset-0 size-full bg-panel text-base text-ink opacity-0"
+      >
+        {p.options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Score({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (score: number) => void;
+}) {
+  const [typing, setTyping] = useState<string | null>(null);
+  return (
+    <input
+      aria-label={label}
+      inputMode="numeric"
+      autoComplete="off"
+      value={typing ?? value}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => {
+        const text = e.target.value.replace(/\D/g, "").slice(0, 2);
+        setTyping(text);
+        // A lone 1 is probably the start of 10 to 19, so it waits until the box is left.
+        if (text !== "" && text !== "1") onChange(Number(text));
+      }}
+      onBlur={() => {
+        if (typing === "1") onChange(1);
+        setTyping(null);
+      }}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      className="type-box w-22 text-score font-bold sm:w-32"
+    />
+  );
+}
 
 function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
-  const code = s.team[side];
+  const pick = s.team[side];
+  const { club, name } = team(league, pick);
+  const code = label(s, side);
   const hasBall = s.ball === side;
   const left = s.timeouts[side];
-  const set = (points: number) => onChange({ ...s, score: { ...s.score, [side]: points } });
+  const where = side === "home" ? "Home" : "Away";
+  const choose = (next: TeamSeason) => onChange(pickTeam(s, side, next, league));
   return (
     <div
       role="group"
-      aria-label={team(league, code).name}
-      style={colors(team(league, code))}
-      className="team-block flex min-w-0 flex-col items-center gap-1 px-1 pt-2 pb-4 transition-colors sm:px-4"
+      aria-label={`${pick.year} ${name}`}
+      style={colors(pick)}
+      className="team-block flex min-w-0 flex-col items-center gap-2 px-1 pt-2 pb-4 transition-colors sm:px-4"
     >
-      <label className="relative flex items-center gap-1.5 rounded-md px-2 py-1 font-display text-2xl leading-none font-bold tracking-wide hover:bg-white/10 has-focus-visible:outline-3 sm:text-3xl">
-        <span aria-hidden>{code}</span>
-        <svg aria-hidden viewBox="0 0 10 6" className="w-2.5 fill-current opacity-80">
-          <path d="M0 0h10L5 6z" />
-        </svg>
-        <select
-          aria-label={side === "home" ? "Home team" : "Away team"}
-          value={code}
-          onChange={(e) => onChange(pickTeam(s, side, e.target.value, league))}
-          className="absolute inset-0 size-full bg-panel text-base text-ink opacity-0"
-        >
-          {BY_NAME.map((t) => (
-            <option key={t.code} value={t.code}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <input
-        aria-label={`${code} score`}
-        inputMode="numeric"
+      <div className="flex flex-col items-center sm:flex-row sm:gap-1">
+        <Choose
+          label={`${where} team`}
+          value={pick.code}
+          options={[...season(league, pick.year).teams]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((t) => [t.code, t.name])}
+          onChange={(next) => choose({ code: next, year: pick.year })}
+          className="font-display text-2xl font-bold tracking-wide sm:text-3xl"
+        />
+        <Choose
+          label={`${where} team's season`}
+          value={String(pick.year)}
+          options={yearsOf(league, club).map((y) => [String(y), String(y)])}
+          onChange={(year) => choose(inYear(league, pick, Number(year)))}
+          className="font-display text-xl font-medium tabular-nums sm:text-2xl"
+        />
+      </div>
+      <Score
+        label={`${code} score`}
         value={s.score[side]}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => set(Number(e.target.value.replace(/\D/g, "").slice(-2)))}
-        className="w-full bg-transparent text-center font-display text-score font-bold tabular-nums"
+        onChange={(score) => onChange({ ...s, score: { ...s.score, [side]: score } })}
       />
-      <div className="flex gap-1">
-        {[-1, 3, 7].map((points) => (
-          <button
-            key={points}
-            type="button"
-            aria-label={`${points < 0 ? "Take 1 from" : `Add ${points} to`} ${code}`}
-            onClick={() => onChange(addPoints(s, side, points))}
-            className="h-9 min-w-8 rounded-md bg-black/25 px-1.5 font-display text-base font-semibold tabular-nums transition hover:bg-black/40 active:scale-95 sm:min-w-11"
-          >
-            {points < 0 ? "−1" : `+${points}`}
-          </button>
+      <button
+        type="button"
+        aria-pressed={hasBall}
+        aria-label={`${code} has the ball`}
+        title={hasBall ? undefined : `Click if ${code} has the ball`}
+        onClick={() => onChange({ ...s, ball: side })}
+        className="group flex h-11 flex-col items-center justify-center rounded-md px-3 transition active:scale-95"
+      >
+        <svg
+          aria-hidden
+          viewBox="-31 -22 62 44"
+          className={`w-10 transition ${hasBall ? "drop-shadow-md" : "opacity-40 grayscale group-hover:opacity-75"}`}
+        >
+          <Football />
+        </svg>
+        <span
+          aria-hidden
+          className={`text-xs leading-4 font-semibold ${hasBall ? "" : "invisible"}`}
+        >
+          Has the ball
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label={`${code} timeouts left: ${left}. Press to change.`}
+        onClick={() =>
+          onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? 3 : left - 1 } })
+        }
+        className="flex h-8 items-center gap-1 rounded-md px-1.5 text-sm hover:bg-white/10"
+      >
+        <span aria-hidden className="mr-0.5">
+          Timeouts
+        </span>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`h-1.5 w-2.5 rounded-full border border-chalk sm:w-3.5 ${i < left ? "bg-chalk" : "opacity-60"}`}
+          />
         ))}
-      </div>
-      <div className="mt-1 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1">
-        <button
-          type="button"
-          aria-pressed={hasBall}
-          onClick={() => onChange({ ...s, ball: side })}
-          className={`h-8 rounded-full px-3 text-sm font-semibold transition active:scale-95 ${hasBall ? "bg-accent text-accent-foreground" : "bg-black/25 hover:bg-black/40"}`}
-        >
-          {hasBall ? "Has the ball" : "Give ball"}
-        </button>
-        <button
-          type="button"
-          aria-label={`${code} timeouts left: ${left}. Press to change.`}
-          onClick={() =>
-            onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? 3 : left - 1 } })
-          }
-          className="flex h-8 items-center gap-1 rounded-md px-1.5 text-sm hover:bg-white/10"
-        >
-          <span aria-hidden className="mr-0.5">
-            <span className="sm:hidden">TO</span>
-            <span className="max-sm:hidden">Timeouts</span>
-          </span>
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              aria-hidden
-              className={`h-1.5 w-3.5 rounded-full border border-chalk ${i < left ? "bg-chalk" : "opacity-60"}`}
-            />
-          ))}
-        </button>
-      </div>
+      </button>
     </div>
   );
 }
@@ -134,7 +201,8 @@ function Clock({ value: s, onChange }: Props) {
           if (clock) onChange({ ...s, ...clock });
         }}
         onBlur={() => setTyping(null)}
-        className="w-full bg-transparent text-center font-display text-clock font-semibold text-accent tabular-nums"
+        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        className="type-box w-22 text-clock font-semibold text-accent sm:w-36"
       />
     </div>
   );
