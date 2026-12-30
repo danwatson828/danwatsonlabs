@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import { Header } from "@/components/header";
 import { cardImage, ORIGIN } from "@/lib/preview";
 import { FooterLinks } from "@/components/footer-links";
 import "./globals.css";
 
-const barlow = Barlow({
+const plex = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-barlow",
-});
-const condensed = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-barlow-condensed",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
 });
 
 export const metadata: Metadata = {
@@ -27,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="gamecall" className={`${barlow.variable} ${condensed.variable}`}>
+    <html lang="en" data-theme="gamecall" className={plex.variable}>
       <body className="min-h-dvh">
         <a
           href="#content"

@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 
 from nfl.coaches import scoring
-from nfl.coaches.report import EVAL
+from nfl.coaches.report import EVAL, next_score_wins
 from nfl.coaches.states import folds, one_person
 from nfl.fourth.punt import nearest
 from nfl.wp.engine import MODEL
@@ -150,8 +150,15 @@ def test_a_past_season_uses_the_seasons_nearest_to_it():
 def test_the_average_decision_scores_zero_in_every_season():
     """Methodology section 7: average is zero by construction."""
     over, group = np.array([1.0, 3.0, -2.0, np.nan]), np.array([0, 0, 1, 1])
-    assert scoring.centred(over, group).tolist()[:3] == [-1.0, 1.0, 0.0]
-    assert np.isnan(scoring.centred(over, group)[3])  # a refit that saw the game stays blank
+    got = scoring.centred(over, group, np.ones(4, bool))
+    assert got.tolist()[:3] == [-1.0, 1.0, 0.0]
+    assert np.isnan(got[3])  # a refit that saw the game stays blank
+
+
+def test_calls_that_dont_count_dont_move_the_average():
+    over, group = np.array([1.0, 3.0, 50.0]), np.zeros(3, int)
+    got = scoring.centred(over, group, np.array([True, True, False]))
+    assert got.tolist()[:2] == [-1.0, 1.0]
 
 
 # --- The committed grades -------------------------------------------------------------------------
@@ -176,6 +183,27 @@ def test_the_committed_grades_hold_together():
         assert (c["rank"] is not None) == ranked
         if ranked:
             assert c["rank_low"] <= c["rank"] <= c["rank_high"]
+
+
+def test_calls_with_no_verdict_arent_graded():
+    """Dan, 2026-12-30: leave them out. The labels are the app's, so a call that gets one counts."""
+    labels = json.loads(EVAL.read_text())["labels"]
+    assert labels["none"] > 0
+    assert BOARD["decisions"] == labels["clear"] + labels["close"]
+    assert sum(s["n"] for s in BOARD["league"]) == sum(labels.values())
+
+
+def test_overtime_calls_count_only_once_the_next_score_wins():
+    report = json.loads((EVAL.parent / "nfl-overtime-ranges.json").read_text())
+    assert report["labels"] == {
+        "next_score_wins": True, "field_goal_counts": False, "touchdown_needed": False
+    }  # fmt: skip
+    assert next_score_wins("any_score", 1, 0)  # sudden death, until 2011
+    assert not next_score_wins("fg_answer", 1, 0)
+    assert not next_score_wins("both_possess", 1, 0)
+    assert next_score_wins("both_possess", 2, 0)  # nobody scored first
+    assert not next_score_wins("fg_answer", 2, -3)
+    assert next_score_wins("fg_answer", 3, 0)
 
 
 def test_every_coach_has_a_page():

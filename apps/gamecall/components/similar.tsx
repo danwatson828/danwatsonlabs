@@ -93,7 +93,7 @@ export function Similar({ situation: now, wait }: { situation: Situation; wait: 
     <Fold
       title="Similar situations"
       about="Real plays from spots like this, and how they turned out"
-      className="md:min-h-96 md:rounded-card md:bg-panel md:p-6"
+      className="md:min-h-96"
       bodyClass="max-md:min-h-80"
       body={body}
     >

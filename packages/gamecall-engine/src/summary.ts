@@ -162,28 +162,6 @@ export const points = (p: number) => {
 
 const wins = (p: number) => points(p).replace("point", "win");
 
-/**
- * A smooth curve through the refits' answers: a normal bump on each one, summed and scaled so the
- * peak is 1. `floor` is the narrowest bump, so near-identical answers still draw as a shape.
- * `margin` spreads the bumps by the model error a 90% range allows for.
- */
-export function density(
-  values: readonly number[],
-  xs: readonly number[],
-  floor: number,
-  margin = 0,
-): number[] {
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  const sd = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length);
-  // 90% of a normal curve is within 1.645 of its standard deviations.
-  const width = Math.max(Math.hypot(1.06 * sd * values.length ** -0.2, margin / 1.645), floor);
-  const heights = xs.map((x) =>
-    values.reduce((sum, v) => sum + Math.exp(-0.5 * ((x - v) / width) ** 2), 0),
-  );
-  const peak = Math.max(...heights, Number.MIN_VALUE);
-  return heights.map((h) => h / peak);
-}
-
 /** What the page says about a state. Shared links' preview cards say the same thing. */
 export function conclude(s: Fourth, main: Answer, draws: readonly Values[] | null) {
   const warning = warningFor(s);

@@ -196,6 +196,8 @@ Every play in a game shares one winner, so 40,000 plays aren't 40,000 independen
 
 **So we add a margin for model error to each end.** It's larger late in one-score games and shrinks as a game is decided. We first planned to widen the ranges with smaller (fractional) resamples, but that only stretches what the refits already show, and needed longer ranges. Set on half the simulated situations, the margin brought the other half to 90%. [The test, the margins and the weak spots](../evals/nfl-range-coverage-v0.md).
 
+**A second test narrowly missed.** On new situations and new simulated seasons, gaps held 88.3% of the time and chances of winning 87.4%, against a target of 88% for both. Clear calls were right 99.3% of the time. If teams convert 3.1 points more often than the model expects, gaps on fourth downs hold only 82%. The margins haven't been changed to fit. [The second test](../evals/nfl-range-recheck-v1.md).
+
 **What it still doesn't cover:** mistakes the simulator can't show either, such as distance in whole yards or an unseen injury. We say this next to the ranges. Comparing with the challenger model and `nfl4th` gives a rough sense of its size.
 
 ### Clear and close
@@ -276,7 +278,8 @@ value over average = V(chosen) − Σ (how often the league picks each option he
 - The league-average policy is a model of what coaches do in the same situation **that season**, fitted without the coach being graded.
 - It's an expected value before the play, so whether the play worked doesn't matter.
 - Summed over a season it's in points of win probability. **100 points is about one win.**
-- Every decision counts, close ones included. Their gaps are small, so they add little, and their uncertainty carries through.
+- Only calls the app would label count. Overtime until the next score wins and the last 2:15 of one-score games are left out, because the model gives no verdict there ([what that changed](../evals/nfl-coach-grades-v0.md#calls-with-no-verdict-dont-count)).
+- Close calls count too. Their gaps are small, so they add little, and their uncertainty carries through.
 
 **3. Luck.** Win probability after the play minus V(chosen): realized minus expected. It's shown to explain why a good call can look bad, and **never used for ranking.**
 

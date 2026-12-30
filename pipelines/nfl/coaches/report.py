@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
+from nfl import overtime_ranges
 from nfl.agree import warned
 from nfl.coaches import fits, policy, scoring, states
 from nfl.coaches.value import NUMBERS, OPTIONS
@@ -65,23 +66,40 @@ def load(d: pl.DataFrame, draws: int) -> Valued:
 # --- One row per decision ------------------------------------------------------------------------
 
 
+def next_score_wins(rule: str | None, possession: int | None, score_diff: int) -> bool:
+    """Whether any score ends this overtime, under the rules it was played by. The app labels these
+    calls and no others in overtime (docs/evals/nfl-overtime-v0.md, `warning.ts` in the engine). Its
+    clock and rules are today's, but from here every rule since 1999 plays the same way."""
+    return score_diff == 0 and (rule == "any_score" or (possession or 1) > 1)
+
+
+def gap_margin(s: dict) -> float | None:
+    """Points added to each side of a gap's range, or None where the app gives no label."""
+    if s["quarter"] > 4:
+        level = next_score_wins(s["overtime_rule"], s["possession"], s["score_diff"])
+        return overtime_ranges.MARGIN["gap"]["next_score_wins"] if level else None
+    return None if warned(s) else MARGIN["gap"][part_of_game(s)]
+
+
 def labels(v: Valued) -> tuple[list[str], np.ndarray]:
     """`clear`, `close` or `none`, as the app labels them, and whether the choice was ruled out.
-    No label: overtime, because the ranges weren't tested under its past rules, and close games in
-    the last 2:15."""
+    No label: overtime until the next score wins, and close games in the last 2:15."""
     names, out = [], np.zeros(v.d.height, bool)
     now = v.d.select(
         "quarter",
+        "overtime_rule",
+        "possession",
         seconds_left="half_seconds_left",
         score_diff=pl.col("team_score") - pl.col("opponent_score"),
     ).to_dicts()
     for i, s in enumerate(now):
-        if s["quarter"] > 4 or warned(s):
+        margin = gap_margin(s)
+        if margin is None:
             names.append("none")
             continue
         some = v.refits[:, i, :3]
         some = some[np.isfinite(some[:, 0])].astype(float)
-        _, near, _ = label(v.options[i], some, MARGIN["gap"][part_of_game(s)])
+        _, near, _ = label(v.options[i], some, margin)
         names.append("clear" if len(near) == 1 else "close")
         out[i] = v.chosen[i] not in near
     return names, out
@@ -92,7 +110,10 @@ def season_and_kind(d: pl.DataFrame) -> np.ndarray:
 
 
 def grades(v: Valued) -> pl.DataFrame:
+    """Every decision. Only those with a verdict (`counts`) go into a coach's or a team's grade: if
+    the app wouldn't call it, a coach isn't marked on it."""
     names, ruled_out = labels(v)
+    counts = np.array(names) != "none"
     small = scoring.without_small_edges(v.options)
     fourth = (v.d["decision_type"] == "fourth_down").to_numpy()
     group = season_and_kind(v.d)
@@ -101,15 +122,16 @@ def grades(v: Valued) -> pl.DataFrame:
     halved = scoring.over_average(np.where(fourth[:, None], half, v.options), v.usual, v.chosen)
     fewer = scoring.over_average(np.where(fourth[:, None], small, v.options), v.usual, v.chosen)
     return v.d.with_columns(
-        over=scoring.centred(over, group),
-        over_no_small=scoring.centred(fewer, group),
-        over_half=scoring.centred(halved, group),
+        over=scoring.centred(over, group, counts),
+        over_no_small=scoring.centred(fewer, group, counts),
+        over_half=scoring.centred(halved, group, counts),
         cost=scoring.given_up(v.options, v.chosen),
         luck=scoring.luck(v.main[:, 5], v.options, v.chosen),
         said=v.options[np.arange(v.d.height), v.chosen],
         best=np.nanargmax(v.options, axis=1),
         chosen=v.chosen,
         label=pl.Series(names),
+        counts=counts,
         ruled_out=ruled_out,
         row=np.arange(v.d.height),
     ).with_columns(right=pl.col("best") == pl.col("chosen"))  # fmt: skip
@@ -174,7 +196,7 @@ class Refits:
 
 def moves(v: Valued, g: pl.DataFrame) -> Refits:
     at, group = np.arange(v.d.height), season_and_kind(v.d)
-    over, luck = g["over"].to_numpy(), g["luck"].to_numpy()
+    over, luck, counts = (g[k].to_numpy() for k in ("over", "luck", "counts"))
     out = Refits(np.empty(v.refits.shape[:2], np.float32), np.empty(v.refits.shape[:2], np.float32))
     for b, numbers in enumerate(v.refits.astype(float)):
         with np.errstate(invalid="ignore"):
@@ -183,7 +205,7 @@ def moves(v: Valued, g: pl.DataFrame) -> Refits:
             )
         # `over_average` skips blanks, so say again which games this refit never saw.
         again[~np.isfinite(numbers[:, 0])] = np.nan
-        out.over[b] = scoring.centred(again, group) - over
+        out.over[b] = scoring.centred(again, group, counts) - over
         out.luck[b] = numbers[:, 5] - numbers[at, v.chosen] - luck
     return out
 
@@ -342,7 +364,8 @@ def repeat_tests(g: pl.DataFrame) -> dict:
 
 def go_check(g: pl.DataFrame) -> list[dict]:
     """Did teams that kicked when the model preferred going win more than it said, in every season
-    before 2024? The model never saw the game it's judged on."""
+    before 2024? The model never saw the game it's judged on. This tests the model, so calls with
+    no verdict are in it."""
     some = g.filter(
         (pl.col("season") < KICKS_BEFORE)
         & (pl.col("decision_type") == "fourth_down")
@@ -503,8 +526,9 @@ def write(path, body) -> None:
 
 
 def main(plays: pl.DataFrame, draws: int) -> None:
-    v, g = prepared(plays, draws)
-    refits, tests = moves(v, g), repeat_tests(g)
+    v, every_call = prepared(plays, draws)
+    refits, g = moves(v, every_call), every_call.filter("counts")
+    tests = repeat_tests(g)
     ranks = tests["over/all"]["next_season"]["passes"]
     every = {"all": g, "regular": g.filter(pl.col("season_type") == "REG")}
     found = {name: boards(rows, refits, ranks) for name, rows in every.items()}
@@ -514,11 +538,11 @@ def main(plays: pl.DataFrame, draws: int) -> None:
         "games": g["game_id"].n_unique(),
         "coaches": main_["careers"].height,
         "refits_per_game": np.isfinite(v.refits[:, :, 0]).sum(0).mean(),
-        "labels": dict(g.group_by("label").len().sort("label").iter_rows()),
+        "labels": dict(every_call.group_by("label").len().sort("label").iter_rows()),
         "repeats": tests,
         "spreads": {k: vars(s) for k, s in spreads(g).items()},
         "stability": stability(g, main_["careers"]),
-        "go_check": go_check(g),
+        "go_check": go_check(every_call),
         "average": by_choice(g),
     }
     EVAL.write_text(json.dumps(checks, indent=1, default=float) + "\n")
@@ -531,7 +555,7 @@ def main(plays: pl.DataFrame, draws: int) -> None:
         "through": states.LAST_SEASON, "decisions": g.height, "ranked_from": scoring.RANKED_FROM,
         "ranks": ranks, "steady": steady,
         "repeats": {k: r["next_season"] for k, r in tests.items()},
-        "league": league(g),
+        "league": league(every_call),
     }  # fmt: skip
     for name, tables in found.items():
         careers = tables["careers"].with_columns(

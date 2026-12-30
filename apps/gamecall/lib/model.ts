@@ -7,9 +7,10 @@ import coachGrades from "../../../docs/evals/nfl-coach-grades.json";
 import pastGames from "../../../docs/evals/nfl-past-games.json";
 import plan from "../../../docs/evals/nfl-2026-plan.json";
 import ranges from "../../../docs/evals/nfl-range-coverage.json";
+import recheck from "../../../docs/evals/nfl-range-recheck.json";
 import scores from "../../../docs/evals/nfl-scores.json";
 
-export { plan, ranges, scores };
+export { plan, ranges, recheck, scores };
 
 /** The success measures set before the model was built. */
 export const TARGETS = { calibration: 1.5, ranges: 0.88, agreement: 90 };
@@ -41,9 +42,8 @@ export const verdicts = {
   /** No worse than nflfastR beyond sampling error: the range has to reach zero. */
   accuracy: met(scores.test_2024_25.behind_vegas_wp.low <= 0),
   calibration: met(scores.test_2024_25.calibration.value < TARGETS.calibration),
-  ranges: met(
-    Math.min(ranges.after.all.gaps_held.held, ranges.after.all.wins_held.held) >= TARGETS.ranges,
-  ),
+  /** The second test: new situations, new simulated seasons, and the late-game fix. */
+  ranges: met(recheck.passes),
   agreement: met(scores.agreement_2022_23.clear.same.value >= TARGETS.agreement),
 };
 

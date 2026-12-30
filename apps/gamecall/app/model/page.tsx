@@ -8,6 +8,7 @@ import {
   passedUp,
   plan,
   ranges,
+  recheck,
   reading,
   scores,
   TARGETS,
@@ -191,8 +192,10 @@ export default function Page() {
             aim={`90% ranges that hold the truth at least ${pct(TARGETS.ranges)} of the time`}
             verdict={verdicts.ranges}
           >
-            They held it {pct(after.all.gaps_held.held)} of the time overall, in simulated seasons.
-            Some parts fall short on their own, as shown below.
+            In our second test, on new simulated seasons, ranges for the gap between options held it{" "}
+            {one(100 * recheck.results.all.gaps_held.held)}% of the time and ranges for a chance of
+            winning {one(100 * recheck.results.all.wins_held.held)}%. Both have to reach{" "}
+            {pct(TARGETS.ranges)}. The first test had both at 90%.
           </Target>
           <Target
             aim={`Same pick as nfl4th on at least ${TARGETS.agreement}% of clear calls`}
@@ -319,7 +322,9 @@ export default function Page() {
         <p>
           In real games nobody knows the true chance of winning. So we built simulated seasons where
           we do, and counted how often our 90% ranges held the truth. Our first ranges held it only{" "}
-          {pct(before.all.gaps_held.held)} of the time, so we made them wider.
+          {pct(before.all.gaps_held.held)} of the time, so we made them wider and tested again. Then
+          the late-game rules changed, so we ran a second test on situations and simulated seasons
+          that nothing had been set on.
         </p>
         <table className="w-full tabular-nums">
           <caption className="pb-2 text-left text-sm text-muted-foreground">
@@ -335,21 +340,25 @@ export default function Page() {
                 At first
               </th>
               <th scope="col" className={HEAD}>
-                Now
+                Wider
+              </th>
+              <th scope="col" className={HEAD}>
+                Second test
               </th>
             </tr>
           </thead>
           <tbody>
             {PARTS.map(([name, key]) => {
-              const held = after[key].gaps_held.held;
+              const held = recheck.results[key].gaps_held.held;
               return (
                 <tr key={key} className="border-t">
                   <th scope="row" className={NAME}>
                     {name}
                   </th>
                   <td className={CELL}>{pct(before[key].gaps_held.held)}</td>
+                  <td className={CELL}>{pct(after[key].gaps_held.held)}</td>
                   <td className={CELL}>
-                    {pct(held)}
+                    {one(100 * held)}%
                     {held < TARGETS.ranges && (
                       <span className="block text-sm text-low">under target</span>
                     )}
@@ -360,9 +369,19 @@ export default function Page() {
           </tbody>
         </table>
         <p>
-          That&apos;s {after.all.gaps_held.situations} situations, so a row can be a few points off
-          by luck. It tests the method on made-up seasons, not on the NFL. If the real model makes
-          bigger mistakes than the simulated one, the ranges are still too narrow.
+          The second test has {recheck.results.all.situations} situations, so a row can be a few
+          points off by luck. Of its {n(recheck.results.all.clear_calls)} clear calls,{" "}
+          {one(100 * recheck.results.all.right_when_clear)}% were truly the best option, and the
+          worst cost {one(recheck.results.all.worst_cost_when_clear)} points. It tests the method on
+          made-up seasons, not on the NFL. If the real model makes bigger mistakes than the
+          simulated one, the ranges are still too narrow.
+        </p>
+        <p>
+          <strong className="font-semibold text-ink">One mistake it can&apos;t show</strong> is a
+          wrong conversion rate, because the simulated teams convert the way our model expects. If
+          real teams convert {one(100 * recheck.conversion_miss)} points more often, as they did in
+          2024 and 2025, the ranges on fourth downs hold{" "}
+          {pct(recheck.stress.convert_more.all.gaps_held.held)} of the time.
         </p>
         <p>
           About {outcomes.clear_share}% of real fourth downs come out clear. Among the clear calls
@@ -370,7 +389,8 @@ export default function Page() {
           converted 10 points less often than the model thinks.
         </p>
         <p>
-          More: <Note file="nfl-range-coverage-v0.md">range test</Note>
+          More: <Note file="nfl-range-recheck-v1.md">second test</Note>,{" "}
+          <Note file="nfl-range-coverage-v0.md">first test</Note>
         </p>
       </Section>
 
