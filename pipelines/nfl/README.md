@@ -138,6 +138,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.coaches fit`   | Five more fits that each miss a fifth of games, about 10 minutes                 |
 | `uv run python -m nfl.coaches value` | All 144,009 decisions under every fit, about 2 hours. Needs Node. Can be resumed |
 | `uv run python -m nfl.coaches grade` | Scores, tests and the app's files in `data/nfl/gamecall/coaches`, half a minute  |
+| `uv run python -m nfl.coaches.checks` | What the scores lean on, and picked spots, under a minute. [Results](../../docs/evals/nfl-coach-checks-v1.md) |
 
 ## Past games
 

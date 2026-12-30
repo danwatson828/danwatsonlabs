@@ -181,3 +181,26 @@ def test_the_committed_grades_hold_together():
 def test_every_coach_has_a_page():
     pages = {p.stem for p in (MODEL.parent / "gamecall/coaches/coach").glob("*.json")}
     assert pages == {c["id"] for c in BOARD["careers"]}
+
+
+def test_a_fixed_amount_off_going_touches_only_fourth_downs():
+    from nfl.coaches import checks
+
+    values = np.array([[0.5, 0.4, 0.3], [0.6, 0.5, np.nan]])
+    less = checks.less_for_going(values, np.array([True, False]), 2)
+    assert less[0].tolist() == pytest.approx([0.48, 0.4, 0.3])
+    assert less[1, 0] == 0.6
+
+
+def test_a_difference_between_picked_spots_is_found_and_has_a_range():
+    from nfl.coaches import checks
+
+    rows = pl.DataFrame({
+        "game_id": [f"g{i % 100}" for i in range(4000)],
+        "success": [i % 10 < (6 if i % 2 else 5) for i in range(4000)], "expected": 0.5,
+    })  # fmt: skip
+    r = checks.difference(rows, pl.Series([i % 2 == 1 for i in range(4000)]))
+    rate = [np.mean([i % 10 < cut for i in range(4000) if i % 2 == odd]) for odd, cut in
+            ((1, 6), (0, 5))]  # fmt: skip
+    assert r["change"] == pytest.approx(100 * (rate[0] - rate[1]))
+    assert r["low"] <= r["change"] <= r["high"] and r["attempts"] == [2000, 2000]
