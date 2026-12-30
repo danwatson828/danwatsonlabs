@@ -37,7 +37,7 @@ function Choose(p: {
 }) {
   return (
     <label
-      className={`relative flex items-center gap-1.5 rounded-md px-2 py-1 leading-none hover:bg-white/10 has-focus-visible:outline-3 ${p.className}`}
+      className={`relative flex min-h-8 items-center gap-1.5 rounded-md px-2 leading-none hover:bg-white/10 has-focus-visible:outline-3 ${p.className}`}
     >
       <span aria-hidden>{p.value}</span>
       <svg aria-hidden viewBox="0 0 10 6" className="w-2.5 fill-current opacity-80">
@@ -105,7 +105,7 @@ function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
       role="group"
       aria-label={`${pick.year} ${name}`}
       style={colors(pick)}
-      className="team-block flex min-w-0 flex-col items-center gap-2 px-1 pt-2 pb-4 transition-colors sm:px-4"
+      className="team-block flex min-w-0 flex-col items-center gap-2 px-1 pt-2 pb-2 transition-colors sm:px-4"
     >
       <div className="flex flex-col items-center sm:flex-row sm:gap-1">
         <Choose
@@ -158,7 +158,7 @@ function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
         onClick={() =>
           onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? 3 : left - 1 } })
         }
-        className="flex h-8 items-center gap-1 rounded-md px-1.5 text-sm hover:bg-white/10"
+        className="-mt-2 flex h-11 items-center gap-1 rounded-md px-1.5 text-sm hover:bg-white/10"
       >
         <span aria-hidden className="mr-0.5">
           Timeouts

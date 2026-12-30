@@ -30,6 +30,12 @@
   summary {
     cursor: pointer;
   }
+  /* Room for the answer bar, so it never covers what a keyboard moves to. */
+  @media (max-width: 64rem) {
+    html {
+      scroll-padding-bottom: 7rem;
+    }
+  }
   :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
@@ -38,7 +44,7 @@
 
 /* A small button for one step up or down. */
 @utility nudge {
-  @apply grid size-9 shrink-0 md:size-10 place-items-center rounded-md bg-slot font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95 disabled:opacity-35;
+  @apply grid h-11 w-10 shrink-0 md:w-11 place-items-center rounded-md bg-slot font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95 disabled:opacity-35;
 }
 
 /* A number you type into. It has to look like a box, or nobody tries. */
