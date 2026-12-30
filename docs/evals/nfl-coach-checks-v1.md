@@ -1,13 +1,13 @@
 # What do the coach scores measure?
 
-Four questions a skeptical reader would ask about the [coach grades](nfl-coach-grades-v0.md). No score changed. Code: `pipelines/nfl/coaches/checks.py`. All numbers: [`nfl-coach-checks.json`](nfl-coach-checks.json). Run 2026-12-30. Anything that uses results stops at 2023.
+Four questions a skeptical reader would ask about the [coach grades](nfl-coach-grades-v0.md). The fourth one led to a change: calls with no verdict no longer count. Code: `pipelines/nfl/coaches/checks.py`. All numbers: [`nfl-coach-checks.json`](nfl-coach-checks.json). Run 2026-12-30. Anything that uses results stops at 2023.
 
 ## Answer
 
-- **A high score mostly means going for it more than usual.** Take that out, and what's left barely repeats from one season to the next: 0.11, against 0.28.
+- **A high score mostly means going for it more than usual.** Take that out, and what's left barely repeats from one season to the next: 0.13, against 0.31.
 - **The order survives if going is worth a bit less than the model says,** up to about a point. At 2 points less it doesn't.
 - **Picked spots do flatter going, most of all on 4th and 1.** Teams that go where the league rarely does convert more often than the model expects. An average team shouldn't expect their results.
-- **Calls the app won't label still count, and count for a lot.** Overtime and the last 2:15 of close games are 4% of calls and 26% of the spread in scores.
+- **Calls the app won't label no longer count.** Overtime and the last 2:15 of close games were 4% of calls and 26% of the spread in scores.
 
 ## Is a high score just going for it more?
 
@@ -15,10 +15,10 @@ Mostly. "Going more" is how often a coach went, less how often the league would 
 
 | Fourth downs, 869 coach seasons                       | Correlation (90% range) |
 | ----------------------------------------------------- | ----------------------- |
-| A season's score and going more                       | 0.66                    |
-| Going more, one season to the next                    | 0.42 (0.34 to 0.49)     |
-| The score, one season to the next                     | 0.28 (0.20 to 0.35)     |
-| The score with going more taken out, season to season | 0.11 (0.04 to 0.17)     |
+| A season's score and going more                       | 0.72                    |
+| Going more, one season to the next                    | 0.41 (0.34 to 0.48)     |
+| The score, one season to the next                     | 0.31 (0.23 to 0.37)     |
+| The score with going more taken out, season to season | 0.13 (0.05 to 0.20)     |
 
 That isn't a flaw by itself. If the model is right that teams kick too much, going more **is** the better decision. But it means the ranks rest on that one claim, and [real games confirm only part of it](nfl-coach-grades-v0.md#is-going-for-it-overrated).
 
@@ -32,10 +32,10 @@ The published check cuts every edge for going in half. That mostly rescales the 
 | ---------------------- | ---------------: | ----------: | ----------------- |
 | 0.25                   |             1.00 |          10 | Yes               |
 | **0.5 (judged)**       |             0.98 |           9 | Yes               |
-| **1.1 (judged)**       |             0.86 |           7 | Yes, only just    |
-| 2.0                    |             0.46 |           4 | **No**            |
+| **1.1 (judged)**       |             0.86 |           8 | Yes               |
+| 2.0                    |             0.44 |           4 | **No**            |
 
-Jack Del Rio is first every time. Nick Sirianni, third as published, drops out of the top five at 0.5.
+Jack Del Rio and Kliff Kingsbury, the top two as published, stay in the top three every time. Nick Sirianni, fifth, drops out of the top five at 0.25.
 
 ## Do picked spots flatter going for it?
 
@@ -70,24 +70,25 @@ The likely reason is that "4th and 1" covers anything from an inch to a yard and
 - **For the model's advice the effect looks small.** Its rate sits below what those teams managed, probably because most of its training is third downs. Converting instead of failing is worth about 11 points on average, so 2.8 points of conversion is about 0.3 points of win probability.
 - **On 4th and 1 deep in your own end,** ask how long the yard really is.
 
-## Should calls we won't label count?
+## What leaving out no-verdict calls changed
 
-Probably not. The app gives no verdict in overtime or in the last 2:15 of a one-score game, because that's where the model is weakest. The coach scores count those calls in full.
+The app gives no verdict on past overtime calls or in the last 2:15 of a one-score game, because that's where the model is weakest. The coach scores used to count those calls in full. This check recommended leaving them out, and since 2026-12-30 they are.
 
 | Without them                         | Result                                                     |
 | ------------------------------------ | ---------------------------------------------------------- |
 | Calls dropped                        | 5,732 of 144,009 (4%), holding 26% of the spread in scores |
-| Rank correlation, top 10 kept        | 0.91, 9 of 10: within the limits                           |
-| Typical move, largest move           | 9 places, 93 places                                        |
-| Bill Belichick                       | 100th to 82nd                                              |
-| One season to the next, fourth downs | 0.30 (0.22 to 0.37), against 0.28                          |
+| Rank correlation, top 10 kept        | 0.92, 10 of 10: within the limits                          |
+| Typical move, average, largest       | 8 places, 13, 88                                           |
+| Bill Belichick                       | 100th to 77th                                              |
+| One season to the next, all calls    | 0.28 (0.19 to 0.35) to 0.32 (0.23 to 0.38)                 |
+| One season to the next, fourth downs | 0.28 (0.20 to 0.35) to 0.31 (0.23 to 0.37)                 |
 
-**Recommended, not done:** leave them out the next time the grades are rebuilt. The scores would then rest only on calls the app would stand behind. This was looked at after the other checks, and the scores on the site still include them.
+The scores now rest only on calls the app would stand behind. They repeat slightly better, but the ranges overlap, so that isn't the reason to do it.
 
 ## What held up
 
-- **The 26 coaches called clearly above or below average.** Testing 162 coaches invites false alarms, but scores are shrunk first. Given the published ranges, fewer than one of the 26 should be on the wrong side.
-- **Skill lasts.** Scores stay correlated at 0.15 to 0.28 up to seven seasons apart, so averaging a career is reasonable. Only coaches who kept their job can be checked that far.
+- **The 30 coaches called clearly above or below average.** Testing 162 coaches invites false alarms, but scores are shrunk first. Given the published ranges, fewer than one of the 30 should be on the wrong side.
+- **Skill lasts.** Scores stay correlated at 0.19 to 0.31 up to seven seasons apart, so averaging a career is reasonable. Only coaches who kept their job can be checked that far.
 
 ## How it was done
 

@@ -78,9 +78,11 @@ export default function Page() {
 
       <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
         Covers every fourth down and every extra point or two-point choice from 1999 to{" "}
-        {data.through}, scored against what the league usually did in the same spot. Coaches with
-        fewer than {data.ranked_from} calls show up only in a search. The head coach is listed as
-        the decision-maker of record. Coordinators, analysts and quarterbacks shape these calls too.
+        {data.through}, scored against what the league usually did in the same spot. Overtime and
+        the last 2:15 of one-score games are left out, because the model is weakest there. Coaches
+        with fewer than {data.ranked_from} calls show up only in a search. The head coach is listed
+        as the decision-maker of record. Coordinators, analysts and quarterbacks shape these calls
+        too.
       </p>
 
       <section aria-labelledby="luck" className="mt-12">

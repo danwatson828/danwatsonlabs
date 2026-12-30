@@ -33,11 +33,11 @@ def over_average(values: np.ndarray, usual: np.ndarray, chosen: np.ndarray) -> n
     return values[np.arange(len(values)), chosen] - average
 
 
-def centred(over: np.ndarray, group: np.ndarray) -> np.ndarray:
+def centred(over: np.ndarray, group: np.ndarray, counts: np.ndarray) -> np.ndarray:
     """Takes each group's average off, so a season's average decision scores exactly zero. Without
     it the average coach comes out about 3 points a season ahead: the model of usual choices can't
-    see everything a coach can. Blanks stay blank."""
-    ok = np.isfinite(over)
+    see everything a coach can. Only calls that count make up the average. Blanks stay blank."""
+    ok = np.isfinite(over) & counts
     n = np.bincount(group[ok], minlength=group.max() + 1)
     total = np.bincount(group[ok], over[ok], group.max() + 1)
     return over - np.divide(total, n, out=np.zeros(len(n)), where=n > 0)[group]

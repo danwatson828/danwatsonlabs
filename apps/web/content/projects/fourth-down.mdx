@@ -82,9 +82,11 @@ Before 2024, teams that kicked when the model preferred going won 0.5 points mor
 
 The score is what a coach's choice was worth, less what the league's usual choices were worth in that spot that season. Whether the play worked doesn't count.
 
-I set one rule before seeing a single name: no ranks unless a coach's score in one season helps predict the next. It does, a little. The correlation is 0.28. But of 162 coaches with 100 or more calls, only 13 are clearly above average and 13 clearly below. So each rank comes with a range, and the typical one is 110 places wide.
+I set one rule before seeing a single name: no ranks unless a coach's score in one season helps predict the next. It does, a little. The correlation is 0.32. But of 162 coaches with 100 or more calls, only 15 are clearly above average and 15 clearly below. So each rank comes with a range, and the typical one is about 100 places wide.
 
-I later checked what the score is really picking up. Mostly, it's going for it more often than the league does. Take that out and the 0.28 falls to 0.11. So the ranks are only as good as the model's view of going for it. The order holds if going is worth 1.1 points less than it says, but not 2 ([the checks](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-checks-v1.md)).
+Calls the app won't give a verdict on, in overtime and at the end of close games, don't count. They were 4% of calls but a quarter of the spread in scores, from the spots where the model is weakest.
+
+I later checked what the score is really picking up. Mostly, it's going for it more often than the league does. Take that out and a fourth-down score's 0.31 falls to 0.13. So the ranks are only as good as the model's view of going for it. The order holds if going is worth 1.1 points less than it says, but not 2 ([the checks](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-checks-v1.md)).
 
 <Figure
   src="/projects/fourth-down/past-game.png"
