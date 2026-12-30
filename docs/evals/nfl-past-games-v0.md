@@ -1,6 +1,6 @@
 # Do the chances shown on past games hold up?
 
-The past-games view gives each team's chance of winning before every play from 1999 to 2025. This checks those chances against who won. Every one comes from models that never saw that game. Code: `pipelines/nfl/games`. All numbers: [`nfl-past-games.json`](nfl-past-games.json). Run 2026-12-29. Season 2026 is sealed and isn't in here.
+The past-games view gives each team's chance of winning before every play from 1999 to 2025. This checks those chances against who won. Every one comes from models that never saw that game. Code: `pipelines/nfl/games`. All numbers: [`nfl-past-games.json`](nfl-past-games.json). Run 2026-12-30. Season 2026 is sealed and isn't in here.
 
 ## Answer
 
@@ -21,8 +21,8 @@ Ranges are 90%, from resampling games. Overtime isn't in this table. Sorted into
 
 ## Where not to trust it
 
-- **The last two minutes of close games**, and overtime. The model doesn't call anything clear there, and the page carries a warning in the last two minutes.
-- **The biggest decision swings mostly come from exactly those spots.** In 2008, Cincinnati's 37.5 points over Philadelphia came mainly from two late punts. So the page leads with clear calls, and the list of games is sorted by them.
+- **The last 2:15 of close games**, and overtime. The model doesn't call anything clear there, and the page carries a warning in the last 2:15.
+- **The biggest decision swings mostly come from exactly those spots.** In 2008, Cincinnati's 37.6 points over Philadelphia came mainly from two late punts. So the page leads with clear calls, and the list of games is sorted by them.
 - **Run and pass numbers** say what each has led to in similar spots. They aren't advice.
 
 ## Opening a play in the main tool
