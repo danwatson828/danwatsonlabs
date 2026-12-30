@@ -329,6 +329,10 @@ The first plan resampled each coach's games instead. That gives ranges that are 
 
 For each team in a game, add up V(best) − V(chosen): the points given up by decisions. The **decision swing** is the difference between the two teams. It answers "did decisions matter in this game, and who came out ahead?" The part from close calls is shown separately, because it may be nothing. It's in expected points, so it never says a decision lost the game.
 
+### Teams and the league
+
+A team's season is its coaches' seasons added up: undo each one's shrinking, add, and shrink the sum by the same rule. Teams get ranks only if they pass the coaches' year-to-year test, and [they do](../evals/nfl-trends-v0.md). A centred score can't show the whole league improving, so the league trend is the share that went when the model clearly said go, and the points given up per game.
+
 ### Who made the call
 
 The head coach is the **decision-maker of record**, not always the person who decided. Coordinators, analytics staff and quarterbacks influence calls, and some coaches hand off game management. From 2026 a coach's designee may throw the challenge flag ([ESPN](https://www.espn.com/nfl/story/_/id/49575837/nfl-allow-coach-designee-initiate-replay-challenges)). So a grade describes a team's decisions under a coach. The rankings page says this next to the table, not in a footnote.
