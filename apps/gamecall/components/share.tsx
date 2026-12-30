@@ -19,7 +19,7 @@ export function Share({ situation }: { situation: Situation }) {
     const url = window.location.origin + link;
     if (typeof navigator.share === "function")
       try {
-        return await navigator.share({ title: "Gamecall", url });
+        return await navigator.share({ title: "Fourth Down", url });
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return; // closed on purpose
       }

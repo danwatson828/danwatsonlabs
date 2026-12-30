@@ -17,9 +17,9 @@ const condensed = Barlow_Condensed({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gamecall.danwatsonlabs.com"),
-  title: "Gamecall (preview)",
+  title: "Fourth Down (preview)",
   description: "Run, pass, kick, punt or go for it: what each call does to the chance of winning.",
-  openGraph: { siteName: "Gamecall", type: "website", images: [cardImage()] },
+  openGraph: { siteName: "Fourth Down", type: "website", images: [cardImage()] },
   twitter: { card: "summary_large_image" },
   robots: { index: false, follow: false },
 };

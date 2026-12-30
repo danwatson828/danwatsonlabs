@@ -282,7 +282,7 @@ export async function GET(request: Request) {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 50, lineHeight: 1 }}>
         <Logo size={56} color={color} />
-        Gamecall
+        Fourth Down
       </div>
       {body}
       <div
