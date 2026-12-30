@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
-import Link from "next/link";
-import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
 import { Header } from "@/components/header";
 import { cardImage, ORIGIN } from "@/lib/preview";
+import { FooterLinks } from "@/components/footer-links";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -57,12 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>{" "}
               (CC BY 4.0).
             </p>
-            <div className="flex flex-wrap gap-x-6 *:inline-flex *:min-h-11 *:items-center">
-              <CaseStudyLink slug="gamecall" />
-              <Link href="/dataset" className="underline-offset-4 hover:text-ink hover:underline">
-                Download the data
-              </Link>
-            </div>
+            <FooterLinks />
           </div>
         </footer>
       </body>
