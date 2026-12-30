@@ -30,7 +30,7 @@ export function TeamList({ rows, ranks }: { rows: Row[]; ranks: boolean }) {
   const max = Math.max(...list.flatMap((r) => [-r.low, r.high]));
   const all = season === "all";
   return (
-    <section aria-labelledby="list" className="mt-8 max-w-3xl">
+    <section aria-labelledby="list" className="mt-5 max-w-3xl">
       <h2 id="list" className="sr-only">
         Every team
       </h2>

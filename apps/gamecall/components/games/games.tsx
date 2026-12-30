@@ -106,6 +106,10 @@ function Chooser() {
       <h2 className="mt-8 font-display text-section font-semibold text-ink">
         {picked ? `${picked} in ${season}` : `${season} games clear calls moved the most`}
       </h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+        The number is how much clear calls helped that team, in points of win chance. It isn&apos;t
+        points on the scoreboard.
+      </p>
       {games === undefined && <p role="status">Loading…</p>}
       {games === "failed" && (
         <p role="status">That season didn&apos;t load. Check your connection and pick it again.</p>
