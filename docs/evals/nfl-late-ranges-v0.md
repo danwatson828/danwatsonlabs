@@ -36,7 +36,7 @@ Brackets are 90% ranges. The bar is 88% for both kinds of range. Down 4 to 8 and
 
 ## One change to the mix
 
-It used to start at full strength at 2:00, which made answers jump by up to 6 points there. Now it comes in from nothing at 2:00 to half at 1:30. The jump falls to 0.1 at most, and all 2,016 settled spots are still right.
+It used to start at full strength at 2:00, which made answers jump by up to 6 points there. Now it comes in from nothing at 2:00 to half at 1:30. The jump falls to 0.1 at most, and all 2,016 settled spots are still right. On the 1,878 real fourth downs from [the earlier test](nfl-endgame-v0.md), it does about the same as before: log loss changes by −0.46 (90% range −2.17 to +1.51) against the current model, still no clear gain. Its calibration error falls from 3.68 to 3.18.
 
 ## The pilot, already seen
 
