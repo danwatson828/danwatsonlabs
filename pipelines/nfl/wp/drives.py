@@ -30,12 +30,12 @@ don't decide anything.
 
 import json
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 
 import numpy as np
 import polars as pl
 from scipy.special import softmax
 
+from nfl.fourth.engine import ACTIONS
 from nfl.wp import overtime
 from nfl.wp.data import SEALED_FROM
 from nfl.wp.engine import FIRST_SEASON, MODEL, Engine, fit_tries
@@ -119,21 +119,24 @@ def _cut(cut: tuple[int, int, int]) -> tuple[pl.DataFrame, pl.DataFrame]:
     ).with_columns(**{k: pl.Series(v) for k, v in out.items()})
 
     model = fourth.fit(fourth_tables.seasons(FIRST_SEASON, through))
-    kickoffs, tries = Kickoffs.fit(old.kickoffs), fit_tries(old.tries)
+    # Kickoff and extra-point rules change, so these two rates come from every season through the
+    # last one scored. Both versions share them.
+    rates = tables.seasons(FIRST_SEASON, last)
+    kickoffs, tries = Kickoffs.fit(rates.kickoffs), fit_tries(rates.tries)
     some = calls.filter(now)
-    chose = some["choice"].replace_strict({"go": 0, "field_goal": 1, "punt": 2}).to_numpy()
+    chose = some["choice"].replace_strict(ACTIONS, range(3)).to_numpy()
     asked = from_decisions(some).with_columns(
         possession=some["possession"], receives_second_half=pl.lit(None, pl.Boolean)
     )
     said = {}
     for name, d in drives.items():
         win = Engine(None, kickoffs, Overtime(d, kickoffs, tries), tries, through)
-        by_season = np.full((some.height, 3), np.nan)
-        for season in some["season"].unique():
-            at = np.flatnonzero((some["season"] == season).to_numpy())
-            found = replace(model, season=season).value(asked[at], win)
-            by_season[at] = found["value"].fill_null(np.nan).to_numpy().reshape(-1, 3)
-        said[name] = by_season[np.arange(some.height), chose]
+        found = model.value(asked, win)
+        by_choice = np.column_stack([
+            found.filter(pl.col("action") == action).sort("row")["value"].to_numpy()
+            for action in ACTIONS
+        ])  # fmt: skip
+        said[name] = by_choice[np.arange(some.height), chose]
     calls_out = some.select("game_id", "season", "won").with_columns(
         **{k: pl.Series(v) for k, v in said.items()}
     )
@@ -142,8 +145,10 @@ def _cut(cut: tuple[int, int, int]) -> tuple[pl.DataFrame, pl.DataFrame]:
 
 def change(rows: pl.DataFrame, a: np.ndarray, b: np.ndarray) -> dict:
     low, high = Games(rows["game_id"]).mean_range(b - a)
-    return {"rows": rows.height, "games": rows["game_id"].n_unique(), "before": float(a.mean()),
-            "after": float(b.mean()), "change": float((b - a).mean()), "low": low, "high": high}  # fmt: skip
+    return {
+        "rows": rows.height, "games": rows["game_id"].n_unique(), "before": float(a.mean()),
+        "after": float(b.mean()), "change": float((b - a).mean()), "low": low, "high": high,
+    }  # fmt: skip
 
 
 def score(parts: list[tuple[pl.DataFrame, pl.DataFrame]]) -> dict:
