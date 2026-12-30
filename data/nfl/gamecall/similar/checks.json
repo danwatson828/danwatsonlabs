@@ -1,0 +1,1758 @@
+{
+ "seasons": {
+  "recent": {
+   "2018": 3815,
+   "2019": 3841,
+   "2020": 3634,
+   "2021": 4028,
+   "2022": 4100,
+   "2023": 4267,
+   "2024": 4042,
+   "2025": 4052
+  },
+  "older": {
+   "1999": 4134,
+   "2000": 3947,
+   "2001": 4015,
+   "2002": 4009,
+   "2003": 4104,
+   "2004": 3954,
+   "2005": 4057,
+   "2006": 4030,
+   "2007": 3930,
+   "2008": 3880,
+   "2009": 4028,
+   "2010": 4018,
+   "2011": 4039,
+   "2012": 4017,
+   "2013": 4103,
+   "2014": 3930,
+   "2015": 4038,
+   "2016": 3930,
+   "2017": 4053
+  },
+  "tries": {
+   "2015": 1353,
+   "2016": 1360,
+   "2017": 1279,
+   "2018": 1418,
+   "2019": 1384,
+   "2020": 1537,
+   "2021": 1480,
+   "2022": 1381,
+   "2023": 1369,
+   "2024": 1449,
+   "2025": 1454
+  }
+ },
+ "searches": [
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    -16,
+    -14
+   ],
+   "elapsed": [
+    -64,
+    2366
+   ],
+   "plays": 99,
+   "choices": {
+    "extra_point": [
+     97,
+     94
+    ],
+    "two_point": [
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -16,
+    -6
+   ],
+   "elapsed": [
+    751,
+    2635
+   ],
+   "yards_to_goal": [
+    2,
+    20
+   ],
+   "yards_to_go": [
+    4,
+    4
+   ],
+   "plays": 63,
+   "choices": {
+    "field_goal": [
+     54,
+     52
+    ],
+    "go": [
+     9,
+     4
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -15,
+    -13
+   ],
+   "elapsed": [
+    1784,
+    3108
+   ],
+   "yards_to_goal": [
+    62,
+    84
+   ],
+   "yards_to_go": [
+    7,
+    11
+   ],
+   "plays": 238,
+   "choices": {
+    "go": [
+     6,
+     3
+    ],
+    "punt": [
+     232,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -6,
+    2
+   ],
+   "elapsed": [
+    2498,
+    3060
+   ],
+   "yards_to_goal": [
+    -8,
+    10
+   ],
+   "yards_to_go": [
+    -2,
+    4
+   ],
+   "plays": 71,
+   "choices": {
+    "field_goal": [
+     32,
+     31
+    ],
+    "go": [
+     39,
+     23
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    1,
+    11
+   ],
+   "elapsed": [
+    -918,
+    1712
+   ],
+   "plays": 3958,
+   "choices": {
+    "extra_point": [
+     3903,
+     3697
+    ],
+    "two_point": [
+     55,
+     29
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -8,
+    -6
+   ],
+   "elapsed": [
+    82,
+    1712
+   ],
+   "yards_to_goal": [
+    57,
+    69
+   ],
+   "yards_to_go": [
+    5,
+    9
+   ],
+   "plays": 131,
+   "choices": {
+    "go": [
+     3,
+     2
+    ],
+    "punt": [
+     128,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -16,
+    -12
+   ],
+   "elapsed": [
+    -707,
+    1889
+   ],
+   "yards_to_goal": [
+    58,
+    64
+   ],
+   "yards_to_go": [
+    11,
+    13
+   ],
+   "plays": 26,
+   "choices": {
+    "punt": [
+     26,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    2,
+    6
+   ],
+   "elapsed": [
+    463,
+    2539
+   ],
+   "yards_to_goal": [
+    -2,
+    10
+   ],
+   "yards_to_go": [
+    0,
+    4
+   ],
+   "plays": 137,
+   "choices": {
+    "field_goal": [
+     55,
+     55
+    ],
+    "go": [
+     82,
+     50
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    -1,
+    13
+   ],
+   "elapsed": [
+    -1159,
+    1389
+   ],
+   "plays": 4572,
+   "choices": {
+    "extra_point": [
+     4516,
+     4262
+    ],
+    "two_point": [
+     56,
+     26
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -12,
+    4
+   ],
+   "elapsed": [
+    -421,
+    2525
+   ],
+   "yards_to_goal": [
+    69,
+    75
+   ],
+   "yards_to_go": [
+    17,
+    17
+   ],
+   "plays": 30,
+   "choices": {
+    "punt": [
+     30,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    34,
+    42
+   ],
+   "elapsed": [
+    2126,
+    4632
+   ],
+   "yards_to_goal": [
+    54,
+    66
+   ],
+   "yards_to_go": [
+    0,
+    6
+   ],
+   "plays": 38,
+   "choices": {
+    "go": [
+     3,
+     2
+    ],
+    "punt": [
+     35,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -3,
+    13
+   ],
+   "elapsed": [
+    665,
+    2521
+   ],
+   "yards_to_goal": [
+    47,
+    65
+   ],
+   "yards_to_go": [
+    17,
+    17
+   ],
+   "plays": 44,
+   "choices": {
+    "go": [
+     2,
+     0
+    ],
+    "punt": [
+     42,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    -1,
+    13
+   ],
+   "elapsed": [
+    -976,
+    1706
+   ],
+   "plays": 5513,
+   "choices": {
+    "extra_point": [
+     5438,
+     5129
+    ],
+    "two_point": [
+     75,
+     39
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -11,
+    5
+   ],
+   "elapsed": [
+    1448,
+    2008
+   ],
+   "yards_to_goal": [
+    61,
+    79
+   ],
+   "yards_to_go": [
+    4,
+    6
+   ],
+   "plays": 213,
+   "choices": {
+    "go": [
+     3,
+     2
+    ],
+    "punt": [
+     210,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    26,
+    30
+   ],
+   "elapsed": [
+    3374,
+    3614
+   ],
+   "yards_to_goal": [
+    30,
+    34
+   ],
+   "yards_to_go": [
+    5,
+    11
+   ],
+   "plays": 7,
+   "choices": {
+    "go": [
+     7,
+     1
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -8,
+    -4
+   ],
+   "elapsed": [
+    2292,
+    3694
+   ],
+   "yards_to_goal": [
+    54,
+    62
+   ],
+   "yards_to_go": [
+    5,
+    5
+   ],
+   "plays": 14,
+   "choices": {
+    "go": [
+     3,
+     3
+    ],
+    "punt": [
+     11,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    -7,
+    5
+   ],
+   "elapsed": [
+    2583,
+    2997
+   ],
+   "plays": 564,
+   "choices": {
+    "extra_point": [
+     424,
+     396
+    ],
+    "two_point": [
+     140,
+     67
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -12,
+    -2
+   ],
+   "elapsed": [
+    -602,
+    2122
+   ],
+   "yards_to_goal": [
+    54,
+    76
+   ],
+   "yards_to_go": [
+    5,
+    5
+   ],
+   "plays": 205,
+   "choices": {
+    "go": [
+     4,
+     3
+    ],
+    "punt": [
+     201,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    16,
+    16
+   ],
+   "elapsed": [
+    2423,
+    3111
+   ],
+   "yards_to_goal": [
+    76,
+    84
+   ],
+   "yards_to_go": [
+    0,
+    2
+   ],
+   "plays": 3,
+   "choices": {
+    "punt": [
+     3,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    1,
+    13
+   ],
+   "elapsed": [
+    2643,
+    4155
+   ],
+   "yards_to_goal": [
+    18,
+    28
+   ],
+   "yards_to_go": [
+    2,
+    8
+   ],
+   "plays": 171,
+   "choices": {
+    "field_goal": [
+     159,
+     125
+    ],
+    "go": [
+     11,
+     6
+    ],
+    "punt": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    0,
+    12
+   ],
+   "elapsed": [
+    551,
+    2839
+   ],
+   "plays": 4585,
+   "choices": {
+    "extra_point": [
+     4384,
+     4134
+    ],
+    "two_point": [
+     201,
+     117
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    9,
+    25
+   ],
+   "elapsed": [
+    3048,
+    3294
+   ],
+   "yards_to_goal": [
+    74,
+    84
+   ],
+   "yards_to_go": [
+    8,
+    8
+   ],
+   "plays": 7,
+   "choices": {
+    "punt": [
+     7,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    6,
+    22
+   ],
+   "elapsed": [
+    2183,
+    2633
+   ],
+   "yards_to_goal": [
+    48,
+    60
+   ],
+   "yards_to_go": [
+    -2,
+    4
+   ],
+   "plays": 192,
+   "choices": {
+    "go": [
+     25,
+     20
+    ],
+    "punt": [
+     167,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -11,
+    3
+   ],
+   "elapsed": [
+    710,
+    1062
+   ],
+   "yards_to_goal": [
+    19,
+    31
+   ],
+   "yards_to_go": [
+    15,
+    15
+   ],
+   "plays": 5,
+   "choices": {
+    "field_goal": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    0,
+    14
+   ],
+   "elapsed": [
+    853,
+    1257
+   ],
+   "plays": 1197,
+   "choices": {
+    "extra_point": [
+     1175,
+     1115
+    ],
+    "two_point": [
+     22,
+     7
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    0,
+    0
+   ],
+   "elapsed": [
+    -3,
+    1061
+   ],
+   "yards_to_goal": [
+    28,
+    50
+   ],
+   "yards_to_go": [
+    4,
+    6
+   ],
+   "plays": 226,
+   "choices": {
+    "field_goal": [
+     83,
+     56
+    ],
+    "go": [
+     37,
+     20
+    ],
+    "punt": [
+     106,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -7,
+    -7
+   ],
+   "elapsed": [
+    -666,
+    1702
+   ],
+   "yards_to_goal": [
+    22,
+    28
+   ],
+   "yards_to_go": [
+    10,
+    12
+   ],
+   "plays": 38,
+   "choices": {
+    "field_goal": [
+     37,
+     24
+    ],
+    "go": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    10,
+    10
+   ],
+   "elapsed": [
+    -504,
+    2044
+   ],
+   "yards_to_goal": [
+    62,
+    66
+   ],
+   "yards_to_go": [
+    4,
+    6
+   ],
+   "plays": 9,
+   "choices": {
+    "punt": [
+     9,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    12,
+    14
+   ],
+   "elapsed": [
+    2247,
+    4251
+   ],
+   "plays": 468,
+   "choices": {
+    "extra_point": [
+     400,
+     377
+    ],
+    "two_point": [
+     68,
+     33
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -8,
+    8
+   ],
+   "elapsed": [
+    -43,
+    703
+   ],
+   "yards_to_goal": [
+    61,
+    83
+   ],
+   "yards_to_go": [
+    13,
+    13
+   ],
+   "plays": 49,
+   "choices": {
+    "go": [
+     1,
+     0
+    ],
+    "punt": [
+     48,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -32,
+    -22
+   ],
+   "elapsed": [
+    1071,
+    3699
+   ],
+   "yards_to_goal": [
+    53,
+    73
+   ],
+   "yards_to_go": [
+    11,
+    15
+   ],
+   "plays": 129,
+   "choices": {
+    "go": [
+     17,
+     5
+    ],
+    "punt": [
+     112,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -18,
+    -12
+   ],
+   "elapsed": [
+    514,
+    2968
+   ],
+   "yards_to_goal": [
+    35,
+    49
+   ],
+   "yards_to_go": [
+    2,
+    2
+   ],
+   "plays": 23,
+   "choices": {
+    "field_goal": [
+     1,
+     1
+    ],
+    "go": [
+     20,
+     11
+    ],
+    "punt": [
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    13,
+    13
+   ],
+   "elapsed": [
+    696,
+    2848
+   ],
+   "plays": 780,
+   "choices": {
+    "extra_point": [
+     776,
+     735
+    ],
+    "two_point": [
+     4,
+     3
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -3,
+    3
+   ],
+   "elapsed": [
+    367,
+    1387
+   ],
+   "yards_to_goal": [
+    59,
+    81
+   ],
+   "yards_to_go": [
+    6,
+    10
+   ],
+   "plays": 460,
+   "choices": {
+    "go": [
+     2,
+     2
+    ],
+    "punt": [
+     458,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -11,
+    -3
+   ],
+   "elapsed": [
+    33,
+    1035
+   ],
+   "yards_to_goal": [
+    69,
+    89
+   ],
+   "yards_to_go": [
+    11,
+    17
+   ],
+   "plays": 580,
+   "choices": {
+    "go": [
+     1,
+     0
+    ],
+    "punt": [
+     579,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    12,
+    16
+   ],
+   "elapsed": [
+    1233,
+    2315
+   ],
+   "yards_to_goal": [
+    73,
+    85
+   ],
+   "yards_to_go": [
+    3,
+    5
+   ],
+   "plays": 8,
+   "choices": {
+    "punt": [
+     8,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    0,
+    16
+   ],
+   "elapsed": [
+    1407,
+    2637
+   ],
+   "plays": 2972,
+   "choices": {
+    "extra_point": [
+     2849,
+     2687
+    ],
+    "two_point": [
+     123,
+     76
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -4,
+    4
+   ],
+   "elapsed": [
+    -391,
+    761
+   ],
+   "yards_to_goal": [
+    34,
+    56
+   ],
+   "yards_to_go": [
+    7,
+    9
+   ],
+   "plays": 205,
+   "choices": {
+    "field_goal": [
+     20,
+     13
+    ],
+    "go": [
+     8,
+     2
+    ],
+    "punt": [
+     177,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -2,
+    2
+   ],
+   "elapsed": [
+    -691,
+    2305
+   ],
+   "yards_to_goal": [
+    13,
+    31
+   ],
+   "yards_to_go": [
+    1,
+    7
+   ],
+   "plays": 1903,
+   "choices": {
+    "field_goal": [
+     1573,
+     1254
+    ],
+    "go": [
+     330,
+     209
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    15,
+    15
+   ],
+   "elapsed": [
+    2506,
+    2894
+   ],
+   "yards_to_goal": [
+    44,
+    58
+   ],
+   "yards_to_go": [
+    2,
+    4
+   ],
+   "plays": 1,
+   "choices": {
+    "punt": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    1,
+    5
+   ],
+   "elapsed": [
+    1447,
+    2119
+   ],
+   "plays": 493,
+   "choices": {
+    "extra_point": [
+     465,
+     441
+    ],
+    "two_point": [
+     28,
+     18
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -5,
+    -1
+   ],
+   "elapsed": [
+    322,
+    2598
+   ],
+   "yards_to_goal": [
+    55,
+    63
+   ],
+   "yards_to_go": [
+    6,
+    10
+   ],
+   "plays": 139,
+   "choices": {
+    "go": [
+     4,
+     2
+    ],
+    "punt": [
+     135,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -5,
+    5
+   ],
+   "elapsed": [
+    -657,
+    2107
+   ],
+   "yards_to_goal": [
+    34,
+    50
+   ],
+   "yards_to_go": [
+    0,
+    6
+   ],
+   "plays": 3028,
+   "choices": {
+    "field_goal": [
+     275,
+     173
+    ],
+    "go": [
+     951,
+     590
+    ],
+    "punt": [
+     1802,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    3,
+    13
+   ],
+   "elapsed": [
+    1205,
+    4001
+   ],
+   "yards_to_goal": [
+    49,
+    61
+   ],
+   "yards_to_go": [
+    17,
+    17
+   ],
+   "plays": 27,
+   "choices": {
+    "go": [
+     1,
+     0
+    ],
+    "punt": [
+     26,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    5,
+    15
+   ],
+   "elapsed": [
+    930,
+    1622
+   ],
+   "plays": 1322,
+   "choices": {
+    "extra_point": [
+     1293,
+     1225
+    ],
+    "two_point": [
+     29,
+     15
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    16,
+    26
+   ],
+   "elapsed": [
+    739,
+    2179
+   ],
+   "yards_to_goal": [
+    45,
+    57
+   ],
+   "yards_to_go": [
+    6,
+    12
+   ],
+   "plays": 15,
+   "choices": {
+    "go": [
+     1,
+     0
+    ],
+    "punt": [
+     14,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    -8,
+    8
+   ],
+   "elapsed": [
+    836,
+    1504
+   ],
+   "yards_to_goal": [
+    18,
+    36
+   ],
+   "yards_to_go": [
+    9,
+    13
+   ],
+   "plays": 536,
+   "choices": {
+    "field_goal": [
+     476,
+     358
+    ],
+    "go": [
+     19,
+     3
+    ],
+    "punt": [
+     41,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -13,
+    -13
+   ],
+   "elapsed": [
+    1080,
+    2286
+   ],
+   "yards_to_goal": [
+    30,
+    46
+   ],
+   "yards_to_go": [
+    5,
+    5
+   ],
+   "plays": 3,
+   "choices": {
+    "go": [
+     1,
+     0
+    ],
+    "punt": [
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    -16,
+    0
+   ],
+   "elapsed": [
+    793,
+    1391
+   ],
+   "plays": 647,
+   "choices": {
+    "extra_point": [
+     636,
+     598
+    ],
+    "two_point": [
+     11,
+     6
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    12,
+    28
+   ],
+   "elapsed": [
+    2576,
+    3460
+   ],
+   "yards_to_goal": [
+    67,
+    87
+   ],
+   "yards_to_go": [
+    2,
+    4
+   ],
+   "plays": 64,
+   "choices": {
+    "punt": [
+     64,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    12,
+    12
+   ],
+   "elapsed": [
+    1296,
+    3266
+   ],
+   "yards_to_goal": [
+    62,
+    82
+   ],
+   "yards_to_go": [
+    12,
+    14
+   ],
+   "plays": 6,
+   "choices": {
+    "punt": [
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    13,
+    15
+   ],
+   "elapsed": [
+    2985,
+    3631
+   ],
+   "yards_to_goal": [
+    25,
+    29
+   ],
+   "yards_to_go": [
+    6,
+    8
+   ],
+   "plays": 10,
+   "choices": {
+    "field_goal": [
+     9,
+     5
+    ],
+    "go": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    9,
+    9
+   ],
+   "elapsed": [
+    3035,
+    3871
+   ],
+   "plays": 96,
+   "choices": {
+    "extra_point": [
+     94,
+     87
+    ],
+    "two_point": [
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -7,
+    -1
+   ],
+   "elapsed": [
+    2996,
+    3844
+   ],
+   "yards_to_goal": [
+    -1,
+    3
+   ],
+   "yards_to_go": [
+    1,
+    1
+   ],
+   "plays": 22,
+   "choices": {
+    "field_goal": [
+     1,
+     1
+    ],
+    "go": [
+     21,
+     12
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    3,
+    5
+   ],
+   "elapsed": [
+    127,
+    2693
+   ],
+   "yards_to_goal": [
+    8,
+    22
+   ],
+   "yards_to_go": [
+    3,
+    5
+   ],
+   "plays": 227,
+   "choices": {
+    "field_goal": [
+     216,
+     193
+    ],
+    "go": [
+     11,
+     5
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -3,
+    -1
+   ],
+   "elapsed": [
+    1526,
+    2634
+   ],
+   "yards_to_goal": [
+    47,
+    59
+   ],
+   "yards_to_go": [
+    24,
+    28
+   ],
+   "plays": 3,
+   "choices": {
+    "punt": [
+     3,
+     0
+    ]
+   }
+  },
+  {
+   "try": true,
+   "since": 2015,
+   "margin": [
+    -9,
+    -3
+   ],
+   "elapsed": [
+    2481,
+    2937
+   ],
+   "plays": 309,
+   "choices": {
+    "extra_point": [
+     251,
+     237
+    ],
+    "two_point": [
+     58,
+     29
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    -2,
+    2
+   ],
+   "elapsed": [
+    -79,
+    1003
+   ],
+   "yards_to_goal": [
+    54,
+    76
+   ],
+   "yards_to_go": [
+    10,
+    12
+   ],
+   "plays": 188,
+   "choices": {
+    "punt": [
+     188,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 1999,
+   "margin": [
+    1,
+    17
+   ],
+   "elapsed": [
+    2628,
+    4422
+   ],
+   "yards_to_goal": [
+    54,
+    60
+   ],
+   "yards_to_go": [
+    9,
+    9
+   ],
+   "plays": 66,
+   "choices": {
+    "punt": [
+     66,
+     0
+    ]
+   }
+  },
+  {
+   "try": false,
+   "since": 2018,
+   "margin": [
+    13,
+    29
+   ],
+   "elapsed": [
+    2652,
+    4424
+   ],
+   "yards_to_goal": [
+    8,
+    24
+   ],
+   "yards_to_go": [
+    3,
+    9
+   ],
+   "plays": 142,
+   "choices": {
+    "field_goal": [
+     130,
+     123
+    ],
+    "go": [
+     12,
+     5
+    ]
+   }
+  }
+ ]
+}

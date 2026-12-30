@@ -50,6 +50,8 @@ The real plays behind the answer. A list of past decisions in comparable spots, 
 
 These are evidence, not the calculation: raw averages of similar plays are biased by which teams chose to go ([why](../nfl/methodology.md#8-selection-bias-in-go-for-it-attempts)).
 
+**Built.** Fourth downs start from 2018 on and tries from 2015 on. The search widens until it has 20 plays. The rules are in `apps/gamecall/lib/similar.ts`.
+
 ### 3. Rankings: teams, seasons and coaches
 
 - Ranked by **decision value over average**, in points of win probability, where 100 points is about one win. Total and by decision type.
@@ -172,7 +174,7 @@ One session per step. A working slice ships as soon as the first outcome models 
 | 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                                                                |
 | 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                                                          |
 | 8    | Full decision tool         | **Built, for regulation.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)). Overtime is still to do                                                                              |
-| 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Still to do: evidence view                                                                                                                                                            |
+| 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Similar situations **built**                                                                                                                                                          |
 | 9b   | Past games                 | **Built.** Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded. [Storage](../adr/019-gamecall-past-games-as-files.md), [checks](../evals/nfl-past-games-v0.md) |
 | 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                                                       |
 | 11   | Public launch              | "How good is this model?" page, open dataset, case study, listed on danwatsonlabs.com                                                                                                                                                   |

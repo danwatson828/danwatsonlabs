@@ -1,5 +1,6 @@
 /**
- * Copies the packed models, the coach grades and the past games (data/nfl/gamecall, written by
+ * Copies the packed models, the coach grades, the past games and the plays behind
+ * similar situations (data/nfl/gamecall, written by
  * pipelines/nfl) into public/data, which is git-ignored: data/nfl/gamecall is the one source.
  * A season of games is split into a list and one small file a game (docs/adr/019).
  */
@@ -12,6 +13,9 @@ const to = new URL("../public/data/", import.meta.url);
 mkdirSync(to, { recursive: true });
 for (const file of ["model.bin.gz", "draws.bin.gz"]) cpSync(new URL(file, from), new URL(file, to));
 cpSync(new URL("coaches/", from), new URL("coaches/", to), { recursive: true });
+mkdirSync(new URL("similar/", to), { recursive: true });
+for (const file of ["recent.bin.gz", "older.bin.gz", "tries.bin.gz"])
+  cpSync(new URL(`similar/${file}`, from), new URL(`similar/${file}`, to));
 
 const games = new URL("games/", to);
 rmSync(games, { recursive: true, force: true });
