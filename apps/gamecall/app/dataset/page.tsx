@@ -52,7 +52,8 @@ export default function Page() {
         <li>
           <strong className="font-semibold text-ink">These are estimates.</strong> Each comes from
           models that never saw that game, though they learned from others that season. They&apos;re
-          weakest late in close games and in overtime, where the label is &ldquo;none&rdquo;.
+          weakest late in close games and in overtime before the next score wins, where the label is
+          &ldquo;none&rdquo;.
         </li>
         <li>
           <strong className="font-semibold text-ink">It leaves things out.</strong> There are no

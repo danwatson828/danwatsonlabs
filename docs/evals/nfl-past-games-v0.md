@@ -21,7 +21,7 @@ Ranges are 90%, from resampling games. Overtime isn't in this table. Sorted into
 
 ## Where not to trust it
 
-- **The last 2:15 of close games**, and overtime. The model doesn't call anything clear there, and the page carries a warning in the last 2:15.
+- **The last 2:15 of close games**, and overtime until the next score wins. The model doesn't call anything clear there, and the page carries a warning in the last 2:15.
 - **The biggest decision swings mostly come from exactly those spots.** In 2008, Cincinnati's 37.6 points over Philadelphia came mainly from two late punts. So the page leads with clear calls, and the list of games is sorted by them.
 - **Run and pass numbers** say what each has led to in similar spots. They aren't advice.
 

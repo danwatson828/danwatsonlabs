@@ -2,7 +2,9 @@
 1.8, "Serialization Formats"."""
 
 import gzip
+import re
 import struct
+from pathlib import Path
 
 import polars as pl
 import pytest
@@ -65,6 +67,18 @@ def test_compares_the_option_each_values_highest():
     assert d["same"].to_list() == [True, False, False]
     assert d["cost"][:2].to_list() == pytest.approx([0, 5])
     assert d["cost"].is_nan().to_list() == [False, False, True]  # no value for our kick
+
+
+def test_the_window_is_the_engines():
+    """packages/gamecall-engine/src/warning.ts decides. If it changes there, the grades follow."""
+    path = Path(__file__).parents[2] / "packages/gamecall-engine/src/warning.ts"
+    late, close = (
+        int(re.search(rf"export const {name} = (\d+);", path.read_text())[1])
+        for name in ("LATE", "ONE_SCORE")
+    )
+    for seconds, diff in ((late, close), (late + 1, close), (late, close + 1)):
+        state = {"quarter": 4, "seconds_left": seconds, "score_diff": diff}
+        assert warned(state) == (seconds <= late and diff <= close)
 
 
 def test_warned_calls_have_no_label_in_the_app():
