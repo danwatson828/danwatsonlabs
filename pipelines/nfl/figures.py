@@ -41,7 +41,7 @@ def calibration() -> Svg:
     worst = max(abs(won - said) for said, won, _ in groups)
     s = Svg(
         0,
-        "When it says 65%, teams win about 65% of the time",
+        "When it says 65%, teams win about 65%",
         f"The chance shown before {plays:,} plays, 1999 to 2025, against how often those teams "
         "won. Each comes from models that never saw the game.",
         alt=f"Chart of ten groups of plays. In every one, teams won within {worst:.1f} points of "
@@ -84,7 +84,8 @@ def ranges() -> Svg:
     s = Svg(
         0,
         "The first ranges were far too sure of themselves",
-        "How often a 90% range held the truth, in simulated seasons where the truth is known.",
+        "How often a 90% range held the truth, in simulated seasons where the truth is known. "
+        "It should be about 90%.",
         alt="Bars before and after the fix. "
         + " ".join(
             f"{name}: {100 * r['before'][key]['gaps_held']['held']:.0f}% before, "
@@ -94,7 +95,6 @@ def ranges() -> Svg:
     )
     left, wide = 14, 320
     y = s.y + 14
-    top = y - 6
     for name, key in PARTS:
         s.text(left, y + 6, name, 12, INK, weight=650)
         for when, color, label in (("before", GRAY, "first"), ("after", ACCENT, "now")):
@@ -103,11 +103,8 @@ def ranges() -> Svg:
             s.rect(left, y, wide * held / 100, 14, color, rx=3)
             s.text(left + wide * held / 100 + 6, y + 11, f"{held:.0f}% {label}", 11, BODY)
             y += 4
-        y += 34
-    at = left + wide * 0.9
-    s.line(at, top + 14, at, y - 22, INK, 1, dash=True)
-    s.text(at, y - 8, "90%", 11, INK, "middle")
-    s.h = y + 6
+        y += 26
+    s.h = y - 6
     return s
 
 

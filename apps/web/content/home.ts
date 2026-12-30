@@ -15,7 +15,7 @@ export const home = {
     intro: "Working apps on real public data, each with a write-up of how I built it.",
   },
   /** Slugs shown on Home, in order. Keep it to 3 or 4; every project is on /projects. */
-  featured: ["aco", "trades", "gameto11"],
+  featured: ["aco", "trades", "gameto11", "gamecall"],
   /** Shown under the cards only when /projects has more than Home. */
   allProjects: { label: "See all projects", href: "/projects", arrow: "→" },
   contact: {
