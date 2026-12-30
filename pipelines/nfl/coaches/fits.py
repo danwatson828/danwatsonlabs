@@ -129,8 +129,9 @@ def load(name: str) -> Version:
     )
 
 
-def packed(name: str) -> bytes:
-    """The same version for the TypeScript engine, in the format of `nfl.export_web`."""
+def packed(name: str, early: dict[str, dict] | None = None) -> bytes:
+    """The same version for the TypeScript engine, in the format of `nfl.export_web`. `early` has
+    each season's tables for first to third down, if it's to value those."""
     from nfl.export_web import one_fit, pack
 
     wp_path, fourth_path = paths(name)
@@ -150,6 +151,7 @@ def packed(name: str) -> bytes:
             "field_goal": s["field_goal"],
             "punt": s["punt"],
             "overtime": s["overtime"],
+            **({"early": early[y]} if early else {}),
         }
         for y, s in seasons.items()
     }

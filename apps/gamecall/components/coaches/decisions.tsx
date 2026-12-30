@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CHOICE, happened, situation, where } from "@/lib/coach-text";
 import type { Choice, Decision } from "@/lib/coaches";
 
@@ -19,7 +20,13 @@ export function Decisions(p: { title: string; list: Decision[]; by: "over" | "co
                 {d[p.by].toFixed(1)}
               </span>
             </p>
-            <p className="text-sm text-muted-foreground">{where(d)}</p>
+            <Link
+              href={`/games?game=${d.game}&call=${d.play}`}
+              prefetch={false}
+              className="flex min-h-11 w-fit items-center text-sm underline underline-offset-4 hover:text-ink"
+            >
+              {where(d)}
+            </Link>
             <p className="mt-1">
               {d.team} {happened(d)}, and {d.won === 1 ? "won" : d.won === 0 ? "lost" : "tied"}.
             </p>

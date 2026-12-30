@@ -1,12 +1,29 @@
 /**
- * Copies the packed models and the coach grades (data/nfl/gamecall, written by pipelines/nfl) into
- * public/data, which is git-ignored: data/nfl/gamecall is the one source.
+ * Copies the packed models, the coach grades and the past games (data/nfl/gamecall, written by
+ * pipelines/nfl) into public/data, which is git-ignored: data/nfl/gamecall is the one source.
+ * A season of games is split into a list and one small file a game (docs/adr/019).
  */
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 
 const from = new URL("../../../data/nfl/gamecall/", import.meta.url);
 const to = new URL("../public/data/", import.meta.url);
 
 mkdirSync(to, { recursive: true });
-cpSync(new URL("coaches/", from), new URL("coaches/", to), { recursive: true });
 for (const file of ["model.bin.gz", "draws.bin.gz"]) cpSync(new URL(file, from), new URL(file, to));
+cpSync(new URL("coaches/", from), new URL("coaches/", to), { recursive: true });
+
+const games = new URL("games/", to);
+rmSync(games, { recursive: true, force: true });
+mkdirSync(games);
+for (const file of readdirSync(new URL("games/", from))) {
+  const season = JSON.parse(gunzipSync(readFileSync(new URL(`games/${file}`, from))));
+  const list = season.games.map(({ plays, decisions, weak, roof, ...game }) => {
+    writeFileSync(
+      new URL(`${game.id}.json`, games),
+      JSON.stringify({ ...game, roof, weak, plays, decisions }),
+    );
+    return game;
+  });
+  writeFileSync(new URL(`${season.season}.json`, games), JSON.stringify(list));
+}
