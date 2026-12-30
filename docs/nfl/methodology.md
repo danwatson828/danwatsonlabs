@@ -196,6 +196,8 @@ Every play in a game shares one winner, so 40,000 plays aren't 40,000 independen
 
 **So we add a margin for model error to each end.** It's larger late in one-score games and shrinks as a game is decided. We first planned to widen the ranges with smaller (fractional) resamples, but that only stretches what the refits already show, and needed longer ranges. Set on half the simulated situations, the margin brought the other half to 90%. [The test, the margins and the weak spots](../evals/nfl-range-coverage-v0.md).
 
+**A second test narrowly missed.** On new situations and new simulated seasons, gaps held 88.3% of the time and chances of winning 87.4%, against a target of 88% for both. Clear calls were right 99.3% of the time. If teams convert 3.1 points more often than the model expects, gaps on fourth downs hold only 82%. The margins haven't been changed to fit. [The second test](../evals/nfl-range-recheck-v1.md).
+
 **What it still doesn't cover:** mistakes the simulator can't show either, such as distance in whole yards or an unseen injury. We say this next to the ranges. Comparing with the challenger model and `nfl4th` gives a rough sense of its size.
 
 ### Clear and close
