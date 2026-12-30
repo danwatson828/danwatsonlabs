@@ -17,7 +17,9 @@ The win probability model learns from final results, so in the last two minutes 
 1. Its log loss beats the current model's, and the 95% range of the gain leaves out zero. It's 95% and not the usual 90% because there are two candidates.
 2. Its calibration error is no worse.
 3. It isn't clearly worse (90% range all on the wrong side) for any of four groups: down 4 to 8, down 1 to 3, tied, and ahead.
-4. It gets the settled spots right. Tied or down 1 to 3 on 4th down in easy field goal range with seconds left, kick. Down 4 to 8 on the last play, don't. More time to reach the end zone never hurts a team that's behind with the ball, beyond half a point.
+4. It gets the settled spots right. Tied or down 1 to 3 on 4th down in easy field goal range with seconds left, kick. Down 4 to 8 on the last play, don't. In the last minute, more time never hurts a team that's behind and 50 or more yards out, beyond half a point.
+
+**One rule was corrected before the test.** Rule 4 first said more time never hurts any team that's behind with the ball. That's wrong about football: down 6 at the 1, scoring with two minutes left gives the other team time to answer. It was fixed on 1999 to 2009, before 2010 to 2023 was scored.
 
 If both pass, the one with the lower log loss ships. If neither does, the result is published and nothing changes.
 
