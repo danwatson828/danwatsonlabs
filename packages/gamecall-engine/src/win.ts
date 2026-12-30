@@ -14,6 +14,14 @@ const LEAD_BINS = [3, 8, 16];
 const TIME_BINS = [30, 60, 120, 180, 300, 600];
 const [RECEIVED, RECOVERED, RETURN_TD, KICKING_TD] = [0, 1, 2, 3];
 
+/** One received kick, at the average start and time. */
+function averaged({ result, start, seconds, chance }: Kicks): Kicks {
+  const got = result.flatMap((r, i) => (r === RECEIVED ? [i] : []));
+  const mean = (of: number[]) =>
+    got.reduce((a, i) => a + chance[i]! * of[i]!, 0) / got.reduce((a, i) => a + chance[i]!, 0);
+  return { result: [RECEIVED], start: [mean(start)], seconds: [mean(seconds)], chance: [1] };
+}
+
 /** Reads a table of overtime chances. The two teams' chances add up to one. */
 function lookUp({ favored, chance }: NonNullable<Fit["overtime_start"]>, by: number): number {
   const x = Math.min(Math.abs(by), favored[favored.length - 1]!);
@@ -29,6 +37,7 @@ function lookUp({ favored, chance }: NonNullable<Fit["overtime_start"]>, by: num
 export function winModel(fit: Fit) {
   const firstDowns = firstDownModel(fit.first_down);
   const { extra_point: made, two_point: two } = fit;
+  const typicalKick = averaged(fit.kickoffs.normal);
   // Many results lead to the same kickoff or the same end of a half, so each is worked out once.
   const known = new Map<string, number>();
   const once = (key: string, work: () => number) => {
@@ -82,13 +91,12 @@ export function winModel(fit: Fit) {
   }
 
   /** Averaged over every way the kick can turn out. `s` is the receiving team's side. */
-  function average(s: Side, seconds: number, kicks: Kicks, nested: boolean): number {
+  function average(s: Side, seconds: number, kicks: Kicks): number {
     let total = 0;
     let weight = 0;
     const other = flip(s);
     for (const result of [RECEIVED, RECOVERED, RETURN_TD, KICKING_TD]) {
       const scored = result === RETURN_TD || result === KICKING_TD;
-      if (scored && nested) continue; // a second straight kick returned for a touchdown
       const ways = kicks.result.flatMap((r, i) => (r === result ? [i] : []));
       if (!ways.length) continue;
       const mine = result === RECEIVED || result === RETURN_TD;
@@ -116,17 +124,21 @@ export function winModel(fit: Fit) {
     return total / weight;
   }
 
-  /** `s` is about to receive a kickoff. */
+  /**
+   * `s` is about to receive a kickoff. `nested` is the kickoff after a kick was returned for a
+   * touchdown: too rare for its details to matter, so one average kick stands in for it.
+   */
   function kickoff(s: Side, seconds: number, free = false, nested = false): number {
     if (seconds <= 0) return settle(s);
     return once(`${name(s)}|${seconds}|${free}|${nested}`, () => {
       const { normal, onside, free_kick, onside_rate } = fit.kickoffs;
-      if (free) return average(s, seconds, free_kick, nested);
-      const value = average(s, seconds, normal, nested);
+      if (free) return average(s, seconds, free_kick);
+      if (nested) return average(s, seconds, typicalKick);
+      const value = average(s, seconds, normal);
       if (s.firstHalf || s.diff <= 0 || seconds > 600) return value;
       const chance = onside_rate[below(LEAD_BINS, s.diff)]![below(TIME_BINS, seconds)]!;
       if (chance <= 0) return value;
-      return (1 - chance) * value + chance * average(s, seconds, onside, nested);
+      return (1 - chance) * value + chance * average(s, seconds, onside);
     });
   }
 
@@ -159,8 +171,8 @@ export function winModel(fit: Fit) {
   function kicks(s: Side, seconds: number) {
     const them = flip(s);
     return {
-      deep: 1 - average(them, seconds, fit.kickoffs.normal, false),
-      onside: 1 - average(them, seconds, fit.kickoffs.onside, false),
+      deep: 1 - average(them, seconds, fit.kickoffs.normal),
+      onside: 1 - average(them, seconds, fit.kickoffs.onside),
     };
   }
 

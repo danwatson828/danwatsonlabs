@@ -118,3 +118,27 @@ def typical_seconds(rows: pl.DataFrame) -> float:
     timed = rows.filter(pl.col("seconds").is_not_null() & (pl.col("w") > 0)).sort("seconds")
     reached = np.cumsum(timed["w"].to_numpy())
     return float(timed["seconds"][int(np.searchsorted(reached, reached[-1] / 2))])
+
+
+# Clocks outside these are nearly all misread, or ran on after the play.
+BELIEVED = (2, 15)
+COMMON = 0.05  # a rarer length is pooled with the next one, which keeps the list short
+
+
+def play_lengths(rows: pl.DataFrame) -> list[list[float]]:
+    """How long a play that stops the clock takes: seconds and how often, shortest first."""
+    timed = rows.filter(pl.col("seconds").is_between(*BELIEVED))
+    count = np.bincount(timed["seconds"].to_numpy().astype(int), timed["w"].to_numpy())
+    share = count / count.sum()
+    pools: list[list[int]] = [[]]
+    for second in np.flatnonzero(share):
+        if share[pools[-1]].sum() >= COMMON:
+            pools.append([])
+        pools[-1].append(int(second))
+    if len(pools) > 1 and share[pools[-1]].sum() < COMMON:
+        rare = pools.pop()
+        pools[-1] += rare
+    return [
+        [round(float(share[p] @ p / share[p].sum()), 4), round(float(share[p].sum()), 5)]
+        for p in pools
+    ]

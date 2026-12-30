@@ -167,6 +167,9 @@ class Engine:
         return out
 
     def _kickoff(self, s: Arrays, free: bool = False, nested: bool = False) -> np.ndarray:
+        """The chance for the team about to receive. `nested` is the kickoff after a kick was
+        returned for a touchdown: too rare for its details to matter, so one average kick stands in
+        for it."""
         out = np.zeros(len(s["half_seconds"]))
         over = s["half_seconds"] <= 0
         if over.any():
@@ -175,29 +178,29 @@ class Engine:
             here = ~over & (s["season"] == season)
             rows = _take(s, here)
             if free:
-                out[here] = self._average(rows, self.kickoffs.free_kick, nested)
+                out[here] = self._average(rows, self.kickoffs.free_kick)
                 continue
-            value = self._average(rows, self.kickoffs.era(int(season)), nested)
+            usual = self.kickoffs.era(int(season))
+            if nested:
+                out[here] = self._average(rows, usual.averaged())
+                continue
+            value = self._average(rows, usual)
             chance = self.kickoffs.onside_chance(
                 rows["first_half"], rows["score_diff"], rows["half_seconds"]
             )
             late = chance > 0
             if late.any():
-                onside = self._average(
-                    _take(rows, late), self.kickoffs.onside_kick(int(season)), nested
-                )
+                onside = self._average(_take(rows, late), self.kickoffs.onside_kick(int(season)))
                 value[late] = (1 - chance[late]) * value[late] + chance[late] * onside
             out[here] = value
         return out
 
-    def _average(self, s: Arrays, spread: Spread, nested: bool) -> np.ndarray:
+    def _average(self, s: Arrays, spread: Spread) -> np.ndarray:
         """Win probability averaged over every way the kick can turn out."""
         n = len(s["half_seconds"])
         total, weight = np.zeros(n), 0.0
         for result in range(4):
             scored = result in (RETURN_TD, KICKING_TD)
-            if scored and nested:
-                continue  # a second straight kick returned for a touchdown: ignore it
             ways = np.flatnonzero(spread.result == result)
             if not len(ways):
                 continue

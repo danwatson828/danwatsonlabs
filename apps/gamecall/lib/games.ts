@@ -30,7 +30,7 @@ type DecisionRow = [(number | null)[], number, 0 | 1 | 2, number, 0 | 1, string,
 
 export interface GameFile extends Listed {
   roof: Situation["roof"];
-  /** The first and last play in the last two minutes with the score within 8. */
+  /** The first and last play in the last 2:15 with the score within 8. */
   weak: [number, number] | null;
   plays: PlayRow[];
   decisions: Record<string, DecisionRow>;
@@ -97,7 +97,7 @@ export interface Play {
   run: number | null;
   pass: number | null;
   call: Call | null;
-  /** The model's weakest spot: the last two minutes of a close game. */
+  /** The model's weakest spot: the last 2:15 of a close game. */
   weak: boolean;
 }
 

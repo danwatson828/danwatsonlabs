@@ -68,7 +68,7 @@ def test_compares_the_option_each_values_highest():
 
 
 def test_warned_calls_have_no_label_in_the_app():
-    late = {"quarter": 4, "seconds_left": 120, "score_diff": -8}
+    late = {"quarter": 4, "seconds_left": 135, "score_diff": -8}
     assert warned(late)
-    for change in ({"quarter": 2}, {"seconds_left": 121}, {"score_diff": 9}):
+    for change in ({"quarter": 2}, {"seconds_left": 136}, {"score_diff": 9}):
         assert not warned(late | change)

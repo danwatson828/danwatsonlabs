@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
-from nfl.fourth.data import KICK_YARDS, typical_seconds
+from nfl.fourth.data import KICK_YARDS, play_lengths, typical_seconds
 from nfl.wp.data import row_weights
 from nfl.wp.first_down import Additive, Curve, Line
 
@@ -69,6 +69,7 @@ class FieldGoal:
     penalty_yards: float
     returned: float  # share of misses and blocks brought back for a touchdown
     seconds: float
+    spread: list[list[float]]  # the same as a spread: seconds and how often
 
     @classmethod
     def fit(
@@ -91,6 +92,7 @@ class FieldGoal:
             penalty_yards(penalties),
             float(w @ returned / (w @ (1 - made))),
             typical_seconds(tried),
+            play_lengths(tried),
         )
 
     def success(self, s: State) -> np.ndarray:
@@ -118,6 +120,10 @@ class FieldGoal:
                 (i, "first_down", "first_down", self.penalty, closer, t),
             ]
         return rows
+
+    def lengths(self, result: str) -> list[list[float]] | None:
+        """How long a kick with this result takes, or None if `outcomes` already says."""
+        return None if result == "return_touchdown" else self.spread
 
     def to_dict(self) -> dict:
         d = {k: v for k, v in vars(self).items() if k != "make"}

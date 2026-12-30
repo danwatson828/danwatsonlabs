@@ -31,6 +31,10 @@ States = Fourth | list[Fourth] | pl.DataFrame
 # One result, as the models list them. The last three are zero unless given.
 FIELDS = ("row", "outcome", "result", "chance", "spot", "seconds", "timeouts",
           "opponent_timeouts", "regained")  # fmt: skip
+# Near the end of a half one second can settle a game, so there a play that stops the clock takes
+# every length real ones have taken, by how often. Earlier the usual length is enough. With less
+# left than the longest play, teams pick one to fit the clock, so those keep the usual length too.
+LENGTHS_FROM, LENGTHS_TO = 200, 15
 
 
 @dataclass
@@ -44,11 +48,21 @@ class FourthDown:
         """The chance of a conversion or a made kick. Punts have no such number."""
         return {"go": self.go, "field_goal": self.field_goal}[action].success(checked(states))
 
-    def outcomes(self, states: States, action: str) -> pl.DataFrame:
+    def outcomes(self, states: States, action: str, lengths: bool = False) -> pl.DataFrame:
         """Every result: `row` (which state), `outcome`, `chance`, whether the next state is seen
-        from this team's side (`mine`), and that state. A kick that isn't legal has no rows."""
+        from this team's side (`mine`), and that state. A kick that isn't legal has no rows.
+        `lengths` lists a result once for each time the play could take, late in a half."""
         s = checked(states)
-        rows = [r + (0,) * (len(FIELDS) - len(r)) for r in getattr(self, action).outcomes(s)]
+        model = getattr(self, action)
+        rows = [r + (0,) * (len(FIELDS) - len(r)) for r in model.outcomes(s)]
+        if lengths:
+            left = s["seconds_left"]
+            late = (left <= LENGTHS_FROM) & (left > LENGTHS_TO) & (s["quarter"] <= 4)
+            rows = [
+                (*r[:3], r[3] * share, r[4], seconds, *r[6:])
+                for r in rows
+                for seconds, share in ((late[r[0]] and model.lengths(r[2])) or [(r[5], 1)])
+            ]
         rows = [r for r in rows if r[3] > 0]
         how = {
             name: np.array(column, object if name in ("outcome", "result") else float)
@@ -76,7 +90,7 @@ class FourthDown:
             legal = np.ones(n, bool)
             if action == "field_goal":
                 legal = s["yards_to_goal"] + KICK_YARDS <= LONGEST
-            out, worth = self.outcomes(states, action), np.full(n, np.nan)
+            out, worth = self.outcomes(states, action, True), np.full(n, np.nan)
             if out.height:
                 p = win.win_probability(out.select(STATE_FIELDS))
                 p = np.where(out["mine"].to_numpy(), p, 1 - p)

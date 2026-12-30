@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
-from nfl.fourth.data import typical_seconds
+from nfl.fourth.data import play_lengths, typical_seconds
 from nfl.fourth.field_goal import penalty_yards
 from nfl.wp.data import row_weights
 
@@ -58,6 +58,7 @@ class Punt:
     blocked_net: float  # yards from the line of scrimmage, after a block
     penalty_yards: float
     seconds: float
+    spread: list[list[float]]  # the same as a spread: seconds and how often
     seasons: tuple[int, int]
 
     @classmethod
@@ -117,6 +118,7 @@ class Punt:
             average("blocked", blocked),
             penalty_yards(every.filter(pl.col("kind") == "first_down")),
             typical_seconds(every.filter(pl.col("kind") == "usual")),
+            play_lengths(every.filter(pl.col("kind") == "usual")),
             (min(near[:SEASONS]), max(near[:SEASONS])),
         )  # fmt: skip
 
@@ -147,6 +149,9 @@ class Punt:
                 rows.append((i, "received", "turnover", (away - back) * chance, spot, t))
         return rows
 
+    def lengths(self, result: str) -> list[list[float]]:
+        return self.spread
+
     def to_dict(self) -> dict:
         numbers = ("blocked_net", "penalty_yards", "seconds")
         return {
@@ -155,6 +160,7 @@ class Punt:
             "touchback": np.round(self.touchback, 5).tolist(),
             "rare": np.round(self.rare, 6).tolist(),
             **{k: round(getattr(self, k), 3) for k in numbers},
+            "spread": self.spread,
             "seasons": list(self.seasons),
         }
 
