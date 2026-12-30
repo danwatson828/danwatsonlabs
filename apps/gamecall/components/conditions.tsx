@@ -11,6 +11,7 @@ import {
   type Team,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
+import { Fold } from "./fold";
 
 export function Choice<T extends string>(p: {
   label: string;
@@ -166,10 +167,11 @@ export function Matchup({ value: s }: { value: Situation }) {
     ...team(league, s.team[side]),
   }));
   return (
-    <section aria-labelledby="matchup">
-      <h2 id="matchup" className="font-display text-section font-semibold text-ink">
-        Season stats
-      </h2>
+    <Fold
+      title="Season stats"
+      about="Each team's record, scoring, fourth downs and field goals"
+      className="max-md:-mx-1"
+    >
       <table className="mt-2 w-full text-left tabular-nums">
         <thead>
           <tr>
@@ -217,6 +219,6 @@ export function Matchup({ value: s }: { value: Situation }) {
         {sides.some((t) => t.pick.year !== league.season) &&
           ` Every game is played under ${league.season} rules.`}
       </p>
-    </section>
+    </Fold>
   );
 }

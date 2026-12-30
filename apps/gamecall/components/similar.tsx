@@ -19,6 +19,7 @@ import {
   type Similar as Found,
 } from "@/lib/similar";
 import { Pick } from "./coaches/pick";
+import { Fold } from "./fold";
 
 type File = "recent" | "older" | "tries";
 const LISTED = 5;
@@ -55,14 +56,15 @@ function usePlays(name: File | null, attempt: number) {
 }
 
 /**
- * Real plays from spots like this one. Nothing is fetched until the reader gets near it, so it
- * never competes with the answer. `wait` holds it back until the answer's own files are in.
+ * Real plays from spots like this one. Nothing is fetched until the reader gets near it, or opens
+ * it on a phone, so it never competes with the answer. `wait` holds it back until the answer's own files are in.
  */
 export function Similar({ situation: now, wait }: { situation: Situation; wait: boolean }) {
   const situation = useDeferredValue(now);
   const [near, setNear] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const section = useRef<HTMLElement>(null);
+  // Closed, the body has no box, so it never counts as near.
+  const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (wait) return;
     const seen = new IntersectionObserver(
@@ -71,7 +73,7 @@ export function Similar({ situation: now, wait }: { situation: Situation; wait: 
       },
       { rootMargin: "200px" },
     );
-    seen.observe(section.current!);
+    seen.observe(body.current!);
     return () => seen.disconnect();
   }, [wait]);
 
@@ -88,12 +90,13 @@ export function Similar({ situation: now, wait }: { situation: Situation; wait: 
   const failed = plays === "failed" || (first === "older" && older === "failed");
 
   return (
-    <section
-      ref={section}
-      aria-label="Similar situations"
-      className="min-h-96 rounded-card bg-panel p-4 md:p-6"
+    <Fold
+      title="Similar situations"
+      about="Real plays from spots like this, and how they turned out"
+      className="md:min-h-96 md:rounded-card md:bg-panel md:p-6"
+      bodyClass="max-md:min-h-80"
+      body={body}
     >
-      <h2 className="font-display text-section font-semibold text-ink">Similar situations</h2>
       {failed ? (
         <>
           <p role="status" className="mt-2">
@@ -112,7 +115,7 @@ export function Similar({ situation: now, wait }: { situation: Situation; wait: 
       ) : (
         <p className="mt-2">Finding plays like this…</p>
       )}
-    </section>
+    </Fold>
   );
 }
 
