@@ -49,14 +49,14 @@ It's worst in the first three quarters, at 77% when teams convert more, because 
 
 ## Which models this covers
 
-These two files, as they were on `main` on 2026-12-30 (SHA-256):
+These two files, as they were on `main` when the test ran on 2026-12-30 (SHA-256). `win-probability.json` has changed since, in its overtime part only:
 
 | File                   | Hash                                                               |
 | ---------------------- | ------------------------------------------------------------------ |
 | `win-probability.json` | `75fdc0dd69302ebb97b722cc6bb700c2ddeecca50adcc6f6f0b0222210a7f52e` |
 | `fourth-down.json`     | `7e02e9f7a590f6a8db6212635a5531404bde294f3fe6ee7627bda49beb135e78` |
 
-**A refit of the overtime model alone doesn't need this test again.** Overtime reaches these answers only as the value of a tie after four quarters. We made the favorite's edge in overtime half as big again. No chance or gap moved by more than 0.02 points, and no best option changed. This check was added after the test. The overtime model is the `drives` part of `win-probability.json`, so refitting it changes that file's hash and not this result. A refit of anything else in the two files does need a new test, and `pipelines/tests/test_nfl_ranges_again.py` fails until then.
+**A refit of the overtime model alone doesn't need this test again.** Overtime reaches these answers only as the value of a tie after four quarters. We made the favorite's edge in overtime half as big again. No chance or gap moved by more than 0.02 points, and no best option changed. This check was added after the test. Then the overtime model really was [refitted](nfl-overtime-v0.md#the-fix-2026-12-30): the 400 answers here moved by at most 0.003 points, and no best option changed. Answers can move more in the last seconds of a tied or three-point game, by up to about a point, where the app gives no label. The overtime model is the `drives` part of `win-probability.json`, so refitting it changes that file's hash and not this result. A refit of anything else in the two files does need a new test, and `pipelines/tests/test_nfl_ranges_again.py` fails until then.
 
 ## How it was done
 
@@ -79,4 +79,4 @@ Both change what the app says, so they're a separate decision.
 
 - **It tests the method, not the NFL.** If the real model makes bigger mistakes than the simulated one, the ranges are still too narrow.
 - **It's a near miss.** The true rate could be on either side of 88%.
-- **Not covered:** kickoffs, runs and passes, leads over 14 points, and overtime, which had [its own test](nfl-overtime-v0.md).
+- **Not covered:** kickoffs, runs and passes, leads over 14 points, and overtime, which had [its own test](nfl-overtime-v0.md) and passed only once the next score wins.

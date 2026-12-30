@@ -123,7 +123,7 @@ An early draft started in 2006. That was a convention, not a data limit: the pap
 
 **Kickoff bridge.** It uses the full spread of starting spots, not the average, by kickoff rule era. In 2023 the middle 80% of drives after kickoffs that began with a run or pass started between the 24 and 27; in 2025, between the 20 and 40. An average hides that. `nfl4th` uses the average, so we test whether the spread improves anything and report it.
 
-**Overtime model.** Overtime can't be learned from win-loss results alone. There have been 459 overtime games since 1999, and only 33 under today's rule that both teams get the ball. So we model how a drive ends (touchdown, field goal, no score) from regulation drives, then play out overtime under that season's rules:
+**Overtime model.** Overtime can't be learned from win-loss results alone. There have been 459 overtime games since 1999, and only 33 under today's rule that both teams get the ball. So we model how a drive ends (touchdown, field goal, no score) from regulation drives, then play out overtime under that season's rules. What a team needs changes how it plays, so four cases are told apart: an ordinary drive, tied when any score wins, down 1 to 3, and needing a touchdown. [The last split and its test](../evals/nfl-overtime-v0.md#the-fix-2026-12-30).
 
 | Rule                                                   | Regular season | Playoffs     |
 | ------------------------------------------------------ | -------------- | ------------ |
@@ -133,7 +133,7 @@ An early draft started in 2006. That was a convention, not a data limit: the pap
 
 Regular-season overtime is 10 minutes since 2017 and 15 before. A tie counts as half a win. Overtime starts are valued before the toss, averaging both results, with the spread setting team strength.
 
-During overtime, a decision's value depends on whose turn it is. On the first possession the other team will get the ball. On the second, a team that trails must answer now or lose. After that the next score wins. **The app answers regular-season overtime without a clear or close label,** because its ranges [didn't pass the test there](../evals/nfl-overtime-v0.md).
+During overtime, a decision's value depends on whose turn it is. On the first possession the other team will get the ball. On the second, a team that trails must answer now or lose. After that the next score wins. **The app shows clear and close labels only once the next score wins.** Before that its ranges [didn't pass the test](../evals/nfl-overtime-v0.md), so it shows a warning instead.
 
 **Tests that must pass before any extra-point answer ships:**
 

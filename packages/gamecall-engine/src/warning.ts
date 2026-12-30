@@ -1,6 +1,6 @@
 /**
- * When not to trust the answer: overtime, and one-score games in the last 2:15. In overtime the
- * ranges missed too often (docs/evals/nfl-overtime-v0.md). Late in a game, the model's known
+ * When not to trust the answer: overtime until the next score wins, and one-score games in the
+ * last 2:15. Those overtime ranges missed too often (docs/evals/nfl-overtime-v0.md). Late in a game, the model's known
  * mistakes there are in docs/evals/nfl-win-probability-v0.md ("Known limits"), and what they do to
  * a punt is in docs/evals/nfl-fourth-down-outcomes-v0.md ("A problem in the win probability model").
  */
@@ -30,13 +30,14 @@ const GIVES: Record<string, string> = { 4: "a punt", kickoff: "kicking deep" };
 const settled = (s: Fourth) => s.moment === "try" && (s.scoreDiff === -2 || s.scoreDiff === 0);
 
 function overtimeWarning(s: Fourth): Warning | null {
-  if (settled(s)) return null;
+  // Once the next score wins, the ranges passed their test.
+  if (settled(s) || (s.moment !== "try" && s.possession === 3)) return null;
   const reasons = [
-    "Few games have been played under today's overtime rules, so the model works from how drives end late in the fourth quarter. In simulated games its overtime ranges missed the truth too often.",
+    "Few games have been played under today's overtime rules, so the model works from how drives end late in the fourth quarter. In simulated games its ranges missed the truth too often until the next score wins.",
   ];
   if (s.moment !== "try" && s.possession === 1)
     reasons.push(
-      "A field goal on the first possession is probably worth less than shown. Teams behind by 1 to 3 points have scored more often than the model expects.",
+      "A field goal on the first possession may be worth a little less than shown. In simulated games the model had it about 2 points too high.",
     );
   if (s.moment !== "try" && s.scoreDiff <= -6)
     reasons.push(
