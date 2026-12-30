@@ -1,6 +1,6 @@
 # PRD: Gamecall, an NFL decision tool
 
-**Status:** Steps 1 to 4, 7, 8 and 9b built, with the coach pages from step 9. Live as an unlisted, no-index preview · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Status:** Steps 1 to 9e built ([build order](#build-order)). Next: the late-game fix, overtime and the public launch. Live as an unlisted, no-index preview · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
@@ -48,6 +48,8 @@ In the preview, each change is a button that applies it. The search uses the shi
 
 The real plays behind the answer. A list of past decisions in comparable spots, with what the coach chose and what happened, and the sample size in large type. If the filter finds too few, it widens one step at a time and says what it loosened. When few comparable plays exist, the page says the answer rests on the model rather than on examples.
 
+**Built** under every fourth-down and extra-point-or-two answer. It starts from 2018 on and widens below 20 plays: yard line, distance, older seasons, score, then time. Tries count from 2015, when the extra point moved back. Team strength and timeouts aren't matched, and the page says so.
+
 These are evidence, not the calculation: raw averages of similar plays are biased by which teams chose to go ([why](../nfl/methodology.md#8-selection-bias-in-go-for-it-attempts)).
 
 ### 3. Rankings: teams, seasons and coaches
@@ -61,7 +63,11 @@ These are evidence, not the calculation: raw averages of similar plays are biase
 
 **Built.** Coaches, teams (a page each, with the coaches behind every stretch) and the league. Team scores repeat a little, so they have ranks, shown as ranges. The league trend uses counts and costs, since scores are centred on each season ([results](../evals/nfl-trends-v0.md)).
 
+**Built: the costliest and smartest calls,** by season, team and playoffs. Ranked by win probability against the best other option, never by how the play turned out. Clear calls only, and a smart call must be one that fewer than half the league would have made there ([results](../evals/nfl-calls-v0.md)).
+
 ### 4. "Would you make the call?"
+
+**Skipped for now** ([build order](#build-order)).
 
 A quiz of ten real situations with team, date and result hidden. Pick an option, then see the model's answer, what the real coach did, how often the league chose each option, and what happened. At the end: how often you matched the model on clear calls, against the coaches who faced the same ones. On a close call, any option in contention counts as right.
 
@@ -73,7 +79,9 @@ A link holds the full game state and the model version, so a friend sees the sam
 
 ### 6. "How good is this model?"
 
-A public page: calibration charts, error scores against nflfastR, agreement with `nfl4th`, how often our ranges held up, and what we tested and dropped. An **open decisions dataset** is linked from it.
+A public page: calibration charts, error scores against nflfastR, agreement with `nfl4th`, how often our ranges held up, and what we tested and dropped. An **open decisions dataset** is linked from it at launch.
+
+**Built** at `/model`. Numbers come from the JSON files in `docs/evals`; `nfl.scores` collects the ones that live only in the notes' tables. Not measured yet: the reader test and speed on a real phone.
 
 ## Decision catalog
 
@@ -83,15 +91,15 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 | ------------------------------------ | -------------------------------- | --------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
 | Fourth down                          | Go, field goal, punt             | A         | v1    | About 4,000 decisions a season; 931 went for it in 2025                                                                   |
 | After a touchdown                    | Extra point, two-point try       | A         | v1    | Both recorded since 1999; the extra point moved back in 2015. Only 130 two-point tries in 2025, so rates have wide ranges |
-| Accept or decline a penalty          | Accept, decline                  | B         | Next  | Accepted penalties have fields; declined ones appear only in the play text                                                |
-| Kickoff                              | Deep, short or touchback, onside | B         | Next  | Rules changed in 2024, 2025 and 2026, so only recent seasons apply, and the kicker's intent isn't recorded                |
+| Accept or decline a penalty          | Accept, decline                  | B         | Later | Accepted penalties have fields; declined ones appear only in the play text                                                |
+| Kickoff                              | Deep, short or touchback, onside | B         | Later | Rules changed in 2024, 2025 and 2026, so only recent seasons apply, and the kicker's intent isn't recorded                |
 | Timeouts and clock                   | Use, hold; hurry, drain          | C         | Later | We see timeouts used, not the ones considered                                                                             |
 | Replay challenge                     | Challenge, hold                  | C         | Later | We see challenges made, not the ones passed up. Since 2026 a designee may throw the flag                                  |
 | Early-down run or pass               | Run, pass                        | C         | Later | The play called depends on the defense shown and on personnel we can't see                                                |
 | Specific play design                 | n/a                              | n/a       | Never | Needs film and tracking data                                                                                              |
 | Anything needing inches or positions | n/a                              | n/a       | Never | Public data records whole yards                                                                                           |
 
-**Later** items ship as **situational tendencies with wide uncertainty, not advice**: "Teams in this spot pass 62% of the time", never "you should pass". They carry no clear or close label and don't count toward coach scores.
+**Later** items rated C ship as **situational tendencies with wide uncertainty, not advice**: "Teams in this spot pass 62% of the time", never "you should pass". They carry no clear or close label and don't count toward coach scores.
 
 **Added early to the preview:** the tool now covers first to third down, the try after a touchdown and the kickoff, not only fourth down. Run or pass leads with what teams do, then how runs and passes have worked out since 2018. Kickoffs compare deep and onside only, since a short kick isn't recorded as a choice.
 
@@ -99,7 +107,7 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 
 - Fourth down and extra point versus two, in regulation and overtime. _Overtime is still to do._
 - The decision tool with ranges, the clear or close label and the flip view.
-- Similar situations, rankings with trends, the quiz, share links, the model-quality page and the dataset.
+- Similar situations, rankings with trends, share links, the model-quality page and the dataset.
 - Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
 - No accounts, no database and no AI calls. Data refreshes weekly in season.
 - Footer: the case-study link (`<CaseStudyLink slug="gamecall" />`) and the unofficial notice below.
@@ -164,6 +172,8 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 
 One session per step. A working slice ships as soon as the first outcome models exist, so the product gets tested before the rest of the modeling is built on it.
 
+**Built**
+
 | Step | Session                    | Done when                                                                                                                                                                                                                               |
 | ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Data pipeline              | Plays and schedules pinned by hash, field checks as tests, a derived decisions table, raw plays out of git                                                                                                                              |
@@ -173,12 +183,23 @@ One session per step. A working slice ships as soon as the first outcome models 
 | 5    | Full engine                | Module contract, extra point versus two, 200 resamples, tested ranges, clear and close, flip view                                                                                                                                       |
 | 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                                                                |
 | 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                                                          |
-| 8    | Full decision tool         | **Built, for regulation.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)). Overtime is still to do                                                                              |
-| 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Still to do: evidence view                                                                                                                                                            |
+| 8    | Full decision tool         | **Built, for regulation.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)).                                                                                                      |
+| 9    | Rankings                   | **Built with step 7.** Coach list and coach pages                                                                                                                                                                                       |
 | 9a   | Teams and the league       | **Built.** Team grades by season since 1999, and how the league's decisions changed. [Results](../evals/nfl-trends-v0.md)                                                                                                               |
 | 9b   | Past games                 | **Built.** Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded. [Storage](../adr/019-gamecall-past-games-as-files.md), [checks](../evals/nfl-past-games-v0.md) |
-| 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                                                       |
-| 11   | Public launch              | "How good is this model?" page, open dataset, case study, listed on danwatsonlabs.com                                                                                                                                                   |
-| 12   | Next decisions             | Penalties, then kickoffs, each as its own module and session                                                                                                                                                                            |
+| 9c   | Best and worst calls       | **Built.** The costliest and smartest calls since 1999, by season, team and playoffs. [Results](../evals/nfl-calls-v0.md)                                                                                                               |
+| 9d   | Similar plays              | **Built.** The real plays behind an answer, with what coaches chose and what happened                                                                                                                                                   |
+| 9e   | Model page                 | **Built.** "How good is this model?", with every number read from `docs/evals`                                                                                                                                                          |
+
+**Next, in this order** (set 2026-12-30)
+
+| Step | Session       | Done when                                                                                          |
+| ---- | ------------- | -------------------------------------------------------------------------------------------------- |
+| 10   | Late-game fix | The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games |
+| 11   | Overtime      | The tool answers in overtime, with ranges tested there                                             |
+| 12   | Public launch | Open dataset, case study, listed on danwatsonlabs.com, search engines allowed                      |
+| 13   | 2026 test     | When the season ends: unseal it, score the model once and publish the result                       |
+
+**Skipped for now,** by Dan's decision on 2026-12-30: the quiz, penalties and kickoffs. The kickoff answer already in the tool stays.
 
 The step 4 URL is hidden, not protected: anyone with the link can open it. Nothing on it is private.

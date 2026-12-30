@@ -2,12 +2,18 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/data/nfl/gamecall/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/data/nfl/gamecall/**",
+        "$TURBO_ROOT$/docs/evals/nfl-*.json"
+      ]
     },
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/data/nfl/gamecall/**",
+        "$TURBO_ROOT$/docs/evals/nfl-*.json",
         "$TURBO_ROOT$/packages/ui/src/styles/theme-gamecall.css"
       ]
     }
