@@ -23,6 +23,7 @@ Rules, set and committed before the first run:
   truth by the miss seen in 2024 and 2025 (3.1 points, either way) and count again.
 """
 
+import hashlib
 import json
 import os
 import sys
@@ -245,6 +246,46 @@ def conversion_worth(rows: list[dict]) -> np.ndarray:
     return out
 
 
+def overtime_matters(rows: list[dict]) -> dict:
+    """How far regulation answers move if the overtime model changes. It reaches them only as the
+    value of a tie after four quarters, which is one half for even teams whatever the model. So we
+    make the favorite's edge in overtime half as big again. Added after the test, to say whether an
+    overtime-only refit needs it rerun."""
+    from nfl.fourth import engine as fourth
+    from nfl.wp import engine as wp
+    from nfl.wp.overtime import Overtime
+
+    before, usual = values(wp.load(), fourth.load(), rows), Overtime.start
+    try:
+        Overtime.start = lambda *a: 0.5 + 1.5 * (usual(*a) - 0.5)
+        after = values(wp.load(), fourth.load(), rows)
+    finally:
+        Overtime.start = usual
+    move = 100 * np.abs(after - before)
+    behind = [v - np.nanmax(v, 1, keepdims=True) for v in (before, after)]
+    lead = 100 * np.abs(behind[1] - behind[0])
+    return {
+        "largest_move_in_a_chance": float(np.nanmax(move)),
+        "average_move_in_a_chance": float(np.nanmean(move)),
+        "largest_move_in_a_gap": float(np.nanmax(lead)),
+        "average_move_in_a_gap": float(np.nanmean(lead)),
+        "best_option_changed": int((np.nanargmax(before, 1) != np.nanargmax(after, 1)).sum()),
+    }
+
+
+def tested_files() -> dict[str, str]:
+    names = ("win-probability.json", "fourth-down.json")
+    return {n: hashlib.sha256((MODEL.parent / n).read_bytes()).hexdigest() for n in names}
+
+
+def without_overtime() -> str:
+    """A digest of the win probability model that an overtime-only refit leaves alone. The overtime
+    model is the file's "drives"."""
+    body = json.loads(MODEL.read_text())
+    del body["drives"]
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
 def report() -> None:
     rows, true = situations(), np.load(folder() / "truth.npy")
     every = np.array([np.load(f) for f in sorted(folder().glob("history-*.npy"))])
@@ -263,6 +304,8 @@ def report() -> None:
         "results": found, "as_in_a_season": as_in_a_season(d),
         "conversion_miss": MISS, "conversion_worth": float(worth[worth != 0].mean()),
         "stress": stress,
+        "overtime": overtime_matters(rows), "files": tested_files(),
+        "win_probability_without_overtime": without_overtime(),
         "other_refits": json.loads((folder() / "refits.json").read_text()),
     }  # fmt: skip
     OUT.write_text(json.dumps(out, indent=1) + "\n")

@@ -1,0 +1,407 @@
+{
+ "histories": 8,
+ "refits": 39,
+ "target": 0.88,
+ "passes": false,
+ "results": {
+  "all": {
+   "situations": 400,
+   "clear_share": 0.39375,
+   "gaps_held": {
+    "held": 0.8834375,
+    "low": 0.8603125,
+    "high": 0.9059375,
+    "situations": 400.0
+   },
+   "wins_held": {
+    "held": 0.8741666666666668,
+    "low": 0.8446875,
+    "high": 0.8993776041666667,
+    "situations": 400.0
+   },
+   "clear_calls": 1260,
+   "right_when_clear": 0.9928571428571429,
+   "worst_cost_when_clear": 2.6012499999999994
+  },
+  "earlier": {
+   "situations": 200,
+   "clear_share": 0.47375,
+   "gaps_held": {
+    "held": 0.88875,
+    "low": 0.85875,
+    "high": 0.92,
+    "situations": 200.0
+   },
+   "wins_held": {
+    "held": 0.8504166666666666,
+    "low": 0.8089427083333334,
+    "high": 0.8931302083333332,
+    "situations": 200.0
+   },
+   "clear_calls": 758,
+   "right_when_clear": 0.9894459102902374,
+   "worst_cost_when_clear": 2.6012499999999994
+  },
+  "fourth_quarter": {
+   "situations": 137,
+   "clear_share": 0.34215328467153283,
+   "gaps_held": {
+    "held": 0.8594890510948905,
+    "low": 0.8138686131386861,
+    "high": 0.9023722627737226,
+    "situations": 137.0
+   },
+   "wins_held": {
+    "held": 0.8759124087591241,
+    "low": 0.8354622871046229,
+    "high": 0.913176703163017,
+    "situations": 137.0
+   },
+   "clear_calls": 375,
+   "right_when_clear": 0.9973333333333333,
+   "worst_cost_when_clear": 0.17324999999999996
+  },
+  "late_and_close": {
+   "situations": 63,
+   "clear_share": 0.251984126984127,
+   "gaps_held": {
+    "held": 0.9186507936507936,
+    "low": 0.8649801587301588,
+    "high": 0.9623015873015873,
+    "situations": 63.0
+   },
+   "wins_held": {
+    "held": 0.9457671957671957,
+    "low": 0.9130291005291006,
+    "high": 0.9722222222222222,
+    "situations": 63.0
+   },
+   "clear_calls": 127,
+   "right_when_clear": 1.0,
+   "worst_cost_when_clear": 0.0
+  },
+  "fourth_down": {
+   "situations": 300,
+   "clear_share": 0.5208333333333334,
+   "gaps_held": {
+    "held": 0.8783333333333333,
+    "low": 0.8508333333333333,
+    "high": 0.9020833333333333,
+    "situations": 300.0
+   },
+   "wins_held": {
+    "held": 0.8728472222222223,
+    "low": 0.8433958333333332,
+    "high": 0.8999409722222222,
+    "situations": 300.0
+   },
+   "clear_calls": 1250,
+   "right_when_clear": 0.9928,
+   "worst_cost_when_clear": 2.6012499999999994
+  },
+  "touchdown": {
+   "situations": 100,
+   "clear_share": 0.0125,
+   "gaps_held": {
+    "held": 0.89875,
+    "low": 0.8499375,
+    "high": 0.9425,
+    "situations": 100.0
+   },
+   "wins_held": {
+    "held": 0.878125,
+    "low": 0.8349687499999999,
+    "high": 0.91625,
+    "situations": 100.0
+   },
+   "clear_calls": 10,
+   "right_when_clear": 1.0,
+   "worst_cost_when_clear": 0.0
+  },
+  "labelled in the app": {
+   "situations": 358,
+   "clear_share": 0.3973463687150838,
+   "gaps_held": {
+    "held": 0.8837290502793296,
+    "low": 0.8575418994413407,
+    "high": 0.9067737430167597,
+    "situations": 358.0
+   },
+   "wins_held": {
+    "held": 0.8680167597765364,
+    "low": 0.8364641527001861,
+    "high": 0.8965374767225327,
+    "situations": 358.0
+   },
+   "clear_calls": 1138,
+   "right_when_clear": 0.992091388400703,
+   "worst_cost_when_clear": 2.6012499999999994
+  }
+ },
+ "as_in_a_season": {
+  "share": {
+   "earlier": 0.7549497088406565,
+   "fourth_quarter": 0.17162519851773425,
+   "late_and_close": 0.07342509264160932
+  },
+  "gaps_held": 0.8747015798378643
+ },
+ "conversion_miss": 0.031,
+ "conversion_worth": 0.15851978405020165,
+ "stress": {
+  "convert_more": {
+   "all": {
+    "situations": 300,
+    "clear_share": 0.5208333333333334,
+    "gaps_held": {
+     "held": 0.8241666666666667,
+     "low": 0.7928958333333334,
+     "high": 0.85375,
+     "situations": 300.0
+    },
+    "wins_held": {
+     "held": 0.8609027777777777,
+     "low": 0.8295069444444444,
+     "high": 0.8887534722222222,
+     "situations": 300.0
+    },
+    "clear_calls": 1250,
+    "right_when_clear": 0.9776,
+    "worst_cost_when_clear": 2.368953474764679
+   },
+   "earlier": {
+    "situations": 150,
+    "clear_share": 0.6291666666666667,
+    "gaps_held": {
+     "held": 0.7725,
+     "low": 0.7241666666666666,
+     "high": 0.8208333333333333,
+     "situations": 150.0
+    },
+    "wins_held": {
+     "held": 0.8333333333333334,
+     "low": 0.7856666666666667,
+     "high": 0.8776527777777778,
+     "situations": 150.0
+    },
+    "clear_calls": 755,
+    "right_when_clear": 0.9629139072847682,
+    "worst_cost_when_clear": 2.368953474764679
+   },
+   "fourth_quarter": {
+    "situations": 102,
+    "clear_share": 0.45098039215686275,
+    "gaps_held": {
+     "held": 0.866421568627451,
+     "low": 0.8137254901960784,
+     "high": 0.9154411764705882,
+     "situations": 102.0
+    },
+    "wins_held": {
+     "held": 0.869076797385621,
+     "low": 0.8241319444444444,
+     "high": 0.9097222222222221,
+     "situations": 102.0
+    },
+    "clear_calls": 368,
+    "right_when_clear": 1.0,
+    "worst_cost_when_clear": 0.0
+   },
+   "late_and_close": {
+    "situations": 48,
+    "clear_share": 0.3307291666666667,
+    "gaps_held": {
+     "held": 0.8958333333333334,
+     "low": 0.8255208333333334,
+     "high": 0.953125,
+     "situations": 48.0
+    },
+    "wins_held": {
+     "held": 0.9296875,
+     "low": 0.890625,
+     "high": 0.963107638888889,
+     "situations": 48.0
+    },
+    "clear_calls": 127,
+    "right_when_clear": 1.0,
+    "worst_cost_when_clear": 0.0
+   },
+   "fourth_down": {
+    "situations": 300,
+    "clear_share": 0.5208333333333334,
+    "gaps_held": {
+     "held": 0.8241666666666667,
+     "low": 0.7928958333333334,
+     "high": 0.85375,
+     "situations": 300.0
+    },
+    "wins_held": {
+     "held": 0.8609027777777777,
+     "low": 0.8295069444444444,
+     "high": 0.8887534722222222,
+     "situations": 300.0
+    },
+    "clear_calls": 1250,
+    "right_when_clear": 0.9776,
+    "worst_cost_when_clear": 2.368953474764679
+   },
+   "labelled in the app": {
+    "situations": 270,
+    "clear_share": 0.5222222222222223,
+    "gaps_held": {
+     "held": 0.8208333333333333,
+     "low": 0.7865740740740741,
+     "high": 0.8550925925925926,
+     "situations": 270.0
+    },
+    "wins_held": {
+     "held": 0.856712962962963,
+     "low": 0.8232253086419752,
+     "high": 0.8864236111111111,
+     "situations": 270.0
+    },
+    "clear_calls": 1128,
+    "right_when_clear": 0.975177304964539,
+    "worst_cost_when_clear": 2.368953474764679
+   }
+  },
+  "convert_less": {
+   "all": {
+    "situations": 300,
+    "clear_share": 0.5208333333333334,
+    "gaps_held": {
+     "held": 0.8466666666666667,
+     "low": 0.8178958333333333,
+     "high": 0.87375,
+     "situations": 300.0
+    },
+    "wins_held": {
+     "held": 0.87375,
+     "low": 0.8447881944444445,
+     "high": 0.9009756944444443,
+     "situations": 300.0
+    },
+    "clear_calls": 1250,
+    "right_when_clear": 0.9824,
+    "worst_cost_when_clear": 2.83354652523532
+   },
+   "earlier": {
+    "situations": 150,
+    "clear_share": 0.6291666666666667,
+    "gaps_held": {
+     "held": 0.85,
+     "low": 0.8083333333333333,
+     "high": 0.8883333333333333,
+     "situations": 150.0
+    },
+    "wins_held": {
+     "held": 0.8427777777777778,
+     "low": 0.7981944444444444,
+     "high": 0.8855555555555554,
+     "situations": 150.0
+    },
+    "clear_calls": 755,
+    "right_when_clear": 0.9721854304635762,
+    "worst_cost_when_clear": 2.83354652523532
+   },
+   "fourth_quarter": {
+    "situations": 102,
+    "clear_share": 0.45098039215686275,
+    "gaps_held": {
+     "held": 0.8014705882352942,
+     "low": 0.7450367647058824,
+     "high": 0.8553921568627451,
+     "situations": 102.0
+    },
+    "wins_held": {
+     "held": 0.8884803921568627,
+     "low": 0.8496732026143792,
+     "high": 0.9246527777777778,
+     "situations": 102.0
+    },
+    "clear_calls": 368,
+    "right_when_clear": 0.9972826086956522,
+    "worst_cost_when_clear": 0.3743369001032459
+   },
+   "late_and_close": {
+    "situations": 48,
+    "clear_share": 0.3307291666666667,
+    "gaps_held": {
+     "held": 0.9322916666666666,
+     "low": 0.8697916666666666,
+     "high": 0.9791666666666666,
+     "situations": 48.0
+    },
+    "wins_held": {
+     "held": 0.9392361111111112,
+     "low": 0.8997395833333334,
+     "high": 0.9722222222222222,
+     "situations": 48.0
+    },
+    "clear_calls": 127,
+    "right_when_clear": 1.0,
+    "worst_cost_when_clear": 0.0
+   },
+   "fourth_down": {
+    "situations": 300,
+    "clear_share": 0.5208333333333334,
+    "gaps_held": {
+     "held": 0.8466666666666667,
+     "low": 0.8178958333333333,
+     "high": 0.87375,
+     "situations": 300.0
+    },
+    "wins_held": {
+     "held": 0.87375,
+     "low": 0.8447881944444445,
+     "high": 0.9009756944444443,
+     "situations": 300.0
+    },
+    "clear_calls": 1250,
+    "right_when_clear": 0.9824,
+    "worst_cost_when_clear": 2.83354652523532
+   },
+   "labelled in the app": {
+    "situations": 270,
+    "clear_share": 0.5222222222222223,
+    "gaps_held": {
+     "held": 0.8412037037037037,
+     "low": 0.8101851851851852,
+     "high": 0.8694675925925925,
+     "situations": 270.0
+    },
+    "wins_held": {
+     "held": 0.8692901234567901,
+     "low": 0.8391936728395061,
+     "high": 0.8960648148148148,
+     "situations": 270.0
+    },
+    "clear_calls": 1128,
+    "right_when_clear": 0.9804964539007093,
+    "worst_cost_when_clear": 2.83354652523532
+   }
+  }
+ },
+ "overtime": {
+  "largest_move_in_a_chance": 0.015062706855162311,
+  "average_move_in_a_chance": 1.590168555392965e-05,
+  "largest_move_in_a_gap": 0.015049695620716896,
+  "average_move_in_a_gap": 1.5871006086607056e-05,
+  "best_option_changed": 0
+ },
+ "files": {
+  "win-probability.json": "75fdc0dd69302ebb97b722cc6bb700c2ddeecca50adcc6f6f0b0222210a7f52e",
+  "fourth-down.json": "7e02e9f7a590f6a8db6212635a5531404bde294f3fe6ee7627bda49beb135e78"
+ },
+ "win_probability_without_overtime": "69a720c753756354df31dbe096a1a5f51c947f1f8feaf1065636051292a702bf",
+ "other_refits": {
+  "fourth_downs": 1500,
+  "clear": [
+   0.4846666666666667,
+   0.484
+  ],
+  "label_changed": 0.034,
+  "options_changed": 0.036,
+  "passes": true
+ }
+}

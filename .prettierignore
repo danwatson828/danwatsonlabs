@@ -14,6 +14,7 @@ docs/evals/nfl-coach-grades.json
 docs/evals/nfl-coach-checks.json
 docs/evals/nfl-calls.json
 docs/evals/nfl-past-games.json
+docs/evals/nfl-range-recheck.json
 docs/evals/nfl-scores.json
 docs/evals/nfl-trends.json
 packages/gameto11-engine/src/__golden__/

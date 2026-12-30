@@ -46,6 +46,7 @@ I wrote down the targets before building it:
 - **As accurate as nflfastR, the public standard: missed.** On 2024 and 2025, my error was 0.4453 and its error was 0.4438. nflfastR has very likely trained on those seasons, and mine hadn't. I haven't run the even match on them, so it stays a miss.
 - **Chances off by less than 1.5 points on average: met,** at 1.1. A perfect model would show about 1.3 by luck on that many games, so this finds no problem but doesn't prove there is none.
 - **Agree with nfl4th on 90% of clear calls: met,** at 99.4% of 3,890. Both learned from much the same plays, so it's a second opinion and not proof.
+- **90% ranges that hold the truth at least 88% of the time: missed, narrowly.** More on that below.
 - **Readable from a phone, and fast on one: not measured.** I never ran the test with three readers or timed it on a real phone.
 
 The [model page](https://fourthdown.danwatsonlabs.com/model) has the rest, including what I tested and dropped.
@@ -63,6 +64,8 @@ A 90% range should hold the truth nine times in ten. In real games nobody knows 
 />
 
 Fitting the model again on reshuffled games shows how much luck moves the answer. It can't show a mistake that every fit makes, and those were bigger. I set a margin on half the test situations and checked it once on the other half. Far fewer calls come out clear now: 35% of the test situations, down from 54%.
+
+Then I ran a second test on new situations and new simulated seasons, and it narrowly missed. My target was 88%. Ranges for the gap between two options held the truth 88.3% of the time, and ranges for a chance of winning 87.4%. Of the calls it named clear, 99.3% were right. I haven't widened the ranges to fit that result, because then I'd have nothing left to check them with.
 
 ### It got late leads wrong
 
@@ -104,4 +107,4 @@ I later checked what the score is really picking up. Mostly, it's going for it m
 
 The 2026 season is sealed. No result from it has been used to build or check the model. When the season ends I'll score the model on it once and publish the result, good or bad. The [rules for that test](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-2026-plan.md) are already written. My 1.5-point target isn't one of them: over a single season, a perfect model would look about 1.9 points off by luck.
 
-Until then, the [decisions dataset](https://fourthdown.danwatsonlabs.com/dataset) is free to use: 144,009 calls since 1999, each with the model's estimates. The full write-ups are in the repo: [chance of winning](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-win-probability-v0.md), [range test](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-range-coverage-v0.md), [nfl4th comparison](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-agreement-v0.md), [coach grades](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-grades-v0.md).
+Until then, the [decisions dataset](https://fourthdown.danwatsonlabs.com/dataset) is free to use: 144,009 calls since 1999, each with the model's estimates. The full write-ups are in the repo: [chance of winning](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-win-probability-v0.md), [range test](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-range-coverage-v0.md) and [its second run](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-range-recheck-v1.md), [nfl4th comparison](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-agreement-v0.md), [coach grades](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-grades-v0.md).

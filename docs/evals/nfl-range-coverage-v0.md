@@ -2,6 +2,8 @@
 
 A 90% range should contain the truth nine times in ten. On real games nobody knows the true chance of winning, so we built simulated seasons where we do. Code: `pipelines/nfl/simulate.py` and `ranges.py`. Method: [methodology](../nfl/methodology.md), section 4. Target: at least 88% ([PRD](../prd/nfl-decisions.md#success-measures)). Run 2026-12-29. Numbers: [nfl-range-coverage.json](nfl-range-coverage.json).
 
+> **There's a newer result.** On new situations and simulated seasons, after the late-game rules changed, the ranges [narrowly missed](nfl-range-recheck-v1.md): 88.3% for gaps and 87.4% for chances of winning, against a target of 88%.
+
 ## Answer
 
 **The ranges we shipped were much too narrow. With a correction, they pass overall.** On situations the correction never saw:

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { calibration, coaching, reading, verdicts, worstGap } from "./model";
+import { calibration, coaching, reading, recheck, TARGETS, verdicts, worstGap } from "./model";
 
 test("groups are pooled by how many plays each holds, and era splits aren't counted twice", () => {
   const groups = calibration([
@@ -27,4 +27,11 @@ test("what the page says about coach scores is what the checks found", () => {
   expect(coaching.breaksAt.depends).toBe(true);
   expect(coaching.repeats.rest.high).toBeLessThan(coaching.repeats.over.low);
   expect(coaching.unusual.selection_shows).toBe(true);
+});
+
+test("the ranges target follows the second test, and needs both kinds of range", () => {
+  const { gaps_held, wins_held } = recheck.results.all;
+  const met = Math.min(gaps_held.held, wins_held.held) >= TARGETS.ranges;
+  expect(verdicts.ranges).toBe(met ? "Met" : "Missed");
+  expect(recheck.target).toBe(TARGETS.ranges);
 });
