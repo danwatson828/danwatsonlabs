@@ -23,7 +23,7 @@ The win probability model learns from final results, so in the last two minutes 
 
 **After the fact:** both calibration errors are below what a perfect model would show by luck. On the same resampled games, the mix's is between 0.48 lower and 0.88 higher. Rule 2 should have asked for that range, not the bare number. It didn't, so this stays a miss.
 
-**These seasons aren't fresh.** Earlier versions of the win model were compared on 2010 to 2023 too ([what else was tried](nfl-win-probability-v0.md)), including another endgame model that came close. The more ideas are scored on the same games, the likelier one looks good by luck, and the range above doesn't allow for that. So a gain this small is weaker evidence than it looks.
+**These seasons aren't fresh.** More than 30 earlier changes to the win model were scored on 2010 to 2023 too, many of them overlapping: see [win probability](nfl-win-probability-v0.md), [late scores](nfl-late-scores-v0.md) and [team strength](nfl-team-strength-v0.md). One was another endgame model, which came close. The more ideas are scored on the same games, the likelier one looks good by luck, and the range above doesn't allow for that. So a gain this small is weaker evidence than it looks.
 
 Where the mix gains, by lead. Below zero is better:
 
