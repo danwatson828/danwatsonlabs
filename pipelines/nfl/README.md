@@ -122,6 +122,8 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 
 `checks.py` asks whether the engine holds up as a whole on real games before 2024: whether teams won as often as their choice's value said, whether a better situation ever looks worse, and how many calls are clear. [Results](../../docs/evals/nfl-whole-engine-v0.md).
 
+`season_plan.py` measures how much one season can show, for [the sealed 2026 test](../../docs/evals/nfl-2026-plan.md). If you refit or change a fitted file before that test, add a line to the plan: a test fails until you do.
+
 `early.py` counts what runs and passes on first to third down led to since 2018, by down, distance and field zone, redrawn with the same 50 sets of games. The app walks those tables down by down to the fourth-down models. At first and 10, playing the usual mix of runs and passes lands 0.4 points from the win probability model on average across 150 situations. They describe what each call has led to, not what the other call would have done.
 
 `teams.py` writes `teams.json`: every team in every season since 1999, under the name it had then. It holds how strong and how high-scoring that season's pregame lines say each team was against its own season, its stadium and the roofs that place can have, and its record, scoring, fourth downs and field goals. The strength numbers set the point spread and expected total the model takes as inputs; the rest is only displayed. Season 2026 stays sealed: nothing here fits, chooses or scores a model on it, and the lines are set before kickoff. The derived spread misses the real one by about 2 points on average. Rerun it for a new week: `uv run python -m nfl.teams`.

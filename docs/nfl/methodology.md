@@ -240,8 +240,10 @@ By time, never at random, and whole games stay together.
 | ---------------------------- | --------- |
 | Train                        | 1999–2021 |
 | Tune, choose features        | 2022–2023 |
-| Test, scored once            | 2024–2025 |
+| Test                         | 2024–2025 |
 | Sealed until the season ends | 2026      |
+
+**2024–25 was meant to be scored once.** Win probability was scored on it twice, the fourth-down models once, and the [past-games check](../evals/nfl-past-games-v0.md) covers it too. Nothing was tuned on those scores, but it's no longer a fresh test. [The rules for 2026](../evals/nfl-2026-plan.md) are set in advance, because one season is too few to use the same targets.
 
 After testing, the shipped models are refitted on all completed seasons with the same settings. Older seasons, which rankings depend on, are checked by leaving out one season at a time.
 
