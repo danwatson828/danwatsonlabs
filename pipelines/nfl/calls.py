@@ -31,6 +31,7 @@ from nfl.wp.engine import MODEL
 OUT = MODEL.parent / "gamecall" / "calls"
 EVAL = GRADES.with_name("nfl-calls.json")
 # One-score games this late are the model's weakest spot, and the app gives them no label either.
+# Overtime calls can be clear once the next score wins, but the lists have always left overtime out.
 LATE, ONE_SCORE = 135, 8
 SMALLEST = 3.0  # points; smaller gaps aren't listed
 UNUSUAL = 0.5  # a smart call is one that fewer than this share of the league would have made
@@ -43,8 +44,8 @@ COLUMNS = [
 
 
 def weak(quarter, seconds, lead):
-    """The spot no list uses. Works on numbers and on polars columns."""
-    return (quarter == 4) & (seconds <= LATE) & (abs(lead) <= ONE_SCORE)
+    """The spots no list uses. Works on numbers and on polars columns."""
+    return (quarter > 4) | ((quarter == 4) & (seconds <= LATE) & (abs(lead) <= ONE_SCORE))
 
 
 def gaps(main: np.ndarray, chosen: np.ndarray) -> np.ndarray:
@@ -133,7 +134,8 @@ def entries() -> tuple[pl.DataFrame, dict]:
     big = pl.col("gap").abs() >= SMALLEST
     left_out = {
         "clear calls": d.height,
-        "of them, within 8 in the last 2:15": d.filter(late).height,
+        "of them, in overtime": d.filter(pl.col("quarter") > 4).height,
+        "within 8 in the last 2:15": d.filter(late & (pl.col("quarter") == 4)).height,
         "botched snaps": d.filter(botched & ~late).height,
         "gap under 3 points": d.filter(~big & ~late & ~botched).height,
         "best call, but the league's usual one": d.filter(

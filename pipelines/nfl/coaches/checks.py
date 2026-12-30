@@ -43,6 +43,7 @@ from nfl.wp.evaluate import Games
 
 OUT = MODEL.parents[2] / "docs/evals/nfl-coach-checks.json"
 NORMAL = NormalDist()
+KINDS = report.KINDS
 OFF = (0.25, 0.5, 1.1, 2.0)  # points taken off going
 JUDGED = (0.5, 1.1)
 BEFORE, THROUGH = 2018, 2023
@@ -107,34 +108,41 @@ def less_for_going(values: np.ndarray, fourth: np.ndarray, points: float) -> np.
     return out
 
 
-def without_unlabelled(g: pl.DataFrame) -> dict:
-    """The ranking if calls the app won't label (overtime, and the last 2:15 of close games) didn't
-    count. Added after the other checks, with their limits."""
-    none = pl.col("label") == "none"
-    spread, fewer = (
-        report.spreads(g),
-        g.with_columns(over=pl.when(none).then(0.0).otherwise("over")),
-    )
-
-    def scores(rows: pl.DataFrame, spread: dict) -> pl.DataFrame:
-        found = report.board(rows, ["coach"], spread, None)
-        return found.filter(pl.col("n") >= scoring.RANKED_FROM).sort("coach")
-
-    main, other = scores(g, spread), scores(fewer, report.spreads(fewer))
-    a, b = main["score"].to_numpy(), other["score"].to_numpy()
+def with_unlabelled(v: report.Valued, g: pl.DataFrame) -> dict:
+    """What leaving out the calls the app won't label (overtime until the next score wins, and the
+    last 2:15 of close games) changed: the ranking now, against the one if they still counted. `g`
+    has every call."""
+    none, group = pl.col("label") == "none", report.season_and_kind(v.d)
+    over = scoring.over_average(v.options, v.usual, v.chosen)
+    every = g.with_columns(over=scoring.centred(over, group, np.ones(len(over), bool)))
+    rows = {"before": every, "after": g.filter("counts")}
+    found = {k: report.board(r, ["coach"], report.spreads(r), None) for k, r in rows.items()}
+    ranked = {k: f.filter(pl.col("n") >= scoring.RANKED_FROM) for k, f in found.items()}
+    both = ranked["before"].join(ranked["after"], on="coach", suffix="_after").sort("coach")
+    a, b = both["score"].to_numpy(), both["score_after"].to_numpy()
     c, first, second = scoring.compare(a, b), scoring.ranks(a), scoring.ranks(b)
     moved = np.abs(first - second)
-    fourth = g.filter(pl.col("decision_type") == "fourth_down")
-    square = pl.col("over") ** 2
-    belichick = main["coach"].to_list().index("Bill Belichick")
+    top = moved.argsort(kind="stable")[::-1][:5]
+    belichick = both["coach"].to_list().index("Bill Belichick")
+    fourth, square = every.filter(pl.col("decision_type") == "fourth_down"), pl.col("over") ** 2
+    kinds = {"all": KINDS, "fourth_down": KINDS[:1]}
     return {
         "calls": g.filter(none).height, "share_of_calls": g.select(none.mean()).item(),
         "share_of_spread": fourth.select(square.filter(none).sum() / square.sum()).item(),
+        "ranked": {k: r.height for k, r in ranked.items()},
         "correlation": c.correlation, "kept": c.kept, "depends": c.depends,
-        "typical_move": float(np.median(moved)), "largest_move": int(moved.max()),
+        "typical_move": float(np.median(moved)), "average_move": float(moved.mean()),
+        "largest_move": int(moved.max()),
+        "moved_most": [[both["coach"][int(i)], int(first[i]), int(second[i])] for i in top],
         "belichick": [int(first[belichick]), int(second[belichick])],
-        "repeats": vars(scoring.repeats(*report.season_pairs(
-            fewer.filter(pl.col("decision_type") == "fourth_down"), "over", "fourth_down"))),
+        "repeats": {
+            name: {
+                k: vars(scoring.repeats(*report.season_pairs(
+                    r.filter(pl.col("decision_type").is_in(some)), "over", name)))
+                for k, r in rows.items()
+            }
+            for name, some in kinds.items()
+        },
     }  # fmt: skip
 
 
@@ -142,8 +150,10 @@ def ranking(v: report.Valued, g: pl.DataFrame) -> dict:
     fourth, group = (v.d["decision_type"] == "fourth_down").to_numpy(), report.season_and_kind(v.d)
 
     def scores(values: np.ndarray) -> pl.DataFrame:
-        over = scoring.centred(scoring.over_average(values, v.usual, v.chosen), group)
-        rows = g.with_columns(over=pl.Series(over))
+        over = scoring.centred(
+            scoring.over_average(values, v.usual, v.chosen), group, g["counts"].to_numpy()
+        )
+        rows = g.with_columns(over=pl.Series(over)).filter("counts")
         found = report.board(rows, ["coach"], report.spreads(rows), None)
         return found.filter(pl.col("n") >= scoring.RANKED_FROM).sort("coach")
 
@@ -237,10 +247,10 @@ def main() -> None:
 
     v, g = report.prepared(load_plays(RAW), DRAWS)
     out = {
-        "what_repeats": what_repeats(g),
+        "what_repeats": what_repeats(g.filter("counts")),
         "clearly_apart": wrong_side(),
         "ranking": ranking(v, g),
-        "unlabelled": without_unlabelled(g),
+        "unlabelled": with_unlabelled(v, g),
         "picked_spots": picked(g),
     }
     OUT.write_text(json.dumps(out, indent=1) + "\n")

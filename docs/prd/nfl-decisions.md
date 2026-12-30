@@ -156,7 +156,7 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 
 8. Rankings start in 1999, not 2006.
 9. Playoff decisions count, and can be filtered out.
-10. A coach is graded on the games they're listed for, so an interim coach gets their own row. Ranks need at least 100 graded decisions; anyone below that is listed unranked.
+10. A coach is graded on the games they're listed for, so an interim coach gets their own row. Ranks need at least 100 graded decisions; anyone below that is listed unranked. Calls the app gives no verdict on aren't graded (decided 2026-12-30).
 11. Total score adds the decision types in win-probability points. Clear-call rate and luck stay out of it.
 
 **Model**

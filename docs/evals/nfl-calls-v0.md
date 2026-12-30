@@ -14,12 +14,13 @@ By points of win probability against the best **other** option, from models that
 
 | Left out                                              | Clear calls |
 | ----------------------------------------------------- | ----------: |
+| Overtime                                              |         324 |
 | Botched snaps, where the choice isn't certain         |         141 |
 | A gap under 3 points                                  |      35,758 |
 | The best call, but half the league would have made it |       8,525 |
-| **Listed: 4,119 costly and 710 smart, of 49,253**     |             |
+| **Listed: 4,119 costly and 710 smart, of 49,577**     |             |
 
-Overtime and close calls never count as clear, so they aren't in the 49,253. The last 2:15 of one-score games isn't either, because the model's answers [still jump there](nfl-win-probability-v0.md#known-limits).
+Close calls aren't in the 49,577. Overtime calls can be clear [once the next score wins](nfl-overtime-v0.md), since 2026-12-30, but the lists still leave overtime out. The last 2:15 of one-score games is never clear, because the model's answers [still jump there](nfl-win-probability-v0.md#known-limits).
 
 **One rule was added after a first look.** Ranked on the gap alone, the smartest list was full of choices nobody would argue about, such as punting on 4th and 31. So a smart call must also be one that fewer than half the league would have made in that spot that season. The costliest list has no such rule, and shows the share instead: 89% of the league would have made the costliest call too.
 

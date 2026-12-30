@@ -114,7 +114,7 @@ export const COLUMNS: Column[] = [
   ["best", "The option with the highest estimate. On a tie, the first one", best],
   [
     "label",
-    "clear, close, or none where the model gives no verdict: overtime and the end of close games",
+    "clear, close, or none where the model gives no verdict: overtime until the next score wins, and the end of close games",
     (r) => LABELS[r.label]!,
   ],
   [
