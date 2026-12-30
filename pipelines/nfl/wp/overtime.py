@@ -104,7 +104,9 @@ class Drives:
         spot, seconds = rows["yards_to_goal"].to_numpy(), rows["half_seconds"].to_numpy()
         outcome = rows["drive_outcome"].replace_strict(OUTCOMES, range(4)).to_numpy()
         w = rows["w"].to_numpy()
-        model = LogisticRegression(C=1.0, max_iter=300, tol=1e-3)
+        # The first version used the default solver with a loose tolerance, which stopped early and
+        # left chances up to 27 points from the answer. This one finishes, in about 4 seconds.
+        model = LogisticRegression(C=1.0, solver="newton-cholesky", tol=1e-6)
         x = _design(
             spot, rows["need"].to_numpy(), seconds,
             rows["favored_by"].to_numpy(), rows["season"].to_numpy().astype(float),

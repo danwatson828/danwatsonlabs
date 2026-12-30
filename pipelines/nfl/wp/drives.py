@@ -1,6 +1,6 @@
 """Should overtime treat a team down 1 to 3 differently from a tied one?
 
-    uv run python -m nfl.wp.drives    # about a minute; writes docs/evals/nfl-overtime-drives.json
+    uv run python -m nfl.wp.drives    # a few minutes; writes docs/evals/nfl-overtime-drives.json
 
 The overtime model learns how drives end from late in the fourth quarter. The first version pooled
 tied teams with teams down 1 to 3, because a field goal helps both. But a tied team can punt and
@@ -24,6 +24,16 @@ The candidate replaces the first version only if all four hold:
 4. On real regular-season overtime fourth downs in the same seasons, the chance of winning given to
    the choice made isn't worse: the range of the log loss change isn't wholly above zero.
 
+**What the first run found, and the second rule.** The split passed all four, but teams down 1 to 3
+still scored 3.5 points more often than it said. The fit itself was stopping early: the solver's
+tolerance was so loose that the new terms never settled, and neither had the old ones. So the second
+candidate is the split with a solver that finishes. Written after that finding and before scoring
+it. It ships only if
+
+- it passes the four conditions above against the first version, and
+- condition 1 also holds against both halves of the change alone: the split stopped early, and the
+  pooled version finished. If only the last fails, the pooled version finished ships instead.
+
 2024 and 2025 are scored once afterwards, through-2023 fits, and reported whatever they say. They
 don't decide anything.
 """
@@ -34,6 +44,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import polars as pl
 from scipy.special import softmax
+from sklearn.linear_model import LogisticRegression
 
 from nfl.fourth.engine import ACTIONS
 from nfl.wp import overtime
@@ -56,12 +67,23 @@ def _pooled(rows: pl.DataFrame) -> np.ndarray:
     return np.where(need == NEEDS_SCORE, ANY_SCORE, need)
 
 
-def fit_pooled(first_downs: pl.DataFrame) -> Drives:
-    overtime._need = _pooled
+def _loose(**_) -> LogisticRegression:
+    """The first version's solver, which stopped early."""
+    return LogisticRegression(C=1.0, max_iter=300, tol=1e-3)
+
+
+def fit_as(first_downs: pl.DataFrame, pooled: bool, early: bool) -> Drives:
+    overtime._need = _pooled if pooled else _need
+    overtime.LogisticRegression = _loose if early else LogisticRegression
     try:
         return Drives.fit(first_downs)
     finally:
-        overtime._need = _need
+        overtime._need, overtime.LogisticRegression = _need, LogisticRegression
+
+
+VERSIONS = {  # pooled, stopped early
+    "first": (True, True), "split": (False, True), "finished": (True, False), "both": (False, False)
+}  # fmt: skip
 
 
 def chances(d: Drives, rows: pl.DataFrame) -> np.ndarray:
@@ -105,7 +127,7 @@ def _cut(cut: tuple[int, int, int]) -> tuple[pl.DataFrame, pl.DataFrame]:
     through, first, last = cut
     tables, fourth_tables, calls = _tables
     old, now = tables.seasons(FIRST_SEASON, through), pl.col("season").is_between(first, last)
-    drives = {"pooled": fit_pooled(old.first_downs), "apart": Drives.fit(old.first_downs)}
+    drives = {k: fit_as(old.first_downs, *how) for k, how in VERSIONS.items()}
     rows = tables.first_downs.filter(now, pl.col("drive_outcome").is_not_null())
     rows = rows.with_columns(need=pl.Series(_need(rows))).filter(pl.col("need") >= 0)
     ended = rows["drive_outcome"].replace_strict(OUTCOMES, range(4)).to_numpy()
@@ -151,23 +173,24 @@ def change(rows: pl.DataFrame, a: np.ndarray, b: np.ndarray) -> dict:
     }  # fmt: skip
 
 
-def score(parts: list[tuple[pl.DataFrame, pl.DataFrame]]) -> dict:
+def score(parts: list[tuple[pl.DataFrame, pl.DataFrame]], a: str, b: str) -> dict:
+    """Version `b` against version `a`."""
     drives, calls = (pl.concat(p) for p in zip(*parts, strict=True))
 
     def ends(rows: pl.DataFrame) -> dict:
-        return change(rows, rows["pooled_loss"].to_numpy(), rows["apart_loss"].to_numpy())
+        return change(rows, rows[f"{a}_loss"].to_numpy(), rows[f"{b}_loss"].to_numpy())
 
     def share(need: int) -> dict:
         rows = drives.filter(pl.col("need") == need, pl.col("half_seconds").is_between(120, 300))
         found = {"rows": rows.height, "scored": 100 * rows["scored"].mean()}
-        for name in ("pooled", "apart"):
+        for name, of in ((a, "before"), (b, "after")):
             miss = 100 * (rows["scored"] - rows[f"{name}_scores"]).to_numpy()
             low, high = Games(rows["game_id"]).mean_range(miss)
-            found[name] = {"off_by": float(miss.mean()), "low": low, "high": high}
+            found[of] = {"off_by": float(miss.mean()), "low": low, "high": high}
         return found
 
     field_goal_helps = pl.col("need").is_in([ANY_SCORE, NEEDS_SCORE])
-    known = calls.filter(pl.col("pooled").is_not_nan() & pl.col("apart").is_not_nan())
+    known = calls.filter(pl.col(a).is_not_nan() & pl.col(b).is_not_nan())
     won = known["won"].to_numpy().astype(float)
     return {
         "field_goal_helps": ends(drives.filter(field_goal_helps)),
@@ -175,13 +198,13 @@ def score(parts: list[tuple[pl.DataFrame, pl.DataFrame]]) -> dict:
         "down_1_to_3": share(NEEDS_SCORE),
         "other_drives": ends(drives.filter(pl.col("need").is_in([NORMAL, NEEDS_TD]))),
         "overtime_fourth_downs": change(
-            known, *(losses(known[k].to_numpy(), won) for k in ("pooled", "apart"))
+            known, *(losses(known[k].to_numpy(), won) for k in (a, b))
         ),
     }  # fmt: skip
 
 
 def passes(s: dict) -> dict:
-    closer = [abs(s[k]["apart"]["off_by"]) < abs(s[k]["pooled"]["off_by"])
+    closer = [abs(s[k]["after"]["off_by"]) < abs(s[k]["before"]["off_by"])
               for k in ("tied", "down_1_to_3")]  # fmt: skip
     found = {
         "1. drives where a field goal helps": s["field_goal_helps"]["high"] < 0,
@@ -195,8 +218,15 @@ def passes(s: dict) -> dict:
 def main() -> None:
     with ProcessPoolExecutor(3, initializer=_load) as pool:
         *chosen, after = pool.map(_cut, [*CUTS, AFTER])
-    found = score(chosen)
-    out = {"through_2023": found, "passes": passes(found), "2024_2025": score([after])}
+    split, both = score(chosen, "first", "split"), score(chosen, "first", "both")
+    alone = {k: score(chosen, k, "both")["field_goal_helps"] for k in ("split", "finished")}
+    out = {
+        "split_only": split | {"passes": passes(split)},
+        "split_and_finished": both | {"passes": passes(both)},
+        "against_each_half_alone": alone,
+        "ships": passes(both)["all"] and all(v["high"] < 0 for v in alone.values()),
+        "2024_2025": score([after], "first", "both"),
+    }
     OUT.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
