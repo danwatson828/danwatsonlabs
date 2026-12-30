@@ -1,0 +1,68 @@
+{
+ "left_out": {
+  "clear calls": 49276,
+  "of them, within 8 in the last 2:15": 66,
+  "botched snaps": 141,
+  "gap under 3 points": 35728,
+  "best call, but the league's usual one": 8514
+ },
+ "listed": {
+  "costly": 4119,
+  "smart": 708
+ },
+ "top_25_last_five_minutes_one_score": {
+  "costly": 20,
+  "smart": 14
+ },
+ "held_up": [
+  {
+   "list": "costly",
+   "calls": 25,
+   "said": 50.568000000000005,
+   "won": 48.0,
+   "chance_90": 15.83294032633185
+  },
+  {
+   "list": "costly",
+   "calls": 100,
+   "said": 44.43199999999999,
+   "won": 47.0,
+   "chance_90": 7.7692480560683235
+  },
+  {
+   "list": "costly",
+   "calls": 300,
+   "said": 43.30233333333334,
+   "won": 44.83333333333333,
+   "chance_90": 4.44903921853768
+  },
+  {
+   "list": "costly",
+   "calls": 4119,
+   "said": 43.04945375091041,
+   "won": 43.45714979363923,
+   "chance_90": 1.1841629864629704
+  },
+  {
+   "list": "smart",
+   "calls": 25,
+   "said": 50.13999999999999,
+   "won": 60.0,
+   "chance_90": 15.588388819885186
+  },
+  {
+   "list": "smart",
+   "calls": 100,
+   "said": 48.272999999999996,
+   "won": 54.50000000000001,
+   "chance_90": 7.812887313423804
+  },
+  {
+   "list": "smart",
+   "calls": 300,
+   "said": 49.44333333333334,
+   "won": 52.166666666666664,
+   "chance_90": 4.462405834285302
+  }
+ ]
+}
