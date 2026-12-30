@@ -59,6 +59,8 @@ These are evidence, not the calculation: raw averages of similar plays are biase
 - **Trends** by season for a coach, a team and the league, from **1999** on ([why 1999](../nfl/methodology.md#why-rankings-start-in-1999)).
 - The page says that the head coach is the decision-maker of record, and that coordinators and analytics staff influence calls.
 
+**Built.** Coaches, teams (a page each, with the coaches behind every stretch) and the league. Team scores repeat a little, so they have ranks, shown as ranges. The league trend uses counts and costs, since scores are centred on each season ([results](../evals/nfl-trends-v0.md)).
+
 ### 4. "Would you make the call?"
 
 A quiz of ten real situations with team, date and result hidden. Pick an option, then see the model's answer, what the real coach did, how often the league chose each option, and what happened. At the end: how often you matched the model on clear calls, against the coaches who faced the same ones. On a close call, any option in contention counts as right.
@@ -173,6 +175,7 @@ One session per step. A working slice ships as soon as the first outcome models 
 | 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                                                          |
 | 8    | Full decision tool         | **Built, for regulation.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)). Overtime is still to do                                                                              |
 | 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Still to do: evidence view                                                                                                                                                            |
+| 9a   | Teams and the league       | **Built.** Team grades by season since 1999, and how the league's decisions changed. [Results](../evals/nfl-trends-v0.md)                                                                                                               |
 | 9b   | Past games                 | **Built.** Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded. [Storage](../adr/019-gamecall-past-games-as-files.md), [checks](../evals/nfl-past-games-v0.md) |
 | 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                                                       |
 | 11   | Public launch              | "How good is this model?" page, open dataset, case study, listed on danwatsonlabs.com                                                                                                                                                   |
