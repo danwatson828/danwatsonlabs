@@ -11,7 +11,7 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 | `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com         |
 | `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: frontoffice.danwatsonlabs.com |
 | `apps/gameto11`                      | Game to 11: any two NBA players, one-on-one to 11, and why         | Vercel: gameto11.danwatsonlabs.com    |
-| `apps/gamecall`                      | NFL fourth-down tool. Unlisted preview, no case-study link yet     | Vercel: not deployed yet              |
+| `apps/gamecall`                      | NFL fourth-down tool. Unlisted preview, no case-study link yet     | Vercel: gamecall.danwatsonlabs.com    |
 | `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                                   |
 | `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                                   |
 | `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                                   |

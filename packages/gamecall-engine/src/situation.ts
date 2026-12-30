@@ -144,9 +144,21 @@ export function problems(s: Situation): string[] {
       `A half opens with a kickoff, so it can't be ${onDowns(s.moment) ? `${ORDINAL[s.moment - 1]} down` : "after a touchdown"} at 15:00.`,
     );
 
+  const { home, away } = s.score;
+  if (home + away > 0 && s.quarter === 1 && clock === QUARTER)
+    why.push("At 15:00 in the first quarter nobody has scored yet. Make it 0–0 or move the clock.");
+  else if (s.moment === "kickoff" && home + away === 0 && clock < QUARTER)
+    why.push(
+      "A kickoff opens a half or follows a score. At 0–0, set the clock to 15:00 in the 1st or 3rd.",
+    );
+
   if (s.moment === "try" && s.score[s.ball] < 6)
     why.push(
       `${label(s, s.ball)} just scored a touchdown, so its score includes those 6 points. Make it 6 or more.`,
+    );
+  else if (s.moment === "try" && s.score[s.ball] === 7)
+    why.push(
+      `${label(s, s.ball)} can't have 7 right after a touchdown. That would mean 1 point before it, and no team can have 1.`,
     );
   if (!onDowns(s.moment)) {
     // The ball is spotted by rule.
@@ -184,6 +196,19 @@ export interface Line {
 export function line(s: Situation, league: League): Line {
   const usual = pregame(league, s.team.home, s.team.away, s.neutral);
   return { spread: s.spread ?? usual.spread, total: usual.total };
+}
+
+/** How big a favorite a spread makes a team, in plain words. */
+export function favoriteText(spread: number): string {
+  const by = Math.abs(spread);
+  if (by === 0) return "Even teams";
+  return by <= 3
+    ? "Slight favorite"
+    : by <= 7
+      ? "Solid favorite"
+      : by <= 13.5
+        ? "Big favorite"
+        : "Huge favorite";
 }
 
 export const toFourth = (s: Situation, league: League): Fourth => stateOf(s, line(s, league));

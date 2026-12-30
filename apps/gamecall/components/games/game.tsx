@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { signed } from "@/lib/coach-text";
-import { clearSwing, playsOf, type GameFile, type Play } from "@/lib/games";
+import { clearText, playsOf, whenText, type GameFile, type Play } from "@/lib/games";
 import { Pick } from "../coaches/pick";
 import { WinLine } from "./line";
 import { PlayCard, PlayText } from "./play";
@@ -35,8 +35,6 @@ export function Game({ game }: { game: GameFile }) {
   const list: Play[] = { swings, calls, all: plays }[view];
   const [h, a] = game.score;
   const [swing, close] = game.swing;
-  const clear = clearSwing(game);
-  const ahead = clear > 0 ? game.home : game.away;
   const total = swing > 0 ? game.home : game.away;
   return (
     <article>
@@ -44,14 +42,12 @@ export function Game({ game }: { game: GameFile }) {
         {game.away} {a}, {game.home} {h}
       </h1>
       <p className="text-muted-foreground">
-        {game.season} {game.playoffs ? "playoffs" : `week ${game.week}`}
+        {whenText(game)}
         {game.neutral ? ", neutral site" : `, at ${game.home}`} · {game.coaches[1]} against{" "}
         {game.coaches[0]}
       </p>
       <p className="mt-3 max-w-2xl text-lg text-pretty text-ink">
-        {Math.abs(clear) < 0.05
-          ? "On clear calls, the model estimates neither side gained on the other."
-          : `On clear calls, the model estimates ${ahead} gained ${Math.abs(clear).toFixed(1)} points of win probability on the other side.`}{" "}
+        {clearText(game)}{" "}
         {Math.abs(close) >= 0.05 &&
           (Math.abs(swing) < 0.05
             ? "Counting the calls it can't be sure of, that evens out."

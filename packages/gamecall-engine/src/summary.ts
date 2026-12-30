@@ -3,7 +3,7 @@
  * compared within a refit, so an error both share cancels out.
  */
 import { ACTIONS, type Action, type Answer, type Fourth, type Values } from "./fourth";
-import { ONE_SCORE } from "./warning";
+import { lateWarning, ONE_SCORE } from "./warning";
 
 export type Range = [low: number, high: number];
 
@@ -43,6 +43,12 @@ export interface Summary {
   /** Options that can't be separated from the best one. */
   close: Action[];
 }
+
+/**
+ * Goes up by one when the code would answer the same situation differently: a rule, a margin or a
+ * label. Shared links carry it (docs/adr/020). answers.test.ts fails when it should have changed.
+ */
+export const ANSWERS = 1;
 
 /** Half a point of win probability: a smaller edge isn't worth calling one. */
 export const FLOOR = 0.005;
@@ -167,6 +173,12 @@ export function density(
   );
   const peak = Math.max(...heights, Number.MIN_VALUE);
   return heights.map((h) => h / peak);
+}
+
+/** What the page says about a state. Shared links' preview cards say the same thing. */
+export function conclude(s: Fourth, main: Answer, draws: readonly Values[] | null) {
+  const warning = lateWarning(s);
+  return { warning, summary: summarize(main, draws, marginFor(s), warning !== null) };
 }
 
 export function summarize(

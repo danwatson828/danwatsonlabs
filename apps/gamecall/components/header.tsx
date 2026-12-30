@@ -11,7 +11,9 @@ const PAGES = [
 ];
 
 export function Header() {
-  const path = usePathname();
+  // A shared call opens the same tool under its own address.
+  const at = usePathname();
+  const path = at === "/call" ? "/" : at;
   return (
     <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 md:py-5">
       <div className="flex min-w-0 flex-col gap-x-5 gap-y-1 md:flex-row md:items-center">

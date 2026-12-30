@@ -205,6 +205,17 @@ export function playText(p: Play, game: Listed): string {
 /** The home side's gain from clear calls alone. The rest is close, or where the model is weakest. */
 export const clearSwing = ({ swing }: Pick<Listed, "swing">) => swing[0] - swing[1];
 
+/** What clear calls did for either side, in one sentence. */
+export function clearText(game: Listed): string {
+  const by = clearSwing(game);
+  return Math.abs(by) < 0.05
+    ? "On clear calls, the model estimates neither side gained on the other."
+    : `On clear calls, the model estimates ${by > 0 ? game.home : game.away} gained ${Math.abs(by).toFixed(1)} points of win probability on the other side.`;
+}
+
+export const whenText = ({ season, playoffs, week }: Listed) =>
+  `${season} ${playoffs ? "playoffs" : `week ${week}`}`;
+
 // --- Opening a play in the main tool -------------------------------------------------------------
 
 /** The play as the main tool holds it, or null if the tool doesn't have the teams. */

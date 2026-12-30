@@ -14,11 +14,9 @@ import {
   type Situation,
   type Summary,
 } from "@dwl/gamecall-engine";
-import { FILL, NAME } from "@/lib/options";
+import { FILL, NAME, percent } from "@/lib/options";
 import type { Shown } from "@/lib/use-answer";
 
-const percent = (p: number) =>
-  p > 0 && p < 0.01 ? "<1%" : p < 1 && p > 0.99 ? ">99%" : `${Math.round(p * 100)}%`;
 const signed = (p: number) => {
   const text = (p * 100).toFixed(1).replace("-0.0", "0.0");
   return text.startsWith("-") ? text.replace("-", "−") : text === "0.0" ? text : `+${text}`;
@@ -249,9 +247,11 @@ export function AnswerCard({
   picked,
   onPick,
   onChange,
+  share,
 }: {
   shown: Shown;
   picked: Action;
+  share: React.ReactNode;
   onPick: (action: Action) => void;
   onChange: (s: Situation) => void;
 }) {
@@ -279,6 +279,7 @@ export function AnswerCard({
           </details>
         </div>
       )}
+      {share}
       <div
         role="group"
         aria-label="Chance to win with each option"

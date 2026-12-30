@@ -1,4 +1,5 @@
 import {
+  favoriteText,
   label,
   line,
   roofs,
@@ -110,13 +111,14 @@ export function Conditions({
         <span>
           Favorite
           <span className="block text-sm text-muted-foreground">
+            {favoriteText(spread)}.{" "}
             {s.spread === null ? (
               "From real betting lines"
             ) : (
               <button
                 type="button"
                 onClick={() => onChange({ ...s, spread: null })}
-                className="underline underline-offset-4 hover:text-ink"
+                className="min-h-6 underline underline-offset-4 hover:text-ink"
               >
                 Back to the real lines
               </button>

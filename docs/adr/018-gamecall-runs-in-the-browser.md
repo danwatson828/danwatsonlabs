@@ -1,6 +1,6 @@
 # ADR-018: Gamecall runs in the browser, on a TypeScript port checked against Python
 
-**Status:** Accepted for the preview; revisit at 200 refits (step 5) · **Date:** 2026-12-28
+**Status:** Accepted for the preview; revisit at 200 refits (step 5). [ADR-020](020-gamecall-share-links-and-cards.md) also runs it on the server, for link previews only · **Date:** 2026-12-28
 
 ## Context
 

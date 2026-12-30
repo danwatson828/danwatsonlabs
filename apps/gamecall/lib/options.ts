@@ -12,14 +12,10 @@ export const NAME: Record<Action, string> = {
   onside: "Onside kick",
 };
 
-const [GOLD, BLUE, PINK] = [
-  "var(--option-go)",
-  "var(--option-kick)",
-  "var(--option-punt)",
-] as const;
+const [GOLD, BLUE, PINK] = ["option-go", "option-kick", "option-punt"] as const;
 
 /** An option keeps its color everywhere, and no two options at the same moment share one. */
-export const FILL: Record<Action, string> = {
+export const TOKEN: Record<Action, string> = {
   run: GOLD,
   pass: PINK,
   go: GOLD,
@@ -30,3 +26,11 @@ export const FILL: Record<Action, string> = {
   deep: BLUE,
   onside: GOLD,
 };
+
+export const FILL = Object.fromEntries(
+  Object.entries(TOKEN).map(([action, token]) => [action, `var(--${token})`]),
+) as Record<Action, string>;
+
+/** A chance as the page writes it. */
+export const percent = (p: number) =>
+  p > 0 && p < 0.01 ? "<1%" : p < 1 && p > 0.99 ? ">99%" : `${Math.round(p * 100)}%`;

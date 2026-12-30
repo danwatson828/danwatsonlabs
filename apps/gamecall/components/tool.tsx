@@ -1,20 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  DEFAULT,
-  problems,
-  situationText,
-  type Action,
-  type Situation,
-} from "@dwl/gamecall-engine";
-import { playsOf, toSituation, type GameFile } from "@/lib/games";
-import { league } from "@/lib/league";
+import { problems, situationText, type Action, type Situation } from "@dwl/gamecall-engine";
+import { toLink } from "@/lib/link";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
 import { Conditions, Matchup } from "./conditions";
 import { Field } from "./field";
 import { Scoreboard } from "./scoreboard";
+import { Share } from "./share";
 
 /** The text once it has stopped changing, so a drag isn't read out yard by yard. */
 function useSettled(text: string) {
@@ -26,8 +20,9 @@ function useSettled(text: string) {
   return settled;
 }
 
-export function Tool() {
-  const [situation, setSituation] = useState(DEFAULT);
+/** `note` is about the link that opened the page, so it goes once the reader changes anything. */
+export function Tool({ start, note }: { start: Situation; note?: string | null }) {
+  const [situation, setSituation] = useState(start);
   const [picked, setPicked] = useState<Action | null>(null);
   const answer = useRef<HTMLElement>(null);
   const why = useMemo(() => problems(situation), [situation]);
@@ -49,19 +44,12 @@ export function Tool() {
         : "",
   );
 
-  // A past game can open one of its plays here: /?play=2014_20_GB_SEA.151
+  // On a shared link's page the address follows the board, so copying it shares what's shown.
+  const link = useSettled(toLink(why.length ? start : situation));
   useEffect(() => {
-    const [id, index] = new URLSearchParams(window.location.search).get("play")?.split(".") ?? [];
-    if (!id || !/^\w+$/.test(id)) return;
-    fetch(`/data/games/${id}.json`)
-      .then((r) => (r.ok ? (r.json() as Promise<GameFile>) : null))
-      .then((game) => {
-        const play = game && playsOf(game)[Number(index)];
-        const found = play && toSituation(game, play, league);
-        if (found) setSituation(found);
-      })
-      .catch(() => {}); // the tool still works from its usual start
-  }, []);
+    if (window.location.pathname === "/call" && link !== toLink(start))
+      window.history.replaceState(null, "", link);
+  }, [link, start]);
 
   // The list the reader pressed is about to change, so take them back up to the new answer.
   const tryFlip = (s: Situation) => {
@@ -75,6 +63,11 @@ export function Tool() {
       <p role="status" className="sr-only">
         {spoken}
       </p>
+      {note && situation === start && (
+        <p role="note" className="mb-3 rounded-md bg-slot px-3 py-2 text-ink">
+          {note}
+        </p>
+      )}
       <Scoreboard value={situation} onChange={setSituation} />
       <div className="mt-2 grid gap-x-8 gap-y-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <Field
@@ -103,7 +96,13 @@ export function Tool() {
             <p>The model didn&apos;t load. Check your connection and reload the page.</p>
           ) : shown && action ? (
             <>
-              <AnswerCard shown={shown} picked={action} onPick={setPicked} onChange={tryFlip} />
+              <AnswerCard
+                shown={shown}
+                picked={action}
+                onPick={setPicked}
+                onChange={tryFlip}
+                share={<Share situation={situation} />}
+              />
               {failed === "draws" && (
                 <p className="mt-3 font-semibold text-ink">
                   The curves didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to
