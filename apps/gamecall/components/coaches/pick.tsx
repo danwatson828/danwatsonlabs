@@ -13,7 +13,7 @@ export function Pick<T extends string>(p: {
           type="button"
           aria-pressed={p.value === value}
           onClick={() => p.onChange(value)}
-          className={`min-h-11 rounded-md px-2.5 text-sm font-semibold sm:px-3 transition active:scale-95 ${p.value === value ? "bg-ink text-background" : "text-ink hover:bg-slot-stripe"}`}
+          className={`min-h-11 min-w-11 rounded-md px-2.5 text-sm font-semibold sm:px-3 transition active:scale-95 ${p.value === value ? "bg-ink text-background" : "text-ink hover:bg-slot-stripe"}`}
         >
           {text}
         </button>

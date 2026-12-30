@@ -22,56 +22,24 @@ import {
   type Situation,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
+import { Choose } from "./choose";
 import { Choice } from "./conditions";
+import { Play } from "./field";
 
 interface Props {
   value: Situation;
   onChange: (next: Situation) => void;
 }
-/** What the ball column asks, and what the team that has it is doing. */
-const HOLDS: Record<string, [column: string, on: string, off: string]> = {
-  try: ["Scored", "Just scored", "Switch"],
-  kickoff: ["Kicking", "Kicking", "Switch"],
+/** What the team with the ball is doing, and what pressing the other one does. */
+const HOLDS: Record<string, [on: string, off: string]> = {
+  try: ["Just scored", "Switch"],
+  kickoff: ["Kicking", "Switch"],
 };
-const HAS: [string, string, string] = ["Ball", "Has the ball", "Give the ball"];
+const HAS: [string, string] = ["Has the ball", "Give the ball"];
 const holds = (s: Situation) => HOLDS[String(s.moment)] ?? HAS;
 const QUARTERS = [1, 2, 3, 4, 5] as const;
 const ROW =
-  "grid grid-cols-[4.75rem_4.25rem_3.75rem_1fr_3.75rem] items-center border-b md:grid-cols-[8rem_5.75rem_6.5rem_1fr_6rem]";
-
-/** A native select behind plain text, so it opens the phone's own picker. */
-function Choose(p: {
-  label: string;
-  value: string;
-  options: [value: string, text: string][];
-  onChange: (value: string) => void;
-  className?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <label
-      className={`relative flex min-h-11 w-fit items-center gap-1.5 hover:underline has-focus-visible:outline-3 ${p.className ?? ""}`}
-    >
-      {p.children}
-      <span aria-hidden>{p.value}</span>
-      <svg aria-hidden viewBox="0 0 10 6" className="w-2 fill-current">
-        <path d="M0 0h10L5 6z" />
-      </svg>
-      <select
-        aria-label={p.label}
-        value={p.value}
-        onChange={(e) => p.onChange(e.target.value)}
-        className="absolute inset-0 size-full bg-background text-base text-ink opacity-0"
-      >
-        {p.options.map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
+  "grid grid-cols-[4.875rem_4.125rem_3.5rem_1fr_2.75rem] items-center xl:grid-cols-[1fr_1fr_3.25rem_2.75rem_2.75rem]";
 
 function Score({
   label,
@@ -101,7 +69,7 @@ function Score({
         setTyping(null);
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="type-box w-13 text-score md:w-16"
+      className="type-box w-12 text-score"
     />
   );
 }
@@ -115,12 +83,12 @@ function TeamRow({ side, value: s, onChange }: Props & { side: Side }) {
   const most = mostTimeouts(s);
   const where = side === "home" ? "Home" : "Away";
   const choose = (next: TeamSeason) => onChange(pickTeam(s, side, next, league));
-  const [, on, off] = holds(s);
+  const [on, off] = holds(s);
   return (
     <div
       role="group"
       aria-label={`${pick.year} ${name}`}
-      className={`${ROW} h-13.5 text-ink md:last:border-b-0`}
+      className={`${ROW} h-12 text-ink not-first:border-t`}
     >
       <Choose
         label={`${where} team`}
@@ -129,16 +97,16 @@ function TeamRow({ side, value: s, onChange }: Props & { side: Side }) {
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((t) => [t.code, t.name])}
         onChange={(next) => choose({ code: next, year: pick.year })}
-        className="text-lg font-extrabold md:text-xl"
+        className="text-[1.1875rem] font-bold"
       >
-        <span aria-hidden style={colors(pick)} className="team-block h-5.5 w-2 md:mr-1 md:w-2.5" />
+        <span aria-hidden style={colors(pick)} className="team-block h-5 w-2" />
       </Choose>
       <Choose
         label={`${where} team's season`}
         value={String(pick.year)}
         options={yearsOf(league, club).map((y) => [String(y), String(y)])}
         onChange={(year) => choose(inYear(league, pick, Number(year)))}
-        className="tabular-nums"
+        className="text-muted-foreground tabular-nums"
       />
       <Score
         label={`${code} score`}
@@ -149,17 +117,14 @@ function TeamRow({ side, value: s, onChange }: Props & { side: Side }) {
         type="button"
         aria-pressed={hasBall}
         aria-label={`${code}: ${on.toLowerCase()}`}
-        title={hasBall ? undefined : `Switch to ${code}`}
+        title={hasBall ? on : off}
         onClick={() => onChange({ ...s, ball: side })}
-        className={`flex min-h-11 min-w-11 items-center gap-2 justify-self-center whitespace-nowrap max-md:justify-center md:justify-self-start ${hasBall ? "font-semibold" : "text-muted-foreground hover:text-ink"}`}
+        className="grid size-11 place-items-center justify-self-center"
       >
         <span
           aria-hidden
-          className={`rounded-full ${hasBall ? "size-5.5 border-6 border-accent" : "size-5 border-2 border-slot-border"}`}
+          className={`size-5.5 rounded-full ${hasBall ? "border-6 border-accent" : "border-2 border-slot-border hover:border-ink"}`}
         />
-        <span aria-hidden className="max-md:hidden">
-          {hasBall ? on : off}
-        </span>
       </button>
       <button
         type="button"
@@ -167,13 +132,14 @@ function TeamRow({ side, value: s, onChange }: Props & { side: Side }) {
         onClick={() =>
           onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? most : left - 1 } })
         }
-        className="flex h-11 min-w-11 items-center gap-1 max-md:justify-end"
+        title="Timeouts left"
+        className="flex h-11 min-w-11 items-center justify-end gap-0.75"
       >
         {[0, 1, 2].slice(0, Math.max(most, left)).map((i) => (
           <span
             key={i}
             aria-hidden
-            className={`h-2 w-3 border border-ink md:w-3.5 ${i < left ? "bg-ink" : ""}`}
+            className={`h-1.5 w-3 border border-ink ${i < left ? "bg-ink" : ""}`}
           />
         ))}
       </button>
@@ -181,11 +147,13 @@ function TeamRow({ side, value: s, onChange }: Props & { side: Side }) {
   );
 }
 
-function Clock({ value: s, onChange }: Props) {
-  const [typing, setTyping] = useState<string | null>(null);
+const quarterText = (q: number) => (q === 5 ? "OT" : `Q${q}`);
+
+/** On a phone the slider covers the quarters, so the row of buttons folds into a menu. */
+function Quarter({ value: s, onChange }: Props) {
   return (
-    <div className="flex gap-3.5">
-      <div role="group" aria-label="Quarter" className="segments grow *:grow">
+    <>
+      <div role="group" aria-label="Quarter" className="segments grow *:grow max-xl:hidden">
         {QUARTERS.map((q) => (
           <button
             key={q}
@@ -194,24 +162,44 @@ function Clock({ value: s, onChange }: Props) {
             onClick={() => onChange(setQuarter(s, q))}
           >
             <span className="sr-only">{q === 5 ? "Overtime" : `Quarter ${q}`}</span>
-            <span aria-hidden>{q === 5 ? "OT" : `Q${q}`}</span>
+            <span aria-hidden>{quarterText(q)}</span>
           </button>
         ))}
       </div>
-      <input
-        aria-label={`Time left in ${s.quarter === 5 ? "overtime" : "the quarter"}`}
-        value={typing ?? clockText(s)}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => {
-          setTyping(e.target.value);
-          const clock = parseClock(e.target.value);
-          if (clock) onChange({ ...s, ...clock });
-        }}
-        onBlur={() => setTyping(null)}
-        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        className="type-box w-21.5 text-score"
+      <Choose
+        label="Quarter"
+        value={quarterText(s.quarter)}
+        options={QUARTERS.map((q) => [quarterText(q), q === 5 ? "Overtime" : `Quarter ${q}`])}
+        onChange={(text) =>
+          onChange(
+            setQuarter(
+              s,
+              QUARTERS.find((q) => quarterText(q) === text)!,
+            ),
+          )
+        }
+        className="menu-box w-14! xl:hidden"
       />
-    </div>
+    </>
+  );
+}
+
+function Clock({ value: s, onChange }: Props) {
+  const [typing, setTyping] = useState<string | null>(null);
+  return (
+    <input
+      aria-label={`Time left in ${s.quarter === 5 ? "overtime" : "the quarter"}`}
+      value={typing ?? clockText(s)}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => {
+        setTyping(e.target.value);
+        const clock = parseClock(e.target.value);
+        if (clock) onChange({ ...s, ...clock });
+      }}
+      onBlur={() => setTyping(null)}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      className="type-box w-19 shrink-0 text-xl"
+    />
   );
 }
 
@@ -238,64 +226,78 @@ function Drive({ value: s, onChange }: Props) {
   );
 }
 
-export function Scoreboard({ value, onChange }: Props) {
+function Timeline({ value, onChange }: Props) {
   const at = played(value);
   const [start, end] = span(value);
+  const over = value.quarter === 5;
+  return (
+    <div>
+      <div className="relative">
+        <div aria-hidden className="absolute inset-0 grid grid-cols-4">
+          {(over ? [] : [1, 2, 3, 4]).map((q) => (
+            <span key={q} className={q > 1 ? "my-3.5 h-4 border-l border-ink" : ""} />
+          ))}
+        </div>
+        <input
+          type="range"
+          aria-label={over ? "Overtime clock" : "Game clock"}
+          aria-valuetext={timeText(value)}
+          min={start + (over ? 5 : 60)}
+          max={end - 5}
+          step={5}
+          value={at}
+          onChange={(e) => onChange(playedTo(value, Number(e.target.value)))}
+          style={{ "--played": `${((at - start) / (end - start)) * 100}%` } as React.CSSProperties}
+          className="timeline block"
+        />
+      </div>
+      {!over && (
+        <div
+          aria-hidden
+          className="-mt-2 grid grid-cols-4 text-center text-[0.8125rem] leading-5 text-muted-foreground"
+        >
+          {[1, 2, 3, 4].map((q) => (
+            <span key={q} className={value.quarter === q ? "font-bold text-ink" : ""}>
+              Q{q}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Everything about the game but the field: teams, clock and down, in one strip. */
+export function Scoreboard({ value, onChange }: Props) {
   return (
     <section
       aria-label="Scoreboard"
-      className="grid border-t-3 border-ink md:grid-cols-[1.45fr_1fr] md:gap-x-10 md:border-b md:border-b-border"
+      className="grid border-t-2 border-ink pt-1 md:grid-cols-2 md:gap-x-10 xl:grid-cols-[21.875rem_1fr_23.75rem] xl:gap-x-7 xl:pt-2.5"
     >
       <div>
-        <div aria-hidden className={`${ROW} h-8 text-[0.8125rem] text-muted-foreground`}>
-          <span>Team</span>
-          <span>Season</span>
-          <span>Score</span>
-          <span className="max-md:text-center">{holds(value)[0]}</span>
-          <span className="max-md:text-right">Timeouts</span>
-        </div>
         <TeamRow side="away" value={value} onChange={onChange} />
         <TeamRow side="home" value={value} onChange={onChange} />
       </div>
-      <div className="flex flex-col justify-center border-border max-md:border-b pt-3 pb-1 md:border-l md:pl-10">
-        <Clock value={value} onChange={onChange} />
-        <div className="relative">
-          <div aria-hidden className="absolute inset-0 grid grid-cols-4">
-            {(value.quarter === 5 ? [] : [1, 2, 3, 4]).map((q) => (
-              <span key={q} className={q > 1 ? "my-3.5 h-4 border-l border-ink" : ""} />
-            ))}
+      <div className="xl:contents">
+        <div className="max-md:border-t max-md:pt-2 md:pt-1 xl:border-l xl:pt-0 xl:pl-7">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-2.5 xl:grid-cols-[1fr_auto]">
+            <div className="max-xl:order-1 max-xl:contents xl:flex">
+              <Quarter value={value} onChange={onChange} />
+            </div>
+            <div className="max-xl:order-3">
+              <Clock value={value} onChange={onChange} />
+            </div>
+            <div className="max-xl:-order-1 xl:col-span-2">
+              <Timeline value={value} onChange={onChange} />
+            </div>
           </div>
-          <input
-            type="range"
-            aria-label={value.quarter === 5 ? "Overtime clock" : "Game clock"}
-            aria-valuetext={timeText(value)}
-            min={start + (value.quarter === 5 ? 5 : 60)}
-            max={end - 5}
-            step={5}
-            value={at}
-            onChange={(e) => onChange(playedTo(value, Number(e.target.value)))}
-            style={
-              { "--played": `${((at - start) / (end - start)) * 100}%` } as React.CSSProperties
-            }
-            className="timeline block"
-          />
+          {value.quarter === 5 && (
+            <div className="pb-1 text-sm *:border-b-0 *:py-1">
+              <Drive value={value} onChange={onChange} />
+            </div>
+          )}
         </div>
-        {value.quarter === 5 ? (
-          <div className="pb-2 text-sm *:border-b-0">
-            <Drive value={value} onChange={onChange} />
-          </div>
-        ) : (
-          <div
-            aria-hidden
-            className="-mt-1.5 grid grid-cols-4 text-center text-[0.8125rem] text-muted-foreground"
-          >
-            {[1, 2, 3, 4].map((q) => (
-              <span key={q} className={value.quarter === q ? "font-extrabold text-ink" : ""}>
-                Q{q}
-              </span>
-            ))}
-          </div>
-        )}
+        <Play value={value} onChange={onChange} />
       </div>
     </section>
   );

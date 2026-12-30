@@ -20,7 +20,7 @@ import {
   toFourth,
   type Situation,
 } from "./situation";
-import { density, jointRanges, marginFor, summarize } from "./summary";
+import { jointRanges, marginFor, summarize } from "./summary";
 import { inYear, pregame, yearsOf, type League } from "./teams";
 import { warningFor } from "./warning";
 import type { Answer, Fourth, Values } from "./fourth";
@@ -443,10 +443,4 @@ describe("real teams", () => {
     expect(line(at({ spread: -6 }), league).spread).toBe(-6);
     expect(line(DEFAULT, league)).toEqual(pregame(league, now("KC"), now("BUF"), false));
   });
-});
-
-it("draws a curve that peaks where the refits agree", () => {
-  const xs = [0.4, 0.5, 0.6];
-  expect(density([0.49, 0.5, 0.51], xs, 0.004)[1]).toBe(1);
-  expect(density([0.5, 0.5, 0.5], xs, 0.004).every(Number.isFinite)).toBe(true);
 });

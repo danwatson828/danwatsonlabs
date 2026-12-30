@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Libre_Franklin } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import { Header } from "@/components/header";
 import { cardImage, ORIGIN } from "@/lib/preview";
 import { FooterLinks } from "@/components/footer-links";
 import "./globals.css";
 
-const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--font-franklin" });
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(ORIGIN),
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="gamecall" className={franklin.variable}>
+    <html lang="en" data-theme="gamecall" className={plex.variable}>
       <body className="min-h-dvh">
         <a
           href="#content"

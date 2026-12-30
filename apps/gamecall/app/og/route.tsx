@@ -30,7 +30,7 @@ import { team as teamFile, trends } from "@/lib/trend-files";
 import { leagueSummary } from "@/lib/trends";
 
 type Color = ReturnType<typeof tokens>;
-const FONT = "Libre Franklin";
+const FONT = "IBM Plex Sans";
 const NOTICE = "Model estimates. Unofficial: not affiliated with the NFL or its teams.";
 
 /** The card renderer lays a fragment out as a row, so stacked parts need a real element. */
@@ -42,9 +42,9 @@ async function fonts(text: string) {
     const letters = encodeURIComponent([...new Set(text)].sort().join(""));
     const wait = { signal: AbortSignal.timeout(3000) };
     return await Promise.all(
-      ([600, 800] as const).map(async (weight) => {
+      ([600, 700] as const).map(async (weight) => {
         const css = await fetch(
-          `https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@${weight}&text=${letters}`,
+          `https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@${weight}&text=${letters}`,
           wait,
         ).then((r) => r.text());
         const file = await fetch(/src: url\((.+?)\)/.exec(css)![1]!, wait);
@@ -171,7 +171,7 @@ function Call({ s, a, color }: { s: Situation; a: Answered; color: Color }) {
                 style={{
                   display: "flex",
                   fontSize: 48,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   lineHeight: 1,
                   color: color(strong(r) ? "accent" : "ink"),
                 }}
@@ -357,7 +357,7 @@ export async function GET(request: Request) {
         flexDirection: "column",
         padding: "36px 48px 28px",
         fontFamily: FONT,
-        fontWeight: 800,
+        fontWeight: 700,
         background: color("bg"),
         color: color("ink"),
       }}

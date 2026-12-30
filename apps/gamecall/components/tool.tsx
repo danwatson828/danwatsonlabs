@@ -81,13 +81,11 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
         aria-label="Answer"
         ref={answer}
         tabIndex={-1}
-        className="min-h-120 scroll-mt-4 pt-6 pb-8 outline-none md:pt-8"
+        className="min-h-120 scroll-mt-4 pt-4 pb-8 outline-none md:pt-6"
       >
         {why.length > 0 ? (
           <>
-            <h2 className="font-display text-verdict font-extrabold text-ink">
-              That can&apos;t happen.
-            </h2>
+            <h2 className="text-verdict font-bold text-ink">That can&apos;t happen.</h2>
             {why.map((w) => (
               <p key={w} className="mt-2">
                 {w}
@@ -107,7 +105,7 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
             />
             {failed === "draws" && (
               <p className="mt-3 font-semibold text-ink">
-                The curves didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to try
+                The ranges didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to try
                 again.
               </p>
             )}

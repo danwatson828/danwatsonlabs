@@ -21,7 +21,6 @@ export * from "./teams";
 export {
   ANSWERS,
   conclude,
-  density,
   jointRanges,
   marginFor,
   points,
@@ -30,5 +29,6 @@ export {
   type Row,
   type Summary,
 } from "./summary";
+export { shapeOf, type Shape } from "./shape";
 export { warningFor, type Warning } from "./warning";
 export { flips, type Flip } from "./flips";

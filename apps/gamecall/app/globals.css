@@ -3,7 +3,7 @@
 
 /* Colors come from theme-gamecall.css. This file sets type and shape. */
 @theme inline {
-  --font-sans: var(--font-franklin), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-plex), "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-sans);
   --color-panel: var(--panel);
   --color-chalk: var(--chalk);
@@ -12,9 +12,9 @@
 @theme {
   --text-score: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
   --text-score--line-height: 1;
-  --text-verdict: clamp(2.125rem, 1.6rem + 2.4vw, 3.375rem);
-  --text-verdict--line-height: 1.04;
-  --text-verdict--letter-spacing: -0.025em;
+  --text-verdict: clamp(1.8125rem, 1.6rem + 0.9vw, 2.25rem);
+  --text-verdict--line-height: 1.08;
+  --text-verdict--letter-spacing: -0.022em;
   --text-section: 1.375rem;
   --text-section--line-height: 1.25;
 
@@ -45,7 +45,7 @@
 @utility segments {
   @apply flex;
   & > button {
-    @apply min-h-11 border border-slot-border px-2 whitespace-nowrap text-ink transition-colors not-first:-ml-px hover:bg-slot;
+    @apply min-h-11 min-w-11 border border-slot-border px-2 whitespace-nowrap text-ink transition-colors not-first:-ml-px hover:bg-slot;
   }
   & > button[aria-pressed="true"] {
     @apply border-ink bg-ink font-semibold text-background;
@@ -55,6 +55,11 @@
 /* A number you type into. It has to look like a box, or nobody tries. */
 @utility type-box {
   @apply h-11 border border-slot-border bg-background text-center font-extrabold text-ink tabular-nums transition-colors hover:border-ink focus:border-accent;
+}
+
+/* A menu drawn as a box, for what a phone folds away. */
+@utility menu-box {
+  @apply h-11 justify-center border border-slot-border font-semibold whitespace-nowrap text-ink no-underline!;
 }
 
 /* A block in a team's color, set by --team. */

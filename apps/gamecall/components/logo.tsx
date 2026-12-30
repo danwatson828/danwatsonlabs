@@ -3,7 +3,7 @@ const CSS = (name: string) => `var(--${name})`;
 /** A 4 whose crossbar drives forward. `size` and `color` are for pictures, which have no CSS. */
 export function Logo({ size, color = CSS }: { size?: number; color?: (token: string) => string }) {
   return (
-    <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className="size-8 shrink-0">
+    <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className="size-6.5 shrink-0">
       <rect width={64} height={64} fill={color("ink")} />
       {/* Same shape as app/icon.svg. The second loop runs the other way, so it cuts the hole. */}
       <path
