@@ -11,6 +11,7 @@ import {
   type Team,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
+import { Nudge } from "./field";
 import { Fold } from "./fold";
 
 export function Choice<T extends string>(p: {
@@ -23,17 +24,17 @@ export function Choice<T extends string>(p: {
     <div
       role="group"
       aria-label={p.label}
-      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b py-2"
     >
       <span>{p.label}</span>
-      <span className="flex rounded-lg bg-slot p-1">
+      <span className="segments">
         {p.options.map(([value, text]) => (
           <button
             key={value}
             type="button"
             aria-pressed={p.value === value}
             onClick={() => p.onChange(value)}
-            className={`h-9 rounded-md px-3 text-sm font-semibold transition active:scale-95 ${p.value === value ? "bg-accent text-accent-foreground" : "text-ink hover:bg-slot-stripe"}`}
+            className="px-4"
           >
             {text}
           </button>
@@ -71,11 +72,14 @@ export function Conditions({
   const step = (by: number) =>
     onChange({ ...s, spread: Math.min(Math.max(spread + by, -30), 30) || 0 });
   return (
-    <section aria-labelledby="conditions" className="space-y-3">
-      <h2 id="conditions" className="font-display text-section font-semibold text-ink">
+    <section
+      aria-labelledby="conditions"
+      className="border-t-3 border-ink pt-3 max-md:border-t max-md:pb-4"
+    >
+      <h2 id="conditions" className="text-section font-extrabold text-ink">
         Game conditions
       </h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="mb-3 text-sm text-muted-foreground">
         {s.neutral
           ? "Neutral site"
           : `${home.stadium}, ${PLACE[can.length > 1 ? "closed" : s.roof]}`}
@@ -108,7 +112,7 @@ export function Conditions({
           onChange={(secondHalfKick) => onChange({ ...s, secondHalfKick })}
         />
       )}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b py-2">
         <span>
           Favorite
           <span className="block text-sm text-muted-foreground">
@@ -126,26 +130,13 @@ export function Conditions({
             )}
           </span>
         </span>
-        <span className="flex items-center gap-1.5">
-          <button
-            type="button"
-            className="nudge"
-            aria-label={`Half a point toward ${label(s, "away")}`}
-            onClick={() => step(-0.5)}
-          >
-            −
-          </button>
-          <span className="min-w-22 text-center font-display text-xl font-semibold text-ink tabular-nums">
-            {spread === 0 ? "Even" : `${label(s, favorite)} by ${Math.abs(spread)}`}
-          </span>
-          <button
-            type="button"
-            className="nudge"
-            aria-label={`Half a point toward ${label(s, "home")}`}
-            onClick={() => step(0.5)}
-          >
-            +
-          </button>
+        <span className="w-52">
+          <Nudge
+            text={spread === 0 ? "Even" : `${label(s, favorite)} by ${Math.abs(spread)}`}
+            less={`Half a point toward ${label(s, "away")}`}
+            more={`Half a point toward ${label(s, "home")}`}
+            onStep={(by) => step(by / 2)}
+          />
         </span>
       </div>
     </section>
@@ -170,7 +161,7 @@ export function Matchup({ value: s }: { value: Situation }) {
     <Fold
       title="Season stats"
       about="Each team's record, scoring, fourth downs and field goals"
-      className="max-md:-mx-1"
+      className=""
     >
       <table className="mt-2 w-full text-left tabular-nums">
         <thead>
@@ -182,10 +173,7 @@ export function Matchup({ value: s }: { value: Situation }) {
                 scope="col"
                 className="w-22 pb-2 pl-2 text-right font-display text-base"
               >
-                <span
-                  style={colors(t.pick)}
-                  className="team-block inline-block rounded-sm px-2 pt-0.5 pb-1.5 font-bold"
-                >
+                <span style={colors(t.pick)} className="team-block inline-block px-2 font-bold">
                   {t.code}
                 </span>
                 <span className="block font-medium text-muted-foreground">{t.pick.year}</span>

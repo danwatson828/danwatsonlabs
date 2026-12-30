@@ -73,66 +73,57 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
         </p>
       )}
       <Scoreboard value={situation} onChange={setSituation} />
-      <div className="mt-2 grid gap-x-8 gap-y-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <Field
-          value={situation}
-          onChange={setSituation}
-          next={!why.length && action && next ? { action, next } : null}
-        />
-        <section
-          aria-label="Answer"
-          ref={answer}
-          tabIndex={-1}
-          className="min-h-120 scroll-mt-4 outline-none rounded-card bg-panel p-4 md:p-6 lg:row-span-3 lg:mt-2"
-        >
-          {why.length > 0 ? (
-            <>
-              <h2 className="font-display text-verdict font-bold text-ink">
-                That can&apos;t happen.
-              </h2>
-              {why.map((w) => (
-                <p key={w} className="mt-2">
-                  {w}
-                </p>
-              ))}
-            </>
-          ) : failed === "main" ? (
-            <p>The model didn&apos;t load. Check your connection and reload the page.</p>
-          ) : shown && action ? (
-            <>
-              <AnswerCard
-                shown={shown}
-                picked={action}
-                onPick={setPicked}
-                onChange={tryFlip}
-                share={<Share situation={situation} />}
-              />
-              {failed === "draws" && (
-                <p className="mt-3 font-semibold text-ink">
-                  The curves didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to
-                  try again.
-                </p>
-              )}
-            </>
-          ) : (
-            <div aria-hidden className="animate-pulse space-y-6">
-              <div className="h-10 w-3/5 rounded-md bg-slot" />
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-24 rounded-md bg-slot" />
-              ))}
-            </div>
-          )}
-        </section>
-        {/* Under the answer on a phone. On a wide screen, beside it and below the controls. */}
-        {!why.length && shown && recorded(shown.situation) && (
-          <div className="lg:order-last">
-            <Similar situation={shown.situation} wait={!ranges && failed !== "draws"} />
+      <Field value={situation} onChange={setSituation} next={why.length ? null : (next ?? null)} />
+      <section
+        aria-label="Answer"
+        ref={answer}
+        tabIndex={-1}
+        className="min-h-120 scroll-mt-4 pt-6 pb-8 outline-none md:pt-8"
+      >
+        {why.length > 0 ? (
+          <>
+            <h2 className="font-display text-verdict font-extrabold text-ink">
+              That can&apos;t happen.
+            </h2>
+            {why.map((w) => (
+              <p key={w} className="mt-2">
+                {w}
+              </p>
+            ))}
+          </>
+        ) : failed === "main" ? (
+          <p>The model didn&apos;t load. Check your connection and reload the page.</p>
+        ) : shown && action ? (
+          <>
+            <AnswerCard
+              shown={shown}
+              picked={action}
+              onPick={setPicked}
+              onChange={tryFlip}
+              share={<Share situation={situation} />}
+            />
+            {failed === "draws" && (
+              <p className="mt-3 font-semibold text-ink">
+                The curves didn&apos;t load, so this doesn&apos;t say how sure it is. Reload to try
+                again.
+              </p>
+            )}
+          </>
+        ) : (
+          <div aria-hidden className="animate-pulse space-y-6">
+            <div className="h-10 w-3/5 rounded-md bg-slot" />
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-24 rounded-md bg-slot" />
+            ))}
           </div>
         )}
-        <div className="grid gap-x-10 gap-y-8 px-1 md:grid-cols-2">
-          <Conditions value={situation} onChange={setSituation} />
-          <Matchup value={situation} />
-        </div>
+      </section>
+      {!why.length && shown && recorded(shown.situation) && (
+        <Similar situation={shown.situation} wait={!ranges && failed !== "draws"} />
+      )}
+      <div className="grid gap-x-10 md:mt-8 md:grid-cols-2">
+        <Conditions value={situation} onChange={setSituation} />
+        <Matchup value={situation} />
       </div>
       <AnswerBar shown={shown} impossible={why.length > 0} answer={answer} />
     </div>

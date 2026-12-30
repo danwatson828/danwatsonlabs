@@ -17,7 +17,7 @@ export function Fold({
   title: string;
   /** What's inside, for someone deciding whether to open it. */
   about: string;
-  /** For wider screens. On a phone it is always a card. */
+  /** For wider screens. On a phone it is always a ruled row. */
   className: string;
   /** Room held for what's still loading, so opening it doesn't move the page twice. */
   bodyClass?: string;
@@ -29,16 +29,16 @@ export function Fold({
   return (
     <section
       aria-label={title}
-      className={`max-md:rounded-card max-md:bg-panel max-md:p-4 ${className}`}
+      className={`border-t border-ink max-md:border-b-0 md:border-t-3 md:pt-3 ${className}`}
     >
-      <h2 className="font-display text-section font-semibold text-ink">
+      <h2 className="text-section font-extrabold text-ink">
         <span className="hidden md:inline">{title}</span>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
-          className="-m-4 flex w-[calc(100%+2rem)] items-center justify-between gap-3 rounded-card p-4 text-left md:hidden"
+          className="flex min-h-16 w-full items-center justify-between gap-3 py-2.5 text-left md:hidden"
         >
           <span>
             {title}
@@ -49,7 +49,7 @@ export function Fold({
           <svg
             aria-hidden
             viewBox="0 0 24 24"
-            className={`size-5 shrink-0 text-accent transition-transform ${open ? "rotate-180" : ""}`}
+            className={`size-5 shrink-0 text-ink transition-transform ${open ? "rotate-180" : ""}`}
             fill="none"
             stroke="currentColor"
             strokeWidth={2.5}
@@ -63,7 +63,7 @@ export function Fold({
       <div
         id={id}
         ref={body}
-        className={`max-md:mt-6 md:block ${bodyClass} ${open ? "" : "hidden"}`}
+        className={`max-md:pb-6 md:block ${bodyClass} ${open ? "" : "hidden"}`}
       >
         {children}
       </div>

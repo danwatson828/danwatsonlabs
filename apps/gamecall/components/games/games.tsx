@@ -167,7 +167,7 @@ export function Badge({ club }: { club: string }) {
   return (
     <span
       style={colors({ code: club, year: league.season })}
-      className="team-block inline-block min-w-12 rounded-sm px-2 pt-0.5 pb-1.5 text-center font-display text-base font-bold"
+      className="team-block inline-block min-w-12 rounded-sm px-2 py-0.5 text-center font-display text-base font-bold"
     >
       {club}
     </span>

@@ -40,11 +40,11 @@ const LIMITS: [string, string][] = [
 
 export function Limits() {
   return (
-    <details className="mt-10 border-t pt-5">
-      <summary className="font-display text-section font-semibold text-ink">
+    <details className="border-t border-ink md:mt-8 md:border-t-3">
+      <summary className="py-4 text-section font-extrabold text-ink">
         What the model gets wrong
       </summary>
-      <ul className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-2">
+      <ul className="mt-1 grid gap-x-10 gap-y-4 md:grid-cols-2">
         {LIMITS.map(([claim, why]) => (
           <li key={claim}>
             <strong className="font-semibold text-ink">{claim}</strong> {why}

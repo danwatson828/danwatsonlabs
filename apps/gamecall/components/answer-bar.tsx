@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { FILL, NAME, percent } from "@/lib/options";
+import { NAME, percent } from "@/lib/options";
 import type { Shown } from "@/lib/use-answer";
 
 /** How much of the answer has to be on screen before the bar gets out of its way, in pixels. */
 const ENOUGH = 160;
 
 /**
- * The answer in brief, along the bottom of a phone or tablet while the full one is off screen, so
+ * The answer in brief, along the bottom of the screen while the full one is out of view, so
  * every control shows what it did. Sticky, so it comes to rest above the footer and never hides it.
  */
 export function AnswerBar({
@@ -35,19 +35,17 @@ export function AnswerBar({
 
   const ready = impossible || shown;
   return (
-    <div
-      className={`sticky bottom-0 z-20 -mx-4 mt-6 lg:hidden ${away && ready ? "" : "invisible"}`}
-    >
+    <div className={`sticky bottom-0 z-20 -mx-4 mt-6 ${away && ready ? "" : "invisible"}`}>
       <button
         type="button"
         onClick={() => {
           answer.current?.focus({ preventScroll: true });
           answer.current?.scrollIntoView({ block: "start" });
         }}
-        className="flex min-h-18 w-full items-center justify-between gap-3 border-t-2 border-accent bg-panel px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-left"
+        className="flex min-h-18 w-full items-center justify-between gap-3 border-t-3 border-ink bg-background px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-left"
       >
         <span className="min-w-0">
-          <span className="block font-display text-xl leading-tight font-bold text-ink">
+          <span className="block text-lg leading-tight font-extrabold text-ink">
             {impossible ? "That can't happen." : shown?.summary.headline}
           </span>
           {impossible ? (
@@ -59,12 +57,7 @@ export function AnswerBar({
               )}
               <span className="flex flex-wrap gap-x-3 text-sm tabular-nums">
                 {shown?.summary.rows.map((r) => (
-                  <span key={r.action} className="flex items-center gap-1 whitespace-nowrap">
-                    <span
-                      aria-hidden
-                      className="size-2 rounded-full"
-                      style={{ background: FILL[r.action] }}
-                    />
+                  <span key={r.action} className="whitespace-nowrap">
                     {NAME[r.action]} <strong className="text-ink">{percent(r.win)}</strong>
                   </span>
                 ))}
@@ -76,7 +69,7 @@ export function AnswerBar({
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className={`size-5 shrink-0 text-accent ${away === "above" ? "rotate-180" : ""}`}
+          className={`size-5 shrink-0 text-ink ${away === "above" ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           strokeWidth={2.5}

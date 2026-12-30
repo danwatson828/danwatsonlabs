@@ -15,7 +15,7 @@ import {
   type Situation,
   type Summary,
 } from "@dwl/gamecall-engine";
-import { FILL, NAME, percent } from "@/lib/options";
+import { NAME, percent } from "@/lib/options";
 import type { Shown } from "@/lib/use-answer";
 
 const signed = (p: number) => {
@@ -50,70 +50,54 @@ function axisFor(rows: Row[]): Axis {
 }
 const along = (v: number, { low, high }: Axis) => ((v - low) / (high - low)) * 100;
 
-/** Every option's 50 refits on one scale, as a hill each. The chosen one stands out. */
-function Hills({ rows, axis, picked }: { rows: Row[]; axis: Axis; picked: Action }) {
+/** Whether the page stands behind this option. Color says so, and only a label earns it. */
+const backed = (row: Row, summary: Summary) =>
+  summary.label !== null && (row === summary.rows[0] || row.tooClose);
+
+/** One option on the scale they all share: its 50 refits as a hill, its 90% range and its chance. */
+function Hill({ row, axis, strong }: { row: Row; axis: Axis; strong: boolean }) {
   const xs = Array.from(
     { length: POINTS },
     (_, i) => axis.low + ((axis.high - axis.low) * i) / (POINTS - 1),
   );
-  const last = (r: Row) => (r.action === picked ? 1 : 0);
+  const fill = strong ? "bg-accent" : "bg-muted-foreground";
   return (
-    <div aria-hidden>
-      <div className="relative h-28 border-b border-slot-border">
+    <span aria-hidden className="relative block h-14 md:h-22">
+      {axis.ticks.map((t) => (
+        <span
+          key={t}
+          className={`absolute inset-y-0 w-px ${Math.abs(t - 0.5) < 1e-6 ? "bg-ink" : "bg-border"}`}
+          style={{ left: `${along(t, axis)}%` }}
+        />
+      ))}
+      {row.wins && (
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className="absolute inset-0 size-full"
+          className={`fade-in absolute inset-x-0 bottom-4 h-9 w-full md:bottom-6 md:h-12 ${strong ? "fill-accent" : "fill-muted-foreground"}`}
         >
-          {axis.ticks.map((t) => (
-            <line
-              key={t}
-              x1={along(t, axis)}
-              x2={along(t, axis)}
-              y1={0}
-              y2={100}
-              stroke="var(--line)"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          {[...rows]
-            .sort((a, b) => last(a) - last(b))
-            .map((row) => {
-              if (!row.wins) return null;
-              const line = density(row.wins, xs, (axis.high - axis.low) / 90, row.margin)
-                .map((h, i) => `${(i / (POINTS - 1)) * 100},${100 - 94 * h}`)
-                .join(" ");
-              return (
-                <g key={row.action} className="fade-in">
-                  <polygon
-                    points={`0,100 ${line} 100,100`}
-                    fill={FILL[row.action]}
-                    fillOpacity={last(row) ? 0.5 : 0.18}
-                  />
-                  <polyline
-                    points={line}
-                    fill="none"
-                    stroke={FILL[row.action]}
-                    strokeWidth={2}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </g>
-              );
-            })}
+          <polygon
+            fillOpacity={0.2}
+            points={`0,100 ${density(row.wins, xs, (axis.high - axis.low) / 90, row.margin)
+              .map((h, i) => `${(i / (POINTS - 1)) * 100},${100 - 100 * h}`)
+              .join(" ")} 100,100`}
+          />
         </svg>
-      </div>
-      <div className="relative mt-1 h-5 text-xs text-muted-foreground tabular-nums">
-        {axis.ticks.map((t) => (
-          <span
-            key={t}
-            className="absolute -translate-x-1/2"
-            style={{ left: `${along(t, axis)}%` }}
-          >
-            {percent(t)}
-          </span>
-        ))}
-      </div>
-    </div>
+      )}
+      {row.winRange && (
+        <span
+          className={`fade-in absolute bottom-3.25 h-1.5 md:bottom-5.25 ${fill}`}
+          style={{
+            left: `${along(row.winRange[0], axis)}%`,
+            right: `${100 - along(row.winRange[1], axis)}%`,
+          }}
+        />
+      )}
+      <span
+        className={`absolute bottom-2 size-4 -translate-x-1/2 rounded-full border-2 border-background md:bottom-4 ${fill}`}
+        style={{ left: `${along(row.win, axis)}%` }}
+      />
+    </span>
   );
 }
 
@@ -159,59 +143,112 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
     .filter((r) => r.chance >= 0.01)
     .sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result));
   return (
-    <div className="mt-5 border-t pt-3">
-      <h3 className="font-semibold text-ink">
+    <div>
+      <h3 className="font-extrabold text-ink">
         If {label(s, s.ball)} {VERB[action]}
       </h3>
-      <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {rows.map((r) => (
           <li key={r.result}>
-            <strong className="font-display text-lg font-semibold text-ink tabular-nums">
+            <strong className="block text-2xl leading-tight font-extrabold text-ink tabular-nums">
               {percent(r.chance)}
-            </strong>{" "}
+            </strong>
             {RESULT[r.result](label(s, s.ball), label(s, other(s.ball)))}
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-2 text-sm text-muted-foreground">
         The field shades where the ball could be next.
       </p>
     </div>
   );
 }
 
-/** How often the bold call has to work, and the nearest changes that put another option ahead. */
+/** How often the bold call has to work, against how often it should. Both are chances out of 100. */
+function Scale({ needs, model }: { needs: number; model: number }) {
+  // Pulled back by as much as it's along, a label never leaves the scale.
+  const place = (p: number) => ({ left: `${p * 100}%`, translate: `-${p * 100}%` });
+  const enough = model >= needs;
+  return (
+    <div
+      aria-hidden
+      className="mt-2 flex items-center gap-2 text-[0.8125rem] text-muted-foreground tabular-nums"
+    >
+      0%
+      <div className="grow">
+        <div className="relative h-5 font-semibold whitespace-nowrap text-ink">
+          <span className="absolute" style={place(needs)}>
+            {percent(needs)} needed
+          </span>
+        </div>
+        <div className="relative h-6 border-b-2 border-ink">
+          {Array.from({ length: 21 }, (_, i) => (
+            <span
+              key={i}
+              className={`absolute bottom-0 w-px bg-slot-border ${i % 10 ? "h-1.5" : "h-3"}`}
+              style={{ left: `${i * 5}%` }}
+            />
+          ))}
+          <span
+            className={`absolute bottom-0 h-3 opacity-30 ${enough ? "bg-accent" : "bg-muted-foreground"}`}
+            style={{
+              left: `${Math.min(needs, model) * 100}%`,
+              right: `${100 - Math.max(needs, model) * 100}%`,
+            }}
+          />
+          <span
+            className="absolute inset-y-0 w-0.75 -translate-x-1/2 bg-ink"
+            style={{ left: `${needs * 100}%` }}
+          />
+          <span
+            className={`absolute top-2 -bottom-1.5 w-1 -translate-x-1/2 ${enough ? "bg-accent" : "bg-muted-foreground"}`}
+            style={{ left: `${model * 100}%` }}
+          />
+        </div>
+        <div
+          className={`relative mt-1.5 h-5 font-semibold whitespace-nowrap ${enough ? "text-accent" : "text-ink"}`}
+        >
+          <span className="absolute" style={place(model)}>
+            {percent(model)} expected
+          </span>
+        </div>
+      </div>
+      100%
+    </div>
+  );
+}
+
+/**
+ * How often the bold call has to work, and the nearest changes that put another option ahead. A
+ * warning hides both: they'd rest on the numbers it says not to trust.
+ */
 function Tipping({ shown, onChange }: { shown: Shown; onChange: (s: Situation) => void }) {
   const { breakEven, flips, stale, summary, warning } = shown;
   if (warning || !summary.rows[0]!.gapRange) return null;
   const list = flips ?? [];
   if (!breakEven && !flips) return null;
   return (
-    <div className="mt-5 border-t pt-3">
-      <h3 className="font-semibold text-ink">
+    <div>
+      <h3 className="font-extrabold text-ink">
         {flips ? "What would flip it?" : "How often it has to work"}
       </h3>
+      {breakEven && breakEven.needs > 0 && breakEven.needs < 1 && <Scale {...breakEven} />}
       {breakEven && <p className="mt-1">{needs(breakEven)}</p>}
       {list.length > 0 && (
         <>
-          <ul className={`mt-2 grid gap-1 transition-opacity ${stale ? "opacity-50" : ""}`}>
+          <ul className={`mt-2 border-t transition-opacity ${stale ? "opacity-50" : ""}`}>
             {list.map((f) => (
-              <li key={f.change}>
+              <li key={f.change} className="border-b">
                 <button
                   type="button"
                   disabled={stale}
                   onClick={() => onChange(f.situation)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md bg-slot/50 px-3 text-left transition-colors hover:bg-slot"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-ink transition-colors hover:bg-slot"
                 >
-                  <span className="font-display text-lg font-semibold text-ink">{f.change}</span>
-                  <span className="flex items-center gap-2 text-sm whitespace-nowrap">
-                    <span
-                      aria-hidden
-                      className="size-2.5 rounded-full"
-                      style={{ background: FILL[f.action] }}
-                    />
-                    {NAME[f.action]}
+                  <span className="font-semibold underline decoration-slot-border underline-offset-4">
+                    {f.change}
                   </span>
+                  <span className="text-sm whitespace-nowrap">{NAME[f.action]}</span>
                 </button>
               </li>
             ))}
@@ -235,14 +272,24 @@ function needs({ action, versus, model, needs: bar }: BreakEven) {
   return `${it} has to work ${percent(bar)} of the time to match the ${rival}. The model expects ${percent(model)}.`;
 }
 
-function standing(row: Row, summary: Summary) {
-  if (!row.gapRange) return null;
-  if (row.tooClose) return summary.rows.length > 2 ? "Too close" : null;
-  // Run or pass isn't a recommendation, so neither is called best.
-  if (row.usual !== null && row === summary.rows[0]) return null;
-  // The two percentages already show the gap. The exact one is under "Exact numbers".
-  return row === summary.rows[0] ? "Best" : null;
+/** How an option stands against the best one. Nothing without a label: the numbers aren't up to it. */
+function Standing({ row, summary }: { row: Row; summary: Summary }) {
+  if (!summary.label) return null;
+  if (row.tooClose) return <span className="font-semibold text-ink">Too close</span>;
+  const best = row === summary.rows[0];
+  return (
+    <>
+      <span className="md:hidden">{best ? "Best" : ""}</span>
+      <span className="max-md:hidden">
+        <strong className="block font-extrabold text-ink">{signed(row.gap)} points</strong>
+        {best ? "over" : "against"} {NAME[row.versus].toLowerCase()}
+      </span>
+    </>
+  );
 }
+
+const ROW =
+  "grid grid-cols-[1fr_auto] gap-x-3 md:grid-cols-[14rem_1fr_6rem_8rem] md:items-center md:gap-x-5";
 
 export function AnswerCard({
   shown,
@@ -263,99 +310,128 @@ export function AnswerCard({
   const chosen = next[picked];
   return (
     <>
-      <h2 className="font-display text-verdict font-bold text-balance text-ink">
+      <h2 className="max-w-4xl text-verdict font-extrabold text-balance text-ink">
         {summary.headline}
       </h2>
-      <p className="mt-2 text-pretty">{summary.detail}</p>
+      <p className="mt-2 text-lg text-pretty text-ink md:text-xl">{summary.detail}</p>
       {warning && (
-        <div role="note" className="mt-4 rounded-md bg-low-soft px-3 py-2">
+        <div role="note" className="mt-4 max-w-3xl border-2 border-low px-3.5">
           <details>
-            <summary className="font-semibold text-low">
+            <summary className="py-2.5 font-extrabold text-low">
               {warning.title}. Don&apos;t rely on this one.
             </summary>
             {warning.reasons.map((r) => (
-              <p key={r} className="mt-2 text-sm">
+              <p key={r} className="pb-3 text-sm">
                 {r}
               </p>
             ))}
           </details>
         </div>
       )}
-      <div
-        role="group"
-        aria-label="Chance to win with each option"
-        className="-mx-2 mt-4 grid gap-1"
-      >
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 border-t border-ink pt-2.5">
+        <div className="pb-1">
+          <h3 className="font-extrabold text-ink">
+            {label(situation, situation.ball)}&apos;s chance to win with each option
+          </h3>
+          {summary.rows[0]!.wins && (
+            <p className="text-sm text-muted-foreground">
+              Hills far apart make an easy call. Hills on top of each other are usually a close
+              call.
+            </p>
+          )}
+        </div>
+        {share}
+      </div>
+      <div role="group" aria-label="Chance to win with each option" className="mt-1">
         {choices(situation.moment).map((action) => {
           const row = summary.rows.find((r) => r.action === action);
           // On fourth down a kick that's too long is worth saying. Earlier, nobody would ask.
           if (!row)
             return situation.moment !== 4 ? null : (
-              <p key={action} className="px-2 py-2 text-sm text-muted-foreground">
-                <span className="font-display text-xl font-semibold">{NAME[action]}</span>{" "}
-                <span className="ml-1">
-                  Too far: {kick} yards. The model stops at {LONGEST_KICK}.
-                </span>
+              <p key={action} className="border-b px-2 py-3 text-sm text-muted-foreground">
+                <span className="mr-2 text-lg font-extrabold">{NAME[action]}</span>
+                Too far: {kick} yards. The model stops at {LONGEST_KICK}.
               </p>
             );
+          const strong = backed(row, summary);
           return (
             <button
               key={action}
               type="button"
               aria-pressed={picked === action}
               onClick={() => onPick(action)}
-              className={`block w-full rounded-lg px-2 py-2.5 text-left transition-colors ${picked === action ? "bg-slot" : "hover:bg-slot/50"}`}
+              className={`${ROW} w-full border-b text-left transition-colors max-md:pt-2.5 md:px-2 ${picked === action ? "bg-panel" : "hover:bg-panel"}`}
             >
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="flex items-center gap-2 font-display text-xl font-semibold whitespace-nowrap text-ink">
-                  <span
-                    aria-hidden
-                    className="size-3 rounded-full"
-                    style={{ background: FILL[action] }}
-                  />
+              <span className="max-md:pl-2">
+                <span className="block text-lg leading-tight font-extrabold text-ink md:text-xl">
                   {NAME[action]}
                 </span>
-                <span className="text-sm whitespace-nowrap">
-                  <span className="mr-2 text-muted-foreground">{standing(row, summary)}</span>
-                  <strong className="font-display text-3xl leading-none font-bold text-ink tabular-nums">
-                    {percent(row.win)}
-                  </strong>{" "}
-                  to win
+                <span className="block text-sm text-pretty text-muted-foreground">
+                  {success(row, kick)}
                 </span>
               </span>
-              <span className="block text-sm text-muted-foreground">{success(row, kick)}</span>
+              <span className="text-right max-md:pr-2 md:order-3">
+                <span className="mr-2 text-sm text-muted-foreground md:hidden">
+                  <Standing row={row} summary={summary} />
+                </span>
+                <strong
+                  className={`text-3xl leading-none font-extrabold tabular-nums md:text-4xl ${strong ? "text-accent" : "text-ink"}`}
+                >
+                  {percent(row.win)}
+                </strong>
+                <span className="block text-sm text-muted-foreground tabular-nums">
+                  {row.winRange ? spread(row.winRange, percent) : "to win"}
+                </span>
+              </span>
+              <span className="max-md:col-span-2 md:order-2">
+                <Hill row={row} axis={axis} strong={strong} />
+              </span>
+              <span className="text-right text-sm text-muted-foreground tabular-nums max-md:hidden md:order-4">
+                <Standing row={row} summary={summary} />
+              </span>
             </button>
           );
         })}
+        <div aria-hidden className={`${ROW} mt-1 md:px-2`}>
+          <span className="relative block h-5 text-[0.8125rem] text-muted-foreground tabular-nums max-md:col-span-2 md:col-start-2">
+            {axis.ticks.map((t) => (
+              <span
+                key={t}
+                className="absolute -translate-x-1/2"
+                style={{ left: `${along(t, axis)}%` }}
+              >
+                {percent(t)}
+              </span>
+            ))}
+          </span>
+        </div>
       </div>
-      {share}
       {summary.rows.some((r) => r.usual !== null) && (
         <p className="mt-3 text-sm text-muted-foreground">
           This is how each call has worked out on average, not advice. Coaches pick plays to fit the
           defense in front of them, and the data doesn&apos;t show it.
         </p>
       )}
-      <Tipping shown={shown} onChange={onChange} />
-      {chosen && <Endings action={picked} next={chosen} s={situation} />}
-      {summary.rows[0]!.wins && (
-        <div className="mt-5 border-t pt-3">
-          <h3 className="font-semibold text-ink">How sure is the model?</h3>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">
-            Hills far apart make an easy call. Hills on top of each other are usually a close call.
-          </p>
-          <Hills rows={summary.rows} axis={axis} picked={picked} />
-          <p className="mt-3 text-sm text-muted-foreground">
-            We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
-            mistakes all 50 share. Each hill shows where that option&apos;s chance to win landed.
-          </p>
-          <Link
-            href="/model"
-            className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4 hover:text-ink"
-          >
-            See how it did on real games
-          </Link>
-        </div>
-      )}
+      <div className="mt-4 grid gap-x-10 gap-y-7 border-t pt-4 md:auto-cols-fr md:grid-flow-col">
+        <Tipping shown={shown} onChange={onChange} />
+        {chosen && <Endings action={picked} next={chosen} s={situation} />}
+        {summary.rows[0]!.wins && (
+          <div className="max-w-xl">
+            <h3 className="font-extrabold text-ink">How sure is the model?</h3>
+            <p className="mt-1 text-sm">
+              We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
+              mistakes all 50 share. Each hill shows where that option&apos;s chance to win landed.
+              The bar under it is the 90% range.
+            </p>
+            <Link
+              href="/model"
+              className="flex min-h-11 w-fit items-center font-semibold text-accent underline underline-offset-4"
+            >
+              See how it did on real games
+            </Link>
+          </div>
+        )}
+      </div>
       {summary.rows[0]!.gapRange && <Numbers summary={summary} />}
     </>
   );
@@ -364,9 +440,9 @@ export function AnswerCard({
 function Numbers({ summary }: { summary: Summary }) {
   const versions = summary.rows[0]!.wins!.length;
   return (
-    <details className="mt-5 border-t pt-3">
-      <summary className="font-semibold text-ink">Exact numbers</summary>
-      <table className="mt-3 w-full text-left text-sm tabular-nums">
+    <details className="mt-4 border-t">
+      <summary className="py-2.5 font-extrabold text-ink">Exact numbers</summary>
+      <table className="w-full max-w-3xl text-left text-sm tabular-nums">
         <thead className="text-muted-foreground">
           <tr>
             <th className="py-1 font-medium">Option</th>
@@ -392,14 +468,14 @@ function Numbers({ summary }: { summary: Summary }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-3 text-sm text-muted-foreground">
+      <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
         The gray ranges are 90% ranges from {versions} versions of the model, each fitted to a
         reshuffled set of games, plus room for mistakes they all share. Options are compared inside
         each version, so two hills can overlap and still have a winner. A gap under 0.5 points, or a
         range that reaches zero, counts as too close.
       </p>
       {summary.label && (
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
           Came out best: {summary.rows.map((r) => `${NAME[r.action]} in ${r.best}`).join(", ")} of{" "}
           {versions}. The versions share mistakes, so even an option that always wins can be a close
           call.

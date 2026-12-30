@@ -24,13 +24,13 @@ import { situation as spotOf } from "@/lib/coach-text";
 import { clearText, whenText } from "@/lib/games";
 import { league } from "@/lib/league";
 import { readLink } from "@/lib/link";
-import { NAME, percent, TOKEN } from "@/lib/options";
+import { NAME, percent } from "@/lib/options";
 import { tokens } from "@/lib/theme";
 import { team as teamFile, trends } from "@/lib/trend-files";
 import { leagueSummary } from "@/lib/trends";
 
 type Color = ReturnType<typeof tokens>;
-const FONT = "Barlow Condensed";
+const FONT = "Libre Franklin";
 const NOTICE = "Model estimates. Unofficial: not affiliated with the NFL or its teams.";
 
 /** The card renderer lays a fragment out as a row, so stacked parts need a real element. */
@@ -42,9 +42,9 @@ async function fonts(text: string) {
     const letters = encodeURIComponent([...new Set(text)].sort().join(""));
     const wait = { signal: AbortSignal.timeout(3000) };
     return await Promise.all(
-      ([600, 700] as const).map(async (weight) => {
+      ([600, 800] as const).map(async (weight) => {
         const css = await fetch(
-          `https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@${weight}&text=${letters}`,
+          `https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@${weight}&text=${letters}`,
           wait,
         ).then((r) => r.text());
         const file = await fetch(/src: url\((.+?)\)/.exec(css)![1]!, wait);
@@ -67,19 +67,18 @@ function Team(p: { pick: TeamSeason; score: number; tag?: string; color: Color }
         alignItems: "center",
         justifyContent: "space-between",
         width: 540,
-        padding: "6px 28px 12px",
+        padding: "10px 28px",
         color: p.color("chalk"),
         background: paint.color,
-        borderBottom: `10px solid ${paint.trim}`,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", fontSize: 64, lineHeight: 1 }}>{code}</div>
-        <div style={{ display: "flex", fontSize: 30, fontWeight: 600 }}>
+        <div style={{ display: "flex", fontSize: 54, lineHeight: 1.1 }}>{code}</div>
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 600 }}>
           {[year === league.season ? "" : year, p.tag].filter(Boolean).join(" · ") || " "}
         </div>
       </div>
-      <div style={{ display: "flex", fontSize: 104, lineHeight: 1 }}>{p.score}</div>
+      <div style={{ display: "flex", fontSize: 84, lineHeight: 1 }}>{p.score}</div>
     </div>
   );
 }
@@ -96,6 +95,9 @@ function Call({ s, a, color }: { s: Situation; a: Answered; color: Color }) {
       color={color}
     />
   );
+  /** Blue means the label stands behind it, as on the page. */
+  const strong = (r: (typeof said.rows)[number]) =>
+    said.label !== null && (r === said.rows[0] || r.tooClose);
   const down = downText(s);
   const spot = onDowns(s.moment) ? ` at ${s.yardsToGoal === 50 ? "" : "the "}${spotText(s)}` : "";
   const chip =
@@ -120,7 +122,7 @@ function Call({ s, a, color }: { s: Situation; a: Answered; color: Color }) {
           justifyContent: "space-between",
           alignItems: "center",
           marginTop: 16,
-          fontSize: 36,
+          fontSize: 27,
           fontWeight: 600,
           color: color("body"),
         }}
@@ -128,17 +130,16 @@ function Call({ s, a, color }: { s: Situation; a: Answered; color: Color }) {
         <div style={{ display: "flex" }}>
           {`${down[0]!.toUpperCase()}${down.slice(1)}${spot}, ${[timeText(s), stageText(s)].filter(Boolean).join(", ")}`}
         </div>
-        <div style={{ display: "flex", padding: "2px 18px 5px", borderRadius: 10, ...chip }}>
-          {labelText(a)}
-        </div>
+        <div style={{ display: "flex", padding: "4px 16px", ...chip }}>{labelText(a)}</div>
       </div>
       <div
         style={{
           display: "flex",
           flex: 1,
           alignItems: "center",
-          fontSize: said.headline.length > 46 ? 54 : 70,
-          lineHeight: 1,
+          fontSize: said.headline.length > 46 ? 46 : 60,
+          lineHeight: 1.08,
+          letterSpacing: "-0.02em",
         }}
       >
         {said.headline}
@@ -152,15 +153,31 @@ function Call({ s, a, color }: { s: Situation; a: Answered; color: Color }) {
               flex: 1,
               alignItems: "center",
               justifyContent: "space-between",
-              padding: "6px 20px 10px",
-              borderRadius: 12,
-              background: color("slot"),
-              borderLeft: `12px solid ${color(TOKEN[r.action])}`,
+              padding: "12px 0 6px",
+              borderTop: `6px solid ${color(strong(r) ? "accent" : "slot-border")}`,
             }}
           >
-            <div style={{ display: "flex", fontSize: 36, fontWeight: 600 }}>{NAME[r.action]}</div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 28 }}>
-              <div style={{ display: "flex", fontSize: 56, lineHeight: 1 }}>{percent(r.win)}</div>
+            <div style={{ display: "flex", fontSize: 27, fontWeight: 600 }}>{NAME[r.action]}</div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                gap: 8,
+                fontSize: 21,
+                fontWeight: 600,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 48,
+                  fontWeight: 800,
+                  lineHeight: 1,
+                  color: color(strong(r) ? "accent" : "ink"),
+                }}
+              >
+                {percent(r.win)}
+              </div>
               to win
             </div>
           </div>
@@ -178,16 +195,33 @@ function Words({
 }: Record<"title" | "small" | "text", string> & { color: Color }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
-      <div style={{ display: "flex", fontSize: 100, lineHeight: 1 }}>{title}</div>
-      <div style={{ display: "flex", fontSize: 38, fontWeight: 600, color: color("muted-text") }}>
+      <div
+        style={{
+          display: "flex",
+          fontSize: title.length > 20 ? 68 : 80,
+          lineHeight: 1.05,
+          letterSpacing: "-0.02em",
+        }}
+      >
+        {title}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          marginTop: 10,
+          fontSize: 30,
+          fontWeight: 600,
+          color: color("muted-text"),
+        }}
+      >
         {small}
       </div>
       <div
         style={{
           display: "flex",
           marginTop: 26,
-          fontSize: 44,
-          lineHeight: 1.2,
+          fontSize: 34,
+          lineHeight: 1.3,
           fontWeight: 600,
           color: color("body"),
         }}
@@ -204,7 +238,7 @@ function Top({ query, color }: { query: URLSearchParams; color: Color }) {
   const top = picked(callList(pick.list), pick).slice(0, 3);
   return (
     <div style={COLUMN}>
-      <div style={{ display: "flex", marginTop: 26, fontSize: 68, lineHeight: 1 }}>
+      <div style={{ display: "flex", marginTop: 26, fontSize: 46, lineHeight: 1.1 }}>
         {title(pick)}
       </div>
       <div style={{ ...COLUMN, justifyContent: "space-around" }}>
@@ -213,8 +247,8 @@ function Top({ query, color }: { query: URLSearchParams; color: Color }) {
             <div
               style={{
                 display: "flex",
-                width: 150,
-                fontSize: 72,
+                width: 165,
+                fontSize: 54,
                 lineHeight: 1,
                 color: color(pick.list === "smart" ? "accent" : "low"),
               }}
@@ -222,20 +256,20 @@ function Top({ query, color }: { query: URLSearchParams; color: Color }) {
               {`${pick.list === "smart" ? "+" : "−"}${c.gap.toFixed(1)}`}
             </div>
             <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-              <div style={{ display: "flex", fontSize: 40, lineHeight: 1.1 }}>
+              <div style={{ display: "flex", fontSize: 31, lineHeight: 1.2 }}>
                 {`${c.team} ${CHOSE[c.choice]}, ${c.season} ${c.home || c.neutral ? "vs" : "at"} ${c.opponent}`}
               </div>
-              <div style={{ display: "flex", fontSize: 31, fontWeight: 600, color: color("body") }}>
+              <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: color("body") }}>
                 {spotOf(c)}
               </div>
             </div>
           </div>
         ))}
         {top.length === 0 && (
-          <div style={{ display: "flex", fontSize: 44 }}>No clear call of 3 points or more.</div>
+          <div style={{ display: "flex", fontSize: 34 }}>No clear call of 3 points or more.</div>
         )}
       </div>
-      <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: color("muted-text") }}>
+      <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: color("muted-text") }}>
         Points of win probability against the best other option
       </div>
     </div>
@@ -323,12 +357,12 @@ export async function GET(request: Request) {
         flexDirection: "column",
         padding: "36px 48px 28px",
         fontFamily: FONT,
-        fontWeight: 700,
+        fontWeight: 800,
         background: color("bg"),
         color: color("ink"),
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 50, lineHeight: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40, lineHeight: 1 }}>
         <Logo size={56} color={color} />
         Fourth Down
       </div>
@@ -337,7 +371,7 @@ export async function GET(request: Request) {
         style={{
           display: "flex",
           marginTop: 16,
-          fontSize: 25,
+          fontSize: 20,
           fontWeight: 600,
           color: color("muted-text"),
         }}

@@ -1,38 +1,27 @@
 /*
- * Fourth Down theme for apps/gamecall: a night game. Deep green-black stands, lit turf, and one
- * accent, the yellow of a TV first-down line. Raw values live here and in globals.css only (team
- * colors are data: data/nfl/gamecall/teams.json). Applied with <html data-theme="gamecall">.
+ * Fourth Down theme for apps/gamecall: a newspaper's data page. White paper, black ink, thin rules
+ * and one blue, which marks what the model stands behind. Raw values live here and in globals.css
+ * only (team colors are data: data/nfl/gamecall/teams.json). Applied with <html data-theme="gamecall">.
  *
- * Contrast on --panel (#13201b): ink 15.6:1, body 11:1, muted 7.4:1, accent 11.6:1, low 8:1.
- * --option-* mark the three choices. Checked for color blindness as a set on --panel; they are
- * fills and lines beside words, never text.
+ * Contrast on --bg / --slot: ink 18.7 / 15.9, body 12.6 / 10.7, muted 7 / 5.9, subtle 6.4 / 5.4,
+ * accent 7.2 / 6.1, low 6.6 / 5.6. White on a team color is at least 4.8. --slot-border is 4.5 on --bg, so a control's edge passes 3:1.
  */
 [data-theme="gamecall"] {
-  color-scheme: dark;
-  --bg: #0b1310;
-  --panel: #13201b;
-  --line: #283c33;
-  --ink: #f3f7f2;
-  --body: #c9d5cd;
-  --muted-text: #a3b5ab;
-  --subtle: #94a89d;
-  --slot: #1c2d26;
-  --slot-stripe: #21352d;
-  --slot-border: #4d665a;
-  --accent: #ffd23f;
-  --accent-text: #1a1503;
-  --accent-soft: #2f2b12;
-  --low: #ff9b6b;
-  --low-soft: #33211a;
-  --glow: #1d3a2c;
-  --turf: #2f7d47;
-  --turf-dark: #28703e;
-  --turf-edge: #1c5230;
-  --chalk: #f4f8f1;
-  --scrimmage: #62b0ff;
-  --ball: #96552b;
-  --ball-dark: #6a3818;
-  --option-go: #c98500;
-  --option-kick: #3987e5;
-  --option-punt: #d55181;
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f7f7f7;
+  --line: #d6d6d6;
+  --ink: #121212;
+  --body: #333333;
+  --muted-text: #595959;
+  --subtle: #5f5f5f;
+  --slot: #ececec;
+  --slot-stripe: #e0e0e0;
+  --slot-border: #767676;
+  --accent: #0a56a8;
+  --accent-text: #ffffff;
+  --accent-soft: #e8f0f9;
+  --low: #a33a00;
+  --low-soft: #fbece4;
+  --chalk: #ffffff;
 }
