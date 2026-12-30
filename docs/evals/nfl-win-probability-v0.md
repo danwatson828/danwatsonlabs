@@ -17,7 +17,7 @@ The chance of winning from any state a fourth down or a try can lead to: first d
 
 **This was a second look at the same seasons.** The improved model was chosen only on seasons before 2024, then scored once. Nothing was tuned afterward. 2026 is the clean test once it ends.
 
-**Two changes came after both looks.** [The trees were smoothed late](#the-first-down-model-no-longer-jumps-late-but-some-answers-still-do), and a rule was added for [running out the clock](#running-out-the-clock). The rule was chosen on seasons before 2024, and 2024–25 was **not** scored again, so the 2024–25 numbers on this page are from just before it. It only touches leads in the last three minutes.
+**Two changes came after both looks.** [The trees were smoothed late](#late-answers-no-longer-jump-as-much), and a rule was added for [running out the clock](#running-out-the-clock). The rule was chosen on seasons before 2024, and 2024–25 was **not** scored again, so the 2024–25 numbers on this page are from just before it. It only touches leads in the last three minutes.
 
 ## What was built
 
@@ -122,7 +122,7 @@ Trailing team's chance, down 2, leader at its own 22 without timeouts, even team
 
 **What it doesn't fix.** At 48 to 60 seconds against three timeouts, the trailing team really can get the ball back, and it still gets about 20%. That is probably high, since leaders in that spot often get the first down, but there are too few games to prove a lower number.
 
-## The first-down model no longer jumps late, but some answers still do
+## Late answers no longer jump as much
 
 Added 2026-12-29 and revised the next day, after two answers looked wrong: going for it at your own 10 in the first quarter, and going for it when tied in field goal range with a minute left.
 
@@ -141,28 +141,50 @@ Added 2026-12-29 and revised the next day, after two answers looked wrong: going
 
 The last row is slightly worse, on few plays.
 
-### What still jumps
+### Real play lengths, 2026-12-30
 
-**When a team trails, the value of its best option can still move by several points in one second.** Fourth downs, even teams, opponent has two timeouts, from 5:00 to 0:31:
+**The flaw.** The clock could still move an answer by up to 9.5 points in one second. Every failed try took exactly 6 seconds. So from 2:06 the leader got the ball at 2:00 and could kneel the game away, and from 2:07 it got the ball at 2:01, with the two-minute warning as a free stop for the other team.
 
-| Situation                                        | Biggest move, before | After | Where        |
-| ------------------------------------------------ | -------------------: | ----: | ------------ |
-| Down 1, 1 to go at the opponent 8, no timeouts   |                      |   9.5 | 2:07 to 2:06 |
-| Down 1, 1 to go at the opponent 20, no timeouts  |                  8.0 |   8.0 | 2:07 to 2:06 |
-| Down 1, 2 to go at the opponent 42, no timeouts  |                  7.0 |   7.0 | 2:07 to 2:06 |
-| Down 1, 2 to go at the opponent 42, two timeouts |                  3.7 |   3.7 | 1:11 to 1:10 |
-| Down 3, 3 to go at the opponent 35, no timeouts  |                  2.7 |   3.0 | 2:07 to 2:06 |
+**The fix.** Between 3:20 and 0:16 left in a half, a play that stops the clock takes every length real ones have taken, by how often. That covers failed tries, touchdowns, field goals and punts. Failed tries mostly take 3 to 10 seconds. A leader's first downs, which run 40 seconds or more off the clock, are now timed to the second where most of them fall. In the last 15 seconds teams pick a play to fit the clock, so those keep the usual length.
 
-The first row is the largest found in 336 situations. It wasn't measured before the change. The biggest move when tied was 1.5.
+The chance of winning by going for it, down 1 with no timeouts, opponent with two:
 
-**The cause is the clock rules, not the trees.** A failed try takes 6 seconds, so from 2:06 the leader gets the ball at 2:00 and can kneel the game away: 100%. From 2:07 it gets the ball at 2:01, where the two-minute warning gives the trailing team a free stop. Up 1 at its own 20, the model gives the leader only 73.6% there.
+| Clock | 4th and 1 at the 8, before | After | 4th and 2 at the 42, before | After |
+| ----: | -------------------------: | ----: | --------------------------: | ----: |
+|  2:08 |                       66.4 |  63.9 |                        48.0 |  46.7 |
+|  2:07 |                       66.4 |  62.5 |                        47.8 |  45.7 |
+|  2:06 |                       54.9 |  60.4 |                        40.9 |  44.3 |
+|  2:05 |                       54.9 |  57.7 |                        40.9 |  42.6 |
+|  2:02 |                       55.0 |  55.0 |                        40.9 |  40.9 |
 
-**Most of that is an artifact.** Two things are mixed together:
+Largest one-second move, 2:30 to 0:51, even teams, 63 situations a row:
 
-- **Real:** the leader does lose something by getting the ball just before the warning. Teams up 1 to 3 with 2:01 to 2:45 left, against a team without timeouts, won 95.3% of 64 games. So the true step is nearer 5 points than 26, and the jump in the trailing team's best option nearer 1 or 2 than 8.
-- **Not real:** the model is too kind to the trailing team in that spot, giving those leaders 91.5% on average and far less up only 1. And every failed try is timed at exactly 6 seconds, when real ones vary by about 3 either way, which would spread the step over several seconds.
+| Lead   | Best option, before | After | Punt alone, before | After |
+| ------ | ------------------: | ----: | -----------------: | ----: |
+| Tied   |                 1.0 |   1.0 |                0.2 |   0.2 |
+| Up 1   |                 3.6 |   0.9 |                0.5 |   0.4 |
+| Down 1 |                 9.5 |   3.9 |               27.2 |   5.4 |
+| Down 2 |                 9.1 |   4.9 |               18.7 |   3.7 |
+| Down 3 |                 5.9 |   4.5 |               11.9 |   2.4 |
+| Down 7 |                 2.2 |   2.2 |                2.1 |   0.4 |
 
-**A fix was tried and not kept.** It gave a leader in that spot a 45% chance of a first down that ends the game, as leaders have had. Calibration there improved from 2.04 to 0.17, but the change in log loss was −3.3 (−13.5 to +11.3) on 121 plays. That can't be told apart from no gain or a loss. So trust the exact second around 2:06 less than anything else on the page. It already gives no verdict in a one-score game from 2:00 down, but it still does at 2:06.
+A team up 1 also moved 6.0 points at 2:45, outside those clocks. That is now 0.8.
+
+**What still jumps.** The largest is 4.9 points, from 2:01 to 2:00, down 2 on 4th and 1 at the opponent 8. It has another cause: a trailing team's conversion rate switches to its "must score" version at exactly 2:00. In the last 16 seconds answers still move by up to 17 points, as before, because one second decides whether there's another play.
+
+**It fixes the jumps, not the accuracy.** Fourth downs in the last 5 minutes of one-score games, each valued by models that never saw the game, under the option the coach chose. Log loss times 1,000, negative is better.
+
+| Plays                               | Fourth downs | Difference from before | Calibration, before | After |
+| ----------------------------------- | -----------: | ---------------------- | ------------------: | ----: |
+| 2010–23                             |        3,481 | +0.04 (0.00 to +0.08)  |                2.34 |  2.27 |
+| 1999–2023                           |        5,959 | +0.03 (0.00 to +0.06)  |                1.94 |  1.96 |
+| 2:20 left or less                   |        3,499 | +0.06 (+0.01 to +0.11) |                2.41 |  2.53 |
+| 2:20 to 2:01                        |          340 | −0.08 (−0.34 to +0.13) |                7.95 |  7.92 |
+| 2:20 to 2:01, trailing, went for it |          122 | −0.21 (−0.73 to +0.27) |                9.88 |  9.45 |
+
+- **It's about a hundredth of a percent worse overall,** on a loss of 431. It ships because it removes a fault at almost no cost, not because it's more accurate.
+- **The last-15-seconds rule came from these results.** Spreading lengths there too cost +0.18 (+0.06 to +0.31) on 2010–23. The worst case was a leader running around to kill the final 6 seconds. The lengths were chosen on 1999–2023, and nothing was scored on 2024–25.
+- **Still too kind to the trailing team.** Up 1 at its own 20 with 2:01 left, a leader gets only 73.6%. Teams up 1 to 3 around there won 95.3% of 64 games. Giving the leader a 45% chance of a first down that ends the game improved calibration from 2.04 to 0.17, but the change in log loss was −3.3 (−13.5 to +11.3) on 121 plays, so it can't be told apart from no gain. That's why the page gives no verdict and shows a warning from 2:15 down in a one-score game. It used to start at 2:00.
 
 ### What else was tried
 
@@ -283,7 +305,7 @@ Tests: `pipelines/tests/test_nfl_win_probability.py`.
 - **Kickoffs after a safety** pool every season, about 16 a year.
 - **A trailing team with the ball and under 10 seconds left gets too much.** Down 1 to 3 with 50 or more yards to go and no timeouts, it's given 7.2%. In 2010–23 such teams won 2.0% of 49.
 - **A leader facing three timeouts with 48 to 60 seconds left** [is probably still undervalued](#running-out-the-clock).
-- **A trailing team's best option can still jump by up to 9.5 points in one second** near 2:06. [Most of that isn't real](#what-still-jumps).
+- **One second can still move an answer by up to 4.9 points** at 2:00, and by more in the last 16 seconds. [Why](#real-play-lengths-2026-12-30).
 - Kneeling out a lead counts as a certain win. One team in 2022 scored instead of kneeling and lost.
 
 ## Run it

@@ -217,7 +217,7 @@ Take a team that leads by 2 and has the ball at its own 22. The accepted model s
 
 It makes punting look too good for a trailing team in the last minute. Example: down 2, own 35, 4th and 16, 48 seconds left. We prefer a punt by 3.9 points; `nfl4th` prefers going by 6.5, which is surely right. That model was out of scope here, so nothing was changed.
 
-**Since then,** a [clock rule](nfl-win-probability-v0.md#running-out-the-clock) fixed most of this. On that play the punt's edge fell from 4.5 points to 1.6 with the committed models, so it still leans the wrong way. Before 2024, punting came out best for 11 of 265 similar fourth downs (behind by 1 to 3, own half, last 2:00), down from 17. The comparison with `nfl4th` above is from before the rule.
+**Since then,** a [clock rule](nfl-win-probability-v0.md#running-out-the-clock) fixed most of this. On that play the punt's edge fell from 4.5 points to 1.6 with the committed models, so it still leans the wrong way. (With [real play lengths](nfl-win-probability-v0.md#real-play-lengths-2026-12-30), it's 0.9.) Before 2024, punting came out best for 11 of 265 similar fourth downs (behind by 1 to 3, own half, last 2:00), down from 17. The comparison with `nfl4th` above is from before the rule.
 
 ## Limits
 
