@@ -14,12 +14,12 @@ The win probability model learns from final results, so in the last two minutes 
 | New model alone                         |   0.4662 | −1.27 (−7.10 to +4.57)     |              2.21 |          2.01 |
 | **Even mix**                            |   0.4641 | **−3.34 (−6.29 to −0.35)** |          **1.74** |          1.98 |
 
-| Rule, for the mix                  | Met?                                                        |
-| ---------------------------------- | ----------------------------------------------------------- |
-| 1. Clearly lower log loss          | **Yes**                                                     |
-| 2. Calibration error no worse      | **No.** 1.74 against 1.38                                   |
-| 3. No group of leads clearly worse | **Yes**                                                     |
-| 4. Settled spots right             | New model: yes. The mix's fourth-down choices aren't tested |
+| Rule, for the mix                  | Met?                                             |
+| ---------------------------------- | ------------------------------------------------ |
+| 1. Clearly lower log loss          | **Yes**                                          |
+| 2. Calibration error no worse      | **No.** 1.74 against 1.38                        |
+| 3. No group of leads clearly worse | **Yes**                                          |
+| 4. Settled spots right             | New model: yes. The mix: yes, in the second test |
 
 **After the fact:** both calibration errors are below what a perfect model would show by luck. On the same resampled games, the mix's is between 0.48 lower and 0.88 higher. Rule 2 should have asked for that range, not the bare number. It didn't, so this stays a miss.
 
@@ -83,9 +83,10 @@ If both pass, the one with the lower log loss ships. If neither does, the result
 
 ## What's next
 
-- **Whether to use it is a judgment call,** because the only miss is within luck. If it's used, this note keeps the miss on record.
-- **Before it could ship:** the mix has to pass the settled spots on real fourth-down choices, the refits behind the ranges need it, and the browser engine needs a small table of its values.
-- **2024 and 2025 are unscored** for this model. They have about 700 such first downs, too few to settle it alone.
+- **The ranges decide whether it's worth using.** Better first-down numbers barely change the answers, so the case for the mix is whether its ranges can be trusted late, where the app gives no verdict now. That needs the refits, on top of the overtime fix.
+- **The jump has to go first.** Easing the mix in below 2:00 would do it. That's a change to what was tested, so it needs its own check.
+- **Size matters too.** The full table is about 18 MB for one fit, and the app uses 50 refits. It would need a much smaller form.
+- **2024 and 2025 are unscored** for this model.
 
 ## Second test: fourth-down choices
 
@@ -105,9 +106,29 @@ It moves on to the ranges only if all of these hold:
 
 Also reported, but not rules: how many best choices change, the calibration error with its range, and how much the answer jumps at 2:00.
 
+### Result
+
+**The mix meets all three rules, but only just. On real fourth downs we can't tell it from the current model.** 1,878 fourth downs, 2010 to 2023:
+
+| Choice made  |     n |  Won | Current said | Mix said | Log loss change × 1,000 (90% range) |
+| ------------ | ----: | ---: | -----------: | -------: | ----------------------------------- |
+| Every choice | 1,878 | 49.7 |         50.0 |     50.2 | −0.42 (−2.29 to +1.67)              |
+| Go for it    |   824 | 21.0 |         20.6 |     20.4 | −0.77 (−3.07 to +1.58)              |
+| Field goal   |   491 | 70.6 |         72.3 |     72.8 | +0.05 (−3.32 to +3.47)              |
+| Punt         |   563 | 73.5 |         73.6 |     74.2 | −0.31 (−4.77 to +4.35)              |
+
+- **Settled spots:** all 1,008 are right with each timeout count. The current model gets them all right too, so it already kicks when a late field goal wins the game.
+- **Few answers change:** the best choice moves on 110 of 1,878 (6%). Those were close calls, with a typical gap of 0.8 points before and after.
+- **Calibration error:** 3.68, against 2.95 now. The difference could be anywhere from 0.60 lower to 1.59 higher, so again it's within luck. About 3 is expected by chance.
+- **It adds a jump at 2:00.** With two timeouts each, a first down's value moves 1.4 points on average, and 6.1 at most, between 2:01 and 2:00. The current model moves 0.1 at most.
+
 ## Run it
 
 ```bash
 uv run python -m nfl.endgame_check test   # about 6 minutes
 uv run python -m nfl.endgame_spots 2023   # settled spots and the choices above
+uv run python -m nfl.endgame_fourth fit 2009     # then 2013, 2017 and 2021, about a minute each
+uv run python -m nfl.endgame_fourth value 2009   # the same four
+uv run python -m nfl.endgame_fourth score        # fourth-down choices
+uv run python -m nfl.endgame_fourth spots        # settled spots, and the jump at 2:00
 ```

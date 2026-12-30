@@ -1,7 +1,9 @@
 """Does mixing in the last-two-minutes model make the fourth-down answers better?
 
-    uv run python -m nfl.endgame_fourth 2009   # fit one step: 2009, 2013, 2017 or 2021
-    uv run python -m nfl.endgame_fourth        # score 2010-23, once every step is fitted
+    uv run python -m nfl.endgame_fourth fit 2009     # then 2013, 2017 and 2021
+    uv run python -m nfl.endgame_fourth value 2009   # the same four
+    uv run python -m nfl.endgame_fourth score        # 2010-23, from those values
+    uv run python -m nfl.endgame_fourth spots        # settled spots, and the jump at 2:00
 
 Rules and results: docs/evals/nfl-endgame-v0.md
 """
@@ -95,8 +97,9 @@ def report_spots(model: fourth.FourthDown, engines: dict[str, wp.Engine]) -> Non
 # --- Real games ----------------------------------------------------------------------------------
 
 
-def step(origin: tuple[int, int, int]) -> dict:
-    last, first, end = origin
+def step(last: int) -> None:
+    """Value every real fourth down in the seasons after `last`."""
+    first, end = next(o[1:] for o in search.ORIGINS if o[0] == last)
     win, mix, model = saved(last)
     rows = decisions(first, end).filter(
         (pl.col("quarter") == 4)
@@ -104,7 +107,8 @@ def step(origin: tuple[int, int, int]) -> dict:
         & ((pl.col("team_score") - pl.col("opponent_score")).abs() <= endgame.ONE_SCORE)
     )
     states = from_decisions(rows)
-    return {"rows": rows, "now": values(model, win, states), "mix": values(model, mix, states)}
+    found = {"rows": rows, "now": values(model, win, states), "mix": values(model, mix, states)}
+    (FITS / f"values-{last}.pkl").write_bytes(pickle.dumps(found))
 
 
 def report(parts: list[dict]) -> None:
@@ -119,9 +123,8 @@ def report(parts: list[dict]) -> None:
     ok = np.isfinite(said["now"]) & np.isfinite(said["mix"])
     clipped = {k: np.clip(v, 0.001, 0.999) for k, v in said.items()}
     gain = losses(clipped["mix"], won) - losses(clipped["now"], won)
-    for name, m in {"every choice": ok} | {
-        c: ok & (pick == i) for i, c in enumerate(CHOICES)
-    }.items():
+    groups = [("every choice", ok), *((c, ok & (pick == i)) for i, c in enumerate(CHOICES))]
+    for name, m in groups:
         games = Games(rows.filter(pl.Series(m))["game_id"])
         low, high = games.mean_range(gain[m])
         print(f"{name:13} n {m.sum():5,} won {100 * won[m].mean():5.1f} now "
@@ -166,10 +169,12 @@ def jump(win: wp.Engine, mix: wp.Engine) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        fit(int(sys.argv[1]))
+    if sys.argv[1] in ("fit", "value"):
+        {"fit": fit, "value": step}[sys.argv[1]](int(sys.argv[2]))
+    elif sys.argv[1] == "score":
+        saved_values = [FITS / f"values-{o[0]}.pkl" for o in search.ORIGINS]
+        report([pickle.loads(p.read_bytes()) for p in saved_values])
     else:
-        report([step(o) for o in search.ORIGINS])
         win, mix, model = saved(2021)
         report_spots(model, {"now": win, "mix": mix})
         jump(win, mix)
