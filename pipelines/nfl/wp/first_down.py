@@ -184,6 +184,10 @@ class TreeSettings:
 
 
 ALL_TREES, FEW_TREES = 210, 900  # seconds left in the game; blended in between
+# Trees move in steps, so late in a close game one second could move the answer 4 points. In the
+# last minutes they're averaged over clocks up to this far either side, on the log scale: about 20%.
+NEARBY = np.linspace(-0.2, 0.2, 7)
+ALL_NEARBY, NO_NEARBY = 300, 600  # seconds left in the game; the window opens up in between
 
 
 def tree_matrix(s: State, baseline: np.ndarray) -> np.ndarray:
@@ -221,16 +225,29 @@ class Trees:
     early: int
 
     def predict(self, s: State) -> np.ndarray:
+        seconds = share_left(s) * 3600
+        late = np.interp(seconds, [ALL_TREES, FEW_TREES], [1, 0])
+        window = np.interp(seconds, [ALL_NEARBY, NO_NEARBY], [1, 0])
+        steps = self._steps(s, late)
+        soon = window > 0
+        if soon.any():
+            near = {k: v[soon] for k, v in s.items()}
+            clocks = [near["half_seconds"] * np.exp(window[soon] * n) for n in NEARBY]
+            some = [self._steps({**near, "half_seconds": c}, late[soon]) for c in clocks]
+            steps[soon] = np.mean(some, axis=0)
+        return expit(self.baseline.margin(s) + steps)
+
+    def _steps(self, s: State, late: np.ndarray) -> np.ndarray:
+        """What the trees add to the baseline."""
+        if not len(late):
+            return late.copy()
         margin = self.baseline.margin(s)
-        if not len(margin):
-            return margin
-        data = xgb.DMatrix(tree_matrix(s, margin), base_margin=margin)
+        data = xgb.DMatrix(tree_matrix(s, margin), base_margin=np.zeros(len(margin)))
         few, every = (
-            self.booster.predict(data, output_margin=True, iteration_range=(0, n))
+            self.booster.predict(data, output_margin=True, iteration_range=(0, n)).astype(float)
             for n in (self.early, self.booster.num_boosted_rounds())
         )
-        late = np.interp(share_left(s) * 3600, [ALL_TREES, FEW_TREES], [1, 0])
-        return expit((1 - late) * few + late * every)
+        return (1 - late) * few + late * every
 
     @classmethod
     def fit(cls, s: State, y: np.ndarray, w: np.ndarray, settings: TreeSettings) -> "Trees":

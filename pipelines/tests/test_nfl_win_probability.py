@@ -318,6 +318,18 @@ def test_a_better_state_never_lowers_win_probability(engine, field, values):
         assert np.diff(engine.win_probability(rows)).min() >= -1e-9
 
 
+@pytest.mark.parametrize("diff", [-7, -3, -2, -1, 0])
+@pytest.mark.parametrize("yards", [80, 70, 40, 15])
+def test_one_second_never_moves_the_answer_much(engine, diff, yards):
+    """The trees move in steps: a team down 1 used to lose 4 points between 0:55 and 0:54."""
+    clock = np.arange(30.0, 301)
+    states = pl.DataFrame({"seconds_left": clock}).with_columns(
+        kind=pl.lit("first_down"), season=2025, quarter=4, score_diff=diff,
+        favored_by=0.0, yards_to_goal=float(yards), opponent_timeouts=2,
+    )  # fmt: skip
+    assert np.abs(np.diff(engine.win_probability(states))).max() < 0.015
+
+
 def test_the_same_holds_for_late_leads(engine):
     """Where running out the clock takes over from the fitted model."""
     grid = itertools.product(range(5, 185, 12), (1, 3, 6), (20, 65, 85), range(4), range(4))

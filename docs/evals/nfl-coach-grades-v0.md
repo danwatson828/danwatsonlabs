@@ -85,6 +85,14 @@ What that does to the ranking. The first two checks and their limits (correlatio
 | Edges for going under 1.5 points ignored |             0.99 |          10 | Yes               |
 | Every edge for going cut in half         |             0.95 |           8 | Yes               |
 
+## Is Bill Belichick really 101st?
+
+**He's about average, and 101st is too exact.** His score is −0.9 points a season (−3.3 to +1.4), so any rank from 62nd to 126th of 162 is plausible. The app now shows that span, not one place, for every coach who can't be told apart from average.
+
+- **He was ahead, then the league passed him.** He ranks 14th of 80 for 2000–09, 33rd of 63 for 2010–16 and last of 70 for 2017–23. In 2020–23 he went for it 15.7% of the time in spots where the league's usual rate was 20.6%.
+- **Four calls cost him 36.6 points, more than his whole deficit of 25.7.** Three were in overtime and one was in the last four seconds of a half. Without them he'd be about 78th. We looked for those calls only because the rank looked odd, so the grading rule hasn't changed.
+- **This is only fourth downs and tries.** It says nothing about the rest of coaching.
+
 ## What to know before quoting this
 
 - **One rule changed after a first look.** The average coach came out about 3 points a season above average, which can't be right. Each season's average is now set to zero. That was found from the league total, not from any coach's rank.

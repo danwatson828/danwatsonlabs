@@ -48,7 +48,7 @@ export interface Summary {
  * Goes up by one when the code would answer the same situation differently: a rule, a margin or a
  * label. Shared links carry it (docs/adr/020). answers.test.ts fails when it should have changed.
  */
-export const ANSWERS = 1;
+export const ANSWERS = 2;
 
 /** Half a point of win probability: a smaller edge isn't worth calling one. */
 export const FLOOR = 0.005;

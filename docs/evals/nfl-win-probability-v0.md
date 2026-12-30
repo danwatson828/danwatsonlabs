@@ -17,7 +17,7 @@ The chance of winning from any state a fourth down or a try can lead to: first d
 
 **This was a second look at the same seasons.** The improved model was chosen only on seasons before 2024, then scored once. Nothing was tuned afterward. 2026 is the clean test once it ends.
 
-**One rule was added after both looks:** [running out the clock](#running-out-the-clock). It was chosen on seasons before 2024, and 2024–25 was **not** scored again, so the 2024–25 numbers on this page are from just before it. It only touches leads in the last three minutes.
+**Two changes came after both looks.** [Late answers were smoothed](#late-answers-no-longer-jump-from-one-second-to-the-next), and a rule was added for [running out the clock](#running-out-the-clock). The rule was chosen on seasons before 2024, and 2024–25 was **not** scored again, so the 2024–25 numbers on this page are from just before it. It only touches leads in the last three minutes.
 
 ## What was built
 
@@ -121,6 +121,43 @@ Trailing team's chance, down 2, leader at its own 22 without timeouts, even team
 - **Adding the first down** gained 0.00 more (0.01 better to 0.01 worse).
 
 **What it doesn't fix.** At 48 to 60 seconds against three timeouts, the trailing team really can get the ball back, and it still gets about 20%. That is probably high, since leaders in that spot often get the first down, but there are too few games to prove a lower number.
+
+## Late answers no longer jump from one second to the next
+
+Added 2026-12-29, after two answers looked wrong: going for it at your own 10 in the first quarter, and going for it when tied in field goal range with a minute left.
+
+**The flaw.** Trees move in steps, and late in a close game one second could move the chance of winning a lot. Down 1 at its own 30, a team's chance changed by 4.2 points in a single second. So the best call could depend on one tick of the clock.
+
+**The fix.** In the last five minutes of the game, the trees are averaged over seven clocks up to about 20% either side. The averaging fades in from 10:00. The fitted models didn't change. The biggest one-second move from 5:00 to 0:30, over 12 close situations, falls from 4.2 points to 1.2. A test holds it under 1.5.
+
+**It fixes the jumps, not the accuracy.** Same rolling seasons as above, log loss times 1,000, negative is better. It doesn't pass this page's usual bar, a clear gain. It ships because it removes a fault at no measurable cost.
+
+| Plays                           | Difference from before | Calibration, before | After |
+| ------------------------------- | ---------------------- | ------------------: | ----: |
+| All, 2010–23                    | 0.00 (−0.01 to +0.01)  |                0.49 |  0.49 |
+| One-score games, last 5 minutes | +0.01 (−0.12 to +0.16) |                1.50 |  1.46 |
+| One-score games, last 2 minutes | +0.01 (−0.20 to +0.21) |                1.50 |  1.58 |
+
+**Tried and not kept,** because none clearly beat the shipped model:
+
+| Candidate                                          | All, 2010–23           | One-score games, late  |
+| -------------------------------------------------- | ---------------------- | ---------------------- |
+| Recent seasons count more, half-life 16            | +0.02 (−0.12 to +0.16) |                        |
+| Recent seasons count more, half-life 8             | +0.11 (−0.16 to +0.39) |                        |
+| A separate endgame model, blended in half and half | −0.09 (−0.18 to +0.02) | −1.66 (−3.67 to +0.16) |
+| The same, fitted on the last 12 seasons            |                        | −1.48 (−3.37 to +0.32) |
+| Average with a freer lead curve and trees          |                        | −0.86 (−2.12 to +0.36) |
+| Average of all three                               |                        | −1.53 (−4.08 to +0.78) |
+| No trees in the last minutes                       | +0.05 (−0.02 to +0.11) | +1.16 (+0.09 to +2.29) |
+
+Wider and narrower averaging scored the same. The endgame model came closest. It would have moved tied-game answers by 1 to 3 points without changing their direction.
+
+**Were the two answers wrong?** Mostly not.
+
+- **Own 10, first quarter.** 4th and 1 is a go by 1.5 points (45.0 to 43.5, tied, even teams). 4th and 2 or 3 is about even, and longer is a punt. Real games support the parts: teams convert 3rd and 1 from their own 10 to 20 72% of the time (579 plays), and first downs there win as often as the model says. Teams that punted inside their own 20 when the model preferred going won 0.9 points less than it said (−3.6 to +2.0, 707 plays). But almost nobody has gone: 13 of 530 times on 4th and 1 or 2 in a one-score game. The page now says so.
+- **Tied, in range, a minute left.** Mostly a kick. With 4th and 3 at the 20 it's a kick by 7 points at 1:00. Only 4th and 1 leans go: by about 1 point inside the 20, and 5 from the 30 to 35, where the kick is harder. By 0:40 it's a kick from the 30 in and even at the 35. The page gives no verdict in the last two minutes, only a lean and a warning. In real games from 1999 to 2023, teams that kicked won 71.7% (113 games, model 68.0%) and teams that went won 8 of 10. That's too few to settle it, and the kick may be worth more than shown.
+
+**Not refreshed.** Coach grades and past games still use the model from before this change. Revaluing all 144,009 graded decisions moved 27 by more than 1 point and 288 by more than half a point. The best choice changed on 145, none of which moved by more than 1 point.
 
 ## Test seasons, 2024 and 2025 (second look)
 

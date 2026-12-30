@@ -104,10 +104,13 @@ export function takeaway(
   const range = `${signed(g.score)} points a season (90% range ${between(g.low, g.high)})`;
   if (g.n < ranked.from)
     return `Too few calls to judge ${name}: ${g.n} graded, and a rank takes ${ranked.from}.`;
-  const place =
-    ranked.on && g.rank !== null
-      ? ` That ranks ${ordinal(g.rank)} of ${ranked.of}, and anywhere from ${ordinal(g.rank_low!)} to ${ordinal(g.rank_high!)} is plausible.`
-      : "";
+  const middle = standing(g) === "average";
+  const place = !(ranked.on && g.rank !== null)
+    ? ""
+    : middle
+      ? // One place in a list of near-equals says more than the numbers do.
+        ` Any rank from ${ordinal(g.rank_low!)} to ${ordinal(g.rank_high!)} of ${ranked.of} is plausible.`
+      : ` That ranks ${ordinal(g.rank)} of ${ranked.of}, and anywhere from ${ordinal(g.rank_low!)} to ${ordinal(g.rank_high!)} is plausible.`;
   const said = {
     above: `The model estimates ${name} beat the league's usual choices by ${range.replace("+", "")}.`,
     below: `The model estimates ${name} fell short of the league's usual choices: ${range}.`,

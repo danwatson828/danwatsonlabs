@@ -24,7 +24,8 @@ export function lateWarning(s: Fourth): Warning | null {
     s.scoreDiff < 0
       ? "The model probably gives a trailing team too much hope after it gives up the ball, most of all with timeouts left. That makes " +
         `${GIVES[String(s.moment ?? 4)] ?? "giving the ball up"} look better than it is.`
-      : "The model is probably too kind to a team that trails late without the ball, so a lead can be safer than it looks here.",
+      : "The model is probably too kind to a team that trails late without the ball, so a lead can be safer than it looks here." +
+        (s.scoreDiff === 0 ? " A go-ahead field goal may be worth more than shown." : ""),
   ];
   if (s.secondsLeft <= LAST_SNAPS)
     reasons.push(

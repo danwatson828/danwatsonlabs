@@ -16,6 +16,10 @@ const LIMITS: [string, string][] = [
     "In 2024 and 2025, teams converted 3.1 points more often than the model predicted. That's worth about 0.3 points of win probability.",
   ],
   [
+    "Going for it deep in your own end has rarely been tried.",
+    "Since 1999, teams inside their own 20 in a one-score game punted 517 of 530 times on 4th and 1 or 2 in the first three quarters. The case for going rests on how often they convert 3rd and short there, and on how much a punt from there gives up.",
+  ],
+  [
     "Field goals of 60 yards or longer are probably better than shown.",
     "Teams made 11 of 20 in 2024 and 2025. The model expected about 6.",
   ],
