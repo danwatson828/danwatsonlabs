@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { signed } from "@/lib/coach-text";
-import { playsOf, type GameFile, type Play } from "@/lib/games";
+import { clearSwing, playsOf, type GameFile, type Play } from "@/lib/games";
 import { Pick } from "../coaches/pick";
 import { WinLine } from "./line";
 import { PlayCard, PlayText } from "./play";
@@ -35,7 +35,9 @@ export function Game({ game }: { game: GameFile }) {
   const list: Play[] = { swings, calls, all: plays }[view];
   const [h, a] = game.score;
   const [swing, close] = game.swing;
-  const ahead = swing > 0 ? game.home : game.away;
+  const clear = clearSwing(game);
+  const ahead = clear > 0 ? game.home : game.away;
+  const total = swing > 0 ? game.home : game.away;
   return (
     <article>
       <h1 className="font-display text-verdict font-bold text-ink">
@@ -47,12 +49,13 @@ export function Game({ game }: { game: GameFile }) {
         {game.coaches[0]}
       </p>
       <p className="mt-3 max-w-2xl text-lg text-pretty text-ink">
-        {Math.abs(swing) < 0.05
-          ? "The model estimates neither coach gained on the other with fourth-down and two-point decisions."
-          : `The model estimates ${ahead} gained ${Math.abs(swing).toFixed(1)} points of win probability on the other side with better fourth-down and two-point decisions.`}
-        {Math.abs(swing) >= 0.05 &&
-          Math.abs(close) >= 0.05 &&
-          ` On clear calls alone it's ${signed(swing > 0 ? swing - close : close - swing)}. The rest may be nothing.`}
+        {Math.abs(clear) < 0.05
+          ? "On clear calls, the model estimates neither side gained on the other."
+          : `On clear calls, the model estimates ${ahead} gained ${Math.abs(clear).toFixed(1)} points of win probability on the other side.`}{" "}
+        {Math.abs(close) >= 0.05 &&
+          (Math.abs(swing) < 0.05
+            ? "Counting the calls it can't be sure of, that evens out."
+            : `Counting the calls it can't be sure of, that's ${total} ${Math.abs(swing).toFixed(1)}.`)}
       </p>
       <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <div ref={top} className="scroll-mt-4">

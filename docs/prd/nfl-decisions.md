@@ -1,6 +1,6 @@
 # PRD: Gamecall, an NFL decision tool
 
-**Status:** Steps 1 to 4 and 7 built, with the coach pages from step 9. Not live yet · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Status:** Steps 1 to 4, 7 and 9b built, with the coach pages from step 9. Not live yet · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
@@ -158,20 +158,20 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 
 One session per step. A working slice ships as soon as the first outcome models exist, so the product gets tested before the rest of the modeling is built on it.
 
-| Step | Session                    | Done when                                                                                                                                                                                          |
-| ---- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Data pipeline              | Plays and schedules pinned by hash, field checks as tests, a derived decisions table, raw plays out of git                                                                                         |
-| 2    | Win probability            | First-down model, kickoff bridge and overtime model fitted; every state in the [coverage table](../nfl/methodology.md#states-the-win-probability-model-must-cover) has a value and a test          |
-| 3    | Fourth-down outcome models | Go, field goal and punt fitted and checked on held-out seasons                                                                                                                                     |
-| 4    | **Thin working slice**     | Fourth-down go, kick or punt with a basic range (50 game resamples, marked "preview, not yet calibrated"), live at an unlisted, no-index URL. Includes the runtime ADR. Two or three people try it |
-| 5    | Full engine                | Module contract, extra point versus two, 200 resamples, tested ranges, clear and close, flip view                                                                                                  |
-| 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                           |
-| 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                     |
-| 8    | Full decision tool         | Both v1 decisions, share links and preview cards, designed from what step 4 taught us                                                                                                              |
-| 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Still to do: evidence view                                                                                                                       |
-| 9b   | Past games                 | Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded                                                                       |
-| 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                  |
-| 11   | Public launch              | "How good is this model?" page, open dataset, case study, listed on danwatsonlabs.com                                                                                                              |
-| 12   | Next decisions             | Penalties, then kickoffs, each as its own module and session                                                                                                                                       |
+| Step | Session                    | Done when                                                                                                                                                                                                                               |
+| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Data pipeline              | Plays and schedules pinned by hash, field checks as tests, a derived decisions table, raw plays out of git                                                                                                                              |
+| 2    | Win probability            | First-down model, kickoff bridge and overtime model fitted; every state in the [coverage table](../nfl/methodology.md#states-the-win-probability-model-must-cover) has a value and a test                                               |
+| 3    | Fourth-down outcome models | Go, field goal and punt fitted and checked on held-out seasons                                                                                                                                                                          |
+| 4    | **Thin working slice**     | Fourth-down go, kick or punt with a basic range (50 game resamples, marked "preview, not yet calibrated"), live at an unlisted, no-index URL. Includes the runtime ADR. Two or three people try it                                      |
+| 5    | Full engine                | Module contract, extra point versus two, 200 resamples, tested ranges, clear and close, flip view                                                                                                                                       |
+| 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                                                                |
+| 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                                                          |
+| 8    | Full decision tool         | Both v1 decisions, share links and preview cards, designed from what step 4 taught us                                                                                                                                                   |
+| 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Still to do: evidence view                                                                                                                                                            |
+| 9b   | Past games                 | **Built.** Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded. [Storage](../adr/019-gamecall-past-games-as-files.md), [checks](../evals/nfl-past-games-v0.md) |
+| 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                                                       |
+| 11   | Public launch              | "How good is this model?" page, open dataset, case study, listed on danwatsonlabs.com                                                                                                                                                   |
+| 12   | Next decisions             | Penalties, then kickoffs, each as its own module and session                                                                                                                                                                            |
 
 The step 4 URL is hidden, not protected: anyone with the link can open it. Nothing on it is private.

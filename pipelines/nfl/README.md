@@ -137,6 +137,15 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.coaches value` | All 144,009 decisions under every fit, about 2 hours. Needs Node. Can be resumed |
 | `uv run python -m nfl.coaches grade` | Scores, tests and the app's files in `data/nfl/gamecall/coaches`, half a minute  |
 
+## Past games
+
+`games/` works out each team's chance before every play since 1999, with models that never saw the game, and packs them for the app. It needs the coach grades above. [Checks](../../docs/evals/nfl-past-games-v0.md) · [Why files](../../docs/adr/019-gamecall-past-games-as-files.md)
+
+| Command                            | What it does                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| `uv run python -m nfl.games value`  | 1.2 million plays, about 45 minutes. Needs Node                                 |
+| `uv run python -m nfl.games export` | Checks them and writes one file a season to `data/nfl/gamecall/games`, 2 minutes |
+
 ## Source, license and credit
 
 Data: [nflverse-data](https://github.com/nflverse/nflverse-data), `pbp` and `schedules` releases, built with [nflfastR](https://github.com/nflverse/nflfastR). The repository is marked CC BY 4.0, so keep this credit wherever the table is used. The underlying NFL data belongs to its owners and is governed by their terms. No play descriptions or full play rows are stored in this repo.

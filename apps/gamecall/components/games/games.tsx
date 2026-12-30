@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { signed } from "@/lib/coach-text";
 import { colors, league } from "@/lib/league";
-import type { GameFile, Listed } from "@/lib/games";
+import { clearSwing, type GameFile, type Listed } from "@/lib/games";
 import { useFile } from "@/lib/use-file";
 import { Game } from "./game";
 
@@ -52,7 +52,7 @@ function Chooser() {
   const picked = clubs.includes(club) ? club : "";
   const rows = picked
     ? list.filter((g) => g.home === picked || g.away === picked)
-    : [...list].sort((a, b) => Math.abs(b.swing[0]) - Math.abs(a.swing[0]));
+    : [...list].sort((a, b) => Math.abs(clearSwing(b)) - Math.abs(clearSwing(a)));
   const field = "h-12 w-full rounded-lg bg-slot px-3 font-semibold text-ink";
   return (
     <>
@@ -98,7 +98,7 @@ function Chooser() {
         </label>
       </div>
       <h2 className="mt-8 font-display text-section font-semibold text-ink">
-        {picked ? `${picked} in ${season}` : `${season} games decisions moved the most`}
+        {picked ? `${picked} in ${season}` : `${season} games clear calls moved the most`}
       </h2>
       {games === undefined && <p role="status">Loading…</p>}
       {games === "failed" && (
@@ -120,7 +120,7 @@ function Chooser() {
               </span>
               <span className="text-right text-sm">
                 <span className="block font-semibold text-ink tabular-nums">{swing(g)}</span>
-                by decisions
+                on clear calls
               </span>
             </Link>
           </li>
@@ -139,11 +139,11 @@ function Chooser() {
   );
 }
 
-/** Which team the decisions favored, and by how much. */
-const swing = (g: Listed) =>
-  Math.abs(g.swing[0]) < 0.05
-    ? "Even"
-    : `${g.swing[0] > 0 ? g.home : g.away} ${signed(Math.abs(g.swing[0]))}`;
+/** Which team clear calls favored, and by how much. */
+function swing(g: Listed) {
+  const by = clearSwing(g);
+  return Math.abs(by) < 0.05 ? "Even" : `${by > 0 ? g.home : g.away} ${signed(Math.abs(by))}`;
+}
 
 function Line({ game: g }: { game: Listed }) {
   return (

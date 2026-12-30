@@ -1,10 +1,13 @@
 """Past games: the arithmetic behind each play's line. Nothing here needs the raw plays."""
 
+import gzip
+import json
+
 import numpy as np
 import polars as pl
 import pytest
 
-from nfl.games.export import decision, for_home, opens
+from nfl.games.export import OUT, decision, for_home, opens
 
 
 def test_a_games_changes_add_up_to_its_result():
@@ -42,3 +45,23 @@ def test_a_decision_is_stored_in_whole_numbers():
     row = {"down": 4, "v0": 0.5734, "v1": None, "v2": 0.55, "chosen": 2, "label": "clear",
            "cost": 0.0234, "opens": True, "outcome": "punted", "play_id": 812}  # fmt: skip
     assert decision(row) == [[573, None, 550], 2, 2, 23, 1, "punted", 812]
+
+
+def test_every_call_on_a_coach_page_is_in_its_game():
+    calls, seasons = set(), set()
+    for path in OUT.glob("*.json.gz"):
+        season = json.loads(gzip.decompress(path.read_bytes()))
+        seasons.add(season["season"])
+        calls |= {(g["id"], d[-1]) for g in season["games"] for d in g["decisions"].values()}
+    assert seasons == set(range(1999, 2026))  # 2026 is sealed
+
+    def linked(x):
+        if isinstance(x, dict) and "play" in x:
+            yield x["game"], x["play"]
+        elif isinstance(x, dict | list):
+            for v in x.values() if isinstance(x, dict) else x:
+                yield from linked(v)
+
+    pages = (OUT.parent / "coaches" / "coach").glob("*.json")
+    found = {c for p in pages for c in linked(json.loads(p.read_text()))}
+    assert found and found <= calls

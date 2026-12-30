@@ -202,8 +202,8 @@ export function playText(p: Play, game: Listed): string {
   return `${us} ${did}${then}`;
 }
 
-export const gameName = (g: Listed) =>
-  `${g.season} ${g.playoffs ? "playoffs" : `week ${g.week}`}: ${g.away} ${g.neutral ? "vs" : "at"} ${g.home}`;
+/** The home side's gain from clear calls alone. The rest is close, or where the model is weakest. */
+export const clearSwing = ({ swing }: Pick<Listed, "swing">) => swing[0] - swing[1];
 
 // --- Opening a play in the main tool -------------------------------------------------------------
 
