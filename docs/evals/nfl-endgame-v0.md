@@ -101,6 +101,8 @@ It moves on to the ranges only if all of these hold:
 2. **No choice gets clearly worse:** going, kicking and punting are each scored alone. None may have a 90% range entirely on the wrong side.
 3. **Settled spots:** every kick and go spot from rule 4 of the first test comes out right for the mix, with no timeouts for either side and with two each.
 
+**Added before any score was seen:** a model fitted through 2009 has never seen the 2011 kickoffs, for example. Rules it hasn't seen borrow the newest ones it has, for both models.
+
 Also reported, but not rules: how many best choices change, the calibration error with its range, and how much the answer jumps at 2:00.
 
 ## Run it

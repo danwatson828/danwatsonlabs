@@ -43,6 +43,12 @@ def fit(last: int) -> None:
 
 def saved(last: int) -> tuple[wp.Engine, endgame.Mixed, fourth.FourthDown]:
     win, model, ours = pickle.loads((FITS / f"{last}.pkl").read_bytes())
+    # A rule change after `last` hasn't been seen, so it borrows the newest rules that have.
+    for seen, rules in ((win.kickoffs.normal, (2011, 2016)), (win.kickoffs.onside, (2018,)),
+                        (win.tries.extra_point, (15,))):  # fmt: skip
+        newest = seen[max(seen)]
+        for r in rules:
+            seen.setdefault(r, newest)
     return win, endgame.Mixed.of(win, ours), model
 
 
