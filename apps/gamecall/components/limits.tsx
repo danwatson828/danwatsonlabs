@@ -41,7 +41,7 @@ export function Limits() {
   return (
     <details className="mt-10 border-t pt-5">
       <summary className="font-display text-section font-semibold text-ink">
-        What Gamecall gets wrong
+        What the model gets wrong
       </summary>
       <ul className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-2">
         {LIMITS.map(([claim, why]) => (

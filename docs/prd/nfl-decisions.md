@@ -1,6 +1,6 @@
 # PRD: Gamecall, an NFL decision tool
 
-**Status:** Steps 1 to 4, 7, 8 and 9b built, with the coach pages from step 9. Public, with an [open dataset](https://gamecall.danwatsonlabs.com/dataset) and a [case study](https://danwatsonlabs.com/projects/gamecall) · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Status:** Steps 1 to 4, 7, 8 and 9b built, with the coach pages from step 9. Live as an unlisted, no-index preview · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.

@@ -6,7 +6,7 @@
  * Only our estimates plus game, team, season, situation and choice (docs/prd/nfl-decisions.md,
  * assumption 6). Nothing about how the play turned out, and none of the source's own text.
  */
-export const DATASET = "gamecall-decisions.csv";
+export const DATASET = "fourth-down-decisions.csv";
 
 /** The parts of a season file this reads (pipelines/nfl/games/export.py). */
 export interface SourceGame {

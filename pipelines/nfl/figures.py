@@ -1,4 +1,5 @@
-"""Gamecall: the charts in its case study (apps/web/content/projects/gamecall.mdx).
+"""Fourth Down (apps/gamecall): the charts in its case study
+(apps/web/content/projects/fourth-down.mdx).
 
 Same look as the other case studies: SVG, 400 px wide so it reads on a phone, with the drawing
 helpers from nba.gameto11_figures. Every number comes from docs/evals/*.json, and a test fails if
@@ -13,7 +14,7 @@ from pathlib import Path
 from nba.gameto11_figures import ACCENT, BG, BODY, GRAY, INK, LINE, SUBTLE, Svg
 
 REPO = Path(__file__).parents[2]
-OUT = REPO / "apps/web/public/projects/gamecall"
+OUT = REPO / "apps/web/public/projects/fourth-down"
 
 
 def read(name: str) -> dict:

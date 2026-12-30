@@ -15,7 +15,7 @@ const SOURCE =
 
 /** Counted from the file itself, which the build writes first (scripts/copy-data.mjs). */
 function facts() {
-  const file = readFileSync(join(process.cwd(), "public/data/gamecall-decisions.csv"), "utf8");
+  const file = readFileSync(join(process.cwd(), "public/data/fourth-down-decisions.csv"), "utf8");
   const lines = file.trimEnd().split("\n");
   const season = (line: string) => line.split(",")[1]!;
   return {
@@ -75,8 +75,8 @@ export default function Page() {
         <a href="https://creativecommons.org/licenses/by/4.0/" className={LINK}>
           CC BY 4.0
         </a>
-        . Please credit both: &ldquo;Gamecall by Dan Watson (gamecall.danwatsonlabs.com), built on
-        play-by-play data from nflverse.&rdquo;
+        . Please credit both: &ldquo;Fourth Down by Dan Watson
+        (danwatsonlabs.com/projects/fourth-down), built on play-by-play data from nflverse.&rdquo;
       </p>
       <p className="mt-3">
         The games and situations come from{" "}

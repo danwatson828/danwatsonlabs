@@ -1,6 +1,6 @@
 import { cn } from "../lib/utils";
 
-export type CaseStudySlug = "aco" | "trades" | "gameto11" | "gamecall";
+export type CaseStudySlug = "aco" | "trades" | "gameto11" | "fourth-down";
 
 // Override with NEXT_PUBLIC_SITE_URL (e.g. http://localhost:3000) for local dev.
 export const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://danwatsonlabs.com";

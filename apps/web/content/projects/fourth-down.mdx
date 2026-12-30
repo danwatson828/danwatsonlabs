@@ -1,4 +1,4 @@
-Set any NFL situation and Gamecall shows what each choice does to the chance of winning, how sure the model is, and what would change the answer. It also grades every head coach since 1999 and replays past games. It missed one of its own accuracy targets, and this page says which.
+Set any NFL situation and Fourth Down shows what each choice does to the chance of winning, how sure the model is, and what would change the answer. It also grades every head coach since 1999 and replays past games. It missed one of its own accuracy targets, and this page says which.
 
 ## The problem
 
@@ -7,7 +7,7 @@ Fourth-down numbers are all over a Sunday broadcast, and most arrive as one conf
 The calculation itself is already done well in public. [nfl4th](https://github.com/nflverse/nfl4th) is open source and better known, and I didn't set out to beat it. I wanted to put the doubt first, in words a fan can use, and to grade coaches without pretending the ranks are exact.
 
 <Figure
-  src="/projects/gamecall/close-call.png"
+  src="/projects/fourth-down/close-call.png"
   height={483}
   alt="Screenshot of an answer in the app. Headline: Close call: go for it or kick the field goal. Punting is out. Going for it gives a 53% chance to win, a field goal 52% and a punt 50%."
 />
@@ -36,7 +36,7 @@ One answer takes thousands of lookups for each of those 50 fits. On a server, th
 Its chances are close to what happened. Every chance in this chart comes from a version of the model that never saw that game.
 
 <Figure
-  src="/projects/gamecall/calibration.svg"
+  src="/projects/fourth-down/calibration.svg"
   height={428}
   alt="Chart: the chance of winning the model gave against how often teams won, in ten groups covering about a million plays from 1999 to 2025. Every point sits on or very near the line where the two are equal."
 />
@@ -57,7 +57,7 @@ The [model page](https://gamecall.danwatsonlabs.com/model) has the rest, includi
 A 90% range should hold the truth nine times in ten. In real games nobody knows the true chance of winning, so I built simulated seasons where I do. My first ranges held it 48% of the time.
 
 <Figure
-  src="/projects/gamecall/ranges.svg"
+  src="/projects/fourth-down/ranges.svg"
   height={332}
   alt="Bars showing how often a 90% range held the truth, before and after the fix. All situations: 48%, then 90%. First three quarters: 64%, then 90%. Rest of the fourth quarter: 42%, then 87%. Last five minutes within 8 points: 18%, then 93%."
 />
@@ -85,7 +85,7 @@ The score is what a coach's choice was worth, less what the league's usual choic
 I set one rule before seeing a single name: no ranks unless a coach's score in one season helps predict the next. It does, a little. The correlation is 0.28. But of 162 coaches with 100 or more calls, only 13 are clearly above average and 13 clearly below. So each rank comes with a range, and the typical one is 110 places wide.
 
 <Figure
-  src="/projects/gamecall/past-game.png"
+  src="/projects/fourth-down/past-game.png"
   height={620}
   alt="Screenshot of a past game in the app, ARI 20, NO 13 from week 1 of 2025. A line shows the chance of winning through the game, with the biggest plays marked, above a card describing one of them."
 />
