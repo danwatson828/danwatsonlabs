@@ -1,7 +1,9 @@
 """Fourth downs whose right answer nobody would argue with, and a table of late choices.
 
-uv run python -m nfl.endgame_spots        # models fitted on 1999-2009
+uv run python -m nfl.endgame_spots        # models fitted on 1999-2009, or through the season given
 """
+
+import sys
 
 import numpy as np
 import polars as pl
@@ -59,10 +61,10 @@ def build(last: int) -> Endgame:
 
 
 if __name__ == "__main__":
-    model = build(2009)
+    model = build(int(sys.argv[1]) if len(sys.argv) > 1 else 2009)
     assert model.first_down.shape[1] == FIELD
     print("\n".join(problems(model)[:25]) or "every settled spot is right")
-    print("4th down, no timeouts for either side: go / field goal / punt")
+    print("4th down, one timeout each, even teams: go / field goal / punt")
     for lead in (0, -1, -3, -4, -6, -7, 1, 3, 4):
         for spot, to_go in ((3, 3), (20, 2), (35, 4)):
             row = [f"{lead:+d} at {spot}, {to_go} to go"]

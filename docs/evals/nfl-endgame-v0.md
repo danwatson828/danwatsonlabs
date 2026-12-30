@@ -1,8 +1,64 @@
 # Can playing out the last two minutes beat the win model?
 
-**Status:** Rules set 2026-12-30, before anything was scored. No results yet.
+**Status:** Rules set and test run 2026-12-30. Nothing in the app has changed.
 
 The win probability model learns from final results, so in the last two minutes it only knows what similar scores and clocks led to. It doesn't know that a field goal wins a tied game, or that down 4 it doesn't help. This model plays the ending out snap by snap instead: real rates for gains, incompletions, turnovers, field goals, extra points and kickoffs, with the clock and timeouts tracked, and each side picking its best choice. Code: `pipelines/nfl/endgame.py`.
+
+## Answer
+
+**Mixed evenly with the current model, it's clearly more accurate. It still fails, because one of the four rules was no worse calibration, and its is slightly higher.** So by the rules set in advance, it doesn't ship. The calibration gap is well within luck, which makes this the most promising late-game result so far. The new model alone is no better than the current one.
+
+| 5,331 first downs, 1,649 games, 2010–23 | Log loss | Change × 1,000 (95% range) | Calibration error | By luck alone |
+| --------------------------------------- | -------: | -------------------------- | ----------------: | ------------: |
+| Current model                           |   0.4674 |                            |              1.38 |          1.95 |
+| New model alone                         |   0.4662 | −1.27 (−7.10 to +4.57)     |              2.21 |          2.01 |
+| **Even mix**                            |   0.4641 | **−3.34 (−6.29 to −0.35)** |          **1.74** |          1.98 |
+
+| Rule, for the mix                  | Met?                                                        |
+| ---------------------------------- | ----------------------------------------------------------- |
+| 1. Clearly lower log loss          | **Yes**                                                     |
+| 2. Calibration error no worse      | **No.** 1.74 against 1.38                                   |
+| 3. No group of leads clearly worse | **Yes**                                                     |
+| 4. Settled spots right             | New model: yes. The mix's fourth-down choices aren't tested |
+
+**After the fact:** both calibration errors are below what a perfect model would show by luck. On the same resampled games, the mix's is between 0.48 lower and 0.88 higher. Rule 2 should have asked for that range, not the bare number. It didn't, so this stays a miss.
+
+Where the mix gains, by lead. Below zero is better:
+
+| Team with the ball | First downs |  Won | Current |  Mix | Change × 1,000 (90% range) |
+| ------------------ | ----------: | ---: | ------: | ---: | -------------------------- |
+| Down 4 to 8        |       2,250 | 21.1 |    21.1 | 21.5 | −2.4 (−6.4 to +1.3)        |
+| Down 1 to 3        |       1,558 | 39.6 |    40.7 | 40.0 | −3.7 (−8.2 to +1.2)        |
+| **Tied**           |         976 | 70.6 |    68.5 | 68.5 | **−7.3 (−10.4 to −4.3)**   |
+| Ahead              |         547 | 95.4 |    95.5 | 96.4 | +1.1 (−5.7 to +8.9)        |
+
+## What it says to do
+
+The new model's own answers, fitted through 2023, for even teams with one timeout each. Chance of winning by going for it, then by kicking a field goal:
+
+| Fourth down                 |         10 s |        30 s |        60 s |        2:00 |
+| --------------------------- | -----------: | ----------: | ----------: | ----------: |
+| Tied, 4th and 2 at the 20   |  77 / **94** | 77 / **89** | 76 / **80** | **74** / 72 |
+| Down 1, 4th and 2 at the 20 |  55 / **88** | 55 / **81** | 55 / **65** | **56** / 53 |
+| Down 3, 4th and 2 at the 20 |  28 / **44** | 30 / **43** | 35 / **39** | **39** / 37 |
+| Down 4, 4th and 2 at the 20 |    **7** / 0 |  **17** / 3 |  **29** / 4 |  **33** / 6 |
+| Up 3, 4th and 2 at the 20   | **100** / 99 | **98** / 97 | **95** / 93 | **91** / 82 |
+| Up 4, 4th and 2 at the 20   | **100** / 99 | **99** / 98 | **98** / 97 | **93** / 90 |
+
+- **Tied or down 1 with 30 seconds left, kick.** It's worth 12 points or more from the 20.
+- **With two minutes left it's about even,** because a kick leaves the other team time to answer.
+- **Up 3 with two minutes left, going from 3 up to 6 isn't worth much.** A first down that keeps the ball is worth 9 points more. These rows leave out punting, which is close to going when ahead with 30 seconds left.
+
+These come from the model that is no better than the current one by itself, so read them as what the rules and real play rates imply, not as advice.
+
+## How it works
+
+It starts at 0:00, where the score settles it, and works back one second at a time to 2:00. At each second it values every score, spot, down, distance and timeout count, by averaging over what real plays led to.
+
+- **Plays** come from the last two minutes of games within 11 points. Teams that need a touchdown get their own rates, because they throw deeper. From the 11 to the 20 they score on 14% of plays, against 5% for teams a field goal helps.
+- **The clock:** a play that stops it takes 5 seconds. Otherwise the offense can hurry, wait, spike the ball or call a timeout, and the defense can call one too. Each does what's best for it.
+- **Kicks, extra points and kickoffs** use the rates already fitted for the rest of the engine.
+- **Real teams:** three numbers fitted on earlier seasons add the point spread and correct a lean. By itself it's too sure of itself.
 
 ## The rules
 
@@ -24,3 +80,16 @@ The win probability model learns from final results, so in the last two minutes 
 If both pass, the one with the lower log loss ships. If neither does, the result is published and nothing changes.
 
 **The no-verdict window** is a separate question. Passing here doesn't bring back clear and close labels. The ranges in the last 2:15 would have to pass their own test first.
+
+## What's next
+
+- **Whether to use it is a judgment call,** because the only miss is within luck. If it's used, this note keeps the miss on record.
+- **Before it could ship:** the mix has to pass the settled spots on real fourth-down choices, the refits behind the ranges need it, and the browser engine needs a small table of its values.
+- **2024 and 2025 are unscored** for this model. They have about 700 such first downs, too few to settle it alone.
+
+## Run it
+
+```bash
+uv run python -m nfl.endgame_check test   # about 6 minutes
+uv run python -m nfl.endgame_spots 2023   # settled spots and the choices above
+```

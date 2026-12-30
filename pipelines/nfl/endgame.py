@@ -208,10 +208,10 @@ class Solver:
             for g in GAINS
         ]
 
-    def solve(self) -> Endgame:
+    def solve(self, seconds: int = SECONDS) -> Endgame:
         shape = (TO_GO, FIELD, TIMEOUTS, TIMEOUTS, len(LEAD))
         end = np.broadcast_to(settled(), shape).astype(np.float32)
-        self.first = np.zeros((SECONDS + 1, *shape[1:]), np.float32)
+        self.first = np.zeros((seconds + 1, *shape[1:]), np.float32)
         self.first[0] = end[0]
         self.snap = deque([[end] * 4], maxlen=INBOUNDS + 1)  # by down, stopped clock
         self.running = deque([[end] * 4], maxlen=INBOUNDS + 1)  # by down, clock moving
@@ -219,7 +219,7 @@ class Solver:
         self.kicked = {0: self._kicks_off(0)}
         self.touchdown = {0: self._touchdown(0)}
         fourth = {c: [np.where(True, end, 0)] for c in ("go", "field_goal", "punt")}
-        for t in range(1, SECONDS + 1):
+        for t in range(1, seconds + 1):
             downs = [None] * 4
             for down in (4, 3, 2, 1):
                 downs[down - 1], parts = self._snap(t, down)

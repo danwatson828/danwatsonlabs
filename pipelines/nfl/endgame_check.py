@@ -21,7 +21,7 @@ from nfl.wp import first_down as fd
 from nfl.wp import search
 from nfl.wp.data import build_tables, load_plays
 from nfl.wp.engine import fit_tries
-from nfl.wp.evaluate import Games, losses
+from nfl.wp.evaluate import BIN, Games, losses
 from nfl.wp.kickoff import Kickoffs
 
 DEV = [(2005, 2006, 2009)]
@@ -85,8 +85,27 @@ def report(parts: list[dict]) -> None:
                   f"({1000 * a:+.1f} to {1000 * b:+.1f})")  # fmt: skip
 
 
+def calibration_gap(parts: list[dict]) -> None:
+    """Asked after the test: is the mix's higher calibration error more than luck? Both models are
+    scored on the same resampled games. Each error is above its true size, by about as much."""
+    rows = pl.concat([p["rows"] for p in parts])
+    won, games = rows["won"].to_numpy(), Games(rows["game_id"])
+    now, new = (
+        np.clip(np.concatenate([p[k] for p in parts]), 0.001, 0.999) for k in ("now", "new")
+    )
+    drawn = []
+    for p in (now, expit((logit(now) + logit(new)) / 2)):
+        bins = np.minimum((p / BIN).astype(int), round(1 / BIN) - 1)
+        gaps = sum(np.abs(games.sums(np.where(bins == b, p - won, 0.0))) for b in np.unique(bins))
+        drawn.append(100 * gaps / games.sums(np.ones(len(p))))
+    low, high = np.quantile(drawn[1] - drawn[0], [0.05, 0.95])
+    print(f"mix's calibration error less the current model's, 90% range: {low:+.2f} to {high:+.2f}")
+
+
 if __name__ == "__main__":
     os.environ["OMP_NUM_THREADS"] = os.environ["VECLIB_MAXIMUM_THREADS"] = "2"
     origins = {"dev": DEV, "test": search.ORIGINS}[sys.argv[1]]
     with ProcessPoolExecutor(2) as pool:
-        report(list(pool.map(score, origins)))
+        parts = list(pool.map(score, origins))
+    report(parts)
+    calibration_gap(parts)
