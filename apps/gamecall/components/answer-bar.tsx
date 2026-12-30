@@ -21,6 +21,7 @@ export function AnswerBar({
   answer: RefObject<HTMLElement | null>;
 }) {
   const [away, setAway] = useState<"above" | "below" | null>(null);
+  const ready = impossible || shown !== null;
   useEffect(() => {
     const watch = new IntersectionObserver(
       ([entry]) =>
@@ -29,11 +30,11 @@ export function AnswerBar({
         ),
       { rootMargin: `0px 0px -${ENOUGH}px 0px` },
     );
-    watch.observe(answer.current!);
+    // The headline and the options, not the notes under them: those can fill a phone on their own.
+    watch.observe(answer.current!.querySelector("[data-verdict]") ?? answer.current!);
     return () => watch.disconnect();
-  }, [answer]);
+  }, [answer, impossible, ready]);
 
-  const ready = impossible || shown;
   return (
     <div className={`sticky bottom-0 z-20 -mx-4 mt-6 ${away && ready ? "" : "invisible"}`}>
       <button

@@ -106,9 +106,10 @@ MDX case study ("how I built it"): problem, data, architecture, decisions, how t
 ## Gamecall (apps/gamecall)
 
 - **Feel:** a newspaper's data page. White paper, black ink, thin rules, square corners. You set the play on a scoreboard and a field, not in a form, and the answer moves as you drag.
-- **Colors:** `packages/ui/src/styles/theme-gamecall.css`, applied with `<html data-theme="gamecall">`. Blue means the model stands behind it: the best option when the call is clear, or every option still in it when the call is close. With no verdict (overtime, the last 2:15 of a close game, kickoffs, run or pass) the options stay gray. Links, the ball and who has it are blue too. Team colors are data (`data/nfl/gamecall/teams.json`).
+- **Colors:** `packages/ui/src/styles/theme-gamecall.css`, applied with `<html data-theme="gamecall">`. Blue means the model stands behind it: the best option when the call is clear, or every option still in it when the call is close. With no verdict (overtime until the next score wins, the last 2:15 of a close game, kickoffs, run or pass) the options stay gray. Links, the ball and who has it are blue too. Team colors are data (`data/nfl/gamecall/teams.json`).
 - **Type:** Libre Franklin throughout, heavy for headlines and numbers.
 - **Scoreboard:** a box score with one row per team. Numbers you type sit in outlined boxes, and a filled ring marks who has the ball.
 - **Field:** drag the ball or the dashed first-down line, tap to place the ball, or use arrow keys or the − and + buttons. Shading shows where the ball could be after the chosen play.
 - **Answer:** the call in big type, then a row per option with its hill, percentage and range on one shared axis. Exact ranges sit under "Exact numbers".
 - **Scale:** how often going for it has to work, against how often the model expects it to. It shows only when there is a verdict and a success rate to compare.
+- **Screenshots:** clear, close, early overtime and last 2:15, on [desktop](design/fourth-down-desktop.png) and [phone](design/fourth-down-phone.png).

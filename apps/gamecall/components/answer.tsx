@@ -310,100 +310,102 @@ export function AnswerCard({
   const chosen = next[picked];
   return (
     <>
-      <h2 className="max-w-4xl text-verdict font-extrabold text-balance text-ink">
-        {summary.headline}
-      </h2>
-      <p className="mt-2 text-lg text-pretty text-ink md:text-xl">{summary.detail}</p>
-      {warning && (
-        <div role="note" className="mt-4 max-w-3xl border-2 border-low px-3.5">
-          <details>
-            <summary className="py-2.5 font-extrabold text-low">
-              {warning.title}. Don&apos;t rely on this one.
-            </summary>
-            {warning.reasons.map((r) => (
-              <p key={r} className="pb-3 text-sm">
-                {r}
+      <div data-verdict>
+        <h2 className="max-w-4xl text-verdict font-extrabold text-balance text-ink">
+          {summary.headline}
+        </h2>
+        <p className="mt-2 text-lg text-pretty text-ink md:text-xl">{summary.detail}</p>
+        {warning && (
+          <div role="note" className="mt-4 max-w-3xl border-2 border-low px-3.5">
+            <details>
+              <summary className="py-2.5 font-extrabold text-low">
+                {warning.title}. Don&apos;t rely on this one.
+              </summary>
+              {warning.reasons.map((r) => (
+                <p key={r} className="pb-3 text-sm">
+                  {r}
+                </p>
+              ))}
+            </details>
+          </div>
+        )}
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 border-t border-ink pt-2.5">
+          <div className="pb-1">
+            <h3 className="font-extrabold text-ink">
+              {label(situation, situation.ball)}&apos;s chance to win with each option
+            </h3>
+            {summary.rows[0]!.wins && (
+              <p className="text-sm text-muted-foreground">
+                Hills far apart make an easy call. Hills on top of each other are usually a close
+                call.
               </p>
-            ))}
-          </details>
+            )}
+          </div>
+          {share}
         </div>
-      )}
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 border-t border-ink pt-2.5">
-        <div className="pb-1">
-          <h3 className="font-extrabold text-ink">
-            {label(situation, situation.ball)}&apos;s chance to win with each option
-          </h3>
-          {summary.rows[0]!.wins && (
-            <p className="text-sm text-muted-foreground">
-              Hills far apart make an easy call. Hills on top of each other are usually a close
-              call.
-            </p>
-          )}
-        </div>
-        {share}
-      </div>
-      <div role="group" aria-label="Chance to win with each option" className="mt-1">
-        {choices(situation.moment).map((action) => {
-          const row = summary.rows.find((r) => r.action === action);
-          // On fourth down a kick that's too long is worth saying. Earlier, nobody would ask.
-          if (!row)
-            return situation.moment !== 4 ? null : (
-              <p key={action} className="border-b px-2 py-3 text-sm text-muted-foreground">
-                <span className="mr-2 text-lg font-extrabold">{NAME[action]}</span>
-                Too far: {kick} yards. The model stops at {LONGEST_KICK}.
-              </p>
-            );
-          const strong = backed(row, summary);
-          return (
-            <button
-              key={action}
-              type="button"
-              aria-pressed={picked === action}
-              onClick={() => onPick(action)}
-              className={`${ROW} w-full border-b text-left transition-colors max-md:pt-2.5 md:px-2 ${picked === action ? "bg-panel" : "hover:bg-panel"}`}
-            >
-              <span className="max-md:pl-2">
-                <span className="block text-lg leading-tight font-extrabold text-ink md:text-xl">
-                  {NAME[action]}
+        <div role="group" aria-label="Chance to win with each option" className="mt-1">
+          {choices(situation.moment).map((action) => {
+            const row = summary.rows.find((r) => r.action === action);
+            // On fourth down a kick that's too long is worth saying. Earlier, nobody would ask.
+            if (!row)
+              return situation.moment !== 4 ? null : (
+                <p key={action} className="border-b px-2 py-3 text-sm text-muted-foreground">
+                  <span className="mr-2 text-lg font-extrabold">{NAME[action]}</span>
+                  Too far: {kick} yards. The model stops at {LONGEST_KICK}.
+                </p>
+              );
+            const strong = backed(row, summary);
+            return (
+              <button
+                key={action}
+                type="button"
+                aria-pressed={picked === action}
+                onClick={() => onPick(action)}
+                className={`${ROW} w-full border-b text-left transition-colors max-md:pt-2.5 md:px-2 ${picked === action ? "bg-panel" : "hover:bg-panel"}`}
+              >
+                <span className="max-md:pl-2">
+                  <span className="block text-lg leading-tight font-extrabold text-ink md:text-xl">
+                    {NAME[action]}
+                  </span>
+                  <span className="block text-sm text-pretty text-muted-foreground">
+                    {success(row, kick)}
+                  </span>
                 </span>
-                <span className="block text-sm text-pretty text-muted-foreground">
-                  {success(row, kick)}
+                <span className="text-right max-md:pr-2 md:order-3">
+                  <span className="mr-2 text-sm text-muted-foreground md:hidden">
+                    <Standing row={row} summary={summary} />
+                  </span>
+                  <strong
+                    className={`text-3xl leading-none font-extrabold tabular-nums md:text-4xl ${strong ? "text-accent" : "text-ink"}`}
+                  >
+                    {percent(row.win)}
+                  </strong>
+                  <span className="block text-sm text-muted-foreground tabular-nums">
+                    {row.winRange ? spread(row.winRange, percent) : "to win"}
+                  </span>
                 </span>
-              </span>
-              <span className="text-right max-md:pr-2 md:order-3">
-                <span className="mr-2 text-sm text-muted-foreground md:hidden">
+                <span className="max-md:col-span-2 md:order-2">
+                  <Hill row={row} axis={axis} strong={strong} />
+                </span>
+                <span className="text-right text-sm text-muted-foreground tabular-nums max-md:hidden md:order-4">
                   <Standing row={row} summary={summary} />
                 </span>
-                <strong
-                  className={`text-3xl leading-none font-extrabold tabular-nums md:text-4xl ${strong ? "text-accent" : "text-ink"}`}
+              </button>
+            );
+          })}
+          <div aria-hidden className={`${ROW} mt-1 md:px-2`}>
+            <span className="relative block h-5 text-[0.8125rem] text-muted-foreground tabular-nums max-md:col-span-2 md:col-start-2">
+              {axis.ticks.map((t) => (
+                <span
+                  key={t}
+                  className="absolute -translate-x-1/2"
+                  style={{ left: `${along(t, axis)}%` }}
                 >
-                  {percent(row.win)}
-                </strong>
-                <span className="block text-sm text-muted-foreground tabular-nums">
-                  {row.winRange ? spread(row.winRange, percent) : "to win"}
+                  {percent(t)}
                 </span>
-              </span>
-              <span className="max-md:col-span-2 md:order-2">
-                <Hill row={row} axis={axis} strong={strong} />
-              </span>
-              <span className="text-right text-sm text-muted-foreground tabular-nums max-md:hidden md:order-4">
-                <Standing row={row} summary={summary} />
-              </span>
-            </button>
-          );
-        })}
-        <div aria-hidden className={`${ROW} mt-1 md:px-2`}>
-          <span className="relative block h-5 text-[0.8125rem] text-muted-foreground tabular-nums max-md:col-span-2 md:col-start-2">
-            {axis.ticks.map((t) => (
-              <span
-                key={t}
-                className="absolute -translate-x-1/2"
-                style={{ left: `${along(t, axis)}%` }}
-              >
-                {percent(t)}
-              </span>
-            ))}
-          </span>
+              ))}
+            </span>
+          </div>
         </div>
       </div>
       {summary.rows.some((r) => r.usual !== null) && (
