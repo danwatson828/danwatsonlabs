@@ -145,6 +145,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | ---------------------------------- | ------------------------------------------------------------------------------- |
 | `uv run python -m nfl.games value`  | 1.2 million plays, about 45 minutes. Needs Node                                 |
 | `uv run python -m nfl.games export` | Checks them and writes one file a season to `data/nfl/gamecall/games`, 2 minutes |
+| `uv run python -m nfl.calls`        | The costliest and smartest calls, for `data/nfl/gamecall/calls`, seconds. Run it last. [Checks](../../docs/evals/nfl-calls-v0.md) |
 
 ## Source, license and credit
 

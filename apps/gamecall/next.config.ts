@@ -11,6 +11,7 @@ for (const file of ["model.bin.gz", "draws.bin.gz"])
 const MODELS = "../../data/nfl/gamecall/*.bin.gz";
 const GAMES = "../../data/nfl/gamecall/games/*";
 const COACHES = "../../data/nfl/gamecall/coaches/**/*";
+const CALLS = "../../data/nfl/gamecall/calls/*";
 const THEME = "../../packages/ui/src/styles/theme-gamecall.css";
 
 const nextConfig: NextConfig = {
@@ -20,7 +21,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/call": [MODELS, GAMES],
     "/games": [GAMES],
-    "/og": [MODELS, GAMES, COACHES, THEME],
+    "/games/calls": [CALLS],
+    "/og": [MODELS, GAMES, COACHES, CALLS, THEME],
   },
   // Unlisted until launch. There is no robots.txt on purpose: a crawler has to be able to read
   // the page to see that it mustn't be indexed. The header covers the data files too.

@@ -10,6 +10,7 @@ data/nfl
 # Written by code, checked byte for byte
 docs/evals/aco-qa/*.json
 docs/evals/nfl-coach-grades.json
+docs/evals/nfl-calls.json
 docs/evals/nfl-past-games.json
 packages/gameto11-engine/src/__golden__/
 data/nba/
