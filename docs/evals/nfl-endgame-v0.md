@@ -87,6 +87,22 @@ If both pass, the one with the lower log loss ships. If neither does, the result
 - **Before it could ship:** the mix has to pass the settled spots on real fourth-down choices, the refits behind the ranges need it, and the browser engine needs a small table of its values.
 - **2024 and 2025 are unscored** for this model. They have about 700 such first downs, too few to settle it alone.
 
+## Second test: fourth-down choices
+
+**Rules set 2026-12-30, before scoring.** The first test scored first downs. This one asks whether the even mix makes the fourth-down answers better. The owner chose to go on after the calibration miss above, which stays on the record.
+
+**What's scored:** real fourth downs with 2:00 or less left in the fourth quarter, within 8 points, 2010 to 2023. Each is valued by models fitted only on earlier seasons, in the same four steps. We only see the result of the choice the team made, so that choice's value is scored against whether the team won. These games were also in the first test, so this isn't fresh evidence. 2024 and 2025 stay unscored for this model.
+
+**The mix is used** where the first test tried it: first downs with 2:00 or less left, within 8 points, that kneeling doesn't settle. The current model covers everything else.
+
+It moves on to the ranges only if all of these hold:
+
+1. **Accuracy:** log loss is lower than the current model's, and its 90% range isn't entirely on the wrong side.
+2. **No choice gets clearly worse:** going, kicking and punting are each scored alone. None may have a 90% range entirely on the wrong side.
+3. **Settled spots:** every kick and go spot from rule 4 of the first test comes out right for the mix, with no timeouts for either side and with two each.
+
+Also reported, but not rules: how many best choices change, the calibration error with its range, and how much the answer jumps at 2:00.
+
 ## Run it
 
 ```bash
