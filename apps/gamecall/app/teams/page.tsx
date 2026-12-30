@@ -52,18 +52,19 @@ export default function Page() {
         Which teams make the best calls?
       </h1>
       <p className="mt-3 max-w-2xl text-lg text-pretty">
-        Fourth downs, extra points and two-point choices from 1999 to {data.through}, scored against
-        what the league usually did in the same spot that season. Over all those years, {beat} teams
-        clearly beat the usual, {short} clearly fell short, and the other{" "}
-        {data.teams.length - beat - short} can&apos;t be told apart from average.
+        Since 1999, {beat} teams clearly beat the league&apos;s usual choices, {short} clearly fell
+        short, and the other {data.teams.length - beat - short} can&apos;t be told apart from
+        average. 100 points is one win.
       </p>
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+      <TeamList rows={rows} ranks={data.ranks} />
+      <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
+        Covers fourth downs, extra points and two-point choices from 1999 to {data.through}, scored
+        against what the league usually did in the same spot that season.{" "}
         {data.ranks
           ? "One season says a little about the next, so there are ranks, shown as the span each team could plausibly hold. In a single season most spans are wide."
           : "Scores didn't repeat well enough from one season to the next to put teams in order, so there are no ranks."}{" "}
         Teams go by today&apos;s names, so LV is also Oakland.
       </p>
-      <TeamList rows={rows} ranks={data.ranks} />
       <details className="mt-10 max-w-2xl border-t pt-5">
         <summary className="font-display text-section font-semibold text-ink">
           How the grades work
