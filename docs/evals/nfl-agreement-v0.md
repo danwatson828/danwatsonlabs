@@ -1,6 +1,6 @@
 # Does Gamecall agree with nfl4th?
 
-[`nfl4th`](https://github.com/nflverse/nfl4th), by Ben Baldwin and Sebastian Carl, is the best-known open fourth-down model. It publishes its answer for every fourth down. This compares its best option with ours on 2022 and 2023. Code: `pipelines/nfl/agree.py`. Run 2026-12-29.
+[`nfl4th`](https://github.com/nflverse/nfl4th), by Ben Baldwin and Sebastian Carl, is the best-known open fourth-down model. It publishes its answer for every fourth down. This compares its best option with ours on 2022 and 2023. Code: `pipelines/nfl/agree.py`. Run 2026-12-30.
 
 ## Answer
 
@@ -12,25 +12,25 @@
 
 Every regulation fourth down that both models value: 8,256. Ranges are 90%, from resampling games.
 
-| Our label                                   | Fourth downs | Same best option      | Average cost when they differ | Highest cost |
-| ------------------------------------------- | -----------: | --------------------- | ----------------------------: | -----------: |
-| **Clear**                                   |    **3,889** | **99.4% (99.1–99.6)** |                       **0.4** |      **0.9** |
-| Close                                       |        4,087 | 77.7% (76.5–78.8)     |                           0.5 |          4.4 |
-| No label (last two minutes, one-score game) |          280 | 95.0% (92.8–97.0)     |                           1.9 |          4.8 |
-| All                                         |        8,256 | 88.5% (87.8–89.1)     |                           0.5 |          4.8 |
+| Our label                            | Fourth downs | Same best option      | Average cost when they differ | Highest cost |
+| ------------------------------------ | -----------: | --------------------- | ----------------------------: | -----------: |
+| **Clear**                            |    **3,890** | **99.4% (99.1–99.6)** |                       **0.4** |      **0.9** |
+| Close                                |        4,060 | 77.8% (76.6–78.9)     |                           0.5 |          4.4 |
+| No label (last 2:15, one-score game) |          306 | 95.8% (93.8–97.5)     |                           1.7 |          4.8 |
+| All                                  |        8,256 | 88.6% (87.9–89.2)     |                           0.5 |          4.8 |
 
 Cost is what our pick gives up, in points of win probability, if nfl4th is right.
 
 | Our clear call    | Fourth downs | Same best option |
 | ----------------- | -----------: | ---------------: |
-| Go for it         |        1,584 |            99.5% |
-| Kick a field goal |          815 |            98.7% |
-| Punt              |        1,490 |            99.6% |
+| Go for it         |        1,581 |            99.5% |
+| Kick a field goal |          817 |            98.7% |
+| Punt              |        1,492 |            99.6% |
 
 - **The label does its job.** Where the two models disagree, we've nearly always said "close" already.
 - **The two aren't copies.** On a typical play, their edge for going over the best kick differs by 0.5 points.
 - **Both like going far more than coaches do.** Going is the best option on 45% of these plays for us and 44% for nfl4th. Coaches went on 20%.
-- **It says little about close games late.** Only 32 calls between five and two minutes left in one-score games were clear. All 32 match.
+- **It says little about close games late.** Only 28 calls with 5:00 to 2:16 left in one-score games were clear. All 28 match.
 
 ## The 25 clear disagreements
 

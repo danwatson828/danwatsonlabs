@@ -184,6 +184,7 @@ A team up 1 also moved 6.0 points at 2:45, outside those clocks. That is now 0.8
 
 - **It's about a hundredth of a percent worse overall,** on a loss of 431. It ships because it removes a fault at almost no cost, not because it's more accurate.
 - **The last-15-seconds rule came from these results.** Spreading lengths there too cost +0.18 (+0.06 to +0.31) on 2010–23. The worst case was a leader running around to kill the final 6 seconds. The lengths were chosen on 1999–2023, and nothing was scored on 2024–25.
+- **Not rerun:** the [test of the 90% ranges](nfl-range-coverage-v0.md). It was done before this change.
 - **Still too kind to the trailing team.** Up 1 at its own 20 with 2:01 left, a leader gets only 73.6%. Teams up 1 to 3 around there won 95.3% of 64 games. Giving the leader a 45% chance of a first down that ends the game improved calibration from 2.04 to 0.17, but the change in log loss was −3.3 (−13.5 to +11.3) on 121 plays, so it can't be told apart from no gain. That's why the page gives no verdict and shows a warning from 2:15 down in a one-score game. It used to start at 2:00.
 
 ### What else was tried
