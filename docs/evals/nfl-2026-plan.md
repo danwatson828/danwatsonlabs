@@ -1,0 +1,55 @@
+# How the 2026 test will be judged
+
+The 2026 season is the cleanest test left, and it can only be used once. These are its rules, written before anyone has scored it. Planning code: `pipelines/nfl/season_plan.py`. Numbers: [`nfl-2026-plan.json`](nfl-2026-plan.json). Written 2026-12-30.
+
+## In short
+
+- **One season can't tell small differences apart.** So "no difference found" won't be reported as "as good".
+- **The old calibration target doesn't work on one season.** A perfect model would show about 1.9 points of error by luck, and the target is 1.5.
+- **Four results get published, whatever they say:** two about the chance of winning, one about conversions, and one with no verdict.
+
+## What one season can show
+
+We scored each season from 2014 to 2023 on its own, with first-down models fitted on earlier seasons.
+
+| In one season                                            | Average | Lowest to highest |
+| -------------------------------------------------------- | ------: | ----------------- |
+| Calibration error of our model, points                   |     2.1 | 1.4 to 3.5        |
+| Calibration error a perfect model would show by luck     |     1.9 | 1.8 to 2.2        |
+| Level a perfect model would pass one time in 20          |     3.1 | 2.9 to 3.6        |
+| Either side of the log loss gap to `vegas_wp`, 90% range |  0.0021 | 0.0017 to 0.0036  |
+
+- **Nine of those ten seasons would have failed the 1.5 target.** It was fair on two seasons together, where luck gives about 1.3, and it isn't on one.
+- **The gap seen on 2024–25 was 0.0015,** smaller than what one season can settle.
+
+## The rules
+
+Score once, on every 2026 regulation first down that has a `vegas_wp`, playoffs included. Ranges are 90%, from resampling games.
+
+| Question                                                 | Rule                                                                                                                                                                              |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **As accurate as nflfastR's `vegas_wp`?**                | **As good:** the whole range of the gap is under 0.0030. **Worse:** the whole range is above zero. Both can be true, and then we say so. **Otherwise: can't tell**                |
+| **Are the chances right?**                               | **No problem found:** calibration error is under the level a perfect model would pass one time in 20 on the same games. **Otherwise: a problem.** The old 1.5 is shown beside it  |
+| **Do conversions still run high?**                       | They ran 3.1 points above the model in 2024–25. **Still open:** the whole range is above zero. **Closed:** the range includes zero and stays under 3.1. **Otherwise: can't tell** |
+| Did teams that kicked when we preferred going do better? | Reported with its range and no verdict. One season is too few                                                                                                                     |
+
+**Why 0.0030?** It's what having already seen the games [was worth](nfl-win-probability-v0.md#how-much-of-the-gap-is-a-head-start) to a copy of nflfastR's model. A gap smaller than that is too small to matter here.
+
+**If the two are truly equal,** this passes about three times in four. If ours is truly 0.0015 worse, about one time in three. That's how weak one season is.
+
+**Is the match even this time?** Only if `vegas_wp` hasn't trained on 2026. Check which seasons it was fitted on before scoring. If it has seen 2026, compare with [the public recipe](nfl-win-probability-v0.md#how-much-of-the-gap-is-a-head-start) fitted through 2025 instead.
+
+## What's being tested
+
+The fitted files as they stand. A test fails if either changes without a new line here.
+
+| Date       | File                            | SHA-256                                                            | Why it changed |
+| ---------- | ------------------------------- | ------------------------------------------------------------------ | -------------- |
+| 2026-12-30 | `data/nfl/win-probability.json` | `75fdc0dd69302ebb97b722cc6bb700c2ddeecca50adcc6f6f0b0222210a7f52e` | First version  |
+| 2026-12-30 | `data/nfl/fourth-down.json`     | `7e02e9f7a590f6a8db6212635a5531404bde294f3fe6ee7627bda49beb135e78` | First version  |
+
+- **Until 2026 is opened,** the model and these rules can still change. Each change gets a line with its reason. The rules around the fitted files, such as how the clock runs, are code: score the commit that's live the day before opening.
+- **After it's opened,** nothing here changes. A better idea gets its own section, marked as an afterthought.
+- **2026 kickoffs and overtime** use what's known through 2025. No 2026 drive starts, which is stricter than the 2024–25 test, where each game's kickoffs were valued with starts from the other test games.
+
+**What sealed means.** 2026 plays are in the committed decisions table and go through the data checks, and the app shows 2026 records and betting lines. No model has been fitted, chosen or scored on 2026 results.

@@ -5,10 +5,11 @@
 import coachChecks from "../../../docs/evals/nfl-coach-checks.json";
 import coachGrades from "../../../docs/evals/nfl-coach-grades.json";
 import pastGames from "../../../docs/evals/nfl-past-games.json";
+import plan from "../../../docs/evals/nfl-2026-plan.json";
 import ranges from "../../../docs/evals/nfl-range-coverage.json";
 import scores from "../../../docs/evals/nfl-scores.json";
 
-export { ranges, scores };
+export { plan, ranges, scores };
 
 /** The success measures set before the model was built. */
 export const TARGETS = { calibration: 1.5, ranges: 0.88, agreement: 90 };

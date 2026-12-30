@@ -6,6 +6,7 @@ import {
   calibration,
   coaching,
   passedUp,
+  plan,
   ranges,
   reading,
   scores,
@@ -124,7 +125,8 @@ export default function Page() {
       <Section id="calibration" title="When it says 65%, do teams win 65% of the time?">
         <p>
           Close to it. This covers {n(plays)} plays from 1999 to 2025, before overtime. Each chance
-          comes from a version of the model that never saw that game.
+          comes from a version of the model that never saw that game. It did learn from other games
+          that season, which is easier than calling a season that hasn&apos;t been played.
         </p>
         <CalibrationChart groups={groups} />
         <details>
@@ -207,10 +209,12 @@ export default function Page() {
           </Target>
         </ul>
         <p>
-          The 2024 and 2025 seasons were scored twice: once for the first model and once for an
-          improved one that was chosen on earlier seasons. Two late-game changes came after that and
-          weren&apos;t scored on them. The model in the app was then refitted, with the same
-          settings, on every season from 1999 to 2025.
+          The chance of winning was scored on 2024 and 2025 twice: once for the first model and once
+          for an improved one that was chosen on earlier seasons. The fourth-down models were scored
+          on them once, and the chart above includes them too. We didn&apos;t tune the model on any
+          of those scores, but two seasons looked at this often aren&apos;t a fresh test. Two
+          late-game changes came later and weren&apos;t scored on them. The model in the app was
+          then refitted, with the same settings, on every season from 1999 to 2025.
         </p>
       </Section>
 
@@ -462,6 +466,14 @@ export default function Page() {
           No 2026 result has been used to build or check the model. The 2026 teams in the app come
           from betting lines. When the season ends, we&apos;ll score the model on it once and post
           the result here, good or bad. It&apos;s the cleanest test we have left.
+        </p>
+        <p>
+          <strong className="font-semibold text-ink">One season can&apos;t settle much.</strong>{" "}
+          Scored on a single season, even a perfect model would look about{" "}
+          {one(plan.average.by_chance)} points off by luck, more than our target of{" "}
+          {TARGETS.calibration}. So we set new rules before opening it, including when the answer
+          has to be &ldquo;can&apos;t tell&rdquo;:{" "}
+          <Note file="nfl-2026-plan.md">the plan for 2026</Note>.
         </p>
       </Section>
     </>
