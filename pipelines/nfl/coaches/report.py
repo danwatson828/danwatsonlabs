@@ -67,7 +67,8 @@ def load(d: pl.DataFrame, draws: int) -> Valued:
 
 def labels(v: Valued) -> tuple[list[str], np.ndarray]:
     """`clear`, `close` or `none`, as the app labels them, and whether the choice was ruled out.
-    No label: overtime, where ranges weren't tested, and close games in the last 2:15."""
+    No label: overtime, because the ranges weren't tested under its past rules, and close games in
+    the last 2:15."""
     names, out = [], np.zeros(v.d.height, bool)
     now = v.d.select(
         "quarter",

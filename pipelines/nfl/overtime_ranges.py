@@ -51,7 +51,10 @@ TRIES = {6: 24, -1: 24, 0: 6, -2: 6}  # by score after the touchdown
 # Points added to each side of a range. Set by `margins` on the even-numbered situations. summary.ts
 # has the same numbers.
 PARTS = ("next_score_wins", "field_goal_counts", "touchdown_needed")
-MARGIN = {"gap": dict.fromkeys(PARTS, 0.0), "win": dict.fromkeys(PARTS, 0.0)}
+MARGIN = {
+    "gap": {"next_score_wins": 3.7, "field_goal_counts": 4.5, "touchdown_needed": 18.6},
+    "win": {"next_score_wins": 2.6, "field_goal_counts": 2.8, "touchdown_needed": 18.5},
+}
 HOLDS = 0.88  # a part has to reach this to get labels
 OUT = MODEL.parents[2] / "docs/evals/nfl-overtime-ranges.json"
 
@@ -291,7 +294,7 @@ def report() -> dict:
         "before": calls(rows, true, every, {k: dict.fromkeys(PARTS, 0.0) for k in MARGIN}),
         "after": after,
         "labels": {
-            p: min(after[p][k]["held"] for k in ("gaps_held", "wins_held")) >= HOLDS for p in PARTS
+            p: all(after[p][k]["held"] >= HOLDS for k in ("gaps_held", "wins_held")) for p in PARTS
         },
     }  # fmt: skip
 

@@ -103,5 +103,5 @@ Close where it matters here: how drives end, how often a lead holds up by score 
 
 - **It's a test of the method, not of the NFL.** If the real model's mistakes are bigger than the simulated one's, the ranges are still too narrow.
 - **Half the situations are from the fourth quarter,** far more than in real games. The averages above aren't weighted to a real season.
-- **Not tested here:** kickoffs, runs and passes, and leads over 14 points. The app widens those ranges too, but gives them no label where the choice itself wasn't tested. Overtime had [its own test](nfl-overtime-v0.md) and didn't pass.
+- **Not tested here:** kickoffs, runs and passes, and leads over 14 points. The app widens those ranges too, but gives them no label where the choice itself wasn't tested. Overtime had [its own test](nfl-overtime-v0.md) and passed only once the next score wins.
 - **Mistakes the simulator shares with the model** can't show up: injuries, weather, or a coach who knows something we don't.

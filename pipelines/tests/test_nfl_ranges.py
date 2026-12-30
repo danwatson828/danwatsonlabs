@@ -9,6 +9,7 @@ import pytest
 from nfl import overtime_ranges, ranges
 from nfl.fourth import engine as fourth
 from nfl.simulate import Games, World, season_tables, true_chance
+from nfl.wp import drives
 from nfl.wp import engine as wp
 
 
@@ -168,3 +169,11 @@ def test_the_simulator_starts_overtime_where_it_is_told(world):
 def test_the_overtime_report_matches_the_code():
     found = json.loads(overtime_ranges.OUT.read_text())
     assert found["margins"] == overtime_ranges.MARGIN
+    for part, shown in found["labels"].items():
+        held = (found["after"][part][k]["held"] for k in ("gaps_held", "wins_held"))
+        assert shown == (min(held) >= overtime_ranges.HOLDS)
+
+
+def test_the_drives_fit_that_ships_passed_its_rule():
+    found = json.loads(drives.OUT.read_text())
+    assert found["ships"] and all(found["split_and_finished"]["passes"].values())
