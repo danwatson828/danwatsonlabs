@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
-import Link from "next/link";
 import { Header } from "@/components/header";
 import { cardImage, ORIGIN } from "@/lib/preview";
 import { FooterLinks } from "@/components/footer-links";
@@ -46,14 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <footer className="border-t">
           <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-footer text-muted-foreground">
-            <p>
-              <Link
-                href="/model"
-                className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink"
-              >
-                How good is this model?
-              </Link>
-            </p>
+            <FooterLinks />
             <p>Unofficial. Not affiliated with or endorsed by the NFL or its teams.</p>
             <p>
               Play data:{" "}
@@ -65,7 +57,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>{" "}
               (CC BY 4.0).
             </p>
-            <FooterLinks />
           </div>
         </footer>
       </body>

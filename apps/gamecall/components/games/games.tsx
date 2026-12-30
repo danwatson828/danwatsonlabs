@@ -8,6 +8,7 @@ import { colors, league } from "@/lib/league";
 import { clearSwing, type GameFile, type Listed } from "@/lib/games";
 import { useFile } from "@/lib/use-file";
 import { Game } from "./game";
+import { GameTabs } from "./tabs";
 
 const FIRST = 1999;
 /** The last finished season. */
@@ -56,6 +57,7 @@ function Chooser() {
   const field = "h-12 w-full rounded-lg bg-slot px-3 font-semibold text-ink";
   return (
     <>
+      <GameTabs on="/games" />
       <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
         Replay any game since {FIRST}
       </h1>
@@ -64,12 +66,6 @@ function Chooser() {
         and two-point choice. Teams go by today&apos;s names, so LV is also Oakland. Games from{" "}
         {league.season} will be added when the season is over.
       </p>
-      <Link
-        href="/games/calls"
-        className="mt-3 flex min-h-11 w-fit items-center font-semibold text-accent underline underline-offset-4"
-      >
-        See the costliest and smartest calls
-      </Link>
       <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
         <label className="space-y-1">
           <span>Season</span>

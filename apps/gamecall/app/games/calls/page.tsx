@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Calls } from "@/components/games/calls";
+import { GameTabs } from "@/components/games/tabs";
 import { callList } from "@/lib/call-files";
 import { picked, readPick, title, toQuery, verdict } from "@/lib/calls";
 import { situation } from "@/lib/coach-text";
@@ -27,15 +27,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default function Page() {
   return (
     <div className="max-w-2xl">
-      <Link
-        href="/games"
-        className="mt-3 flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-ink"
-      >
-        Past games
-      </Link>
-      <Suspense>
-        <Calls />
-      </Suspense>
+      <GameTabs on="/games/calls" />
+      <div className="mt-4">
+        <Suspense>
+          <Calls />
+        </Suspense>
+      </div>
       <details className="mt-10 border-t pt-5">
         <summary className="font-display text-section font-semibold text-ink">
           How these lists are made
