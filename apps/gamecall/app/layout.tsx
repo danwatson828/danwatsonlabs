@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
+import Link from "next/link";
+import { CaseStudyLink } from "@dwl/ui/components/case-study-link";
 import { Header } from "@/components/header";
-import { cardImage } from "@/lib/preview";
+import { cardImage, ORIGIN } from "@/lib/preview";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -16,12 +18,12 @@ const condensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gamecall.danwatsonlabs.com"),
-  title: "Gamecall (preview)",
-  description: "Run, pass, kick, punt or go for it: what each call does to the chance of winning.",
+  metadataBase: new URL(ORIGIN),
+  title: "Gamecall: what each NFL call does to the chance of winning",
+  description:
+    "Set any NFL situation and see each option's chance of winning, how sure the model is, and what would change the answer.",
   openGraph: { siteName: "Gamecall", type: "website", images: [cardImage()] },
   twitter: { card: "summary_large_image" },
-  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -42,7 +44,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </main>
-        {/* No case-study link yet: the write-up comes with the public launch. */}
         <footer className="border-t">
           <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-footer text-muted-foreground">
             <p>Unofficial. Not affiliated with or endorsed by the NFL or its teams.</p>
@@ -56,6 +57,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>{" "}
               (CC BY 4.0).
             </p>
+            <div className="flex flex-wrap gap-x-6 *:inline-flex *:min-h-11 *:items-center">
+              <CaseStudyLink slug="gamecall" />
+              <Link href="/dataset" className="underline-offset-4 hover:text-ink hover:underline">
+                Download the data
+              </Link>
+            </div>
           </div>
         </footer>
       </body>

@@ -16,7 +16,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     if (!answer) return {};
     // The image gets a link made now, so an app that keeps pictures drops the old model's.
     const card = toLink(situation).split("?")[1]!;
-    return preview(answer.summary.headline, describe(situation, answer), card);
+    return {
+      ...preview(answer.summary.headline, describe(situation, answer), card),
+      alternates: { canonical: "/" },
+    };
   } catch (e) {
     console.error("no preview for a shared call", e);
     return {}; // the page itself works without the server's answer

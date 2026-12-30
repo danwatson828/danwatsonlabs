@@ -1,6 +1,6 @@
 # danwatsonlabs
 
-Portfolio monorepo for danwatsonlabs.com: a personal site plus two demo apps. The audience is hiring managers for
+Portfolio monorepo for danwatsonlabs.com: a personal site plus four demo apps. The audience is hiring managers for
 senior product/AI/analytics roles in health tech and sports tech, so the code, docs, and decisions are part of the work being shown.
 
 ## Layout
@@ -11,7 +11,7 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 | `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com         |
 | `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: frontoffice.danwatsonlabs.com |
 | `apps/gameto11`                      | Game to 11: any two NBA players, one-on-one to 11, and why         | Vercel: gameto11.danwatsonlabs.com    |
-| `apps/gamecall`                      | NFL fourth-down tool. Unlisted preview, no case-study link yet     | Vercel: gamecall.danwatsonlabs.com    |
+| `apps/gamecall`                      | NFL decision tool: what each call does to the chance of winning    | Vercel: gamecall.danwatsonlabs.com    |
 | `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                                   |
 | `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                                   |
 | `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                                   |
@@ -51,7 +51,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every PR and push to `m
 - **BYOK keys are request-scoped.** Browser: `sessionStorage` only, via `@dwl/ui/lib/user-key`. API: header
   `X-User-Anthropic-Key`, used for one request, never logged or persisted (`services/api/tests/test_byok_redaction.py`).
 - **AI mode defaults to `replay`.** Demos must work with no key and cost nothing.
-- **Every demo app links to its case study.** The aco and trades footers render `<CaseStudyLink slug="…" />` pointing to `danwatsonlabs.com/projects/<slug>`. The site itself has no such link.
+- **Every demo app links to its case study.** Each app's footer renders `<CaseStudyLink slug="…" />` pointing to `danwatsonlabs.com/projects/<slug>`. The site itself has no such link.
 - **Design tokens live once**, in `packages/ui/src/styles/globals.css` (spec: `docs/design-brief.md`). No hard-coded hex in components.
 - **Decisions get an ADR.** Anything hard to reverse (hosting, data store, AI provider behavior) goes in `docs/adr/NNN-*.md`.
 - **Data honesty.** ACO: CMS public, aggregate files only, no PHI. NBA: example data is fictional, and real data comes from a named source.

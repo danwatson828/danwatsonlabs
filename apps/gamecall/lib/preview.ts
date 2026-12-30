@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+export const ORIGIN = "https://gamecall.danwatsonlabs.com";
+
 export const cardImage = (query = "", alt = "Gamecall") => ({
   url: `/og${query && `?${query}`}`,
   width: 1200,
@@ -10,7 +12,7 @@ export const cardImage = (query = "", alt = "Gamecall") => ({
 /** A page's title and description, for its tab and for the card a link to it unfolds into. */
 export function preview(title: string, description: string, card = ""): Metadata {
   return {
-    title: `${title} · Gamecall (preview)`,
+    title: `${title} · Gamecall`,
     description,
     openGraph: {
       title,
