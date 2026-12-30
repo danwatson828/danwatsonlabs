@@ -79,7 +79,7 @@ export const projects: Project[] = [
     blurb:
       "Set any NFL situation and see what going for it, kicking or punting does to the chance of winning. Every answer says whether it's a clear call or too close to tell. It also grades every head coach since 1999, and the page on how good the model is includes the target it missed.",
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gamecall",
-    liveUrl: "https://gamecall.danwatsonlabs.com",
+    liveUrl: "https://fourthdown.danwatsonlabs.com",
     status: "live",
     tags: ["Sports tech", "Decision tool", "Honest uncertainty"],
     screenshotCaption: ["Screenshot: Fourth Down"],

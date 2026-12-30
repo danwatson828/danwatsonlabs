@@ -3,7 +3,16 @@ import { coachIds } from "@/lib/coach-files";
 import { ORIGIN } from "@/lib/preview";
 import { trends } from "@/lib/trend-files";
 
-const PAGES = ["/", "/coaches", "/teams", "/league", "/games", "/model", "/dataset"];
+const PAGES = [
+  "/",
+  "/coaches",
+  "/teams",
+  "/league",
+  "/games",
+  "/games/calls",
+  "/model",
+  "/dataset",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const coaches = coachIds().map((id) => `/coaches/${id}`);

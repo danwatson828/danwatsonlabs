@@ -11,13 +11,13 @@ senior product/AI/analytics roles in health tech and sports tech, so the code, d
 | `apps/aco`                           | MSSP ACO performance explorer (CMS public data)                    | Vercel: aco.danwatsonlabs.com         |
 | `apps/trades`                        | NBA front office hub (CBA rules, payroll, value)                   | Vercel: frontoffice.danwatsonlabs.com |
 | `apps/gameto11`                      | Game to 11: any two NBA players, one-on-one to 11, and why         | Vercel: gameto11.danwatsonlabs.com    |
-| `apps/gamecall`                      | NFL decision tool: what each call does to the chance of winning    | Vercel: gamecall.danwatsonlabs.com    |
+| `apps/gamecall`                      | NFL decision tool: what each call does to the chance of winning    | Vercel: fourthdown.danwatsonlabs.com  |
 | `packages/ui`                        | Shared shadcn/ui components, `CaseStudyLink`, BYOK `KeyEntry`      | n/a                                   |
 | `packages/cba-rules`                 | NBA CBA rules engine (pure TS, Vitest)                             | n/a                                   |
 | `packages/mssp-rules`                | MSSP payment engine (pure TS, Vitest)                              | n/a                                   |
 | `packages/player-model`              | NBA player projections and value (pure TS, Vitest)                 | n/a                                   |
 | `packages/gameto11-engine`           | Game to 11 simulation, win odds and the "why" (pure TS, Vitest)    | n/a                                   |
-| `packages/gamecall-engine`           | Gamecall engine: a port of `pipelines/nfl`, checked against it     | n/a                                   |
+| `packages/gamecall-engine`           | Fourth Down engine: a port of `pipelines/nfl`, checked against it  | n/a                                   |
 | `packages/config`                    | Shared tsconfig + ESLint configs                                   | n/a                                   |
 | `services/api`                       | FastAPI: AI provider layer + data endpoints                        | Cloud Run: api.danwatsonlabs.com      |
 | `pipelines/`                         | Python data pipelines (CMS ACO files, NBA contracts)               | run locally / scheduled               |

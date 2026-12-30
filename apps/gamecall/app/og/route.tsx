@@ -1,5 +1,5 @@
 /**
- * The picture a link unfolds into: a call, a past game or a coach, and the plain card for anything
+ * The picture a link unfolds into: a call, a past game, a coach or a list of calls, and the plain card for anything
  * else. The address says which situation, never what the answer is: that's worked out here.
  */
 import { ImageResponse } from "next/og";
@@ -15,8 +15,11 @@ import {
 } from "@dwl/gamecall-engine";
 import { Logo } from "@/components/logo";
 import { answerOf, labelText, type Answered } from "@/lib/answer";
+import { callList } from "@/lib/call-files";
+import { CHOSE, picked, readPick, title } from "@/lib/calls";
 import { coach, coachIds, summary } from "@/lib/coach-files";
 import { gameFile } from "@/lib/game-files";
+import { situation as spotOf } from "@/lib/coach-text";
 import { clearText, whenText } from "@/lib/games";
 import { league } from "@/lib/league";
 import { readLink } from "@/lib/link";
@@ -195,6 +198,50 @@ function Words({
   );
 }
 
+/** The top of a list of calls: what was chosen and how far off it was, never how it turned out. */
+function Top({ query, color }: { query: URLSearchParams; color: Color }) {
+  const pick = readPick(query);
+  const top = picked(callList(pick.list), pick).slice(0, 3);
+  return (
+    <div style={COLUMN}>
+      <div style={{ display: "flex", marginTop: 26, fontSize: 68, lineHeight: 1 }}>
+        {title(pick)}
+      </div>
+      <div style={{ ...COLUMN, justifyContent: "space-around" }}>
+        {top.map((c, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 28 }}>
+            <div
+              style={{
+                display: "flex",
+                width: 150,
+                fontSize: 72,
+                lineHeight: 1,
+                color: color(pick.list === "smart" ? "accent" : "low"),
+              }}
+            >
+              {`${pick.list === "smart" ? "+" : "−"}${c.gap.toFixed(1)}`}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+              <div style={{ display: "flex", fontSize: 40, lineHeight: 1.1 }}>
+                {`${c.team} ${CHOSE[c.choice]}, ${c.season} ${c.home || c.neutral ? "vs" : "at"} ${c.opponent}`}
+              </div>
+              <div style={{ display: "flex", fontSize: 31, fontWeight: 600, color: color("body") }}>
+                {spotOf(c)}
+              </div>
+            </div>
+          </div>
+        ))}
+        {top.length === 0 && (
+          <div style={{ display: "flex", fontSize: 44 }}>No clear call of 3 points or more.</div>
+        )}
+      </div>
+      <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: color("muted-text") }}>
+        Points of win probability against the best other option
+      </div>
+    </div>
+  );
+}
+
 /** What to draw. */
 async function content(query: URLSearchParams, color: Color) {
   const game = query.get("game") !== null ? gameFile(query.get("game")!) : null;
@@ -224,6 +271,7 @@ async function content(query: URLSearchParams, color: Color) {
       />
     );
   }
+  if (query.get("list")) return <Top query={query} color={color} />;
   const graded = query.get("team") && teamFile(query.get("team")!);
   if (graded)
     return (
@@ -282,7 +330,7 @@ export async function GET(request: Request) {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 50, lineHeight: 1 }}>
         <Logo size={56} color={color} />
-        Gamecall
+        Fourth Down
       </div>
       {body}
       <div

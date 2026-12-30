@@ -11,6 +11,7 @@ for (const file of ["model.bin.gz", "draws.bin.gz"])
 const MODELS = "../../data/nfl/gamecall/*.bin.gz";
 const GAMES = "../../data/nfl/gamecall/games/*";
 const COACHES = "../../data/nfl/gamecall/coaches/**/*";
+const CALLS = "../../data/nfl/gamecall/calls/*";
 const TRENDS = "../../data/nfl/gamecall/trends.json";
 const THEME = "../../packages/ui/src/styles/theme-gamecall.css";
 
@@ -21,7 +22,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/call": [MODELS, GAMES],
     "/games": [GAMES],
-    "/og": [MODELS, GAMES, COACHES, TRENDS, THEME],
+    "/games/calls": [CALLS],
+    "/og": [MODELS, GAMES, COACHES, CALLS, TRENDS, THEME],
   },
   // The first links to a past play pointed at the home page.
   redirects: async () => [

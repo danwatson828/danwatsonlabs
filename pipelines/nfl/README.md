@@ -107,6 +107,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
 | `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
 | `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries and 120 kickoffs for the app's engine to match |
+| `uv run python -m nfl.similar` | Packs past decisions through 2025 for the app's "Similar situations", from the committed table alone |
 
 `ranges.py` tests those ranges on seasons played by `simulate.py`, where the true odds are known, and sets the margin the app adds to them. [Results](../../docs/evals/nfl-range-coverage-v0.md). Raw results stay in the git-ignored raw folder, so a run can stop and pick up again.
 
@@ -145,6 +146,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | ---------------------------------- | ------------------------------------------------------------------------------- |
 | `uv run python -m nfl.games value`  | 1.2 million plays, about 45 minutes. Needs Node                                 |
 | `uv run python -m nfl.games export` | Checks them and writes one file a season to `data/nfl/gamecall/games`, 2 minutes |
+| `uv run python -m nfl.calls`        | The costliest and smartest calls, for `data/nfl/gamecall/calls`, seconds. Run it last. [Checks](../../docs/evals/nfl-calls-v0.md) |
 
 ## Teams and the league
 

@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { problems, situationText, type Action, type Situation } from "@dwl/gamecall-engine";
 import { toLink } from "@/lib/link";
+import { recorded } from "@/lib/similar";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
 import { Conditions, Matchup } from "./conditions";
 import { Field } from "./field";
 import { Scoreboard } from "./scoreboard";
 import { Share } from "./share";
+import { Similar } from "./similar";
 
 /** The text once it has stopped changing, so a drag isn't read out yard by yard. */
 function useSettled(text: string) {
@@ -31,6 +33,7 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
   const best = shown?.summary.rows[0]!.action;
   const action = shown?.summary.rows.some((r) => r.action === picked) ? picked! : best;
   const next = action && shown?.next[action];
+  const ranges = !!shown?.summary.rows[0]!.wins;
   const spoken = useSettled(
     why.length
       ? `That can't happen. ${why.join(" ")}`
@@ -79,7 +82,7 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
           aria-label="Answer"
           ref={answer}
           tabIndex={-1}
-          className="min-h-120 scroll-mt-4 outline-none rounded-card bg-panel p-4 md:p-6 lg:row-span-2 lg:mt-2"
+          className="min-h-120 scroll-mt-4 outline-none rounded-card bg-panel p-4 md:p-6 lg:row-span-3 lg:mt-2"
         >
           {why.length > 0 ? (
             <>
@@ -119,6 +122,12 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
             </div>
           )}
         </section>
+        {/* Under the answer on a phone. On a wide screen, beside it and below the controls. */}
+        {!why.length && shown && recorded(shown.situation) && (
+          <div className="lg:order-last">
+            <Similar situation={shown.situation} wait={!ranges && failed !== "draws"} />
+          </div>
+        )}
         <div className="grid gap-x-10 gap-y-8 px-1 md:grid-cols-2">
           <Conditions value={situation} onChange={setSituation} />
           <Matchup value={situation} />
