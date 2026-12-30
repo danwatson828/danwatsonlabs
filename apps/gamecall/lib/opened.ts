@@ -4,7 +4,8 @@ import { gameFile } from "./game-files";
 import { playsOf, toSituation } from "./games";
 import { league } from "./league";
 
-const CLOSED = "This tool can't open that play. It doesn't cover overtime or past kickoffs.";
+const CLOSED =
+  "This tool can't open past kickoffs, or overtime plays from past games. You can set up an overtime call yourself.";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -20,7 +21,7 @@ export async function opened(search: Search): Promise<Opened> {
   const game = gameFile(id);
   const play = game && /^\d+$/.test(index) ? playsOf(game)[Number(index)] : undefined;
   if (!game || !play) return BROKEN;
-  // A past kickoff has no spot, and overtime isn't in the tool.
+  // A past kickoff has no spot, and past overtimes mostly had other rules.
   const situation = play.down > 0 ? toSituation(game, play, league) : null;
   return situation ? { situation, note: null, broken: false } : { ...BROKEN, note: CLOSED };
 }

@@ -234,6 +234,7 @@ export function toSituation(game: GameFile, p: Play, league: League): Situation 
     timeouts: { home: p.timeouts[0], away: p.timeouts[1] },
     ball: p.homeBall ? "home" : "away",
     quarter: p.quarter as Situation["quarter"],
+    firstDrive: true,
     minutes: Math.floor(p.clock / 60),
     seconds: p.clock % 60,
     yardsToGoal: p.line,

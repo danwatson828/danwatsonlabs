@@ -39,4 +39,4 @@
 - **Anyone can make the server work out a new situation** by changing the link. Each one costs a fraction of a second. If that's ever abused, add a rate limit.
 - The card's font comes from Google Fonts when the card is drawn. If that fails, the card uses a plain font.
 - Raise `ANSWERS` when the code answers differently. A test fails if the answers move and it hasn't been updated.
-- Changing the link format breaks links already sent. Add to it instead, and give the new part a default.
+- Changing the link format breaks links already sent. Add to it instead, and give the new part a default. Overtime did this on 2026-12-30: `q=ot` with `drive=first` or `drive=later`. Regulation links didn't change.

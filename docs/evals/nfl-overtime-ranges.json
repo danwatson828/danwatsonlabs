@@ -1,0 +1,387 @@
+{
+  "histories": 12,
+  "refits": 39,
+  "situations": 300,
+  "steady_error": {
+    "first": [-2.56, 4.69, -1.79],
+    "level": [-0.58, 0.53, -3.02],
+    "down 3": [-0.36, -1.48, 0.11],
+    "down 6 to 8": [8.73, 0.18, 0.35],
+    "try": [-6.47, -0.89, null]
+  },
+  "worst_steady_error": 27.834033367350745,
+  "margins": {
+    "gap": {
+      "first_drives": 16.2,
+      "next_score_wins": 4.4
+    },
+    "win": {
+      "first_drives": 6.8,
+      "next_score_wins": 4.0
+    }
+  },
+  "before": {
+    "all": {
+      "gaps_held": {
+        "held": 0.3005555555555556,
+        "low": 0.24444444444444444,
+        "high": 0.35777777777777775,
+        "situations": 150
+      },
+      "wins_held": {
+        "held": 0.4023148148148148,
+        "low": 0.3606435185185185,
+        "high": 0.4441805555555555,
+        "situations": 150
+      },
+      "gap_points_long": 4.064217421084016,
+      "clear_share": 0.8927777777777778,
+      "right_when_clear": 0.9340385812072184,
+      "cost_when_clear": 0.2697327317983821,
+      "worst_cost_when_clear": 14.933750000000002,
+      "best_in_contention_when_close": 1.0
+    },
+    "first": {
+      "gaps_held": {
+        "held": 0.26666666666666666,
+        "low": 0.17777777777777778,
+        "high": 0.36666666666666664,
+        "situations": 45
+      },
+      "wins_held": {
+        "held": 0.31080246913580245,
+        "low": 0.24104938271604937,
+        "high": 0.38243827160493826,
+        "situations": 45
+      },
+      "gap_points_long": 3.6051681074563175,
+      "clear_share": 0.9092592592592592,
+      "right_when_clear": 0.7881873727087576,
+      "cost_when_clear": 0.8739475560081467,
+      "worst_cost_when_clear": 14.933750000000002,
+      "best_in_contention_when_close": 1.0
+    },
+    "level": {
+      "gaps_held": {
+        "held": 0.32407407407407407,
+        "low": 0.22592592592592592,
+        "high": 0.42592592592592593,
+        "situations": 45
+      },
+      "wins_held": {
+        "held": 0.5351851851851852,
+        "low": 0.4783796296296296,
+        "high": 0.589212962962963,
+        "situations": 45
+      },
+      "gap_points_long": 5.9839465114920385,
+      "clear_share": 0.7851851851851852,
+      "right_when_clear": 0.9976415094339622,
+      "cost_when_clear": 0.004020047169811315,
+      "worst_cost_when_clear": 1.7044999999999977,
+      "best_in_contention_when_close": 1.0
+    },
+    "down 3": {
+      "gaps_held": {
+        "held": 0.4111111111111111,
+        "low": 0.23333333333333334,
+        "high": 0.6,
+        "situations": 15
+      },
+      "wins_held": {
+        "held": 0.5268518518518518,
+        "low": 0.41662037037037036,
+        "high": 0.6444444444444445,
+        "situations": 15
+      },
+      "gap_points_long": 4.427472454217466,
+      "clear_share": 0.9111111111111111,
+      "right_when_clear": 0.9939024390243902,
+      "cost_when_clear": 0.016144817073170722,
+      "worst_cost_when_clear": 2.6477499999999985,
+      "best_in_contention_when_close": 1.0
+    },
+    "down 6 to 8": {
+      "gaps_held": {
+        "held": 0.2222222222222222,
+        "low": 0.06666666666666667,
+        "high": 0.4,
+        "situations": 15
+      },
+      "wins_held": {
+        "held": 0.15555555555555553,
+        "low": 0.03324074074074074,
+        "high": 0.30370370370370375,
+        "situations": 15
+      },
+      "gap_points_long": 2.4673390122773653,
+      "clear_share": 0.9333333333333333,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "try": {
+      "gaps_held": {
+        "held": 0.3,
+        "low": 0.18611111111111112,
+        "high": 0.4111111111111111,
+        "situations": 30
+      },
+      "wins_held": {
+        "held": 0.4013888888888889,
+        "low": 0.30694444444444446,
+        "high": 0.5,
+        "situations": 30
+      },
+      "gap_points_long": 2.4900094437501283,
+      "clear_share": 1.0,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": null
+    },
+    "first_drives": {
+      "gaps_held": {
+        "held": 0.2904761904761905,
+        "low": 0.2253968253968254,
+        "high": 0.35873015873015873,
+        "situations": 105
+      },
+      "wins_held": {
+        "held": 0.3453703703703703,
+        "low": 0.29259259259259257,
+        "high": 0.3974933862433862,
+        "situations": 105
+      },
+      "gap_points_long": 3.24147638233772,
+      "clear_share": 0.9388888888888889,
+      "right_when_clear": 0.9112426035502958,
+      "cost_when_clear": 0.364967032967033,
+      "worst_cost_when_clear": 14.933750000000002,
+      "best_in_contention_when_close": 1.0
+    },
+    "next_score_wins": {
+      "gaps_held": {
+        "held": 0.32407407407407407,
+        "low": 0.22592592592592592,
+        "high": 0.42592592592592593,
+        "situations": 45
+      },
+      "wins_held": {
+        "held": 0.5351851851851852,
+        "low": 0.4783796296296296,
+        "high": 0.589212962962963,
+        "situations": 45
+      },
+      "gap_points_long": 5.9839465114920385,
+      "clear_share": 0.7851851851851852,
+      "right_when_clear": 0.9976415094339622,
+      "cost_when_clear": 0.004020047169811315,
+      "worst_cost_when_clear": 1.7044999999999977,
+      "best_in_contention_when_close": 1.0
+    },
+    "fourth downs": {
+      "gaps_held": {
+        "held": 0.30069444444444443,
+        "low": 0.238125,
+        "high": 0.36319444444444443,
+        "situations": 120
+      },
+      "wins_held": {
+        "held": 0.40254629629629635,
+        "low": 0.35659722222222223,
+        "high": 0.44908564814814816,
+        "situations": 120
+      },
+      "gap_points_long": 4.457769415417487,
+      "clear_share": 0.8659722222222223,
+      "right_when_clear": 0.9149959903769046,
+      "cost_when_clear": 0.347602646351243,
+      "worst_cost_when_clear": 14.933750000000002,
+      "best_in_contention_when_close": 1.0
+    }
+  },
+  "after": {
+    "all": {
+      "gaps_held": {
+        "held": 0.8838888888888888,
+        "low": 0.8433333333333334,
+        "high": 0.9211111111111111,
+        "situations": 150
+      },
+      "wins_held": {
+        "held": 0.8932407407407407,
+        "low": 0.8683333333333333,
+        "high": 0.9175925925925925,
+        "situations": 150
+      },
+      "gap_points_long": 26.557600940693263,
+      "clear_share": 0.3388888888888889,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "first": {
+      "gaps_held": {
+        "held": 0.9962962962962963,
+        "low": 0.9851851851851852,
+        "high": 1.0,
+        "situations": 45
+      },
+      "wins_held": {
+        "held": 0.969753086419753,
+        "low": 0.94320987654321,
+        "high": 0.9919753086419753,
+        "situations": 45
+      },
+      "gap_points_long": 35.407288231004166,
+      "clear_share": 0.005555555555555556,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "level": {
+      "gaps_held": {
+        "held": 0.8351851851851851,
+        "low": 0.75,
+        "high": 0.912962962962963,
+        "situations": 45
+      },
+      "wins_held": {
+        "held": 0.894753086419753,
+        "low": 0.8530864197530864,
+        "high": 0.9345679012345678,
+        "situations": 45
+      },
+      "gap_points_long": 14.649008159864861,
+      "clear_share": 0.6518518518518519,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "down 3": {
+      "gaps_held": {
+        "held": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "situations": 15
+      },
+      "wins_held": {
+        "held": 0.9777777777777777,
+        "low": 0.9333333333333333,
+        "high": 1.0,
+        "situations": 15
+      },
+      "gap_points_long": 33.112443558205314,
+      "clear_share": 0.4111111111111111,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "down 6 to 8": {
+      "gaps_held": {
+        "held": 0.6666666666666666,
+        "low": 0.4666666666666667,
+        "high": 0.8666666666666667,
+        "situations": 15
+      },
+      "wins_held": {
+        "held": 0.7694444444444445,
+        "low": 0.6944444444444445,
+        "high": 0.8472222222222222,
+        "situations": 15
+      },
+      "gap_points_long": 21.467083059005528,
+      "clear_share": 0.4,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "try": {
+      "gaps_held": {
+        "held": 0.8388888888888889,
+        "low": 0.7333333333333333,
+        "high": 0.9305555555555556,
+        "situations": 30
+      },
+      "wins_held": {
+        "held": 0.7958333333333333,
+        "low": 0.7166666666666667,
+        "high": 0.8666666666666667,
+        "situations": 30
+      },
+      "gap_points_long": 30.413796808557343,
+      "clear_share": 0.30277777777777776,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "first_drives": {
+      "gaps_held": {
+        "held": 0.9047619047619048,
+        "low": 0.8579365079365079,
+        "high": 0.9484126984126984,
+        "situations": 105
+      },
+      "wins_held": {
+        "held": 0.8925925925925926,
+        "low": 0.8608465608465607,
+        "high": 0.9222354497354498,
+        "situations": 105
+      },
+      "gap_points_long": 31.661283561048293,
+      "clear_share": 0.20476190476190476,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "next_score_wins": {
+      "gaps_held": {
+        "held": 0.8351851851851851,
+        "low": 0.75,
+        "high": 0.912962962962963,
+        "situations": 45
+      },
+      "wins_held": {
+        "held": 0.894753086419753,
+        "low": 0.8530864197530864,
+        "high": 0.9345679012345678,
+        "situations": 45
+      },
+      "gap_points_long": 14.649008159864861,
+      "clear_share": 0.6518518518518519,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    },
+    "fourth downs": {
+      "gaps_held": {
+        "held": 0.8951388888888889,
+        "low": 0.8486111111111111,
+        "high": 0.9354166666666667,
+        "situations": 120
+      },
+      "wins_held": {
+        "held": 0.9175925925925927,
+        "low": 0.8927025462962963,
+        "high": 0.9399363425925926,
+        "situations": 120
+      },
+      "gap_points_long": 25.593551973727244,
+      "clear_share": 0.34791666666666665,
+      "right_when_clear": 1.0,
+      "cost_when_clear": 0.0,
+      "worst_cost_when_clear": 0.0,
+      "best_in_contention_when_close": 1.0
+    }
+  }
+}

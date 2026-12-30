@@ -1,11 +1,12 @@
 /**
  * What going for it, kicking and punting each lead to, and what each is worth. A port of
- * pipelines/nfl/fourth for regulation under the current regular season's rules.
+ * pipelines/nfl/fourth under the current regular season's rules.
  */
 import { at, below, clamp, expit, reader, sum } from "./curve";
 import { earlyDowns, endingsOf, passShare, type Call, type Down, type LastDown } from "./early";
 import { flip, type Side } from "./first-down";
 import type { Fit, Lengths } from "./fit";
+import { DEFICITS, overtime } from "./overtime";
 import { SEASON, winModel, type WinModel } from "./win";
 
 export type Roof = "outdoors" | "dome" | "closed" | "open";
@@ -41,8 +42,14 @@ export const choices = (m: Moment): Action[] =>
 export interface Fourth {
   /** Fourth down unless it says otherwise. */
   moment?: Moment;
-  quarter: 1 | 2 | 3 | 4;
-  /** Left in the half, not the quarter. */
+  /** 5 is overtime, which only fourth downs and tries can be in. */
+  quarter: 1 | 2 | 3 | 4 | 5;
+  /**
+   * Overtime only: 1 for the first possession, 2 for the drive that has to answer a score, 3 once
+   * both teams have had a chance and the next score wins.
+   */
+  possession?: 1 | 2 | 3;
+  /** Left in the half, not the quarter. In overtime, left in the period. */
   secondsLeft: number;
   scoreDiff: number;
   favoredBy: number;
@@ -86,6 +93,8 @@ interface Outcome {
   spot?: number;
   timeouts?: number;
   opponentTimeouts?: number;
+  /** The other team had the ball for a moment, which counts as its possession in overtime. */
+  regained?: boolean;
 }
 
 /**
@@ -361,7 +370,7 @@ function puntOutcomes(fit: Fit["punt"], s: Fourth): Outcome[] {
     { result: "turnover", chance: back, spot: 80, seconds },
     { result: "turnover", chance: blocked, spot: block, seconds },
     { result: "return_touchdown", chance: returned, seconds },
-    { result: "first_down", chance: muffed, spot: landed, seconds },
+    { result: "first_down", chance: muffed, spot: landed, seconds, regained: true },
     { result: "touchdown", chance: touchdown, seconds },
     { result: "safety", chance: safety, seconds },
     {
@@ -441,8 +450,64 @@ export function engine(fit: Fit) {
   const downsFrom = (s: Fourth, win = winModel(fit)) =>
     earlyDowns(fit, win, sideOf(s), lastDown(fit, go.success, fieldGoal.success, s));
 
+  /** What each result of a play is worth in overtime. */
+  function inOvertime(s: Fourth) {
+    const game = overtime(fit, s.favoredBy, SEASON);
+    const number = s.possession!;
+    /** Kicking off to the other team, for this one. `ahead` is by how much. */
+    const kickOff = (ahead: number, left: number): number => {
+      const goesOn = ahead === 0 || (number === 1 && DEFICITS.includes(ahead));
+      if (!goesOn || left <= 0) return (Math.sign(ahead) + 1) / 2;
+      return 1 - game.receiving(1, number + 1, ahead, left);
+    };
+    const tries = (diff: number, left: number) => {
+      const [none, one, both] = [0, 1, 2].map((p) => kickOff(diff + p, left)) as [
+        number,
+        number,
+        number,
+      ];
+      const { extra_point: made, two_point: two } = fit;
+      return {
+        none,
+        both,
+        kick_one: made * one + (1 - made) * none,
+        go_two: two * both + (1 - two) * none,
+      };
+    };
+    const worth = (o: Outcome): number => {
+      const left = Math.max(s.secondsLeft - o.seconds, 0);
+      const spot = clamp(o.spot ?? 50, 1, 99);
+      const { scoreDiff: diff } = s;
+      switch (o.result) {
+        case "first_down":
+          return game.possession(0, o.regained && !diff ? 3 : number, -diff, left, spot);
+        case "turnover": // failing to answer a score ends it
+          return diff < 0 ? 0 : 1 - game.possession(1, number + 1, 0, left, spot);
+        case "field_goal":
+          return kickOff(diff + 3, left);
+        case "touchdown": {
+          if (number === 3) return 1;
+          const { kick_one, go_two } = tries(diff + 6, left);
+          return Math.max(kick_one, go_two);
+        }
+        default: // any score by the defense wins
+          return 0;
+      }
+    };
+    return { tries, worth };
+  }
+
+  const triesFrom = (s: Fourth, win: WinModel) =>
+    s.quarter === 5
+      ? inOvertime(s).tries(s.scoreDiff, s.secondsLeft)
+      : win.tries(sideOf(s), s.secondsLeft);
+
   /** The chance of winning, averaged over what a play can lead to. */
   function worthOf(s: Fourth, win: WinModel, outcomes: Outcome[]): number {
+    if (s.quarter === 5) {
+      const { worth } = inOvertime(s);
+      return sum(outcomes.map((o) => (o.chance > 0 ? o.chance * worth(o) : 0)));
+    }
     const mine = sideOf(s);
     const theirs = flip(mine);
     let total = 0;
@@ -492,7 +557,7 @@ export function engine(fit: Fit) {
         : action === "punt"
           ? puntOutcomes(fit.punt, s)
           : fieldGoal.outcomes(s);
-    if (s.secondsLeft > LENGTHS_FROM || s.secondsLeft <= LENGTHS_TO) return all;
+    if (s.quarter === 5 || s.secondsLeft > LENGTHS_FROM || s.secondsLeft <= LENGTHS_TO) return all;
     return overLengths(all, (result) => {
       if (action === "punt") return fit.punt.spread;
       if (action === "field_goal")
@@ -505,11 +570,10 @@ export function engine(fit: Fit) {
   function answer(s: Fourth): Answer {
     const win = winModel(fit);
     const moment = s.moment ?? 4;
-    const mine = sideOf(s);
     const worth = (outcomes: Outcome[]) => worthOf(s, win, outcomes);
 
     if (moment === "try") {
-      const { kick_one, go_two } = win.tries(mine, s.secondsLeft);
+      const { kick_one, go_two } = triesFrom(s, win);
       return {
         values: { kick_one, go_two },
         success: { kick_one: fit.extra_point, go_two: fit.two_point },
@@ -517,7 +581,7 @@ export function engine(fit: Fit) {
     }
     if (moment === "kickoff")
       return {
-        values: win.kicks(mine, s.secondsLeft),
+        values: win.kicks(sideOf(s), s.secondsLeft),
         success: { deep: null, onside: recovered(fit) },
       };
 
@@ -567,7 +631,7 @@ export function engine(fit: Fit) {
     let works: number;
     let fails: number;
     if (moment === "try") {
-      const { both, none } = win.tries(sideOf(s), s.secondsLeft);
+      const { both, none } = triesFrom(s, win);
       [works, fails] = [both, none];
     } else {
       const all = results("go", s);

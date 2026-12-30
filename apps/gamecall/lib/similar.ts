@@ -188,8 +188,11 @@ function spotSpan(toGoal: number, wide: boolean): Span {
   return [Math.max(1, toGoal - by), Math.min(99, toGoal + by)];
 }
 
-/** Whether coaches' choices are on record for this. Not for run or pass, or kickoffs. */
-export const recorded = (s: Situation) => s.moment === 4 || s.moment === "try";
+/**
+ * Whether coaches' choices are on record for this. Not for run or pass, or kickoffs, or overtime:
+ * nearly every past overtime had other rules, so those coaches faced another choice.
+ */
+export const recorded = (s: Situation) => s.quarter < 5 && (s.moment === 4 || s.moment === "try");
 
 export function matchFor(s: Situation, loosened: readonly Step[] = []): Match {
   const wide = (step: Step) => loosened.includes(step);

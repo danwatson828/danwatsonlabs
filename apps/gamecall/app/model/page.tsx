@@ -412,7 +412,8 @@ export default function Page() {
             Its chances at the start of overtime were off by{" "}
             {Math.round(test.overtime.calibration.value)} points on {test.overtime.games} games,
             where luck alone gives about {Math.round(test.overtime.by_chance)}. That&apos;s too few
-            games to say much. Its ranges haven&apos;t been tested there.
+            games to say much. In simulated overtimes its ranges missed too often, so the tool warns
+            you there and gives no clear or close label.
           </Weak>
           <Weak claim="What it can't see.">
             Injuries, weather, the kicker, the play called and how far past the line &ldquo;4th and

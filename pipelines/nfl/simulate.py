@@ -236,6 +236,9 @@ class Games:
         self.won = np.full(n, np.nan)  # for the home side
         self.log: dict[str, list[dict]] | None = None
         self.forced: np.ndarray | None = None
+        # Teams hurry and kick in overtime as they do late in a tied or losing fourth quarter. Off
+        # when whole seasons are played, so the histories behind the regulation test stay the same.
+        self.urgent_overtime = False
 
     def play(self) -> np.ndarray:
         """Play every game out. The result for side 0: 1, 0, or 0.5 for a tie."""
@@ -436,8 +439,12 @@ class Games:
         free = i[fourth & (choice < 0)]
         if len(free):
             d = self.diff(free)
+            quarter, left_ = self.quarter(free), self.left[free]
+            if self.urgent_overtime:
+                sudden = (quarter == 5) & (self.possession[free] > 1)
+                quarter, left_ = np.where(sudden, 4, quarter), np.minimum(left_, 600)
             at = (
-                situation(self.quarter(free), d, self.left[free]),
+                situation(quarter, d, left_),
                 np.searchsorted(TO_GO, self.to_go[free]),
                 np.searchsorted(SPOTS, self.line[free]),
             )
@@ -454,7 +461,8 @@ class Games:
         self.early(i[~fourth & ~now])
 
     def pace(self, i: np.ndarray) -> np.ndarray:
-        quarter = np.where(self.half[i] == 2, 3, self.quarter(i))
+        calm = 4 if self.urgent_overtime else 3
+        quarter = np.where(self.half[i] == 2, calm, self.quarter(i))
         return pace(quarter, self.diff(i), self.left[i], self.timeouts[i, self.ball[i]])
 
     def clock(self, i: np.ndarray, typical: np.ndarray, stopped: np.ndarray):
@@ -791,6 +799,8 @@ def true_chance(
         g.timeouts[:] = state["timeouts"], state["opponent_timeouts"]
         g.second[:] = 0 if state["receives_second_half"] else 1
         g.ball[:] = 0
+        g.possession[:] = state.get("possession") or 0
+        g.urgent_overtime = quarter > 4
         if state["kind"] == "fourth_down":
             g.phase[:], g.down[:] = SNAP, 4
             g.to_go[:], g.line[:] = state["yards_to_go"], state["yards_to_goal"]

@@ -3,7 +3,7 @@
  * compared within a refit, so an error both share cancels out.
  */
 import { ACTIONS, type Action, type Answer, type Fourth, type Values } from "./fourth";
-import { lateWarning, ONE_SCORE } from "./warning";
+import { warningFor, ONE_SCORE } from "./warning";
 
 export type Range = [low: number, high: number];
 
@@ -94,8 +94,14 @@ export interface Margin {
   gap: number;
 }
 
-/** From `MARGIN` in pipelines/nfl/ranges.py: docs/evals/nfl-range-coverage-v0.md. */
-export function marginFor(s: Pick<Fourth, "quarter" | "secondsLeft" | "scoreDiff">): Margin {
+/**
+ * From `MARGIN` in pipelines/nfl/ranges.py (docs/evals/nfl-range-coverage-v0.md), and for overtime
+ * in overtime_ranges.py (docs/evals/nfl-overtime-v0.md).
+ */
+export function marginFor(
+  s: Pick<Fourth, "quarter" | "secondsLeft" | "scoreDiff" | "possession">,
+): Margin {
+  if (s.quarter === 5) return s.possession === 3 ? { win: 4.0, gap: 4.4 } : { win: 6.8, gap: 16.2 };
   if (s.quarter < 4) return { win: 1.3, gap: 0.5 };
   return s.secondsLeft <= 300 && Math.abs(s.scoreDiff) <= ONE_SCORE
     ? { win: 5.9, gap: 6.7 }
@@ -177,7 +183,7 @@ export function density(
 
 /** What the page says about a state. Shared links' preview cards say the same thing. */
 export function conclude(s: Fourth, main: Answer, draws: readonly Values[] | null) {
-  const warning = lateWarning(s);
+  const warning = warningFor(s);
   return { warning, summary: summarize(main, draws, marginFor(s), warning !== null) };
 }
 
