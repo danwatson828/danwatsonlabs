@@ -12,6 +12,7 @@ const MODELS = "../../data/nfl/gamecall/*.bin.gz";
 const GAMES = "../../data/nfl/gamecall/games/*";
 const COACHES = "../../data/nfl/gamecall/coaches/**/*";
 const CALLS = "../../data/nfl/gamecall/calls/*";
+const TRENDS = "../../data/nfl/gamecall/trends.json";
 const THEME = "../../packages/ui/src/styles/theme-gamecall.css";
 
 const nextConfig: NextConfig = {
@@ -22,7 +23,7 @@ const nextConfig: NextConfig = {
     "/call": [MODELS, GAMES],
     "/games": [GAMES],
     "/games/calls": [CALLS],
-    "/og": [MODELS, GAMES, COACHES, CALLS, THEME],
+    "/og": [MODELS, GAMES, COACHES, CALLS, TRENDS, THEME],
   },
   // Unlisted until launch. There is no robots.txt on purpose: a crawler has to be able to read
   // the page to see that it mustn't be indexed. The header covers the data files too.
