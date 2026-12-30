@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { between, record, share, signed, span, wins } from "@/lib/coach-text";
+import { between, record, share, signed, span, standing, wins } from "@/lib/coach-text";
 import type { Board as Data, Career, Grade, Season, TeamGrade } from "@/lib/coaches";
 import { useFile } from "@/lib/use-file";
 import { Pick } from "./pick";
@@ -219,11 +219,19 @@ export function Board({ data }: { data: Data }) {
             <tr key={r.key} className="border-b align-top">
               {data.ranks && view !== "teams" && (
                 <td className="py-3 font-display text-lg text-muted-foreground">
-                  {r.rank ?? "–"}
-                  {r.rank !== null && (
-                    <span className="block font-sans text-sm">
+                  {r.rank === null ? (
+                    "–"
+                  ) : standing(r) === "average" ? (
+                    <span className="text-base whitespace-nowrap">
                       {r.rank_low}–{r.rank_high}
                     </span>
+                  ) : (
+                    <>
+                      {r.rank}
+                      <span className="block font-sans text-sm">
+                        {r.rank_low}–{r.rank_high}
+                      </span>
+                    </>
                   )}
                 </td>
               )}

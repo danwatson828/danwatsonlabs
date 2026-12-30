@@ -130,13 +130,20 @@ export default function Page() {
             one win. Careers and teams are shown per 160 calls, about a season.
           </p>
           <p>
+            <strong className="font-semibold text-ink">It moves with the league.</strong> A coach is
+            compared with that season&apos;s league, so doing the same thing while everyone else
+            gets bolder lowers the score. Weather isn&apos;t counted, so a call made in snow or wind
+            can look worse than it was.
+          </p>
+          <p>
             <strong className="font-semibold text-ink">Pulled toward average.</strong> Scores from
             few calls are mostly noise, so they move closer to zero. A coach needs{" "}
             {data.ranked_from} calls to be listed. Search finds the rest.
           </p>
           <p>
             <strong className="font-semibold text-ink">Ranges.</strong> The model gives the true
-            score a 90% chance of falling inside.
+            score a 90% chance of falling inside. A coach whose range includes zero can&apos;t be
+            told apart from average, so the list shows a span of ranks instead of one place.
           </p>
           <p>
             <strong className="font-semibold text-ink">Clear calls.</strong> How often the coach

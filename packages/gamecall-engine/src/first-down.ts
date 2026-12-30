@@ -64,6 +64,11 @@ function secondsHandedBack(seconds: number, timeouts: number): number {
   return Math.max(left - PUNT, 0);
 }
 
+// Trees move in steps, so in the fourth quarter they're averaged over nearby clocks, about 20% either
+// side. The clocks sit on a fixed grid, evenly spaced on the log scale, so each is worked out once.
+const GRID = 0.1;
+const REACH_CLOCKS = 2;
+
 // What each part of the smooth model is multiplied by, all of it depending on the clock.
 type FieldCurves = { one: Pieces; late: Pieces; last: Pieces; halfLate: Pieces; now: Pieces };
 const REACH = [-8, -3, -2, 1, 4];
@@ -178,6 +183,50 @@ function addTrees(t: Trees, from: number, to: number, x: Float32Array): number {
   return total;
 }
 
+const YARDS = 3; // where the spot sits among a tree's features
+
+/**
+ * Adds some trees' answers at every whole yard line, for one clock. Every cut on the spot is a
+ * whole number, so each leaf covers a run of yard lines: it's added where the run starts and taken
+ * off where it ends, and `runningTotal` turns that into answers.
+ */
+function addAtEverySpot(t: Trees, from: number, to: number, x: Float32Array, into: Float64Array) {
+  for (let n = from; n < to; n++) addLeaves(t, n, 0, 0, 100, x, into);
+}
+function addLeaves(
+  t: Trees,
+  tree: number,
+  node: number,
+  from: number,
+  end: number,
+  x: Float32Array,
+  into: Float64Array,
+) {
+  const { feature, cut, leaf } = t;
+  const o = tree * 15;
+  let i = node;
+  let first = from;
+  while (i < 15) {
+    const f = feature[o + i]!;
+    const c = cut[o + i]!;
+    if (f !== YARDS) i = 2 * i + (x[f]! >= c ? 2 : 1);
+    else if (c <= first) i = 2 * i + 2;
+    else if (c >= end) i = 2 * i + 1;
+    else {
+      addLeaves(t, tree, 2 * i + 1, first, c, x, into);
+      i = 2 * i + 2;
+      first = c;
+    }
+  }
+  const v = leaf[o + tree + i - 15]!;
+  into[first]! += v;
+  into[end]! -= v;
+}
+const runningTotal = (v: Float64Array) => {
+  for (let i = 1; i < v.length; i++) v[i]! += v[i - 1]!;
+  return v;
+};
+
 export type Clocks = ArrayLike<number>;
 
 export function firstDownModel(fit: Fit["first_down"]) {
@@ -190,31 +239,83 @@ export function firstDownModel(fit: Fit["first_down"]) {
     number,
   ];
   const { trees, early } = fit;
-  const x = new Float32Array(10);
+  const fixed = new Float32Array(10);
+  /** What the trees add at each yard line, by side and then by grid clock. */
+  const tables = new Map<string, Map<number, { few: Float64Array; rest: Float64Array }>>();
 
   /** Without the clock rules. */
   function predict(s: Side, halfSeconds: Clocks, yards: Clocks, out: Float64Array) {
     const curve = smooth(s);
-    x[1] = s.diff;
-    x[4] = s.timeouts;
-    x[5] = s.opponentTimeouts;
-    x[8] = s.home;
-    x[9] = s.secondHalfBall;
-    for (let i = 0; i < out.length; i++) {
-      const seconds = halfSeconds[i]! + (s.firstHalf ? 1800 : 0);
+    fixed[1] = s.diff;
+    fixed[4] = s.timeouts;
+    fixed[5] = s.opponentTimeouts;
+    fixed[8] = s.home;
+    fixed[9] = s.secondHalfBall;
+    const baseline = (left: number) =>
+      (b0 + perPoint * s.diff + perSpread * s.favored * left ** fade) / Math.sqrt(left + floor);
+    /** Everything a tree can ask about the clock. */
+    const setClock = (x: Float32Array, half: number) => {
+      const seconds = half + (s.firstHalf ? 1800 : 0);
       const left = seconds / 3600;
-      const base =
-        (b0 + perPoint * s.diff + perSpread * s.favored * left ** fade) / Math.sqrt(left + floor);
-      x[0] = base;
+      x[0] = baseline(left);
       x[2] = s.favored * Math.exp(-4 * (1 - left));
-      x[3] = yards[i]!;
       x[6] = seconds;
-      x[7] = halfSeconds[i]!;
+      x[7] = half;
+    };
+    const { firstHalf, diff, favored, home, timeouts, opponentTimeouts, secondHalfBall } = s;
+    const name = [
+      firstHalf,
+      diff,
+      favored,
+      home,
+      timeouts,
+      opponentTimeouts,
+      secondHalfBall,
+    ].join();
+    const table = tables.get(name) ?? new Map<number, { few: Float64Array; rest: Float64Array }>();
+    tables.set(name, table);
+    const atClock = (k: number) => {
+      let found = table.get(k);
+      if (!found) {
+        found = { few: new Float64Array(101), rest: new Float64Array(101) };
+        setClock(fixed, Math.exp(k * GRID));
+        addAtEverySpot(trees, 0, early, fixed, found.few);
+        addAtEverySpot(trees, early, trees.count, fixed, found.rest);
+        runningTotal(found.few);
+        runningTotal(found.rest);
+        table.set(k, found);
+      }
+      return found;
+    };
+    const nearby = (half: number, late: number, spot: number) => {
+      const place = Math.log(Math.max(half, 1)) / GRID;
+      const first = Math.floor(place);
+      const past = place - first;
+      let total = 0;
+      for (let k = -REACH_CLOCKS; k <= REACH_CLOCKS + 1; k++) {
+        const { few, rest } = atClock(first + k);
+        const share = k === -REACH_CLOCKS ? 1 - past : k === REACH_CLOCKS + 1 ? past : 1;
+        total += share * (few[spot]! + late * rest[spot]!);
+      }
+      return total / (2 * REACH_CLOCKS + 1);
+    };
+    for (let i = 0; i < out.length; i++) {
+      const half = halfSeconds[i]!;
+      const seconds = half + (s.firstHalf ? 1800 : 0);
+      const left = seconds / 3600;
       const late = clamp((900 - seconds) / 690, 0, 1);
-      let tree = base + addTrees(trees, 0, early, x);
-      if (late > 0) tree += late * addTrees(trees, early, trees.count, x);
+      const smoothed = clamp((900 - seconds) / 120, 0, 1);
+      let added = 0;
+      if (smoothed < 1) {
+        fixed[YARDS] = yards[i]!;
+        setClock(fixed, half);
+        added = addTrees(trees, 0, early, fixed);
+        if (late > 0) added += late * addTrees(trees, early, trees.count, fixed);
+      }
+      if (smoothed > 0) added += smoothed * (nearby(half, late, Math.floor(yards[i]!)) - added);
+      const tree = baseline(left) + added;
       const both =
-        clamp(curve(left, halfSeconds[i]!, yards[i]!), -SURE_LOGIT, SURE_LOGIT) +
+        clamp(curve(left, half, yards[i]!), -SURE_LOGIT, SURE_LOGIT) +
         clamp(tree, -SURE_LOGIT, SURE_LOGIT);
       out[i] = expit(both / 2);
     }

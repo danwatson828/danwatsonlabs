@@ -184,6 +184,12 @@ class TreeSettings:
 
 
 ALL_TREES, FEW_TREES = 210, 900  # seconds left in the game; blended in between
+# Trees move in steps, so late in a close game one second could move the answer 4 points. In the
+# fourth quarter they're averaged over nearby clocks, about 20% either side. The clocks sit on a
+# fixed grid, evenly spaced on the log scale, and a clock between two of them mixes the averages
+# around each. So the answer moves smoothly, and the app can work each grid clock out once.
+GRID, REACH = 0.1, 2
+ALL_NEARBY, NO_NEARBY = 780, 900  # seconds left in the game; blended in between
 
 
 def tree_matrix(s: State, baseline: np.ndarray) -> np.ndarray:
@@ -221,16 +227,36 @@ class Trees:
     early: int
 
     def predict(self, s: State) -> np.ndarray:
+        seconds = share_left(s) * 3600
+        late = np.interp(seconds, [ALL_TREES, FEW_TREES], [1, 0])
+        nearby = np.interp(seconds, [ALL_NEARBY, NO_NEARBY], [1, 0])
+        steps = self._steps(s, late)
+        soon = nearby > 0
+        if soon.any():
+            near = {k: v[soon] for k, v in s.items()}
+            place = np.log(np.maximum(near["half_seconds"], 1)) / GRID
+            first = np.floor(place)
+            past = place - first
+            total = np.zeros(len(place))
+            for k in range(-REACH, REACH + 2):
+                share = np.where(k == -REACH, 1 - past, np.where(k == REACH + 1, past, 1.0))
+                clock = np.exp((first + k) * GRID)
+                total += share * self._steps({**near, "half_seconds": clock}, late[soon])
+            smooth = total / (2 * REACH + 1)
+            steps[soon] += nearby[soon] * (smooth - steps[soon])
+        return expit(self.baseline.margin(s) + steps)
+
+    def _steps(self, s: State, late: np.ndarray) -> np.ndarray:
+        """What the trees add to the baseline."""
+        if not len(late):
+            return late.copy()
         margin = self.baseline.margin(s)
-        if not len(margin):
-            return margin
-        data = xgb.DMatrix(tree_matrix(s, margin), base_margin=margin)
+        data = xgb.DMatrix(tree_matrix(s, margin), base_margin=np.zeros(len(margin)))
         few, every = (
-            self.booster.predict(data, output_margin=True, iteration_range=(0, n))
+            self.booster.predict(data, output_margin=True, iteration_range=(0, n)).astype(float)
             for n in (self.early, self.booster.num_boosted_rounds())
         )
-        late = np.interp(share_left(s) * 3600, [ALL_TREES, FEW_TREES], [1, 0])
-        return expit((1 - late) * few + late * every)
+        return (1 - late) * few + late * every
 
     @classmethod
     def fit(cls, s: State, y: np.ndarray, w: np.ndarray, settings: TreeSettings) -> "Trees":
