@@ -64,9 +64,10 @@ function secondsHandedBack(seconds: number, timeouts: number): number {
   return Math.max(left - PUNT, 0);
 }
 
-// Trees move in steps, so in the last minutes they're averaged over clocks up to about 20% either
-// side. The window opens up from 10:00 to 5:00 left.
-const NEARBY = [-3, -2, -1, 0, 1, 2, 3].map((k) => (0.2 * k) / 3);
+// Trees move in steps, so in the fourth quarter they're averaged over nearby clocks, about 20% either
+// side. The clocks sit on a fixed grid, evenly spaced on the log scale, so each is worked out once.
+const GRID = 0.1;
+const REACH_CLOCKS = 2;
 
 // What each part of the smooth model is multiplied by, all of it depending on the clock.
 type FieldCurves = { one: Pieces; late: Pieces; last: Pieces; halfLate: Pieces; now: Pieces };
@@ -182,47 +183,49 @@ function addTrees(t: Trees, from: number, to: number, x: Float32Array): number {
   return total;
 }
 
-const low = new Float32Array(10);
-const high = new Float32Array(10);
-/** The features that change with the clock: see `setClock`. */
-const CLOCKED = [0, 2, 6, 7];
+const YARDS = 3; // where the spot sits among a tree's features
 
-/** The trees' average over nearby clocks. Most send every clock to the same leaf, so they're walked
- * once with the lowest and highest of each feature. The rest are walked clock by clock. */
-function addNearby(t: Trees, from: number, to: number, xs: readonly Float32Array[]): number {
-  const { feature, cut, leaf } = t;
-  low.set(xs[0]!);
-  high.set(xs[0]!);
-  for (const f of CLOCKED) {
-    for (const x of xs) {
-      if (x[f]! < low[f]!) low[f] = x[f]!;
-      if (x[f]! > high[f]!) high[f] = x[f]!;
-    }
-  }
-  let total = 0;
-  for (let n = from; n < to; n++) {
-    const o = n * 15;
-    let i = 0;
-    while (i < 15) {
-      const at = cut[o + i]!;
-      const f = feature[o + i]!;
-      const right = low[f]! >= at;
-      if (right !== high[f]! >= at) break;
-      i = 2 * i + (right ? 2 : 1);
-    }
-    if (i >= 15) total += leaf[o + n + i - 15]!;
-    else {
-      let sum = 0;
-      for (const x of xs) {
-        let j = i;
-        while (j < 15) j = 2 * j + (x[feature[o + j]!]! >= cut[o + j]! ? 2 : 1);
-        sum += leaf[o + n + j - 15]!;
-      }
-      total += sum / xs.length;
-    }
-  }
-  return total;
+/**
+ * Adds some trees' answers at every whole yard line, for one clock. Every cut on the spot is a
+ * whole number, so each leaf covers a run of yard lines: it's added where the run starts and taken
+ * off where it ends, and `runningTotal` turns that into answers.
+ */
+function addAtEverySpot(t: Trees, from: number, to: number, x: Float32Array, into: Float64Array) {
+  for (let n = from; n < to; n++) addLeaves(t, n, 0, 0, 100, x, into);
 }
+function addLeaves(
+  t: Trees,
+  tree: number,
+  node: number,
+  from: number,
+  end: number,
+  x: Float32Array,
+  into: Float64Array,
+) {
+  const { feature, cut, leaf } = t;
+  const o = tree * 15;
+  let i = node;
+  let first = from;
+  while (i < 15) {
+    const f = feature[o + i]!;
+    const c = cut[o + i]!;
+    if (f !== YARDS) i = 2 * i + (x[f]! >= c ? 2 : 1);
+    else if (c <= first) i = 2 * i + 2;
+    else if (c >= end) i = 2 * i + 1;
+    else {
+      addLeaves(t, tree, 2 * i + 1, first, c, x, into);
+      i = 2 * i + 2;
+      first = c;
+    }
+  }
+  const v = leaf[o + tree + i - 15]!;
+  into[first]! += v;
+  into[end]! -= v;
+}
+const runningTotal = (v: Float64Array) => {
+  for (let i = 1; i < v.length; i++) v[i]! += v[i - 1]!;
+  return v;
+};
 
 export type Clocks = ArrayLike<number>;
 
@@ -237,7 +240,8 @@ export function firstDownModel(fit: Fit["first_down"]) {
   ];
   const { trees, early } = fit;
   const fixed = new Float32Array(10);
-  const near = NEARBY.map(() => new Float32Array(10));
+  /** What the trees add at each yard line, by side and then by grid clock. */
+  const tables = new Map<string, Map<number, { few: Float64Array; rest: Float64Array }>>();
 
   /** Without the clock rules. */
   function predict(s: Side, halfSeconds: Clocks, yards: Clocks, out: Float64Array) {
@@ -258,27 +262,57 @@ export function firstDownModel(fit: Fit["first_down"]) {
       x[6] = seconds;
       x[7] = half;
     };
+    const { firstHalf, diff, favored, home, timeouts, opponentTimeouts, secondHalfBall } = s;
+    const name = [
+      firstHalf,
+      diff,
+      favored,
+      home,
+      timeouts,
+      opponentTimeouts,
+      secondHalfBall,
+    ].join();
+    const table = tables.get(name) ?? new Map<number, { few: Float64Array; rest: Float64Array }>();
+    tables.set(name, table);
+    const atClock = (k: number) => {
+      let found = table.get(k);
+      if (!found) {
+        found = { few: new Float64Array(101), rest: new Float64Array(101) };
+        setClock(fixed, Math.exp(k * GRID));
+        addAtEverySpot(trees, 0, early, fixed, found.few);
+        addAtEverySpot(trees, early, trees.count, fixed, found.rest);
+        runningTotal(found.few);
+        runningTotal(found.rest);
+        table.set(k, found);
+      }
+      return found;
+    };
+    const nearby = (half: number, late: number, spot: number) => {
+      const place = Math.log(Math.max(half, 1)) / GRID;
+      const first = Math.floor(place);
+      const past = place - first;
+      let total = 0;
+      for (let k = -REACH_CLOCKS; k <= REACH_CLOCKS + 1; k++) {
+        const { few, rest } = atClock(first + k);
+        const share = k === -REACH_CLOCKS ? 1 - past : k === REACH_CLOCKS + 1 ? past : 1;
+        total += share * (few[spot]! + late * rest[spot]!);
+      }
+      return total / (2 * REACH_CLOCKS + 1);
+    };
     for (let i = 0; i < out.length; i++) {
       const half = halfSeconds[i]!;
       const seconds = half + (s.firstHalf ? 1800 : 0);
       const left = seconds / 3600;
       const late = clamp((900 - seconds) / 690, 0, 1);
-      const window = clamp((600 - seconds) / 300, 0, 1);
-      let added: number;
-      if (window > 0) {
-        near.forEach((x, n) => {
-          x.set(fixed);
-          x[3] = yards[i]!;
-          setClock(x, half * Math.exp(window * NEARBY[n]!));
-        });
-        added =
-          addNearby(trees, 0, early, near) + late * addNearby(trees, early, trees.count, near);
-      } else {
-        fixed[3] = yards[i]!;
+      const smoothed = clamp((900 - seconds) / 120, 0, 1);
+      let added = 0;
+      if (smoothed < 1) {
+        fixed[YARDS] = yards[i]!;
         setClock(fixed, half);
         added = addTrees(trees, 0, early, fixed);
         if (late > 0) added += late * addTrees(trees, early, trees.count, fixed);
       }
+      if (smoothed > 0) added += smoothed * (nearby(half, late, Math.floor(yards[i]!)) - added);
       const tree = baseline(left) + added;
       const both =
         clamp(curve(left, half, yards[i]!), -SURE_LOGIT, SURE_LOGIT) +

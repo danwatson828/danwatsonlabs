@@ -327,7 +327,7 @@ def test_one_second_never_moves_the_answer_much(engine, diff, yards):
         kind=pl.lit("first_down"), season=2025, quarter=4, score_diff=diff,
         favored_by=0.0, yards_to_goal=float(yards), opponent_timeouts=2,
     )  # fmt: skip
-    assert np.abs(np.diff(engine.win_probability(states))).max() < 0.015
+    assert np.abs(np.diff(engine.win_probability(states))).max() < 0.01
 
 
 def test_the_same_holds_for_late_leads(engine):

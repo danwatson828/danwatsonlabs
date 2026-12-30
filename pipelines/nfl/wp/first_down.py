@@ -185,9 +185,11 @@ class TreeSettings:
 
 ALL_TREES, FEW_TREES = 210, 900  # seconds left in the game; blended in between
 # Trees move in steps, so late in a close game one second could move the answer 4 points. In the
-# last minutes they're averaged over clocks up to this far either side, on the log scale: about 20%.
-NEARBY = np.linspace(-0.2, 0.2, 7)
-ALL_NEARBY, NO_NEARBY = 300, 600  # seconds left in the game; the window opens up in between
+# fourth quarter they're averaged over nearby clocks, about 20% either side. The clocks sit on a fixed
+# grid, evenly spaced on the log scale, and a clock between two of them mixes the averages around
+# each. So the answer moves smoothly, and the app can work each grid clock out once.
+GRID, REACH = 0.1, 2
+ALL_NEARBY, NO_NEARBY = 780, 900  # seconds left in the game; blended in between
 
 
 def tree_matrix(s: State, baseline: np.ndarray) -> np.ndarray:
@@ -227,14 +229,21 @@ class Trees:
     def predict(self, s: State) -> np.ndarray:
         seconds = share_left(s) * 3600
         late = np.interp(seconds, [ALL_TREES, FEW_TREES], [1, 0])
-        window = np.interp(seconds, [ALL_NEARBY, NO_NEARBY], [1, 0])
+        nearby = np.interp(seconds, [ALL_NEARBY, NO_NEARBY], [1, 0])
         steps = self._steps(s, late)
-        soon = window > 0
+        soon = nearby > 0
         if soon.any():
             near = {k: v[soon] for k, v in s.items()}
-            clocks = [near["half_seconds"] * np.exp(window[soon] * n) for n in NEARBY]
-            some = [self._steps({**near, "half_seconds": c}, late[soon]) for c in clocks]
-            steps[soon] = np.mean(some, axis=0)
+            place = np.log(np.maximum(near["half_seconds"], 1)) / GRID
+            first = np.floor(place)
+            past = place - first
+            total = np.zeros(len(place))
+            for k in range(-REACH, REACH + 2):
+                share = np.where(k == -REACH, 1 - past, np.where(k == REACH + 1, past, 1.0))
+                clock = np.exp((first + k) * GRID)
+                total += share * self._steps({**near, "half_seconds": clock}, late[soon])
+            smooth = total / (2 * REACH + 1)
+            steps[soon] += nearby[soon] * (smooth - steps[soon])
         return expit(self.baseline.margin(s) + steps)
 
     def _steps(self, s: State, late: np.ndarray) -> np.ndarray:
