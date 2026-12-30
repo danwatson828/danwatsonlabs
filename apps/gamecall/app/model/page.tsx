@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { CalibrationChart } from "@/components/model/calibration-chart";
 import {
   calibration,
+  coaching,
   passedUp,
   ranges,
   reading,
@@ -381,6 +382,19 @@ export default function Page() {
             points more often than it expected ({one(passedUp.low)} to {one(passedUp.high)},{" "}
             {n(passedUp.plays)} plays). Coaches may have known something it doesn&apos;t. Don&apos;t
             read a small edge for going as advice.
+          </Weak>
+          <Weak claim="Coach scores lean on what going for it is worth.">
+            A high score mostly means going for it more than usual. Take that out and scores barely
+            repeat from one season to the next ({coaching.repeats.rest.correlation.toFixed(2)},
+            against {coaching.repeats.over.correlation.toFixed(2)}). The order holds if going is
+            worth 1.1 points less than the model says, but not at 2 points.{" "}
+            <Note file="nfl-coach-checks-v1.md">The checks</Note>
+          </Weak>
+          <Weak claim="Coaches pick their spots.">
+            Where the league goes less than 20% of the time, teams that went converted{" "}
+            {one(coaching.unusual.change)} points more often, against the model, than teams did
+            elsewhere ({one(coaching.unusual.low)} to {one(coaching.unusual.high)}). A team that
+            would normally kick shouldn&apos;t expect their results.
           </Weak>
           <Weak claim="Recent fourth-down conversions.">
             In 2024 and 2025 teams converted {one(short)} points more often than it predicted. That
