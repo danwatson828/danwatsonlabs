@@ -22,6 +22,8 @@ import { league } from "@/lib/league";
 import { readLink } from "@/lib/link";
 import { NAME, percent, TOKEN } from "@/lib/options";
 import { tokens } from "@/lib/theme";
+import { team as teamFile, trends } from "@/lib/trend-files";
+import { leagueSummary } from "@/lib/trends";
 
 type Color = ReturnType<typeof tokens>;
 const FONT = "Barlow Condensed";
@@ -222,6 +224,25 @@ async function content(query: URLSearchParams, color: Color) {
       />
     );
   }
+  const graded = query.get("team") && teamFile(query.get("team")!);
+  if (graded)
+    return (
+      <Words
+        title={graded.team}
+        small="Fourth downs and two-point choices, graded"
+        text={graded.summary}
+        color={color}
+      />
+    );
+  if (query.get("page") === "league")
+    return (
+      <Words
+        title="Teams learned to go for it"
+        small="Fourth downs since 1999"
+        text={leagueSummary(trends())}
+        color={color}
+      />
+    );
   const { situation, broken } = readLink(query);
   const answer = broken ? null : await answerOf(situation);
   if (answer) return <Call s={situation} a={answer} color={color} />;

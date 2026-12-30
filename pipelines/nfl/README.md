@@ -147,6 +147,14 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.games value`  | 1.2 million plays, about 45 minutes. Needs Node                                 |
 | `uv run python -m nfl.games export` | Checks them and writes one file a season to `data/nfl/gamecall/games`, 2 minutes |
 
+## Teams and the league
+
+`trends.py` adds the coaches' seasons up into team seasons, and counts how the league's decisions changed. It reads only committed files. [Results](../../docs/evals/nfl-trends-v0.md)
+
+| Command                       | What it does                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `uv run python -m nfl.trends` | Writes `data/nfl/gamecall/trends.json`, seconds. Run it after either of the two above |
+
 ## Source, license and credit
 
 Data: [nflverse-data](https://github.com/nflverse/nflverse-data), `pbp` and `schedules` releases, built with [nflfastR](https://github.com/nflverse/nflfastR). The repository is marked CC BY 4.0, so keep this credit wherever the table is used. The underlying NFL data belongs to its owners and is governed by their terms. No play descriptions or full play rows are stored in this repo.
