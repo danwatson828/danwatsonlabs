@@ -4,9 +4,9 @@ Team grades by season and league trends on fourth downs and tries, 1999 to 2025.
 
 ## Answer
 
-- **Team scores repeat, a little,** so ranks are shown, always as a range. One season to the next: 0.26 (90% range 0.18 to 0.32).
+- **Team scores repeat, a little,** so ranks are shown, always as a range. One season to the next: 0.25 (90% range 0.18 to 0.32).
 - **Eight of 32 teams stand apart over 27 years.** Above average: JAX, PHI, NO and LA. Below: SEA, LAC, NYG and TB. The rest can't be told apart from average.
-- **One season tells you little.** Only 13 of 861 team seasons are clearly above or below.
+- **One season tells you little.** Only 14 of 861 team seasons are clearly above or below.
 - **The league got much better.** When the model clearly said go, teams went 21% of the time in 1999 (19 to 23) and 58% in 2025 (55 to 61). Points given up per team per game fell from 5.1 to 2.5.
 
 ## Does a team's score repeat?
@@ -15,9 +15,9 @@ The rule is the coaches' one, unchanged: the 90% range of the correlation betwee
 
 | Pairs of seasons | Pairs | Correlation (range)  | Repeats |
 | ---------------- | ----: | -------------------- | ------- |
-| All              |   829 | 0.26 (0.18 to 0.32)  | Yes     |
-| Same coach both  |   637 | 0.28 (0.21 to 0.35)  | Yes     |
-| A new coach      |   192 | 0.13 (0.02 to 0.24)  | Barely  |
+| All              |   829 | 0.25 (0.18 to 0.32)  | Yes     |
+| Same coach both  |   637 | 0.28 (0.21 to 0.34)  | Yes     |
+| A new coach      |   192 | 0.14 (0.02 to 0.24)  | Barely  |
 | Luck, all        |   829 | 0.06 (−0.00 to 0.11) | **No**  |
 
 - It's weaker when the coach changes, so most of it seems to go with the coach. The two ranges overlap, so that isn't settled.

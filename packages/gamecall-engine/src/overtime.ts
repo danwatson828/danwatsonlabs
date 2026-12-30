@@ -12,7 +12,7 @@ const ROWS = 21; // 0 to 600 seconds
 const SPOTS = Array.from({ length: 10 }, (_, i) => 5 + 10 * i);
 const RAMPS = [15, 25, 35, 45, 60, 75, 90];
 const [TD, FG, , NONE] = [0, 1, 2, 3] as const;
-const [NORMAL, ANY_SCORE, NEEDS_TD] = [0, 1, 2] as const;
+const [NORMAL, ANY_SCORE, NEEDS_TD, NEEDS_SCORE] = [0, 1, 2, 3] as const;
 /** What a team can trail by on the drive that has to answer. */
 export const DEFICITS: readonly number[] = [3, 6, 7, 8];
 /** How long a regular-season overtime is. */
@@ -80,8 +80,9 @@ function solve(fit: Fit, favored: number, season: number): Overtime {
           ...RAMPS.map((k) => clamp((k - spot) / 10, 0, 1)),
           spread / 10,
           (year - 2010) / 10,
-          ...by(need === ANY_SCORE ? 1 : 0),
+          ...by(need === ANY_SCORE || need === NEEDS_SCORE ? 1 : 0),
           ...by(need === NEEDS_TD ? 1 : 0),
+          ...by(need === NEEDS_SCORE ? 1 : 0),
           ...by(Math.exp((-t * STEP) / 60)),
           ...by(Math.exp((-t * STEP) / 200)),
         ];
@@ -92,7 +93,9 @@ function solve(fit: Fit, favored: number, season: number): Overtime {
         return odds.map((v) => v / total);
       }),
     );
-  const chances = [NORMAL, ANY_SCORE, NEEDS_TD].map((n) => spreads.map((s) => endings(n, s)));
+  const chances = [NORMAL, ANY_SCORE, NEEDS_TD, NEEDS_SCORE].map((n) =>
+    spreads.map((s) => endings(n, s)),
+  );
 
   const table = (cell: (t: number, spot: number) => number): Table =>
     TIMES.map((t) => Float64Array.from(SPOTS, (_, j) => cell(t, j)));
@@ -152,7 +155,7 @@ function solve(fit: Fit, favored: number, season: number): Overtime {
         const value = table((t, j) => {
           if (t === 0) return 0;
           if (deficit === 3) {
-            const c = chances[ANY_SCORE]![me]![t]![j]!;
+            const c = chances[NEEDS_SCORE]![me]![t]![j]!;
             return c[TD]! + c[FG]! * later(tied, FG, t, j);
           }
           const c = chances[NEEDS_TD]![me]![t]![j]!;
