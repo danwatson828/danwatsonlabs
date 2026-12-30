@@ -35,7 +35,7 @@ export function Share({ situation }: { situation: Situation }) {
       <button
         type="button"
         onClick={() => void share()}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 font-display text-lg font-semibold text-accent-foreground transition active:scale-95 sm:w-auto"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-slot px-5 font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95 sm:w-auto"
       >
         <svg
           aria-hidden

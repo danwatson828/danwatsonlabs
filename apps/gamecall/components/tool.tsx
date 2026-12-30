@@ -6,6 +6,7 @@ import { toLink } from "@/lib/link";
 import { recorded } from "@/lib/similar";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
+import { AnswerBar } from "./answer-bar";
 import { Conditions, Matchup } from "./conditions";
 import { Field } from "./field";
 import { Scoreboard } from "./scoreboard";
@@ -133,6 +134,7 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
           <Matchup value={situation} />
         </div>
       </div>
+      <AnswerBar shown={shown} impossible={why.length > 0} answer={answer} />
     </div>
   );
 }

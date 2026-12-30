@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   choices,
   density,
@@ -239,7 +240,8 @@ function standing(row: Row, summary: Summary) {
   if (row.tooClose) return summary.rows.length > 2 ? "Too close" : null;
   // Run or pass isn't a recommendation, so neither is called best.
   if (row.usual !== null && row === summary.rows[0]) return null;
-  return row === summary.rows[0] ? "Best" : `${signed(row.gap)} points`;
+  // The two percentages already show the gap. The exact one is under "Exact numbers".
+  return row === summary.rows[0] ? "Best" : null;
 }
 
 export function AnswerCard({
@@ -279,7 +281,6 @@ export function AnswerCard({
           </details>
         </div>
       )}
-      {share}
       <div
         role="group"
         aria-label="Chance to win with each option"
@@ -327,6 +328,7 @@ export function AnswerCard({
           );
         })}
       </div>
+      {share}
       {summary.rows.some((r) => r.usual !== null) && (
         <p className="mt-3 text-sm text-muted-foreground">
           This is how each call has worked out on average, not advice. Coaches pick plays to fit the
@@ -339,11 +341,19 @@ export function AnswerCard({
         <div className="mt-5 border-t pt-3">
           <h3 className="font-semibold text-ink">How sure is the model?</h3>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
-            We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
-            mistakes all 50 share. Each hill shows where that option&apos;s chance to win landed.
             Hills far apart make an easy call. Hills on top of each other are usually a close call.
           </p>
           <Hills rows={summary.rows} axis={axis} picked={picked} />
+          <p className="mt-3 text-sm text-muted-foreground">
+            We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
+            mistakes all 50 share. Each hill shows where that option&apos;s chance to win landed.
+          </p>
+          <Link
+            href="/model"
+            className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4 hover:text-ink"
+          >
+            See how it did on real games
+          </Link>
         </div>
       )}
       {summary.rows[0]!.gapRange && <Numbers summary={summary} />}
