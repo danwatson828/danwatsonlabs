@@ -16,7 +16,7 @@ The app gives no verdict in the last 2:15 of one-score games, because the win mo
 | Down 1 to 3             |    20 | **83.1%** (70.0 to 94.4) | **83.9%** (76.7 to 90.8) |             99.2% | No      |
 | 2:15 to 2:01, any score |     9 | **81.9%** (61.1 to 100)  | 90.5% (81.9 to 97.2)     |             96.2% | No      |
 
-Brackets are 90% ranges. The bar is 88% for both kinds of range. Down 4 to 8 and tries also pass in the sharper world.
+Each kind is scored over the full 2:15. The last row takes the nine earliest of those spots on their own, and they fail, so any labels would start at 2:00. Brackets are 90% ranges. The bar is 88% for both kinds of range. Down 4 to 8 and tries also pass in the sharper world.
 
 **The mix is better than the current model at this,** each with its own margins:
 
