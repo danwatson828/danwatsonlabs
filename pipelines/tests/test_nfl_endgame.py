@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from nfl.endgame import FIELD, GAINS, LEADS, NEAR, Plays, Solver, at, mixed, settled, theirs, weight
+from nfl.late_ranges import kind_of
 from nfl.wp.kickoff import Spread
 
 
@@ -94,3 +95,9 @@ def test_the_mix_is_used_only_late_in_one_score_games_still_in_doubt():
 def test_the_mix_comes_in_gradually():
     share = weight(np.array([120.0, 105.0, 90.0, 5.0]))
     assert share.tolist() == [0, 0.25, 0.5, 0.5]
+
+
+def test_late_spots_are_sorted_by_what_the_team_needs():
+    kinds = [kind_of({"kind": "fourth_down", "score_diff": d}) for d in (3, 0, -1, -3, -4, -8)]
+    assert kinds == ["tied or ahead"] * 2 + ["down 1 to 3"] * 2 + ["down 4 to 8"] * 2
+    assert kind_of({"kind": "touchdown", "score_diff": -1}) == "tries"

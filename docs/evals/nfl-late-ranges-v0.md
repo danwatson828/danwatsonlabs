@@ -1,8 +1,38 @@
 # Can Fourth Down call late close games clear or close?
 
-**Status:** Rules set 2026-12-30, before any range was scored. No results yet.
+**Status:** Rules set and test run 2026-12-30. Nothing in the app has changed.
 
 The app gives no verdict in the last 2:15 of one-score games, because the win model is weakest there and its ranges don't cover its mistakes. [The endgame mix](nfl-endgame-v0.md) plays the ending out snap by snap. This tests whether ranges built on it can be trusted.
+
+## Answer
+
+**For two kinds of spot out of four, yes.** With the endgame mixed in, ranges hold for teams down 4 to 8 and for tries, with 2:00 or less left. Tied or leading teams miss by half a point. Teams down 1 to 3 miss clearly, on only 20 spots.
+
+| With the mix            | Spots | Gap ranges held          | Chance ranges held       | Clear calls right | Labels? |
+| ----------------------- | ----: | ------------------------ | ------------------------ | ----------------: | ------- |
+| **Down 4 to 8**         |    35 | 93.9% (88.2 to 98.2)     | 93.4% (89.4 to 96.7)     |              100% | **Yes** |
+| **Tries**               |    40 | 94.4% (88.4 to 99.4)     | 93.0% (87.5 to 97.2)     |              100% | **Yes** |
+| Tied or ahead           |    65 | **87.5%** (81.2 to 93.1) | 92.5% (89.0 to 95.5)     |             98.9% | No      |
+| Down 1 to 3             |    20 | **83.1%** (70.0 to 94.4) | **83.9%** (76.7 to 90.8) |             99.2% | No      |
+| 2:15 to 2:01, any score |     9 | **81.9%** (61.1 to 100)  | 90.5% (81.9 to 97.2)     |             96.2% | No      |
+
+Brackets are 90% ranges. The bar is 88% for both kinds of range. Down 4 to 8 and tries also pass in the sharper world.
+
+**The mix is better than the current model at this,** each with its own margins:
+
+| All 160 spots                 | Current |   Mix |
+| ----------------------------- | ------: | ----: |
+| Typical miss, points          |     2.7 |   2.1 |
+| Average length of a gap range |    13.2 |   9.5 |
+| Calls that come out clear     |     36% |   48% |
+| Clear calls that are right    |    100% | 99.5% |
+| Gap ranges held               |   89.7% | 90.1% |
+| Chance ranges held            |   93.1% | 91.7% |
+
+- **When it's wrong on a clear call, it costs little:** 1.3 points at most here, and 4.6 in the sharper world.
+- **The current model would also pass for tied or leading teams** (89.6% and 93.2%), with ranges 4 points longer and only 25% of calls clear. That wasn't the question set beforehand, so it earns no labels.
+- **If teams convert 3.1 points more often than the models say,** gap ranges for teams down 4 to 8 fall to 85.0%. Every clear call there is still right.
+- **One margin for every kind of spot is part of the problem.** It's too wide for tries and too narrow for teams down 1 to 3.
 
 ## One change to the mix
 
@@ -42,3 +72,17 @@ If no kind passes, the app keeps its warning and the result is published anyway.
 - The endgame learned its play rates from real games, not from the simulated ones it's tested in. Resampling those games stands in for its fitting error, but isn't the same as refitting it from scratch.
 - The endgame assumes both teams choose well on every snap. Simulated teams follow the league's usual habits, so some misses come from that difference. Simulated teams have 1.85 timeouts left in the last two minutes, against 1.2 in real games.
 - The simulator is built from the shipped models and shares the endgame's kickoff and kicking rates. So this can show the method works, not that real endings match it.
+
+## What's next
+
+- **One more test, with a margin for each kind of spot,** on new spots and new simulated histories, and with many more for teams down 1 to 3. Its rules would be set first. If a kind misses again, it keeps the warning for good.
+- **The app can't use the mix yet.** The browser needs a much smaller form of the endgame's table, for the main fit and all 50 refits.
+
+## Run it
+
+```bash
+uv run python -m nfl.late_ranges truth
+uv run python -m nfl.late_ranges tables
+uv run python -m nfl.late_ranges run 12   # about an hour
+uv run python -m nfl.late_ranges report
+```
