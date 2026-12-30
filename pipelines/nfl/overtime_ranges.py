@@ -10,6 +10,13 @@ touchdown in overtime, because until 2025 the game was over by then, so those sp
 in the fourth quarter. Tries are the four scores there can be. The margin is set on the
 even-numbered situations and checked on the odd ones.
 
+**When a label shows.** Set before the second run (2026-12-30, after the drives model was refitted),
+from the even-numbered situations and the first run. Spots are split by what the model leans on:
+the next score wins; a field goal counts, on a first possession or down 3; or somebody needs a
+touchdown, which covers a team down 6 to 8 and every try. Each part has its own margin. A part gets
+clear and close labels only if, on the odd-numbered situations, its ranges for the gaps and for the
+chances of winning both hold the truth at least 88% of the time.
+
 Overtime answers don't use the first-down model, so it isn't fitted here. That makes this quick.
 """
 
@@ -41,19 +48,18 @@ from nfl.wp.engine import MODEL
 SEASON, PERIOD = 2025, 600
 FOURTHS = {"first": 90, "level": 90, "down 3": 30, "down 6 to 8": 30}
 TRIES = {6: 24, -1: 24, 0: 6, -2: 6}  # by score after the touchdown
-# Points added to each side of a range. Set by `margins` on the even-numbered situations. The model
-# is much surer once the next score wins than while each team still has a drive coming. summary.ts
+# Points added to each side of a range. Set by `margins` on the even-numbered situations. summary.ts
 # has the same numbers.
-PARTS = ("first_drives", "next_score_wins")
-MARGIN = {
-    "gap": {"first_drives": 16.2, "next_score_wins": 4.4},
-    "win": {"first_drives": 6.8, "next_score_wins": 4.0},
-}
+PARTS = ("next_score_wins", "field_goal_counts", "touchdown_needed")
+MARGIN = {"gap": dict.fromkeys(PARTS, 0.0), "win": dict.fromkeys(PARTS, 0.0)}
+HOLDS = 0.88  # a part has to reach this to get labels
 OUT = MODEL.parents[2] / "docs/evals/nfl-overtime-ranges.json"
 
 
 def part(s: dict) -> str:
-    return PARTS[s["kind"] == "fourth_down" and s["possession"] == 3]
+    if s["kind"] == "touchdown" or s["score_diff"] <= -6:
+        return "touchdown_needed"
+    return "next_score_wins" if s["possession"] == 3 else "field_goal_counts"
 
 
 def folder():
@@ -270,6 +276,7 @@ def _summary(d: pl.DataFrame) -> dict:
 
 def report() -> dict:
     rows, true, every = results()
+    after = calls(rows, true, every, MARGIN)
     error = 100 * (every[:, 0].mean(0) - true)
     groups = np.array([r["group"] for r in rows])
     return {
@@ -282,7 +289,10 @@ def report() -> dict:
         "worst_steady_error": float(np.nanmax(np.abs(error))),
         "margins": margins(rows, true, every),
         "before": calls(rows, true, every, {k: dict.fromkeys(PARTS, 0.0) for k in MARGIN}),
-        "after": calls(rows, true, every, MARGIN),
+        "after": after,
+        "labels": {
+            p: min(after[p][k]["held"] for k in ("gaps_held", "wins_held")) >= HOLDS for p in PARTS
+        },
     }  # fmt: skip
 
 
