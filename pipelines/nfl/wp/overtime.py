@@ -24,8 +24,9 @@ from nfl.wp.kickoff import KICKING_TD, RECEIVED, RECOVERED, RETURN_TD, Kickoffs,
 
 OUTCOMES = ["touchdown", "field_goal", "opponent_score", "no_score"]
 TD, FG, OPP, NONE = range(4)
-# What the team with the ball needs. Teams play differently when a field goal is enough.
-NORMAL, ANY_SCORE, NEEDS_TD = range(3)
+# What the team with the ball needs. Teams play differently when a field goal is enough, and again
+# when they lose without one.
+NORMAL, ANY_SCORE, NEEDS_TD, NEEDS_SCORE = range(4)
 
 STEP = 30  # seconds
 STEPS = 31  # 0 to 900 seconds
@@ -49,12 +50,14 @@ def _design(
     near = (100 - spot) / 100
     ramps = [np.clip((k - spot) / 10, 0, 1) for k in (15, 25, 35, 45, 60, 75, 90)]
     fast, slow = np.exp(-seconds / 60), np.exp(-seconds / 200)
-    any_score, needs_td = (need == ANY_SCORE) * 1.0, (need == NEEDS_TD) * 1.0
+    needs_td, needs_score = (need == NEEDS_TD) * 1.0, (need == NEEDS_SCORE) * 1.0
+    any_score = (need == ANY_SCORE) + needs_score
     in_range = np.clip((45 - spot) / 20, 0, 1)
     return np.column_stack([
         near, *ramps, spread / 10, (season - 2010) / 10,
         any_score, any_score * near, any_score * in_range,
         needs_td, needs_td * near, needs_td * in_range,
+        needs_score, needs_score * near, needs_score * in_range,
         fast, fast * near, fast * in_range, slow, slow * near, slow * in_range,
     ])  # fmt: skip
 
@@ -63,10 +66,11 @@ def _need(rows: pl.DataFrame) -> np.ndarray:
     """-1 for fourth-quarter drives that tell us little about overtime, such as killing a clock."""
     diff, left = rows["score_diff"].to_numpy(), rows["half_seconds"].to_numpy()
     fourth = rows["qtr"].to_numpy() == 4
-    any_score = fourth & (diff >= -3) & (diff <= 0) & (left <= ANY_SCORE_WINDOW)
+    any_score = fourth & (diff == 0) & (left <= ANY_SCORE_WINDOW)
+    needs_score = fourth & (diff >= -3) & (diff < 0) & (left <= ANY_SCORE_WINDOW)
     needs_td = fourth & (diff >= -8) & (diff <= -4) & (left <= NEEDS_TD_WINDOW)
     other = np.where(fourth & (left <= NEEDS_TD_WINDOW), -1, NORMAL)
-    return np.select([any_score, needs_td], [ANY_SCORE, NEEDS_TD], other)
+    return np.select([any_score, needs_td, needs_score], [ANY_SCORE, NEEDS_TD, NEEDS_SCORE], other)
 
 
 @dataclass
@@ -195,7 +199,7 @@ class Overtime:
         d = self.drives
         chances = {
             need: [d.outcomes(need, seconds, s, season) for s in sides]
-            for need in (NORMAL, ANY_SCORE, NEEDS_TD)
+            for need in (NORMAL, ANY_SCORE, NEEDS_TD, NEEDS_SCORE)
         }
         shape = (n, len(SPOTS))
 
@@ -260,7 +264,7 @@ class Overtime:
                 run = two * result(lead + 2) + (1 - two) * result(lead)
                 touchdown = np.maximum(kick, run)
                 if deficit == 3:
-                    c = chances[ANY_SCORE][me]
+                    c = chances[NEEDS_SCORE][me]
                     value = c[:, :, TD] + c[:, :, FG] * later(tied, FG)
                 else:
                     # A field goal can't help here, so those drives go on for the touchdown.
