@@ -34,6 +34,9 @@ PLAYS = 60_000
 TABLES = ranges.REFITS + 1
 WORKERS = 4
 WORLDS = ("usual", "sharper")
+SETTING = 4  # histories that set the margins. The rest check them.
+BEFORE_MIX = 120  # from here to 2:15 the mix has no say
+MISS = 0.031  # teams converted this much more often than predicted in 2024 and 2025
 KINDS = ("tied or ahead", "down 1 to 3", "down 4 to 8", "tries")
 
 
@@ -253,7 +256,7 @@ def needed(rows: list[dict], true: np.ndarray, every: np.ndarray) -> dict[str, f
 
 
 def calls(rows: list[dict], true: np.ndarray, every: np.ndarray, margin: dict) -> pl.DataFrame:
-    """What the app would say about the odd-numbered situations, which set no margin."""
+    """What the app would say about situations and histories that set no margin."""
     out = []
     for h, fits in enumerate(every):
         for i in range(1, len(rows), 2):
@@ -264,7 +267,8 @@ def calls(rows: list[dict], true: np.ndarray, every: np.ndarray, margin: dict) -
             a, b = (side[0] for side in ranges.each(fits[1:, i][None][..., ok]))
             more = margin["win"] / 100 * ranges.undecided(m[ok])
             out.append({
-                "history": h, "row": i, "kind": kind_of(rows[i]), "clear": len(near) == 1,
+                "history": h, "row": i, "kind": kind_of(rows[i]),
+                "early": rows[i]["seconds_left"] > BEFORE_MIX, "clear": len(near) == 1,
                 "right": best == truly, "cost": 100 * (true[i, truly] - true[i, best]),
                 "gaps": float(((low <= t) & (t <= high)).all()),
                 "wins": float(((a - more <= true[i, ok]) & (true[i, ok] <= b + more)).mean()),
@@ -279,18 +283,46 @@ def share(d: pl.DataFrame, column: str) -> dict:
     return ranges._share(ok, np.arange(ok.shape[1]))
 
 
+def conversion_worth(rows: list[dict]) -> np.ndarray:
+    """What converting is worth over failing, for each fourth down. Zero for tries."""
+    from nfl.fourth import engine as fourth
+    from nfl.fourth.states import STATE_FIELDS, Fourth
+    from nfl.wp import engine as wp
+
+    which = [i for i, r in enumerate(rows) if r["kind"] == "fourth_down"]
+    names = set(Fourth.__dataclass_fields__)
+    states = [Fourth(**{k: v for k, v in rows[i].items() if k in names}) for i in which]
+    found = fourth.load().outcomes(states, "go")
+    p = wp.load().win_probability(found.select(STATE_FIELDS))
+    mine, row, chance = (found[c].to_numpy() for c in ("mine", "row", "chance"))
+    p, n = np.where(mine, p, 1 - p), len(which)
+    good, bad = (
+        np.bincount(row, m * chance * p, n) / np.maximum(np.bincount(row, m * chance, n), 1e-9)
+        for m in (mine, ~mine)
+    )
+    out = np.zeros(len(rows))
+    out[which] = good - bad
+    return out
+
+
 def report() -> None:
     rows, both = situations(), np.load(folder() / "truth.npy")
     files = sorted(folder().glob("history-*.npy"))
     every = np.array([np.load(f) for f in files])  # history x fit x model x situation x choice
     every[..., ~np.isfinite(both[0])] = np.nan
+    # A third truth, not a rule: teams convert more often than the models were ever told.
+    more = both[0].copy()
+    more[:, 0] += MISS * conversion_worth(rows)
+    worlds = dict(zip((*WORLDS, "converts more"), (*both, more), strict=True))
     out: dict = {"histories": len(files), "situations": len(rows)}
     for j, name in enumerate(("now", "mix")):
-        margin = needed(rows, both[0], every[:, :, j])
+        margin = needed(rows, both[0], every[:SETTING, :, j])
         out[name] = {"margin": margin}
-        for w, world in enumerate(WORLDS):
-            d = calls(rows, both[w], every[:, :, j], margin)
+        for world, true in worlds.items():
+            d = calls(rows, true, every[SETTING:, :, j], margin)
             groups = {"all": d} | {k: d.filter(pl.col("kind") == k) for k in KINDS}
+            groups["2:15 to 2:01"] = d.filter("early")
+            groups["2:00 or less"] = d.filter(~pl.col("early"))
             out[name][world] = {}
             print(f"\n{name}, {world} world, margins {margin}")
             for k, g in groups.items():

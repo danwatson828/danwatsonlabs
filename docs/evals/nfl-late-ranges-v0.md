@@ -20,7 +20,7 @@ It's the [range test](nfl-range-coverage-v0.md) again, on late spots only: 240 f
 
 **Two versions of the truth.** Simulated teams keep too many timeouts late. So every spot is also played out in a sharper world, where teams that are tied or behind use them most of the time.
 
-Each range gets a margin for model error. One for gaps and one for chances are set on half the spots, so that 90% hold there. Everything below is measured on the other half.
+Each range gets a margin for model error. One for gaps and one for chances are set on half the spots in four of the histories, so that 90% hold there. Everything below is measured on the other half, in the other eight histories.
 
 ## The rules
 
@@ -31,6 +31,14 @@ Spots are judged in four kinds: tied or ahead, down 1 to 3, down 4 to 8, and tri
 3. **In the sharper world,** neither is clearly below 88%: the top of its own 90% range has to reach 88%.
 4. **Clear calls are right** at least 95% of the time.
 
+From 2:15 to 2:01 the mix has no say, so those spots are also judged on their own. They keep the warning unless rules 1 and 2 hold there too.
+
 If no kind passes, the app keeps its warning and the result is published anyway. The current model is put through the same steps with its own margins, for comparison.
 
-**Limits known in advance:** the simulator is built from the shipped models and shares the endgame's kickoff and kicking rates. So this can show the method works, not that real endings match it.
+**Changed before anything was scored:** separate histories for setting and checking, the 2:15 to 2:01 group, and one more report that isn't a rule: what happens if teams convert fourth downs 3.1 points more often than the models say, as in 2024 and 2025.
+
+**Limits known in advance:**
+
+- The endgame learned its play rates from real games, not from the simulated ones it's tested in. Resampling those games stands in for its fitting error, but isn't the same as refitting it from scratch.
+- The endgame assumes both teams choose well on every snap. Simulated teams follow the league's usual habits, so some misses come from that difference. Simulated teams have 1.85 timeouts left in the last two minutes, against 1.2 in real games.
+- The simulator is built from the shipped models and shares the endgame's kickoff and kicking rates. So this can show the method works, not that real endings match it.
