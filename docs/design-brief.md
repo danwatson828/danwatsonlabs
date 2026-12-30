@@ -105,9 +105,14 @@ MDX case study ("how I built it"): problem, data, architecture, decisions, how t
 
 ## Gamecall (apps/gamecall)
 
-- **Feel:** a night game on TV. You set the play on a scoreboard and a field, not in a form, and the answer moves as you drag.
-- **Colors:** `packages/ui/src/styles/theme-gamecall.css`, applied with `<html data-theme="gamecall">`. Green-black stands, lit turf, and one accent: first-down-line yellow. Team colors are data (`pipelines/nfl/teams.csv`). Go, field goal and punt each keep one color everywhere, always beside words.
-- **Type:** Barlow Condensed for the scoreboard, field and headlines; Barlow for text.
-- **Scoreboard:** numbers you type sit in outlined boxes. A football marks who has the ball; the other side's is grayed out until you click it.
-- **Field:** drag the ball or the yellow line, tap to place the ball, or use arrow keys or the − and + buttons. Shading shows where the ball could be after the chosen play.
-- **Answer:** the call in big type, then one large percentage per option, then all three as hills on one chart that shows how sure the model is. Exact ranges sit under "Exact numbers".
+- **Feel:** a statistical table. White paper, black ink, thin rules, square corners. You set the play in a control strip and on a ruler of a field, and the answer moves as you drag. On a laptop the whole answer fits in the first screen.
+- **Colors:** `packages/ui/src/styles/theme-gamecall.css`, applied with `<html data-theme="gamecall">`. Blue means the model stands behind it: the best option when the call is clear, or every option still in it when the call is close. With no verdict (overtime until the next score wins, the last 2:15 of a close game, kickoffs, run or pass) the options stay gray. Links, the ball and who has it are blue too. Team colors are data (`data/nfl/gamecall/teams.json`).
+- **Type:** IBM Plex Sans throughout, bold for headlines and numbers.
+- **Control strip:** teams, clock and down side by side. On narrower screens the quarters and downs fold into menus. Numbers you type sit in outlined boxes, and a filled ring marks who has the ball.
+- **Field:** drag the ball or the dashed first-down line, tap to place the ball, or use arrow keys or the − and + buttons. Shading shows where the ball could be after the chosen play.
+- **Answer:** the call in big type, then a table with a row per option: a curve for how sure the model is, the chance to win, the 90% range and the gap, all on one shared scale.
+- **Curves:** the 50 refits, widened by the margin for mistakes they share, so the middle 90% of the curve is exactly the 90% range in words (`packages/gamecall-engine/src/shape.ts`). Two bumps in 50 refits are probably noise, so they're smoothed into one. We tried 20 dots per option too: on a phone they shrank to specks, and the curves read faster.
+- **Overlap:** most clear calls have curves that overlap, because the options' mistakes move together. The label comes from the gap between options, and the page says so whenever a clear call's curves overlap.
+- **No verdict:** a weak spot gets a flat dashed band instead of a curve. A neat curve would look surer than the warning beside it.
+- **Scale:** how often going for it has to work, against how often the model expects it to. It shows only when there is a verdict and a success rate to compare.
+- **Screenshots:** clear, close, overtime once the next score wins, and last 2:15, on [desktop](design/fourth-down-desktop.png) and [phone](design/fourth-down-phone.png).

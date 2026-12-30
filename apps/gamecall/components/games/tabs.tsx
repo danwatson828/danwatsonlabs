@@ -14,7 +14,7 @@ export function GameTabs({ on }: { on: (typeof TABS)[number][0] }) {
           key={href}
           href={href}
           aria-current={href === on ? "page" : undefined}
-          className={`flex min-h-11 items-center rounded-md px-4 text-sm font-semibold transition ${href === on ? "bg-accent text-accent-foreground" : "text-ink hover:bg-slot-stripe"}`}
+          className={`flex min-h-11 items-center rounded-md px-4 text-sm font-semibold transition ${href === on ? "bg-ink text-background" : "text-ink hover:bg-slot-stripe"}`}
         >
           {name}
         </Link>
