@@ -50,8 +50,11 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
 
   // On a shared link's page the address follows the board, so copying it shares what's shown.
   const link = useSettled(toLink(why.length ? start : situation));
+  // It stays as it was opened until the first change, then follows, even back to the start.
+  const moved = useRef(false);
   useEffect(() => {
-    if (window.location.pathname === "/call" && link !== toLink(start))
+    moved.current ||= link !== toLink(start);
+    if (window.location.pathname === "/call" && moved.current)
       window.history.replaceState(null, "", link);
   }, [link, start]);
 

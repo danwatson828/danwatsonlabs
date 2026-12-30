@@ -120,7 +120,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.ranges report` | Checks them on the other half and writes the numbers the eval note uses     |
 | `uv run python -m nfl.agree`         | Our clear calls against nfl4th's picks, about 25 minutes. Needs its files   |
 
-`overtime_ranges.py` runs the same test in overtime, which didn't pass, so the app shows no label there. [Results](../../docs/evals/nfl-overtime-v0.md). `truth` takes about 3 minutes and `run 12` about 16.
+`overtime_ranges.py` runs the same test in overtime. It passed only once the next score wins, so the app shows no label before that. [Results](../../docs/evals/nfl-overtime-v0.md). `truth` takes about 3 minutes and `run 12` about 25. `wp/drives.py` tests how overtime drives are modeled.
 
 `checks.py` asks whether the engine holds up as a whole on real games before 2024: whether teams won as often as their choice's value said, whether a better situation ever looks worse, and how many calls are clear. [Results](../../docs/evals/nfl-whole-engine-v0.md).
 

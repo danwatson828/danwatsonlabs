@@ -260,15 +260,15 @@ In the last two minutes of 2022–23 the spread was worse, and the test seasons 
 
 ## Overtime
 
-All 444 overtime games from 1999 to 2025. Overtime results are never used to fit the overtime model, but most of these games' regulation drives are in its training data.
+All 444 overtime games from 1999 to 2025. Each is valued by a fit that never saw the game. _Updated 2026-12-30 for the [refitted drives](nfl-overtime-v0.md#the-fix-2026-12-30)._ The older version gave 58.3%, 55.1% and 54.1%. The 2024–25 test tables above are from before that change and weren't rerun.
 
 | Rule                               | Games | Receiving team wins, predicted | Actual (90% range) |
 | ---------------------------------- | ----: | -----------------------------: | ------------------ |
-| Any score wins                     |   214 |                          58.1% | 58.4% (53% to 64%) |
-| First-drive field goal is answered |   213 |                          55.2% | 57.7% (52% to 63%) |
-| Both teams get the ball            |    17 |                          54.2% | 55.9% (35% to 76%) |
+| Any score wins                     |   214 |                          56.6% | 58.4% (53% to 64%) |
+| First-drive field goal is answered |   213 |                          56.3% | 57.7% (52% to 63%) |
+| Both teams get the ball            |    17 |                          54.6% | 55.9% (35% to 76%) |
 
-Ties count as half. Overtime starts score 0.6825 in log loss; a coin flip scores 0.6931. Today's rule rests on 17 games before 2026, so it's barely tested. Decisions during overtime have [their own note](nfl-overtime-v0.md).
+Ties count as half. Overtime starts score 0.6832 in log loss, against 0.6826 before; a coin flip scores 0.6931. Today's rule rests on 17 games before 2026, so it's barely tested. Decisions during overtime have [their own note](nfl-overtime-v0.md).
 
 ## 1999 to 2005
 
@@ -301,7 +301,7 @@ Tests: `pipelines/tests/test_nfl_win_probability.py`.
 ## Known limits
 
 - **2026 kickoffs use 2025's drive starts,** because 2026 is sealed.
-- **Overtime ignores timeouts and home field** beyond what the spread carries, and moves in 30-second steps. [It also overrates a field goal on the first possession](nfl-overtime-v0.md#whats-wrong).
+- **Overtime ignores timeouts and home field** beyond what the spread carries, and moves in 30-second steps. [It also gives a team that needs a touchdown too much near the goal line](nfl-overtime-v0.md#whats-wrong).
 - **Defensive returns of a try** for two points aren't modeled.
 - **Kickoffs after a safety** pool every season, about 16 a year.
 - **A trailing team with the ball and under 10 seconds left gets too much.** Down 1 to 3 with 50 or more yards to go and no timeouts, it's given 7.2%. In 2010–23 such teams won 2.0% of 49.

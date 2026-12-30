@@ -23,7 +23,7 @@ import {
 import { density, jointRanges, marginFor, summarize } from "./summary";
 import { inYear, pregame, yearsOf, type League } from "./teams";
 import { warningFor } from "./warning";
-import type { Answer, Values } from "./fourth";
+import type { Answer, Fourth, Values } from "./fourth";
 
 const league = JSON.parse(
   readFileSync(new URL("../../../data/nfl/gamecall/teams.json", import.meta.url), "utf8"),
@@ -103,10 +103,31 @@ describe("impossible situations", () => {
     expect(problems(setMoment(over, "try")).join()).toMatch(/isn't over/);
     expect(problems(setMoment({ ...level, firstDrive: false }, "try")).join()).toMatch(/no try/);
   });
-  it("warns all through overtime, except on tries the rules settle", () => {
+  it("uses the overtime margins and labels the test found", () => {
+    const { margins, labels } = JSON.parse(
+      readFileSync(
+        new URL("../../../docs/evals/nfl-overtime-ranges.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    const at = { quarter: 5, secondsLeft: 300, scoreDiff: 0 } as const;
+    const cases = {
+      next_score_wins: { ...at, moment: 4, possession: 3 },
+      field_goal_counts: { ...at, moment: 4, possession: 1 },
+      touchdown_needed: { ...at, moment: 4, possession: 2, scoreDiff: -7 },
+    } as const;
+    for (const [part, s] of Object.entries(cases)) {
+      expect(marginFor(s)).toEqual({ win: margins.win[part], gap: margins.gap[part] });
+      expect(warningFor(s as unknown as Fourth) === null).toBe(labels[part]);
+    }
+    expect(marginFor({ ...cases.field_goal_counts, moment: "try" }).gap).toBe(
+      margins.gap.touchdown_needed,
+    );
+  });
+  it("warns in overtime until the next score wins, except on tries the rules settle", () => {
     const warned = (c: Partial<Situation>) =>
       warningFor(toFourth({ ...setQuarter(DEFAULT, 5), ...c }, league)) !== null;
-    expect([warned({}), warned({ firstDrive: false })]).toEqual([true, true]);
+    expect([warned({}), warned({ firstDrive: false })]).toEqual([true, false]);
     const tryAt = (home: number) => warned({ moment: "try", score: { home, away: 28 } });
     expect([34, 27, 28, 26].map(tryAt)).toEqual([true, true, false, false]);
   });
@@ -259,7 +280,7 @@ describe("the answer", () => {
   it("allows for more model error late, most of all in one-score games", () => {
     // Set and checked in docs/evals/nfl-range-coverage-v0.md.
     const at = (quarter: 3 | 4, secondsLeft: number, scoreDiff: number) =>
-      marginFor({ quarter, secondsLeft, scoreDiff });
+      marginFor({ moment: 4, quarter, secondsLeft, scoreDiff });
     expect(at(3, 100, 0)).toEqual({ win: 1.3, gap: 0.5 });
     expect(at(4, 301, 0)).toEqual({ win: 1.5, gap: 1.2 });
     expect(at(4, 300, -9)).toEqual({ win: 1.5, gap: 1.2 });

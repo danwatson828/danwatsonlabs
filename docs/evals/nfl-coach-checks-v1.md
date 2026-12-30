@@ -7,7 +7,7 @@ Four questions a skeptical reader would ask about the [coach grades](nfl-coach-g
 - **A high score mostly means going for it more than usual.** Take that out, and what's left barely repeats from one season to the next: 0.11, against 0.28.
 - **The order survives if going is worth a bit less than the model says,** up to about a point. At 2 points less it doesn't.
 - **Picked spots do flatter going, most of all on 4th and 1.** Teams that go where the league rarely does convert more often than the model expects. An average team shouldn't expect their results.
-- **Calls the app won't label still count, and count for a lot.** Overtime and the last 2:15 of close games are 4% of calls and 27% of the spread in scores.
+- **Calls the app won't label still count, and count for a lot.** Overtime and the last 2:15 of close games are 4% of calls and 26% of the spread in scores.
 
 ## Is a high score just going for it more?
 
@@ -33,7 +33,7 @@ The published check cuts every edge for going in half. That mostly rescales the 
 | 0.25                   |             1.00 |          10 | Yes               |
 | **0.5 (judged)**       |             0.98 |           9 | Yes               |
 | **1.1 (judged)**       |             0.86 |           7 | Yes, only just    |
-| 2.0                    |             0.47 |           4 | **No**            |
+| 2.0                    |             0.46 |           4 | **No**            |
 
 Jack Del Rio is first every time. Nick Sirianni, third as published, drops out of the top five at 0.5.
 
@@ -76,9 +76,9 @@ Probably not. The app gives no verdict in overtime or in the last 2:15 of a one-
 
 | Without them                         | Result                                                     |
 | ------------------------------------ | ---------------------------------------------------------- |
-| Calls dropped                        | 5,732 of 144,009 (4%), holding 27% of the spread in scores |
+| Calls dropped                        | 5,732 of 144,009 (4%), holding 26% of the spread in scores |
 | Rank correlation, top 10 kept        | 0.91, 9 of 10: within the limits                           |
-| Typical move, largest move           | 9 places, 94 places                                        |
+| Typical move, largest move           | 9 places, 93 places                                        |
 | Bill Belichick                       | 100th to 82nd                                              |
 | One season to the next, fourth downs | 0.30 (0.22 to 0.37), against 0.28                          |
 

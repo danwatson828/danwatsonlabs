@@ -43,10 +43,11 @@ Score once, on every 2026 regulation first down that has a `vegas_wp`, playoffs 
 
 The fitted files as they stand. A test fails if either changes without a new line here.
 
-| Date       | File                            | SHA-256                                                            | Why it changed |
-| ---------- | ------------------------------- | ------------------------------------------------------------------ | -------------- |
-| 2026-12-30 | `data/nfl/win-probability.json` | `75fdc0dd69302ebb97b722cc6bb700c2ddeecca50adcc6f6f0b0222210a7f52e` | First version  |
-| 2026-12-30 | `data/nfl/fourth-down.json`     | `7e02e9f7a590f6a8db6212635a5531404bde294f3fe6ee7627bda49beb135e78` | First version  |
+| Date       | File                            | SHA-256                                                            | Why it changed                                                                                                                                                                                                                                                                       |
+| ---------- | ------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-30 | `data/nfl/win-probability.json` | `75fdc0dd69302ebb97b722cc6bb700c2ddeecca50adcc6f6f0b0222210a7f52e` | First version                                                                                                                                                                                                                                                                        |
+| 2026-12-30 | `data/nfl/fourth-down.json`     | `7e02e9f7a590f6a8db6212635a5531404bde294f3fe6ee7627bda49beb135e78` | First version                                                                                                                                                                                                                                                                        |
+| 2026-12-30 | `data/nfl/win-probability.json` | `76189c917cee371094699cd21e554f48a7a7f0a6fd12c848df4ceeeb48c3a852` | How overtime drives end, refitted: teams down 1 to 3 differ from tied ones, and the fit now runs to the end. [Why](nfl-overtime-v0.md#the-fix-2026-12-30). Nothing else in the file changed. In regulation, only plays in about the last minute and a half move, by up to 2.1 points |
 
 - **Until 2026 is opened,** the model and these rules can still change. Each change gets a line with its reason. The rules around the fitted files, such as how the clock runs, are code: score the commit that's live the day before opening.
 - **After it's opened,** nothing here changes. A better idea gets its own section, marked as an afterthought.
