@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Board } from "@/components/coaches/board";
+import { Tabs } from "@/components/coaches/tabs";
 import { Trend } from "@/components/coaches/trend";
 import { board } from "@/lib/coach-files";
 import { share, wins } from "@/lib/coach-text";
@@ -53,6 +54,7 @@ export default function Page() {
   const [first, last] = [data.league[0]!, data.league.at(-1)!];
   return (
     <>
+      <Tabs on="/coaches" />
       <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
         Which coaches make the best calls?
       </h1>
@@ -115,6 +117,12 @@ export default function Page() {
             text: `${s.season}: went on ${s.clear_go_right} of ${s.clear_go} clear go calls (${share(s.clear_go_right, s.clear_go)})`,
           }))}
         />
+        <Link
+          href="/league"
+          className="mt-2 flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-ink"
+        >
+          More on how the league changed
+        </Link>
       </section>
 
       <details className="mt-10 max-w-2xl border-t pt-5">
