@@ -45,7 +45,7 @@ I wrote down the targets before building it:
 
 - **As accurate as nflfastR, the public standard: missed.** On 2024 and 2025, my error was 0.4453 and its error was 0.4438. nflfastR has very likely trained on those seasons, and mine hadn't. I haven't run the even match on them, so it stays a miss.
 - **Chances off by less than 1.5 points on average: met,** at 1.1. A perfect model would show about 1.3 by luck on that many games, so this finds no problem but doesn't prove there is none.
-- **Agree with nfl4th on 90% of clear calls: met,** at 99.4% of 3,889. Both learned from much the same plays, so it's a second opinion and not proof.
+- **Agree with nfl4th on 90% of clear calls: met,** at 99.4% of 3,890. Both learned from much the same plays, so it's a second opinion and not proof.
 - **Readable from a phone, and fast on one: not measured.** I never ran the test with three readers or timed it on a real phone.
 
 The [model page](https://fourthdown.danwatsonlabs.com/model) has the rest, including what I tested and dropped.
@@ -72,7 +72,7 @@ A second late fix didn't make it. It cut the errors in simulated seasons but sho
 
 ### The answer jumped from one second to the next
 
-Late in a close game, one tick of the clock could move a team's chance by 4.2 points. Smoothing brought that to 0.5 in the cases I tested. When a team trails, its best option can still jump by several points right around the two-minute warning.
+Late in a close game, one tick of the clock could move a team's chance by 4.2 points. Smoothing brought that to 0.5 in the cases I tested. Trailing teams still saw jumps of up to 9.5 points near the two-minute warning, because every failed try took exactly six seconds. Using the spread of real play lengths cut the worst one there to 4.9. It made the answers steadier, not more accurate, and in the last 16 seconds they can still move by up to 17 points.
 
 ### It may like going for it too much
 
@@ -95,7 +95,7 @@ I set one rule before seeing a single name: no ranks unless a coach's score in o
 - It doesn't know about injuries, weather, the kicker or the play called.
 - Distance is in whole yards, so 4th and 1 could be an inch or a yard and a half.
 - The ranges haven't been tested for overtime, kickoffs, or runs and passes.
-- In the last two minutes of a one-score game it gives no verdict, because that's where it's weakest.
+- In the last 2:15 of a one-score game it gives no verdict, because that's where it's weakest.
 - It can't show what would have happened if a team had chosen differently. Nobody can.
 
 ## What's next
