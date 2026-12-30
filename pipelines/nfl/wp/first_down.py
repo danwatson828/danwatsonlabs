@@ -185,9 +185,9 @@ class TreeSettings:
 
 ALL_TREES, FEW_TREES = 210, 900  # seconds left in the game; blended in between
 # Trees move in steps, so late in a close game one second could move the answer 4 points. In the
-# fourth quarter they're averaged over nearby clocks, about 20% either side. The clocks sit on a fixed
-# grid, evenly spaced on the log scale, and a clock between two of them mixes the averages around
-# each. So the answer moves smoothly, and the app can work each grid clock out once.
+# fourth quarter they're averaged over nearby clocks, about 20% either side. The clocks sit on a
+# fixed grid, evenly spaced on the log scale, and a clock between two of them mixes the averages
+# around each. So the answer moves smoothly, and the app can work each grid clock out once.
 GRID, REACH = 0.1, 2
 ALL_NEARBY, NO_NEARBY = 780, 900  # seconds left in the game; blended in between
 
