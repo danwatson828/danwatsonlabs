@@ -1,12 +1,13 @@
 # What do the coach scores measure?
 
-Three questions a skeptical reader would ask about the [coach grades](nfl-coach-grades-v0.md). No score changed. Code: `pipelines/nfl/coaches/checks.py`. All numbers: [`nfl-coach-checks.json`](nfl-coach-checks.json). Run 2026-12-30. Anything that uses results stops at 2023.
+Four questions a skeptical reader would ask about the [coach grades](nfl-coach-grades-v0.md). No score changed. Code: `pipelines/nfl/coaches/checks.py`. All numbers: [`nfl-coach-checks.json`](nfl-coach-checks.json). Run 2026-12-30. Anything that uses results stops at 2023.
 
 ## Answer
 
 - **A high score mostly means going for it more than usual.** Take that out, and what's left barely repeats from one season to the next: 0.11, against 0.28.
 - **The order survives if going is worth a bit less than the model says,** up to about a point. At 2 points less it doesn't.
 - **Picked spots do flatter going, most of all on 4th and 1.** Teams that go where the league rarely does convert more often than the model expects. An average team shouldn't expect their results.
+- **Calls the app won't label still count, and count for a lot.** Overtime and the last 2:15 of close games are 4% of calls and 27% of the spread in scores.
 
 ## Is a high score just going for it more?
 
@@ -68,6 +69,20 @@ The likely reason is that "4th and 1" covers anything from an inch to a yard and
 - **Don't expect their results.** Raw conversion rates from unusual spots, including the similar plays shown in the app, run high for a team that would normally kick.
 - **For the model's advice the effect looks small.** Its rate sits below what those teams managed, probably because most of its training is third downs. Converting instead of failing is worth about 11 points on average, so 2.8 points of conversion is about 0.3 points of win probability.
 - **On 4th and 1 deep in your own end,** ask how long the yard really is.
+
+## Should calls we won't label count?
+
+Probably not. The app gives no verdict in overtime or in the last 2:15 of a one-score game, because that's where the model is weakest. The coach scores count those calls in full.
+
+| Without them                         | Result                                                     |
+| ------------------------------------ | ---------------------------------------------------------- |
+| Calls dropped                        | 5,732 of 144,009 (4%), holding 27% of the spread in scores |
+| Rank correlation, top 10 kept        | 0.91, 9 of 10: within the limits                           |
+| Typical move, largest move           | 9 places, 94 places                                        |
+| Bill Belichick                       | 100th to 82nd                                              |
+| One season to the next, fourth downs | 0.30 (0.22 to 0.37), against 0.28                          |
+
+**Recommended, not done:** leave them out the next time the grades are rebuilt. The scores would then rest only on calls the app would stand behind. This was looked at after the other checks, and the scores on the site still include them.
 
 ## What held up
 

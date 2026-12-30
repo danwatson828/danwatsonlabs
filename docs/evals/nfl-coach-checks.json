@@ -130,6 +130,26 @@
   },
   "depends": false
  },
+ "unlabelled": {
+  "calls": 5732,
+  "share_of_calls": 0.039803067863814066,
+  "share_of_spread": 0.2650205738062029,
+  "correlation": 0.9145422906425841,
+  "kept": 9,
+  "depends": false,
+  "typical_move": 9.0,
+  "largest_move": 94,
+  "belichick": [
+   100,
+   82
+  ],
+  "repeats": {
+   "correlation": 0.3035961523077675,
+   "low": 0.22085984833425584,
+   "high": 0.3680533037750461,
+   "pairs": 642
+  }
+ },
  "picked_spots": {
   "over_time": {
    "change": 1.337074262864742,

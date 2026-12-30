@@ -107,6 +107,37 @@ def less_for_going(values: np.ndarray, fourth: np.ndarray, points: float) -> np.
     return out
 
 
+def without_unlabelled(g: pl.DataFrame) -> dict:
+    """The ranking if calls the app won't label (overtime, and the last 2:15 of close games) didn't
+    count. Added after the other checks, with their limits."""
+    none = pl.col("label") == "none"
+    spread, fewer = (
+        report.spreads(g),
+        g.with_columns(over=pl.when(none).then(0.0).otherwise("over")),
+    )
+
+    def scores(rows: pl.DataFrame, spread: dict) -> pl.DataFrame:
+        found = report.board(rows, ["coach"], spread, None)
+        return found.filter(pl.col("n") >= scoring.RANKED_FROM).sort("coach")
+
+    main, other = scores(g, spread), scores(fewer, report.spreads(fewer))
+    a, b = main["score"].to_numpy(), other["score"].to_numpy()
+    c, first, second = scoring.compare(a, b), scoring.ranks(a), scoring.ranks(b)
+    moved = np.abs(first - second)
+    fourth = g.filter(pl.col("decision_type") == "fourth_down")
+    square = pl.col("over") ** 2
+    belichick = main["coach"].to_list().index("Bill Belichick")
+    return {
+        "calls": g.filter(none).height, "share_of_calls": g.select(none.mean()).item(),
+        "share_of_spread": fourth.select(square.filter(none).sum() / square.sum()).item(),
+        "correlation": c.correlation, "kept": c.kept, "depends": c.depends,
+        "typical_move": float(np.median(moved)), "largest_move": int(moved.max()),
+        "belichick": [int(first[belichick]), int(second[belichick])],
+        "repeats": vars(scoring.repeats(*report.season_pairs(
+            fewer.filter(pl.col("decision_type") == "fourth_down"), "over", "fourth_down"))),
+    }  # fmt: skip
+
+
 def ranking(v: report.Valued, g: pl.DataFrame) -> dict:
     fourth, group = (v.d["decision_type"] == "fourth_down").to_numpy(), report.season_and_kind(v.d)
 
@@ -209,6 +240,7 @@ def main() -> None:
         "what_repeats": what_repeats(g),
         "clearly_apart": wrong_side(),
         "ranking": ranking(v, g),
+        "unlabelled": without_unlabelled(g),
         "picked_spots": picked(g),
     }
     OUT.write_text(json.dumps(out, indent=1) + "\n")
