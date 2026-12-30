@@ -23,10 +23,7 @@ const LIMITS: [string, string][] = [
     "Field goals of 60 yards or longer are probably better than shown.",
     "Teams made 11 of 20 in 2024 and 2025. The model expected about 6.",
   ],
-  [
-    "Close games in the last two minutes are its weakest spot.",
-    "A warning shows up when you set one.",
-  ],
+  ["Close games in the last 2:15 are its weakest spot.", "A warning shows up when you set one."],
   [
     "It knows teams only by how strong and high-scoring they are.",
     "No injuries, weather, kickers or play calls.",

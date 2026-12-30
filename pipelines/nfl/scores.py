@@ -112,7 +112,7 @@ def collect() -> dict:
         "all": matched(agree.row("All")),
         "clear": {**matched(clear), "highest_cost": clear[4]},
         "close": matched(agree.row("Close")),
-        "late_clear": agree.said(r"Only (\d+) calls between five and two minutes"),
+        "late_clear": agree.said(r"Only (\d+) calls with 5:00 to 2:16 left"),
         "long_gap": agree.said(r"nfl4th does,\*\* by about ([\d.]+) points"),
         "long": [
             {"to_go": r[0], "attempts": r[1], "model": r[2], "actual": r[3], "gap": r[4]}

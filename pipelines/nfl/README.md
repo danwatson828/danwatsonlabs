@@ -95,6 +95,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 
 - `outcomes(state, "go")` lists every result with its chance and the next state. `mine` says whose side that state is seen from.
 - Pass a list of states, or a polars table with the same columns, to value many at once.
+- Between 3:20 and 0:16 left in a half, `value` gives a play that stops the clock every [length real ones have taken](../../docs/evals/nfl-win-probability-v0.md#real-play-lengths-2026-12-30). Otherwise it takes the usual one.
 - `fit(tables, draws)` in `fourth/engine.py` refits all three in about 2 seconds. `draws` works as it does for win probability, so one resample can refit everything.
 - Field goals over 70 yards aren't legal here. A state that makes no sense raises `UnknownState`.
 - Known weak spot: conversions ran 3.1 points above predictions in 2024–25.

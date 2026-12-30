@@ -39,12 +39,12 @@ it("answers as it did when ANSWERS was last changed", async () => {
   });
   expect({ ANSWERS, said }).toMatchInlineSnapshot(`
     {
-      "ANSWERS": 2,
+      "ANSWERS": 3,
       "said": [
         "4th and 2, tied late: clear, go 58.1, field_goal 52.1, punt 50.2",
         "4th and 12, own 20: clear, punt 51.9, go 48.9",
         "4th and goal: clear, go 65.1, field_goal 61.0, punt 54.1",
-        "last minute, down 2: null, go 40.0, field_goal 36.0, punt 22.5",
+        "last minute, down 2: null, go 39.9, field_goal 36.1, punt 22.4",
         "try: close, kick_one 51.2, go_two 51.2",
         "kickoff: null, deep 45.2, onside 40.3",
         "1st and 10: null, pass 66.5, run 66.3",

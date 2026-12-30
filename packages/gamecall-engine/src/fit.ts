@@ -30,6 +30,9 @@ export interface Early {
   passes: number[][][];
 }
 
+/** How long a play takes when it stops the clock: seconds and how often. */
+export type Lengths = [seconds: number, share: number][];
+
 export interface Fit {
   early: Early;
   first_down: { additive: number[]; baseline: number[]; early: number; trees: Trees };
@@ -54,6 +57,7 @@ export interface Fit {
     returned: number;
     clock: number[][][];
     stop: { touchdown: number; failure: number; penalty: number };
+    lengths: { touchdown: Lengths; failure: Lengths };
     goal_penalty: [number, number];
   };
   field_goal: {
@@ -63,6 +67,7 @@ export interface Fit {
     penalty_yards: number;
     returned: number;
     seconds: number;
+    spread: Lengths;
   };
   punt: {
     spots: number[][];
@@ -72,6 +77,7 @@ export interface Fit {
     blocked_net: number;
     penalty_yards: number;
     seconds: number;
+    spread: Lengths;
   };
   trained_through: number;
 }

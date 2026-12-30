@@ -1,68 +1,68 @@
 {
  "left_out": {
-  "clear calls": 49276,
-  "of them, within 8 in the last 2:15": 66,
+  "clear calls": 49253,
+  "of them, within 8 in the last 2:15": 0,
   "botched snaps": 141,
-  "gap under 3 points": 35728,
-  "best call, but the league's usual one": 8514
+  "gap under 3 points": 35758,
+  "best call, but the league's usual one": 8525
  },
  "listed": {
   "costly": 4119,
-  "smart": 708
+  "smart": 710
  },
  "top_25_last_five_minutes_one_score": {
   "costly": 20,
-  "smart": 14
+  "smart": 15
  },
  "held_up": [
   {
    "list": "costly",
    "calls": 25,
-   "said": 50.568000000000005,
-   "won": 48.0,
-   "chance_90": 15.83294032633185
+   "said": 48.408,
+   "won": 44.0,
+   "chance_90": 15.81299238062487
   },
   {
    "list": "costly",
    "calls": 100,
-   "said": 44.43199999999999,
+   "said": 43.989999999999995,
    "won": 47.0,
-   "chance_90": 7.7692480560683235
+   "chance_90": 7.742262806259576
   },
   {
    "list": "costly",
    "calls": 300,
-   "said": 43.30233333333334,
-   "won": 44.83333333333333,
-   "chance_90": 4.44903921853768
+   "said": 43.00033333333332,
+   "won": 45.5,
+   "chance_90": 4.451761896749339
   },
   {
    "list": "costly",
    "calls": 4119,
-   "said": 43.04945375091041,
-   "won": 43.45714979363923,
-   "chance_90": 1.1841629864629704
+   "said": 43.01179898033504,
+   "won": 43.384316581694584,
+   "chance_90": 1.1836107149295065
   },
   {
    "list": "smart",
    "calls": 25,
-   "said": 50.13999999999999,
+   "said": 49.891999999999996,
    "won": 60.0,
-   "chance_90": 15.588388819885186
+   "chance_90": 15.552853692406405
   },
   {
    "list": "smart",
    "calls": 100,
-   "said": 48.272999999999996,
+   "said": 48.440999999999995,
    "won": 54.50000000000001,
-   "chance_90": 7.812887313423804
+   "chance_90": 7.8160246158358415
   },
   {
    "list": "smart",
    "calls": 300,
-   "said": 49.44333333333334,
-   "won": 52.166666666666664,
-   "chance_90": 4.462405834285302
+   "said": 49.57166666666666,
+   "won": 52.5,
+   "chance_90": 4.456346188960311
   }
  ]
 }

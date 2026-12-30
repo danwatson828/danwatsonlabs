@@ -134,8 +134,8 @@ export function PlayCard({ game, play }: { game: GameFile; play: Play }) {
       )}
       {play.weak && (
         <p className="rounded-md bg-low-soft p-3 text-sm text-ink">
-          Close games in the last two minutes are the model&apos;s weakest spot, so treat these
-          numbers loosely.
+          Close games in the last 2:15 are the model&apos;s weakest spot, so treat these numbers
+          loosely.
         </p>
       )}
     </div>

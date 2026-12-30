@@ -167,7 +167,7 @@ def kick_answers(path: Path, rows: list[dict]) -> dict[str, list[list[float]]]:
     made, good = engine._made(s), engine.tries.two_point
     receiver = wp._flip(s)
     deep, onside = (
-        1 - engine._average(receiver, spread, False)
+        1 - engine._average(receiver, spread)
         for spread in (engine.kickoffs.era(SEASON), engine.kickoffs.onside_kick(SEASON))
     )
 

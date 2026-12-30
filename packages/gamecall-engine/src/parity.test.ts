@@ -84,7 +84,7 @@ describe("matches the Python engine to 0.01 points", async () => {
 });
 
 it("reproduces the known late-game mistake the warning is for", async () => {
-  // Down 2, own 35, 4th and 16, 0:48 left: a punt by 1.6 points, where going is surely right.
+  // Down 2, own 35, 4th and 16, 0:48 left: a punt by 0.9 points, where going is surely right.
   const [shipped] = await load("model.bin.gz");
   const f: Fourth = {
     quarter: 4,
@@ -101,7 +101,7 @@ it("reproduces the known late-game mistake the warning is for", async () => {
     receivesSecondHalf: null,
   };
   const { values } = engine(shipped!)(f);
-  expect((values.punt! - values.go!) * 100).toBeCloseTo(1.6, 0);
+  expect((values.punt! - values.go!) * 100).toBeCloseTo(0.9, 0);
   expect(lateWarning(f)).not.toBeNull();
 });
 

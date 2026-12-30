@@ -145,6 +145,23 @@ def test_one_misread_clock_does_not_stretch_every_play():
     assert data.typical_seconds(rows) == 4
 
 
+def test_play_lengths_drop_misread_clocks_and_pool_rare_ones():
+    rows = pl.DataFrame({"seconds": [0.0, 3, 4, 5, 6, 900], "w": [5.0, 4, 48, 47, 1, 9]})
+    assert data.play_lengths(rows) == [[3.9231, 0.52], [5.0208, 0.48]]
+
+
+def test_one_second_does_not_decide_a_late_try(model, win):
+    """Every failed try used to take 6 seconds, so from 2:06 the leader got the ball at 2:00 and
+    could kneel, and from 2:07 it couldn't: 11.5 points in a second."""
+    late = [
+        replace(BASE, quarter=4, seconds_left=t, score_diff=-1, yards_to_goal=8, yards_to_go=1,
+                timeouts=0, opponent_timeouts=2)
+        for t in range(140, 121, -1)
+    ]  # fmt: skip
+    go = model.value(late, win).filter(pl.col("action") == "go").sort("row")["value"]
+    assert go.diff().abs().max() < 0.03
+
+
 def test_plays_that_stop_the_clock_are_quick(model):
     """A field goal with five seconds left can win the game, so time used can't be overstated."""
     assert model.field_goal.seconds <= 5

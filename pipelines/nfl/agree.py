@@ -107,10 +107,13 @@ def _part(states: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return main, np.array(refits)
 
 
+WARNED_FROM = 135  # seconds, `LATE` in packages/gamecall-engine/src/warning.ts
+
+
 def warned(s: dict) -> bool:
     """Where the app shows a warning in place of a label: `lateWarning` in
     packages/gamecall-engine/src/warning.ts."""
-    return s["quarter"] == 4 and s["seconds_left"] <= 120 and abs(s["score_diff"]) <= 8
+    return s["quarter"] == 4 and s["seconds_left"] <= WARNED_FROM and abs(s["score_diff"]) <= 8
 
 
 def calls() -> pl.DataFrame:

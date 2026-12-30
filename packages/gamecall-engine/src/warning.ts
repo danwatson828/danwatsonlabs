@@ -1,13 +1,17 @@
 /**
- * When not to trust the answer: one-score games in the last two minutes. The model's two known
+ * When not to trust the answer: one-score games in the last 2:15. The model's known
  * mistakes there are in docs/evals/nfl-win-probability-v0.md ("Known limits"), and what they do to
  * a punt is in docs/evals/nfl-fourth-down-outcomes-v0.md ("A problem in the win probability model").
  */
 import type { Fourth } from "./fourth";
 
 export const ONE_SCORE = 8;
-/** The eval counts the bad punt calls over the last two minutes. */
-export const LATE = 120;
+/**
+ * The two-minute warning, and the plays that can end on either side of it. pipelines/nfl/agree.py has
+ * the same number for coach grades and past games.
+ */
+export const LATE = 135;
+const TWO_MINUTES = 120;
 /** A snap takes 5 to 10 seconds, so from here the next state can have under ten left. */
 export const LAST_SNAPS = 20;
 
@@ -27,9 +31,13 @@ export function lateWarning(s: Fourth): Warning | null {
       : "The model is probably too kind to a team that trails late without the ball, so a lead can be safer than it looks here." +
         (s.scoreDiff === 0 ? " A go-ahead field goal may be worth more than shown." : ""),
   ];
+  if (s.secondsLeft > TWO_MINUTES)
+    reasons.push(
+      "The play can end just before or just after the two-minute warning, and the model makes too much of which.",
+    );
   if (s.secondsLeft <= LAST_SNAPS)
     reasons.push(
       "With under 10 seconds left and a long way to go, the model gives a trailing team with the ball about a 7% chance. Teams in that spot won about 2% of the time.",
     );
-  return { title: "Weak spot: close game, last two minutes", reasons };
+  return { title: "Weak spot: close game, last 2:15", reasons };
 }

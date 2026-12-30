@@ -1,6 +1,6 @@
 # Do coaches differ in how well they make these calls?
 
-Every fourth down and every extra point or two-point choice from 1999 to 2025, graded for 174 head coaches. Code: `pipelines/nfl/coaches`. Method and rules: [methodology](../nfl/methodology.md), section 7. All numbers: [`nfl-coach-grades.json`](nfl-coach-grades.json). Run 2026-12-29. Season 2026 is sealed and isn't in here.
+Every fourth down and every extra point or two-point choice from 1999 to 2025, graded for 174 head coaches. Code: `pipelines/nfl/coaches`. Method and rules: [methodology](../nfl/methodology.md), section 7. All numbers: [`nfl-coach-grades.json`](nfl-coach-grades.json). Run 2026-12-30. Season 2026 is sealed and isn't in here.
 
 ## Answer
 
@@ -16,16 +16,16 @@ Points per 160 calls, about a season. 100 points is one win, so the best score i
 
 | Rank | Coach           | Score (90% range)     | Rank range |
 | ---: | --------------- | --------------------- | ---------- |
-|    1 | Jack Del Rio    | +11.2 (+7.8 to +14.8) | 1 to 8     |
-|    2 | Kliff Kingsbury | +9.3 (+4.2 to +14.1)  | 1 to 28    |
+|    1 | Jack Del Rio    | +11.2 (+7.7 to +14.8) | 1 to 8     |
+|    2 | Kliff Kingsbury | +9.3 (+4.2 to +14.0)  | 1 to 29    |
 |    3 | Nick Sirianni   | +7.6 (+3.1 to +11.9)  | 2 to 41    |
-|    4 | Jim Haslett     | +7.2 (+3.3 to +12.0)  | 2 to 39    |
-|    5 | Tom Cable       | +7.2 (+0.8 to +13.2)  | 1 to 70    |
-|  158 | Ben McAdoo      | −6.1 (−12.2 to +0.6)  | 72 to 162  |
-|  159 | Brian Billick   | −6.1 (−10.3 to −2.4)  | 116 to 161 |
-|  160 | DeMeco Ryans    | −6.4 (−12.1 to −1.2)  | 100 to 162 |
-|  161 | Terry Robiskie  | −6.4 (−13.6 to +0.6)  | 74 to 162  |
-|  162 | Antonio Pierce  | −7.5 (−13.6 to −0.9)  | 94 to 162  |
+|    4 | Jim Haslett     | +7.2 (+3.2 to +12.0)  | 2 to 39    |
+|    5 | Tom Cable       | +7.1 (+0.8 to +13.1)  | 1 to 70    |
+|  158 | Ben McAdoo      | −6.1 (−12.2 to +0.5)  | 74 to 162  |
+|  159 | Brian Billick   | −6.1 (−10.2 to −2.4)  | 115 to 161 |
+|  160 | Terry Robiskie  | −6.4 (−13.5 to +0.6)  | 72 to 162  |
+|  161 | DeMeco Ryans    | −6.4 (−12.1 to −1.2)  | 100 to 162 |
+|  162 | Antonio Pierce  | −7.5 (−13.6 to −0.9)  | 93 to 162  |
 
 A score compares a coach with the league **that season**, so a coach from 2003 can lead one from 2023 while going for it far less.
 
@@ -35,9 +35,9 @@ Career totals, in wins. This is how plays turned out against what the model expe
 
 | Luckiest       | Wins (90% range)    | Unluckiest    | Wins (90% range)    |
 | -------------- | ------------------- | ------------- | ------------------- |
-| Bill Belichick | +6.3 (+5.3 to +6.9) | Mike Shanahan | −3.9 (−4.5 to −3.3) |
-| Andy Reid      | +6.3 (+5.2 to +7.1) | Herm Edwards  | −3.1 (−3.4 to −2.6) |
-| Jeff Fisher    | +4.4 (+3.6 to +5.1) | Matt LaFleur  | −2.4 (−2.8 to −2.1) |
+| Bill Belichick | +6.3 (+5.2 to +6.9) | Mike Shanahan | −3.9 (−4.5 to −3.3) |
+| Andy Reid      | +6.3 (+5.2 to +7.1) | Herm Edwards  | −3.1 (−3.4 to −2.7) |
+| Jeff Fisher    | +4.4 (+3.6 to +5.1) | Matt LaFleur  | −2.4 (−2.9 to −2.1) |
 
 These ranges cover the model's uncertainty only. 26 of 162 coaches have more luck than chance alone would leave nine times in ten; about 16 would be expected. So some of it is probably the quality of the players.
 
@@ -49,8 +49,8 @@ The rule was set before any score was worked out: the 90% range of the correlati
 | ---------------------- | ------------------------ | ------- |
 | Decisions, all         | 0.28 (0.19 to 0.35)      | Yes     |
 | Fourth downs           | 0.28 (0.20 to 0.35)      | Yes     |
-| One point or two       | 0.02 (−0.02 to 0.08)     | **No**  |
-| Correct on clear calls | 0.61 (0.55 to 0.67)      | Yes     |
+| One point or two       | 0.02 (−0.02 to 0.07)     | **No**  |
+| Correct on clear calls | 0.61 (0.55 to 0.66)      | Yes     |
 | Luck, all              | 0.05 (−0.02 to 0.11)     | No      |
 | Luck on fourth downs   | 0.06 (0.01 to 0.12)      | Barely  |
 
@@ -62,16 +62,16 @@ An [earlier check](nfl-whole-engine-v0.md) on 2022–23 found that teams which k
 
 | Kicked, and the model preferred going | Fourth downs | Edge it gave going | Won more than it said (range) |
 | ------------------------------------- | -----------: | -----------------: | ----------------------------- |
-| All                                   |       38,164 |                1.4 | **+0.5 (+0.2 to +0.7)**       |
-| Edge under 0.5                        |       12,547 |                0.2 | −0.3 (−0.7 to +0.2)           |
-| Edge 0.5 to 1.5                       |       12,112 |                0.9 | **+0.6 (+0.0 to +1.2)**       |
-| Edge 1.5 to 3                         |        8,929 |                2.1 | **+1.2 (+0.5 to +2.0)**       |
-| Edge 3 or more                        |        4,576 |                4.4 | +0.4 (−0.7 to +1.6)           |
-| Clear calls only                      |       16,203 |                2.4 | **+1.1 (+0.6 to +1.6)**       |
-| 1999 to 2005                          |       12,249 |                1.5 | **+0.7 (+0.2 to +1.2)**       |
-| 2006 to 2011                          |        9,714 |                1.4 | **+1.0 (+0.4 to +1.5)**       |
-| 2012 to 2017                          |        8,965 |                1.4 | 0.0 (−0.5 to +0.6)            |
-| 2018 to 2023                          |        7,236 |                1.2 | −0.2 (−0.8 to +0.5)           |
+| All                                   |       38,146 |                1.4 | **+0.5 (+0.2 to +0.7)**       |
+| Edge under 0.5                        |       12,524 |                0.2 | −0.3 (−0.7 to +0.2)           |
+| Edge 0.5 to 1.5                       |       12,106 |                0.9 | **+0.6 (+0.0 to +1.2)**       |
+| Edge 1.5 to 3                         |        8,932 |                2.1 | **+1.3 (+0.5 to +2.0)**       |
+| Edge 3 or more                        |        4,584 |                4.4 | +0.4 (−0.7 to +1.5)           |
+| Clear calls only                      |       16,205 |                2.4 | **+1.1 (+0.6 to +1.6)**       |
+| 1999 to 2005                          |       12,251 |                1.5 | **+0.7 (+0.3 to +1.2)**       |
+| 2006 to 2011                          |        9,703 |                1.4 | **+0.9 (+0.4 to +1.5)**       |
+| 2012 to 2017                          |        8,963 |                1.4 | 0.0 (−0.5 to +0.6)            |
+| 2018 to 2023                          |        7,229 |                1.2 | −0.2 (−0.8 to +0.5)           |
 
 - **The gap is real but smaller** than 2022–23 suggested, and it comes from before 2012.
 - **It isn't only small edges.** On clear calls it's about half the edge the model gave.
@@ -85,12 +85,12 @@ What that does to the ranking. The first two checks and their limits (correlatio
 | Edges for going under 1.5 points ignored |             0.99 |          10 | Yes               |
 | Every edge for going cut in half         |             0.95 |           8 | Yes               |
 
-## Is Bill Belichick really 101st?
+## Is Bill Belichick really 100th?
 
-**He's about average, and 101st is too exact.** His score is −0.9 points a season (−3.3 to +1.4), so any rank from 62nd to 126th of 162 is plausible. The app now shows that span, not one place, for every coach who can't be told apart from average.
+**He's about average, and 100th is too exact.** (He was 101st before [late plays got real lengths](nfl-win-probability-v0.md#real-play-lengths-2026-12-30).) His score is −0.9 points a season (−3.3 to +1.4), so any rank from 61st to 126th of 162 is plausible. The app now shows that span, not one place, for every coach who can't be told apart from average.
 
-- **He was ahead, then the league passed him.** He ranks 14th of 80 for 2000–09, 33rd of 63 for 2010–16 and last of 70 for 2017–23. In 2020–23 he went for it 15.7% of the time in spots where the league's usual rate was 20.6%.
-- **Four calls cost him 36.6 points, more than his whole deficit of 25.7.** Three were in overtime and one was in the last four seconds of a half. Without them he'd be about 78th. We looked for those calls only because the rank looked odd, so the grading rule hasn't changed.
+- **He was ahead, then the league passed him.** He ranks 14th of 80 for 2000–09, 33rd of 63 for 2010–16 and 69th of 70 for 2017–23. In 2020–23 he went for it 15.7% of the time in spots where the league's usual rate was 20.6%.
+- **Four calls cost him 36.6 points, more than his whole deficit of 25.0.** Three were in overtime and one was in the last four seconds of a half. Without them he'd be about 78th. We looked for those calls only because the rank looked odd, so the grading rule hasn't changed.
 - **This is only fourth downs and tries.** It says nothing about the rest of coaching.
 
 ## What to know before quoting this

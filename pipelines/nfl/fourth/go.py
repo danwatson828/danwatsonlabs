@@ -17,7 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
-from nfl.fourth.data import typical_seconds
+from nfl.fourth.data import play_lengths, typical_seconds
 from nfl.wp.data import row_weights
 from nfl.wp.first_down import Additive, Curve, Line, Steps
 
@@ -195,6 +195,10 @@ PACES = [
     "last seconds, no timeouts", "protecting",
 ]  # fmt: skip
 CLOCK_BINS = [9, 20, 32]
+# A leader's first down can end the game or fall a second short, so its times are kept to the second
+# where most plays are.
+LEADER_BINS = [5, 6, 7, 9, 14, 20, 32, 38, 41, 42, 43, 44, 45, 46, 48]
+LEADING = ("leading", "protecting")
 # With less time left the half often ends first, which hides how long plays take.
 LAST, UNCUT = 40, 20
 
@@ -223,6 +227,7 @@ class Clock:
 
     ways: list[np.ndarray]  # rows of seconds, own timeouts, their timeouts, chance
     stop: dict[str, float]  # seconds a play takes when it stops the clock
+    lengths: dict[str, list[list[float]]]  # the same as a spread: seconds and how often
 
     @classmethod
     def fit(cls, goes: pl.DataFrame) -> "Clock":
@@ -238,14 +243,16 @@ class Clock:
         own, theirs = (
             rows[c].to_numpy().astype(int) for c in ("timeouts_used", "opponent_timeouts_used")
         )
-        cell = np.ravel_multi_index((np.searchsorted(CLOCK_BINS, seconds), own, theirs), (4, 2, 2))
         ways = []
-        for p in range(len(PACES)):
+        for p, name in enumerate(PACES):
+            bins, rare = (LEADER_BINS, 0.002) if name in LEADING else (CLOCK_BINS, 0.01)
+            shape = (len(bins) + 1, 2, 2)
+            cell = np.ravel_multi_index((np.searchsorted(bins, seconds), own, theirs), shape)
             k = w * (at == p)
-            n = np.bincount(cell, k, 16)
-            keep = np.flatnonzero(n > 0.01 * n.sum())
-            _, mine, other = np.unravel_index(keep, (4, 2, 2))
-            mean = np.bincount(cell, k * seconds, 16)[keep] / n[keep]
+            n = np.bincount(cell, k, np.prod(shape))
+            keep = np.flatnonzero(n > rare * n.sum())
+            _, mine, other = np.unravel_index(keep, shape)
+            mean = np.bincount(cell, k * seconds, np.prod(shape))[keep] / n[keep]
             ways.append(np.column_stack([mean, mine, other, n[keep] / n[keep].sum()]))
         fourth = goes.filter(pl.col("fourth") == 1)
         return cls(
@@ -256,6 +263,10 @@ class Clock:
                 "penalty": typical_seconds(
                     fourth.filter(pl.col("outcome") == "first_down_penalty")
                 ),
+            },
+            {
+                "touchdown": play_lengths(fourth.filter(pl.col("touchdown") == "own")),
+                "failure": play_lengths(fourth.filter(~pl.col("success"))),
             },
         )
 
@@ -346,6 +357,12 @@ class Go:
                     rows.append((i, "stopped", "turnover", share, max(spot, 1.0), used))
         return rows
 
+    def lengths(self, result: str) -> list[list[float]] | None:
+        """How long a play with this result takes, or None if `outcomes` already says."""
+        if result == "first_down":
+            return None
+        return self.clock.lengths["touchdown" if result == "touchdown" else "failure"]
+
     def to_dict(self) -> dict:
         return {
             "convert": np.round(self.convert.weights, 5).tolist(),
@@ -355,6 +372,7 @@ class Go:
             "returned": self.failures.returned,
             "clock": [np.round(x, 4).tolist() for x in self.clock.ways],
             "stop": self.clock.stop,
+            "lengths": self.clock.lengths,
             "goal_penalty": [self.goal_penalty, self.goal_penalty_spot],
         }
 
@@ -365,6 +383,6 @@ class Go:
             Additive(np.array(d["convert"]), convert_terms),
             Additive(np.array(d["gain"]), gain_terms),
             Failures([np.array(x) for x in d["fail_net"]], chance, d["returned"]),
-            Clock([np.array(x) for x in d["clock"]], d["stop"]),
+            Clock([np.array(x) for x in d["clock"]], d["stop"], d["lengths"]),
             *d["goal_penalty"],
         )

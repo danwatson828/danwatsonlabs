@@ -5,7 +5,7 @@
 import { at, below, clamp, expit, reader, sum } from "./curve";
 import { earlyDowns, endingsOf, passShare, type Call, type Down, type LastDown } from "./early";
 import { flip, type Side } from "./first-down";
-import type { Fit } from "./fit";
+import type { Fit, Lengths } from "./fit";
 import { SEASON, winModel, type WinModel } from "./win";
 
 export type Roof = "outdoors" | "dome" | "closed" | "open";
@@ -86,6 +86,21 @@ interface Outcome {
   spot?: number;
   timeouts?: number;
   opponentTimeouts?: number;
+}
+
+/**
+ * Near the end of a half one second can settle a game, so there a play that stops the clock takes
+ * every length real ones have taken, by how often. Earlier the usual length is enough. With less
+ * left than the longest play, teams pick one to fit the clock, so those keep the usual length too.
+ */
+const LENGTHS_FROM = 200;
+const LENGTHS_TO = 15;
+function overLengths(outcomes: Outcome[], lengths: (r: Result) => Lengths | null): Outcome[] {
+  return outcomes.flatMap((o) => {
+    const spread = lengths(o.result);
+    if (!spread) return [o];
+    return spread.map(([seconds, share]) => ({ ...o, seconds, chance: o.chance * share }));
+  });
 }
 
 // --- Going for it --------------------------------------------------------------------------------
@@ -469,6 +484,24 @@ export function engine(fit: Fit) {
     return total;
   }
 
+  /** Each option's results, late in a half with every length the play could take. */
+  function results(action: "go" | "field_goal" | "punt", s: Fourth): Outcome[] {
+    const all =
+      action === "go"
+        ? go.outcomes(s)
+        : action === "punt"
+          ? puntOutcomes(fit.punt, s)
+          : fieldGoal.outcomes(s);
+    if (s.secondsLeft > LENGTHS_FROM || s.secondsLeft <= LENGTHS_TO) return all;
+    return overLengths(all, (result) => {
+      if (action === "punt") return fit.punt.spread;
+      if (action === "field_goal")
+        return result === "return_touchdown" ? null : fit.field_goal.spread;
+      if (result === "first_down") return null;
+      return result === "touchdown" ? fit.go.lengths.touchdown : fit.go.lengths.failure;
+    });
+  }
+
   function answer(s: Fourth): Answer {
     const win = winModel(fit);
     const moment = s.moment ?? 4;
@@ -504,7 +537,7 @@ export function engine(fit: Fit) {
           run: downs.worth(here, 0),
           pass: downs.worth(here, 1),
           ...(kick !== null && s.secondsLeft <= RUSHED
-            ? { field_goal: worth(fieldGoal.outcomes(s)) }
+            ? { field_goal: worth(results("field_goal", s)) }
             : {}),
         },
         success: { run: gets(0), pass: gets(1), field_goal: kick },
@@ -513,9 +546,9 @@ export function engine(fit: Fit) {
     }
     return {
       values: {
-        go: worth(go.outcomes(s)),
-        field_goal: kick === null ? null : worth(fieldGoal.outcomes(s)),
-        punt: worth(puntOutcomes(fit.punt, s)),
+        go: worth(results("go", s)),
+        field_goal: kick === null ? null : worth(results("field_goal", s)),
+        punt: worth(results("punt", s)),
       },
       success: { go: go.success(s), field_goal: kick, punt: null },
     };
@@ -537,7 +570,7 @@ export function engine(fit: Fit) {
       const { both, none } = win.tries(sideOf(s), s.secondsLeft);
       [works, fails] = [both, none];
     } else {
-      const all = go.outcomes(s);
+      const all = results("go", s);
       const good = (o: Outcome) => o.result === "first_down" || o.result === "touchdown";
       [works, fails] = [all.filter(good), all.filter((o) => !good(o))].map(
         (some) => worthOf(s, win, some) / sum(some.map((o) => o.chance)),

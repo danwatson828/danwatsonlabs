@@ -30,7 +30,7 @@ from nfl.wp.engine import MODEL
 
 OUT = MODEL.parent / "gamecall" / "calls"
 EVAL = GRADES.with_name("nfl-calls.json")
-# One-score games this late are the model's weakest spot. Its answers can jump until about 2:06.
+# One-score games this late are the model's weakest spot, and the app gives them no label either.
 LATE, ONE_SCORE = 135, 8
 SMALLEST = 3.0  # points; smaller gaps aren't listed
 UNUSUAL = 0.5  # a smart call is one that fewer than this share of the league would have made

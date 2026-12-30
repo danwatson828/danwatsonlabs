@@ -17,7 +17,7 @@ The rule is the coaches' one, unchanged: the 90% range of the correlation betwee
 | ---------------- | ----: | -------------------- | ------- |
 | All              |   829 | 0.26 (0.18 to 0.32)  | Yes     |
 | Same coach both  |   637 | 0.28 (0.21 to 0.35)  | Yes     |
-| A new coach      |   192 | 0.14 (0.02 to 0.24)  | Barely  |
+| A new coach      |   192 | 0.13 (0.02 to 0.24)  | Barely  |
 | Luck, all        |   829 | 0.06 (−0.00 to 0.11) | **No**  |
 
 - It's weaker when the coach changes, so most of it seems to go with the coach. The two ranges overlap, so that isn't settled.
@@ -37,8 +37,8 @@ The score can't show it, because every season's average is set to zero. So the t
 | ------------ | --------------: | --------------: |
 | 1            |             36% |             71% |
 | 2 or 3       |             14% |             41% |
-| 4 to 6       |             12% |             30% |
-| 7 or more    |             13% |             36% |
+| 4 to 6       |             12% |             29% |
+| 7 or more    |             13% |             37% |
 
 - **It isn't the mix of situations.** With the same mix of distances every season, going rises from 21% to 56%.
 - **Most of the rise came after 2016:** 28% that season, 58% in 2025.

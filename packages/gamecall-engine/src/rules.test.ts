@@ -249,9 +249,10 @@ describe("the late-game warning (docs/evals/nfl-win-probability-v0.md, Known lim
     expect(late({ score: by(3) })).not.toBeNull();
     expect(late({ score: by(0) })).not.toBeNull();
   });
-  it("starts at two minutes and stops past one score", () => {
-    expect(late({ minutes: 2, seconds: 0 })).not.toBeNull();
-    expect(late({ minutes: 2, seconds: 1 })).toBeNull();
+  it("starts at 2:15 and stops past one score", () => {
+    expect(late({ minutes: 2, seconds: 15 })?.reasons.join(" ")).toMatch(/two-minute warning/);
+    expect(late({ minutes: 2, seconds: 0 })?.reasons.join(" ")).not.toMatch(/two-minute warning/);
+    expect(late({ minutes: 2, seconds: 16 })).toBeNull();
     expect(late({ score: by(-8) })).not.toBeNull();
     expect(late({ score: by(-9) })).toBeNull();
     expect(late({ score: by(9) })).toBeNull();

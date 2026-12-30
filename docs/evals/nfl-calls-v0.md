@@ -6,7 +6,7 @@ Two ranked lists of fourth downs, extra points and two-point choices, 1999 to 20
 
 - **The top plays are real decisions.** We read the play-by-play for the top 25 of each list. Every choice, clock and outcome matched, and none was a recording error.
 - **The lists hold up as a group.** After the 100 costliest calls, teams won 47% of the time. The model said 44%, and chance alone allows 8 points either way.
-- **The order at the very top is rough.** 20 of the 25 costliest and 14 of the 25 smartest came in the last five minutes of one-score games, where the [ranges are widest](nfl-range-coverage-v0.md).
+- **The order at the very top is rough.** 20 of the 25 costliest and 15 of the 25 smartest came in the last five minutes of one-score games, where the [ranges are widest](nfl-range-coverage-v0.md).
 
 ## How a call is ranked
 
@@ -14,13 +14,12 @@ By points of win probability against the best **other** option, from models that
 
 | Left out                                              | Clear calls |
 | ----------------------------------------------------- | ----------: |
-| Within 8 points in the last 2:15                      |          66 |
 | Botched snaps, where the choice isn't certain         |         141 |
-| A gap under 3 points                                  |      35,728 |
-| The best call, but half the league would have made it |       8,514 |
-| **Listed: 4,119 costly and 708 smart, of 49,276**     |             |
+| A gap under 3 points                                  |      35,758 |
+| The best call, but half the league would have made it |       8,525 |
+| **Listed: 4,119 costly and 710 smart, of 49,253**     |             |
 
-Overtime and close calls never count as clear, so they aren't in the 49,276. The last two minutes of one-score games aren't either: the 66 are from 2:01 to 2:15, where the model's answers [still jump](nfl-win-probability-v0.md#known-limits).
+Overtime and close calls never count as clear, so they aren't in the 49,253. The last 2:15 of one-score games isn't either, because the model's answers [still jump there](nfl-win-probability-v0.md#known-limits).
 
 **One rule was added after a first look.** Ranked on the gap alone, the smartest list was full of choices nobody would argue about, such as punting on 4th and 31. So a smart call must also be one that fewer than half the league would have made in that spot that season. The costliest list has no such rule, and shows the share instead: 89% of the league would have made the costliest call too.
 
@@ -30,13 +29,13 @@ If a list were mostly the model's mistakes, teams would do better after "costly"
 
 | List      | Calls | Said | Won | Chance alone (90%) |
 | --------- | ----: | ---: | --: | -----------------: |
-| Costliest |    25 |  51% | 48% |                ±16 |
+| Costliest |    25 |  48% | 44% |                ±16 |
 | Costliest |   100 |  44% | 47% |                 ±8 |
-| Costliest |   300 |  43% | 45% |                 ±4 |
+| Costliest |   300 |  43% | 46% |                 ±4 |
 | Every one | 4,119 |  43% | 43% |                 ±1 |
 | Smartest  |    25 |  50% | 60% |                ±16 |
 | Smartest  |   100 |  48% | 55% |                 ±8 |
-| Smartest  |   300 |  49% | 52% |                 ±4 |
+| Smartest  |   300 |  50% | 53% |                 ±4 |
 
 All within chance. This checks what the model said about the option chosen. It can't check the one that wasn't.
 

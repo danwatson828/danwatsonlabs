@@ -185,20 +185,24 @@ function addTrees(t: Trees, from: number, to: number, x: Float32Array): number {
 
 const YARDS = 3; // where the spot sits among a tree's features
 
+/** How many neighbouring grid clocks are worked out together, and the bits that stand for them. */
+const BLOCK = 8;
+const EVERY_CLOCK = (1 << BLOCK) - 1;
+const LINES = 101;
+
 /**
- * Adds some trees' answers at every whole yard line, for one clock. Every cut on the spot is a
- * whole number, so each leaf covers a run of yard lines: it's added where the run starts and taken
- * off where it ends, and `runningTotal` turns that into answers.
+ * Adds one tree's answers at every whole yard line for a block of clocks, walking it once. `clocks`
+ * has a bit for each clock that reaches this node, and `x` has each clock's features. Every cut on
+ * the spot is a whole number, so a leaf covers a run of yard lines: it's added where the run starts
+ * and taken off where it ends, and `runningTotals` turns that into answers.
  */
-function addAtEverySpot(t: Trees, from: number, to: number, x: Float32Array, into: Float64Array) {
-  for (let n = from; n < to; n++) addLeaves(t, n, 0, 0, 100, x, into);
-}
 function addLeaves(
   t: Trees,
   tree: number,
   node: number,
   from: number,
   end: number,
+  clocks: number,
   x: Float32Array,
   into: Float64Array,
 ) {
@@ -209,21 +213,36 @@ function addLeaves(
   while (i < 15) {
     const f = feature[o + i]!;
     const c = cut[o + i]!;
-    if (f !== YARDS) i = 2 * i + (x[f]! >= c ? 2 : 1);
-    else if (c <= first) i = 2 * i + 2;
-    else if (c >= end) i = 2 * i + 1;
-    else {
-      addLeaves(t, tree, 2 * i + 1, first, c, x, into);
-      i = 2 * i + 2;
-      first = c;
-    }
+    if (f === YARDS) {
+      if (c <= first) i = 2 * i + 2;
+      else if (c >= end) i = 2 * i + 1;
+      else {
+        addLeaves(t, tree, 2 * i + 1, first, c, clocks, x, into);
+        i = 2 * i + 2;
+        first = c;
+      }
+    } else if (f === 0 || f === 2 || f === 6 || f === 7) {
+      let right = 0;
+      for (let b = 0; b < BLOCK; b++) if (x[f * BLOCK + b]! >= c) right |= 1 << b;
+      right &= clocks;
+      if (right === clocks) i = 2 * i + 2;
+      else if (right === 0) i = 2 * i + 1;
+      else {
+        addLeaves(t, tree, 2 * i + 1, first, end, clocks & ~right, x, into);
+        i = 2 * i + 2;
+        clocks = right;
+      }
+    } else i = 2 * i + (x[f * BLOCK]! >= c ? 2 : 1);
   }
   const v = leaf[o + tree + i - 15]!;
-  into[first]! += v;
-  into[end]! -= v;
+  for (let b = 0; b < BLOCK; b++)
+    if (clocks & (1 << b)) {
+      into[b * LINES + first]! += v;
+      into[b * LINES + end]! -= v;
+    }
 }
-const runningTotal = (v: Float64Array) => {
-  for (let i = 1; i < v.length; i++) v[i]! += v[i - 1]!;
+const runningTotals = (v: Float64Array) => {
+  for (let i = 1; i < v.length; i++) if (i % LINES) v[i]! += v[i - 1]!;
   return v;
 };
 
@@ -240,8 +259,10 @@ export function firstDownModel(fit: Fit["first_down"]) {
   ];
   const { trees, early } = fit;
   const fixed = new Float32Array(10);
-  /** What the trees add at each yard line, by side and then by grid clock. */
-  const tables = new Map<string, Map<number, { few: Float64Array; rest: Float64Array }>>();
+  /** What the trees add at each yard line, by side and then by block of grid clocks. */
+  type Block = { few: Float64Array; rest: Float64Array };
+  const tables = new Map<string, Map<number, Block>>();
+  const features = new Float32Array(10 * BLOCK);
 
   /** Without the clock rules. */
   function predict(s: Side, halfSeconds: Clocks, yards: Clocks, out: Float64Array) {
@@ -272,18 +293,24 @@ export function firstDownModel(fit: Fit["first_down"]) {
       opponentTimeouts,
       secondHalfBall,
     ].join();
-    const table = tables.get(name) ?? new Map<number, { few: Float64Array; rest: Float64Array }>();
+    const table = tables.get(name) ?? new Map<number, Block>();
     tables.set(name, table);
-    const atClock = (k: number) => {
-      let found = table.get(k);
+    const blockAt = (number: number) => {
+      let found = table.get(number);
       if (!found) {
-        found = { few: new Float64Array(101), rest: new Float64Array(101) };
-        setClock(fixed, Math.exp(k * GRID));
-        addAtEverySpot(trees, 0, early, fixed, found.few);
-        addAtEverySpot(trees, early, trees.count, fixed, found.rest);
-        runningTotal(found.few);
-        runningTotal(found.rest);
-        table.set(k, found);
+        found = {
+          few: new Float64Array(BLOCK * LINES),
+          rest: new Float64Array(BLOCK * LINES),
+        };
+        for (let b = 0; b < BLOCK; b++) {
+          setClock(fixed, Math.exp((number * BLOCK + b) * GRID));
+          for (let f = 0; f < 10; f++) features[f * BLOCK + b] = fixed[f]!;
+        }
+        for (let n = 0; n < trees.count; n++)
+          addLeaves(trees, n, 0, 0, 100, EVERY_CLOCK, features, n < early ? found.few : found.rest);
+        runningTotals(found.few);
+        runningTotals(found.rest);
+        table.set(number, found);
       }
       return found;
     };
@@ -293,9 +320,11 @@ export function firstDownModel(fit: Fit["first_down"]) {
       const past = place - first;
       let total = 0;
       for (let k = -REACH_CLOCKS; k <= REACH_CLOCKS + 1; k++) {
-        const { few, rest } = atClock(first + k);
+        const number = Math.floor((first + k) / BLOCK);
+        const { few, rest } = blockAt(number);
+        const i = (first + k - number * BLOCK) * LINES + spot;
         const share = k === -REACH_CLOCKS ? 1 - past : k === REACH_CLOCKS + 1 ? past : 1;
-        total += share * (few[spot]! + late * rest[spot]!);
+        total += share * (few[i]! + late * rest[i]!);
       }
       return total / (2 * REACH_CLOCKS + 1);
     };
@@ -325,9 +354,13 @@ export function firstDownModel(fit: Fit["first_down"]) {
     predict(s, halfSeconds, yards, out);
     if (s.firstHalf || s.diff <= 0) return;
     // A leader has at least what three runs and a punt would leave it with, and kneeling can win.
+    const kneel = Math.min((3 - s.opponentTimeouts) * PLAY_CLOCK + 3, TWO_MINUTE_WARNING);
     const rows: number[] = [];
-    for (let i = 0; i < out.length; i++)
-      if (halfSeconds[i]! <= RUN_OUT_FROM && yards[i]! <= KNEEL_ROOM) rows.push(i);
+    for (let i = 0; i < out.length; i++) {
+      if (yards[i]! > KNEEL_ROOM) continue;
+      if (halfSeconds[i]! <= kneel) out[i] = 1;
+      else if (halfSeconds[i]! <= RUN_OUT_FROM) rows.push(i);
+    }
     if (!rows.length) return;
     const best = new Float64Array(rows.length);
     const spots = rows.map((i) => Math.min(100 - yards[i]! + PUNT_NET, PUNT_TOUCHBACK));
@@ -345,9 +378,6 @@ export function firstDownModel(fit: Fit["first_down"]) {
       );
       able.forEach((j, n) => (best[j] = Math.max(best[j]!, chance[n]!)));
     }
-    const kneel = Math.min((3 - s.opponentTimeouts) * PLAY_CLOCK + 3, TWO_MINUTE_WARNING);
-    rows.forEach((i, j) => {
-      out[i] = halfSeconds[i]! <= kneel ? 1 : Math.max(out[i]!, Math.min(1 - best[j]!, SURE));
-    });
+    rows.forEach((i, j) => (out[i] = Math.max(out[i]!, Math.min(1 - best[j]!, SURE))));
   };
 }
