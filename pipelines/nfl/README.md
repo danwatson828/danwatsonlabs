@@ -107,7 +107,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | Command                            | What it does                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
 | `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
-| `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries and 120 kickoffs for the app's engine to match |
+| `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries, 120 kickoffs and 200 overtime decisions for the app's engine to match |
 | `uv run python -m nfl.similar` | Packs past decisions through 2025 for the app's "Similar situations", from the committed table alone |
 
 `ranges.py` tests those ranges on seasons played by `simulate.py`, where the true odds are known, and sets the margin the app adds to them. [Results](../../docs/evals/nfl-range-coverage-v0.md). Raw results stay in the git-ignored raw folder, so a run can stop and pick up again.
@@ -120,7 +120,11 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.ranges report` | Checks them on the other half and writes the numbers the eval note uses     |
 | `uv run python -m nfl.agree`         | Our clear calls against nfl4th's picks, about 25 minutes. Needs its files   |
 
+`overtime_ranges.py` runs the same test in overtime, which didn't pass, so the app shows no label there. [Results](../../docs/evals/nfl-overtime-v0.md). `truth` takes about 3 minutes and `run 12` about 16.
+
 `checks.py` asks whether the engine holds up as a whole on real games before 2024: whether teams won as often as their choice's value said, whether a better situation ever looks worse, and how many calls are clear. [Results](../../docs/evals/nfl-whole-engine-v0.md).
+
+`season_plan.py` measures how much one season can show, for [the sealed 2026 test](../../docs/evals/nfl-2026-plan.md). If you refit or change a fitted file before that test, add a line to the plan: a test fails until you do.
 
 `early.py` counts what runs and passes on first to third down led to since 2018, by down, distance and field zone, redrawn with the same 50 sets of games. The app walks those tables down by down to the fourth-down models. At first and 10, playing the usual mix of runs and passes lands 0.4 points from the win probability model on average across 150 situations. They describe what each call has led to, not what the other call would have done.
 
@@ -138,6 +142,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.coaches fit`   | Five more fits that each miss a fifth of games, about 10 minutes                 |
 | `uv run python -m nfl.coaches value` | All 144,009 decisions under every fit, about 2 hours. Needs Node. Can be resumed |
 | `uv run python -m nfl.coaches grade` | Scores, tests and the app's files in `data/nfl/gamecall/coaches`, half a minute  |
+| `uv run python -m nfl.coaches.checks` | What the scores lean on, and picked spots, under a minute. [Results](../../docs/evals/nfl-coach-checks-v1.md) |
 
 ## Past games
 

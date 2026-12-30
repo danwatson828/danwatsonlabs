@@ -7,11 +7,11 @@
  */
 import type { Action, Answer, Fourth } from "./fourth";
 import {
-  clockText,
   downText,
   fewestToGo,
   label,
   margin,
+  mostTimeouts,
   moveBall,
   onDowns,
   other,
@@ -20,6 +20,7 @@ import {
   problems,
   spotText,
   stateOf,
+  timeText,
   type Line,
   type Situation,
 } from "./situation";
@@ -73,18 +74,20 @@ function inputs(s: Situation, line: Line): Input[] {
     });
   }
 
-  out.push({
-    // A better margin adds to this team's score, a worse one to the other's.
-    directions: both((sign) => (n) => {
-      const side = sign === 1 ? s.ball : other(s.ball);
-      return { ...s, score: { ...s.score, [side]: s.score[side] + n } };
-    }),
-    steps: [1, 2, 3, 4, 5, 6, 7, 8, 11, 14],
-    say: (x) => {
-      const by = margin(x);
-      return by === 0 ? "Tied" : `${us} ${by > 0 ? "up" : "down"} ${Math.abs(by)}`;
-    },
-  });
+  // In overtime another score is another stage of the game, not a small change.
+  if (s.quarter < 5)
+    out.push({
+      // A better margin adds to this team's score, a worse one to the other's.
+      directions: both((sign) => (n) => {
+        const side = sign === 1 ? s.ball : other(s.ball);
+        return { ...s, score: { ...s.score, [side]: s.score[side] + n } };
+      }),
+      steps: [1, 2, 3, 4, 5, 6, 7, 8, 11, 14],
+      say: (x) => {
+        const by = margin(x);
+        return by === 0 ? "Tied" : `${us} ${by > 0 ? "up" : "down"} ${Math.abs(by)}`;
+      },
+    });
 
   const now = played(s);
   const sameHalf = (at: number) => Math.floor(at / HALF) === Math.floor(now / HALF);
@@ -94,7 +97,7 @@ function inputs(s: Situation, line: Line): Input[] {
       return at > 0 && sameHalf(at) ? playedTo(s, at) : null;
     }),
     steps: [30, 60, 120, 240, 420, 600, 900, 1200],
-    say: (x) => `${clockText(x)} left in the ${["1st", "2nd", "3rd", "4th"][x.quarter - 1]}`,
+    say: timeText,
   });
 
   // From the deciding team's side, in half points like a real line.
@@ -116,7 +119,9 @@ function inputs(s: Situation, line: Line): Input[] {
     out.push({
       directions: both((sign) => (n) => {
         const left = s.timeouts[side] + sign * n;
-        return left < 0 || left > 3 ? null : { ...s, timeouts: { ...s.timeouts, [side]: left } };
+        return left < 0 || left > mostTimeouts(s)
+          ? null
+          : { ...s, timeouts: { ...s.timeouts, [side]: left } };
       }),
       steps: [1, 2, 3],
       say: (x) => {

@@ -23,14 +23,18 @@ const LIMITS: [string, string][] = [
     "Field goals of 60 yards or longer are probably better than shown.",
     "Teams made 11 of 20 in 2024 and 2025. The model expected about 6.",
   ],
+  [
+    "Overtime is new, and shaky.",
+    "Today's rules are two seasons old. In simulated games the ranges missed too often, so overtime answers carry a warning and no clear or close label. A field goal on the first possession is probably worth less than shown.",
+  ],
   ["Close games in the last 2:15 are its weakest spot.", "A warning shows up when you set one."],
   [
     "It knows teams only by how strong and high-scoring they are.",
     "No injuries, weather, kickers or play calls.",
   ],
   [
-    "Regular season only, before overtime.",
-    "It uses 2026 rules, with 2025 kickoff results because this season isn't over.",
+    "Regular season only.",
+    "Playoff overtime, which can't end in a tie, isn't covered. It uses 2026 rules, with 2025 kickoff results because this season isn't over.",
   ],
 ];
 

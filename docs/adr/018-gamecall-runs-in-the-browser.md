@@ -29,7 +29,7 @@ On an M-series Mac.
 - **They're kept in step by a test.** `export_web.py` writes Python's answers for 400 varied fourth downs with the shipped fit, and for 120 of them with the first and last refit. The port must match every success rate and win probability within **0.01 points**. Its largest miss with the shipped fit is 0.00013 points.
 - **It fails closed.** A Python test fails if the packed fit isn't the committed one.
 - **The answer comes in two parts.** The shipped fit is 32 KB and answers first. If the ranges take over a quarter of a second, the page shows the numbers and says the ranges are still coming. It doesn't make a call without them.
-- **Only what the preview needs is ported:** regulation, regular season, this season's rules. Overtime appears only as the value of a tie at the end of regulation.
+- **Only what the app needs is ported:** the regular season under this season's rules. _Updated 2026-12-30:_ this now includes fourth downs and tries in overtime, checked against Python on 160 fourth downs and 40 tries. Playoff overtime stays in Python.
 
 **The refits.** Draw `i` depends only on the seed and `i`, so 200 draws would keep the first 50. Win probability, go, field goal and punt are refitted together on the same games. Repeating one draw gave the same file, byte for byte.
 

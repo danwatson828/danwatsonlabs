@@ -133,6 +133,8 @@ An early draft started in 2006. That was a convention, not a data limit: the pap
 
 Regular-season overtime is 10 minutes since 2017 and 15 before. A tie counts as half a win. Overtime starts are valued before the toss, averaging both results, with the spread setting team strength.
 
+During overtime, a decision's value depends on whose turn it is. On the first possession the other team will get the ball. On the second, a team that trails must answer now or lose. After that the next score wins. **The app answers regular-season overtime without a clear or close label,** because its ranges [didn't pass the test there](../evals/nfl-overtime-v0.md).
+
 **Tests that must pass before any extra-point answer ships:**
 
 1. Every state reachable from both v1 modules gets a value; a missing state is an error, not a default.
@@ -240,8 +242,10 @@ By time, never at random, and whole games stay together.
 | ---------------------------- | --------- |
 | Train                        | 1999–2021 |
 | Tune, choose features        | 2022–2023 |
-| Test, scored once            | 2024–2025 |
+| Test                         | 2024–2025 |
 | Sealed until the season ends | 2026      |
+
+**2024–25 was meant to be scored once.** Win probability was scored on it twice, the fourth-down models once, and the [past-games check](../evals/nfl-past-games-v0.md) covers it too. Nothing was tuned on those scores, but it's no longer a fresh test. [The rules for 2026](../evals/nfl-2026-plan.md) are set in advance, because one season is too few to use the same targets.
 
 After testing, the shipped models are refitted on all completed seasons with the same settings. Older seasons, which rankings depend on, are checked by leaving out one season at a time.
 
@@ -317,6 +321,8 @@ The ranking **depends on them** if either way has a rank correlation under 0.8 w
 
 A third way, **cutting every edge for going in half**, was added after the first results, because the unexplained gap turned out to be largest at edges over 1.5 points. [Results](../evals/nfl-coach-grades-v0.md): the ranking stays within the limits all three ways.
 
+**A harder check came later.** Those ways mostly rescale the scores. Taking a fixed amount off going everywhere is a fairer test, because the score largely follows how much more than usual a coach goes: [results](../evals/nfl-coach-checks-v1.md).
+
 ### Ranges for scores and ranks
 
 For each draw, take one version of the models and see how far it moves each coach's score. Add what shrinkage says is still unknown about the coach: a normal spread with variance skill variance × (1 − w). Then rank everyone. The middle 90% of draws gives the range for each score **and each rank.** That covers both model error and a coach's small sample.
@@ -351,7 +357,7 @@ Teams don't go for it at random, so the attempts we see aren't a fair sample of 
 
 Third downs help but aren't a cure: a defense may play 3rd-and-2 and 4th-and-2 differently, which is why fourth downs keep their own curve.
 
-**Sensitivity check.** We can't remove bias we can't see, but we can show how much it would take to matter. For every go recommendation we report the break-even conversion rate, and mark it **fragile** if lowering the conversion estimate by 3 points (_start_) would change the best option. The model page reports how many clear go calls are fragile. We also compare predicted and actual conversions in the situations where teams rarely went before 2018 and often do now: if hidden selection were strong, rates there should have fallen as attempts rose.
+**Sensitivity check.** We can't remove bias we can't see, but we can show how much it would take to matter. For every go recommendation we report the break-even conversion rate, and mark it **fragile** if lowering the conversion estimate by 3 points (_start_) would change the best option. The model page reports how many clear go calls are fragile. We also compare predicted and actual conversions in the situations where teams rarely went before 2018 and often do now: if hidden selection were strong, rates there should have fallen as attempts rose. **They didn't, but selection does show another way:** attempts in spots where the league rarely goes convert more often than the model expects, most of all on 4th and 1 ([results](../evals/nfl-coach-checks-v1.md#do-picked-spots-flatter-going-for-it)).
 
 ## Assumptions and build order
 

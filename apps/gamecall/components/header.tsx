@@ -6,8 +6,9 @@ import { Logo } from "./logo";
 
 const PAGES = [
   { href: "/", name: "Make the call" },
-  { href: "/coaches", name: "Coaches", also: ["/teams", "/league"] },
+  { href: "/coaches", name: "Coaches", more: " & teams", also: ["/teams", "/league"] },
   { href: "/games", name: "Past games" },
+  { href: "/model", name: "Model", also: ["/dataset"] },
 ];
 
 export function Header() {
@@ -25,10 +26,12 @@ export function Header() {
             Fourth Down
           </span>
         </a>
-        {path === "/" && <h1 className="text-pretty">Explore the best call for any situation</h1>}
+        {path === "/" && (
+          <h1 className="text-pretty">Go for it, kick or punt? See what wins more.</h1>
+        )}
       </div>
-      <nav aria-label="Pages" className="-ml-3 flex items-center gap-1 md:ml-0">
-        {PAGES.map(({ href, name, also = [] }) => {
+      <nav aria-label="Pages" className="-mx-2 flex items-center sm:gap-1 md:mx-0">
+        {PAGES.map(({ href, name, more, also = [] }) => {
           const here =
             href === "/" ? path === "/" : [href, ...also].some((x) => path.startsWith(x));
           return (
@@ -36,9 +39,11 @@ export function Header() {
               key={href}
               href={href}
               aria-current={here ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-md px-3 font-display text-lg font-semibold transition-colors ${here ? "bg-slot text-ink" : "text-muted-foreground hover:text-ink"}`}
+              className={`flex min-h-11 items-center rounded-md px-2 font-display whitespace-nowrap sm:px-3 text-lg font-semibold transition-colors ${here ? "bg-slot text-ink" : "text-muted-foreground hover:text-ink"}`}
             >
               {name}
+              {/* There's no room for it on a phone. The tabs on the page say it there. */}
+              {more && <span className="hidden whitespace-pre md:inline">{more}</span>}
             </Link>
           );
         })}

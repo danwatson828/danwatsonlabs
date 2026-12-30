@@ -9,7 +9,9 @@ data/aco
 data/nfl
 # Written by code, checked byte for byte
 docs/evals/aco-qa/*.json
+docs/evals/nfl-2026-plan.json
 docs/evals/nfl-coach-grades.json
+docs/evals/nfl-coach-checks.json
 docs/evals/nfl-calls.json
 docs/evals/nfl-past-games.json
 docs/evals/nfl-scores.json

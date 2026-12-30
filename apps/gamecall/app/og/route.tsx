@@ -4,11 +4,12 @@
  */
 import { ImageResponse } from "next/og";
 import {
-  clockText,
   downText,
   onDowns,
   spotText,
+  stageText,
   team,
+  timeText,
   type Side,
   type Situation,
   type TeamSeason,
@@ -31,7 +32,6 @@ import { leagueSummary } from "@/lib/trends";
 type Color = ReturnType<typeof tokens>;
 const FONT = "Barlow Condensed";
 const NOTICE = "Model estimates. Unofficial: not affiliated with the NFL or its teams.";
-const QUARTER = ["1st", "2nd", "3rd", "4th"];
 
 /** The card renderer lays a fragment out as a row, so stacked parts need a real element. */
 const COLUMN = { display: "flex", flexDirection: "column", flex: 1 } as const;
@@ -126,7 +126,7 @@ function Call({ s, a, color }: { s: Situation; a: Answered; color: Color }) {
         }}
       >
         <div style={{ display: "flex" }}>
-          {`${down[0]!.toUpperCase()}${down.slice(1)}${spot}, ${clockText(s)} left in the ${QUARTER[s.quarter - 1]}`}
+          {`${down[0]!.toUpperCase()}${down.slice(1)}${spot}, ${[timeText(s), stageText(s)].filter(Boolean).join(", ")}`}
         </div>
         <div style={{ display: "flex", padding: "2px 18px 5px", borderRadius: 10, ...chip }}>
           {labelText(a)}

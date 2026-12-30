@@ -270,7 +270,7 @@ export function Field({
   return (
     <section aria-label="Field">
       <div role="group" aria-label="What's next" className="flex rounded-lg bg-slot p-1">
-        {MOMENTS.map(([moment, text]) => (
+        {MOMENTS.filter(([m]) => s.quarter < 5 || m === 4 || m === "try").map(([moment, text]) => (
           <button
             key={moment}
             type="button"
@@ -387,7 +387,7 @@ export function Field({
         </g>
       </svg>
       {live ? (
-        <div className="mt-3 flex items-center justify-between md:justify-center md:gap-10">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-y-2 md:justify-center md:gap-10">
           <Nudge
             text={spotText(s)}
             less="Move the ball back a yard"
@@ -402,7 +402,7 @@ export function Field({
           />
         </div>
       ) : (
-        <p className="mt-3 grid h-9 place-items-center text-center md:h-10">
+        <p className="mt-3 grid min-h-11 place-items-center text-center">
           {s.moment === "try"
             ? "The touchdown's 6 points are already in the score."
             : `${label(s, s.ball)} kicks off. Pick the kicking team on the scoreboard.`}

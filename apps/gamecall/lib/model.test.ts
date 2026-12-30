@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { calibration, reading, verdicts, worstGap } from "./model";
+import { calibration, coaching, reading, verdicts, worstGap } from "./model";
 
 test("groups are pooled by how many plays each holds, and era splits aren't counted twice", () => {
   const groups = calibration([
@@ -20,4 +20,11 @@ test("a change only counts when its whole range is on one side of zero", () => {
   expect(reading({ low: -0.2, high: 0.1 })).toBe("No clear gain");
   expect(reading({ low: 0.1, high: 0.2 })).toBe("Worse");
   expect(reading({ low: -0.2, high: -0.1 })).toBe("Better");
+});
+
+test("what the page says about coach scores is what the checks found", () => {
+  expect(coaching.holdsAt.depends).toBe(false);
+  expect(coaching.breaksAt.depends).toBe(true);
+  expect(coaching.repeats.rest.high).toBeLessThan(coaching.repeats.over.low);
+  expect(coaching.unusual.selection_shows).toBe(true);
 });

@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { CalibrationChart } from "@/components/model/calibration-chart";
 import {
   calibration,
+  coaching,
   passedUp,
+  plan,
   ranges,
   reading,
   scores,
@@ -123,7 +125,8 @@ export default function Page() {
       <Section id="calibration" title="When it says 65%, do teams win 65% of the time?">
         <p>
           Close to it. This covers {n(plays)} plays from 1999 to 2025, before overtime. Each chance
-          comes from a version of the model that never saw that game.
+          comes from a version of the model that never saw that game. It did learn from other games
+          that season, which is easier than calling a season that hasn&apos;t been played.
         </p>
         <CalibrationChart groups={groups} />
         <details>
@@ -206,10 +209,12 @@ export default function Page() {
           </Target>
         </ul>
         <p>
-          The 2024 and 2025 seasons were scored twice: once for the first model and once for an
-          improved one that was chosen on earlier seasons. Two late-game changes came after that and
-          weren&apos;t scored on them. The model in the app was then refitted, with the same
-          settings, on every season from 1999 to 2025.
+          The chance of winning was scored on 2024 and 2025 twice: once for the first model and once
+          for an improved one that was chosen on earlier seasons. The fourth-down models were scored
+          on them once, and the chart above includes them too. We didn&apos;t tune the model on any
+          of those scores, but two seasons looked at this often aren&apos;t a fresh test. Two
+          late-game changes came later and weren&apos;t scored on them. The model in the app was
+          then refitted, with the same settings, on every season from 1999 to 2025.
         </p>
       </Section>
 
@@ -382,6 +387,19 @@ export default function Page() {
             {n(passedUp.plays)} plays). Coaches may have known something it doesn&apos;t. Don&apos;t
             read a small edge for going as advice.
           </Weak>
+          <Weak claim="Coach scores lean on what going for it is worth.">
+            A high score mostly means going for it more than usual. Take that out and scores barely
+            repeat from one season to the next ({coaching.repeats.rest.correlation.toFixed(2)},
+            against {coaching.repeats.over.correlation.toFixed(2)}). The order holds if going is
+            worth 1.1 points less than the model says, but not at 2 points.{" "}
+            <Note file="nfl-coach-checks-v1.md">The checks</Note>
+          </Weak>
+          <Weak claim="Coaches pick their spots.">
+            Where the league goes less than 20% of the time, teams that went converted{" "}
+            {one(coaching.unusual.change)} points more often, against the model, than teams did
+            elsewhere ({one(coaching.unusual.low)} to {one(coaching.unusual.high)}). A team that
+            would normally kick shouldn&apos;t expect their results.
+          </Weak>
           <Weak claim="Recent fourth-down conversions.">
             In 2024 and 2025 teams converted {one(short)} points more often than it predicted. That
             pulls the other way, by about {one(outcomes.go.worth)} points of win probability.
@@ -394,7 +412,8 @@ export default function Page() {
             Its chances at the start of overtime were off by{" "}
             {Math.round(test.overtime.calibration.value)} points on {test.overtime.games} games,
             where luck alone gives about {Math.round(test.overtime.by_chance)}. That&apos;s too few
-            games to say much. Its ranges haven&apos;t been tested there.
+            games to say much. In simulated overtimes its ranges missed too often, so the tool warns
+            you there and gives no clear or close label.
           </Weak>
           <Weak claim="What it can't see.">
             Injuries, weather, the kicker, the play called and how far past the line &ldquo;4th and
@@ -448,6 +467,14 @@ export default function Page() {
           No 2026 result has been used to build or check the model. The 2026 teams in the app come
           from betting lines. When the season ends, we&apos;ll score the model on it once and post
           the result here, good or bad. It&apos;s the cleanest test we have left.
+        </p>
+        <p>
+          <strong className="font-semibold text-ink">One season can&apos;t settle much.</strong>{" "}
+          Scored on a single season, even a perfect model would look about{" "}
+          {one(plan.average.by_chance)} points off by luck, more than our target of{" "}
+          {TARGETS.calibration}. So we set new rules before opening it, including when the answer
+          has to be &ldquo;can&apos;t tell&rdquo;:{" "}
+          <Note file="nfl-2026-plan.md">the plan for 2026</Note>.
         </p>
       </Section>
     </>

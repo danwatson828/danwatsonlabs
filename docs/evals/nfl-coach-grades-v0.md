@@ -8,7 +8,8 @@ Every fourth down and every extra point or two-point choice from 1999 to 2025, g
 - **Only the ends can be told apart.** Of 162 coaches with 100 or more graded calls, 13 are clearly above average and 13 clearly below. The typical coach's rank range is 110 places wide.
 - **Choosing one point or two shows no repeatable skill.** It adds almost nothing to any score.
 - **Luck doesn't carry over**, as it shouldn't (0.05, range −0.02 to 0.11).
-- **The model may rate going for it too highly.** That barely moves the order, but it matters for any single call.
+- **A high score mostly means going for it more than usual.** So the ranks lean on the model being right about what going is worth ([later checks](nfl-coach-checks-v1.md)).
+- **The model may rate going for it too highly.** The order holds if going is worth up to about a point less than it says, and not if it's worth 2 points less.
 
 ## Who ranks where
 
@@ -84,6 +85,8 @@ What that does to the ranking. The first two checks and their limits (correlatio
 | Only clear calls count                   |             0.87 |           8 | Yes               |
 | Edges for going under 1.5 points ignored |             0.99 |          10 | Yes               |
 | Every edge for going cut in half         |             0.95 |           8 | Yes               |
+
+**These are gentle tests.** Halving every edge mostly rescales the scores, so the order can hardly move. [A harder one](nfl-coach-checks-v1.md#does-the-order-survive-if-going-is-worth-less) takes a fixed amount off going everywhere: the order holds at 1.1 points, only just, and breaks at 2.
 
 ## Is Bill Belichick really 100th?
 

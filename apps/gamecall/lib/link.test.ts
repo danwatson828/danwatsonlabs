@@ -25,6 +25,7 @@ const STATES: [string, Situation][] = [
       timeouts: { home: 0, away: 2 },
       ball: "away",
       quarter: 2,
+      firstDrive: true,
       minutes: 0,
       seconds: 7,
       yardsToGoal: 88,
@@ -35,6 +36,9 @@ const STATES: [string, Situation][] = [
       spread: -6.5,
     },
   ],
+  ["overtime, first possession", at({ quarter: 5, timeouts: { home: 2, away: 1 } })],
+  ["overtime, next score wins", at({ quarter: 5, firstDrive: false })],
+  ["overtime, answering", at({ quarter: 5, score: { home: 20, away: 27 } })],
   ["a pick'em the reader set", at({ spread: 0 })],
   ["a try", at({ moment: "try", score: { home: 6, away: 9 }, roof: "closed" })],
   ["a kickoff", at({ moment: "kickoff", quarter: 3, minutes: 15, seconds: 0, roof: "open" })],
@@ -47,6 +51,14 @@ const STATES: [string, Situation][] = [
 describe("share links", () => {
   it.each(STATES)("survive a round trip: %s", (_, s) => {
     expect(readLink(query(toLink(s)))).toEqual({ situation: s, note: null, broken: false });
+  });
+
+  it("from before overtime was added still open, and carry nothing new", () => {
+    expect(toLink(DEFAULT)).toContain("&q=4&clock=8-30&");
+    expect(toLink(DEFAULT)).not.toContain("drive=");
+    const extra = toLink(at({ quarter: 5 }));
+    expect(change(extra, "drive", null)).toEqual(BROKEN);
+    expect(change(extra, "drive", "third")).toEqual(BROKEN);
   });
 
   it("say so when the model has changed, and still open", () => {

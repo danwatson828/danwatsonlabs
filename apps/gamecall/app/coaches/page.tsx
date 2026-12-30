@@ -59,10 +59,8 @@ export default function Page() {
         Which coaches make the best calls?
       </h1>
       <p className="mt-3 max-w-2xl text-lg text-pretty">
-        Every fourth down and every extra point or two-point choice from 1999 to {data.through},
-        scored against what the league usually did in the same spot. Of {judged.length} head coaches
-        with {data.ranked_from} or more calls, {beat} clearly beat the usual and {short} clearly
-        fell short.
+        Of {judged.length} head coaches since 1999, {beat} clearly beat the league&apos;s usual
+        choices and {short} clearly fell short. 100 points is one win.
       </p>
       {!data.ranks && (
         <p className="mt-3 max-w-2xl rounded-lg bg-low-soft p-4 text-ink">
@@ -75,12 +73,15 @@ export default function Page() {
           The order depends on how close calls are counted. Read the ranges, not the places.
         </p>
       )}
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        The head coach is listed as the decision-maker of record. Coordinators, analysts and
-        quarterbacks shape these calls too.
-      </p>
 
       <Board data={data} />
+
+      <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
+        Covers every fourth down and every extra point or two-point choice from 1999 to{" "}
+        {data.through}, scored against what the league usually did in the same spot. Coaches with
+        fewer than {data.ranked_from} calls show up only in a search. The head coach is listed as
+        the decision-maker of record. Coordinators, analysts and quarterbacks shape these calls too.
+      </p>
 
       <section aria-labelledby="luck" className="mt-12">
         <h2 id="luck" className="font-display text-section font-semibold text-ink">

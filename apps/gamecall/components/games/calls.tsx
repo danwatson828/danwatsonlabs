@@ -52,7 +52,7 @@ export function Calls() {
         How each one turned out has no part in the ranking.
       </p>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-5 flex flex-wrap items-end gap-3">
         <Pick<ListName>
           label="List"
           value={pick.list}
@@ -62,7 +62,7 @@ export function Calls() {
           ]}
           onChange={(list) => set({ list })}
         />
-        <div className="grid max-w-md grid-cols-2 gap-3">
+        <div className="grid w-full max-w-md grid-cols-2 gap-3">
           <label className="space-y-1">
             <span>Season</span>
             <select
@@ -100,13 +100,6 @@ export function Calls() {
           onChange={(v) => set({ playoffs: v === "playoffs" })}
         />
       </div>
-      <Share text={title(pick)} />
-
-      <p className="mt-6 border-l-4 border-slot-border pl-3 text-sm">
-        Only calls the model was clear about. Left out: games within 8 points in the last 2:15, and
-        overtime, where the model is weakest.
-      </p>
-
       <p role="status" className="mt-6">
         {file === undefined
           ? "Loading…"
@@ -114,7 +107,7 @@ export function Calls() {
             ? "The list didn't load. Check your connection and try again."
             : rows.length === 0
               ? "No clear call here moved the chance of winning by 3 points or more."
-              : `${rows.length.toLocaleString("en-US")} calls of 3 points or more`}
+              : `${rows.length.toLocaleString("en-US")} calls of 3 points or more. A point is 1 win in 100 games like it.`}
       </p>
       <ol className="mt-2">
         {rows.slice(0, shown).map((c, i) => (
@@ -130,6 +123,11 @@ export function Calls() {
           Show more ({(rows.length - shown).toLocaleString("en-US")} left)
         </button>
       )}
+      <p className="mt-6 border-l-4 border-slot-border pl-3 text-sm">
+        Only calls the model was clear about. Left out: games within 8 points in the last 2:15, and
+        overtime, where the model is weakest.
+      </p>
+      <Share text={title(pick)} />
     </>
   );
 }
@@ -204,7 +202,7 @@ function Share({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => void share()}
-        className="min-h-11 rounded-lg bg-accent px-5 font-display text-lg font-semibold text-accent-foreground transition active:scale-95"
+        className="min-h-11 rounded-lg bg-slot px-5 font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95"
       >
         Share this list
       </button>

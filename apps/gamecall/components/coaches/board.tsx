@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { between, record, share, signed, span, standing, wins } from "@/lib/coach-text";
-import type { Board as Data, Career, Grade, Season, TeamGrade } from "@/lib/coaches";
+import type { Board as Data, Career, Grade, Season } from "@/lib/coaches";
 import { useFile } from "@/lib/use-file";
 import { Pick } from "./pick";
 import { RangeBar } from "./range-bar";
 
-type View = "careers" | "seasons" | "teams";
+type View = "careers" | "seasons";
 type Games = "all" | "regular";
 type Sort = "score" | "clear" | "luck" | "record";
 type Row = Grade & { key: string; href?: string; name: string; about: string };
@@ -40,15 +40,6 @@ const seasons = (list: Season[]): Row[] =>
     ...s, key: `${s.id}${s.season}${s.team}`, href: `/coaches/${s.id}`, name: s.coach,
     about: `${s.season} ${s.team}`,
   })); // prettier-ignore
-const teams = (list: TeamGrade[]): Row[] =>
-  list.map((t) => ({
-    ...t,
-    key: t.team,
-    href: `/teams/${t.team}`,
-    name: t.team,
-    about: "All coaches since 1999",
-  }));
-
 function Value({ row, sort, max }: { row: Row; sort: Sort; max: number }) {
   if (sort === "score")
     return (
@@ -92,9 +83,7 @@ export function Board({ data }: { data: Data }) {
       ? []
       : view === "seasons"
         ? seasons(source as Season[])
-        : view === "teams"
-          ? teams((source as Data).teams)
-          : careers((source as Data).careers);
+        : careers((source as Data).careers);
 
   // Under the minimum there's no rank: those only show up in a search.
   const words = find.trim().toLowerCase();
@@ -116,18 +105,17 @@ export function Board({ data }: { data: Data }) {
     };
 
   return (
-    <section aria-labelledby="list" className="mt-8">
+    <section aria-labelledby="list" className="mt-5">
       <h2 id="list" className="sr-only">
         Every coach
       </h2>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <Pick<View>
           label="Show"
           value={view}
           options={[
             ["careers", "Careers"],
             ["seasons", "Seasons"],
-            ["teams", "Teams"],
           ]}
           onChange={reset(setView)}
         />
@@ -146,11 +134,11 @@ export function Board({ data }: { data: Data }) {
             type="search"
             value={find}
             onChange={(e) => reset(setFind)(e.target.value)}
-            placeholder={view === "teams" ? "Team, like KC" : "Coach, team or year"}
+            placeholder="Coach, team or year"
             className="h-12 w-full rounded-lg border-2 border-slot-border bg-slot px-3 text-ink placeholder:text-muted-foreground"
           />
         </label>
-        <div className="flex w-full items-center gap-2 md:hidden">
+        <div className="flex w-full items-center gap-2 text-sm md:hidden">
           <label className="flex flex-1 items-center gap-2">
             Sort by
             <select
@@ -187,7 +175,7 @@ export function Board({ data }: { data: Data }) {
               </th>
             )}
             <th scope="col" className="py-2 font-medium">
-              {view === "teams" ? "Team" : "Coach"}
+              Coach
             </th>
             {HEAD.map(([key, text]) => (
               <th

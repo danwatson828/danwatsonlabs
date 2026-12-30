@@ -8,6 +8,7 @@ import { colors, league } from "@/lib/league";
 import { clearSwing, type GameFile, type Listed } from "@/lib/games";
 import { useFile } from "@/lib/use-file";
 import { Game } from "./game";
+import { GameTabs } from "./tabs";
 
 const FIRST = 1999;
 /** The last finished season. */
@@ -56,6 +57,7 @@ function Chooser() {
   const field = "h-12 w-full rounded-lg bg-slot px-3 font-semibold text-ink";
   return (
     <>
+      <GameTabs on="/games" />
       <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
         Replay any game since {FIRST}
       </h1>
@@ -64,12 +66,6 @@ function Chooser() {
         and two-point choice. Teams go by today&apos;s names, so LV is also Oakland. Games from{" "}
         {league.season} will be added when the season is over.
       </p>
-      <Link
-        href="/games/calls"
-        className="mt-3 flex min-h-11 w-fit items-center font-semibold text-accent underline underline-offset-4"
-      >
-        See the costliest and smartest calls
-      </Link>
       <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
         <label className="space-y-1">
           <span>Season</span>
@@ -106,6 +102,10 @@ function Chooser() {
       <h2 className="mt-8 font-display text-section font-semibold text-ink">
         {picked ? `${picked} in ${season}` : `${season} games clear calls moved the most`}
       </h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+        The number is how much clear calls helped that team, in points of win chance. It isn&apos;t
+        points on the scoreboard.
+      </p>
       {games === undefined && <p role="status">Loading…</p>}
       {games === "failed" && (
         <p role="status">That season didn&apos;t load. Check your connection and pick it again.</p>

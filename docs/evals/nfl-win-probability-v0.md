@@ -268,7 +268,7 @@ All 444 overtime games from 1999 to 2025. Overtime results are never used to fit
 | First-drive field goal is answered |   213 |                          55.2% | 57.7% (52% to 63%) |
 | Both teams get the ball            |    17 |                          54.2% | 55.9% (35% to 76%) |
 
-Ties count as half. Overtime starts score 0.6825 in log loss; a coin flip scores 0.6931. Today's rule rests on 17 games before 2026, so it's barely tested.
+Ties count as half. Overtime starts score 0.6825 in log loss; a coin flip scores 0.6931. Today's rule rests on 17 games before 2026, so it's barely tested. Decisions during overtime have [their own note](nfl-overtime-v0.md).
 
 ## 1999 to 2005
 
@@ -301,7 +301,7 @@ Tests: `pipelines/tests/test_nfl_win_probability.py`.
 ## Known limits
 
 - **2026 kickoffs use 2025's drive starts,** because 2026 is sealed.
-- **Overtime ignores timeouts and home field** beyond what the spread carries, and moves in 30-second steps.
+- **Overtime ignores timeouts and home field** beyond what the spread carries, and moves in 30-second steps. [It also overrates a field goal on the first possession](nfl-overtime-v0.md#whats-wrong).
 - **Defensive returns of a try** for two points aren't modeled.
 - **Kickoffs after a safety** pool every season, about 16 a year.
 - **A trailing team with the ball and under 10 seconds left gets too much.** Down 1 to 3 with 50 or more yards to go and no timeouts, it's given 7.2%. In 2010–23 such teams won 2.0% of 49.

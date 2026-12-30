@@ -30,5 +30,5 @@ export {
   type Row,
   type Summary,
 } from "./summary";
-export { lateWarning, type Warning } from "./warning";
+export { warningFor, type Warning } from "./warning";
 export { flips, type Flip } from "./flips";
