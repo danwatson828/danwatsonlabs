@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from nfl.endgame import FIELD, GAINS, LEADS, NEAR, Plays, Solver, at, mixed, settled, theirs
+from nfl.endgame import FIELD, GAINS, LEADS, NEAR, Plays, Solver, at, mixed, settled, theirs, weight
 from nfl.wp.kickoff import Spread
 
 
@@ -89,3 +89,8 @@ def test_the_mix_is_used_only_late_in_one_score_games_still_in_doubt():
     # Up 3 with 60 seconds left, kneeling wins unless the other team can stop the clock enough.
     assert not used(score_diff=3)
     assert used(score_diff=3, opponent_timeouts=3)
+
+
+def test_the_mix_comes_in_gradually():
+    share = weight(np.array([120.0, 105.0, 90.0, 5.0]))
+    assert share.tolist() == [0, 0.25, 0.5, 0.5]

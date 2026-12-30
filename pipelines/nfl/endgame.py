@@ -47,6 +47,7 @@ LAST_PLAY = 8  # with this long left, a team far out can only heave it
 HEAVE_FROM = 40  # and from here it may choose to
 ONE_SCORE = 8  # the mix is used, and was tested, this close
 GAINS = (-10, -7, -5, -3, -2, -1, *range(21), 23, 27, 32, 40, 50, 75)
+EASE = 30  # seconds over which the mix comes in
 PRIOR = 30  # plays from the wider group that steady a thin one
 
 
@@ -443,7 +444,7 @@ class Adjusted:
 
 @dataclass
 class Mixed(Engine):
-    """The win engine, with its late first downs mixed evenly with the endgame's, in log odds."""
+    """The win engine, with its late first downs mixed with the endgame's, in log odds."""
 
     ending: Adjusted | None = None
 
@@ -458,8 +459,14 @@ class Mixed(Engine):
             f = {k: v[here] for k, v in s.items()}
             now = logit(np.clip(out[here], 0.001, 0.999))
             new = logit(np.clip(self.ending.predict(f), 0.001, 0.999))
-            out[here] = expit((now + new) / 2)
+            share = weight(f["half_seconds"])
+            out[here] = expit((1 - share) * now + share * new)
         return out
+
+
+def weight(seconds: np.ndarray) -> np.ndarray:
+    """The endgame's share of the mix: none at 2:00, half from 1:30, so answers don't jump."""
+    return 0.5 * np.clip((SECONDS - seconds) / EASE, 0, 1)
 
 
 def mixed(s: dict[str, np.ndarray]) -> np.ndarray:
