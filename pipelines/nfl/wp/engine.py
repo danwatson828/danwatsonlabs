@@ -262,6 +262,13 @@ class Engine:
         return self.overtime.possession(solved, number, -diff, seconds, r["yards_to_goal"])
 
     def _overtime_touchdown(self, r: dict, rule: str, number: int, diff: int) -> float:
+        if number == 1 and rule != "both_possess" or number >= 3:
+            return 1.0
+        return max(self.overtime_tries(r, number, diff))
+
+    def overtime_tries(self, r: dict, number: int, diff: int) -> tuple[float, float]:
+        """After a touchdown that didn't end it: kick the extra point, or go for two."""
+
         def then(points: int) -> float:
             kick = {
                 **r, "kind": "kickoff", "possession": number + 1,
@@ -269,11 +276,9 @@ class Engine:
             }  # fmt: skip
             return 1 - self._overtime_value(kick)
 
-        if number == 1 and rule != "both_possess" or number >= 3:
-            return 1.0
         made, converted = self.tries.kick(int(r["season"])), self.tries.two_point
         none, one, two = then(0), then(1), then(2)
-        return max(made * one + (1 - made) * none, converted * two + (1 - converted) * none)
+        return made * one + (1 - made) * none, converted * two + (1 - converted) * none
 
     # --- Files -----------------------------------------------------------------------------------
 

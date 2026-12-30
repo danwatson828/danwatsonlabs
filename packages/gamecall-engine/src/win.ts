@@ -5,7 +5,7 @@
 import { below } from "./curve";
 import { firstDownModel, flip, type Side } from "./first-down";
 import type { Fit, Kicks } from "./fit";
-import { overtimeStart } from "./overtime";
+import { overtime } from "./overtime";
 
 /** The season whose rules apply. 2026 results are sealed, so its kickoffs use 2025's returns. */
 export const SEASON = 2026;
@@ -55,7 +55,7 @@ export function winModel(fit: Fit) {
       return once(`ot|${s.favored}`, () =>
         fit.overtime_start
           ? lookUp(fit.overtime_start, s.favored)
-          : overtimeStart(fit, s.favored, SEASON),
+          : overtime(fit, s.favored, SEASON).start,
       );
     }
     const receiver = {

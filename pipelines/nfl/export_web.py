@@ -140,6 +140,41 @@ def check_states(n: int = 400, seed: int = SEED) -> list[dict]:
     return rows
 
 
+def overtime_states(n: int = 160, seed: int = SEED + 1) -> list[dict]:
+    """Overtime fourth downs: the first possession, the answer to a score, and any score wins."""
+    rng, rows = np.random.default_rng(seed), []
+    for i, row in enumerate(check_states(n, seed)):
+        possession = i % 3 + 1
+        rows.append(
+            row | {
+                "quarter": 5, "seconds_left": float(rng.integers(1, 600)),
+                "possession": possession,
+                "score_diff": -int(rng.choice([3, 3, 6, 7, 7, 8])) if possession == 2 else 0,
+                "timeouts": min(row["timeouts"], 2), "receives_second_half": None,
+                "opponent_timeouts": min(row["opponent_timeouts"], 2),
+            }
+        )  # fmt: skip
+    return rows
+
+
+def overtime_checks(shipped: tuple[Path, Path], draws: dict[str, tuple[Path, Path]]) -> dict:
+    rows, engine = overtime_states(), wp.load(shipped[0])
+    tries = []
+    for i, row in enumerate(rows[:40]):
+        diff = [6, -1, 0, -2][i % 4]
+        state = row | {"score_diff": diff, "possession": 1 if diff == 6 else 2}
+        values = engine.overtime_tries(
+            state | {"season": SEASON, "playoff": False}, state["possession"], diff
+        )
+        tries.append({"state": state, "values": [round(float(v), 8) for v in values]})
+    return {
+        "states": rows,
+        "shipped": answers(shipped, rows),
+        "draws": {i: answers(paths, rows) for i, paths in draws.items()},
+        "tries": tries,
+    }
+
+
 def answers(paths: tuple[Path, Path], rows: list[dict]) -> list[list[float | None]]:
     """For each state: the chance of success for go and field goal, then all three values."""
     states = [fourth.Fourth(season=SEASON, **r) for r in rows]
@@ -210,6 +245,7 @@ if __name__ == "__main__":
         "shipped": answers(shipped, rows),
         "draws": some,
         **kick_answers(wp.MODEL, rows[:120]),
+        "overtime": overtime_checks(shipped, {str(i): drawn[i] for i in (0, count - 1)}),
     }
     (OUT / "checks.json").write_text(json.dumps(checks, separators=(",", ":")) + "\n")
     for path in sorted(OUT.iterdir()):

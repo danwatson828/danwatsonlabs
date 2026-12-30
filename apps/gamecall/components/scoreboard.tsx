@@ -5,18 +5,24 @@ import {
   clockText,
   inYear,
   label,
+  margin,
+  mostTimeouts,
   parseClock,
   pickTeam,
   played,
   playedTo,
   season,
+  setQuarter,
+  span,
   team,
+  timeText,
   yearsOf,
   type TeamSeason,
   type Side,
   type Situation,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
+import { Choice } from "./conditions";
 import { Football } from "./football";
 
 interface Props {
@@ -25,7 +31,7 @@ interface Props {
 }
 /** What the lit football means, when it isn't simply having the ball. */
 const HOLDS: Record<string, string> = { try: "Just scored", kickoff: "Kicking" };
-const QUARTERS = [1, 2, 3, 4] as const;
+const QUARTERS = [1, 2, 3, 4, 5] as const;
 
 /** A native select behind plain text, so it opens the phone's own picker. */
 function Choose(p: {
@@ -98,6 +104,7 @@ function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
   const code = label(s, side);
   const hasBall = s.ball === side;
   const left = s.timeouts[side];
+  const most = mostTimeouts(s);
   const where = side === "home" ? "Home" : "Away";
   const choose = (next: TeamSeason) => onChange(pickTeam(s, side, next, league));
   return (
@@ -156,14 +163,14 @@ function TeamBlock({ side, value: s, onChange }: Props & { side: Side }) {
         type="button"
         aria-label={`${code} timeouts left: ${left}. Press to change.`}
         onClick={() =>
-          onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? 3 : left - 1 } })
+          onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? most : left - 1 } })
         }
         className="flex h-8 items-center gap-1 rounded-md px-1.5 text-sm hover:bg-white/10"
       >
         <span aria-hidden className="mr-0.5">
           Timeouts
         </span>
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2].slice(0, Math.max(most, left)).map((i) => (
           <span
             key={i}
             aria-hidden
@@ -179,22 +186,22 @@ function Clock({ value: s, onChange }: Props) {
   const [typing, setTyping] = useState<string | null>(null);
   return (
     <div className="flex min-w-0 flex-col items-center justify-center gap-3 bg-panel px-1">
-      <div role="group" aria-label="Quarter" className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+      <div role="group" aria-label="Quarter" className="grid grid-cols-2 gap-1 sm:grid-cols-5">
         {QUARTERS.map((q) => (
           <button
             key={q}
             type="button"
             aria-pressed={s.quarter === q}
-            onClick={() => onChange({ ...s, quarter: q })}
-            className={`h-9 w-11 rounded-md font-display text-base font-semibold transition active:scale-95 ${s.quarter === q ? "bg-accent text-accent-foreground" : "bg-slot text-ink hover:bg-slot-stripe"}`}
+            onClick={() => onChange(setQuarter(s, q))}
+            className={`h-9 rounded-md ${q === 5 ? "max-sm:col-span-2" : "w-11 sm:w-10"} font-display text-base font-semibold transition active:scale-95 ${s.quarter === q ? "bg-accent text-accent-foreground" : "bg-slot text-ink hover:bg-slot-stripe"}`}
           >
-            <span className="sr-only">Quarter {q}</span>
-            <span aria-hidden>Q{q}</span>
+            <span className="sr-only">{q === 5 ? "Overtime" : `Quarter ${q}`}</span>
+            <span aria-hidden>{q === 5 ? "OT" : `Q${q}`}</span>
           </button>
         ))}
       </div>
       <input
-        aria-label="Time left in the quarter"
+        aria-label={`Time left in ${s.quarter === 5 ? "overtime" : "the quarter"}`}
         value={typing ?? clockText(s)}
         onFocus={(e) => e.target.select()}
         onChange={(e) => {
@@ -210,8 +217,32 @@ function Clock({ value: s, onChange }: Props) {
   );
 }
 
+/** Who has had the ball decides what a score does, so overtime has to know which drive this is. */
+function Drive({ value: s, onChange }: Props) {
+  const us = label(s, s.ball);
+  if (s.moment === "try") return null;
+  if (margin(s) < 0)
+    return <p>{us} has this one drive to answer. If it doesn&apos;t score, the game is over.</p>;
+  return (
+    <Choice
+      label={
+        s.firstDrive
+          ? `${us} has the first possession. The other team gets the ball next.`
+          : "Both teams have had a chance. The next score wins."
+      }
+      value={s.firstDrive ? "first" : "later"}
+      options={[
+        ["first", "First possession"],
+        ["later", "Next score wins"],
+      ]}
+      onChange={(v) => onChange({ ...s, firstDrive: v === "first" })}
+    />
+  );
+}
+
 export function Scoreboard({ value, onChange }: Props) {
   const at = played(value);
+  const [start, end] = span(value);
   return (
     <section aria-label="Scoreboard">
       <div className="grid grid-cols-[1fr_6.25rem_1fr] overflow-hidden rounded-card sm:grid-cols-[1fr_14rem_1fr]">
@@ -221,23 +252,28 @@ export function Scoreboard({ value, onChange }: Props) {
       </div>
       <div className="relative mt-1">
         <div aria-hidden className="absolute inset-0 grid grid-cols-4">
-          {QUARTERS.map((q) => (
+          {(value.quarter === 5 ? [] : [1, 2, 3, 4]).map((q) => (
             <span key={q} className={q > 1 ? "my-2.5 border-l-2 border-slot-border" : ""} />
           ))}
         </div>
         <input
           type="range"
-          aria-label="Game clock"
-          aria-valuetext={`${clockText(value)} left in quarter ${value.quarter}`}
-          min={60}
-          max={3595}
+          aria-label={value.quarter === 5 ? "Overtime clock" : "Game clock"}
+          aria-valuetext={timeText(value)}
+          min={start + (value.quarter === 5 ? 5 : 60)}
+          max={end - 5}
           step={5}
           value={at}
           onChange={(e) => onChange(playedTo(value, Number(e.target.value)))}
-          style={{ "--played": `${(at / 3600) * 100}%` } as React.CSSProperties}
+          style={{ "--played": `${((at - start) / (end - start)) * 100}%` } as React.CSSProperties}
           className="timeline block"
         />
       </div>
+      {value.quarter === 5 && (
+        <div className="mt-2 px-1">
+          <Drive value={value} onChange={onChange} />
+        </div>
+      )}
     </section>
   );
 }

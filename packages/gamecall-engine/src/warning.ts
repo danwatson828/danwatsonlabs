@@ -1,5 +1,6 @@
 /**
- * When not to trust the answer: one-score games in the last 2:15. The model's known
+ * When not to trust the answer: overtime, and one-score games in the last 2:15. In overtime the
+ * ranges missed too often (docs/evals/nfl-overtime-v0.md). Late in a game, the model's known
  * mistakes there are in docs/evals/nfl-win-probability-v0.md ("Known limits"), and what they do to
  * a punt is in docs/evals/nfl-fourth-down-outcomes-v0.md ("A problem in the win probability model").
  */
@@ -22,7 +23,30 @@ export interface Warning {
 
 const GIVES: Record<string, string> = { 4: "a punt", kickoff: "kicking deep" };
 
-export function lateWarning(s: Fourth): Warning | null {
+/**
+ * The rules settle these tries, whatever the model thinks of the drives that follow. Behind by 2, a
+ * kick still loses. Level, any point wins, so the likelier one is right.
+ */
+const settled = (s: Fourth) => s.moment === "try" && (s.scoreDiff === -2 || s.scoreDiff === 0);
+
+function overtimeWarning(s: Fourth): Warning | null {
+  if (settled(s)) return null;
+  const reasons = [
+    "Few games have been played under today's overtime rules, so the model works from how drives end late in the fourth quarter. In simulated games its overtime ranges missed the truth too often.",
+  ];
+  if (s.moment !== "try" && s.possession === 1)
+    reasons.push(
+      "A field goal on the first possession is probably worth less than shown. Teams behind by 1 to 3 points have scored more often than the model expects.",
+    );
+  if (s.moment !== "try" && s.scoreDiff <= -6)
+    reasons.push(
+      "The model is probably too hopeful about a team that needs a touchdown and is already close.",
+    );
+  return { title: "Weak spot: overtime", reasons };
+}
+
+export function warningFor(s: Fourth): Warning | null {
+  if (s.quarter === 5) return overtimeWarning(s);
   if (s.quarter !== 4 || s.secondsLeft > LATE || Math.abs(s.scoreDiff) > ONE_SCORE) return null;
   const reasons = [
     s.scoreDiff < 0

@@ -133,6 +133,8 @@ An early draft started in 2006. That was a convention, not a data limit: the pap
 
 Regular-season overtime is 10 minutes since 2017 and 15 before. A tie counts as half a win. Overtime starts are valued before the toss, averaging both results, with the spread setting team strength.
 
+During overtime, a decision's value depends on whose turn it is. On the first possession the other team will get the ball. On the second, a team that trails must answer now or lose. After that the next score wins. **The app answers regular-season overtime without a clear or close label,** because its ranges [didn't pass the test there](../evals/nfl-overtime-v0.md).
+
 **Tests that must pass before any extra-point answer ships:**
 
 1. Every state reachable from both v1 modules gets a value; a missing state is an error, not a default.

@@ -1,9 +1,9 @@
 /** The TypeScript engine against the Python one, on 400 fourth downs written by export_web.py. */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { gunzip, readFits } from "./fit";
+import { gunzip, readFits, type Fit } from "./fit";
 import { endings, engine, type Fourth, type Roof } from "./fourth";
-import { lateWarning } from "./warning";
+import { warningFor } from "./warning";
 import { winModel } from "./win";
 
 const DATA = new URL("../../../data/nfl/gamecall/", import.meta.url);
@@ -11,7 +11,8 @@ const DATA = new URL("../../../data/nfl/gamecall/", import.meta.url);
 const TOLERANCE = 1e-4;
 
 interface Row {
-  quarter: 1 | 2 | 3 | 4;
+  quarter: 1 | 2 | 3 | 4 | 5;
+  possession?: 1 | 2 | 3;
   seconds_left: number;
   score_diff: number;
   favored_by: number;
@@ -31,6 +32,12 @@ const checks = JSON.parse(readFileSync(new URL("checks.json", DATA), "utf8")) as
   draws: Record<string, Python>;
   tries: [number, number][];
   kickoffs: [number, number][];
+  overtime: {
+    states: (Row & { possession: 1 | 2 | 3 })[];
+    shipped: Python;
+    draws: Record<string, Python>;
+    tries: { state: Row & { possession: 1 | 2 | 3 }; values: [number, number] }[];
+  };
 };
 const load = async (name: string) => {
   const file = readFileSync(new URL(name, DATA));
@@ -38,6 +45,7 @@ const load = async (name: string) => {
 };
 const state = (r: Row): Fourth => ({
   quarter: r.quarter,
+  ...(r.possession ? { possession: r.possession } : {}),
   secondsLeft: r.seconds_left,
   scoreDiff: r.score_diff,
   favoredBy: r.favored_by,
@@ -52,11 +60,11 @@ const state = (r: Row): Fourth => ({
 });
 
 /** The largest gap from Python across every state and number, and which ones are too far apart. */
-function compare(answer: ReturnType<typeof engine>, python: Python) {
+function compare(answer: ReturnType<typeof engine>, python: Python, rows = checks.states) {
   let worst = 0;
   const far: unknown[] = [];
   python.forEach((expected, i) => {
-    const row = checks.states[i]!;
+    const row = rows[i]!;
     const { values: v, success } = answer(state(row));
     const got = [success.go, success.field_goal, v.go, v.field_goal, v.punt].map((x) => x ?? null);
     got.forEach((x, j) => {
@@ -83,6 +91,64 @@ describe("matches the Python engine to 0.01 points", async () => {
   });
 });
 
+describe("matches the Python engine in overtime", async () => {
+  const [shipped] = await load("model.bin.gz");
+  const draws = await load("draws.bin.gz");
+  const { overtime } = checks;
+
+  it("on fourth downs, with the shipped fit and two draws", () => {
+    const fits = Object.entries(overtime.draws).map(([i, python]) => [draws[Number(i)]!, python]);
+    for (const [fit, python] of [[shipped!, overtime.shipped], ...fits] as [Fit, Python][])
+      expect(compare(engine(fit), python, overtime.states).far.slice(0, 5)).toEqual([]);
+  });
+  it("on tries after a touchdown", () => {
+    const answer = engine(shipped!);
+    for (const { state: row, values } of overtime.tries) {
+      const got = answer({ ...state(row), moment: "try" }).values;
+      expect(got.kick_one).toBeCloseTo(values[0], 4);
+      expect(got.go_two).toBeCloseTo(values[1], 4);
+    }
+  });
+});
+
+it("follows overtime's rules", async () => {
+  const [shipped] = await load("model.bin.gz");
+  const answer = engine(shipped!);
+  const down = (possession: 1 | 2 | 3, scoreDiff: number, more: Partial<Fourth> = {}) =>
+    answer({
+      quarter: 5,
+      possession,
+      secondsLeft: 300,
+      scoreDiff,
+      favoredBy: 0,
+      total: 44,
+      yardsToGoal: 5,
+      yardsToGo: 5,
+      roof: "dome",
+      home: 0.5,
+      timeouts: 2,
+      opponentTimeouts: 2,
+      receivesSecondHalf: null,
+      ...more,
+    });
+  // NFL rule 16-1-3: both teams get the ball, and any score wins after that.
+  const [first, answering, later] = [down(1, 0), down(2, -7), down(3, 0)];
+  expect(later.values.field_goal!).toBeGreaterThan(0.96);
+  expect(first.values.field_goal!).toBeLessThan(0.8);
+  // Down 7 on the drive that has to answer, a kick or a punt can only lose (bar a flag or a muff).
+  expect(answering.values.field_goal!).toBeLessThan(0.05);
+  expect(answering.values.punt!).toBeLessThan(0.1);
+  // Trailed by 8 and scored: only the two keeps it alive. Level already: any point wins.
+  const chase = down(2, -2, { moment: "try" }).values;
+  expect(chase.kick_one).toBe(0);
+  expect(chase.go_two!).toBeGreaterThan(0.1);
+  expect(down(2, 0, { moment: "try" }).values.kick_one!).toBeGreaterThan(0.95);
+  // With no time left a tie is half a win.
+  expect(down(2, -1, { moment: "try", secondsLeft: 0 }).values.kick_one!).toBeCloseTo(
+    shipped!.extra_point / 2,
+  );
+});
+
 it("reproduces the known late-game mistake the warning is for", async () => {
   // Down 2, own 35, 4th and 16, 0:48 left: a punt by 0.9 points, where going is surely right.
   const [shipped] = await load("model.bin.gz");
@@ -102,7 +168,7 @@ it("reproduces the known late-game mistake the warning is for", async () => {
   };
   const { values } = engine(shipped!)(f);
   expect((values.punt! - values.go!) * 100).toBeCloseTo(0.9, 0);
-  expect(lateWarning(f)).not.toBeNull();
+  expect(warningFor(f)).not.toBeNull();
 });
 
 it("gives every option endings that add up to 1 and agree with its success rate", async () => {

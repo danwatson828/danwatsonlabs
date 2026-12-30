@@ -6,7 +6,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from nfl import ranges
+from nfl import overtime_ranges, ranges
 from nfl.fourth import engine as fourth
 from nfl.simulate import Games, World, season_tables, true_chance
 from nfl.wp import engine as wp
@@ -148,3 +148,23 @@ def test_counting_what_held():
     low, high = np.full((10, 1), -2.0), np.full((10, 1), 0.5)
     assert ranges.held(low, high, true)["held"] == 0
     assert ranges.widening(main, low, high, true) == pytest.approx(2)
+
+
+def test_the_simulator_starts_overtime_where_it_is_told(world):
+    rng = np.random.default_rng(6)
+    near = _state(quarter=5, seconds_left=400.0, yards_to_goal=8, yards_to_go=8)
+
+    def kick(**change) -> float:
+        return true_chance(world, near | change, 1, 20_000, rng)[0]
+
+    # Any score wins, so a short kick nearly settles it. On the first possession it's answered.
+    assert kick(possession=3) > 0.95
+    assert 0.55 < kick(possession=1) < 0.85
+    # Down 3 the kick ties it. Down 7 it's lost.
+    assert 0.25 < kick(possession=2, score_diff=-3) < 0.5
+    assert kick(possession=2, score_diff=-7) < 0.03
+
+
+def test_the_overtime_report_matches_the_code():
+    found = json.loads(overtime_ranges.OUT.read_text())
+    assert found["margins"] == overtime_ranges.MARGIN

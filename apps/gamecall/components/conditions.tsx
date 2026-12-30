@@ -12,7 +12,7 @@ import {
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
 
-function Choice<T extends string>(p: {
+export function Choice<T extends string>(p: {
   label: string;
   value: T;
   options: [T, string][];

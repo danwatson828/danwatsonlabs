@@ -57,7 +57,8 @@ function verdict(call: Call): string {
 
 /** Why the main tool would say something else, when it would. */
 function whyNot(game: GameFile, p: Play): string {
-  if (p.quarter > 4) return "The main tool doesn't cover overtime, so it can't open this play.";
+  if (p.quarter > 4)
+    return "The main tool uses today's overtime rules, so it can't open past overtime plays.";
   if (game.playoffs) return "The main tool doesn't cover the playoffs, so it can't open this play.";
   return `The main tool uses ${league.season} rules and kicking, and it would give a different answer for this play.`;
 }

@@ -13,14 +13,16 @@ import {
   playedTo,
   problems,
   roofs,
+  setMoment,
   setNeutral,
+  setQuarter,
   situationText,
   toFourth,
   type Situation,
 } from "./situation";
 import { density, jointRanges, marginFor, summarize } from "./summary";
 import { inYear, pregame, yearsOf, type League } from "./teams";
-import { lateWarning } from "./warning";
+import { warningFor } from "./warning";
 import type { Answer, Values } from "./fourth";
 
 const league = JSON.parse(
@@ -62,6 +64,61 @@ describe("impossible situations", () => {
     ["one team", { team: { home: now("KC"), away: now("KC") } }, /itself/],
   ])("refuses: %s", (_, change, why) => {
     expect(problems(at(change)).join(" ")).toMatch(why);
+  });
+  // NFL rule 16: ten minutes, two timeouts, a drive each, then the next score wins.
+  it.each<[string, Partial<Situation>, RegExp | null]>([
+    ["level", {}, null],
+    ["answering a touchdown", { score: { home: 20, away: 27 } }, null],
+    ["the first team's try", { moment: "try", score: { home: 26, away: 20 } }, null],
+    ["an answering try, down 8", { moment: "try", score: { home: 26, away: 28 } }, null],
+    ["a try too far behind", { moment: "try", score: { home: 24, away: 27 } }, /level or behind/],
+    ["ahead", { score: { home: 23, away: 20 } }, /would end overtime/],
+    ["down 10", { score: { home: 20, away: 30 } }, /would end overtime/],
+    ["a first down", { moment: 1 }, /covers fourth downs/],
+    ["11 minutes left", { minutes: 11 }, /10 minutes/],
+    ["the opening kick", { minutes: 10, seconds: 0 }, /kickoff/],
+    ["three timeouts", { timeouts: { home: 3, away: 2 } }, /2 timeouts/],
+  ])("knows overtime: %s", (_, change, why) => {
+    const all = problems({ ...setQuarter(DEFAULT, 5), ...change }).join(" ");
+    if (why) expect(all).toMatch(why);
+    else expect(all).toBe("");
+  });
+  it("turns any board into an overtime that can happen", () => {
+    const boards: Partial<Situation>[] = [
+      { quarter: 1, minutes: 15, seconds: 0, moment: "kickoff", score: { home: 0, away: 0 } },
+      { moment: "try", score: { home: 31, away: 2 } },
+      { moment: 2, score: { home: 13, away: 30 } },
+      { score: { home: 17, away: 20 }, minutes: 2 },
+    ];
+    for (const board of boards) expect(problems(setQuarter(at(board), 5))).toEqual([]);
+    expect(setQuarter(at(boards[3]!), 5).score).toEqual({ home: 17, away: 20 });
+  });
+  it("counts the touchdown when overtime moves on to the try, and takes it back", () => {
+    const level = setQuarter(DEFAULT, 5);
+    const scored = setMoment(level, "try");
+    expect([scored.score.home, problems(scored)]).toEqual([26, []]);
+    expect(setMoment(scored, 4)).toEqual(level);
+    // Down 3, or once the next score wins, a touchdown is the end.
+    const over = { ...level, score: { home: 17, away: 20 } };
+    expect(problems(setMoment(over, "try")).join()).toMatch(/isn't over/);
+    expect(problems(setMoment({ ...level, firstDrive: false }, "try")).join()).toMatch(/no try/);
+  });
+  it("warns all through overtime, except on tries the rules settle", () => {
+    const warned = (c: Partial<Situation>) =>
+      warningFor(toFourth({ ...setQuarter(DEFAULT, 5), ...c }, league)) !== null;
+    expect([warned({}), warned({ firstDrive: false })]).toEqual([true, true]);
+    const tryAt = (home: number) => warned({ moment: "try", score: { home, away: 28 } });
+    expect([34, 27, 28, 26].map(tryAt)).toEqual([true, true, false, false]);
+  });
+  it("knows which possession overtime is on", () => {
+    const now = (c: Partial<Situation>) =>
+      toFourth({ ...setQuarter(DEFAULT, 5), ...c }, league).possession;
+    expect(now({})).toBe(1);
+    expect(now({ firstDrive: false })).toBe(3);
+    expect(now({ firstDrive: false, score: { home: 20, away: 23 } })).toBe(2);
+    expect(now({ moment: "try", score: { home: 26, away: 20 } })).toBe(1);
+    expect(now({ moment: "try", score: { home: 26, away: 28 } })).toBe(2);
+    expect(toFourth(DEFAULT, league)).not.toHaveProperty("possession");
   });
   it("allows fourth and long backed up to the goal line", () => {
     expect(problems(at({ yardsToGoal: 99, yardsToGo: 10 }))).toEqual([]);
@@ -231,7 +288,7 @@ describe("the answer", () => {
 describe("the late-game warning (docs/evals/nfl-win-probability-v0.md, Known limits)", () => {
   const by = (margin: number) => ({ home: 20 + margin, away: 20 });
   const late = (change: Partial<Situation>) =>
-    lateWarning(
+    warningFor(
       toFourth(at({ quarter: 4, minutes: 0, seconds: 48, score: by(-2), ...change }), league),
     );
   it("covers down 2, own 35, 4th and 16, 0:48 left", () => {

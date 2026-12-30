@@ -4,7 +4,7 @@
  *   /call?away=BUF-2026-20-3&home=KC-2026-20-3&ball=home&down=4&togo=2&spot=42&q=4&clock=8-30
  *        &half=home&site=home&roof=outdoors&line=usual&v=1_ab12cd_2.5_46
  *
- * A team is its code, season, score and timeouts. The answer itself is never in the link: anyone
+ * Overtime is q=ot, with drive=first or drive=later. A team is its code, season, score and timeouts. The answer itself is never in the link: anyone
  * could edit it, so it's always worked out again (docs/adr/020).
  */
 import {
@@ -39,7 +39,8 @@ export function toLink(s: Situation): string {
     down: s.moment,
     togo: s.yardsToGo,
     spot: s.yardsToGoal,
-    q: s.quarter,
+    q: s.quarter === 5 ? "ot" : s.quarter,
+    ...(s.quarter === 5 ? { drive: s.firstDrive ? "first" : "later" } : {}),
     clock: `${s.minutes}-${s.seconds}`,
     half: s.secondHalfKick,
     site: s.neutral ? "neutral" : "home",
@@ -102,13 +103,15 @@ export function readLink(query: URLSearchParams): Opened {
   const spread = /^-?\d{1,2}(\.\d{1,2})?$/.test(get("line")) ? Number(get("line")) : NaN;
   if (rest.length || (!usual && !(Math.abs(spread) <= 30))) ok = false;
 
+  const overtime = get("q") === "ot";
   const situation: Situation = {
     moment: oneOf<Moment>("down", [1, 2, 3, 4, "try", "kickoff"]),
     team: { home: home.team, away: away.team },
     score: { home: home.score, away: away.score },
     timeouts: { home: home.timeouts, away: away.timeouts },
     ball: oneOf<Side>("ball", ["home", "away"]),
-    quarter: oneOf("q", [1, 2, 3, 4] as const),
+    quarter: overtime ? 5 : oneOf("q", [1, 2, 3, 4] as const),
+    firstDrive: !overtime || oneOf("drive", ["first", "later"]) === "first",
     minutes: number(minutes, 0, 15),
     seconds: number(seconds, 0, 59),
     yardsToGoal: number(get("spot"), 1, 99),

@@ -1,6 +1,6 @@
 # PRD: Fourth Down, an NFL decision tool
 
-**Status:** Steps 1 to 9e built ([build order](#build-order)). Public. Next: the late-game fix and overtime · **Owner:** Dan Watson · **App:** `apps/gamecall` (built as Gamecall) → fourthdown.danwatsonlabs.com
+**Status:** Steps 1 to 12 built ([build order](#build-order)). Public. Next: the 2026 test · **Owner:** Dan Watson · **App:** `apps/gamecall` (built as Gamecall) → fourthdown.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
@@ -25,7 +25,9 @@ Fourth-down numbers are everywhere on Sundays, and most arrive as one confident 
 
 **The inputs.** Score, quarter and time, timeouts for each team, down, distance, field position, who gets the second-half kickoff, home or away, roof, season rules, and the strength of the team and its opponent (entered as a point spread, with plain labels such as "slight favorite"). Every input has a sensible default, so a reader can change two things and get an answer. Impossible states are refused with the reason.
 
-In v1 every game uses the current season's rules (assumption 18), so season rules aren't an input. Overtime isn't covered yet: the browser engine has no overtime plays, and the ranges haven't been tested there.
+In v1 every game uses the current season's rules (assumption 18), so season rules aren't an input.
+
+**Overtime** covers fourth downs and the choice after a touchdown, under regular-season rules. It has its own ten-minute clock and two timeouts, and asks one more thing when the score is level: is this the first possession, or does the next score win? Its answers carry a warning and no clear or close label, because [the ranges didn't pass their test](../evals/nfl-overtime-v0.md). Not covered: playoff overtime, earlier downs, kickoffs, and past overtime plays, which had other rules. Similar situations are hidden for the same reason.
 
 **The answer, takeaway first.** One sentence on top: "Go for it. It's worth about 3 points of win probability over a field goal." Then one row per available decision:
 
@@ -105,7 +107,7 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 
 ## v1 scope
 
-- Fourth down and extra point versus two, in regulation and overtime. _Overtime is still to do._
+- Fourth down and extra point versus two, in regulation and overtime. _In overtime: regular season only, and without a clear or close label._
 - The decision tool with ranges, the clear or close label and the flip view.
 - Similar situations, rankings with trends, share links, the model-quality page and the dataset.
 - Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
@@ -183,7 +185,7 @@ One session per step. A working slice ships as soon as the first outcome models 
 | 5    | Full engine                | Module contract, extra point versus two, 200 resamples, tested ranges, clear and close, flip view                                                                                                                                       |
 | 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                                                                |
 | 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                                                          |
-| 8    | Full decision tool         | **Built, for regulation.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)).                                                                                                      |
+| 8    | Full decision tool         | **Built.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)).                                                                                                                      |
 | 9    | Rankings                   | **Built with step 7.** Coach list and coach pages                                                                                                                                                                                       |
 | 9a   | Teams and the league       | **Built.** Team grades by season since 1999, and how the league's decisions changed. [Results](../evals/nfl-trends-v0.md)                                                                                                               |
 | 9b   | Past games                 | **Built.** Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded. [Storage](../adr/019-gamecall-past-games-as-files.md), [checks](../evals/nfl-past-games-v0.md) |
@@ -193,12 +195,12 @@ One session per step. A working slice ships as soon as the first outcome models 
 
 **Next, in this order** (set 2026-12-30)
 
-| Step | Session       | Done when                                                                                          |
-| ---- | ------------- | -------------------------------------------------------------------------------------------------- |
-| 10   | Late-game fix | The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games |
-| 11   | Overtime      | The tool answers in overtime, with ranges tested there                                             |
-| 12   | Public launch | **Built.** Open dataset, case study, listed on danwatsonlabs.com, search engines allowed           |
-| 13   | 2026 test     | When the season ends: unseal it, score the model once and publish the result                       |
+| Step | Session       | Done when                                                                                                                                                     |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10   | Late-game fix | **Built.** The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games                                                 |
+| 11   | Overtime      | **Built.** The tool answers in overtime. The ranges were tested there and [missed too often](../evals/nfl-overtime-v0.md), so it shows a warning and no label |
+| 12   | Public launch | **Built.** Open dataset, case study, listed on danwatsonlabs.com, search engines allowed                                                                      |
+| 13   | 2026 test     | When the season ends: unseal it, score the model once and publish the result                                                                                  |
 
 **Skipped for now,** by Dan's decision on 2026-12-30: the quiz, penalties and kickoffs. The kickoff answer already in the tool stays.
 

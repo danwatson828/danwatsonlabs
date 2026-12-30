@@ -270,7 +270,7 @@ export function Field({
   return (
     <section aria-label="Field">
       <div role="group" aria-label="What's next" className="flex rounded-lg bg-slot p-1">
-        {MOMENTS.map(([moment, text]) => (
+        {MOMENTS.filter(([m]) => s.quarter < 5 || m === 4 || m === "try").map(([moment, text]) => (
           <button
             key={moment}
             type="button"

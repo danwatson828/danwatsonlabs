@@ -1,5 +1,5 @@
 /**
- * The chance of winning when regulation ends level, before the coin toss. A port of
+ * The chance of winning in overtime, solved drive by drive. A port of
  * pipelines/nfl/wp/overtime.py for one set of rules: today's regular season, where both teams get
  * the ball, any score wins after that, and ten minutes without a winner is a tie (half a win).
  */
@@ -13,7 +13,10 @@ const SPOTS = Array.from({ length: 10 }, (_, i) => 5 + 10 * i);
 const RAMPS = [15, 25, 35, 45, 60, 75, 90];
 const [TD, FG, , NONE] = [0, 1, 2, 3] as const;
 const [NORMAL, ANY_SCORE, NEEDS_TD] = [0, 1, 2] as const;
-const DEFICITS = [3, 6, 7, 8] as const;
+/** What a team can trail by on the drive that has to answer. */
+export const DEFICITS: readonly number[] = [3, 6, 7, 8];
+/** How long a regular-season overtime is. */
+export const OVERTIME = (ROWS - 1) * STEP;
 const TIMES = Array.from({ length: ROWS }, (_, i) => i);
 
 function read(table: Table, seconds: number, spot: number): number {
@@ -26,7 +29,40 @@ function read(table: Table, seconds: number, spot: number): number {
   return row(table[i0]!) * (1 - (i - i0)) + row(table[Math.min(i0 + 1, ROWS - 1)]!) * (i - i0);
 }
 
-export function overtimeStart(fit: Fit, favored: number, season: number): number {
+/** By time left, for receiving a kickoff. */
+function readTime(values: readonly number[], seconds: number): number {
+  const i = clamp(seconds / STEP, 0, ROWS - 1);
+  const i0 = Math.floor(i);
+  return values[i0]! * (1 - (i - i0)) + values[Math.min(i0 + 1, ROWS - 1)]! * (i - i0);
+}
+
+/** 0 is the team that's favored by `favored`, and 1 is the other one. */
+export type Who = 0 | 1;
+export interface Overtime {
+  /** Before the coin toss, for team 0. */
+  start: number;
+  /** A first down. `number` counts possessions from 1. `deficit` is 0 when level. */
+  possession(who: Who, number: number, deficit: number, seconds: number, spot: number): number;
+  /** About to receive a kickoff. */
+  receiving(who: Who, number: number, deficit: number, seconds: number): number;
+}
+
+/** Solving takes longer than reading, and most questions in a row are about the same matchup. */
+const solved = new WeakMap<Fit, Map<number, Overtime>>();
+const KEPT = 40;
+
+export function overtime(fit: Fit, favored: number, season: number): Overtime {
+  let known = solved.get(fit);
+  if (!known) solved.set(fit, (known = new Map()));
+  let found = known.get(favored);
+  if (!found) {
+    if (known.size >= KEPT) known.clear();
+    known.set(favored, (found = solve(fit, favored, season)));
+  }
+  return found;
+}
+
+function solve(fit: Fit, favored: number, season: number): Overtime {
   const d = fit.drives;
   const year = Math.min(season, d.last_season);
   const spreads = [favored, -favored];
@@ -100,9 +136,9 @@ export function overtimeStart(fit: Fit, favored: number, season: number): number
 
   // The one drive to answer. A touchdown is followed by whichever try is worth more.
   const { extra_point: made, two_point: two } = fit;
-  const behindKick = new Map(
+  const answering = new Map(
     DEFICITS.map((deficit) => [
-      deficit as number,
+      deficit,
       sides.map((me) => {
         const tied = levelKick[1 - me]!.map((v) => 1 - v);
         const worth = (margin: number, t: number) => (margin === 0 ? tied[t]! : margin > 0 ? 1 : 0);
@@ -122,14 +158,14 @@ export function overtimeStart(fit: Fit, favored: number, season: number): number
           const c = chances[NEEDS_TD]![me]![t]![j]!;
           return (c[TD]! / (1 - c[FG]!)) * later(touchdown, TD, t, j);
         });
-        return receive(value, null, (t) => touchdown[t]!);
+        return { drive: value, kick: receive(value, null, (t) => touchdown[t]!) };
       }),
     ]),
   );
 
-  // The first possession, from a kickoff with the full ten minutes left.
-  const firstKick = sides.map((me) => {
-    const answer = (k: number) => behindKick.get(k)![1 - me]!.map((v) => 1 - v);
+  // The first possession.
+  const first = sides.map((me) => {
+    const answer = (k: number) => answering.get(k)![1 - me]!.kick.map((v) => 1 - v);
     const [six, seven, three] = [answer(6), answer(7), answer(3)];
     const scored = TIMES.map((t) => made * seven[t]! + (1 - made) * six[t]!);
     const theirs = SPOTS.map((_, o) => TIMES.map((t) => 1 - level[1 - me]![t]![o]!));
@@ -139,7 +175,22 @@ export function overtimeStart(fit: Fit, favored: number, season: number): number
       const back = theirs.reduce((a, v, o) => a + d.next_spots[j]![o]! * later(v, NONE, t, j), 0);
       return c[TD]! * later(scored, TD, t, j) + c[FG]! * later(three, FG, t, j) + c[NONE]! * back;
     });
-    return receive(value, level[1 - me]!, (t) => scored[t]!)[ROWS - 1]!;
+    return { drive: value, kick: receive(value, level[1 - me]!, (t) => scored[t]!) };
   });
-  return (firstKick[0]! + 1 - firstKick[1]!) / 2;
+  const [mine, theirs] = first.map((f) => f.kick[ROWS - 1]!) as [number, number];
+  const answer = (who: Who, deficit: number) => answering.get(deficit)![who]!;
+  return {
+    start: (mine + 1 - theirs) / 2,
+    possession: (who, number, deficit, seconds, spot) =>
+      read(
+        deficit ? answer(who, deficit).drive : number === 1 ? first[who]!.drive : level[who]!,
+        seconds,
+        spot,
+      ),
+    receiving: (who, number, deficit, seconds) =>
+      readTime(
+        deficit ? answer(who, deficit).kick : number === 1 ? first[who]!.kick : levelKick[who]!,
+        seconds,
+      ),
+  };
 }

@@ -107,7 +107,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | Command                            | What it does                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
 | `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
-| `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries and 120 kickoffs for the app's engine to match |
+| `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries, 120 kickoffs and 200 overtime decisions for the app's engine to match |
 | `uv run python -m nfl.similar` | Packs past decisions through 2025 for the app's "Similar situations", from the committed table alone |
 
 `ranges.py` tests those ranges on seasons played by `simulate.py`, where the true odds are known, and sets the margin the app adds to them. [Results](../../docs/evals/nfl-range-coverage-v0.md). Raw results stay in the git-ignored raw folder, so a run can stop and pick up again.
@@ -119,6 +119,8 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | `uv run python -m nfl.ranges margins`| The margins, from half the situations                                       |
 | `uv run python -m nfl.ranges report` | Checks them on the other half and writes the numbers the eval note uses     |
 | `uv run python -m nfl.agree`         | Our clear calls against nfl4th's picks, about 25 minutes. Needs its files   |
+
+`overtime_ranges.py` runs the same test in overtime, which didn't pass, so the app shows no label there. [Results](../../docs/evals/nfl-overtime-v0.md). `truth` takes about 3 minutes and `run 12` about 16.
 
 `checks.py` asks whether the engine holds up as a whole on real games before 2024: whether teams won as often as their choice's value said, whether a better situation ever looks worse, and how many calls are clear. [Results](../../docs/evals/nfl-whole-engine-v0.md).
 
