@@ -92,7 +92,7 @@ function Options({ game, play, call }: { game: GameFile; play: Play; call: Call 
       <p>{verdict(call)}</p>
       {opens ? (
         <Link
-          href={`/?play=${game.id}.${play.index}`}
+          href={`/call?play=${game.id}.${play.index}`}
           prefetch={false}
           className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4"
         >

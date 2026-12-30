@@ -1,6 +1,6 @@
 # PRD: Gamecall, an NFL decision tool
 
-**Status:** Steps 1 to 4, 7 and 9b built, with the coach pages from step 9. Not live yet · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Status:** Steps 1 to 4, 7, 8 and 9b built, with the coach pages from step 9. Live as an unlisted, no-index preview · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
@@ -24,6 +24,8 @@ Fourth-down numbers are everywhere on Sundays, and most arrive as one confident 
 ### 1. The decision tool
 
 **The inputs.** Score, quarter and time, timeouts for each team, down, distance, field position, who gets the second-half kickoff, home or away, roof, season rules, and the strength of the team and its opponent (entered as a point spread, with plain labels such as "slight favorite"). Every input has a sensible default, so a reader can change two things and get an answer. Impossible states are refused with the reason.
+
+In v1 every game uses the current season's rules (assumption 18), so season rules aren't an input. Overtime isn't covered yet: the browser engine has no overtime plays, and the ranges haven't been tested there.
 
 **The answer, takeaway first.** One sentence on top: "Go for it. It's worth about 3 points of win probability over a field goal." Then one row per available decision:
 
@@ -65,6 +67,8 @@ A quiz of ten real situations with team, date and result hidden. Pick an option,
 
 A link holds the full game state and the model version, so a friend sees the same situation. If the model has changed since, the page shows the current answer and says so. The preview card shows the situation, the answer and its clear or close label.
 
+**Built.** The answer is never in the link, since anyone could edit it. The server works it out again for the card, with the same engine the page uses ([ADR-020](../adr/020-gamecall-share-links-and-cards.md)). A damaged link opens a fresh board and says so. Past games and coach pages have cards too.
+
 ### 6. "How good is this model?"
 
 A public page: calibration charts, error scores against nflfastR, agreement with `nfl4th`, how often our ranges held up, and what we tested and dropped. An **open decisions dataset** is linked from it.
@@ -91,7 +95,7 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 
 ## v1 scope
 
-- Fourth down and extra point versus two, in regulation and overtime.
+- Fourth down and extra point versus two, in regulation and overtime. _Overtime is still to do._
 - The decision tool with ranges, the clear or close label and the flip view.
 - Similar situations, rankings with trends, the quiz, share links, the model-quality page and the dataset.
 - Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
@@ -167,7 +171,7 @@ One session per step. A working slice ships as soon as the first outcome models 
 | 5    | Full engine                | Module contract, extra point versus two, 200 resamples, tested ranges, clear and close, flip view                                                                                                                                       |
 | 6    | Evaluation                 | Test-season scores, nflfastR comparison, `nfl4th` agreement, team-strength and in-game tests, written up in `docs/evals`                                                                                                                |
 | 7    | Coach grading              | **Built.** Three scores, shrinkage, rank ranges and the year-to-year test, 1999 on. [Results](../evals/nfl-coach-grades-v0.md)                                                                                                          |
-| 8    | Full decision tool         | Both v1 decisions, share links and preview cards, designed from what step 4 taught us                                                                                                                                                   |
+| 8    | Full decision tool         | **Built, for regulation.** Both v1 decisions, share links and preview cards ([how](../adr/020-gamecall-share-links-and-cards.md)). Overtime is still to do                                                                              |
 | 9    | Rankings and similar plays | Coach list and coach pages **built with step 7**. Still to do: evidence view                                                                                                                                                            |
 | 9b   | Past games                 | **Built.** Added 2026-12-29: any game since 1999, play by play, with each side's chance of winning and every fourth down and try graded. [Storage](../adr/019-gamecall-past-games-as-files.md), [checks](../evals/nfl-past-games-v0.md) |
 | 10   | Quiz                       | Ten-question rounds, comparison with real coaches                                                                                                                                                                                       |

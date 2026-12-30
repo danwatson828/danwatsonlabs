@@ -5,11 +5,12 @@ import { Trend } from "@/components/coaches/trend";
 import { board } from "@/lib/coach-files";
 import { share, wins } from "@/lib/coach-text";
 import type { Career } from "@/lib/coaches";
+import { preview } from "@/lib/preview";
 
-export const metadata: Metadata = {
-  title: "Coaches · Gamecall (preview)",
-  description: "NFL head coaches since 1999, graded on fourth downs and on going for two.",
-};
+export const metadata: Metadata = preview(
+  "Coaches",
+  "NFL head coaches since 1999, graded on fourth downs and on going for two.",
+);
 
 function Lucky({ title, list }: { title: string; list: Career[] }) {
   return (

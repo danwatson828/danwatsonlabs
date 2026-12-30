@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  lateWarning,
+  conclude,
   line,
-  marginFor,
-  summarize,
   toFourth,
   type BreakEven,
   type Flip,
@@ -70,8 +68,7 @@ export function useAnswer(situation: Situation | null) {
       const q = open.current;
       if (!q?.main) return;
       const state = toFourth(q.situation, league);
-      const warning = lateWarning(state);
-      const summary = summarize(q.main.answer, draws, marginFor(state), warning !== null);
+      const { summary, warning } = conclude(state, q.main.answer, draws);
       const { situation } = q;
       const { next, breakEven } = q.main;
       setShown((last) => ({

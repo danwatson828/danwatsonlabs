@@ -48,6 +48,17 @@ describe("impossible situations", () => {
     ["opening snap, second half", { quarter: 3, minutes: 15, seconds: 0 }, /kickoff/],
     ["timeouts", { timeouts: { home: 4, away: 3 } }, /timeouts/],
     ["one point", { score: { home: 1, away: 7 } }, /KC can't have 1 point/],
+    [
+      "points before the opening kickoff",
+      { quarter: 1, minutes: 15, seconds: 0, moment: 1 },
+      /nobody/,
+    ],
+    [
+      "a kickoff nobody scored for",
+      { moment: "kickoff", score: { home: 0, away: 0 } },
+      /follows a score/,
+    ],
+    ["a try from 1 point", { moment: "try", score: { home: 7, away: 0 } }, /can't have 7/],
     ["one team", { team: { home: now("KC"), away: now("KC") } }, /itself/],
   ])("refuses: %s", (_, change, why) => {
     expect(problems(at(change)).join(" ")).toMatch(why);

@@ -1,6 +1,15 @@
 {
   "extends": ["//"],
   "tasks": {
-    "build": { "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/data/nfl/gamecall/**"] }
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/data/nfl/gamecall/**"]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/data/nfl/gamecall/**",
+        "$TURBO_ROOT$/packages/ui/src/styles/theme-gamecall.css"
+      ]
+    }
   }
 }

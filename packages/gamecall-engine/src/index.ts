@@ -19,6 +19,8 @@ export {
 export * from "./situation";
 export * from "./teams";
 export {
+  ANSWERS,
+  conclude,
   density,
   jointRanges,
   marginFor,

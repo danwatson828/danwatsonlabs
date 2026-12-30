@@ -3,15 +3,17 @@ import Link from "next/link";
 import { Decisions } from "@/components/coaches/decisions";
 import { RangeBar } from "@/components/coaches/range-bar";
 import { Trend } from "@/components/coaches/trend";
-import { board, coach, coachIds } from "@/lib/coach-files";
-import { between, luckNote, record, share, signed, span, takeaway, wins } from "@/lib/coach-text";
+import { board, coach, coachIds, summary } from "@/lib/coach-files";
+import { between, luckNote, record, share, signed, span, wins } from "@/lib/coach-text";
+import { preview } from "@/lib/preview";
 
 type Props = { params: Promise<{ id: string }> };
 
 export const dynamicParams = false;
 export const generateStaticParams = () => coachIds().map((id) => ({ id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `${coach((await params).id).coach} · Gamecall (preview)` };
+  const c = coach((await params).id);
+  return preview(c.coach, summary(c), `coach=${c.id}`);
 }
 
 const PLAYS = [
@@ -68,9 +70,7 @@ export default async function Page({ params }: Props) {
       <p className="mt-1 text-muted-foreground">
         {listed.teams.join(", ")} · {span(listed.years)} · {record(g)}
       </p>
-      <p className="mt-4 text-lg text-pretty text-ink">
-        {takeaway(c.coach, g, { on: all.ranks, from: all.ranked_from, of: judged.length })}
-      </p>
+      <p className="mt-4 text-lg text-pretty text-ink">{summary(c)}</p>
 
       <div className="mt-8 space-y-10">
         <Part id="decisions" title="Decisions">
