@@ -41,7 +41,13 @@ const seasons = (list: Season[]): Row[] =>
     about: `${s.season} ${s.team}`,
   })); // prettier-ignore
 const teams = (list: TeamGrade[]): Row[] =>
-  list.map((t) => ({ ...t, key: t.team, name: t.team, about: "All coaches since 1999" }));
+  list.map((t) => ({
+    ...t,
+    key: t.team,
+    href: `/teams/${t.team}`,
+    name: t.team,
+    about: "All coaches since 1999",
+  }));
 
 function Value({ row, sort, max }: { row: Row; sort: Sort; max: number }) {
   if (sort === "score")
@@ -172,7 +178,7 @@ export function Board({ data }: { data: Data }) {
       <table className="mt-4 w-full table-fixed text-left tabular-nums">
         <thead className="border-b align-bottom text-sm text-muted-foreground">
           <tr>
-            {data.ranks && view !== "teams" && (
+            {data.ranks && (
               <th scope="col" className="w-14 py-2 font-medium md:w-24">
                 <span className="sr-only">Rank</span>
                 <span className="hidden md:inline" aria-hidden>
@@ -217,7 +223,7 @@ export function Board({ data }: { data: Data }) {
         <tbody>
           {rows.slice(0, shown).map((r) => (
             <tr key={r.key} className="border-b align-top">
-              {data.ranks && view !== "teams" && (
+              {data.ranks && (
                 <td className="py-3 font-display text-lg text-muted-foreground">
                   {r.rank === null ? (
                     "–"

@@ -6,7 +6,7 @@ import { Logo } from "./logo";
 
 const PAGES = [
   { href: "/", name: "Make the call" },
-  { href: "/coaches", name: "Coaches" },
+  { href: "/coaches", name: "Coaches", also: ["/teams", "/league"] },
   { href: "/games", name: "Past games" },
 ];
 
@@ -28,8 +28,9 @@ export function Header() {
         {path === "/" && <h1 className="text-pretty">Explore the best call for any situation</h1>}
       </div>
       <nav aria-label="Pages" className="-ml-3 flex items-center gap-1 md:ml-0">
-        {PAGES.map(({ href, name }) => {
-          const here = href === "/" ? path === "/" : path.startsWith(href);
+        {PAGES.map(({ href, name, also = [] }) => {
+          const here =
+            href === "/" ? path === "/" : [href, ...also].some((x) => path.startsWith(x));
           return (
             <Link
               key={href}
