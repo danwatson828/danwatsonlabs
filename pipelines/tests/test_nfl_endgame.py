@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from nfl.endgame import FIELD, GAINS, LEADS, NEAR, Plays, Solver, at, settled, theirs
+from nfl.endgame import FIELD, GAINS, LEADS, NEAR, Plays, Solver, at, mixed, settled, theirs
 from nfl.wp.kickoff import Spread
 
 
@@ -75,3 +75,17 @@ def test_the_other_side_sees_the_mirror_image():
 def test_leads_past_the_edge_are_settled():
     value = np.full(2 * LEADS + 1, 0.5)
     assert at(value, 3)[-1] == 1 and at(value, -3)[0] == 0 and at(value, 3)[0] == 0.5
+
+
+def test_the_mix_is_used_only_late_in_one_score_games_still_in_doubt():
+    def used(**change):
+        s = {"first_half": 0, "half_seconds": 60, "score_diff": -3, "yards_to_goal": 40,
+             "timeouts": 1, "opponent_timeouts": 1} | change  # fmt: skip
+        return bool(mixed({k: np.array([float(v)]) for k, v in s.items()})[0])
+
+    assert used() and used(half_seconds=120) and used(score_diff=-8)
+    assert not used(half_seconds=121) and not used(half_seconds=0)
+    assert not used(first_half=1) and not used(score_diff=-9)
+    # Up 3 with 60 seconds left, kneeling wins unless the other team can stop the clock enough.
+    assert not used(score_diff=3)
+    assert used(score_diff=3, opponent_timeouts=3)

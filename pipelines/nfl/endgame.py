@@ -12,7 +12,7 @@ before it was scored: docs/evals/nfl-endgame-v0.md
 """
 
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 import numpy as np
 import polars as pl
@@ -22,8 +22,8 @@ from scipy.special import expit, logit
 from nfl.fourth.data import KICK_YARDS
 from nfl.fourth.field_goal import KICK_SPOT, LONGEST, FieldGoal
 from nfl.wp.data import check_unsealed
-from nfl.wp.engine import TryRates
-from nfl.wp.first_down import PUNT, PUNT_NET, PUNT_TOUCHBACK
+from nfl.wp.engine import Engine, TryRates
+from nfl.wp.first_down import PUNT, PUNT_NET, PUNT_TOUCHBACK, can_kneel_out
 from nfl.wp.kickoff import KICKING_TD, RECOVERED, RETURN_TD, Kickoffs, Spread
 
 SECONDS = 120  # past the two-minute warning, so nothing stops the clock for free
@@ -45,6 +45,7 @@ WAIT, SPIKE = 37, 11
 NEAR = (5, 10, 20, 50, FIELD)  # plays gain different amounts near the goal line
 LAST_PLAY = 8  # with this long left, a team far out can only heave it
 HEAVE_FROM = 40  # and from here it may choose to
+ONE_SCORE = 8  # the mix is used, and was tested, this close
 GAINS = (-10, -7, -5, -3, -2, -1, *range(21), 23, 27, 32, 40, 50, 75)
 PRIOR = 30  # plays from the wider group that steady a thin one
 
@@ -438,3 +439,31 @@ class Adjusted:
     def predict(self, f: dict[str, np.ndarray]) -> np.ndarray:
         a, b, c = self.weights
         return expit(a + b * self._raw(self.model, f) + c * f["favored_by"] / 10)
+
+
+@dataclass
+class Mixed(Engine):
+    """The win engine, with its late first downs mixed evenly with the endgame's, in log odds."""
+
+    ending: Adjusted | None = None
+
+    @classmethod
+    def of(cls, win: Engine, ending: Adjusted) -> "Mixed":
+        return cls(**{f.name: getattr(win, f.name) for f in fields(Engine)}, ending=ending)
+
+    def _first_down(self, s: dict[str, np.ndarray]) -> np.ndarray:
+        out = super()._first_down(s)
+        here = mixed(s)
+        if here.any():
+            f = {k: v[here] for k, v in s.items()}
+            now = logit(np.clip(out[here], 0.001, 0.999))
+            new = logit(np.clip(self.ending.predict(f), 0.001, 0.999))
+            out[here] = expit((now + new) / 2)
+        return out
+
+
+def mixed(s: dict[str, np.ndarray]) -> np.ndarray:
+    """Where the mix is used: late, one score, and not settled by kneeling."""
+    left = s["half_seconds"]
+    late = (s["first_half"] == 0) & (left > 0) & (left <= SECONDS)
+    return late & (np.abs(s["score_diff"]) <= ONE_SCORE) & ~can_kneel_out(s)
