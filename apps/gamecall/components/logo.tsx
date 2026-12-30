@@ -1,18 +1,15 @@
-import { Football } from "./football";
-
 const CSS = (name: string) => `var(--${name})`;
 
-/** A football crossing the first-down line. `size` and `color` are for pictures, which have no CSS. */
+/** A 4 whose crossbar drives forward. `size` and `color` are for pictures, which have no CSS. */
 export function Logo({ size, color = CSS }: { size?: number; color?: (token: string) => string }) {
   return (
     <svg aria-hidden viewBox="0 0 64 64" width={size} height={size} className="size-10 shrink-0">
-      <rect width={64} height={64} rx={14} fill={color("turf")} />
-      <path d="M12 0V64M52 0V64" stroke={color("chalk")} strokeOpacity={0.45} strokeWidth={2.5} />
-      <path d="M36 0V64" stroke={color("accent")} strokeWidth={6} />
-      <g transform="translate(32 32) rotate(-28) scale(0.88)">
-        {/* Called, not nested: the card renderer allows only plain elements in an svg. */}
-        {Football({ color })}
-      </g>
+      <rect width={64} height={64} rx={14} fill={color("accent")} />
+      {/* Same shape as app/icon.svg. The second loop runs the other way, so it cuts the hole. */}
+      <path
+        d="M31 9H38V33H44V26L57 37L44 48V41H38V55H30V41H8V34ZM30 21L19 33H30Z"
+        fill={color("accent-text")}
+      />
     </svg>
   );
 }

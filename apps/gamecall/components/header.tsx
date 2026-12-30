@@ -22,7 +22,7 @@ export function Header() {
         <a href="/" className="flex w-fit items-center gap-2.5 rounded-md text-ink">
           <Logo />
           <span className="font-display text-3xl leading-none font-bold tracking-wide">
-            Gamecall
+            Fourth Down
           </span>
         </a>
         {path === "/" && <h1 className="text-pretty">Explore the best call for any situation</h1>}
