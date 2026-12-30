@@ -4,9 +4,9 @@ Team grades by season and league trends on fourth downs and tries, 1999 to 2025.
 
 ## Answer
 
-- **Team scores repeat, a little,** so ranks are shown, always as a range. One season to the next: 0.28 (90% range 0.20 to 0.34).
-- **Nine of 32 teams stand apart over 27 years.** Above average: JAX, NO, PHI, GB and CLE. Below: SEA, LAC, KC and NYG. The rest can't be told apart from average.
-- **One season tells you little.** Only 29 of 861 team seasons are clearly above or below.
+- **Team scores repeat, a little,** so ranks are shown, always as a range. One season to the next: 0.27 (90% range 0.19 to 0.34).
+- **Seven of 32 teams stand apart over 27 years.** Above average: JAX, NO, PHI and GB. Below: SEA, LAC and NYG. The rest can't be told apart from average.
+- **One season tells you little.** Only 23 of 861 team seasons are clearly above or below.
 - **The league got much better.** When the model clearly said go, teams went 21% of the time in 1999 (19 to 23) and 58% in 2025 (55 to 61). Points given up per team per game fell from 5.1 to 2.5.
 
 ## Does a team's score repeat?
@@ -15,10 +15,10 @@ The rule is the coaches' one, unchanged: the 90% range of the correlation betwee
 
 | Pairs of seasons | Pairs | Correlation (range) | Repeats |
 | ---------------- | ----: | ------------------- | ------- |
-| All              |   829 | 0.28 (0.20 to 0.34) | Yes     |
-| Same coach both  |   637 | 0.31 (0.23 to 0.37) | Yes     |
-| A new coach      |   192 | 0.14 (0.02 to 0.26) | Barely  |
-| Luck, all        |   829 | 0.08 (0.02 to 0.14) | Barely  |
+| All              |   829 | 0.27 (0.19 to 0.34) | Yes     |
+| Same coach both  |   637 | 0.31 (0.22 to 0.38) | Yes     |
+| A new coach      |   192 | 0.12 (0.02 to 0.22) | Barely  |
+| Luck, all        |   829 | 0.09 (0.02 to 0.14) | Barely  |
 
 - It's weaker when the coach changes, so most of it seems to go with the coach. The two ranges overlap, so that isn't settled.
 - Tested on fourth downs, 50 or more a season. Tries add almost nothing to any score, and their unshrunk part isn't in the committed files.
@@ -26,7 +26,7 @@ The rule is the coaches' one, unchanged: the 90% range of the correlation betwee
 ## How a team's season is worked out
 
 - **It's its coaches' seasons added up.** 818 of 861 had one coach, so the numbers are the same as on the coach's page. For the other 43, each part's shrinking is undone, the parts are added, and the sum is shrunk again by the same rule.
-- **Check:** adding seasons up this way gives back the published careers and team records to within 0.08 points, with ranges of the same typical width.
+- **Check:** adding seasons up this way gives back the published careers and team records to within 0.07 points, with ranges of the same typical width.
 - **Calls with no verdict are left out of team scores** ([why](nfl-coach-grades-v0.md#calls-with-no-verdict-dont-count)). The league trend below still counts every call.
 - **Totals match the coach files exactly:** decisions, clear calls and going for it, for every team and every season. The script stops if they don't.
 
