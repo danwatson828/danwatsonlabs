@@ -25,11 +25,6 @@ const nextConfig: NextConfig = {
     "/games/calls": [CALLS],
     "/og": [MODELS, GAMES, COACHES, CALLS, TRENDS, THEME],
   },
-  // Unlisted until launch. There is no robots.txt on purpose: a crawler has to be able to read
-  // the page to see that it mustn't be indexed. The header covers the data files too.
-  headers: async () => [
-    { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
-  ],
   // The first links to a past play pointed at the home page.
   redirects: async () => [
     {

@@ -17,7 +17,7 @@ import { preview } from "@/lib/preview";
 
 export const metadata: Metadata = preview(
   "How good is this model?",
-  "How close Gamecall's chances of winning are to what happened, where it's weak, and what was tested and dropped.",
+  "How close Fourth Down's chances of winning are to what happened, where it's weak, and what was tested and dropped.",
 );
 
 const NOTES = "https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/";
@@ -235,7 +235,7 @@ export default function Page() {
           <tbody>
             {(
               [
-                ["Gamecall", test.models.ours],
+                ["Fourth Down", test.models.ours],
                 ["nflfastR, with the point spread", test.models.vegas_wp],
                 ["nflfastR, without it", test.models.wp],
               ] as const

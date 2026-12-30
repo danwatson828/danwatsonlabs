@@ -293,7 +293,7 @@ export function AnswerCard({
               <p key={action} className="px-2 py-2 text-sm text-muted-foreground">
                 <span className="font-display text-xl font-semibold">{NAME[action]}</span>{" "}
                 <span className="ml-1">
-                  Too far: {kick} yards. The preview stops at {LONGEST_KICK}.
+                  Too far: {kick} yards. The model stops at {LONGEST_KICK}.
                 </span>
               </p>
             );

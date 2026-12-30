@@ -158,4 +158,6 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 
 ## Source, license and credit
 
+The public dataset is written from the past-games files each time the app is built (`apps/gamecall/lib/dataset.ts`), so it needs no step here. `uv run python -m nfl.figures` redraws the case study's charts.
+
 Data: [nflverse-data](https://github.com/nflverse/nflverse-data), `pbp` and `schedules` releases, built with [nflfastR](https://github.com/nflverse/nflfastR). The repository is marked CC BY 4.0, so keep this credit wherever the table is used. The underlying NFL data belongs to its owners and is governed by their terms. No play descriptions or full play rows are stored in this repo.

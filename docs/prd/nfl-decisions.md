@@ -1,6 +1,6 @@
-# PRD: Gamecall, an NFL decision tool
+# PRD: Fourth Down, an NFL decision tool
 
-**Status:** Steps 1 to 9e built ([build order](#build-order)). Next: the late-game fix, overtime and the public launch. Live as an unlisted, no-index preview · **Owner:** Dan Watson · **App:** `apps/gamecall` (working name) → gamecall.danwatsonlabs.com
+**Status:** Steps 1 to 9e built ([build order](#build-order)). Public. Next: the late-game fix and overtime · **Owner:** Dan Watson · **App:** `apps/gamecall` (built as Gamecall) → fourthdown.danwatsonlabs.com
 **Pipeline:** `pipelines/nfl` · **Method:** [methodology](../nfl/methodology.md) · **What exists already:** [landscape](../nfl/landscape.md)
 
 Set the game situation. See every decision the coach could make, how often each one works, what it does to the chance of winning, and how sure the model is. Then see which coaches make these calls well.
@@ -110,7 +110,7 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 - Similar situations, rankings with trends, share links, the model-quality page and the dataset.
 - Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
 - No accounts, no database and no AI calls. Data refreshes weekly in season.
-- Footer: the case-study link (`<CaseStudyLink slug="gamecall" />`) and the unofficial notice below.
+- Footer: the case-study link (`<CaseStudyLink slug="fourth-down" />`) and the unofficial notice below.
 
 ## Names, marks and wording
 
@@ -142,7 +142,7 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 
 **Product**
 
-1. The name "Gamecall", the address `gamecall.danwatsonlabs.com` and the case-study slug `gamecall` are provisional.
+1. The name is Fourth Down, the address `fourthdown.danwatsonlabs.com` and the case-study slug `fourth-down`. Folders and packages keep the first working name, `gamecall`.
 2. The unofficial footer applies here, although ADR-011 chose none for Game to 11.
 3. Coaches' real names are shown, without photos.
 4. Team strength is entered as a point spread, because that's what the data has back to 1999.
@@ -197,7 +197,7 @@ One session per step. A working slice ships as soon as the first outcome models 
 | ---- | ------------- | -------------------------------------------------------------------------------------------------- |
 | 10   | Late-game fix | The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games |
 | 11   | Overtime      | The tool answers in overtime, with ranges tested there                                             |
-| 12   | Public launch | Open dataset, case study, listed on danwatsonlabs.com, search engines allowed                      |
+| 12   | Public launch | **Built.** Open dataset, case study, listed on danwatsonlabs.com, search engines allowed           |
 | 13   | 2026 test     | When the season ends: unseal it, score the model once and publish the result                       |
 
 **Skipped for now,** by Dan's decision on 2026-12-30: the quiz, penalties and kickoffs. The kickoff answer already in the tool stays.

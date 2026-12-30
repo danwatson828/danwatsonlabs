@@ -73,4 +73,19 @@ export const projects: Project[] = [
       alt: "A game in progress: Shaq leads Curry 3–0. In a cartoon gym, a paper-cutout Shaq celebrates under the hoop with the ball in the net and a burst reading +1 MONEY!, while a much smaller Curry frowns beside him.",
     },
   },
+  {
+    slug: "fourth-down",
+    title: "Fourth Down",
+    blurb:
+      "Set any NFL situation and see what going for it, kicking or punting does to the chance of winning. Every answer says whether it's a clear call or too close to tell. It also grades every head coach since 1999, and the page on how good the model is includes the target it missed.",
+    githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gamecall",
+    liveUrl: "https://fourthdown.danwatsonlabs.com",
+    status: "live",
+    tags: ["Sports tech", "Decision tool", "Honest uncertainty"],
+    screenshotCaption: ["Screenshot: Fourth Down"],
+    screenshot: {
+      src: "/fourth-down.png",
+      alt: "BUF and KC tied at 20 with 8:30 left, KC facing 4th and 2 at the BUF 42 on a drawn field. The answer reads: Clear call: go for it. Going gives a 57% chance to win, a field goal 50% and a punt 48%.",
+    },
+  },
 ];
