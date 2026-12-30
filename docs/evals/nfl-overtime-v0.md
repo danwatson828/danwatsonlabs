@@ -81,7 +81,8 @@ Each kind of spot has its own margin, set on the even-numbered situations. Befor
 
 ## What's wrong
 
-- **A team that needs a touchdown gets too much near the goal line,** and too little from far away. In simulated games going for it down 6 to 8 is still 8.7 points too high, and an extra point up 6 is about 6 too low. Real drives from 2006 to 2023 agreed before the fix: inside the 20 they scored 7.8 points less often than the model said, and from their own 20 or worse 5.0 more. This is why that margin is so large.
+- **A team that needs a touchdown gets too much near the goal line,** and too little from far away. In simulated games going for it down 6 to 8 is still 8.7 points too high. Real drives from 2006 to 2023 agreed before the fix: inside the 20 they scored 7.8 points less often than the model said, and from their own 20 or worse 5.0 more. This is part of why that margin is so large.
+- **The extra point when up 6 is an open question.** The model puts it 13.5 points below the simulator, which almost never lets the other team answer a touchdown from deep. But real teams score from there more often than the model says, not less. So the simulator may be the one that's off.
 - **The first-possession field goal is still about 2 points too high** in simulated games.
 
 ## Limits
