@@ -107,6 +107,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
 | `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
 | `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries and 120 kickoffs for the app's engine to match |
+| `uv run python -m nfl.similar` | Packs past decisions through 2025 for the app's "Similar situations", from the committed table alone |
 
 `ranges.py` tests those ranges on seasons played by `simulate.py`, where the true odds are known, and sets the margin the app adds to them. [Results](../../docs/evals/nfl-range-coverage-v0.md). Raw results stay in the git-ignored raw folder, so a run can stop and pick up again.
 

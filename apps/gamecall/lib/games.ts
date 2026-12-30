@@ -213,7 +213,11 @@ export function clearText(game: Listed): string {
     : `On clear calls, the model estimates ${by > 0 ? game.home : game.away} gained ${Math.abs(by).toFixed(1)} points of win probability on the other side.`;
 }
 
-export const whenText = ({ season, playoffs, week }: Listed) =>
+export const whenText = ({
+  season,
+  playoffs,
+  week,
+}: Pick<Listed, "season" | "playoffs" | "week">) =>
   `${season} ${playoffs ? "playoffs" : `week ${week}`}`;
 
 // --- Opening a play in the main tool -------------------------------------------------------------
