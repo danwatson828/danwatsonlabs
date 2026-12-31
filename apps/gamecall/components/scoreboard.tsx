@@ -81,7 +81,7 @@ function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
       {...open}
       name={`${code} ${s.score[side]}, ${left} timeouts left`}
       style={colors(s.team[side])}
-      className={`flex h-19 items-center justify-between gap-2 px-3 max-[359px]:px-2 md:h-22 md:justify-around ${away ? "" : "flex-row-reverse"}`}
+      className={`flex h-19 items-center justify-between gap-2 px-3 max-[359px]:px-2 md:h-20 md:justify-between md:px-6 ${away ? "" : "flex-row-reverse"}`}
     >
       <span className={`flex flex-col gap-1.5 ${away ? "items-start" : "items-end"}`}>
         <span
@@ -98,7 +98,7 @@ function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
           ))}
         </span>
       </span>
-      <span className="text-[2.375rem] leading-none font-bold tabular-nums md:text-5xl">
+      <span className="text-[2.375rem] leading-none font-bold tabular-nums md:text-[2.75rem]">
         {s.score[side]}
       </span>
     </PartButton>
@@ -115,20 +115,28 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
   const us = label(s, s.ball);
   const play = onDowns(s.moment) ? `, ${downText(s)} at ${spotText(s)}` : "";
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[1fr_12rem_1fr]">
+    <div className="mx-auto max-w-6xl md:bg-ink">
+      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[1fr_19rem_1fr] md:border-t-0">
         <BoardTeam side="away" s={s} {...open} />
         <PartButton
           part="clock"
           {...open}
-          name={timeText(s)}
+          name={`${timeText(s)}. ${us} ${doing(s)}${play}`}
           className="border-x border-ink-line text-center"
         >
-          <span className="block text-2xl leading-none font-bold tabular-nums md:text-4xl">
+          <span className="block text-2xl leading-none font-bold tabular-nums md:text-3xl">
             {clockText(s)}
           </span>
           <span className="mt-1.5 block text-[0.9375rem] leading-none text-on-ink">
             {quarterText(s.quarter)}
+            {/* A phone has the play on a bar of its own, under the field. */}
+            <span className="max-md:hidden">
+              {" · "}
+              <strong className="font-semibold text-chalk">
+                {us} {doing(s)}
+              </strong>
+              {play}
+            </span>
           </span>
         </PartButton>
         <BoardTeam side="home" s={s} {...open} />
@@ -138,7 +146,7 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
         part="play"
         {...open}
         name={`${us} ${doing(s)}${play}`}
-        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left md:justify-center"
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left md:hidden"
       >
         <span>
           <strong className="font-bold">
@@ -146,7 +154,7 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
           </strong>
           {play}
         </span>
-        <span aria-hidden className="font-semibold underline underline-offset-4 md:hidden">
+        <span aria-hidden className="font-semibold underline underline-offset-4">
           Change
         </span>
       </PartButton>

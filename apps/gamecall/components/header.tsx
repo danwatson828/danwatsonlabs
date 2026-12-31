@@ -36,17 +36,17 @@ export function Header() {
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === at;
   return (
-    <header className="bg-ink text-chalk">
+    <header className="bg-ink text-chalk [--logo-box:var(--chalk)] [--logo-mark:var(--ink)] md:border-b md:bg-background md:text-ink md:[--logo-box:var(--ink)] md:[--logo-mark:var(--chalk)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4">
         <div className="flex items-center gap-x-5">
           {/* A plain link on purpose: it reloads, which clears the board. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className="flex min-h-12 w-fit items-center gap-2.5">
-            <Logo color={(name) => (name === "ink" ? "var(--chalk)" : "var(--ink)")} />
+            <Logo color={(name) => (name === "ink" ? "var(--logo-box)" : "var(--logo-mark)")} />
             <span className="text-lg leading-none font-bold">Fourth Down</span>
           </a>
           {path === "/" && (
-            <h1 className="text-sm text-on-ink max-lg:sr-only">
+            <h1 className="text-sm text-muted-foreground max-lg:sr-only">
               Go for it, kick or punt? See what wins more.
             </h1>
           )}
@@ -56,8 +56,8 @@ export function Header() {
             path={path}
             className={(here) =>
               here
-                ? "font-semibold shadow-[inset_0_-3px_var(--first-down)]"
-                : "text-on-ink transition-colors hover:text-chalk"
+                ? "font-semibold shadow-[inset_0_-3px_var(--ink)]"
+                : "text-muted-foreground transition-colors hover:text-ink"
             }
           />
         </nav>

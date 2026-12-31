@@ -85,7 +85,11 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
       <p role="status" className="sr-only">
         {spoken}
       </p>
-      <section aria-label="The situation" ref={board} className="full-bleed bg-ink text-chalk">
+      <section
+        aria-label="The situation"
+        ref={board}
+        className="full-bleed bg-ink text-chalk md:bg-panel md:px-4 md:pt-4"
+      >
         <Board value={situation} onChange={setSituation} open={part} onOpen={openPart} />
       </section>
       <div className="full-bleed">

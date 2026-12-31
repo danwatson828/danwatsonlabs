@@ -105,7 +105,7 @@ MDX case study ("how I built it"): problem, data, architecture, decisions, how t
 
 ## Gamecall (apps/gamecall)
 
-- **Feel:** a scoreboard over a statistical table. You set the game on ink, with a real field. The answer is on white paper with black ink, thin rules and square corners, so the two can't be confused.
+- **Feel:** a scoreboard over a statistical table. You set the game on a real field under a dark score strip. On a phone the dark runs edge to edge; with more room it's only that strip, as wide as the field, on a light page. The answer is on white paper with black ink, thin rules and square corners, so the two can't be confused.
 - **Colors:** `packages/ui/src/styles/theme-gamecall.css`, applied with `<html data-theme="gamecall">`. Blue means the model stands behind it: the best option when the call is clear, or every option still in it when the call is close. With no verdict (overtime until the next score wins, the last 2:15 of a close game, kickoffs, run or pass) the options stay gray. Links are blue too. On the board, yellow marks the part being changed. Team colors are data (`data/nfl/gamecall/teams.json`).
 - **Type:** IBM Plex Sans throughout, bold for headlines and numbers.
 - **Controls:** on a phone, tapping a team, the clock or the play opens only its own controls at the bottom of the screen. The board, the field and a short live answer stay in view, and tabs move between the four. With more room the same controls are all out under the field. Holding − or + repeats.
