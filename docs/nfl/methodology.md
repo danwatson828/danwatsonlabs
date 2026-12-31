@@ -278,7 +278,7 @@ value over average = V(chosen) − Σ (how often the league picks each option he
 - The league-average policy is a model of what coaches do in the same situation **that season**, fitted without the coach being graded.
 - It's an expected value before the play, so whether the play worked doesn't matter.
 - Summed over a season it's in points of win probability. **100 points is about one win.**
-- Only calls the app would label count. Overtime until the next score wins and the last 2:15 of one-score games are left out, because the model gives no verdict there ([what that changed](../evals/nfl-coach-grades-v0.md#calls-with-no-verdict-dont-count)).
+- Only calls the app would label count. Overtime until the next score wins and most of the last 2:15 of one-score games are left out, because the model gives no verdict there ([what that changed](../evals/nfl-coach-grades-v0.md#calls-with-no-verdict-dont-count)).
 - Close calls count too. Their gaps are small, so they add little, and their uncertainty carries through.
 
 **3. Luck.** Win probability after the play minus V(chosen): realized minus expected. It's shown to explain why a good call can look bad, and **never used for ranking.**

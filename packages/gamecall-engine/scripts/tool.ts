@@ -15,6 +15,7 @@ registerHooks({
   resolve: (name, context, next) =>
     next(/^\.\.?\/.*\/?[a-z-]+$/.test(name) ? `${name}.ts` : name, context),
 });
+const { readEndings } = await import("../src/ending");
 const { gunzip, readFits } = await import("../src/fit");
 const { engine } = await import("../src/fourth");
 const { asThen, pregame } = await import("../src/teams");
@@ -22,14 +23,16 @@ const { asThen, pregame } = await import("../src/teams");
 const DATA = new URL("../../../data/nfl/gamecall/", import.meta.url);
 const file = (name: string) => readFileSync(new URL(name, DATA));
 const [rowsPath, out] = process.argv.slice(2) as [string, string];
-const [fit] = readFits(await gunzip(new Uint8Array(file("model.bin.gz")).buffer));
+const open = (name: string) => gunzip(new Uint8Array(file(name)).buffer);
+const [usual] = readFits(await open("model.bin.gz"));
+const [ending] = readEndings(await open("endgame.bin.gz"));
 const league = JSON.parse(file("teams.json").toString()) as League;
 const rows = JSON.parse(readFileSync(rowsPath, "utf8")) as Record<string, number[]> & {
   roof: Roof[];
   home_team: string[];
   away_team: string[];
 };
-const answer = engine(fit!);
+const answer = engine({ ...usual!, ending: ending! });
 const result = new Float64Array(3 * rows.season!.length).fill(NaN);
 rows.season!.forEach((year, i) => {
   const at = (name: string) => rows[name]![i] as number;

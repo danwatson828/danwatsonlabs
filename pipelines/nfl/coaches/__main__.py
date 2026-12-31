@@ -1,7 +1,9 @@
 """Grade every head coach since 1999.
 
     uv run python -m nfl.coaches fit      # versions that each miss some games, ~10 minutes
+    uv run python -m nfl.coaches endings  # the last two minutes for them, ~45 minutes
     uv run python -m nfl.coaches value    # every decision under them, ~1.5 hours. Can be resumed
+    uv run python -m nfl.coaches late     # after a change to the last two minutes alone, minutes
     uv run python -m nfl.coaches grade    # scores, tests and the app's files, a few minutes
 
 `fit` needs the refits from `uv run python -m nfl.draws 100`, and `value` needs Node. Working files
@@ -17,15 +19,17 @@ DRAWS = 100  # leaves a game out about 37 times, close to the 39 refits the rang
 
 
 def main(step: str) -> None:
-    from nfl.coaches import fits, states, value
+    from nfl.coaches import endings, fits, states, value
     from nfl.download import RAW, verify_inputs
     from nfl.fourth.data import load_plays
 
     verify_inputs(RAW)
     if step == "fit":
         fits.fit_all(DRAWS)
-    elif step == "value":
-        value.value_all(states.decisions(load_plays(RAW)), DRAWS)
+    elif step == "endings":
+        endings.fit_all(DRAWS)
+    elif step in ("value", "late"):
+        value.value_all(states.decisions(load_plays(RAW)), DRAWS, only_late=step == "late")
     elif step == "grade":
         from nfl.coaches import report
 

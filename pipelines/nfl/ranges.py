@@ -227,6 +227,32 @@ def part_of_game(s: dict) -> str:
     return "late_and_close" if close or s["quarter"] > 4 else "fourth_quarter"
 
 
+# The last 1:30 of one-score games, where the ranges passed (docs/evals/nfl-late-final-v0.md).
+# `marginFor` in summary.ts has the same numbers.
+LATE_MARGIN = {
+    "level_or_ahead": {"win": 3.3, "gap": 4.8},
+    "down_a_field_goal": {"win": 5.1, "gap": 5.7},
+}
+
+
+def late_kind(s: dict) -> str | None:
+    """`lateKind` in packages/gamecall-engine/src/warning.ts: late fourth downs that get a label."""
+    late = s["quarter"] == 4 and s["seconds_left"] <= 90
+    if not late or s["decision_type"] != "fourth_down" or not -3 <= s["score_diff"] <= 8:
+        return None
+    return "level_or_ahead" if s["score_diff"] >= 0 else "down_a_field_goal"
+
+
+def app_margin(s: dict) -> float | None:
+    """Points added to each side of a gap's range in regulation, as the app does it. None where the
+    app gives no label: most one-score games in the last 2:15."""
+    if kind := late_kind(s):
+        return LATE_MARGIN[kind]["gap"]
+    if s["quarter"] == 4 and s["seconds_left"] <= 135 and abs(s["score_diff"]) <= 8:
+        return None
+    return MARGIN["gap"][part_of_game(s)]
+
+
 def undecided(win: np.ndarray) -> np.ndarray:
     """1 for an even game, 0 for a decided one."""
     return 2 * np.sqrt(np.clip(win * (1 - win), 1e-9, None))

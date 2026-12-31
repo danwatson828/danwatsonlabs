@@ -1,7 +1,7 @@
 /**
  * Values every snap and kickoff of past games with one fitted version, for pipelines/nfl/games.
  *
- *     node scripts/plays.ts <version.bin.gz> <rows.json> <out.bin>
+ *     node scripts/plays.ts <version.bin.gz> <rows.json> <out.bin> <late.json>
  *
  * Rows come in as columns. Out go three numbers a row: the chance of winning before the play, then
  * with a run and with a pass on first to third down. A blank is NaN. Regulation only.
@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import type { Early, Fit } from "../src/fit";
 import type { Fourth, Roof } from "../src/fourth";
+import type { Late } from "./late";
 
 registerHooks({
   resolve: (name, context, next) =>
@@ -17,7 +18,9 @@ registerHooks({
 });
 const { gunzip, readFits } = await import("../src/fit");
 const { engine } = await import("../src/fourth");
+const { needsEnding } = await import("../src/ending");
 const { winModel } = await import("../src/win");
+const { endingsFor } = await import("./late");
 
 type Season = Pick<Fit, "kickoffs" | "extra_point" | "field_goal" | "punt"> & {
   overtime: NonNullable<Fit["overtime_start"]>[];
@@ -25,7 +28,13 @@ type Season = Pick<Fit, "kickoffs" | "extra_point" | "field_goal" | "punt"> & {
 };
 type Columns = Record<string, (number | null)[]> & { roof: Roof[] };
 
-const [version, rowsPath, out] = process.argv.slice(2) as [string, string, string];
+const [version, rowsPath, out, latePath] = process.argv.slice(2) as string[] as [
+  string,
+  string,
+  string,
+  string,
+];
+const endingOf = endingsFor(JSON.parse(readFileSync(latePath, "utf8")) as Late);
 const [base] = readFits(await gunzip(new Uint8Array(readFileSync(version)).buffer)) as [
   Fit & { seasons: Record<string, Season> },
 ];
@@ -35,13 +44,19 @@ const result = new Float64Array(3 * count).fill(NaN);
 /** A team this short of time may kick early, so the kick counts too (src/early.ts). */
 const LAST_KICK = 35;
 
+// One season's rules at a time, since rows come season by season. `fold` is the group a game is in
+// if the last two minutes could matter, and -1 if they can't.
+let current = -1;
 const ready = new Map<string, { fit: Fit; answer: ReturnType<typeof engine> }>();
-function rules(season: number, playoff: number) {
-  const key = `${season}|${playoff}`;
+function rules(season: number, playoff: number, fold: number) {
+  if (season !== current) ready.clear();
+  current = season;
+  const key = `${playoff}|${fold}`;
   let found = ready.get(key);
   if (!found) {
     const { overtime, ...own } = base.seasons[season]!;
     const fit: Fit = { ...base, ...own, overtime_start: overtime[playoff]! };
+    if (fold >= 0) fit.ending = endingOf(season, fold);
     ready.set(key, (found = { fit, answer: engine(fit) }));
   }
   return found;
@@ -49,7 +64,8 @@ function rules(season: number, playoff: number) {
 
 for (let i = 0; i < count; i++) {
   const at = (name: string) => rows[name]![i] as number;
-  const { fit, answer } = rules(at("season"), at("playoff"));
+  const late = needsEnding({ quarter: at("quarter"), secondsLeft: at("seconds_left") });
+  const { fit, answer } = rules(at("season"), at("playoff"), late ? at("fold") : -1);
   const down = at("down"); // 0 is a kickoff, seen from the team receiving it
   const s: Fourth = {
     moment: (down || 1) as 1 | 2 | 3 | 4,

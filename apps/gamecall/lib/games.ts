@@ -97,7 +97,7 @@ export interface Play {
   run: number | null;
   pass: number | null;
   call: Call | null;
-  /** The model's weakest spot: the last 2:15 of a close game. */
+  /** The model's weakest spot: the last 2:15 of a close game, but not the calls it can label. */
   weak: boolean;
 }
 
@@ -126,7 +126,11 @@ export function playsOf(game: GameFile): Play[] {
       change: percent(row[14]),
       run: percent(row[15]),
       pass: percent(row[16]),
-      weak: game.weak !== null && index >= game.weak[0] && index <= game.weak[1],
+      weak:
+        game.weak !== null &&
+        index >= game.weak[0] &&
+        index <= game.weak[1] &&
+        !(made && made[2] > 0),
       call: made
         ? {
             options: made[0].flatMap((v, i) => (v === null ? [] : [[names[i]!, v / 10]])) as [

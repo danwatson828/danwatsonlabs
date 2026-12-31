@@ -9,6 +9,9 @@ from nfl.coaches.report import EVAL
 from nfl.wp.evaluate import Games
 
 OUT = EVAL.with_name("nfl-past-games.json")
+# One-score games have a model of their own from 2:00 (docs/evals/nfl-late-final-v0.md).
+# Seasons 2024 and 2025 aren't used to judge it.
+LATE_THROUGH = 2023
 ERAS = [(1999, 2005), (2006, 2011), (2012, 2017), (2018, 2025)]
 
 
@@ -27,6 +30,8 @@ def main(t: pl.DataFrame, value: np.ndarray, g: pl.DataFrame) -> None:
     season, down = t["season"].to_numpy(), t["down"].fill_null(0).to_numpy()
     extra, tried = (t["quarter"] > 4).to_numpy(), (t["event"] == "try").to_numpy()
     known = np.isfinite(p)
+    close = (t["score_diff"].abs() <= 8).to_numpy() & (t["quarter"] == 4).to_numpy()
+    late = close & (t["seconds_left"] <= 120).to_numpy() & (season <= LATE_THROUGH)
     out: dict = {
         "plays": t.height,
         "games": t["game_id"].n_unique(),
@@ -41,6 +46,7 @@ def main(t: pl.DataFrame, value: np.ndarray, g: pl.DataFrame) -> None:
         *[(f"down {d}" if d else "kickoffs", down == d) for d in (0, 1, 2, 3)],
         *[(f"downs 2 and 3, {a} to {b}", np.isin(down, (2, 3)) & (season >= a) & (season <= b))
           for a, b in ERAS],
+        ("last two minutes, within 8", late),
     ]:  # fmt: skip
         m = m & known & ~extra & ~tried
         if not m.any():

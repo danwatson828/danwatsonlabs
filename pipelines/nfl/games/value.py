@@ -19,7 +19,7 @@ import numpy as np
 import polars as pl
 
 from nfl import early
-from nfl.coaches import fits
+from nfl.coaches import endings, fits
 from nfl.coaches.states import FOLDS
 from nfl.wp.engine import UnknownState
 
@@ -48,17 +48,17 @@ def engine_rows(t: pl.DataFrame) -> dict[str, list]:
     return t.select(
         "season", "playoff", "quarter", "seconds_left", "score_diff", "favored_by", "yards_to_goal",
         "yards_to_go", "roof", "home", "timeouts", "opponent_timeouts", "receives_second_half",
-        total="total_line",
+        "fold", total="total_line",
         down=pl.col("down").fill_null(0),
         free_kick=pl.col("free_kick").cast(pl.Int8),
     ).to_dict(as_series=False)  # fmt: skip
 
 
-def run_part(name: str, version: Path, t: pl.DataFrame) -> np.ndarray:
+def run_part(name: str, version: Path, late: Path, t: pl.DataFrame) -> np.ndarray:
     rows, out = OUT / f".{name}.json", OUT / f".{name}.out"
     rows.write_text(json.dumps(engine_rows(t)))
     try:
-        subprocess.run(["node", str(ENGINE), str(version), str(rows), str(out)], check=True)
+        subprocess.run(["node", str(ENGINE), *map(str, (version, rows, out, late))], check=True)
         return np.fromfile(out).reshape(-1, 3)
     finally:
         rows.unlink(missing_ok=True)
@@ -92,29 +92,37 @@ def overtime(t: pl.DataFrame) -> np.ndarray:
     return out
 
 
-def value_all(plays: pl.DataFrame, t: pl.DataFrame) -> np.ndarray:
-    """Row x (chance of winning, with a run, with a pass), for the team with the ball."""
+def value_all(plays: pl.DataFrame, t: pl.DataFrame, before: np.ndarray | None = None) -> np.ndarray:
+    """Row x (chance of winning, with a run, with a pass), for the team with the ball. Given the
+    values from `before`, only plays the last two minutes could matter to are valued again."""
     fits._load()
     tables = early_tables(plays)
-    out = np.full((t.height, 3), np.nan)
+    out = np.full((t.height, 3), np.nan) if before is None else before.copy()
     regulation = ((t["quarter"] <= 4) & (t["event"] != "try")).to_numpy()
+    if before is not None:
+        regulation &= ((t["quarter"] == 4) & (t["seconds_left"] <= endings.FROM)).to_numpy()
     fold, order = t["fold"].to_numpy(), np.arange(t.height)
     jobs = []
     for k in range(FOLDS):
         version = OUT / f".games-{k}.bin.gz"
         version.write_bytes(fits.packed(f"fold-{k}", tables[k]))
+        late = OUT / f".games-{k}.late"
+        late.write_text(json.dumps(endings.for_engine(f"fold-{k}")))
         rows = np.flatnonzero(regulation & (fold == k))
-        jobs += [(f"games-{k}-{p}", version, rows[p::PARTS]) for p in range(PARTS)]
+        jobs += [(f"games-{k}-{p}", version, late, rows[p::PARTS]) for p in range(PARTS)]
 
     def one(job: tuple) -> None:
-        name, version, rows = job
-        out[rows] = run_part(name, version, t[rows])
+        name, version, late, rows = job
+        out[rows] = run_part(name, version, late, t[rows])
         print("valued", name, len(rows), flush=True)
 
     with ThreadPoolExecutor(PARTS) as pool:
         list(pool.map(one, jobs))
     for k in range(FOLDS):
         (OUT / f".games-{k}.bin.gz").unlink()
+        (OUT / f".games-{k}.late").unlink()
+    if before is not None:
+        return out  # overtime is as it was
     extra = order[(t["quarter"] > 4).to_numpy() & (t["event"] != "try").to_numpy()]
     out[extra, 0] = overtime(t[extra])
     return out

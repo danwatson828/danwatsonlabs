@@ -2,128 +2,128 @@
  "what_repeats": {
   "years_apart": {
    "1": {
-    "correlation": 0.30448249326253435,
-    "low": 0.22125462748589023,
-    "high": 0.3703526217606828,
+    "correlation": 0.28831191630675956,
+    "low": 0.20564227018572198,
+    "high": 0.3571486133652991,
     "pairs": 642
    },
    "2": {
-    "correlation": 0.22742730750915832,
-    "low": 0.10808325837319407,
-    "high": 0.3336951151323317,
+    "correlation": 0.21175385150666812,
+    "low": 0.08489009453967652,
+    "high": 0.3247290676432137,
     "pairs": 468
    },
    "3": {
-    "correlation": 0.1873392146040438,
-    "low": 0.08132394263947805,
-    "high": 0.26982177006138813,
+    "correlation": 0.19447480764706296,
+    "low": 0.08268657425547907,
+    "high": 0.2815183747002113,
     "pairs": 335
    },
    "4": {
-    "correlation": 0.2657910824656066,
-    "low": 0.17111871852885702,
-    "high": 0.33620027498987226,
+    "correlation": 0.2687770455843651,
+    "low": 0.17498734877455646,
+    "high": 0.3438258621138475,
     "pairs": 248
    },
    "5": {
-    "correlation": 0.2767445466390434,
-    "low": 0.15131483382968788,
-    "high": 0.36487089222965025,
+    "correlation": 0.29068216788038903,
+    "low": 0.17890208290841583,
+    "high": 0.373114148460191,
     "pairs": 190
    },
    "6": {
-    "correlation": 0.1655831542883851,
-    "low": 0.010589026992135207,
-    "high": 0.2955276353127508,
+    "correlation": 0.2010516480240307,
+    "low": 0.03400980922101571,
+    "high": 0.3333906954094,
     "pairs": 150
    },
    "7": {
-    "correlation": 0.23088960175647577,
-    "low": 0.07089013117827342,
-    "high": 0.3954353134328003,
+    "correlation": 0.27996521928333135,
+    "low": 0.12722905599445747,
+    "high": 0.4342261040920002,
     "pairs": 121
    },
    "8": {
-    "correlation": 0.06028827234558523,
-    "low": -0.09822375047570174,
-    "high": 0.2052980633161364,
+    "correlation": 0.07121208654639785,
+    "low": -0.07315400316269935,
+    "high": 0.20297253196185555,
     "pairs": 96
    }
   },
   "seasons": 869,
-  "score_and_going_more": 0.696438788344668,
+  "score_and_going_more": 0.6627871513708082,
   "repeats": {
    "over": {
-    "correlation": 0.30448249326253435,
-    "low": 0.22125462748589023,
-    "high": 0.3703526217606828,
+    "correlation": 0.28831191630675956,
+    "low": 0.20564227018572198,
+    "high": 0.3571486133652991,
     "pairs": 642
    },
    "more": {
-    "correlation": 0.42176199040980406,
-    "low": 0.3433819945657239,
-    "high": 0.48855196162990056,
+    "correlation": 0.417564907831124,
+    "low": 0.34189414820544317,
+    "high": 0.4831876707122868,
     "pairs": 642
    },
    "rest": {
-    "correlation": 0.14416623813650087,
-    "low": 0.07365610712959542,
-    "high": 0.21044484408405828,
+    "correlation": 0.12001170755967441,
+    "low": 0.04835004379497469,
+    "high": 0.18890716876746694,
     "pairs": 642
    }
   }
  },
  "clearly_apart": {
-  "called": 27,
-  "expected_wrong": 0.3463070402366049
+  "called": 26,
+  "expected_wrong": 0.3727002609093742
  },
  "ranking": {
   "off": {
    "0.25": {
-    "correlation": 0.9965479330643374,
+    "correlation": 0.9951112183707542,
     "kept": 9,
     "depends": false,
     "top": [
-     "Kliff Kingsbury",
      "Jack Del Rio",
+     "Kliff Kingsbury",
      "Tom Cable",
      "Jim Haslett",
      "Bill Parcells"
     ]
    },
    "0.5": {
-    "correlation": 0.9831630586498551,
-    "kept": 8,
+    "correlation": 0.97810774231153,
+    "kept": 9,
     "depends": false,
     "top": [
-     "Kliff Kingsbury",
      "Jack Del Rio",
+     "Kliff Kingsbury",
      "Tom Cable",
      "Bill Parcells",
      "Jim Haslett"
     ]
    },
    "1.1": {
-    "correlation": 0.8632608907348838,
-    "kept": 7,
+    "correlation": 0.8476150959479847,
+    "kept": 8,
     "depends": false,
     "top": [
      "Jack Del Rio",
      "Kliff Kingsbury",
      "Bill Parcells",
-     "Tom Cable",
-     "Jim Haslett"
+     "John Harbaugh",
+     "Tom Cable"
     ]
    },
    "2.0": {
-    "correlation": 0.45403712594963597,
-    "kept": 5,
+    "correlation": 0.44042079651575516,
+    "kept": 6,
     "depends": true,
     "top": [
      "Jack Del Rio",
+     "Mike Shanahan",
+     "John Harbaugh",
      "Bill Parcells",
-     "Kliff Kingsbury",
-     "Tom Cable",
      "Mike McCarthy"
     ]
    }
@@ -131,76 +131,76 @@
   "depends": false
  },
  "unlabelled": {
-  "calls": 5236,
-  "share_of_calls": 0.03635883868369338,
-  "share_of_spread": 0.19097456937163576,
+  "calls": 3605,
+  "share_of_calls": 0.025033157649869107,
+  "share_of_spread": 0.0894375870181002,
   "ranked": {
    "before": 162,
    "after": 162
   },
-  "correlation": 0.9473665640643502,
+  "correlation": 0.9645450426992171,
   "kept": 9,
   "depends": false,
-  "typical_move": 6.0,
-  "average_move": 10.074074074074074,
-  "largest_move": 65,
+  "typical_move": 5.0,
+  "average_move": 7.7407407407407405,
+  "largest_move": 70,
   "moved_most": [
    [
     "Nathaniel Hackett",
-    62,
-    127
+    65,
+    135
    ],
    [
     "Jim Tomsula",
-    103,
-    41
+    97,
+    46
    ],
    [
-    "Mike Macdonald",
-    99,
-    141
+    "Brandon Staley",
+    19,
+    61
    ],
    [
-    "Dick Jauron",
-    91,
-    49
+    "Josh McDaniels",
+    116,
+    77
    ],
    [
-    "Matt Nagy",
-    81,
-    122
+    "Bobby Petrino",
+    121,
+    83
    ]
   ],
   "belichick": [
-   100,
-   98
+   102,
+   107
   ],
   "repeats": {
    "all": {
     "before": {
-     "correlation": 0.2757976549421316,
-     "low": 0.1891676115820941,
-     "high": 0.34639264369047934,
+     "correlation": 0.28014706230697745,
+     "low": 0.19444130977785054,
+     "high": 0.35050427307623144,
      "pairs": 630
     },
     "after": {
-     "correlation": 0.31266764550954546,
-     "low": 0.22593660842229832,
-     "high": 0.37877828432413957,
+     "correlation": 0.2926349296778233,
+     "low": 0.2076981691187378,
+     "high": 0.36258846709458004,
      "pairs": 629
     }
    },
    "fourth_down": {
     "before": {
-     "correlation": 0.2793510689975441,
-     "low": 0.2004386160118734,
-     "high": 0.34862242621182005,
+     "correlation": 0.27938954227882834,
+     "low": 0.1994733312451533,
+     "high": 0.35004797031894436,
      "pairs": 642
     },
     "after": {
-     "correlation": 0.30448249326253435,
-     "low": 0.22125462748589023,
-     "high": 0.3703526217606828,
+     "correlation": 0.28831191630675956,
+     "low": 0.20564227018572198,
+     "high": 0.3571486133652991,
      "pairs": 642
     }
    }
