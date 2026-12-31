@@ -56,14 +56,13 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
       window.history.replaceState(null, "", link);
   }, [link, start]);
 
-  // Which part of the board a phone has open. With room every part is out, so a tap just goes there.
+  // Which part of the board a phone has open. With room, the board itself is the controls.
   const [part, setPart] = useState<Part | null>(null);
   const board = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const openPart = (to: Part) => {
     const go = () =>
       panel.current?.querySelector<HTMLElement>(`#controls-${to}`)?.focus({ preventScroll: true });
-    if (window.matchMedia("(width >= 48rem)").matches) return go();
     if (part === null) board.current?.scrollIntoView({ block: "start" });
     setPart(to);
     requestAnimationFrame(go);
@@ -88,7 +87,7 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
       <section
         aria-label="The situation"
         ref={board}
-        className="full-bleed bg-ink text-chalk md:bg-panel md:px-4 md:pt-4"
+        className="full-bleed bg-ink text-chalk md:border-b md:bg-panel md:px-4 md:pt-4"
       >
         <Board value={situation} onChange={setSituation} open={part} onOpen={openPart} />
       </section>

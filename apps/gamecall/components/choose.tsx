@@ -2,6 +2,8 @@
 export function Choose(p: {
   label: string;
   value: string;
+  /** What shows, if it isn't the value itself. */
+  text?: string;
   options: [value: string, text: string][];
   onChange: (value: string) => void;
   className?: string;
@@ -12,7 +14,7 @@ export function Choose(p: {
       className={`relative flex min-h-11 w-fit min-w-11 items-center gap-1.5 hover:underline has-focus-visible:outline-3 ${p.className ?? ""}`}
     >
       {p.children}
-      <span aria-hidden>{p.value}</span>
+      <span aria-hidden>{p.text ?? p.value}</span>
       <svg aria-hidden viewBox="0 0 10 6" className="w-2 fill-current">
         <path d="M0 0h10L5 6z" />
       </svg>
