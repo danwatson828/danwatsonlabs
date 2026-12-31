@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Board } from "@/components/coaches/board";
 import { Tabs } from "@/components/coaches/tabs";
 import { Trend } from "@/components/coaches/trend";
+import { Fold, Part, Top } from "@/components/page";
 import { board } from "@/lib/coach-files";
 import { share, wins } from "@/lib/coach-text";
 import type { Career } from "@/lib/coaches";
@@ -16,7 +17,7 @@ export const metadata: Metadata = preview(
 function Lucky({ title, list }: { title: string; list: Career[] }) {
   return (
     <div>
-      <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
+      <h3 className="text-lg font-bold text-ink">{title}</h3>
       <table className="mt-2 w-full text-left tabular-nums">
         <tbody>
           {list.map((c) => (
@@ -54,22 +55,23 @@ export default function Page() {
   const [first, last] = [data.league[0]!, data.league.at(-1)!];
   return (
     <>
-      <Tabs on="/coaches" />
-      <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
-        Which coaches make the best calls?
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg text-pretty">
-        Of {judged.length} head coaches since 1999, {beat} clearly beat the league&apos;s usual
-        choices and {short} clearly fell short. 100 points is one win.
-      </p>
+      <Top
+        nav={<Tabs on="/coaches" />}
+        title="Which coaches make the best calls?"
+        cells={[
+          { value: String(beat), name: "clearly better", tone: "good" },
+          { value: String(judged.length - beat - short), name: "can't tell" },
+          { value: String(short), name: "clearly worse", tone: "bad" },
+        ]}
+      />
       {!data.ranks && (
-        <p className="mt-3 max-w-2xl rounded-lg bg-low-soft p-4 text-ink">
+        <p className="mt-3 max-w-2xl bg-low-soft p-4 text-ink">
           No ranks here. Scores didn&apos;t repeat well enough from one season to the next to put
           coaches in order.
         </p>
       )}
       {depends && (
-        <p className="mt-3 max-w-2xl rounded-lg bg-low-soft p-4 text-ink">
+        <p className="mt-3 max-w-2xl bg-low-soft p-4 text-ink">
           The order depends on how close calls are counted. Read the ranges, not the places.
         </p>
       )}
@@ -85,26 +87,20 @@ export default function Page() {
         quarterbacks shape these calls too.
       </p>
 
-      <section aria-labelledby="luck" className="mt-12">
-        <h2 id="luck" className="font-display text-section font-semibold text-ink">
-          Who had the most luck?
-        </h2>
-        <p className="mt-2 max-w-2xl">
+      <Part id="luck" title="Who had the most luck?">
+        <p>
           Luck here is how these plays turned out, compared with what the model expected from the
           choice. It includes good and bad execution by the players as well as chance, so it says
           nothing about the coach&apos;s decisions and never counts toward the score.
         </p>
-        <div className="mt-4 grid gap-x-12 gap-y-6 md:grid-cols-2">
+        <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
           <Lucky title="Luckiest" list={lucky.slice(0, 5)} />
           <Lucky title="Unluckiest" list={lucky.slice(-5).reverse()} />
         </div>
-      </section>
+      </Part>
 
-      <section aria-labelledby="league" className="mt-12 max-w-2xl">
-        <h2 id="league" className="font-display text-section font-semibold text-ink">
-          Coaches go for it far more than they used to
-        </h2>
-        <p className="mt-2 mb-4">
+      <Part id="league" title="Coaches go for it far more than they used to">
+        <p>
           When the model clearly preferred going for it, coaches went{" "}
           {share(first.clear_go_right, first.clear_go)} of the time in {first.season} and{" "}
           {share(last.clear_go_right, last.clear_go)} in {last.season}.
@@ -122,17 +118,14 @@ export default function Page() {
         />
         <Link
           href="/league"
-          className="mt-2 flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-ink"
+          className="flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-ink"
         >
           More on how the league changed
         </Link>
-      </section>
+      </Part>
 
-      <details className="mt-10 max-w-2xl border-t pt-5">
-        <summary className="font-display text-section font-semibold text-ink">
-          How the grades work
-        </summary>
-        <div className="mt-4 space-y-3">
+      <Fold title="How the grades work">
+        <div className="space-y-3">
           <p>
             <strong className="font-semibold text-ink">Decisions.</strong> For each call, the model
             estimates the chance of winning with every option, using that season&apos;s rules and
@@ -179,7 +172,7 @@ export default function Page() {
             it&apos;s over.
           </p>
         </div>
-      </details>
+      </Fold>
     </>
   );
 }

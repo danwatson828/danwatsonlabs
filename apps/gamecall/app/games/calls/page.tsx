@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Calls } from "@/components/games/calls";
-import { GameTabs } from "@/components/games/tabs";
+import { Fold } from "@/components/page";
 import { callList } from "@/lib/call-files";
 import { picked, readPick, title, toQuery, verdict } from "@/lib/calls";
 import { situation } from "@/lib/coach-text";
@@ -26,18 +26,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default function Page() {
   return (
-    <div className="max-w-2xl">
-      <GameTabs on="/games/calls" />
-      <div className="mt-4">
-        <Suspense>
-          <Calls />
-        </Suspense>
-      </div>
-      <details className="mt-10 border-t pt-5">
-        <summary className="font-display text-section font-semibold text-ink">
-          How these lists are made
-        </summary>
-        <div className="mt-4 space-y-3">
+    <>
+      <Suspense>
+        <Calls />
+      </Suspense>
+      <Fold title="How these lists are made">
+        <div className="space-y-3">
           <p>
             <strong className="font-semibold text-ink">The gap.</strong> For every option, the model
             estimates the team&apos;s chance of winning before the play, using that season&apos;s
@@ -67,7 +61,7 @@ export default function Page() {
             about anyone&apos;s ability.
           </p>
         </div>
-      </details>
-    </div>
+      </Fold>
+    </>
   );
 }

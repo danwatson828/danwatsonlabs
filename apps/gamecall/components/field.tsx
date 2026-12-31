@@ -10,8 +10,8 @@ import {
   other,
   spotText,
   yards,
-  type Side,
   type Situation,
+  type TeamSeason,
 } from "@dwl/gamecall-engine";
 import { colors } from "@/lib/league";
 
@@ -50,16 +50,14 @@ function Numbers() {
   );
 }
 
-function EndZone({ s, side, left }: { s: Situation; side: Side; left?: boolean }) {
+function EndZone({ pick, left }: { pick: TeamSeason; left?: boolean }) {
   return (
     <span
       aria-hidden
-      style={colors(s.team[side])}
+      style={colors(pick)}
       className="team-block grid w-[8.333%] shrink-0 place-items-center text-lg font-bold tracking-[0.15em] md:text-3xl"
     >
-      <span className={`[writing-mode:vertical-rl] ${left ? "rotate-180" : ""}`}>
-        {s.team[side].code}
-      </span>
+      <span className={`[writing-mode:vertical-rl] ${left ? "rotate-180" : ""}`}>{pick.code}</span>
     </span>
   );
 }
@@ -71,6 +69,46 @@ export function Football({ className }: { className: string }) {
       <path d="M3 10Q16-5 29 10Q16 25 3 10Z" className="fill-football" />
       <path d="M11 9.5H21M13 7V12M16 7V12M19 7V12" className="stroke-chalk" strokeWidth={1.4} />
     </svg>
+  );
+}
+
+/** The same field for a play that's over: nothing on it moves. */
+export function StillField(p: {
+  left: TeamSeason;
+  right: TeamSeason;
+  ball: number;
+  first?: number;
+}) {
+  return (
+    <div aria-hidden className="flex h-28 select-none md:h-36">
+      <EndZone pick={p.left} left />
+      <div className="turf relative grow">
+        <Chalk />
+        <span
+          style={at(p.ball)}
+          className="absolute inset-y-0 w-0.75 -translate-x-1/2 bg-scrimmage"
+        />
+        {p.first !== undefined && (
+          <span
+            style={at(p.first)}
+            className="absolute inset-y-0 w-0.75 -translate-x-1/2 bg-first-down"
+          />
+        )}
+        <Numbers />
+        {p.first !== undefined && (
+          <span
+            style={at(p.first)}
+            className="absolute top-1.5 grid h-6 w-10 -translate-x-1/2 place-items-center bg-first-down text-[0.8125rem] font-bold text-ink"
+          >
+            {p.first >= 100 ? "Goal" : "1st"}
+          </span>
+        )}
+        <span style={at(p.ball)} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <Football className="w-8 md:w-10" />
+        </span>
+      </div>
+      <EndZone pick={p.right} />
+    </div>
   );
 }
 
@@ -149,7 +187,7 @@ export function Field({
       onPointerCancel={() => (drag.current = undefined)}
       className={`flex h-38 touch-pan-y select-none md:h-44 ${live ? "cursor-grab" : ""}`}
     >
-      <EndZone s={s} side={s.ball} left />
+      <EndZone pick={s.team[s.ball]} left />
       <div ref={turf} className="turf relative grow">
         <Chalk />
         <span
@@ -203,7 +241,7 @@ export function Field({
           <Football className="w-8 md:w-10" />
         </span>
       </div>
-      <EndZone s={s} side={other(s.ball)} />
+      <EndZone pick={s.team[other(s.ball)]} />
     </section>
   );
 }

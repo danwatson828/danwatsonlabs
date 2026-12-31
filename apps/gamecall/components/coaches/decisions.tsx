@@ -8,14 +8,14 @@ const percent = (x: number) => `${(100 * x).toFixed(1)}%`;
 export function Decisions(p: { title: string; list: Decision[]; by: "over" | "cost" }) {
   return (
     <div>
-      <h3 className="font-display text-xl font-semibold text-ink">{p.title}</h3>
+      <h3 className="text-lg font-bold text-ink">{p.title}</h3>
       {p.list.length === 0 && <p className="mt-2">None on a clear call.</p>}
       <ol className="mt-2">
         {p.list.map((d) => (
           <li key={`${d.game}${d.play}`} className="border-t py-3">
             <p className="flex justify-between gap-3">
               <span className="font-semibold text-ink">{situation(d)}</span>
-              <span className="shrink-0 font-display text-xl font-semibold text-ink tabular-nums">
+              <span className="shrink-0 text-xl font-bold text-ink tabular-nums">
                 {p.by === "cost" ? "−" : "+"}
                 {d[p.by].toFixed(1)}
               </span>

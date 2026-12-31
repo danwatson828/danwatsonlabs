@@ -28,10 +28,11 @@
   --chalk: #ffffff;
 
   /* The board: the game's setup, on ink so it can't be mistaken for the answer on white.
-     On --ink: chalk 18.3, on-ink 10.9. On --turf: chalk 6.1, first-down 4.2, scrimmage 3. */
+     On --ink: chalk 18.3, on-ink 10.9, low-on-ink 10.3. On --turf: chalk 6.1, first-down 4.2, scrimmage 3. */
   --ink-raised: #232b36;
   --ink-line: #3a424d;
   --on-ink: #c3c9d0;
+  --low-on-ink: #ffb08a;
   --turf: #316f48;
   --turf-stripe: #2c6a43;
   --scrimmage: #7db4ff;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { team as teamIn } from "@dwl/gamecall-engine";
 import { Tabs } from "@/components/coaches/tabs";
+import { Fold, Top } from "@/components/page";
 import { TeamList, type Row } from "@/components/teams/list";
 import { league } from "@/lib/league";
 import { preview } from "@/lib/preview";
@@ -47,15 +48,15 @@ export default function Page() {
   const { decisions } = data.repeats;
   return (
     <>
-      <Tabs on="/teams" />
-      <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
-        Which teams make the best calls?
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg text-pretty">
-        Since 1999, {beat} teams clearly beat the league&apos;s usual choices, {short} clearly fell
-        short, and the other {data.teams.length - beat - short} can&apos;t be told apart from
-        average. 100 points is one win.
-      </p>
+      <Top
+        nav={<Tabs on="/teams" />}
+        title="Which teams make the best calls?"
+        cells={[
+          { value: String(beat), name: "clearly better", tone: "good" },
+          { value: String(data.teams.length - beat - short), name: "can't tell" },
+          { value: String(short), name: "clearly worse", tone: "bad" },
+        ]}
+      />
       <TeamList rows={rows} ranks={data.ranks} />
       <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
         Covers fourth downs, extra points and two-point choices from 1999 to {data.through}, scored
@@ -67,11 +68,8 @@ export default function Page() {
           : "Scores didn't repeat well enough from one season to the next to put teams in order, so there are no ranks."}{" "}
         Teams go by today&apos;s names, so LV is also Oakland.
       </p>
-      <details className="mt-10 max-w-2xl border-t pt-5">
-        <summary className="font-display text-section font-semibold text-ink">
-          How the grades work
-        </summary>
-        <div className="mt-4 space-y-3">
+      <Fold title="How the grades work">
+        <div className="space-y-3">
           <p>
             <strong className="font-semibold text-ink">Same rules as coaches.</strong> A team&apos;s
             season is its coaches&apos; calls added up.{" "}
@@ -100,7 +98,7 @@ export default function Page() {
             never counts toward the score or the rank.
           </p>
         </div>
-      </details>
+      </Fold>
     </>
   );
 }

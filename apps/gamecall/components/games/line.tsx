@@ -51,7 +51,7 @@ export function WinLine(p: {
       </div>
       <div
         ref={box}
-        className="relative h-52 cursor-crosshair touch-pan-y rounded-md bg-panel md:h-72"
+        className="relative h-28 cursor-crosshair touch-pan-y overflow-hidden bg-panel max-md:-mx-4 md:h-64"
         onPointerDown={pick}
         onPointerMove={(e) => (e.pointerType === "mouse" || e.buttons) && pick(e)}
       >
@@ -85,7 +85,7 @@ export function WinLine(p: {
             fill="none"
             strokeWidth="2"
             strokeLinejoin="round"
-            className="stroke-accent"
+            className="stroke-ink"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
@@ -112,7 +112,7 @@ export function WinLine(p: {
       </div>
       <div className="flex justify-between text-sm text-muted-foreground">
         <span>{p.game.away} wins</span>
-        <span>0%</span>
+        <span>Drag to any play</span>
       </div>
       <input
         type="range"
@@ -122,7 +122,10 @@ export function WinLine(p: {
         onChange={(e) => p.onPick(Number(e.target.value))}
         aria-label="Play"
         aria-valuetext={`${clockText(now)}, play ${p.at + 1} of ${p.plays.length}`}
-        className="mt-2 h-8 w-full accent-accent"
+        style={
+          { "--along": `${(100 * p.at) / Math.max(p.plays.length - 1, 1)}%` } as React.CSSProperties
+        }
+        className="slider mt-1"
       />
     </div>
   );

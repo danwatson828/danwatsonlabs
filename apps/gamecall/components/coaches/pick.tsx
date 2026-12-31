@@ -6,14 +6,17 @@ export function Pick<T extends string>(p: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={p.label} className="flex w-fit rounded-lg bg-slot p-1">
+    <div
+      role="group"
+      aria-label={p.label}
+      className="segments w-fit bg-background max-[359px]:*:px-1.5!"
+    >
       {p.options.map(([value, text]) => (
         <button
           key={value}
           type="button"
           aria-pressed={p.value === value}
           onClick={() => p.onChange(value)}
-          className={`min-h-11 min-w-11 rounded-md px-2.5 text-sm font-semibold sm:px-3 transition active:scale-95 ${p.value === value ? "bg-ink text-background" : "text-ink hover:bg-slot-stripe"}`}
         >
           {text}
         </button>

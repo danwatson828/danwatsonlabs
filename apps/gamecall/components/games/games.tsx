@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { signed } from "@/lib/coach-text";
-import { colors, league } from "@/lib/league";
+import { league } from "@/lib/league";
 import { clearSwing, type GameFile, type Listed } from "@/lib/games";
 import { useFile } from "@/lib/use-file";
+import { Choose } from "../choose";
+import { Back, More, Strip, Top } from "../page";
+import { Badge } from "./badge";
 import { Game } from "./game";
 import { GameTabs } from "./tabs";
 
@@ -23,21 +26,18 @@ export function Games() {
 
 function OneGame({ id }: { id: string }) {
   const game = useFile<GameFile>(`/data/games/${id}.json`);
+  if (game !== undefined && game !== "failed") return <Game game={game} />;
   return (
     <>
-      <Link
-        href={`/games?season=${id.slice(0, 4)}`}
-        className="mt-3 flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-ink"
-      >
-        All {id.slice(0, 4)} games
-      </Link>
-      {game === undefined ? (
-        <p role="status">Loading…</p>
-      ) : game === "failed" ? (
-        <p role="status">That game didn&apos;t load. Check your connection and try again.</p>
-      ) : (
-        <Game game={game} />
-      )}
+      <Top
+        nav={<Back href={`/games?season=${id.slice(0, 4)}`}>All {id.slice(0, 4)} games</Back>}
+        title="Past game"
+      />
+      <p role="status" className="min-h-160 pt-5">
+        {game === "failed"
+          ? "That game didn't load. Check your connection and try again."
+          : "Loading…"}
+      </p>
     </>
   );
 }
@@ -54,65 +54,52 @@ function Chooser() {
   const rows = picked
     ? list.filter((g) => g.home === picked || g.away === picked)
     : [...list].sort((a, b) => Math.abs(clearSwing(b)) - Math.abs(clearSwing(a)));
-  const field = "h-12 w-full rounded-lg bg-slot px-3 font-semibold text-ink";
   return (
     <>
-      <GameTabs on="/games" />
-      <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
-        Replay any game since {FIRST}
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg text-pretty">
-        See the chance of winning before every play, and what the model makes of every fourth down
-        and two-point choice. Teams go by today&apos;s names, so LV is also Oakland. Games from{" "}
-        {league.season} will be added when the season is over.
-      </p>
-      <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
-        <label className="space-y-1">
-          <span>Season</span>
-          <select
-            value={season}
-            onChange={(e) => {
-              setSeason(Number(e.target.value));
+      <Top nav={<GameTabs on="/games" />} title={`Replay any game since ${FIRST}`} />
+      <Strip>
+        <span className="flex gap-6">
+          <Choose
+            label="Season"
+            value={String(season)}
+            text={`${season} season`}
+            options={Array.from({ length: LAST - FIRST + 1 }, (_, i) => {
+              const y = String(LAST - i);
+              return [y, y];
+            })}
+            onChange={(y) => {
+              setSeason(Number(y));
               setShown(SHOWN);
             }}
-            className={field}
-          >
-            {Array.from({ length: LAST - FIRST + 1 }, (_, i) => LAST - i).map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span>Team</span>
-          <select
+            className="min-h-12 font-bold"
+          />
+          <Choose
+            label="Team"
             value={picked}
-            onChange={(e) => {
-              setClub(e.target.value);
+            text={picked || "Any team"}
+            options={[["", "Any team"], ...clubs.map((c): [string, string] => [c, c])]}
+            onChange={(c) => {
+              setClub(c);
               setShown(SHOWN);
             }}
-            className={field}
-          >
-            <option value="">Any team</option>
-            {clubs.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <h2 className="mt-8 font-display text-section font-semibold text-ink">
+            className="min-h-12 font-bold"
+          />
+        </span>
+      </Strip>
+      <h2 className="mt-6 text-section font-semibold text-ink">
         {picked ? `${picked} in ${season}` : `${season} games clear calls moved the most`}
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
         The number is how much clear calls helped that team, in points of win chance. It isn&apos;t
-        points on the scoreboard.
+        points on the scoreboard. Open a game to see every play.
       </p>
       {games === undefined && <p role="status">Loading…</p>}
       {games === "failed" && (
         <p role="status">That season didn&apos;t load. Check your connection and pick it again.</p>
       )}
-      <ul className="mt-2 max-w-2xl">
+      <ul className="mt-4 border-t-2 border-ink md:grid md:grid-cols-2 md:gap-x-12">
         {rows.slice(0, shown).map((g) => (
-          <li key={g.id} className="border-t">
+          <li key={g.id} className="border-b">
             <Link
               href={`/games?game=${g.id}`}
               prefetch={false}
@@ -132,15 +119,11 @@ function Chooser() {
           </li>
         ))}
       </ul>
-      {rows.length > shown && (
-        <button
-          type="button"
-          onClick={() => setShown(shown + 50)}
-          className="mt-4 min-h-11 w-full max-w-2xl rounded-lg bg-slot font-semibold text-ink hover:bg-slot-stripe"
-        >
-          Show more ({rows.length - shown} left)
-        </button>
-      )}
+      <More left={rows.length - shown} onMore={() => setShown(shown + 50)} />
+      <p className="mt-6 max-w-3xl text-sm text-muted-foreground">
+        Teams go by today&apos;s names, so LV is also Oakland. Games from {league.season} will be
+        added when the season is over.
+      </p>
     </>
   );
 }
@@ -153,23 +136,10 @@ function swing(g: Listed) {
 
 function Line({ game: g }: { game: Listed }) {
   return (
-    <span className="flex items-center gap-2 font-display text-xl font-semibold text-ink tabular-nums">
+    <span className="flex items-center gap-2 text-xl font-bold text-ink tabular-nums">
       <Badge club={g.away} /> {g.score[1]}
-      <span className="font-sans text-sm font-normal text-muted-foreground">
-        {g.neutral ? "vs" : "at"}
-      </span>
+      <span className="text-sm font-normal text-muted-foreground">{g.neutral ? "vs" : "at"}</span>
       <Badge club={g.home} /> {g.score[0]}
-    </span>
-  );
-}
-
-export function Badge({ club }: { club: string }) {
-  return (
-    <span
-      style={colors({ code: club, year: league.season })}
-      className="team-block inline-block min-w-12 rounded-sm px-2 py-0.5 text-center font-display text-base font-bold"
-    >
-      {club}
     </span>
   );
 }
