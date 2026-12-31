@@ -1,6 +1,6 @@
 # Can Fourth Down call late close games clear or close?
 
-**Status:** Rules set and test run 2026-12-30. Nothing in the app has changed.
+**Status:** Rules set and test run 2026-12-30. Nothing in the app has changed. [The final test](nfl-late-final-v0.md) replaces this verdict.
 
 The app gives no verdict in the last 2:15 of one-score games, because the win model is weakest there and its ranges don't cover its mistakes. [The endgame mix](nfl-endgame-v0.md) plays the ending out snap by snap. This tests whether ranges built on it can be trusted.
 
