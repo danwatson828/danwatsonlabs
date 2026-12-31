@@ -144,6 +144,8 @@ def report() -> None:
             )
             groups = {k: d.filter(pl.col("kind") == k) for k in KINDS}
             groups |= {"all": d, "2:00 to 1:31": d.filter(early), "1:30 or less": d.filter(~early)}
+            # Added after scoring, and not a rule: each kind in the window labels would show in.
+            groups |= {f"{k}, 1:30": groups[k].filter(~early) for k in KINDS}
             out[name][w] = {k: summary(g) for k, g in groups.items()}
         out[name]["passes"] = {
             k: verdict(out[name]["usual"][k], out[name]["sharper"][k]) for k in out[name]["usual"]
@@ -163,12 +165,12 @@ def show(name: str, found: dict, worlds: dict) -> None:
                 )
                 for c in ("gaps", "wins")
             )
-            print(f"  {k:13} n {s['gaps']['situations']:3} {held}  clear {100 * s['clear']:.0f}%, "
+            print(f"  {k:19} n {s['gaps']['situations']:3} {held}  clear {100 * s['clear']:.0f}%, "
                   f"right {100 * (s['right_when_clear'] or 0):.1f}%, worst "
                   f"{s['worst_when_clear'] or 0:.1f}  long {s['points_long']:.1f}  off "
                   f"{s['off']:.1f}  {found['margin'].get(k, '')}")  # fmt: skip
     for k, rules in found["passes"].items():
-        print(f"  {k:13} {'PASSES' if all(rules.values()) else 'fails'} {rules}")
+        print(f"  {k:19} {'PASSES' if all(rules.values()) else 'fails'} {rules}")
 
 
 if __name__ == "__main__":
