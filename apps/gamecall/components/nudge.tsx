@@ -7,7 +7,12 @@ const HOLD = 350;
 const REPEAT = 80;
 
 /** One step per tap. Holding it down keeps going. */
-function Step(p: { label: string; onStep: () => void; children: string }) {
+export function Step(p: {
+  label: string;
+  onStep: () => void;
+  children: React.ReactNode;
+  className?: string;
+}) {
   // Each repeat steps from the newest value, not the one there was when the press began.
   const step = useRef(p.onStep);
   useEffect(() => {
@@ -41,7 +46,7 @@ function Step(p: { label: string; onStep: () => void; children: string }) {
         // The click that ends a hold isn't one more step. A key press has no detail.
         if (e.detail === 0 || !repeated.current) p.onStep();
       }}
-      className="w-13 shrink-0 touch-manipulation bg-slot text-2xl leading-none text-ink transition-colors select-none hover:bg-slot-stripe active:bg-slot-stripe md:w-10"
+      className={`shrink-0 touch-manipulation leading-none transition-colors select-none ${p.className ?? "w-13 bg-slot text-2xl text-ink hover:bg-slot-stripe active:bg-slot-stripe md:w-10"}`}
     >
       {p.children}
     </button>

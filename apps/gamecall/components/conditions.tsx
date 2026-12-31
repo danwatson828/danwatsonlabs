@@ -1,16 +1,20 @@
 import {
   favoriteText,
+  inYear,
   label,
   line,
+  pickTeam,
   roofs,
   setNeutral,
   team,
+  yearsOf,
   type Roof,
   type Side,
   type Situation,
   type Team,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
+import { Choose } from "./choose";
 import { Fold } from "./fold";
 import { Nudge } from "./nudge";
 
@@ -84,6 +88,28 @@ export function Conditions({
           ? "Neutral site"
           : `${home.stadium}, ${PLACE[can.length > 1 ? "closed" : s.roof]}`}
       </p>
+      {/* A phone sets these with the team, from the board. */}
+      <div className="flex items-center justify-between border-b py-2 max-md:hidden">
+        <span>Seasons</span>
+        <span className="flex gap-2">
+          {(["away", "home"] as const).map((side) => (
+            <Choose
+              key={side}
+              label={`${side === "home" ? "Home" : "Away"} team's season`}
+              value={String(s.team[side].year)}
+              text={`${s.team[side].code} ${s.team[side].year}`}
+              options={yearsOf(league, team(league, s.team[side]).club).map((y) => [
+                String(y),
+                String(y),
+              ])}
+              onChange={(year) =>
+                onChange(pickTeam(s, side, inYear(league, s.team[side], Number(year)), league))
+              }
+              className="menu-box px-3 tabular-nums"
+            />
+          ))}
+        </span>
+      </div>
       <Choice
         label="Where"
         value={s.neutral ? "neutral" : "home"}
