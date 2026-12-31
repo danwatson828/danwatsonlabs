@@ -86,16 +86,13 @@ function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
       className={`flex h-19 items-stretch md:h-20 ${row}`}
     >
       <span
-        className={`team-block flex min-w-0 grow items-center justify-end gap-4 px-2.5 max-[359px]:px-1.5 md:px-5 ${row}`}
+        className={`team-block flex min-w-0 grow items-center justify-center px-2.5 max-[359px]:px-1.5 md:px-1 ${row}`}
       >
-        <span className="truncate text-base text-chalk/85 max-lg:hidden">
-          {team(league, s.team[side]).name}
-        </span>
-        <span className={`flex flex-col gap-1.5 max-md:grow ${away ? "items-end" : "items-start"}`}>
-          <span className={`flex items-center gap-1.5 md:gap-2.5 ${row}`}>
-            {s.ball === side && <Football className="w-5 max-[359px]:hidden md:w-7" />}
+        <span className="flex flex-col items-center gap-1.5">
+          <span className={`flex items-center gap-1.5 lg:gap-2.5 ${row}`}>
+            {s.ball === side && <Football className="w-5 max-[359px]:hidden lg:w-7" />}
             <span
-              className={`leading-none font-bold whitespace-nowrap ${code.length > 3 ? "text-sm" : "text-xl"} md:text-3xl`}
+              className={`leading-none font-bold whitespace-nowrap ${code.length > 3 ? "text-sm md:text-lg lg:text-xl" : "text-xl md:text-3xl"}`}
             >
               {code}
             </span>
@@ -127,8 +124,8 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
   const us = label(s, s.ball);
   const play = onDowns(s.moment) ? `, ${downText(s)} at ${spotText(s)}` : "";
   return (
-    <div className="mx-auto max-w-6xl md:bg-ink">
-      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] shadow-[0_4px_var(--ink)] mb-1 border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[1fr_19rem_1fr] md:border-t-0">
+    <div className="mx-auto max-w-6xl">
+      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] shadow-[0_4px_var(--ink)] mb-1 border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[12rem_17rem_12rem] lg:grid-cols-[14rem_19rem_14rem] md:border-t-0 md:mx-auto md:mb-0 md:w-fit md:bg-ink md:shadow-none">
         <BoardTeam side="away" s={s} {...open} />
         <PartButton
           part="clock"
@@ -139,7 +136,7 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
           <span className="block text-2xl leading-none font-bold tabular-nums md:text-3xl">
             {clockText(s)}
           </span>
-          <span className="mt-1.5 block text-[0.9375rem] leading-none text-on-ink">
+          <span className="mt-1.5 block text-[0.9375rem] leading-none whitespace-nowrap text-on-ink md:max-lg:text-sm">
             {quarterText(s.quarter)}
             {/* A phone has the play on a bar of its own, under the field. */}
             <span className="max-md:hidden">
