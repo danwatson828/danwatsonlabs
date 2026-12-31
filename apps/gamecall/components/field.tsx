@@ -64,9 +64,9 @@ function EndZone({ s, side, left }: { s: Situation; side: Side; left?: boolean }
   );
 }
 
-function Football() {
+export function Football({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 32 20" className="w-8 md:w-10">
+    <svg viewBox="0 0 32 20" className={className} aria-hidden>
       <ellipse cx={16} cy={10} rx={15.5} ry={9.5} className="fill-chalk" />
       <path d="M3 10Q16-5 29 10Q16 25 3 10Z" className="fill-football" />
       <path d="M11 9.5H21M13 7V12M16 7V12M19 7V12" className="stroke-chalk" strokeWidth={1.4} />
@@ -200,7 +200,7 @@ export function Field({
           style={at(ball)}
           className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
         >
-          <Football />
+          <Football className="w-8 md:w-10" />
         </span>
       </div>
       <EndZone s={s} side={other(s.ball)} />

@@ -29,7 +29,7 @@ import {
 import { colors, league } from "@/lib/league";
 import { Choose } from "./choose";
 import { Choice } from "./conditions";
-import { Field } from "./field";
+import { Field, Football } from "./field";
 import { Nudge } from "./nudge";
 
 interface Props {
@@ -64,41 +64,53 @@ function PartButton(p: {
       aria-label={`${p.name}. Change`}
       onClick={() => p.onOpen(p.part)}
       style={p.style}
-      className={`text-chalk transition-colors ${on ? "bg-ink-raised shadow-[inset_0_-3px_var(--first-down)]" : "hover:bg-ink-raised"} ${p.className}`}
+      className={`relative text-chalk transition-colors ${on ? "bg-ink-raised after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:bg-first-down" : "hover:bg-ink-raised"} ${p.className}`}
     >
       {p.children}
     </button>
   );
 }
 
+/** As on TV: the team in its color, with its score right beside it, and a football if it has it. */
 function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
   const away = side === "away";
   const left = s.timeouts[side];
   const code = label(s, side);
+  const row = away ? "" : "flex-row-reverse";
   return (
     <PartButton
       part={side}
       {...open}
       name={`${code} ${s.score[side]}, ${left} timeouts left`}
       style={colors(s.team[side])}
-      className={`flex h-19 items-center justify-between gap-2 px-3 max-[359px]:px-2 md:h-20 md:justify-between md:px-6 ${away ? "" : "flex-row-reverse"}`}
+      className={`flex h-19 items-stretch md:h-20 ${row}`}
     >
-      <span className={`flex flex-col gap-1.5 ${away ? "items-start" : "items-end"}`}>
-        <span
-          className={`team-block border px-1.5 leading-7 font-bold whitespace-nowrap ${code.length > 3 ? "text-sm" : "text-lg max-[359px]:text-base"} md:text-2xl md:leading-9 ${s.ball === side ? "border-chalk" : "border-ink-line"}`}
-        >
-          {code}
+      <span
+        className={`team-block flex min-w-0 grow items-center justify-end gap-4 px-2.5 max-[359px]:px-1.5 md:px-5 ${row}`}
+      >
+        <span className="truncate text-base text-chalk/85 max-lg:hidden">
+          {team(league, s.team[side]).name}
         </span>
-        <span className="flex gap-1">
-          {Array.from({ length: Math.max(mostTimeouts(s), left) }, (_, i) => (
+        <span className={`flex flex-col gap-1.5 max-md:grow ${away ? "items-end" : "items-start"}`}>
+          <span className={`flex items-center gap-1.5 md:gap-2.5 ${row}`}>
+            {s.ball === side && <Football className="w-5 max-[359px]:hidden md:w-7" />}
             <span
-              key={i}
-              className={`h-1.25 w-3 md:w-4 ${i < left ? "bg-chalk" : "bg-ink-line"}`}
-            />
-          ))}
+              className={`leading-none font-bold whitespace-nowrap ${code.length > 3 ? "text-sm" : "text-xl"} md:text-3xl`}
+            >
+              {code}
+            </span>
+          </span>
+          <span className="flex gap-1">
+            {Array.from({ length: Math.max(mostTimeouts(s), left) }, (_, i) => (
+              <span
+                key={i}
+                className={`h-1.25 w-3 md:w-4 ${i < left ? "bg-chalk" : "bg-chalk/30"}`}
+              />
+            ))}
+          </span>
         </span>
       </span>
-      <span className="text-[2.375rem] leading-none font-bold tabular-nums md:text-[2.75rem]">
+      <span className="grid w-15 shrink-0 place-items-center text-[2.375rem] leading-none font-bold tabular-nums max-[359px]:w-12 max-[359px]:text-3xl md:w-24 md:text-5xl">
         {s.score[side]}
       </span>
     </PartButton>
@@ -116,7 +128,7 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
   const play = onDowns(s.moment) ? `, ${downText(s)} at ${spotText(s)}` : "";
   return (
     <div className="mx-auto max-w-6xl md:bg-ink">
-      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[1fr_19rem_1fr] md:border-t-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] shadow-[0_4px_var(--ink)] mb-1 border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[1fr_19rem_1fr] md:border-t-0">
         <BoardTeam side="away" s={s} {...open} />
         <PartButton
           part="clock"
