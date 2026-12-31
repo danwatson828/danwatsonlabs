@@ -5,7 +5,8 @@
 export type Project = {
   slug: string;
   title: string;
-  blurb: string;
+  /** One string per paragraph. */
+  blurb: string[];
   githubUrl: string;
   /** Set once the app is deployed. */
   liveUrl?: string;
@@ -21,9 +22,9 @@ export const statusLabels = { "in-progress": "In progress", live: "Live" } as co
 export const projectsPage = {
   title: "Example projects",
   eyebrow: "How I built it",
-  caseStudyLabel: "How I built it",
-  githubLabel: "Code on GitHub",
-  liveLabel: "Open the app",
+  caseStudyLabel: "Read the Build Story",
+  githubLabel: "GitHub",
+  liveLabel: "Explore the Application",
   backLink: { label: "See all example projects", href: "/projects", arrow: "→" },
 };
 
@@ -31,12 +32,14 @@ export const projects: Project[] = [
   {
     slug: "aco",
     title: "Medicare ACO Explorer",
-    blurb:
-      "How all 472 ACOs in Medicare's biggest value-based program performed, who counts as a fair peer, and what catching up with the best would be worth to each one. Built on more than a decade of CMS public files, with an AI agent that answers questions about the data.",
+    blurb: [
+      "An interactive exploration of Medicare's largest value-based care program. Analyze performance across all 472 ACOs, compare organizations against relevant peers, understand performance gaps, and explore the financial opportunity associated with improving outcomes.",
+      "Includes an AI-powered agent that makes the underlying data easier to explore.",
+    ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/aco",
     liveUrl: "https://aco.danwatsonlabs.com",
     status: "live",
-    tags: ["Health tech", "CMS public data", "AI agent"],
+    tags: ["Healthcare Analytics", "Public Data", "AI"],
     screenshotCaption: ["Screenshot: Medicare ACO Explorer"],
     screenshot: {
       src: "/aco-explorer.png",
@@ -46,12 +49,14 @@ export const projects: Project[] = [
   {
     slug: "trades",
     title: "NBA Front Office Hub",
-    blurb:
-      "The calls a front office makes, in one place: a trade checker that applies the salary-cap rules and explains why, payroll and tax outlooks for all 30 teams, player value, and title odds from 10,000 simulated seasons. The rules are tested against the league's labor deal, and the forecasts are checked against past seasons.",
+    blurb: [
+      "A decision-support platform for NBA front offices. Explore trade scenarios, salary cap implications, team payrolls, player value, and championship probabilities using interactive tools and simulations.",
+      "Built to bring the analytical complexity of an NBA front office into one place.",
+    ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades",
     liveUrl: "https://frontoffice.danwatsonlabs.com",
     status: "live",
-    tags: ["Sports tech", "Rules engine", "Forecasting"],
+    tags: ["Sports Analytics", "Decision Science", "Financial Modeling"],
     screenshotCaption: ["Screenshot: NBA Front Office Hub"],
     screenshot: {
       src: "/front-office-hub.png",
@@ -61,12 +66,14 @@ export const projects: Project[] = [
   {
     slug: "gameto11",
     title: "Game to 11",
-    blurb:
-      "Pick any two NBA players from any era and watch them play one-on-one to 11 as paper-cutout cartoons. Every possession is simulated from 80 years of box scores, with each player rated against his own era. The result says who wins 100 games and why, and every check against real stats is published.",
+    blurb: [
+      "What happens when you match up two NBA players from different eras in a one-on-one game?",
+      "This project uses historical statistics and player-specific performance models to simulate matchups, account for differences between eras, and estimate results across 100 games.",
+    ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gameto11",
     liveUrl: "https://gameto11.danwatsonlabs.com",
     status: "live",
-    tags: ["Sports tech", "Simulation", "Explainable model"],
+    tags: ["Sports Analytics", "Simulation", "Predictive Modeling"],
     screenshotCaption: ["Screenshot: Game to 11"],
     screenshot: {
       src: "/game-to-11.png",
@@ -76,12 +83,14 @@ export const projects: Project[] = [
   {
     slug: "fourth-down",
     title: "Fourth Down",
-    blurb:
-      "Set any NFL situation and see what going for it, kicking or punting does to the chance of winning. Every answer says whether it's a clear call or too close to tell. It also grades every head coach since 1999, and the page on how good the model is includes the target it missed.",
+    blurb: [
+      "A tool for evaluating NFL fourth-down decisions. Explore the tradeoffs between going for it, kicking a field goal, and punting, with each decision evaluated based on its impact on win probability.",
+      "The model also evaluates historical coaching decisions and incorporates uncertainty into the analysis.",
+    ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gamecall",
     liveUrl: "https://fourthdown.danwatsonlabs.com",
     status: "live",
-    tags: ["Sports tech", "Decision tool", "Honest uncertainty"],
+    tags: ["Sports Analytics", "Decision Science", "Predictive Modeling"],
     screenshotCaption: ["Screenshot: Fourth Down"],
     screenshot: {
       src: "/fourth-down.png",

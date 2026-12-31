@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Button } from "@dwl/ui/components/button";
 import { Stat } from "@dwl/ui/components/stat";
 import { about, type CardItem } from "@/content/about";
 import AboutCopy from "@/content/about.mdx";
 
-export const metadata: Metadata = { title: about.title, description: about.headline };
+export const metadata: Metadata = { title: about.title, description: about.lede };
 
 /** Section headings sit one step below the page's H1 here, so they use the smaller size. */
 const copyComponents = {
@@ -37,7 +36,8 @@ export default function About() {
   return (
     <div className="page-container pt-4 pb-20 md:pt-10 md:pb-24">
       <header className="max-w-[860px]">
-        <h1 className="font-serif text-title text-balance text-ink">{about.headline}</h1>
+        <p className="font-serif text-hello text-accent">{about.eyebrow}</p>
+        <h1 className="mt-3 font-serif text-title text-balance text-ink">{about.headline}</h1>
         <p className="mt-5 max-w-[680px] text-lead text-body">{about.lede}</p>
       </header>
 
@@ -66,18 +66,7 @@ export default function About() {
           </dl>
           <CardList {...about.experience} />
           <CardList {...about.education} />
-          <div className="flex flex-col gap-5 border-t pt-6">
-            <div className="flex flex-wrap gap-3">
-              <Button asChild>
-                <a href={about.email.href}>{about.email.label}</a>
-              </Button>
-              <Button asChild variant="secondary">
-                <a href={about.linkedin.href}>
-                  {about.linkedin.label}
-                  <span aria-hidden="true">{about.linkedin.arrow}</span>
-                </a>
-              </Button>
-            </div>
+          <div className="border-t pt-6">
             <a
               href={about.resume.href}
               target="_blank"

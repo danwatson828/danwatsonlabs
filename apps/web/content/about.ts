@@ -1,12 +1,13 @@
-import { contact, resumePdf } from "./site";
+import { resumePdf } from "./site";
 
 /** A role or a degree in the side card: the title in ink, where in the accent color, then dates. */
 export type CardItem = { title: string; where: string; dates: string };
 
 export const about = {
   title: "About",
-  headline: "I find what's working, fix what isn't, and put a number on both.",
-  lede: "I'm Dan Watson. I lead outcomes analytics at Innovaccer, where I work side by side with operations, finance and strategy leaders at health systems across the country.",
+  eyebrow: "About Dan Watson",
+  headline: "The intersection of data, finance, technology, and decision-making.",
+  lede: "I'm Dan, an analytics and strategy leader focused on turning complex information into better decisions and measurable business outcomes.",
   /** Set once a photo is in /public. The page shows no photo until then. */
   photo: undefined as { src: string; alt: string } | undefined,
   stats: [
@@ -36,8 +37,6 @@ export const about = {
       { title: "BS, Economics-Finance", where: "Bentley College", dates: "2008" },
     ] satisfies CardItem[],
   },
-  email: { label: "Email me", href: contact.email },
-  linkedin: { label: "LinkedIn", href: contact.linkedin, arrow: "↗" },
   resume: {
     label: "Full resume (PDF)",
     href: resumePdf,
