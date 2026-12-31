@@ -7,6 +7,13 @@
   --font-display: var(--font-sans);
   --color-panel: var(--panel);
   --color-chalk: var(--chalk);
+  --color-ink-raised: var(--ink-raised);
+  --color-ink-line: var(--ink-line);
+  --color-on-ink: var(--on-ink);
+  --color-scrimmage: var(--scrimmage);
+  --color-first-down: var(--first-down);
+  --color-football: var(--football);
+  --shadow-panel: 0 -8px 28px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 @theme {
@@ -52,14 +59,9 @@
   }
 }
 
-/* A number you type into. It has to look like a box, or nobody tries. */
-@utility type-box {
-  @apply h-11 border border-slot-border bg-background text-center font-extrabold text-ink tabular-nums transition-colors hover:border-ink focus:border-accent;
-}
-
-/* A menu drawn as a box, for what a phone folds away. */
+/* A menu drawn as a box. */
 @utility menu-box {
-  @apply h-11 justify-center border border-slot-border font-semibold whitespace-nowrap text-ink no-underline!;
+  @apply h-12 bg-background md:h-11 justify-center border border-slot-border font-semibold whitespace-nowrap text-ink no-underline!;
 }
 
 /* A block in a team's color, set by --team. */
@@ -68,32 +70,67 @@
   color: var(--chalk);
 }
 
-/* The game timeline: a native range input, so keys and screen readers work. */
-@utility timeline {
-  @apply relative z-10 h-11 w-full appearance-none bg-transparent;
+/* The clock: a native range input, so keys and screen readers work. */
+@utility slider {
+  @apply block h-11 w-full appearance-none bg-transparent;
   &::-webkit-slider-runnable-track {
-    height: 4px;
-    background: linear-gradient(90deg, var(--ink) var(--played), var(--line) var(--played));
+    height: 6px;
+    background: linear-gradient(90deg, var(--ink) var(--along), var(--slot-stripe) var(--along));
   }
   &::-moz-range-track {
-    height: 4px;
-    background: linear-gradient(90deg, var(--ink) var(--played), var(--line) var(--played));
+    height: 6px;
+    background: linear-gradient(90deg, var(--ink) var(--along), var(--slot-stripe) var(--along));
   }
   &::-webkit-slider-thumb {
     appearance: none;
-    width: 24px;
-    height: 24px;
-    margin-top: -10px;
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
     border-radius: 50%;
-    border: 4px solid var(--ink);
+    border: 5px solid var(--ink);
     background: var(--bg);
   }
   &::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    border: 4px solid var(--ink);
+    border: 5px solid var(--ink);
     background: var(--bg);
+  }
+}
+
+/* Mown in bands of 5 yards. */
+@utility turf {
+  background: repeating-linear-gradient(90deg, var(--turf) 0 5%, var(--turf-stripe) 5% 10%);
+}
+/* A hash mark every yard, or every 5 where they'd run together. */
+@utility hashes {
+  opacity: 0.7;
+  background: repeating-linear-gradient(90deg, var(--chalk) 0 1px, transparent 1px 5%);
+  @variant md {
+    background: repeating-linear-gradient(90deg, var(--chalk) 0 1px, transparent 1px 1%);
+  }
+}
+/* Painted over the yard line, with grass between the digits and the line. */
+@utility chalk-number {
+  -webkit-text-stroke: 4px var(--turf);
+  paint-order: stroke fill;
+}
+
+/* The edge-to-edge dark band at the top of the page. */
+@utility full-bleed {
+  margin-inline: calc(50% - 50vw);
+}
+
+.rise {
+  @media (width < 48rem) {
+    animation: rise 180ms ease-out both;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
   }
 }
 

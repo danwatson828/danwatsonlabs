@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="gamecall" className={plex.variable}>
-      <body className="min-h-dvh">
+      <body className="min-h-dvh overflow-x-clip">
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:block focus:p-3 focus:font-semibold focus:text-accent"

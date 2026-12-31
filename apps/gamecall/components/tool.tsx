@@ -6,10 +6,9 @@ import { toLink } from "@/lib/link";
 import { recorded } from "@/lib/similar";
 import { useAnswer } from "@/lib/use-answer";
 import { AnswerCard } from "./answer";
-import { AnswerBar } from "./answer-bar";
+import { AnswerBar, Brief } from "./answer-bar";
 import { Conditions, Matchup } from "./conditions";
-import { Field } from "./field";
-import { Scoreboard } from "./scoreboard";
+import { Board, Controls, type Part } from "./scoreboard";
 import { Share } from "./share";
 import { Similar } from "./similar";
 
@@ -33,7 +32,6 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
 
   const best = shown?.summary.rows[0]!.action;
   const action = shown?.summary.rows.some((r) => r.action === picked) ? picked! : best;
-  const next = action && shown?.next[action];
   const ranges = !!shown?.summary.rows[0]!.wins;
   const spoken = useSettled(
     why.length
@@ -58,6 +56,23 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
       window.history.replaceState(null, "", link);
   }, [link, start]);
 
+  // Which part of the board a phone has open. With room every part is out, so a tap just goes there.
+  const [part, setPart] = useState<Part | null>(null);
+  const board = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const openPart = (to: Part) => {
+    const go = () =>
+      panel.current?.querySelector<HTMLElement>(`#controls-${to}`)?.focus({ preventScroll: true });
+    if (window.matchMedia("(width >= 48rem)").matches) return go();
+    if (part === null) board.current?.scrollIntoView({ block: "start" });
+    setPart(to);
+    requestAnimationFrame(go);
+  };
+  const donePart = () => {
+    document.getElementById(`board-${part}`)?.focus({ preventScroll: true });
+    setPart(null);
+  };
+
   // The list the reader pressed is about to change, so take them back up to the new answer.
   const tryFlip = (s: Situation) => {
     setSituation(s);
@@ -70,18 +85,34 @@ export function Tool({ start, note }: { start: Situation; note?: string | null }
       <p role="status" className="sr-only">
         {spoken}
       </p>
+      <section
+        aria-label="The situation"
+        ref={board}
+        className="full-bleed bg-ink text-chalk md:bg-panel md:px-4 md:pt-4"
+      >
+        <Board value={situation} onChange={setSituation} open={part} onOpen={openPart} />
+      </section>
+      <div className="full-bleed">
+        <Controls
+          value={situation}
+          onChange={setSituation}
+          open={part}
+          onOpen={openPart}
+          onDone={donePart}
+          panel={panel}
+          brief={<Brief shown={shown} impossible={why[0] ?? null} />}
+        />
+      </div>
       {note && situation === start && (
-        <p role="note" className="mb-3 rounded-md bg-slot px-3 py-2 text-ink">
+        <p role="note" className="mt-4 bg-slot px-3 py-2 text-ink">
           {note}
         </p>
       )}
-      <Scoreboard value={situation} onChange={setSituation} />
-      <Field value={situation} onChange={setSituation} next={why.length ? null : (next ?? null)} />
       <section
         aria-label="Answer"
         ref={answer}
         tabIndex={-1}
-        className="min-h-120 scroll-mt-4 pt-4 pb-8 outline-none md:pt-6"
+        className="min-h-120 scroll-mt-4 pt-5 pb-8 outline-none md:pt-6"
       >
         {why.length > 0 ? (
           <>
