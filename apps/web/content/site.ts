@@ -9,7 +9,7 @@ export const site = {
   brand: { name: "Dan Watson", suffix: "Labs" },
   title: "Dan Watson Labs",
   description:
-    "Dan Watson is an analytics and strategy leader turning data, technology, and AI into measurable business outcomes. Projects, background, and resume.",
+    "Dan Watson is an analytics and strategy leader turning data, technology, and AI into measurable business outcomes. Projects, background, and résumé.",
   navLabel: "Main",
   skipLink: "Skip to content",
 };
@@ -18,17 +18,7 @@ const email = "mailto:dwatson828@gmail.com";
 const linkedin = "https://www.linkedin.com/in/danielkwatson/";
 const github = "https://github.com/danwatson828";
 
-export const contact = {
-  email,
-  linkedin,
-  github,
-  /** The buttons that close Home and About. */
-  links: {
-    email: { label: "Email Me", href: email },
-    linkedin: { label: "Connect on LinkedIn", href: linkedin, arrow: "↗" },
-    github: { label: "GitHub", href: github, arrow: "↗" },
-  },
-};
+export const contact = { email, linkedin, github };
 
 /** The one resume source: the PDF in /public. /resume redirects here and it opens in the browser. */
 export const resumePdf = "/dan-watson-resume.pdf";
@@ -37,7 +27,7 @@ export const nav: NavItem[] = [
   { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
   {
-    label: "Resume",
+    label: "Résumé",
     href: resumePdf,
     arrow: "↗",
     highlight: true,
