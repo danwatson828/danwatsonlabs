@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from nfl.endgame import FIELD, GAINS, LEADS, NEAR, Plays, Solver, at, mixed, settled, theirs, weight
+from nfl.late_final import verdict
 from nfl.late_ranges import kind_of
 from nfl.wp.kickoff import Spread
 
@@ -101,3 +102,14 @@ def test_late_spots_are_sorted_by_what_the_team_needs():
     kinds = [kind_of({"kind": "fourth_down", "score_diff": d}) for d in (3, 0, -1, -3, -4, -8)]
     assert kinds == ["tied or ahead"] * 2 + ["down 1 to 3"] * 2 + ["down 4 to 8"] * 2
     assert kind_of({"kind": "touchdown", "score_diff": -1}) == "tries"
+
+
+def test_a_kind_of_late_spot_needs_every_rule():
+    good = {"held": 0.89, "high": 0.93}
+    usual = {"gaps": good, "wins": good, "right_when_clear": 0.97}
+    assert all(verdict(usual, usual).values())
+    short = {"held": 0.879, "high": 0.93}
+    assert not verdict(usual | {"gaps": short}, usual)["gaps"]
+    assert all(verdict(usual, usual | {"gaps": short}).values())
+    assert not verdict(usual, usual | {"wins": {"held": 0.8, "high": 0.87}})["sharper"]
+    assert not verdict(usual | {"right_when_clear": None}, usual)["right"]

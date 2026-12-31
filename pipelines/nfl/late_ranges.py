@@ -48,6 +48,22 @@ def folder():
     return path
 
 
+def situation(r: dict) -> dict:
+    """A real decision as the simulator and the models take it."""
+    return {
+        "kind": "fourth_down" if r["decision_type"] == "fourth_down" else "touchdown",
+        "season": ranges.SEASON, "quarter": 4,
+        "seconds_left": float(r["half_seconds_left"]),
+        "score_diff": r["team_score"] - r["opponent_score"],
+        "favored_by": r["favored_by"], "total": r["total_line"],
+        "yards_to_goal": r["yards_to_goal"], "yards_to_go": r["yards_to_go"],
+        "roof": r["roof"] or "outdoors",
+        "home": 0.5 if r["neutral_site"] else float(r["is_home"]),
+        "timeouts": r["team_timeouts"], "opponent_timeouts": r["opponent_timeouts"],
+        "receives_second_half": None,
+    }  # fmt: skip
+
+
 def situations() -> list[dict]:
     """Real late spots from 2010 to 2023, under 2025 rules."""
     lead = pl.col("team_score") - pl.col("opponent_score")
@@ -59,20 +75,10 @@ def situations() -> list[dict]:
         & pl.all_horizontal(pl.col("favored_by", "total_line").is_not_null())
     )
     rows = []
-    for kind, name, n in (("fourth_down", "fourth_down", FOURTHS), ("touchdown", "try", TRIES)):
+    for name, n in (("fourth_down", FOURTHS), ("try", TRIES)):
         some = d.filter((pl.col("decision_type") == name) & (lead.abs() <= 8))
         for r in some.sort("game_id", "play_id").sample(n, seed=SEED).to_dicts():
-            rows.append({
-                "kind": kind, "season": ranges.SEASON, "quarter": 4,
-                "seconds_left": float(r["half_seconds_left"]),
-                "score_diff": r["team_score"] - r["opponent_score"],
-                "favored_by": r["favored_by"], "total": r["total_line"],
-                "yards_to_goal": r["yards_to_goal"], "yards_to_go": r["yards_to_go"],
-                "roof": r["roof"] or "outdoors",
-                "home": 0.5 if r["neutral_site"] else float(r["is_home"]),
-                "timeouts": r["team_timeouts"], "opponent_timeouts": r["opponent_timeouts"],
-                "receives_second_half": None,
-            })  # fmt: skip
+            rows.append(situation(r))
     return rows
 
 
@@ -99,20 +105,23 @@ class Sharper(simulate.Games):
         return np.where(more, simulate.STOPPED, took), own | more, theirs
 
 
-def _truth(job: tuple[int, int, int]) -> tuple[int, int, int, float, float]:
-    world, row, choice = job
-    s = situations()[row]
+def played_out(s: dict, world: int, choice: int, rng) -> tuple[float, float]:
+    """The true chance of winning after this choice, and its standard error."""
     if s["kind"] == "touchdown":
         s = {**s, "yards_to_goal": 2, "yards_to_go": 2}
     usual = simulate.Games
     if world:
         simulate.Games = Sharper
     try:
-        rng = np.random.default_rng([SEED, 1, world, row, choice])
-        found = simulate.true_chance(simulate.World.shipped(), s, choice, PLAYS, rng)
+        return simulate.true_chance(simulate.World.shipped(), s, choice, PLAYS, rng)
     finally:
         simulate.Games = usual
-    return world, row, choice, *found
+
+
+def _truth(job: tuple[int, int, int]) -> tuple[int, int, int, float, float]:
+    world, row, choice = job
+    rng = np.random.default_rng([SEED, 1, *job])
+    return world, row, choice, *played_out(situations()[row], world, choice, rng)
 
 
 def truth() -> None:
@@ -194,22 +203,27 @@ class Moved:
 
 
 def _history(number: int) -> int:
-    """One simulated history: the main fit, then the refits, with and without the mix."""
+    path = folder() / f"history-{number:03}.npy"
+    if not path.exists():
+        others = [k for k in range(TABLES) if k != number]
+        np.save(path, fitted(number, situations(), others, SEED))
+    return number
+
+
+def fitted(number: int, rows: list[dict], others: list[int], seed: int) -> np.ndarray:
+    """One simulated history: the main fit, then the refits, with and without the mix.
+    Gives fit x model x situation x choice."""
     from nfl.draws import resample
     from nfl.fourth import engine as fourth
     from nfl.wp import engine as wp
 
-    path = folder() / f"history-{number:03}.npy"
-    if path.exists():
-        return number
-    games, rows = simulate.schedule(), situations()
-    rng = np.random.default_rng([SEED, 2, number])
+    games = simulate.schedule()
+    rng = np.random.default_rng([seed, 2, number])
     wp_tables, fourth_tables = simulate.season_tables(simulate.World.shipped(), games, rng)
     seen = wp_tables.first_downs.filter(late(wp_tables.first_downs))
     ids, out = games["game_id"].to_list(), []
-    others = [k for k in range(TABLES) if k != number]
     for refit in range(ranges.REFITS + 1):
-        draws = resample(ids, refit - 1, seed=SEED + 1 + number) if refit else None
+        draws = resample(ids, refit - 1, seed=seed + 1 + number) if refit else None
         win, model = wp.fit(wp_tables, draws), fourth.fit(fourth_tables, draws)
         drawn = seen
         if draws:
@@ -222,8 +236,7 @@ def _history(number: int) -> int:
         mix = endgame.Mixed.of(win, ending)
         out.append([ranges.values(e, model, rows) for e in (win, mix)])
         print(f"history {number}, fit {refit}", flush=True)
-    np.save(path, np.array(out))  # fit x model x situation x choice
-    return number
+    return np.array(out)
 
 
 def run(count: int) -> None:
