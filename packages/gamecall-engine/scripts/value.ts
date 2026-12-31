@@ -1,7 +1,7 @@
 /**
  * Values past decisions with one fitted version of the models, for pipelines/nfl/coaches.
  *
- *     node scripts/value.ts <version.bin.gz> <rows.json> <out.bin>
+ *     node scripts/value.ts <version.bin.gz> <rows.json> <out.bin> <late.json>
  *
  * The app's own engine does the work, handed each season's rules and rates. Rows come in as columns.
  * Out go six numbers a row: up to three options' chances of winning, the first two's chances of
@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import type { Fit } from "../src/fit";
 import type { Fourth, Roof } from "../src/fourth";
+import type { Late } from "./late";
 
 registerHooks({
   resolve: (name, context, next) =>
@@ -18,14 +19,22 @@ registerHooks({
 });
 const { gunzip, readFits } = await import("../src/fit");
 const { engine } = await import("../src/fourth");
+const { needsEnding } = await import("../src/ending");
 const { winModel } = await import("../src/win");
+const { endingsFor } = await import("./late");
 
 type Season = Pick<Fit, "kickoffs" | "extra_point" | "field_goal" | "punt"> & {
   overtime: NonNullable<Fit["overtime_start"]>[];
 };
 type Columns = Record<string, (number | null)[]> & { roof: Roof[]; after: (string | null)[] };
 
-const [version, rowsPath, out] = process.argv.slice(2) as [string, string, string];
+const [version, rowsPath, out, latePath] = process.argv.slice(2) as string[] as [
+  string,
+  string,
+  string,
+  string,
+];
+const endingOf = endingsFor(JSON.parse(readFileSync(latePath, "utf8")) as Late);
 const [base] = readFits(await gunzip(new Uint8Array(readFileSync(version)).buffer)) as [
   Fit & { seasons: Record<string, Season> },
 ];
@@ -33,13 +42,19 @@ const rows = JSON.parse(readFileSync(rowsPath, "utf8")) as Columns;
 const count = rows.after.length;
 const result = new Float64Array(6 * count).fill(NaN);
 
+// One season's rules at a time, since rows come season by season. `fold` is the group a game is in
+// if the last two minutes could matter, and -1 if they can't.
+let current = -1;
 const ready = new Map<string, { fit: Fit; answer: ReturnType<typeof engine> }>();
-function rules(season: number, playoff: number) {
-  const key = `${season}|${playoff}`;
+function rules(season: number, playoff: number, fold: number) {
+  if (season !== current) ready.clear();
+  current = season;
+  const key = `${playoff}|${fold}`;
   let found = ready.get(key);
   if (!found) {
     const { overtime, ...own } = base.seasons[season]!;
     const fit: Fit = { ...base, ...own, overtime_start: overtime[playoff]! };
+    if (fold >= 0) fit.ending = endingOf(season, fold);
     ready.set(key, (found = { fit, answer: engine(fit) }));
   }
   return found;
@@ -47,7 +62,8 @@ function rules(season: number, playoff: number) {
 
 for (let i = 0; i < count; i++) {
   const at = (name: string) => rows[name]![i] as number;
-  const { fit, answer } = rules(at("season"), at("playoff"));
+  const late = needsEnding({ quarter: at("quarter"), secondsLeft: at("seconds_left") });
+  const { fit, answer } = rules(at("season"), at("playoff"), late ? at("fold") : -1);
   const state: Fourth = {
     moment: at("is_try") ? "try" : 4,
     quarter: at("quarter") as 1 | 2 | 3 | 4,

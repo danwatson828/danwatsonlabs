@@ -1,9 +1,11 @@
 """Past games, play by play.
 
     uv run python -m nfl.games value     # the chance before every play, about half an hour
+    uv run python -m nfl.games late      # after a change to the last two minutes alone, minutes
     uv run python -m nfl.games export    # the app's files and the checks, a few minutes
 
-Both need `nfl.coaches fit` and `value` first. Working files go to the git-ignored raw folder.
+They need `nfl.coaches fit`, `endings` and `value` first. Working files go to the git-ignored raw
+folder.
 """
 
 import os
@@ -22,10 +24,10 @@ def main(step: str) -> None:
     path = fits.OUT / "games.npy"
     raw = plays.load()
     t = plays.table(raw)
-    if step == "value":
+    if step in ("value", "late"):
         from nfl.games.value import value_all
 
-        np.save(path, value_all(raw, t))
+        np.save(path, value_all(raw, t, np.load(path) if step == "late" else None))
     elif step == "export":
         from nfl.coaches.report import prepared
         from nfl.download import RAW

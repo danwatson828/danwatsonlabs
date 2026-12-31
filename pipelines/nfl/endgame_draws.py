@@ -59,7 +59,7 @@ def _repeated(rows: pl.DataFrame, draws: dict[str, int]) -> pl.DataFrame:
     return rows[np.repeat(np.arange(rows.height), times)]
 
 
-def _fit(number: int) -> int:
+def fit_one(number: int) -> int:
     from nfl.wp import engine as wp
     from nfl.wp import first_down as fd
     from nfl.wp.data import SEALED_FROM
@@ -85,5 +85,5 @@ if __name__ == "__main__":
     if not (folder() / "endgame-plays.pkl").exists():
         prepare()
     with ProcessPoolExecutor(WORKERS) as pool:
-        for done in pool.map(_fit, range(-1, count)):
+        for done in pool.map(fit_one, range(-1, count)):
             print("fit", done, flush=True)

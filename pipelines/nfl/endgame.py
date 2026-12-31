@@ -386,10 +386,11 @@ class Solver:
 
 def fit(
     rows: pl.DataFrame, field_goals: pl.DataFrame, kickoffs: Kickoffs, tries: TryRates,
-    season: int, choices: bool = False,
+    season: int, choices: bool = False, around: int | None = None,
 ) -> Endgame:  # fmt: skip
-    """`season` picks the kicking, kickoff and extra-point rules."""
-    kicker = FieldGoal.fit(field_goals)
+    """`season` picks the kickoff and extra-point rules. Kickers are the latest ones, or those of
+    the seasons `around` one."""
+    kicker = FieldGoal.fit(field_goals, around=around)
     yards = np.arange(1, FIELD + 1).astype(float)
     n = len(yards)
     good = kicker.success({
@@ -411,6 +412,18 @@ def fit(
 # --- Team strength -------------------------------------------------------------------------------
 
 
+def weigh(raw: np.ndarray, favored_by: np.ndarray, won: np.ndarray) -> np.ndarray:
+    """The intercept, slope and spread that fit results best. `raw` is in log odds."""
+    x = np.column_stack([np.ones(len(won)), raw, favored_by / 10])
+
+    def loss(b: np.ndarray) -> float:
+        m = x @ b
+        pull = 5 * ((b - np.array([0, 1, 0])) ** 2).sum()
+        return float((np.logaddexp(0, m) - won * m).sum() + pull)
+
+    return minimize(loss, np.array([0.0, 1, 0]), method="L-BFGS-B").x
+
+
 @dataclass
 class Adjusted:
     """The endgame's answer, moved by the point spread and by how real games compare with it."""
@@ -428,14 +441,7 @@ class Adjusted:
 
     @classmethod
     def fit(cls, model: Endgame, f: dict[str, np.ndarray], won: np.ndarray) -> "Adjusted":
-        x = np.column_stack([np.ones(len(won)), cls._raw(model, f), f["favored_by"] / 10])
-
-        def loss(b: np.ndarray) -> float:
-            m = x @ b
-            pull = 5 * ((b - np.array([0, 1, 0])) ** 2).sum()
-            return float((np.logaddexp(0, m) - won * m).sum() + pull)
-
-        return cls(model, minimize(loss, np.array([0.0, 1, 0]), method="L-BFGS-B").x)
+        return cls(model, weigh(cls._raw(model, f), f["favored_by"], won))
 
     def predict(self, f: dict[str, np.ndarray]) -> np.ndarray:
         a, b, c = self.weights

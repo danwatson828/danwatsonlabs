@@ -124,8 +124,8 @@ export function Calls() {
         </button>
       )}
       <p className="mt-6 border-l-4 border-slot-border pl-3 text-sm">
-        Only calls the model was clear about. Left out: games within 8 points in the last 2:15,
-        where the model is weakest, and overtime.
+        Only calls the model was clear about. Left out: overtime, and most calls in the last 2:15 of
+        games within 8 points, where the model is weakest.
       </p>
       <Share text={title(pick)} />
     </>

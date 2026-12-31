@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from nfl import calls
+from nfl.ranges import app_margin
 
 
 def test_a_gap_is_against_the_best_other_option():
@@ -20,13 +21,6 @@ def test_a_range_is_for_the_pair_that_makes_the_gap():
     for chosen, gap in ((0, 0.10), (1, 0.10), (2, 0.30)):
         sure, low, high = calls.gap_range(main, refits, chosen, 0)
         assert sure and low < gap < high
-
-
-def test_the_weak_spot():
-    assert calls.weak(4, 135, -8) and calls.weak(4, 20, 0)
-    assert not calls.weak(4, 136, -8)
-    assert not calls.weak(4, 60, 9)
-    assert not calls.weak(2, 60, 0)
 
 
 @pytest.fixture(scope="module")
@@ -54,5 +48,8 @@ def test_every_listed_call_matches_its_game(games, name):
         assert (options[chosen] == best) == (name == "smart"), again
         assert abs(cost / 10 - (r["gap"] if name == "costly" else 0)) < 0.11, again
         assert 0 <= r["low"] <= r["gap"] + 0.05 and r["gap"] <= r["high"] + 0.05
-        assert not calls.weak(play[0], play[1], play[3] - play[4])
+        lead = play[3] - play[4] if play[2] else play[4] - play[3]
+        kind = "try" if play[5] == 5 else "fourth_down"
+        spot = {"quarter": play[0], "seconds_left": play[1], "score_diff": lead}
+        assert play[0] <= 4 and app_margin(spot | {"decision_type": kind}) is not None
         assert name == "costly" or r["usual"] <= 50

@@ -12,10 +12,9 @@ import numpy as np
 import polars as pl
 
 from nfl import overtime_ranges
-from nfl.agree import warned
 from nfl.coaches import fits, policy, scoring, states
 from nfl.coaches.value import NUMBERS, OPTIONS
-from nfl.ranges import MARGIN, label, part_of_game
+from nfl.ranges import app_margin, label
 from nfl.wp.engine import MODEL
 from nfl.wp.evaluate import Games
 
@@ -78,15 +77,16 @@ def gap_margin(s: dict) -> float | None:
     if s["quarter"] > 4:
         level = next_score_wins(s["overtime_rule"], s["possession"], s["score_diff"])
         return overtime_ranges.MARGIN["gap"]["next_score_wins"] if level else None
-    return None if warned(s) else MARGIN["gap"][part_of_game(s)]
+    return app_margin(s)
 
 
 def labels(v: Valued) -> tuple[list[str], np.ndarray]:
     """`clear`, `close` or `none`, as the app labels them, and whether the choice was ruled out.
-    No label: overtime until the next score wins, and close games in the last 2:15."""
+    No label: overtime until the next score wins, and most close games in the last 2:15."""
     names, out = [], np.zeros(v.d.height, bool)
     now = v.d.select(
         "quarter",
+        "decision_type",
         "overtime_rule",
         "possession",
         seconds_left="half_seconds_left",

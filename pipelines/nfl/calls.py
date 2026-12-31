@@ -25,14 +25,11 @@ from nfl.coaches.states import LAST_SEASON, one_person
 from nfl.coaches.value import OPTIONS
 from nfl.games.export import LABELS
 from nfl.games.export import OUT as GAMES
-from nfl.ranges import MARGIN, label, part_of_game
+from nfl.ranges import app_margin, label
 from nfl.wp.engine import MODEL
 
 OUT = MODEL.parent / "gamecall" / "calls"
 EVAL = GRADES.with_name("nfl-calls.json")
-# One-score games this late are the model's weakest spot, and the app gives them no label either.
-# Overtime calls can be clear once the next score wins, but the lists have always left overtime out.
-LATE, ONE_SCORE = 135, 8
 SMALLEST = 3.0  # points; smaller gaps aren't listed
 UNUSUAL = 0.5  # a smart call is one that fewer than this share of the league would have made
 CHOICES = ["go", "field_goal", "punt", "extra_point", "two_point"]
@@ -43,9 +40,8 @@ COLUMNS = [
 ]  # fmt: skip
 
 
-def weak(quarter, seconds, lead):
-    """The spots no list uses. Works on numbers and on polars columns."""
-    return (quarter > 4) | ((quarter == 4) & (seconds <= LATE) & (abs(lead) <= ONE_SCORE))
+# Overtime calls can be clear once the next score wins, but the lists have always left overtime out.
+EXTRA = pl.col("quarter") > 4
 
 
 def gaps(main: np.ndarray, chosen: np.ndarray) -> np.ndarray:
@@ -129,26 +125,25 @@ def entries() -> tuple[pl.DataFrame, dict]:
     if max(abs(best - d["top"].to_numpy()).max(), abs(cost - d["cost"].to_numpy()).max()) > 0.51:
         raise ValueError("the working files are from another version than the committed games")
 
-    late = weak(pl.col("quarter"), pl.col("half_seconds_left"), pl.col("lead"))
     botched = pl.col("execution") == "botched_snap"
     big = pl.col("gap").abs() >= SMALLEST
     left_out = {
         "clear calls": d.height,
-        "of them, in overtime": d.filter(pl.col("quarter") > 4).height,
-        "within 8 in the last 2:15": d.filter(late & (pl.col("quarter") == 4)).height,
-        "botched snaps": d.filter(botched & ~late).height,
-        "gap under 3 points": d.filter(~big & ~late & ~botched).height,
+        "of them, in overtime": d.filter(EXTRA).height,
+        "botched snaps": d.filter(botched & ~EXTRA).height,
+        "gap under 3 points": d.filter(~big & ~EXTRA & ~botched).height,
         "best call, but the league's usual one": d.filter(
-            big & ~late & ~botched & (pl.col("gap") > 0) & (pl.col("usual") >= UNUSUAL)
+            big & ~EXTRA & ~botched & (pl.col("gap") > 0) & (pl.col("usual") >= UNUSUAL)
         ).height,
     }
-    d = d.filter(big & ~late & ~botched & ((pl.col("gap") < 0) | (pl.col("usual") < UNUSUAL)))
+    d = d.filter(big & ~EXTRA & ~botched & ((pl.col("gap") < 0) | (pl.col("usual") < UNUSUAL)))
     found, lows, highs = refits_of(d["row"].to_numpy()), [], []
     for r in d.iter_rows(named=True):
         spot = {
-            "quarter": r["quarter"], "seconds_left": r["half_seconds_left"], "score_diff": r["lead"]
+            "quarter": r["quarter"], "seconds_left": r["half_seconds_left"],
+            "score_diff": r["lead"], "decision_type": r["decision_type"],
         }  # fmt: skip
-        margin = MARGIN["gap"][part_of_game(spot)]
+        margin = app_margin(spot)
         sure, low, high = gap_range(main[r["row"]], found[r["row"]], r["chosen"], margin)
         if not sure:
             raise ValueError(f"{r['game_id']} {r['play_id']} is clear in the games, not here")
