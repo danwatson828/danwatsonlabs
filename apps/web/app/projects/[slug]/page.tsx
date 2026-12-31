@@ -14,7 +14,7 @@ export async function generateMetadata({
 }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
-  return project ? { title: project.title, description: project.blurb } : {};
+  return project ? { title: project.title, description: project.blurb.join(" ") } : {};
 }
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {

@@ -4,7 +4,8 @@ import { LinkRow, type RowLink } from "./link-row";
 
 export type ProjectCardProps = {
   title: string;
-  description: string;
+  /** One string per paragraph. */
+  description: string[];
   /** Short context line above the title, e.g. "Health tech · CMS public data". */
   eyebrow?: string;
   screenshotCaption: string[];
@@ -54,7 +55,11 @@ export function ProjectCard({
       <Heading className={`${eyebrow ? "mt-2" : "mt-6"} font-serif text-card-title text-ink`}>
         {title}
       </Heading>
-      <p className="mt-3 text-blurb text-muted-foreground">{description}</p>
+      <div className="mt-3 flex flex-col gap-3 text-blurb text-muted-foreground">
+        {description.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
       <LinkRow links={links} className="mt-auto pt-5" />
     </article>
   );
