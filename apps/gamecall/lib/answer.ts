@@ -9,9 +9,11 @@ import {
   engine,
   gunzip,
   problems,
+  readEndings,
   readFits,
   situationText,
   toFourth,
+  withEndings,
   type Situation,
 } from "@dwl/gamecall-engine";
 import { league } from "./league";
@@ -19,15 +21,18 @@ import { NAME, percent } from "./options";
 
 async function load(name: string) {
   const file = await readFile(join(process.cwd(), "../../data/nfl/gamecall", name));
-  return readFits(await gunzip(new Uint8Array(file).buffer)).map(engine);
+  return gunzip(new Uint8Array(file).buffer);
 }
 
 let models: Promise<{ main: ReturnType<typeof engine>; draws: ReturnType<typeof engine>[] }>;
 const ready = () =>
-  (models ??= Promise.all([load("model.bin.gz"), load("draws.bin.gz")]).then(([main, draws]) => ({
-    main: main[0]!,
-    draws,
-  })));
+  (models ??= Promise.all(["model.bin.gz", "draws.bin.gz", "endgame.bin.gz"].map(load)).then(
+    ([model, refits, late]) => {
+      const fits = withEndings([...readFits(model!), ...readFits(refits!)], readEndings(late!));
+      const [main, ...draws] = fits.map(engine);
+      return { main: main!, draws };
+    },
+  ));
 
 /** Null for a situation that can't happen. */
 export async function answerOf(s: Situation) {

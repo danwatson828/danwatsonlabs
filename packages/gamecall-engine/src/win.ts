@@ -3,7 +3,8 @@
  * pipelines/nfl/wp/engine.py for the current regular season's rules.
  */
 import { below } from "./curve";
-import { firstDownModel, flip, type Side } from "./first-down";
+import { mix, mixes } from "./ending";
+import { firstDownModel, flip, kneelsOut, type Side } from "./first-down";
 import type { Fit, Kicks } from "./fit";
 import { overtime } from "./overtime";
 
@@ -35,7 +36,16 @@ function lookUp({ favored, chance }: NonNullable<Fit["overtime_start"]>, by: num
 }
 
 export function winModel(fit: Fit) {
-  const firstDowns = firstDownModel(fit.first_down);
+  const usual = firstDownModel(fit.first_down);
+  const { ending } = fit;
+  const firstDowns: typeof usual = (s, seconds, yards, out) => {
+    usual(s, seconds, yards, out);
+    if (!ending) return;
+    for (let i = 0; i < out.length; i++) {
+      const [t, y] = [seconds[i]!, yards[i]!];
+      if (mixes(s, t) && !kneelsOut(s, t, y)) out[i] = mix(ending, out[i]!, s, t, y);
+    }
+  };
   const { extra_point: made, two_point: two } = fit;
   const typicalKick = averaged(fit.kickoffs.normal);
   // Many results lead to the same kickoff or the same end of a half, so each is worked out once.

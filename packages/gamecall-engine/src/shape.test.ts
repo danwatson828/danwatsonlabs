@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { gunzip, readFits } from "./fit";
+import { allFits } from "./files";
 import { engine } from "./fourth";
 import { shapeOf, type Shape } from "./shape";
 import { DEFAULT, stateOf, type Situation } from "./situation";
@@ -28,10 +27,6 @@ const peaks = ({ points }: Shape) =>
   points.filter(([, h], i) => h > (points[i - 1]?.[1] ?? 0) && h >= (points[i + 1]?.[1] ?? 0))
     .length;
 
-const load = async (name: string) => {
-  const file = readFileSync(new URL(`../../../data/nfl/gamecall/${name}`, import.meta.url));
-  return readFits(await gunzip(new Uint8Array(file).buffer)).map(engine);
-};
 const STATES: Partial<Situation>[] = [
   {},
   { minutes: 4 },
@@ -50,12 +45,13 @@ const STATES: Partial<Situation>[] = [
 ];
 
 it("keeps 90% of every shape inside the range the page gives", async () => {
-  const [main] = await load("model.bin.gz");
-  const draws = await load("draws.bin.gz");
+  const { shipped, draws: refits } = await allFits();
+  const main = engine(shipped);
+  const draws = refits.map(engine);
   for (const change of STATES) {
     const state = stateOf({ ...DEFAULT, ...change }, { spread: 1.5, total: 45 });
     const values = draws.map((d) => d(state).values);
-    for (const r of conclude(state, main!(state), values).summary.rows) {
+    for (const r of conclude(state, main(state), values).summary.rows) {
       const shape = shapeOf(r)!;
       const [low, high] = r.winRange!;
       expect(shape.at(0.05)).toBeCloseTo(low, 6);

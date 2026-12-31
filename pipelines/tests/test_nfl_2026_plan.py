@@ -14,8 +14,9 @@ PLAN = OUT.with_suffix(".md")
 
 def test_the_plan_names_the_fitted_files_as_they_are():
     lines = [r for r in PLAN.read_text().splitlines() if r.startswith("| 20")]
-    for path in (MODEL, MODEL.with_name("fourth-down.json")):
-        latest = [r for r in lines if f"`data/nfl/{path.name}`" in r][-1]
+    root = MODEL.parent
+    for path in (MODEL, root / "fourth-down.json", root / "gamecall/endgame.bin.gz"):
+        latest = [r for r in lines if f"`data/nfl/{path.relative_to(root)}`" in r][-1]
         now = hashlib.sha256(path.read_bytes()).hexdigest()
         assert now in latest, f"{path.name} changed: add a line to {PLAN.name} saying why"
 

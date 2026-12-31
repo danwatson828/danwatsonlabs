@@ -1,8 +1,9 @@
-"""Pack the fitted models into the two small files the Gamecall app downloads.
+"""Pack the fitted models into the three small files the Gamecall app downloads.
 
-    uv run python -m nfl.export_web            # needs the draws from nfl.draws
+    uv run python -m nfl.export_web            # needs nfl.draws, then nfl.endgame_draws
 
 - `model.bin.gz`: the shipped fit. `draws.bin.gz`: the 50 refits behind the ranges.
+- `endgame.bin.gz`: the last-two-minutes model for all 51 (nfl.endgame_pack).
 - `checks.json`: this engine's answers for a broad set of fourth downs. The TypeScript engine
   (packages/gamecall-engine) has to match them.
 
@@ -22,7 +23,7 @@ import numpy as np
 import polars as pl
 import xgboost as xgb
 
-from nfl import early
+from nfl import early, endgame, endgame_draws, endgame_pack
 from nfl.download import RAW
 from nfl.draws import DRAWS, SEED, folder, resample
 from nfl.fourth import engine as fourth
@@ -175,10 +176,17 @@ def overtime_checks(shipped: tuple[Path, Path], draws: dict[str, tuple[Path, Pat
     }
 
 
-def answers(paths: tuple[Path, Path], rows: list[dict]) -> list[list[float | None]]:
+def late_engine(path: Path, ending: endgame.Adjusted | None) -> wp.Engine:
+    win = wp.load(path)
+    return endgame.Mixed.of(win, ending) if ending else win
+
+
+def answers(
+    paths: tuple[Path, Path], rows: list[dict], ending: endgame.Adjusted | None = None
+) -> list[list[float | None]]:
     """For each state: the chance of success for go and field goal, then all three values."""
     states = [fourth.Fourth(season=SEASON, **r) for r in rows]
-    table = fourth.load(paths[1]).value(states, wp.load(paths[0]))
+    table = fourth.load(paths[1]).value(states, late_engine(paths[0], ending))
     by = {a: table.filter(action=a).sort("row") for a in fourth.ACTIONS}
     columns = [by["go"]["success"], by["field_goal"]["success"], *(t["value"] for t in by.values())]
     return [
@@ -187,10 +195,12 @@ def answers(paths: tuple[Path, Path], rows: list[dict]) -> list[list[float | Non
     ]
 
 
-def kick_answers(path: Path, rows: list[dict]) -> dict[str, list[list[float]]]:
+def kick_answers(
+    path: Path, rows: list[dict], ending: endgame.Adjusted
+) -> dict[str, list[list[float]]]:
     """For each state: a touchdown just scored (kick, go for two), and a kickoff about to be made
     (deep, onside), from the side of the team that chooses."""
-    engine = wp.load(path)
+    engine = late_engine(path, ending)
     names = ["quarter", "seconds_left", "score_diff", "favored_by", "home", "timeouts",
              "opponent_timeouts", "receives_second_half"]  # fmt: skip
     s = wp._checked(
@@ -237,14 +247,18 @@ if __name__ == "__main__":
     (OUT / "draws.bin.gz").write_bytes(
         pack([one_fit(*p, early.fit(plays, resample(ids, i))) for i, p in enumerate(drawn)])
     )
+    late = [endgame_draws.saved(i) for i in range(-1, count)]
+    (OUT / "endgame.bin.gz").write_bytes(endgame_pack.pack(late))
+    # The checks use the packed tables, because the app does.
+    ending, *endings = endgame_pack.unpack((OUT / "endgame.bin.gz").read_bytes())
     rows = check_states()
-    some = {str(i): answers(drawn[i], rows[:120]) for i in (0, count - 1)}
+    some = {str(i): answers(drawn[i], rows[:120], endings[i]) for i in (0, count - 1)}
     checks = {
         "season": SEASON,
         "states": rows,
-        "shipped": answers(shipped, rows),
+        "shipped": answers(shipped, rows, ending),
         "draws": some,
-        **kick_answers(wp.MODEL, rows[:120]),
+        **kick_answers(wp.MODEL, rows[:120], ending),
         "overtime": overtime_checks(shipped, {str(i): drawn[i] for i in (0, count - 1)}),
     }
     (OUT / "checks.json").write_text(json.dumps(checks, separators=(",", ":")) + "\n")

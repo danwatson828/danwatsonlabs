@@ -107,6 +107,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | Command                            | What it does                                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |
 | `uv run python -m nfl.draws`       | 50 joint refits from a fixed seed, about 6 minutes. Written to the git-ignored raw folder      |
+| `uv run python -m nfl.endgame_draws` | The last-two-minutes model for the shipped fit and the same 50 refits, about 8 minutes and 0.9 GB in the raw folder |
 | `uv run python -m nfl.export_web`  | Packs them with the run and pass tables, and writes this engine's answers to 400 fourth downs, 120 tries, 120 kickoffs and 200 overtime decisions for the app's engine to match |
 | `uv run python -m nfl.similar` | Packs past decisions through 2025 for the app's "Similar situations", from the committed table alone |
 

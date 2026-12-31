@@ -306,32 +306,36 @@ describe("the answer", () => {
   });
 });
 
-describe("the late-game warning (docs/evals/nfl-win-probability-v0.md, Known limits)", () => {
+describe("late one-score games (docs/evals/nfl-late-final-v0.md)", () => {
   const by = (margin: number) => ({ home: 20 + margin, away: 20 });
-  const late = (change: Partial<Situation>) =>
-    warningFor(
-      toFourth(at({ quarter: 4, minutes: 0, seconds: 48, score: by(-2), ...change }), league),
-    );
-  it("covers down 2, own 35, 4th and 16, 0:48 left", () => {
-    const w = late({ yardsToGoal: 65, yardsToGo: 16 });
-    expect(w?.reasons.join(" ")).toMatch(/punt/i);
+  const state = (change: Partial<Situation>) =>
+    toFourth(at({ quarter: 4, minutes: 0, seconds: 48, score: by(-2), ...change }), league);
+  const late = (change: Partial<Situation>) => warningFor(state(change));
+  it("gives fourth downs a label from 1:30, unless the team needs a touchdown", () => {
+    for (const lead of [8, 3, 0, -1, -3]) expect(late({ score: by(lead) })).toBeNull();
+    for (const lead of [-4, -8])
+      expect(late({ score: by(lead) })?.reasons.join(" ")).toMatch(/down 4 to 8/);
+    expect(late({ minutes: 1, seconds: 30 })).toBeNull();
+    expect(late({ minutes: 1, seconds: 31 })?.reasons.join(" ")).toMatch(/punt/);
   });
-  it("covers a trailing team far from scoring with seconds left", () => {
-    const w = late({ seconds: 9, score: by(-1), yardsToGoal: 60, timeouts: { home: 0, away: 3 } });
-    expect(w?.reasons.join(" ")).toMatch(/7%.*2%/);
+  it("uses the margins the test set", () => {
+    const margin = (lead: number, change: Partial<Situation> = {}) =>
+      marginFor(state({ score: by(lead), ...change }));
+    expect(margin(0)).toEqual({ win: 3.3, gap: 4.8 });
+    expect(margin(-3)).toEqual({ win: 5.1, gap: 5.7 });
+    // Everything still warned about keeps the wider ones.
+    for (const s of [margin(-4), margin(0, { minutes: 1, seconds: 31 }), margin(0, { moment: 1 })])
+      expect(s).toEqual({ win: 5.9, gap: 6.7 });
   });
-  it("covers the play before, which leaves under ten seconds", () => {
-    expect(late({ seconds: 15 })?.reasons.join(" ")).toMatch(/7%.*2%/);
-  });
-  it("covers the leader's side of the same mistake, and ties", () => {
-    expect(late({ score: by(3) })).not.toBeNull();
-    expect(late({ score: by(0) })).not.toBeNull();
+  it("still warns on tries, kickoffs and earlier downs", () => {
+    expect(late({ moment: "try" })?.reasons.join(" ")).toMatch(/tries/);
+    for (const moment of ["kickoff", 1] as const)
+      expect(late({ moment })?.reasons.join(" ")).toMatch(/tested/);
   });
   it("starts at 2:15 and stops past one score", () => {
     expect(late({ minutes: 2, seconds: 15 })?.reasons.join(" ")).toMatch(/two-minute warning/);
     expect(late({ minutes: 2, seconds: 0 })?.reasons.join(" ")).not.toMatch(/two-minute warning/);
     expect(late({ minutes: 2, seconds: 16 })).toBeNull();
-    expect(late({ score: by(-8) })).not.toBeNull();
     expect(late({ score: by(-9) })).toBeNull();
     expect(late({ score: by(9) })).toBeNull();
     expect(late({ quarter: 2 })).toBeNull();
