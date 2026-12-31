@@ -8,10 +8,14 @@ import {
   engine,
   flips,
   gunzip,
+  needsEnding,
+  readEndings,
   readFits,
+  withEndings,
   type Action,
   type Answer,
   type BreakEven,
+  type Fit,
   type Flip,
   type Fourth,
   type Line,
@@ -50,11 +54,17 @@ let asked: { id: number; state: Fourth } | undefined;
 async function load(name: string) {
   const got = await fetch(`/data/${name}`);
   if (!got.ok) throw new Error(`${name}: ${got.status}`);
-  return readFits(await gunzip(await got.arrayBuffer()));
+  return gunzip(await got.arrayBuffer());
 }
 
+/** Set once the last-two-minutes file is in. Until then only late answers have to wait. */
+let late: "waiting" | "ready" | "failed" = "waiting";
+
 const answerMain = () => {
-  if (main && asked) send({ type: "main", id: asked.id, ...main(asked.state) });
+  if (!main || !asked) return;
+  if (late === "ready" || !needsEnding(asked.state))
+    send({ type: "main", id: asked.id, ...main(asked.state) });
+  else if (late === "failed") send({ type: "failed", part: "main" });
 };
 
 async function answerDraws() {
@@ -78,7 +88,8 @@ ctx.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
   }
   if (data.type === "flips") {
     const { id, situation, line } = data;
-    if (!shipped || asked?.id !== id) return;
+    // A flip can move the clock into the last two minutes, so these need that file too.
+    if (!shipped || late !== "ready" || asked?.id !== id) return;
     const found = await flips(shipped, situation, line, async () => {
       await new Promise((next) => setTimeout(next));
       return asked?.id === id;
@@ -87,19 +98,34 @@ ctx.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
     return;
   }
   share = data;
-  if (share.worker === 0)
-    try {
-      const [fit] = await load("model.bin.gz");
-      const [answer, next] = [engine(fit!), endings(fit!)];
+  const ending = load("endgame.bin.gz").then(readEndings);
+  ending.catch(() => {}); // dealt with where it's needed
+  if (share.worker === 0) {
+    const prepare = (fit: Fit) => {
+      const [answer, next] = [engine(fit), endings(fit)];
       shipped = answer;
       main = (s) => ({ answer: answer(s), next: next(s), breakEven: answer.breakEven(s) });
+    };
+    try {
+      const [fit] = readFits(await load("model.bin.gz"));
+      prepare(fit!);
       answerMain();
+      try {
+        prepare({ ...fit!, ending: (await ending)[0]! });
+        late = "ready";
+      } catch {
+        late = "failed";
+      }
+      if (asked && needsEnding(asked.state)) answerMain();
     } catch {
       send({ type: "failed", part: "main" });
     }
+  }
   try {
-    const fits = await load("draws.bin.gz");
-    draws = fits.filter((_, i) => i % share.workers === share.worker).map(engine);
+    const [fits, [, ...lates]] = await Promise.all([load("draws.bin.gz").then(readFits), ending]);
+    draws = withEndings(fits, lates)
+      .filter((_, i) => i % share.workers === share.worker)
+      .map(engine);
     void answerDraws();
   } catch {
     send({ type: "failed", part: "draws" });

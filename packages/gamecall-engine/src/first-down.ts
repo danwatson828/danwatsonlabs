@@ -185,6 +185,12 @@ function addTrees(t: Trees, from: number, to: number, x: Float32Array): number {
 
 const YARDS = 3; // where the spot sits among a tree's features
 
+/** Up to this many seconds, a leader with first down can kneel the game out. */
+export const kneelsOut = (s: Side, seconds: number, yards: number) =>
+  !s.firstHalf && s.diff > 0 && yards <= KNEEL_ROOM && seconds <= kneelTime(s);
+const kneelTime = (s: Side) =>
+  Math.min((3 - s.opponentTimeouts) * PLAY_CLOCK + 3, TWO_MINUTE_WARNING);
+
 /** How many neighbouring grid clocks are worked out together, and the bits that stand for them. */
 const BLOCK = 8;
 const EVERY_CLOCK = (1 << BLOCK) - 1;
@@ -354,11 +360,10 @@ export function firstDownModel(fit: Fit["first_down"]) {
     predict(s, halfSeconds, yards, out);
     if (s.firstHalf || s.diff <= 0) return;
     // A leader has at least what three runs and a punt would leave it with, and kneeling can win.
-    const kneel = Math.min((3 - s.opponentTimeouts) * PLAY_CLOCK + 3, TWO_MINUTE_WARNING);
     const rows: number[] = [];
     for (let i = 0; i < out.length; i++) {
       if (yards[i]! > KNEEL_ROOM) continue;
-      if (halfSeconds[i]! <= kneel) out[i] = 1;
+      if (kneelsOut(s, halfSeconds[i]!, yards[i]!)) out[i] = 1;
       else if (halfSeconds[i]! <= RUN_OUT_FROM) rows.push(i);
     }
     if (!rows.length) return;

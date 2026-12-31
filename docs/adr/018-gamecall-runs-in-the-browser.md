@@ -42,3 +42,9 @@ On an M-series Mac.
 - **On a slow connection the ranges arrive late the first time:** about 1.2 seconds at 10 Mbps, 8 at 1.5 Mbps.
 - **Every engine change is made twice.** Step 5 adds extra points, the flip view and 200 refits, so this cost grows.
 - **200 refits would be about 6 MB and four times the work.** That's too much for a phone as it stands. The port is plain TypeScript, so the same code can run in a Vercel function instead. Step 5 should choose between that, fewer trees per refit, and showing the flip view from the shipped fit alone.
+
+## Added 2026-12-30: the last two minutes
+
+The app also downloads `endgame.bin.gz` (0.9 MB), for one-score games in the last two minutes. That model is a table of 18 MB for each fit. Only one-score leads are kept, and the refits are stored as 12 shared patterns with different amounts of each. Against the full tables, the average answer moves by 0.01 points in the shipped fit and 0.03 in the refits, and by 0.8 at most in the four refits checked.
+
+First answers earlier in the game don't wait for this file, but ranges do. Past games and coach grades don't use this model yet.

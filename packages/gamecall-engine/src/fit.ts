@@ -3,6 +3,8 @@
  * (the shipped fit) or fifty (the resampled refits behind the ranges).
  */
 
+import type { Ending } from "./ending";
+
 export interface Kicks {
   result: number[]; // 0 received, 1 recovered, 2 returned for a touchdown, 3 kicking team's
   start: number[];
@@ -80,6 +82,9 @@ export interface Fit {
     spread: Lengths;
   };
   trained_through: number;
+  /** The last two minutes, from a file of its own (ending.ts). Without it, late answers come from
+   * the usual model alone, as they do for past games and coach grades. */
+  ending?: Ending;
 }
 
 const SPLITS = 15;

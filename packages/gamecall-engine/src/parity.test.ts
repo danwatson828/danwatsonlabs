@@ -1,9 +1,9 @@
 /** The TypeScript engine against the Python one, on 400 fourth downs written by export_web.py. */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { gunzip, readFits, type Fit } from "./fit";
-import { endings, engine, type Fourth, type Roof } from "./fourth";
-import { warningFor } from "./warning";
+import { allFits } from "./files";
+import type { Fit } from "./fit";
+import { endings, engine, type Answer, type Fourth, type Roof } from "./fourth";
 import { winModel } from "./win";
 
 const DATA = new URL("../../../data/nfl/gamecall/", import.meta.url);
@@ -38,10 +38,6 @@ const checks = JSON.parse(readFileSync(new URL("checks.json", DATA), "utf8")) as
     draws: Record<string, Python>;
     tries: { state: Row & { possession: 1 | 2 | 3 }; values: [number, number] }[];
   };
-};
-const load = async (name: string) => {
-  const file = readFileSync(new URL(name, DATA));
-  return readFits(await gunzip(new Uint8Array(file).buffer));
 };
 const state = (r: Row): Fourth => ({
   quarter: r.quarter,
@@ -78,11 +74,10 @@ function compare(answer: ReturnType<typeof engine>, python: Python, rows = check
 }
 
 describe("matches the Python engine to 0.01 points", async () => {
-  const [shipped] = await load("model.bin.gz");
-  const draws = await load("draws.bin.gz");
+  const { shipped, draws } = await allFits();
 
   it("with the shipped fit", () => {
-    const { far } = compare(engine(shipped!), checks.shipped);
+    const { far } = compare(engine(shipped), checks.shipped);
     expect(far.slice(0, 5)).toEqual([]);
   });
 
@@ -92,17 +87,16 @@ describe("matches the Python engine to 0.01 points", async () => {
 });
 
 describe("matches the Python engine in overtime", async () => {
-  const [shipped] = await load("model.bin.gz");
-  const draws = await load("draws.bin.gz");
+  const { shipped, draws } = await allFits();
   const { overtime } = checks;
 
   it("on fourth downs, with the shipped fit and two draws", () => {
     const fits = Object.entries(overtime.draws).map(([i, python]) => [draws[Number(i)]!, python]);
-    for (const [fit, python] of [[shipped!, overtime.shipped], ...fits] as [Fit, Python][])
+    for (const [fit, python] of [[shipped, overtime.shipped], ...fits] as [Fit, Python][])
       expect(compare(engine(fit), python, overtime.states).far.slice(0, 5)).toEqual([]);
   });
   it("on tries after a touchdown", () => {
-    const answer = engine(shipped!);
+    const answer = engine(shipped);
     for (const { state: row, values } of overtime.tries) {
       const got = answer({ ...state(row), moment: "try" }).values;
       expect(got.kick_one).toBeCloseTo(values[0], 4);
@@ -112,8 +106,8 @@ describe("matches the Python engine in overtime", async () => {
 });
 
 it("follows overtime's rules", async () => {
-  const [shipped] = await load("model.bin.gz");
-  const answer = engine(shipped!);
+  const { shipped } = await allFits();
+  const answer = engine(shipped);
   const down = (possession: 1 | 2 | 3, scoreDiff: number, more: Partial<Fourth> = {}) =>
     answer({
       quarter: 5,
@@ -145,13 +139,13 @@ it("follows overtime's rules", async () => {
   expect(down(2, 0, { moment: "try" }).values.kick_one!).toBeGreaterThan(0.95);
   // With no time left a tie is half a win.
   expect(down(2, -1, { moment: "try", secondsLeft: 0 }).values.kick_one!).toBeCloseTo(
-    shipped!.extra_point / 2,
+    shipped.extra_point / 2,
   );
 });
 
-it("reproduces the known late-game mistake the warning is for", async () => {
-  // Down 2, own 35, 4th and 16, 0:48 left: a punt by 0.9 points, where going is surely right.
-  const [shipped] = await load("model.bin.gz");
+it("no longer prefers a punt that gives the game away", async () => {
+  // Down 2, own 35, 4th and 16, 0:48 left. The usual model alone has a punt ahead by 0.9 points.
+  const { shipped } = await allFits();
   const f: Fourth = {
     quarter: 4,
     secondsLeft: 48,
@@ -166,16 +160,16 @@ it("reproduces the known late-game mistake the warning is for", async () => {
     opponentTimeouts: 3,
     receivesSecondHalf: null,
   };
-  const { values } = engine(shipped!)(f);
-  expect((values.punt! - values.go!) * 100).toBeCloseTo(0.9, 0);
-  expect(warningFor(f)).not.toBeNull();
+  const lead = ({ values }: Answer) => (values.go! - values.punt!) * 100;
+  expect(lead(engine({ ...shipped, ending: undefined })(f))).toBeCloseTo(-0.9, 0);
+  expect(lead(engine(shipped)(f))).toBeGreaterThan(3);
 });
 
 it("gives every option endings that add up to 1 and agree with its success rate", async () => {
-  const [shipped] = await load("model.bin.gz");
+  const { shipped } = await allFits();
   for (const row of checks.states.slice(0, 60)) {
-    const next = endings(shipped!)(state(row));
-    const { success } = engine(shipped!)(state(row));
+    const next = endings(shipped)(state(row));
+    const { success } = engine(shipped)(state(row));
     expect(next.field_goal === null).toBe(success.field_goal === null);
     for (const option of Object.values(next)) {
       if (!option) continue;
@@ -190,8 +184,8 @@ it("gives every option endings that add up to 1 and agree with its success rate"
 });
 
 it("matches Python on tries after a touchdown and on kickoffs", async () => {
-  const [shipped] = await load("model.bin.gz");
-  const answer = engine(shipped!);
+  const { shipped } = await allFits();
+  const answer = engine(shipped);
   const far: unknown[] = [];
   const near = (x: number | null | undefined, y: number) => Math.abs((x ?? 9) - y) <= TOLERANCE;
   checks.tries.forEach(([one, two], i) => {
@@ -206,8 +200,8 @@ it("matches Python on tries after a touchdown and on kickoffs", async () => {
 });
 
 it("reads a past season's overtime from its table, with the two sides adding up to one", async () => {
-  const [shipped] = await load("model.bin.gz");
-  const fit = { ...shipped!, overtime_start: { favored: [0, 4, 8], chance: [0.5, 0.6, 0.7] } };
+  const { shipped } = await allFits();
+  const fit = { ...shipped, overtime_start: { favored: [0, 4, 8], chance: [0.5, 0.6, 0.7] } };
   const tied = (favored: number) =>
     winModel(fit).firstDownsAt(
       {
@@ -225,4 +219,16 @@ it("reads a past season's overtime from its table, with the two sides adding up 
   expect(tied(2)).toBeCloseTo(0.55, 10);
   expect(tied(2) + tied(-2)).toBeCloseTo(1, 10);
   expect(tied(20)).toBeCloseTo(0.7, 10); // past the table's end
+});
+
+it("brings the last two minutes in without a jump", async () => {
+  const { shipped } = await allFits();
+  const [mixed, usual] = [engine(shipped), engine({ ...shipped, ending: undefined })];
+  const row = checks.states.find((r) => r.quarter === 4 && Math.abs(r.score_diff) <= 3)!;
+  const apart = (secondsLeft: number) => {
+    const s = { ...state(row), secondsLeft };
+    return Math.abs(mixed(s).values.go! - usual(s).values.go!);
+  };
+  expect(apart(300)).toBe(0);
+  expect(apart(121)).toBeLessThan(0.005);
 });

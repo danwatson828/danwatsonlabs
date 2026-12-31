@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 
 /** Changes whenever the packed models do. Shared links carry it (lib/link.ts). */
 const models = createHash("sha256");
-for (const file of ["model.bin.gz", "draws.bin.gz"])
+for (const file of ["model.bin.gz", "draws.bin.gz", "endgame.bin.gz"])
   models.update(readFileSync(join(process.cwd(), "../../data/nfl/gamecall", file)));
 
 const MODELS = "../../data/nfl/gamecall/*.bin.gz";

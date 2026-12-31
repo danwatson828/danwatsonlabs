@@ -3,17 +3,12 @@
  * because the code now answers differently, add one to `ANSWERS` and update the snapshot. A refit
  * changes the numbers too, but links notice new model files on their own: just update the snapshot.
  */
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { gunzip, readFits } from "./fit";
+import { allFits } from "./files";
 import { engine } from "./fourth";
 import { DEFAULT, stateOf, type Situation } from "./situation";
 import { ANSWERS, conclude } from "./summary";
 
-const load = async (name: string) => {
-  const file = readFileSync(new URL(`../../../data/nfl/gamecall/${name}`, import.meta.url));
-  return readFits(await gunzip(new Uint8Array(file).buffer)).map(engine);
-};
 const STATES: Record<string, Partial<Situation>> = {
   "4th and 2, tied late": {},
   "4th and 12, own 20": { quarter: 1, yardsToGo: 12, yardsToGoal: 80 },
@@ -28,13 +23,14 @@ const STATES: Record<string, Partial<Situation>> = {
 };
 
 it("answers as it did when ANSWERS was last changed", async () => {
-  const [main] = await load("model.bin.gz");
-  const draws = await load("draws.bin.gz");
+  const { shipped, draws: refits } = await allFits();
+  const main = engine(shipped);
+  const draws = refits.map(engine);
   const said = Object.entries(STATES).map(([name, change]) => {
     const state = stateOf({ ...DEFAULT, ...change }, { spread: 1.5, total: 45 });
     const { summary } = conclude(
       state,
-      main!(state),
+      main(state),
       draws.map((d) => d(state).values),
     );
     const rows = summary.rows.map((r) => `${r.action} ${(100 * r.win).toFixed(1)}`);
@@ -42,12 +38,12 @@ it("answers as it did when ANSWERS was last changed", async () => {
   });
   expect({ ANSWERS, said }).toMatchInlineSnapshot(`
     {
-      "ANSWERS": 4,
+      "ANSWERS": 5,
       "said": [
         "4th and 2, tied late: clear, go 58.1, field_goal 52.1, punt 50.2",
         "4th and 12, own 20: clear, punt 51.9, go 48.9",
         "4th and goal: clear, go 65.1, field_goal 61.0, punt 54.1",
-        "last minute, down 2: null, go 39.9, field_goal 36.1, punt 22.4",
+        "last minute, down 2: close, go 43.2, field_goal 33.4, punt 17.5",
         "try: close, kick_one 51.2, go_two 51.2",
         "kickoff: null, deep 45.2, onside 40.3",
         "overtime, first possession: null, go 58.1, field_goal 58.0, punt 49.9",

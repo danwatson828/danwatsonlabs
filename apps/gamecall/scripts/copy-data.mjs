@@ -13,7 +13,8 @@ const from = new URL("../../../data/nfl/gamecall/", import.meta.url);
 const to = new URL("../public/data/", import.meta.url);
 
 mkdirSync(to, { recursive: true });
-for (const file of ["model.bin.gz", "draws.bin.gz"]) cpSync(new URL(file, from), new URL(file, to));
+for (const file of ["model.bin.gz", "draws.bin.gz", "endgame.bin.gz"])
+  cpSync(new URL(file, from), new URL(file, to));
 for (const folder of ["coaches/", "calls/"])
   cpSync(new URL(folder, from), new URL(folder, to), { recursive: true });
 mkdirSync(new URL("similar/", to), { recursive: true });

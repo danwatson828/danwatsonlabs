@@ -27,7 +27,10 @@ const LIMITS: [string, string][] = [
     "Early overtime is shaky.",
     "Today's rules are two seasons old. Until the next score wins, the ranges missed too often in simulated games, so those answers carry a warning and no clear or close label.",
   ],
-  ["Close games in the last 2:15 are its weakest spot.", "A warning shows up when you set one."],
+  [
+    "Close games in the last 2:15 are its weakest spot.",
+    "It gives a label there only on fourth downs with 1:30 or less left, for a team that's tied, ahead or down 1 to 3. The rest carry a warning.",
+  ],
   [
     "It knows teams only by how strong and high-scoring they are.",
     "No injuries, weather, kickers or play calls.",

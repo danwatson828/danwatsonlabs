@@ -3,7 +3,7 @@
  * compared within a refit, so an error both share cancels out.
  */
 import { ACTIONS, type Action, type Answer, type Fourth, type Values } from "./fourth";
-import { warningFor, ONE_SCORE } from "./warning";
+import { lateKind, warningFor, ONE_SCORE } from "./warning";
 
 export type Range = [low: number, high: number];
 
@@ -48,7 +48,7 @@ export interface Summary {
  * Goes up by one when the code would answer the same situation differently: a rule, a margin or a
  * label. Shared links carry it (docs/adr/020). answers.test.ts fails when it should have changed.
  */
-export const ANSWERS = 4;
+export const ANSWERS = 5;
 
 /** Half a point of win probability: a smaller edge isn't worth calling one. */
 export const FLOOR = 0.005;
@@ -96,7 +96,8 @@ export interface Margin {
 
 /**
  * From `MARGIN` in pipelines/nfl/ranges.py (docs/evals/nfl-range-coverage-v0.md), and for overtime
- * in overtime_ranges.py (docs/evals/nfl-overtime-v0.md).
+ * in overtime_ranges.py (docs/evals/nfl-overtime-v0.md). The last 1:30 of one-score games has its
+ * own where the ranges passed (docs/evals/nfl-late-final-v0.md).
  */
 export function marginFor(
   s: Pick<Fourth, "moment" | "quarter" | "secondsLeft" | "scoreDiff" | "possession">,
@@ -106,6 +107,8 @@ export function marginFor(
     return s.possession === 3 ? { win: 2.6, gap: 3.7 } : { win: 2.8, gap: 4.5 };
   }
   if (s.quarter < 4) return { win: 1.3, gap: 0.5 };
+  const late = lateKind(s);
+  if (late) return late === "level_or_ahead" ? { win: 3.3, gap: 4.8 } : { win: 5.1, gap: 5.7 };
   return s.secondsLeft <= 300 && Math.abs(s.scoreDiff) <= ONE_SCORE
     ? { win: 5.9, gap: 6.7 }
     : { win: 1.5, gap: 1.2 };

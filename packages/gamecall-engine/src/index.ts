@@ -1,3 +1,4 @@
+export { needsEnding, readEndings, withEndings } from "./ending";
 export { gunzip, readFits, type Fit } from "./fit";
 export {
   ACTIONS,
