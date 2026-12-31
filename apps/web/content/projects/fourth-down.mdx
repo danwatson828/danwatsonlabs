@@ -85,11 +85,11 @@ Before 2024, teams that kicked when the model preferred going won 0.5 points mor
 
 The score is what a coach's choice was worth, less what the league's usual choices were worth in that spot that season. Whether the play worked doesn't count.
 
-I set one rule before seeing a single name: no ranks unless a coach's score in one season helps predict the next. It does, a little. The correlation is 0.31. But of 162 coaches with 100 or more calls, only 13 are clearly above average and 14 clearly below. So each rank comes with a range, and the typical one is about 105 places wide.
+I set one rule before seeing a single name: no ranks unless a coach's score in one season helps predict the next. It does, a little. The correlation is 0.29. But of 162 coaches with 100 or more calls, only 13 are clearly above average and 13 clearly below. So each rank comes with a range, and the typical one is about 108 places wide.
 
 Calls the app won't give a verdict on, in overtime before the next score wins and at the end of close games, don't count. They were 4% of calls but a fifth of the spread in scores, from the spots where the model is weakest.
 
-I later checked what the score is really picking up. Mostly, it's going for it more often than the league does. Take that out and a fourth-down score's 0.30 falls to 0.14. So the ranks are only as good as the model's view of going for it. The order holds if going is worth 1.1 points less than it says, but not 2 ([the checks](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-checks-v1.md)).
+I later checked what the score is really picking up. Mostly, it's going for it more often than the league does. Take that out and a fourth-down score's 0.29 falls to 0.12. So the ranks are only as good as the model's view of going for it. The order holds if going is worth 1.1 points less than it says, but not 2 ([the checks](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-checks-v1.md)).
 
 <Figure
   src="/projects/fourth-down/past-game.png"
@@ -102,7 +102,7 @@ I later checked what the score is really picking up. Mostly, it's going for it m
 - It doesn't know about injuries, weather, the kicker or the play called.
 - Distance is in whole yards, so 4th and 1 could be an inch or a yard and a half.
 - The ranges haven't been tested for kickoffs, or for runs and passes.
-- In the last 2:15 of a one-score game, and in overtime until the next score wins, it gives no verdict, because that's where it's weakest.
+- In most of the last 2:15 of a one-score game, and in overtime until the next score wins, it gives no verdict, because that's where it's weakest.
 - It can't show what would have happened if a team had chosen differently. Nobody can.
 
 ## What's next

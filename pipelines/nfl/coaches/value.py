@@ -35,8 +35,8 @@ def rows_for_engine(d: pl.DataFrame) -> dict[str, list]:
     s = from_decisions(d).with_columns(
         d["after", "after_mine", "after_quarter", "after_seconds", "after_diff", "after_spot",
           "after_timeouts", "after_opponent_timeouts"],
-        folds_of(d),
         is_try=d["decision_type"] == "try",
+        fold=folds_of(d),
         decides=d["quarter"] <= 4,
     )  # fmt: skip
     # What follows a play in regulation can't be an overtime state, except its start.

@@ -47,4 +47,4 @@ On an M-series Mac.
 
 The app also downloads `endgame.bin.gz` (0.9 MB), for one-score games in the last two minutes. That model is a table of 18 MB for each fit. Only one-score leads are kept, and the refits are stored as 12 shared patterns with different amounts of each. Against the full tables, the average answer moves by 0.01 points in the shipped fit and 0.03 in the refits, and by 0.8 at most in the four refits checked.
 
-First answers earlier in the game don't wait for this file, but ranges do. Past games and coach grades don't use this model yet.
+First answers earlier in the game don't wait for this file, but ranges do. Past games and coach grades use this model too, with [a table for every season's rules](../evals/nfl-past-games-v0.md#the-last-two-minutes).

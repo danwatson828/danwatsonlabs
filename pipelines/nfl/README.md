@@ -143,7 +143,9 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | ------------------------------------ | -------------------------------------------------------------------------------- |
 | `uv run python -m nfl.draws 100`     | 100 joint refits. Each game is judged by the ones that missed it                 |
 | `uv run python -m nfl.coaches fit`   | Five more fits that each miss a fifth of games, about 10 minutes                 |
+| `uv run python -m nfl.coaches endings` | The last-two-minutes model for each of those fits, with every season's own rules and kickers, about 30 minutes. Takes 1 GB of disk |
 | `uv run python -m nfl.coaches value` | All 144,009 decisions under every fit, about 2 hours. Needs Node. Can be resumed |
+| `uv run python -m nfl.coaches late` | Only the decisions the last two minutes could matter to, when nothing else changed |
 | `uv run python -m nfl.coaches grade` | Scores, tests and the app's files in `data/nfl/gamecall/coaches`, half a minute  |
 | `uv run python -m nfl.coaches.checks` | What the scores lean on, and picked spots, under a minute. [Results](../../docs/evals/nfl-coach-checks-v1.md) |
 
@@ -154,6 +156,7 @@ load().value(state, wp.load())  # legal, chance of success and win probability, 
 | Command                            | What it does                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
 | `uv run python -m nfl.games value`  | 1.2 million plays, about 45 minutes. Needs Node                                 |
+| `uv run python -m nfl.games late` | Only the plays the last two minutes could matter to, when nothing else changed |
 | `uv run python -m nfl.games export` | Checks them and writes one file a season to `data/nfl/gamecall/games`, 2 minutes |
 | `uv run python -m nfl.calls`        | The costliest and smartest calls, for `data/nfl/gamecall/calls`, seconds. Run it last. [Checks](../../docs/evals/nfl-calls-v0.md) |
 

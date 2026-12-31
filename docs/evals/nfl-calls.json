@@ -1,69 +1,68 @@
 {
  "left_out": {
-  "clear calls": 49577,
+  "clear calls": 50473,
   "of them, in overtime": 324,
-  "within 8 in the last 2:15": 0,
-  "botched snaps": 141,
-  "gap under 3 points": 35758,
-  "best call, but the league's usual one": 8525
+  "botched snaps": 142,
+  "gap under 3 points": 35765,
+  "best call, but the league's usual one": 9367
  },
  "listed": {
-  "costly": 4119,
-  "smart": 710
+  "costly": 4150,
+  "smart": 725
  },
  "top_25_last_five_minutes_one_score": {
-  "costly": 20,
-  "smart": 15
+  "costly": 23,
+  "smart": 19
  },
  "held_up": [
   {
    "list": "costly",
    "calls": 25,
-   "said": 48.408,
-   "won": 44.0,
-   "chance_90": 15.81299238062487
+   "said": 42.227999999999994,
+   "won": 52.0,
+   "chance_90": 15.145543209812804
   },
   {
    "list": "costly",
    "calls": 100,
-   "said": 43.989999999999995,
-   "won": 47.0,
-   "chance_90": 7.742262806259576
+   "said": 42.889,
+   "won": 48.0,
+   "chance_90": 7.598706482746844
   },
   {
    "list": "costly",
    "calls": 300,
-   "said": 43.00033333333332,
+   "said": 42.864000000000004,
    "won": 45.5,
-   "chance_90": 4.451761896749339
+   "chance_90": 4.420552449364733
   },
   {
    "list": "costly",
-   "calls": 4119,
-   "said": 43.01179898033504,
-   "won": 43.384316581694584,
-   "chance_90": 1.1836107149295065
+   "calls": 4150,
+   "said": 43.040746987951806,
+   "won": 43.493975903614455,
+   "chance_90": 1.1782097471156217
   },
   {
    "list": "smart",
    "calls": 25,
-   "said": 49.891999999999996,
+   "said": 52.132,
    "won": 60.0,
-   "chance_90": 15.552853692406405
+   "chance_90": 15.083088300224496
   },
   {
    "list": "smart",
    "calls": 100,
-   "said": 48.440999999999995,
-   "won": 54.50000000000001,
-   "chance_90": 7.8160246158358415
+   "said": 49.955999999999996,
+   "won": 56.99999999999999,
+   "chance_90": 7.647680537936883
   },
   {
    "list": "smart",
    "calls": 300,
-   "said": 49.57166666666666,
-   "won": 52.5,
-   "chance_90": 4.456346188960311
+   "said": 50.05233333333333,
+   "won": 52.83333333333333,
+   "chance_90": 4.405811998078462
   }
  ]
 }
