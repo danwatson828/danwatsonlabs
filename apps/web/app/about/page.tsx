@@ -37,8 +37,7 @@ export default function About() {
   return (
     <div className="page-container pt-4 pb-20 md:pt-10 md:pb-24">
       <header className="max-w-[860px]">
-        <p className="font-serif text-hello text-accent">{about.eyebrow}</p>
-        <h1 className="mt-3 font-serif text-title text-balance text-ink">{about.headline}</h1>
+        <h1 className="font-serif text-title text-balance text-ink">{about.headline}</h1>
         <div className="mt-5 flex max-w-[680px] flex-col gap-4 text-lead text-body">
           {about.intro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>

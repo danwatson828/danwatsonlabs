@@ -1,7 +1,6 @@
 import { resumePdf } from "./site";
 
 export const home = {
-  hello: "Dan Watson",
   headline: {
     lead: "I turn data, technology, and AI into ",
     emphasis: "measurable business outcomes.",
@@ -22,6 +21,5 @@ export const home = {
   },
   /** Slugs shown on Home, in order. The first is the large screenshot in the hero. Keep it to 3 or 4; every project is on /projects. */
   featured: ["aco", "trades", "gameto11", "fourth-down"],
-  /** Shown under the cards only when /projects has more than Home. */
-  allProjects: { label: "See all projects", href: "/projects", arrow: "→" },
+  allProjects: { label: "More about each project", href: "/projects", arrow: "→" },
 };
