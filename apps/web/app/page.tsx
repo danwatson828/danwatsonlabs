@@ -4,19 +4,20 @@ import { LinkRow } from "@dwl/ui/components/link-row";
 import { Stat } from "@dwl/ui/components/stat";
 import { ContactLinks } from "@/components/contact-links";
 import { ProjectGrid } from "@/components/project-grid";
+import { ProjectShowcase } from "@/components/project-showcase";
 import { home } from "@/content/home";
 import { projects } from "@/content/projects";
 
 const featured = home.featured.flatMap((slug) => projects.filter((p) => p.slug === slug));
 
-/** The first paragraph sits beside the results panel; the others run in columns below. */
+/** The first paragraph sits beside the app screenshots; the others follow below, in one column. */
 const [opening, ...rest] = home.intro;
 
 export default function Home() {
   return (
     <>
       <section className="page-container pt-4 pb-16 md:pt-12 md:pb-20">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
           <div>
             <p className="font-serif text-hello text-accent">{home.hello}</p>
             <h1 className="mt-4 font-serif text-display text-balance text-ink">
@@ -33,24 +34,27 @@ export default function Home() {
               </Button>
             </div>
           </div>
+          <ProjectShowcase projects={featured} label={home.showcaseLabel} />
+        </div>
+        <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-20">
+          <div className="flex flex-col gap-4 text-lead text-body">
+            {rest.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
           <aside
             aria-labelledby="results-heading"
-            className="flex flex-col rounded-card bg-accent-soft p-6 md:p-8"
+            className="rounded-card bg-accent-soft p-6 md:p-8"
           >
             <h2 id="results-heading" className="text-link font-semibold text-ink">
               {home.results.heading}
             </h2>
-            <dl className="mt-6 grid flex-1 gap-6 sm:max-lg:grid-cols-3 lg:content-between">
+            <dl className="mt-6 grid gap-6 sm:max-lg:grid-cols-3">
               {home.results.stats.map((s) => (
                 <Stat key={s.value} {...s} />
               ))}
             </dl>
           </aside>
-        </div>
-        <div className="mt-10 grid gap-4 text-lead text-body md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
-          {rest.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
         </div>
       </section>
 

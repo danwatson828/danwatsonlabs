@@ -9,6 +9,8 @@ export const home = {
     "I currently lead Outcomes Analytics at Innovaccer, where I build teams, develop value measurement strategies, and work with healthcare organizations to quantify the impact of technology, operational improvements, and AI-enabled solutions. In 2025, that work delivered more than $160 million in customer-approved value.",
     "My approach combines analytical rigor with financial thinking and practical execution. I work across traditional technology investments and emerging AI solutions to help organizations identify opportunities, quantify expected outcomes, and measure the actual impact of change. I don't just want to understand what the data says. I want to translate it into better decisions, drive meaningful action, and measure whether those actions delivered the intended results.",
   ],
+  /** Names the hero screenshots for screen readers. */
+  showcaseLabel: "Apps I've built",
   /** The panel beside the intro. Every figure here is explained on /about. */
   results: {
     heading: "Results so far",
@@ -25,7 +27,7 @@ export const home = {
     intro:
       "I build analytical tools and applications that turn complex datasets and interesting problems into useful, interactive experiences. These projects allow me to explore new technologies, experiment with different approaches to decision science, and make sophisticated analysis more accessible.",
   },
-  /** Slugs shown on Home, in order. Keep it to 3 or 4; every project is on /projects. */
+  /** Slugs shown on Home, in order. The first is the large screenshot in the hero. Keep it to 3 or 4; every project is on /projects. */
   featured: ["aco", "trades", "gameto11", "fourth-down"],
   /** Shown under the cards only when /projects has more than Home. */
   allProjects: { label: "See all projects", href: "/projects", arrow: "→" },

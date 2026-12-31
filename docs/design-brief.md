@@ -61,8 +61,8 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 Who I am and what it has produced, then straight into the work. From 1024 up, every section uses the full width: nothing leaves the right side empty.
 
 1. Nav
-2. Hero, two columns. Left: "Dan Watson" (accent, 34px), H1 "Turning data, technology, and AI into _measurable business outcomes._" (the last clause italic, accent), the first intro paragraph, then "More About Me" (primary) and "Explore My Projects" (secondary, to #work). Right: a results panel (accent-soft fill) with three Stats, each explained on /about.
-3. The other two intro paragraphs, side by side.
+2. Hero, two columns. Left: "Dan Watson" (accent, 34px), H1 "Turning data, technology, and AI into _measurable business outcomes._" (the last clause italic, accent), the first intro paragraph, then "More About Me" (primary) and "Explore My Projects" (secondary, to #work). Right: screenshots of the featured apps, the first one large and the rest as named thumbnails below, each opening the live app. As more apps ship, this grows into a wall of screenshots filling the right side.
+3. The rest of the intro in one column (never split the story into side-by-side paragraphs), beside a results panel (accent-soft fill) with three Stats, each explained on /about.
 4. #work: H2 "Selected Projects" at left with its intro at right, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
 5. "How I Think About Data, Technology, and Outcomes": same header split, three numbered steps in a row, one closing line.
 6. "Let's Connect" band (accent-soft fill): Email Me (primary), Connect on LinkedIn ↗, GitHub ↗.
