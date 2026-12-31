@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Button } from "@dwl/ui/components/button";
 import { LinkRow } from "@dwl/ui/components/link-row";
-import { ProjectGrid } from "@/components/project-grid";
 import { ProjectShowcase } from "@/components/project-showcase";
+import { ProjectTiles } from "@/components/project-tiles";
 import { home } from "@/content/home";
 import { projects } from "@/content/projects";
 
@@ -51,10 +51,8 @@ export default function Home() {
           </h2>
           <p className="mt-2 text-lead text-muted-foreground">{home.work.intro}</p>
         </div>
-        <ProjectGrid projects={featured} headingLevel="h3" />
-        {projects.length > featured.length && (
-          <LinkRow links={[home.allProjects]} className="mt-12" />
-        )}
+        <ProjectTiles projects={featured} />
+        <LinkRow links={[home.allProjects]} className="mt-8" />
       </section>
     </>
   );

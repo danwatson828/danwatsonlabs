@@ -5,7 +5,9 @@
 export type Project = {
   slug: string;
   title: string;
-  /** One string per paragraph. */
+  /** One line, for Home. */
+  summary: string;
+  /** The full write-up on /projects, one string per paragraph. */
   blurb: string[];
   githubUrl: string;
   /** Set once the app is deployed. */
@@ -25,6 +27,8 @@ export const projectsPage = {
   caseStudyLabel: "Read the Build Story",
   githubLabel: "GitHub",
   liveLabel: "Explore the Application",
+  /** The same links on Home, where space is tight. */
+  short: { live: "Open the app", caseStudy: "Build story" },
   backLink: { label: "See all example projects", href: "/projects", arrow: "→" },
 };
 
@@ -32,6 +36,8 @@ export const projects: Project[] = [
   {
     slug: "aco",
     title: "Medicare ACO Explorer",
+    summary:
+      "See how all 472 Medicare ACOs perform, compare them with their peers, and ask an AI agent about the data.",
     blurb: [
       "An interactive exploration of Medicare's largest value-based care program. Analyze performance across all 472 ACOs, compare organizations against relevant peers, understand performance gaps, and explore the financial opportunity associated with improving outcomes.",
       "Includes an AI-powered agent that makes the underlying data easier to explore.",
@@ -49,6 +55,8 @@ export const projects: Project[] = [
   {
     slug: "trades",
     title: "NBA Front Office Hub",
+    summary:
+      "Trades, salary cap, payrolls, player value and title odds for NBA front offices, in one place.",
     blurb: [
       "A decision-support platform for NBA front offices. Explore trade scenarios, salary cap implications, team payrolls, player value, and championship probabilities using interactive tools and simulations.",
       "Built to bring the analytical complexity of an NBA front office into one place.",
@@ -66,6 +74,7 @@ export const projects: Project[] = [
   {
     slug: "gameto11",
     title: "Game to 11",
+    summary: "Pick two NBA players from any era and simulate them one-on-one.",
     blurb: [
       "What happens when you match up two NBA players from different eras in a one-on-one game?",
       "This project uses historical statistics and player-specific performance models to simulate matchups, account for differences between eras, and estimate results across 100 games.",
@@ -83,6 +92,8 @@ export const projects: Project[] = [
   {
     slug: "fourth-down",
     title: "Fourth Down",
+    summary:
+      "Go for it, kick or punt? See what each choice does to an NFL team's chance of winning.",
     blurb: [
       "A tool for evaluating NFL fourth-down decisions. Explore the tradeoffs between going for it, kicking a field goal, and punting, with each decision evaluated based on its impact on win probability.",
       "The model also evaluates historical coaching decisions and incorporates uncertainty into the analysis.",

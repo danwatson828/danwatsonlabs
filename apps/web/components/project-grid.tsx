@@ -2,13 +2,8 @@ import Image from "next/image";
 import { ProjectCard } from "@dwl/ui/components/project-card";
 import { projectsPage, type Project } from "@/content/projects";
 
-export function ProjectGrid({
-  projects,
-  headingLevel,
-}: {
-  projects: Project[];
-  headingLevel: "h2" | "h3";
-}) {
+/** The /projects page's cards, with the full write-ups. Home uses the smaller ProjectTiles. */
+export function ProjectGrid({ projects }: { projects: Project[] }) {
   return (
     <div
       className={`grid gap-x-10 gap-y-16 md:grid-cols-2 ${projects.length === 3 ? "lg:grid-cols-3" : ""}`}
@@ -19,7 +14,7 @@ export function ProjectGrid({
           title={p.title}
           description={p.blurb}
           eyebrow={p.tags.join(" · ")}
-          headingLevel={headingLevel}
+          headingLevel="h2"
           screenshotCaption={p.screenshotCaption}
           screenshot={
             p.screenshot && (

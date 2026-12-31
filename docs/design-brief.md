@@ -62,7 +62,7 @@ Who I am and what it has produced, then straight into the work. From 1024 up, ev
 
 1. Nav
 2. Hero, two columns. Left: H1 "I turn data, technology, and AI into measurable business outcomes." (the last clause in accent, upright: italic was hard to read; no name above it, the nav already says it), three short paragraphs in one column (never split the story side by side), then "About Me" (primary) and "Résumé ↗" (secondary, the PDF in a new tab). Right: screenshots of the featured apps, the first one large and the rest as named thumbnails below, each opening the live app. As more apps ship, this grows into a wall of screenshots filling the right side.
-3. #work: H2 "Things I've Built" with its one-line intro directly under it, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
+3. #work: H2 "Things I've Built" with its one-line intro directly under it, then the featured projects as bordered tiles, two by two (stacked below 1024): small screenshot at left (none on phones, where the hero shows them just above), title, a one-line summary, "Open the app ↗" and "Build story →". All four fit on one screen. "More about each project →" leads to /projects, which keeps the large cards and full write-ups, so the two pages don't repeat each other.
 4. Footer (LinkedIn, GitHub, Email)
 
 ### /about
