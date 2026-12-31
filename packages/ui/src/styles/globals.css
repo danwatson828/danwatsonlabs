@@ -59,8 +59,6 @@
   --text-display--letter-spacing: -0.01em;
   --text-title: clamp(2.125rem, 1.5rem + 2.5vw, 3rem); /* inner-page H1: 48 */
   --text-title--line-height: 1.1;
-  --text-hello: clamp(1.75rem, 1.5rem + 1vw, 2.125rem); /* 34 */
-  --text-hello--line-height: 1.2;
   --text-heading: 2rem; /* H2: 32 */
   --text-heading--line-height: 1.2;
   --text-subheading: 1.5rem; /* section heading inside a page: 24 */

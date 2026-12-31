@@ -77,7 +77,7 @@ export const projects: Project[] = [
     screenshotCaption: ["Screenshot: Game to 11"],
     screenshot: {
       src: "/game-to-11.png",
-      alt: "A game in progress: Shaq leads Curry 3–0. In a cartoon gym, a paper-cutout Shaq celebrates under the hoop with the ball in the net and a burst reading +1 MONEY!, while a much smaller Curry frowns beside him.",
+      alt: "A game in progress: Jordan leads LeBron 5–3. In a cartoon gym with a full crowd, a paper-cutout LeBron flies at the rim with the ball while Jordan defends. A caption reads LeBron with the ball.",
     },
   },
   {
@@ -94,7 +94,7 @@ export const projects: Project[] = [
     screenshotCaption: ["Screenshot: Fourth Down"],
     screenshot: {
       src: "/fourth-down.png",
-      alt: "BUF and KC tied at 20 with 8:30 left, KC facing 4th and 2 at the BUF 42 on a drawn field. The answer reads: Clear call: go for it. Going gives a 57% chance to win, a field goal 50% and a punt 48%.",
+      alt: "BUF and KC tied at 20 with 8:30 left, KC facing 4th and 2 at the BUF 42, on a scoreboard above a drawn field. The answer reads: Clear call: go for it. A curve for each option shows how sure the model is: going gives a 57% chance to win, a field goal 50% and a punt 48%.",
     },
   },
 ];

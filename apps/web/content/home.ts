@@ -1,7 +1,6 @@
 import { resumePdf } from "./site";
 
 export const home = {
-  hello: "Dan Watson",
   headline: {
     lead: "I turn data, technology, and AI into ",
     emphasis: "measurable business outcomes.",

@@ -27,7 +27,7 @@ Source of truth for the site shell. The visual reference is the "v2 · Home" and
 | low (behind peers)  | #C2410C, soft fill #FDEEE6. Data apps only, always paired with words |
 
 Fonts: Newsreader (headings, serif; weights 400/500) and Inter (UI/body), via next/font.
-Type scale (px): H1 62/1.08 tracking -0.01em; hello line 34 accent; H2 32; section heading 24; nav name 22 (18 on phones); card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
+Type scale (px): H1 62/1.08 tracking -0.01em; H2 32; section heading 24; nav name 22 (18 on phones); card title 30; body 19 hero / 18 about / 16 cards; links 15/20 weight 600; footer 14.
 Layout: max width 1160, side padding 40, card radius 16, card padding 16, grid gap 16 to 28. Breakpoints: stack cards and nav below 768. The ACO explorer is laid out like an app: a sticky top bar with its own sections, a tab bar along the bottom on phones, and tabs inside an ACO's page. Numbers that need context open a small history tip (a sparkline with the typical ACO dashed beside it).
 
 ## Front Office Hub (apps/trades)
@@ -61,17 +61,17 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 Who I am and what it has produced, then straight into the work. From 1024 up, every section uses the full width: nothing leaves the right side empty.
 
 1. Nav
-2. Hero, two columns. Left: "Dan Watson" (accent, 34px), H1 "I turn data, technology, and AI into _measurable business outcomes._" (the last clause italic, accent), three short paragraphs in one column (never split the story side by side), then "About Me" (primary) and "Résumé ↗" (secondary, the PDF in a new tab). Right: screenshots of the featured apps, the first one large and the rest as named thumbnails below, each opening the live app. As more apps ship, this grows into a wall of screenshots filling the right side.
-3. #work: H2 "Things I've Built" at left with its one-line intro at right, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
+2. Hero, two columns. Left: H1 "I turn data, technology, and AI into measurable business outcomes." (the last clause in accent, upright: italic was hard to read; no name above it, the nav already says it), three short paragraphs in one column (never split the story side by side), then "About Me" (primary) and "Résumé ↗" (secondary, the PDF in a new tab). Right: screenshots of the featured apps, the first one large and the rest as named thumbnails below, each opening the live app. As more apps ship, this grows into a wall of screenshots filling the right side.
+3. #work: H2 "Things I've Built" with its one-line intro directly under it, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
 4. Footer (LinkedIn, GitHub, Email)
 
 ### /about
 
 Short, with the résumé's essentials built in. Headline and two short paragraphs across the top, a full-width Highlights panel, then the story at left and the experience card at right (after the story on phones).
 
-- "About Dan Watson" (accent), then H1: "Analytics, strategy, and measurable impact."
+- H1: "Analytics, strategy, and measurable impact.", then "Hi, I'm Dan."
 - Highlights (accent-soft fill): four Stats in a row ($160M+, 4 weeks, 11%, $7M); two by two on tablets, stacked on phones.
-- Story (`content/about.mdx`), with 24px headings: The Background · Off the Clock.
+- Story (`content/about.mdx`), with 24px headings: My Background · Off the Clock.
 - Card: photo (only once one exists), Experience and Education (title in ink, employer or school in accent, dates in subtle), then "View Full Résumé (PDF) ↗" (primary), LinkedIn ↗ and GitHub ↗ (secondary).
 
 ### /resume

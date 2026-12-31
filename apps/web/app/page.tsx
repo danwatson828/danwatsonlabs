@@ -14,10 +14,9 @@ export default function Home() {
       <section className="page-container pt-4 pb-16 md:pt-12 md:pb-20">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
           <div>
-            <p className="font-serif text-hello text-accent">{home.hello}</p>
-            <h1 className="mt-4 font-serif text-display text-balance text-ink">
+            <h1 className="font-serif text-display text-balance text-ink">
               {home.headline.lead}
-              <em className="text-accent">{home.headline.emphasis}</em>
+              <span className="text-accent">{home.headline.emphasis}</span>
             </h1>
             <div className="mt-6 flex flex-col gap-4 text-lead text-body">
               {home.intro.map((paragraph) => (
@@ -46,11 +45,11 @@ export default function Home() {
         aria-labelledby="work-heading"
         className="page-container scroll-mt-4 pb-20 md:pb-24"
       >
-        <div className="mb-10 grid gap-3 border-t pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
+        <div className="mb-8 border-t pt-8">
           <h2 id="work-heading" className="font-serif text-heading font-medium text-ink">
             {home.work.heading}
           </h2>
-          <p className="text-lead text-muted-foreground">{home.work.intro}</p>
+          <p className="mt-2 text-lead text-muted-foreground">{home.work.intro}</p>
         </div>
         <ProjectGrid projects={featured} headingLevel="h3" />
         {projects.length > featured.length && (

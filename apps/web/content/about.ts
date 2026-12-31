@@ -5,11 +5,10 @@ export type CardItem = { title: string; where: string; dates?: string };
 
 export const about = {
   title: "About",
-  eyebrow: "About Dan Watson",
   headline: "Analytics, strategy, and measurable impact.",
   /** The first paragraph is also the page's description in search results. */
   intro: [
-    "I'm Dan Watson. I lead Outcomes Analytics at Innovaccer, helping healthcare organizations translate technology investments, operational improvements, and AI initiatives into measurable business results.",
+    "Hi, I'm Dan. I lead Outcomes Analytics at Innovaccer, helping healthcare organizations translate technology investments, operational improvements, and AI initiatives into measurable business results.",
     "I lead a team of analysts and helped build our Advisory Services practice. In 2025, our work delivered more than $160 million in customer-approved value.",
   ],
   /** Set once a photo is in /public. The page shows no photo until then. */
@@ -49,7 +48,7 @@ export const about = {
   education: {
     heading: "Education",
     items: [
-      { title: "MIDS", where: "UC Berkeley" },
+      { title: "MIDS", where: "University of California, Berkeley" },
       { title: "JD", where: "Suffolk University" },
       { title: "MS Finance, BS Economics-Finance", where: "Bentley University" },
     ] satisfies CardItem[],

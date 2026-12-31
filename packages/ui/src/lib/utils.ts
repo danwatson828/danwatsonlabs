@@ -10,7 +10,6 @@ const twMerge = extendTailwindMerge({
           text: [
             "display",
             "title",
-            "hello",
             "heading",
             "subheading",
             "wordmark",
