@@ -1,0 +1,1446 @@
+{
+  "histories": 16,
+  "situations": 800,
+  "now": {
+    "margin": {
+      "tied or ahead": {
+        "gap": 6.9,
+        "win": 5.1
+      },
+      "down 1 to 3": {
+        "gap": 9.9,
+        "win": 8.5
+      },
+      "down 4 to 8": {
+        "gap": 4.3,
+        "win": 3.5
+      },
+      "tries": {
+        "gap": 7.0,
+        "win": 4.2
+      }
+    },
+    "usual": {
+      "tied or ahead": {
+        "gaps": {
+          "held": 0.907,
+          "low": 0.863,
+          "high": 0.947,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9115,
+          "low": 0.8823333333333333,
+          "high": 0.938,
+          "situations": 100
+        },
+        "clear": 0.181,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 13.780422969213985,
+        "off": 2.6879191763493804
+      },
+      "down 1 to 3": {
+        "gaps": {
+          "held": 0.918,
+          "low": 0.877,
+          "high": 0.955,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9345,
+          "low": 0.9118333333333333,
+          "high": 0.9558333333333333,
+          "situations": 100
+        },
+        "clear": 0.453,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 23.584735645038045,
+        "off": 3.7663563930019346
+      },
+      "down 4 to 8": {
+        "gaps": {
+          "held": 0.842,
+          "low": 0.78995,
+          "high": 0.893,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8728333333333332,
+          "low": 0.8386666666666668,
+          "high": 0.9056666666666666,
+          "situations": 100
+        },
+        "clear": 0.87,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 8.831384027783109,
+        "off": 1.867681515858731
+      },
+      "tries": {
+        "gaps": {
+          "held": 0.904,
+          "low": 0.859,
+          "high": 0.94805,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.865,
+          "low": 0.819475,
+          "high": 0.907,
+          "situations": 100
+        },
+        "clear": 0.082,
+        "right_when_clear": 0.9024390243902439,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 10.895465354172513,
+        "off": 2.6023000486990897
+      },
+      "all": {
+        "gaps": {
+          "held": 0.89275,
+          "low": 0.8685,
+          "high": 0.9152625,
+          "situations": 400
+        },
+        "wins": {
+          "held": 0.8959583333333333,
+          "low": 0.8792479166666667,
+          "high": 0.9126666666666666,
+          "situations": 400
+        },
+        "clear": 0.3965,
+        "right_when_clear": 0.9949558638083228,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 14.273001999051912,
+        "off": 2.731064283477284
+      },
+      "2:00 to 1:31": {
+        "gaps": {
+          "held": 0.9325,
+          "low": 0.8999583333333333,
+          "high": 0.965,
+          "situations": 120
+        },
+        "wins": {
+          "held": 0.9291666666666667,
+          "low": 0.9027708333333334,
+          "high": 0.9527847222222222,
+          "situations": 120
+        },
+        "clear": 0.29333333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 14.13465096136947,
+        "off": 2.636922362614009
+      },
+      "1:30 or less": {
+        "gaps": {
+          "held": 0.8757142857142857,
+          "low": 0.8464285714285714,
+          "high": 0.9042857142857142,
+          "situations": 280
+        },
+        "wins": {
+          "held": 0.8817261904761904,
+          "low": 0.8614791666666667,
+          "high": 0.9013690476190475,
+          "situations": 280
+        },
+        "clear": 0.4407142857142857,
+        "right_when_clear": 0.993517017828201,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 14.332295300915817,
+        "off": 2.7714108209901167
+      },
+      "tied or ahead, 1:30": {
+        "gaps": {
+          "held": 0.8689655172413793,
+          "low": 0.8051724137931034,
+          "high": 0.9275862068965517,
+          "situations": 58
+        },
+        "wins": {
+          "held": 0.8683908045977011,
+          "low": 0.825272988505747,
+          "high": 0.9083477011494254,
+          "situations": 58
+        },
+        "clear": 0.23103448275862068,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 13.363605569229652,
+        "off": 3.000777024739714
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": {
+          "held": 0.9012820512820513,
+          "low": 0.8474358974358974,
+          "high": 0.9461538461538461,
+          "situations": 78
+        },
+        "wins": {
+          "held": 0.9252136752136753,
+          "low": 0.8970085470085472,
+          "high": 0.9491559829059829,
+          "situations": 78
+        },
+        "clear": 0.4858974358974359,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 23.882920621264766,
+        "off": 3.694564927065762
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": {
+          "held": 0.828,
+          "low": 0.7653333333333333,
+          "high": 0.8906666666666667,
+          "situations": 75
+        },
+        "wins": {
+          "held": 0.876,
+          "low": 0.8395555555555556,
+          "high": 0.9115555555555555,
+          "situations": 75
+        },
+        "clear": 0.8546666666666667,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 8.870123811403369,
+        "off": 1.8886999250223866
+      },
+      "tries, 1:30": {
+        "gaps": {
+          "held": 0.9043478260869565,
+          "low": 0.8463768115942029,
+          "high": 0.9565217391304348,
+          "situations": 69
+        },
+        "wins": {
+          "held": 0.85,
+          "low": 0.7905797101449276,
+          "high": 0.9021739130434783,
+          "situations": 69
+        },
+        "clear": 0.11594202898550725,
+        "right_when_clear": 0.9,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 10.28734010039427,
+        "off": 2.494513097891604
+      }
+    },
+    "sharper": {
+      "tied or ahead": {
+        "gaps": {
+          "held": 0.91,
+          "low": 0.867,
+          "high": 0.949,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9096666666666666,
+          "low": 0.8806666666666666,
+          "high": 0.9368333333333333,
+          "situations": 100
+        },
+        "clear": 0.181,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 13.780422969213985,
+        "off": 2.7940644781729644
+      },
+      "down 1 to 3": {
+        "gaps": {
+          "held": 0.923,
+          "low": 0.883,
+          "high": 0.958,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9328333333333333,
+          "low": 0.9104916666666666,
+          "high": 0.9538333333333333,
+          "situations": 100
+        },
+        "clear": 0.453,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 23.584735645038045,
+        "off": 3.853614712179986
+      },
+      "down 4 to 8": {
+        "gaps": {
+          "held": 0.839,
+          "low": 0.786,
+          "high": 0.892,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8703333333333333,
+          "low": 0.8369916666666666,
+          "high": 0.903,
+          "situations": 100
+        },
+        "clear": 0.87,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 8.831384027783109,
+        "off": 1.8962371900587067
+      },
+      "tries": {
+        "gaps": {
+          "held": 0.903,
+          "low": 0.855,
+          "high": 0.946,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.851,
+          "low": 0.803975,
+          "high": 0.894,
+          "situations": 100
+        },
+        "clear": 0.082,
+        "right_when_clear": 0.9024390243902439,
+        "worst_when_clear": 5.946666666666667,
+        "points_long": 10.895465354172513,
+        "off": 2.687861863856383
+      },
+      "all": {
+        "gaps": {
+          "held": 0.89375,
+          "low": 0.8705,
+          "high": 0.916,
+          "situations": 400
+        },
+        "wins": {
+          "held": 0.8909583333333333,
+          "low": 0.8741229166666667,
+          "high": 0.9077104166666665,
+          "situations": 400
+        },
+        "clear": 0.3965,
+        "right_when_clear": 0.9949558638083228,
+        "worst_when_clear": 5.946666666666667,
+        "points_long": 14.273001999051912,
+        "off": 2.80794456106701
+      },
+      "2:00 to 1:31": {
+        "gaps": {
+          "held": 0.9241666666666667,
+          "low": 0.8883333333333333,
+          "high": 0.9575,
+          "situations": 120
+        },
+        "wins": {
+          "held": 0.908611111111111,
+          "low": 0.878048611111111,
+          "high": 0.9362569444444444,
+          "situations": 120
+        },
+        "clear": 0.29333333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 14.13465096136947,
+        "off": 2.881030318502491
+      },
+      "1:30 or less": {
+        "gaps": {
+          "held": 0.8807142857142857,
+          "low": 0.8521428571428571,
+          "high": 0.9096428571428572,
+          "situations": 280
+        },
+        "wins": {
+          "held": 0.8833928571428571,
+          "low": 0.8633125,
+          "high": 0.902264880952381,
+          "situations": 280
+        },
+        "clear": 0.4407142857142857,
+        "right_when_clear": 0.993517017828201,
+        "worst_when_clear": 5.946666666666667,
+        "points_long": 14.332295300915817,
+        "off": 2.7766220935946606
+      },
+      "tied or ahead, 1:30": {
+        "gaps": {
+          "held": 0.8827586206896552,
+          "low": 0.8224137931034483,
+          "high": 0.9362068965517242,
+          "situations": 58
+        },
+        "wins": {
+          "held": 0.868103448275862,
+          "low": 0.8246982758620689,
+          "high": 0.9080603448275861,
+          "situations": 58
+        },
+        "clear": 0.23103448275862068,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 13.363605569229652,
+        "off": 3.0256687298125775
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": {
+          "held": 0.9051282051282051,
+          "low": 0.8525641025641025,
+          "high": 0.95,
+          "situations": 78
+        },
+        "wins": {
+          "held": 0.9254273504273504,
+          "low": 0.8980555555555556,
+          "high": 0.9493589743589743,
+          "situations": 78
+        },
+        "clear": 0.4858974358974359,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 23.882920621264766,
+        "off": 3.7556780594914376
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": {
+          "held": 0.8333333333333334,
+          "low": 0.7706666666666667,
+          "high": 0.8973333333333333,
+          "situations": 75
+        },
+        "wins": {
+          "held": 0.8768888888888889,
+          "low": 0.8413333333333334,
+          "high": 0.9122333333333335,
+          "situations": 75
+        },
+        "clear": 0.8546666666666667,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 8.870123811403369,
+        "off": 1.8877495075036583
+      },
+      "tries, 1:30": {
+        "gaps": {
+          "held": 0.9028985507246376,
+          "low": 0.8434782608695652,
+          "high": 0.9565217391304348,
+          "situations": 69
+        },
+        "wins": {
+          "held": 0.8557971014492753,
+          "low": 0.7971014492753623,
+          "high": 0.9057971014492754,
+          "situations": 69
+        },
+        "clear": 0.11594202898550725,
+        "right_when_clear": 0.9,
+        "worst_when_clear": 5.946666666666667,
+        "points_long": 10.28734010039427,
+        "off": 2.426685480786508
+      }
+    },
+    "converts more": {
+      "tied or ahead": {
+        "gaps": {
+          "held": 0.915,
+          "low": 0.873,
+          "high": 0.953,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9041666666666668,
+          "low": 0.8741666666666666,
+          "high": 0.9325,
+          "situations": 100
+        },
+        "clear": 0.181,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 13.780422969213985,
+        "off": 2.798589406229379
+      },
+      "down 1 to 3": {
+        "gaps": {
+          "held": 0.91,
+          "low": 0.868,
+          "high": 0.948,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9335,
+          "low": 0.9113333333333332,
+          "high": 0.9545,
+          "situations": 100
+        },
+        "clear": 0.453,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 23.584735645038045,
+        "off": 3.813389535978771
+      },
+      "down 4 to 8": {
+        "gaps": {
+          "held": 0.783,
+          "low": 0.72,
+          "high": 0.843,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8598333333333332,
+          "low": 0.8246583333333334,
+          "high": 0.8926666666666666,
+          "situations": 100
+        },
+        "clear": 0.87,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 8.831384027783109,
+        "off": 2.032505388940169
+      },
+      "tries": {
+        "gaps": {
+          "held": 0.904,
+          "low": 0.859,
+          "high": 0.94805,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.865,
+          "low": 0.819475,
+          "high": 0.907,
+          "situations": 100
+        },
+        "clear": 0.082,
+        "right_when_clear": 0.9024390243902439,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 10.895465354172513,
+        "off": 2.6023000486990897
+      },
+      "all": {
+        "gaps": {
+          "held": 0.878,
+          "low": 0.8527375,
+          "high": 0.903,
+          "situations": 400
+        },
+        "wins": {
+          "held": 0.890625,
+          "low": 0.8744166666666666,
+          "high": 0.90716875,
+          "situations": 400
+        },
+        "clear": 0.3965,
+        "right_when_clear": 0.9949558638083228,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 14.273001999051912,
+        "off": 2.8116960949618526
+      },
+      "2:00 to 1:31": {
+        "gaps": {
+          "held": 0.9208333333333333,
+          "low": 0.885,
+          "high": 0.955,
+          "situations": 120
+        },
+        "wins": {
+          "held": 0.9254166666666667,
+          "low": 0.8984722222222223,
+          "high": 0.9502847222222223,
+          "situations": 120
+        },
+        "clear": 0.29333333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 14.13465096136947,
+        "off": 2.712958107650704
+      },
+      "1:30 or less": {
+        "gaps": {
+          "held": 0.8596428571428572,
+          "low": 0.8278571428571428,
+          "high": 0.8900178571428572,
+          "situations": 280
+        },
+        "wins": {
+          "held": 0.8757142857142857,
+          "low": 0.8556517857142856,
+          "high": 0.8954166666666667,
+          "situations": 280
+        },
+        "clear": 0.4407142857142857,
+        "right_when_clear": 0.993517017828201,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 14.332295300915817,
+        "off": 2.8540123752380584
+      },
+      "tied or ahead, 1:30": {
+        "gaps": {
+          "held": 0.8862068965517241,
+          "low": 0.8275862068965517,
+          "high": 0.9396551724137931,
+          "situations": 58
+        },
+        "wins": {
+          "held": 0.860632183908046,
+          "low": 0.8154885057471265,
+          "high": 0.903735632183908,
+          "situations": 58
+        },
+        "clear": 0.23103448275862068,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 13.363605569229652,
+        "off": 3.079785635404439
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": {
+          "held": 0.8948717948717949,
+          "low": 0.8397435897435898,
+          "high": 0.941025641025641,
+          "situations": 78
+        },
+        "wins": {
+          "held": 0.923931623931624,
+          "low": 0.8963568376068375,
+          "high": 0.9487179487179487,
+          "situations": 78
+        },
+        "clear": 0.4858974358974359,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 23.882920621264766,
+        "off": 3.745462626049418
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": {
+          "held": 0.7613333333333333,
+          "low": 0.6853333333333333,
+          "high": 0.836,
+          "situations": 75
+        },
+        "wins": {
+          "held": 0.8608888888888888,
+          "low": 0.823111111111111,
+          "high": 0.8980111111111111,
+          "situations": 75
+        },
+        "clear": 0.8546666666666667,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 8.870123811403369,
+        "off": 2.0830454616909813
+      },
+      "tries, 1:30": {
+        "gaps": {
+          "held": 0.9043478260869565,
+          "low": 0.8463768115942029,
+          "high": 0.9565217391304348,
+          "situations": 69
+        },
+        "wins": {
+          "held": 0.85,
+          "low": 0.7905797101449276,
+          "high": 0.9021739130434783,
+          "situations": 69
+        },
+        "clear": 0.11594202898550725,
+        "right_when_clear": 0.9,
+        "worst_when_clear": 6.332500000000002,
+        "points_long": 10.28734010039427,
+        "off": 2.494513097891604
+      }
+    },
+    "passes": {
+      "tied or ahead": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 1 to 3": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 4 to 8": {
+        "gaps": false,
+        "chances": false,
+        "sharper": true,
+        "right": true
+      },
+      "tries": {
+        "gaps": true,
+        "chances": false,
+        "sharper": true,
+        "right": false
+      },
+      "all": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "2:00 to 1:31": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "1:30 or less": {
+        "gaps": false,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "tied or ahead, 1:30": {
+        "gaps": false,
+        "chances": false,
+        "sharper": true,
+        "right": true
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": false,
+        "chances": false,
+        "sharper": true,
+        "right": true
+      },
+      "tries, 1:30": {
+        "gaps": true,
+        "chances": false,
+        "sharper": true,
+        "right": false
+      }
+    }
+  },
+  "mix": {
+    "margin": {
+      "tied or ahead": {
+        "gap": 4.8,
+        "win": 3.3
+      },
+      "down 1 to 3": {
+        "gap": 5.7,
+        "win": 5.1
+      },
+      "down 4 to 8": {
+        "gap": 3.0,
+        "win": 2.0
+      },
+      "tries": {
+        "gap": 4.4,
+        "win": 3.8
+      }
+    },
+    "usual": {
+      "tied or ahead": {
+        "gaps": {
+          "held": 0.902,
+          "low": 0.856,
+          "high": 0.944,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.91,
+          "low": 0.8838083333333333,
+          "high": 0.9358333333333333,
+          "situations": 100
+        },
+        "clear": 0.282,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.958017099132904,
+        "off": 1.8993961355105622
+      },
+      "down 1 to 3": {
+        "gaps": {
+          "held": 0.939,
+          "low": 0.905,
+          "high": 0.968,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.897,
+          "low": 0.8681583333333334,
+          "high": 0.924,
+          "situations": 100
+        },
+        "clear": 0.669,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 15.013390709447993,
+        "off": 2.4095011469168415
+      },
+      "down 4 to 8": {
+        "gaps": {
+          "held": 0.854,
+          "low": 0.804,
+          "high": 0.904,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8543333333333333,
+          "low": 0.8183333333333332,
+          "high": 0.8876749999999999,
+          "situations": 100
+        },
+        "clear": 0.936,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.6147127380714235,
+        "off": 1.3308206805104164
+      },
+      "tries": {
+        "gaps": {
+          "held": 0.855,
+          "low": 0.797,
+          "high": 0.908,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8885,
+          "low": 0.8465,
+          "high": 0.9265,
+          "situations": 100
+        },
+        "clear": 0.143,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 7.110700766178445,
+        "off": 2.0437268800112074
+      },
+      "all": {
+        "gaps": {
+          "held": 0.8875,
+          "low": 0.8634875000000001,
+          "high": 0.91,
+          "situations": 400
+        },
+        "wins": {
+          "held": 0.8874583333333332,
+          "low": 0.8687895833333333,
+          "high": 0.9055083333333332,
+          "situations": 400
+        },
+        "clear": 0.5075,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.674205328207693,
+        "off": 1.920861210737257
+      },
+      "2:00 to 1:31": {
+        "gaps": {
+          "held": 0.865,
+          "low": 0.8175,
+          "high": 0.91,
+          "situations": 120
+        },
+        "wins": {
+          "held": 0.8816666666666667,
+          "low": 0.8493055555555555,
+          "high": 0.9102777777777779,
+          "situations": 120
+        },
+        "clear": 0.3925,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.895922912936467,
+        "off": 2.1813160487566545
+      },
+      "1:30 or less": {
+        "gaps": {
+          "held": 0.8971428571428571,
+          "low": 0.8703571428571428,
+          "high": 0.9239464285714286,
+          "situations": 280
+        },
+        "wins": {
+          "held": 0.8899404761904762,
+          "low": 0.8679761904761906,
+          "high": 0.9113690476190475,
+          "situations": 280
+        },
+        "clear": 0.5567857142857143,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.579183506181073,
+        "off": 1.8092377087289437
+      },
+      "tied or ahead, 1:30": {
+        "gaps": {
+          "held": 0.8793103448275862,
+          "low": 0.8120689655172414,
+          "high": 0.9362068965517242,
+          "situations": 58
+        },
+        "wins": {
+          "held": 0.8807471264367815,
+          "low": 0.8408045977011495,
+          "high": 0.9181178160919541,
+          "situations": 58
+        },
+        "clear": 0.35344827586206895,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.460733447287355,
+        "off": 1.930189109395665
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": {
+          "held": 0.9512820512820512,
+          "low": 0.9153846153846154,
+          "high": 0.9807692307692307,
+          "situations": 78
+        },
+        "wins": {
+          "held": 0.9245726495726496,
+          "low": 0.8946581196581196,
+          "high": 0.9504273504273504,
+          "situations": 78
+        },
+        "clear": 0.6833333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 15.098696510188743,
+        "off": 2.1343652366947534
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": {
+          "held": 0.8533333333333334,
+          "low": 0.7892666666666667,
+          "high": 0.9146666666666666,
+          "situations": 75
+        },
+        "wins": {
+          "held": 0.8784444444444444,
+          "low": 0.8440000000000002,
+          "high": 0.9102222222222224,
+          "situations": 75
+        },
+        "clear": 0.9333333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.592330734017321,
+        "off": 1.2987064483302666
+      },
+      "tries, 1:30": {
+        "gaps": {
+          "held": 0.8985507246376812,
+          "low": 0.8347826086956521,
+          "high": 0.9536231884057971,
+          "situations": 69
+        },
+        "wins": {
+          "held": 0.8710144927536232,
+          "low": 0.8123188405797102,
+          "high": 0.9239130434782609,
+          "situations": 69
+        },
+        "clear": 0.1753623188405797,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.6858798397393215,
+        "off": 1.894958232060796
+      }
+    },
+    "sharper": {
+      "tied or ahead": {
+        "gaps": {
+          "held": 0.909,
+          "low": 0.863,
+          "high": 0.95,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.9066666666666666,
+          "low": 0.8791666666666667,
+          "high": 0.932,
+          "situations": 100
+        },
+        "clear": 0.282,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.958017099132904,
+        "off": 1.9811432546734125
+      },
+      "down 1 to 3": {
+        "gaps": {
+          "held": 0.931,
+          "low": 0.896,
+          "high": 0.962,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.894,
+          "low": 0.8639916666666666,
+          "high": 0.921675,
+          "situations": 100
+        },
+        "clear": 0.669,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 15.013390709447993,
+        "off": 2.498601188595118
+      },
+      "down 4 to 8": {
+        "gaps": {
+          "held": 0.862,
+          "low": 0.814,
+          "high": 0.91,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8523333333333334,
+          "low": 0.8161666666666667,
+          "high": 0.8865,
+          "situations": 100
+        },
+        "clear": 0.936,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.6147127380714235,
+        "off": 1.3449675540091681
+      },
+      "tries": {
+        "gaps": {
+          "held": 0.86,
+          "low": 0.801,
+          "high": 0.913,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8895,
+          "low": 0.849975,
+          "high": 0.925,
+          "situations": 100
+        },
+        "clear": 0.143,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 7.110700766178445,
+        "off": 1.994678980624186
+      },
+      "all": {
+        "gaps": {
+          "held": 0.8905,
+          "low": 0.86725,
+          "high": 0.9125125,
+          "situations": 400
+        },
+        "wins": {
+          "held": 0.885625,
+          "low": 0.8660354166666666,
+          "high": 0.9038770833333333,
+          "situations": 400
+        },
+        "clear": 0.5075,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.674205328207693,
+        "off": 1.9548477444754713
+      },
+      "2:00 to 1:31": {
+        "gaps": {
+          "held": 0.8691666666666666,
+          "low": 0.8216666666666667,
+          "high": 0.9141666666666667,
+          "situations": 120
+        },
+        "wins": {
+          "held": 0.856388888888889,
+          "low": 0.8208263888888888,
+          "high": 0.888888888888889,
+          "situations": 120
+        },
+        "clear": 0.3925,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.895922912936467,
+        "off": 2.4193352399892727
+      },
+      "1:30 or less": {
+        "gaps": {
+          "held": 0.8996428571428572,
+          "low": 0.8732142857142857,
+          "high": 0.9253571428571429,
+          "situations": 280
+        },
+        "wins": {
+          "held": 0.8981547619047618,
+          "low": 0.8777976190476191,
+          "high": 0.9182738095238097,
+          "situations": 280
+        },
+        "clear": 0.5567857142857143,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.579183506181073,
+        "off": 1.7557816749695565
+      },
+      "tied or ahead, 1:30": {
+        "gaps": {
+          "held": 0.8844827586206897,
+          "low": 0.8189655172413793,
+          "high": 0.9414655172413793,
+          "situations": 58
+        },
+        "wins": {
+          "held": 0.8816091954022989,
+          "low": 0.8439655172413794,
+          "high": 0.9161063218390806,
+          "situations": 58
+        },
+        "clear": 0.35344827586206895,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.460733447287355,
+        "off": 1.931195326670307
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": {
+          "held": 0.9371794871794872,
+          "low": 0.8961538461538462,
+          "high": 0.9717948717948718,
+          "situations": 78
+        },
+        "wins": {
+          "held": 0.9228632478632478,
+          "low": 0.8927350427350427,
+          "high": 0.949145299145299,
+          "situations": 78
+        },
+        "clear": 0.6833333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 15.098696510188743,
+        "off": 2.1892210022960126
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": {
+          "held": 0.8626666666666667,
+          "low": 0.8013333333333333,
+          "high": 0.9213333333333333,
+          "situations": 75
+        },
+        "wins": {
+          "held": 0.8782222222222221,
+          "low": 0.8448888888888888,
+          "high": 0.911111111111111,
+          "situations": 75
+        },
+        "clear": 0.9333333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.592330734017321,
+        "off": 1.286041124185541
+      },
+      "tries, 1:30": {
+        "gaps": {
+          "held": 0.9101449275362319,
+          "low": 0.8507246376811595,
+          "high": 0.9594202898550724,
+          "situations": 69
+        },
+        "wins": {
+          "held": 0.9057971014492754,
+          "low": 0.8536231884057971,
+          "high": 0.9514492753623188,
+          "situations": 69
+        },
+        "clear": 0.1753623188405797,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.6858798397393215,
+        "off": 1.628945181907151
+      }
+    },
+    "converts more": {
+      "tied or ahead": {
+        "gaps": {
+          "held": 0.916,
+          "low": 0.872,
+          "high": 0.955,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8983333333333332,
+          "low": 0.8673166666666666,
+          "high": 0.9275083333333333,
+          "situations": 100
+        },
+        "clear": 0.282,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.958017099132904,
+        "off": 2.009216918594513
+      },
+      "down 1 to 3": {
+        "gaps": {
+          "held": 0.901,
+          "low": 0.856,
+          "high": 0.941,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8973333333333332,
+          "low": 0.8688333333333333,
+          "high": 0.9243333333333332,
+          "situations": 100
+        },
+        "clear": 0.669,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 15.013390709447993,
+        "off": 2.5614909607421037
+      },
+      "down 4 to 8": {
+        "gaps": {
+          "held": 0.754,
+          "low": 0.691,
+          "high": 0.816,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8201666666666666,
+          "low": 0.7823249999999999,
+          "high": 0.857,
+          "situations": 100
+        },
+        "clear": 0.936,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.6147127380714235,
+        "off": 1.6196685797616477
+      },
+      "tries": {
+        "gaps": {
+          "held": 0.855,
+          "low": 0.797,
+          "high": 0.908,
+          "situations": 100
+        },
+        "wins": {
+          "held": 0.8885,
+          "low": 0.8465,
+          "high": 0.9265,
+          "situations": 100
+        },
+        "clear": 0.143,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 7.110700766178445,
+        "off": 2.0437268800112074
+      },
+      "all": {
+        "gaps": {
+          "held": 0.8565,
+          "low": 0.82975,
+          "high": 0.8810125,
+          "situations": 400
+        },
+        "wins": {
+          "held": 0.8760833333333332,
+          "low": 0.8569124999999999,
+          "high": 0.895,
+          "situations": 400
+        },
+        "clear": 0.5075,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.674205328207693,
+        "off": 2.058525834777368
+      },
+      "2:00 to 1:31": {
+        "gaps": {
+          "held": 0.8366666666666667,
+          "low": 0.7849583333333333,
+          "high": 0.8866666666666667,
+          "situations": 120
+        },
+        "wins": {
+          "held": 0.8694444444444444,
+          "low": 0.8359722222222223,
+          "high": 0.9002847222222223,
+          "situations": 120
+        },
+        "clear": 0.3925,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.895922912936467,
+        "off": 2.2778307670847076
+      },
+      "1:30 or less": {
+        "gaps": {
+          "held": 0.865,
+          "low": 0.8342857142857143,
+          "high": 0.895,
+          "situations": 280
+        },
+        "wins": {
+          "held": 0.8789285714285714,
+          "low": 0.8571369047619047,
+          "high": 0.9009553571428571,
+          "situations": 280
+        },
+        "clear": 0.5567857142857143,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.579183506181073,
+        "off": 1.9645380066456513
+      },
+      "tied or ahead, 1:30": {
+        "gaps": {
+          "held": 0.8913793103448275,
+          "low": 0.8275862068965517,
+          "high": 0.9448275862068966,
+          "situations": 58
+        },
+        "wins": {
+          "held": 0.8709770114942528,
+          "low": 0.8275862068965517,
+          "high": 0.9112212643678161,
+          "situations": 58
+        },
+        "clear": 0.35344827586206895,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 9.460733447287355,
+        "off": 2.0211978235493357
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": {
+          "held": 0.9346153846153846,
+          "low": 0.8935897435897436,
+          "high": 0.9705128205128205,
+          "situations": 78
+        },
+        "wins": {
+          "held": 0.926068376068376,
+          "low": 0.8963568376068375,
+          "high": 0.9521367521367521,
+          "situations": 78
+        },
+        "clear": 0.6833333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 15.098696510188743,
+        "off": 2.3040495278906614
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": {
+          "held": 0.7413333333333333,
+          "low": 0.664,
+          "high": 0.812,
+          "situations": 75
+        },
+        "wins": {
+          "held": 0.8433333333333334,
+          "low": 0.8057666666666666,
+          "high": 0.8791111111111112,
+          "situations": 75
+        },
+        "clear": 0.9333333333333333,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.592330734017321,
+        "off": 1.631642492096724
+      },
+      "tries, 1:30": {
+        "gaps": {
+          "held": 0.8985507246376812,
+          "low": 0.8347826086956521,
+          "high": 0.9536231884057971,
+          "situations": 69
+        },
+        "wins": {
+          "held": 0.8710144927536232,
+          "low": 0.8123188405797102,
+          "high": 0.9239130434782609,
+          "situations": 69
+        },
+        "clear": 0.1753623188405797,
+        "right_when_clear": 1.0,
+        "worst_when_clear": 0.0,
+        "points_long": 6.6858798397393215,
+        "off": 1.894958232060796
+      }
+    },
+    "passes": {
+      "tied or ahead": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 1 to 3": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 4 to 8": {
+        "gaps": false,
+        "chances": false,
+        "sharper": true,
+        "right": true
+      },
+      "tries": {
+        "gaps": false,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "all": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "2:00 to 1:31": {
+        "gaps": false,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "1:30 or less": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "tied or ahead, 1:30": {
+        "gaps": false,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 1 to 3, 1:30": {
+        "gaps": true,
+        "chances": true,
+        "sharper": true,
+        "right": true
+      },
+      "down 4 to 8, 1:30": {
+        "gaps": false,
+        "chances": false,
+        "sharper": true,
+        "right": true
+      },
+      "tries, 1:30": {
+        "gaps": true,
+        "chances": false,
+        "sharper": true,
+        "right": true
+      }
+    }
+  }
+}
