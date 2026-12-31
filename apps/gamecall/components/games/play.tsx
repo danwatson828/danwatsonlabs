@@ -44,15 +44,24 @@ const NAME: Record<Choice, string> = {
   two_point: "going for two",
 };
 
+/** The model's answer, as a headline. */
 function verdict(call: Call): string {
+  const [best, next] = [...call.options].sort((a, b) => b[1] - a[1]);
+  const lean = NAME[best![0]];
+  const start = lean[0]!.toUpperCase() + lean.slice(1);
+  if (call.label === "none") return "No verdict here.";
+  if (call.label === "close") return "A close call.";
+  return best![0] === call.chosen
+    ? `The right call${next ? `, by ${(best![1] - next[1]).toFixed(1)} points` : ""}.`
+    : `${start} was ${call.cost.toFixed(1)} points better.`;
+}
+/** What stands behind the headline. */
+function because(call: Call): string {
   const best = [...call.options].sort((a, b) => b[1] - a[1])[0]![0];
-  const lean = NAME[best];
   if (call.label === "none")
-    return `The model leans toward ${lean}, but it isn't tested well enough here to call it.`;
-  if (call.label === "close") return "A close call: the model can't separate the top options.";
-  return best === call.chosen
-    ? `A clear call, and the model agrees: ${lean}.`
-    : `The model estimates ${lean} was clearly better, by ${call.cost.toFixed(1)} points.`;
+    return `The model leans toward ${NAME[best]}, but it isn't tested well enough here to call it.`;
+  if (call.label === "close") return "The model can't separate the top options.";
+  return "That's the model's estimate, and it's clear about it.";
 }
 
 /** Why the main tool would say something else, when it would. */
@@ -69,28 +78,54 @@ function Options({ game, play, call }: { game: GameFile; play: Play; call: Call 
   const opens = situation && problems(situation).length === 0;
   const us = play.homeBall ? game.home : game.away;
   return (
-    <div className="space-y-2">
-      <ul className="space-y-1 tabular-nums" aria-label={`${us}'s chance of winning by choice`}>
-        {call.options.map(([option, value]) => (
-          <li
-            key={option}
-            className={`grid grid-cols-[8.5rem_1fr_3.5rem] items-center gap-2 ${option === call.chosen ? "font-semibold text-ink" : ""}`}
-          >
-            <span>
-              {CHOICE[option]}
-              {option === call.chosen && <span className="block text-sm font-normal">Chosen</span>}
-            </span>
-            <span className="h-2 rounded-full bg-slot">
-              <span
-                className={`block h-full rounded-full ${value === top ? "bg-accent" : "bg-muted-foreground"}`}
-                style={{ width: `${value}%` }}
-              />
-            </span>
-            <span className="text-right">{percent(value)}</span>
-          </li>
-        ))}
-      </ul>
-      <p>{verdict(call)}</p>
+    <div>
+      <table className="w-full table-fixed text-left tabular-nums">
+        <thead className="border-b-2 border-ink text-sm text-muted-foreground">
+          <tr>
+            <th scope="col" className="w-32 py-1.5 font-normal">
+              Option
+            </th>
+            <td />
+            <th scope="col" className="w-20 py-1.5 text-right font-normal">
+              {us} wins
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...call.options]
+            .sort((x, y) => y[1] - x[1])
+            .map(([option, value]) => {
+              // Blue only where the model stands behind it, as on the call page.
+              const strong = value === top && call.label === "clear";
+              return (
+                <tr
+                  key={option}
+                  className={`h-13 border-b ${strong ? "bg-accent-soft shadow-[inset_4px_0_var(--accent)]" : ""}`}
+                >
+                  <th scope="row" className={`font-bold text-ink ${strong ? "pl-3" : ""}`}>
+                    {CHOICE[option]}
+                    {option === call.chosen && (
+                      <span className="block text-sm font-normal text-muted-foreground">
+                        {us} chose this
+                      </span>
+                    )}
+                  </th>
+                  <td aria-hidden>
+                    <span
+                      className={`block h-3 ${strong ? "bg-accent" : "bg-muted-foreground/60"}`}
+                      style={{ width: `${(100 * value) / Math.max(top, 1)}%` }}
+                    />
+                  </td>
+                  <td
+                    className={`pr-2 text-right text-xl font-bold ${strong ? "text-accent" : "text-ink"}`}
+                  >
+                    {percent(value)}
+                  </td>
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
       {opens ? (
         <Link
           href={`/call?play=${game.id}.${play.index}`}
@@ -100,7 +135,7 @@ function Options({ game, play, call }: { game: GameFile; play: Play; call: Call 
           Open this play in the main tool
         </Link>
       ) : (
-        <p className="text-sm text-muted-foreground">{whyNot(game, play)}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{whyNot(game, play)}</p>
       )}
     </div>
   );
@@ -121,10 +156,17 @@ export function PlayText({ game, play }: { game: GameFile; play: Play }) {
 export function PlayCard({ game, play }: { game: GameFile; play: Play }) {
   const us = play.homeBall ? game.home : game.away;
   return (
-    <div className="min-h-36 space-y-3 rounded-card bg-panel p-4" aria-live="polite">
-      <p>
-        <PlayText game={game} play={play} />
-      </p>
+    <div className="min-h-36 space-y-3" aria-live="polite">
+      <div>
+        <h2 className="text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-ink">
+          {play.call ? verdict(play.call) : `${playText(play, game)}.`}
+        </h2>
+        {play.call && (
+          <p className="mt-1">
+            {playText(play, game)}. {because(play.call)}
+          </p>
+        )}
+      </div>
       <Chances game={game} play={play} />
       {play.call && <Options game={game} play={play} call={play.call} />}
       {play.run !== null && play.pass !== null && (
@@ -134,7 +176,7 @@ export function PlayCard({ game, play }: { game: GameFile; play: Play }) {
         </p>
       )}
       {play.weak && (
-        <p className="rounded-md bg-low-soft p-3 text-sm text-ink">
+        <p className="bg-low-soft p-3 text-sm text-ink">
           Close games in the last 2:15 are the model&apos;s weakest spot, so treat these numbers
           loosely.
         </p>

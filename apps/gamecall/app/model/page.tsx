@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CalibrationChart } from "@/components/model/calibration-chart";
+import { ModelTabs } from "@/components/model/tabs";
+import { Part, Top } from "@/components/page";
 import {
   calibration,
   coaching,
@@ -39,17 +41,6 @@ const Note = ({ file, children }: { file: string; children: ReactNode }) => (
   </a>
 );
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="mt-12 max-w-2xl space-y-3">
-      <h2 id={id} className="font-display text-section font-semibold text-balance text-ink">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 const TONE: Record<Verdict, string> = {
   Met: "bg-slot text-ink",
   Missed: "bg-low-soft text-low",
@@ -61,7 +52,7 @@ function Target(p: { aim: string; verdict: Verdict; children: ReactNode }) {
     <li className="border-t py-4">
       <div className="flex items-start justify-between gap-4">
         <h3 className="font-semibold text-ink">{p.aim}</h3>
-        <span className={`shrink-0 rounded-md px-2.5 py-0.5 font-semibold ${TONE[p.verdict]}`}>
+        <span className={`shrink-0 px-2.5 py-0.5 font-semibold ${TONE[p.verdict]}`}>
           {p.verdict}
         </span>
       </div>
@@ -112,10 +103,15 @@ export default function Page() {
 
   return (
     <>
-      <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
-        How good is this model?
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg text-pretty">
+      <Top
+        nav={<ModelTabs on="/model" />}
+        title="How good is this model?"
+        cells={[
+          { value: one(worstGap(groups)), name: "points off, at worst", tone: "good" },
+          { value: `${4 - missed} of 4`, name: "targets met" },
+        ]}
+      />
+      <p className="mt-5 max-w-3xl text-lg text-pretty">
         Its chances of winning are close to what happened. Sorted into ten groups, from long shots
         to near locks, teams won within {one(worstGap(groups))} points of what it said in every one.
         It&apos;s weakest late in close games, and it{" "}
@@ -123,7 +119,7 @@ export default function Page() {
         four targets we could score.
       </p>
 
-      <Section id="calibration" title="When it says 65%, do teams win 65% of the time?">
+      <Part id="calibration" title="When it says 65%, do teams win 65% of the time?">
         <p>
           Close to it. This covers {n(plays)} plays from 1999 to 2025, before overtime. Each chance
           comes from a version of the model that never saw that game. It did learn from other games
@@ -169,9 +165,9 @@ export default function Page() {
           More: <Note file="nfl-past-games-v0.md">past games</Note>,{" "}
           <Note file="nfl-whole-engine-v0.md">the whole engine</Note>
         </p>
-      </Section>
+      </Part>
 
-      <Section id="targets" title="The targets we set before building it">
+      <Part id="targets" title="The targets we set before building it">
         <ul className="border-b">
           <Target aim="As accurate as nflfastR's best model" verdict={verdicts.accuracy}>
             On 2024 and 2025 its error was {test.models.ours.log_loss.toFixed(4)}, against{" "}
@@ -219,9 +215,9 @@ export default function Page() {
           late-game changes came later and weren&apos;t scored on them. The model in the app was
           then refitted, with the same settings, on every season from 1999 to 2025.
         </p>
-      </Section>
+      </Part>
 
-      <Section id="nflfastr" title="Against nflfastR">
+      <Part id="nflfastr" title="Against nflfastR">
         <p>
           nflfastR is the public standard for NFL win probability. We scored both on the same{" "}
           {n(test.first_downs)} first downs from {n(test.games)} games in 2024 and 2025.
@@ -276,9 +272,9 @@ export default function Page() {
         <p>
           More: <Note file="nfl-win-probability-v0.md">chance of winning</Note>
         </p>
-      </Section>
+      </Part>
 
-      <Section id="nfl4th" title="Against nfl4th">
+      <Part id="nfl4th" title="Against nfl4th">
         <p>
           nfl4th is the best-known open fourth-down model. On {n(agree.all.calls)} fourth downs from
           2022 and 2023, both picked the same option {one(agree.all.same.value)}% of the time: on{" "}
@@ -316,9 +312,9 @@ export default function Page() {
         <p>
           More: <Note file="nfl-agreement-v0.md">nfl4th comparison</Note>
         </p>
-      </Section>
+      </Part>
 
-      <Section id="ranges" title="Do the ranges hold up?">
+      <Part id="ranges" title="Do the ranges hold up?">
         <p>
           In real games nobody knows the true chance of winning. So we built simulated seasons where
           we do, and counted how often our 90% ranges held the truth. Our first ranges held it only{" "}
@@ -392,9 +388,9 @@ export default function Page() {
           More: <Note file="nfl-range-recheck-v1.md">second test</Note>,{" "}
           <Note file="nfl-range-coverage-v0.md">first test</Note>
         </p>
-      </Section>
+      </Part>
 
-      <Section id="weak" title="Known weak spots">
+      <Part id="weak" title="Known weak spots">
         <ul className="space-y-4">
           <Weak claim="Close games in the last five minutes.">
             This is where its mistakes are biggest. The range for the gap between two options is
@@ -447,9 +443,9 @@ export default function Page() {
             against anyone else&apos;s.
           </Weak>
         </ul>
-      </Section>
+      </Part>
 
-      <Section id="dropped" title="What we tested and dropped">
+      <Part id="dropped" title="What we tested and dropped">
         <p>
           The rule, set in advance: keep a change only if it clearly lowers the error on seasons it
           hadn&apos;t seen, without making the chances less honest.
@@ -480,9 +476,9 @@ export default function Page() {
           second kind of model into the conversion rates. The gain was tiny, and it would have made
           the download several times larger.
         </p>
-      </Section>
+      </Part>
 
-      <Section id="sealed" title="The 2026 season is sealed">
+      <Part id="sealed" title="The 2026 season is sealed">
         <p>
           No 2026 result has been used to build or check the model. The 2026 teams in the app come
           from betting lines. When the season ends, we&apos;ll score the model on it once and post
@@ -496,7 +492,7 @@ export default function Page() {
           has to be &ldquo;can&apos;t tell&rdquo;:{" "}
           <Note file="nfl-2026-plan.md">the plan for 2026</Note>.
         </p>
-      </Section>
+      </Part>
     </>
   );
 }

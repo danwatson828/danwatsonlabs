@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Tabs } from "@/components/coaches/tabs";
 import { Trend } from "@/components/coaches/trend";
+import { Fold, Part, Strip, Top } from "@/components/page";
 import { preview } from "@/lib/preview";
 import { trends } from "@/lib/trend-files";
 import { leagueSummary, type Ranged } from "@/lib/trends";
@@ -14,27 +15,85 @@ export const metadata: Metadata = preview(
 const percent = ([x]: Ranged) => `${Math.round(x)}%`;
 const range = ([, low, high]: Ranged) => `${Math.round(low)}% to ${Math.round(high)}%`;
 
+/** Then and now on one line, for each distance. */
+function Distances({ rows }: { rows: ReturnType<typeof trends>["distance"] }) {
+  const spans = rows[0]!.spans;
+  return (
+    <table className="w-full table-fixed text-left tabular-nums">
+      <thead className="border-b-2 border-ink text-sm text-muted-foreground">
+        <tr>
+          <th scope="col" className="w-26 py-2 font-normal">
+            To go
+          </th>
+          <td />
+          {spans.map((s) => (
+            <th key={s.years[0]} scope="col" className="w-20 py-2 text-right font-normal">
+              {s.years[0]}–{String(s.years[1]).slice(2)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((d) => {
+          const [then, now] = [d.spans[0]!.went[0], d.spans.at(-1)!.went[0]];
+          return (
+            <tr key={d.distance} className="border-b">
+              <th scope="row" className="py-3 font-semibold text-ink">
+                {d.distance}
+              </th>
+              <td aria-hidden className="px-3">
+                <span className="relative block h-3">
+                  <span
+                    className="absolute inset-y-1 bg-accent/30"
+                    style={{ left: `${then}%`, right: `${100 - now}%` }}
+                  />
+                  {[then, now].map((v, i) => (
+                    <span
+                      key={i}
+                      className={`absolute size-3 -translate-x-1/2 rounded-full ${i ? "bg-accent" : "bg-slot-border"}`}
+                      style={{ left: `${v}%` }}
+                    />
+                  ))}
+                </span>
+              </td>
+              {d.spans.map((s) => (
+                <td
+                  key={s.years[0]}
+                  className="py-3 text-right"
+                  title={`90% range ${range(s.went)}, of ${s.n.toLocaleString("en-US")}`}
+                >
+                  <span className="font-bold text-ink">{percent(s.went)}</span>
+                  <span className="sr-only">, 90% range {range(s.went)}</span>
+                </td>
+              ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 export default function Page() {
   const data = trends();
   const { league, distance } = data;
   const [first, last] = [league[0]!, league.at(-1)!];
   const label = (s: { season: number }) => ({ key: String(s.season), label: String(s.season) });
   return (
-    <div className="max-w-3xl">
-      <Tabs on="/league" />
-      <h1 className="mt-4 font-display text-verdict font-bold text-balance text-ink">
-        Teams go for it far more than they used to
-      </h1>
-      <p className="mt-3 text-lg text-pretty">
-        {leagueSummary(data)} They still kick on {Math.round(100 - last.go[0])}% of the fourth downs
-        where the model estimates going was clearly better.
-      </p>
+    <>
+      <Top
+        nav={<Tabs on="/league" />}
+        title="Teams go for it far more than they used to"
+        cells={[
+          { value: percent(first.go), name: String(first.season) },
+          { value: percent(last.go), name: String(last.season), tone: "good" },
+        ]}
+      />
+      <Strip>
+        <span>Share that went when the model said go</span>
+      </Strip>
 
-      <section aria-labelledby="go" className="mt-10">
-        <h2 id="go" className="font-display text-section font-semibold text-ink">
-          Went for it when the model clearly said go
-        </h2>
-        <p className="mt-2 mb-4">The share of those fourth downs, each season.</p>
+      <div className="mt-6">
         <Trend
           title="Share that went when the model clearly said go, by season"
           min={0}
@@ -45,14 +104,13 @@ export default function Page() {
             text: `${s.season}: ${percent(s.go)} of ${s.clear_go.toLocaleString("en-US")} (90% range ${range(s.go)})`,
           }))}
         />
-      </section>
+      </div>
 
-      <section aria-labelledby="cost" className="mt-10">
-        <h2 id="cost" className="font-display text-section font-semibold text-ink">
-          Decisions cost teams about{" "}
-          {first.gave_up[0] > 1.8 * last.gave_up[0] ? "half" : "less than"} what they did
-        </h2>
-        <p className="mt-2 mb-4">
+      <Part
+        id="cost"
+        title={`Decisions cost teams ${first.gave_up[0] > 1.8 * last.gave_up[0] ? "about half" : "less than"} what they did`}
+      >
+        <p>
           Points of win probability a team gave up per game by not taking the model&apos;s best
           option, on fourth downs and tries. Lower is better: {first.gave_up[0].toFixed(1)} in{" "}
           {first.season}, {last.gave_up[0].toFixed(1)} in {last.season}.
@@ -67,53 +125,15 @@ export default function Page() {
             text: `${s.season}: ${s.gave_up[0].toFixed(1)} points a game (90% range ${s.gave_up[1].toFixed(1)} to ${s.gave_up[2].toFixed(1)})`,
           }))}
         />
-      </section>
+      </Part>
 
-      <section aria-labelledby="distance" className="mt-10">
-        <h2 id="distance" className="font-display text-section font-semibold text-ink">
-          It grew at every distance
-        </h2>
-        <p className="mt-2">
-          How often teams went when the model clearly said go, by yards needed.
-        </p>
-        <table className="mt-3 w-full text-left tabular-nums">
-          <thead className="border-b text-sm text-muted-foreground">
-            <tr>
-              <th scope="col" className="py-2 font-medium">
-                Needed
-              </th>
-              {distance[0]!.spans.map((s) => (
-                <th key={s.years[0]} scope="col" className="py-2 pl-3 text-right font-medium">
-                  {s.years.join("–")}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {distance.map((d) => (
-              <tr key={d.distance} className="border-b">
-                <th scope="row" className="py-3 font-normal text-ink">
-                  {d.distance}
-                </th>
-                {d.spans.map((s) => (
-                  <td key={s.years[0]} className="py-3 pl-3 text-right">
-                    <span className="font-semibold text-ink">{percent(s.went)}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {range(s.went)}, of {s.n.toLocaleString("en-US")}
-                    </span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <Part id="distance" title="It grew at every distance">
+        <p>How often teams went when the model clearly said go, by yards needed.</p>
+        <Distances rows={distance} />
+      </Part>
 
-      <details className="mt-10 border-t pt-5">
-        <summary className="font-display text-section font-semibold text-ink">
-          What to know about these numbers
-        </summary>
-        <div className="mt-4 space-y-3">
+      <Fold title="What to know about these numbers">
+        <div className="space-y-3">
           <p>
             <strong className="font-semibold text-ink">Not the coach score.</strong> That one sets
             every season&apos;s average to zero, so it can&apos;t show the league improving. These
@@ -134,13 +154,10 @@ export default function Page() {
             They cover chance, not a mistake the model makes everywhere.
           </p>
         </div>
-      </details>
+      </Fold>
 
-      <details className="mt-5 border-t pt-5">
-        <summary className="font-display text-section font-semibold text-ink">
-          Every season in a table
-        </summary>
-        <table className="mt-3 w-full text-left tabular-nums">
+      <Fold title="Every season in a table">
+        <table className="w-full text-left tabular-nums">
           <thead className="text-sm text-muted-foreground">
             <tr>
               {["Season", "Went when clear", "Clear calls matched", "Given up a game"].map((h) => (
@@ -163,7 +180,7 @@ export default function Page() {
             ))}
           </tbody>
         </table>
-      </details>
-    </div>
+      </Fold>
+    </>
   );
 }

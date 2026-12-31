@@ -105,7 +105,7 @@ export function Similar({ situation: now, wait }: { situation: Situation; wait: 
           <button
             type="button"
             onClick={() => setAttempt(attempt + 1)}
-            className="mt-3 min-h-11 rounded-lg bg-slot px-5 font-semibold text-ink hover:bg-slot-stripe"
+            className="mt-3 min-h-11 border border-slot-border px-5 font-semibold text-ink hover:bg-slot"
           >
             Try again
           </button>
@@ -218,7 +218,7 @@ function List({ plays, choices }: { plays: Past[]; choices: Choice[] }) {
         <button
           type="button"
           onClick={() => setShown(shown + 20)}
-          className="mt-3 min-h-11 w-full rounded-lg bg-slot font-semibold text-ink hover:bg-slot-stripe"
+          className="mt-3 min-h-11 w-full border border-slot-border font-semibold text-ink hover:bg-slot"
         >
           Show more ({(rows.length - shown).toLocaleString("en-US")} left)
         </button>

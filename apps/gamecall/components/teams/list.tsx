@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { RangeBar } from "@/components/coaches/range-bar";
-import { Badge } from "@/components/games/games";
+import { Choose } from "@/components/choose";
+import { Curve, scaleOf } from "@/components/coaches/curve";
+import { Badge } from "@/components/games/badge";
+import { Strip } from "@/components/page";
 import { between, record, share, signed } from "@/lib/coach-text";
 import type { TeamRecord } from "@/lib/trends";
 
@@ -27,93 +29,102 @@ export function TeamList({ rows, ranks }: { rows: Row[]; ranks: boolean }) {
   const list = rows
     .filter((r) => String(r.season) === season)
     .sort((a, b) => (up ? a.score - b.score : b.score - a.score));
-  const max = Math.max(...list.flatMap((r) => [-r.low, r.high]));
+  const scale = scaleOf(list);
   const all = season === "all";
   return (
-    <section aria-labelledby="list" className="mt-5 max-w-3xl">
+    <section aria-labelledby="list">
       <h2 id="list" className="sr-only">
         Every team
       </h2>
-      <div className="flex items-end gap-3">
-        <label className="flex-1 space-y-1 md:max-w-60">
-          <span>Season</span>
-          <select
-            value={season}
-            onChange={(e) => setSeason(e.target.value)}
-            className="h-12 w-full rounded-lg bg-slot px-3 font-semibold text-ink"
-          >
-            <option value="all">All seasons</option>
-            {years.map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-          </select>
-        </label>
+      <Strip>
+        <Choose
+          label="Season"
+          value={season}
+          text={all ? "All seasons" : season}
+          options={[
+            ["all", "All seasons"],
+            ...years.map((y): [string, string] => [`${y}`, `${y}`]),
+          ]}
+          onChange={setSeason}
+          className="min-h-12 font-bold"
+        />
         <button
           type="button"
           onClick={() => setUp(!up)}
-          className="h-12 rounded-lg bg-slot px-3 font-semibold text-ink hover:bg-slot-stripe"
+          className="min-h-12 font-semibold underline underline-offset-4"
         >
           {up ? "Lowest first" : "Highest first"}
         </button>
-      </div>
-      <table className="mt-4 w-full table-fixed text-left tabular-nums">
-        <thead className="border-b align-bottom text-sm text-muted-foreground">
+      </Strip>
+      <table className="mt-2 w-full table-fixed text-left tabular-nums">
+        <thead className="border-b-2 border-ink align-bottom text-sm text-muted-foreground">
           <tr>
-            {ranks && (
-              <th scope="col" className="w-16 py-2 font-medium">
-                Rank range
-              </th>
-            )}
-            <th scope="col" className="py-2 font-medium">
+            <th scope="col" className="py-2 font-normal">
               Team
             </th>
-            <th scope="col" className="w-32 py-2 pl-3 font-medium md:w-52">
-              Decisions
-              <span className="block font-normal">{all ? "points a season" : "points"}</span>
+            <td className="w-27 py-2 pl-2 md:w-64">How sure the model is</td>
+            <th scope="col" className="w-18 py-2 pl-2 text-right font-normal md:w-32">
+              {all ? "Points a season" : "Points"}
             </th>
-            <th scope="col" className="hidden w-32 py-2 pl-3 font-medium md:table-cell">
-              Clear calls matched
+            <th scope="col" className="hidden w-32 py-2 pl-2 text-right font-normal md:table-cell">
+              Clear calls right
+            </th>
+            <th scope="col" className="hidden w-32 py-2 pl-2 text-right font-normal md:table-cell">
+              Record
             </th>
           </tr>
         </thead>
         <tbody>
           {list.map((r) => (
-            <tr key={r.team} className="border-b align-top">
-              {ranks && (
-                <td className="py-3 text-muted-foreground">
-                  {r.rank_low}–{r.rank_high}
-                </td>
-              )}
-              <th scope="row" className="py-3 font-normal">
+            <tr key={r.team} className="border-b">
+              <th scope="row" className="py-2 font-normal">
                 <Link
                   href={`/teams/${r.team}`}
                   prefetch={false}
-                  className="group flex min-h-11 flex-wrap items-center gap-x-2 text-ink"
+                  className="group flex min-h-11 items-center gap-x-2.5 text-ink"
                 >
                   <Badge club={r.team} />
-                  <span className="font-display text-lg leading-tight font-semibold underline decoration-slot-border underline-offset-4 group-hover:decoration-accent">
-                    {r.name}
+                  <span className="min-w-0">
+                    <span className="block text-[1.0625rem] leading-tight font-bold underline decoration-slot-border underline-offset-4 group-hover:decoration-accent">
+                      {r.name}
+                    </span>
+                    {!all && (
+                      <span className="mt-1 block text-sm leading-tight text-muted-foreground">
+                        {r.coaches.join(", ")}
+                      </span>
+                    )}
                   </span>
                 </Link>
-                <span className="block text-sm text-muted-foreground">
-                  {all ? record(r) : `${r.coaches.join(", ")} · ${record(r)}`}
-                </span>
               </th>
-              <td className="py-3 pl-3">
-                <span className="font-semibold text-ink">{signed(r.score)}</span>
-                <RangeBar value={r.score} low={r.low} high={r.high} max={max} />
-                <span className="block text-sm text-muted-foreground">
-                  {between(r.low, r.high)}
-                </span>
+              <td className="py-2 pl-2">
+                <Curve value={r.score} low={r.low} high={r.high} scale={scale} />
+                <span className="sr-only">90% range {between(r.low, r.high)}</span>
               </td>
-              <td className="hidden py-3 pl-3 md:table-cell">
-                <span className="font-semibold text-ink">{share(r.clear_right, r.clear)}</span>
+              <td className="py-2 pl-2 text-right">
+                <span className="text-lg font-bold text-ink">{signed(r.score)}</span>
+                {ranks && (
+                  <span className="block text-sm whitespace-nowrap text-muted-foreground">
+                    <span className="sr-only">Plausible ranks </span>
+                    {r.rank_low}–{r.rank_high}
+                  </span>
+                )}
+              </td>
+              <td className="hidden py-2 pl-2 text-right md:table-cell">
+                <span className="text-lg font-bold text-ink">{share(r.clear_right, r.clear)}</span>
                 <span className="block text-sm text-muted-foreground">of {r.clear}</span>
+              </td>
+              <td className="hidden py-2 pl-2 text-right text-lg font-bold text-ink md:table-cell">
+                {record(r)}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <p className="mt-4 max-w-3xl text-sm text-muted-foreground">
+        100 points is one win. The black line is the league&apos;s usual choices, and the darker
+        part of each curve is the 90% range.
+        {ranks && " Under each score is the span of ranks a team could plausibly hold."}
+      </p>
     </section>
   );
 }

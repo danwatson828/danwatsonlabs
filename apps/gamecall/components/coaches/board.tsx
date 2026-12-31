@@ -5,13 +5,15 @@ import { useState } from "react";
 import { between, record, share, signed, span, standing, wins } from "@/lib/coach-text";
 import type { Board as Data, Career, Grade, Season } from "@/lib/coaches";
 import { useFile } from "@/lib/use-file";
+import { Badge } from "../games/badge";
+import { More, Strip } from "../page";
 import { Pick } from "./pick";
-import { RangeBar } from "./range-bar";
+import { Curve, scaleOf } from "./curve";
 
 type View = "careers" | "seasons";
 type Games = "all" | "regular";
 type Sort = "score" | "clear" | "luck" | "record";
-type Row = Grade & { key: string; href?: string; name: string; about: string };
+type Row = Grade & { key: string; href: string; name: string; teams: string[]; when: string };
 
 const SHOWN = 15;
 /** Fewer clear calls than this say nothing, so they sit out of that sort. */
@@ -25,7 +27,7 @@ const SORT: Record<Sort, (g: Grade) => number> = {
 };
 const HEAD: [Sort, string][] = [
   ["score", "Decisions"],
-  ["clear", "Clear calls"],
+  ["clear", "Clear calls right"],
   ["luck", "Luck, in wins"],
   ["record", "Record"],
 ];
@@ -33,22 +35,14 @@ const HEAD: [Sort, string][] = [
 const careers = (list: Career[]): Row[] =>
   list.map((c) => ({
     ...c, key: c.id, href: `/coaches/${c.id}`, name: c.coach,
-    about: `${c.teams.join(", ")} · ${span(c.years)}`,
+    when: span(c.years),
   })); // prettier-ignore
 const seasons = (list: Season[]): Row[] =>
   list.map((s) => ({
     ...s, key: `${s.id}${s.season}${s.team}`, href: `/coaches/${s.id}`, name: s.coach,
-    about: `${s.season} ${s.team}`,
+    teams: [s.team], when: String(s.season),
   })); // prettier-ignore
-function Value({ row, sort, max }: { row: Row; sort: Sort; max: number }) {
-  if (sort === "score")
-    return (
-      <>
-        <span className="font-semibold text-ink">{signed(row.score)}</span>
-        <RangeBar value={row.score} low={row.low} high={row.high} max={max} />
-        <span className="block text-sm text-muted-foreground">{between(row.low, row.high)}</span>
-      </>
-    );
+function Value({ row, sort }: { row: Row; sort: Exclude<Sort, "score"> }) {
   const [value, note] = {
     clear: [share(row.clear_right, row.clear), `of ${row.clear}`],
     luck: [wins(row.luck), `${wins(row.luck_low)} to ${wins(row.luck_high)}`],
@@ -56,7 +50,7 @@ function Value({ row, sort, max }: { row: Row; sort: Sort; max: number }) {
   }[sort] as [string, string];
   return (
     <>
-      <span className="font-semibold text-ink">{value}</span>
+      <span className="text-lg font-bold text-ink">{value}</span>
       <span className="block text-sm text-muted-foreground">{note}</span>
     </>
   );
@@ -69,6 +63,7 @@ export function Board({ data }: { data: Data }) {
   const [down, setDown] = useState(true);
   const [find, setFind] = useState("");
   const [shown, setShown] = useState(SHOWN);
+  const [open, setOpen] = useState(false);
 
   const regular = useFile<Data>(
     games === "regular" && view !== "seasons" ? "/data/coaches/regular.json" : null,
@@ -89,14 +84,15 @@ export function Board({ data }: { data: Data }) {
   const words = find.trim().toLowerCase();
   const rows = all
     .filter((r) =>
-      words ? `${r.name} ${r.about}`.toLowerCase().includes(words) : r.n >= data.ranked_from,
+      words
+        ? `${r.name} ${r.teams.join(" ")} ${r.when}`.toLowerCase().includes(words)
+        : r.n >= data.ranked_from,
     )
     .filter((r) => sort !== "clear" || words || r.clear >= CLEAR)
     .sort((a, b) => (down ? 1 : -1) * (SORT[sort](b) - SORT[sort](a)));
-  const max = Math.max(
-    1,
-    ...all.filter((r) => r.n >= data.ranked_from).flatMap((r) => [-r.low, r.high]),
-  );
+  const scale = scaleOf(all.filter((r) => r.n >= data.ranked_from));
+  // It's a rank by decisions, so it would only confuse a list in another order.
+  const ranked = data.ranks && sort === "score";
   const reset =
     <T,>(set: (x: T) => void) =>
     (x: T) => {
@@ -105,11 +101,30 @@ export function Board({ data }: { data: Data }) {
     };
 
   return (
-    <section aria-labelledby="list" className="mt-5">
+    <section aria-labelledby="list">
       <h2 id="list" className="sr-only">
         Every coach
       </h2>
-      <div className="flex flex-wrap items-center gap-2 md:gap-3">
+      <Strip>
+        <span className="min-w-0 truncate">
+          <strong className="font-bold">{view === "careers" ? "Careers" : "Seasons"}</strong>,{" "}
+          {games === "all" ? "all games" : "no playoffs"}
+          {words && `, “${find.trim()}”`}
+        </span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="filters"
+          onClick={() => setOpen(!open)}
+          className="min-h-12 shrink-0 font-semibold underline underline-offset-4"
+        >
+          {open ? "Done" : "Search or filter"}
+        </button>
+      </Strip>
+      <div
+        id="filters"
+        className={`max-md:full-bleed flex-wrap items-center gap-2 border-b bg-panel p-4 md:gap-3 ${open ? "flex" : "hidden"}`}
+      >
         <Pick<View>
           label="Show"
           value={view}
@@ -135,7 +150,7 @@ export function Board({ data }: { data: Data }) {
             value={find}
             onChange={(e) => reset(setFind)(e.target.value)}
             placeholder="Coach, team or year"
-            className="h-12 w-full rounded-lg border-2 border-slot-border bg-slot px-3 text-ink placeholder:text-muted-foreground"
+            className="h-12 w-full border border-slot-border bg-background px-3 text-ink placeholder:text-muted-foreground"
           />
         </label>
         <div className="flex w-full items-center gap-2 text-sm md:hidden">
@@ -144,7 +159,7 @@ export function Board({ data }: { data: Data }) {
             <select
               value={sort}
               onChange={(e) => reset(setSort)(e.target.value as Sort)}
-              className="h-11 flex-1 rounded-lg bg-slot px-3 font-semibold text-ink"
+              className="h-11 flex-1 border border-slot-border bg-background px-3 font-semibold text-ink"
             >
               {HEAD.map(([key, text]) => (
                 <option key={key} value={key}>
@@ -156,33 +171,36 @@ export function Board({ data }: { data: Data }) {
           <button
             type="button"
             onClick={() => reset(setDown)(!down)}
-            className="h-11 rounded-lg bg-slot px-3 font-semibold text-ink"
+            className="h-11 border border-slot-border bg-background px-3 font-semibold text-ink"
           >
             {down ? "Highest first" : "Lowest first"}
           </button>
         </div>
       </div>
 
-      <table className="mt-4 w-full table-fixed text-left tabular-nums">
-        <thead className="border-b align-bottom text-sm text-muted-foreground">
+      <table className="mt-2 w-full table-fixed text-left tabular-nums">
+        <thead className="border-b-2 border-ink align-bottom text-sm text-muted-foreground">
           <tr>
-            {data.ranks && (
-              <th scope="col" className="w-14 py-2 font-medium md:w-24">
+            {ranked && (
+              <th scope="col" className="w-7 py-2 font-normal md:w-12">
                 <span className="sr-only">Rank</span>
-                <span className="hidden md:inline" aria-hidden>
-                  Rank
-                </span>
               </th>
             )}
-            <th scope="col" className="py-2 font-medium">
+            <th scope="col" className="py-2 font-normal">
               Coach
             </th>
+            {/* The curve says how sure the score is, so it's only there beside the score. */}
+            <td
+              className={`w-27 py-2 pl-2 md:table-cell md:w-64 ${sort === "score" ? "" : "hidden"}`}
+            >
+              How sure the model is
+            </td>
             {HEAD.map(([key, text]) => (
               <th
                 key={key}
                 scope="col"
                 aria-sort={sort === key ? (down ? "descending" : "ascending") : undefined}
-                className={`py-2 pl-3 font-medium ${key === "score" ? "w-32 md:w-52" : "w-32"} ${sort === key ? "" : "hidden md:table-cell"}`}
+                className={`py-2 pl-2 text-right font-normal ${key === "score" ? "w-18 md:w-32" : "w-32"} ${sort === key ? "" : "hidden md:table-cell"}`}
               >
                 <button
                   type="button"
@@ -194,15 +212,10 @@ export function Board({ data }: { data: Data }) {
                     }
                     setShown(SHOWN);
                   }}
-                  className="min-h-9 text-left hover:text-ink"
+                  className="min-h-9 text-right hover:text-ink"
                 >
-                  {text}
+                  {key === "score" && view === "careers" ? "Points a season" : text}
                   {sort === key ? (down ? " ↓" : " ↑") : ""}
-                  {key === "score" && (
-                    <span className="block font-normal">
-                      {view === "seasons" ? "points" : "points a season"}
-                    </span>
-                  )}
                 </button>
               </th>
             ))}
@@ -210,45 +223,54 @@ export function Board({ data }: { data: Data }) {
         </thead>
         <tbody>
           {rows.slice(0, shown).map((r) => (
-            <tr key={r.key} className="border-b align-top">
-              {data.ranks && (
-                <td className="py-3 font-display text-lg text-muted-foreground">
-                  {r.rank === null ? (
-                    "–"
-                  ) : standing(r) === "average" ? (
-                    <span className="text-base whitespace-nowrap">
-                      {r.rank_low}–{r.rank_high}
-                    </span>
+            <tr key={r.key} className="border-b">
+              {ranked && (
+                <td className="py-2 text-sm text-muted-foreground md:text-base">
+                  {r.rank !== null && standing(r) !== "average" ? (
+                    r.rank
                   ) : (
-                    <>
-                      {r.rank}
-                      <span className="block font-sans text-sm">
-                        {r.rank_low}–{r.rank_high}
-                      </span>
-                    </>
+                    <span className="sr-only">Can&apos;t be told apart from average</span>
                   )}
                 </td>
               )}
-              <th scope="row" className="py-3 font-normal">
-                {r.href ? (
-                  <Link
-                    href={r.href}
-                    prefetch={false}
-                    className="font-display text-xl leading-tight font-semibold text-ink underline decoration-slot-border underline-offset-4 hover:decoration-accent"
-                  >
-                    {r.name}
-                  </Link>
-                ) : (
-                  <span className="font-display text-xl font-semibold text-ink">{r.name}</span>
-                )}
-                <span className="block text-sm text-muted-foreground">
-                  {r.about}
+              <th scope="row" className="py-2 font-normal">
+                <Link
+                  href={r.href}
+                  prefetch={false}
+                  className="text-[1.0625rem] leading-tight font-bold text-ink underline decoration-slot-border underline-offset-4 hover:decoration-accent"
+                >
+                  {r.name}
+                </Link>
+                <span className="mt-1.5 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+                  {r.teams.map((t) => (
+                    <Badge key={t} club={t} small />
+                  ))}
+                  {r.when}
                   {r.n < data.ranked_from && ` · only ${r.n} calls`}
                 </span>
               </th>
+              <td className={`py-2 pl-2 md:table-cell ${sort === "score" ? "" : "hidden"}`}>
+                <Curve value={r.score} low={r.low} high={r.high} scale={scale} />
+                <span className="sr-only">90% range {between(r.low, r.high)}</span>
+              </td>
               {HEAD.map(([key]) => (
-                <td key={key} className={`py-3 pl-3 ${sort === key ? "" : "hidden md:table-cell"}`}>
-                  <Value row={r} sort={key} max={max} />
+                <td
+                  key={key}
+                  className={`py-2 pl-2 text-right ${sort === key ? "" : "hidden md:table-cell"}`}
+                >
+                  {key === "score" ? (
+                    <>
+                      <span className="text-lg font-bold text-ink">{signed(r.score)}</span>
+                      {data.ranks && r.rank_low !== null && (
+                        <span className="block text-sm whitespace-nowrap text-muted-foreground">
+                          <span className="sr-only">Plausible ranks </span>
+                          {r.rank_low}–{r.rank_high}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <Value row={r} sort={key} />
+                  )}
                 </td>
               ))}
             </tr>
@@ -264,15 +286,12 @@ export function Board({ data }: { data: Data }) {
               : "Nobody by that name since 1999."}
         </p>
       )}
-      {rows.length > shown && (
-        <button
-          type="button"
-          onClick={() => setShown(shown + 50)}
-          className="mt-4 min-h-11 w-full rounded-lg bg-slot font-semibold text-ink hover:bg-slot-stripe"
-        >
-          Show more ({rows.length - shown} left)
-        </button>
-      )}
+      <More left={rows.length - shown} onMore={() => setShown(shown + 50)} />
+      <p className="mt-4 max-w-3xl text-sm text-muted-foreground">
+        100 points is one win. The black line is the league&apos;s usual choices, and the darker
+        part of each curve is the 90% range.
+        {data.ranks && " Under each score is the span of ranks a coach could plausibly hold."}
+      </p>
     </section>
   );
 }

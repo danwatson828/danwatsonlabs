@@ -20,7 +20,11 @@ import {
   type Pick as Filter,
 } from "@/lib/calls";
 import { useFile } from "@/lib/use-file";
+import { Choose } from "../choose";
 import { Pick } from "../coaches/pick";
+import { More, Strip, Top } from "../page";
+import { Badge } from "./badge";
+import { GameTabs } from "./tabs";
 import { league } from "@/lib/league";
 
 const SHOWN = 10;
@@ -41,18 +45,61 @@ export function Calls() {
     setShown(SHOWN);
     window.history.replaceState(null, "", `?${toQuery({ ...pick, ...change })}`);
   };
-  const field = "h-12 w-full rounded-lg bg-slot px-3 font-semibold text-ink";
   return (
     <>
-      <h1 className="font-display text-verdict font-bold text-balance text-ink">{title(pick)}</h1>
-      <p className="mt-3 text-lg text-pretty">
-        {pick.list === "costly"
-          ? "Fourth downs and two-point choices, ranked by how much better the model estimates another option was."
-          : "Fourth downs and two-point choices most of the league wouldn't have made, ranked by how much better the model estimates they were than anything else."}{" "}
-        How each one turned out has no part in the ranking.
-      </p>
-
-      <div className="mt-5 flex flex-wrap items-end gap-3">
+      <Top
+        nav={<GameTabs on="/games/calls" />}
+        title={title(pick)}
+        cells={[
+          {
+            value: rows[0] ? rows[0].gap.toFixed(1) : "–",
+            name: "points, the biggest",
+            tone: rows[0] && (pick.list === "costly" ? "bad" : "good"),
+          },
+          {
+            value: all.length ? rows.length.toLocaleString("en-US") : "–",
+            name: "calls of 3 or more",
+          },
+        ]}
+      />
+      <Strip>
+        <span className="flex gap-5">
+          <Choose
+            label="Season"
+            value={String(pick.season ?? "")}
+            text={pick.season ? String(pick.season) : "Every season"}
+            options={[
+              ["", "Every season"],
+              ...Array.from({ length: LAST - FIRST + 1 }, (_, i): [string, string] => {
+                const y = String(LAST - i);
+                return [y, y];
+              }),
+            ]}
+            onChange={(y) => set({ season: Number(y) || null })}
+            className="min-h-12 font-bold"
+          />
+          <Choose
+            label="Team"
+            value={TEAMS.includes(pick.team) ? pick.team : ""}
+            text={pick.team || "Any team"}
+            options={[["", "Any team"], ...TEAMS.map((t): [string, string] => [t, t])]}
+            onChange={(team) => set({ team })}
+            className="min-h-12 font-bold"
+          />
+          <Choose
+            label="Games"
+            value={pick.playoffs ? "playoffs" : "all"}
+            text={pick.playoffs ? "Playoffs" : "All games"}
+            options={[
+              ["all", "All games"],
+              ["playoffs", "Playoffs only"],
+            ]}
+            onChange={(v) => set({ playoffs: v === "playoffs" })}
+            className="min-h-12 font-bold"
+          />
+        </span>
+      </Strip>
+      <div className="mt-5">
         <Pick<ListName>
           label="List"
           value={pick.list}
@@ -62,67 +109,28 @@ export function Calls() {
           ]}
           onChange={(list) => set({ list })}
         />
-        <div className="grid w-full max-w-md grid-cols-2 gap-3">
-          <label className="space-y-1">
-            <span>Season</span>
-            <select
-              value={pick.season ?? ""}
-              onChange={(e) => set({ season: Number(e.target.value) || null })}
-              className={field}
-            >
-              <option value="">Every season</option>
-              {Array.from({ length: LAST - FIRST + 1 }, (_, i) => LAST - i).map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-1">
-            <span>Team</span>
-            <select
-              value={TEAMS.includes(pick.team) ? pick.team : ""}
-              onChange={(e) => set({ team: e.target.value })}
-              className={field}
-            >
-              <option value="">Any team</option>
-              {TEAMS.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <Pick<"all" | "playoffs">
-          label="Games"
-          value={pick.playoffs ? "playoffs" : "all"}
-          options={[
-            ["all", "All games"],
-            ["playoffs", "Playoffs only"],
-          ]}
-          onChange={(v) => set({ playoffs: v === "playoffs" })}
-        />
       </div>
-      <p role="status" className="mt-6">
+      <p className="mt-4 max-w-3xl text-pretty">
+        {pick.list === "costly"
+          ? "Ranked by how much better the model estimates another option was."
+          : "Calls most of the league wouldn't have made, ranked by how much better the model estimates they were than anything else."}{" "}
+        How each one turned out has no part in it. A point is 1 win in 100 games like it.
+      </p>
+      <p role="status" className="mt-4 empty:hidden">
         {file === undefined
           ? "Loading…"
           : file === "failed"
             ? "The list didn't load. Check your connection and try again."
             : rows.length === 0
               ? "No clear call here moved the chance of winning by 3 points or more."
-              : `${rows.length.toLocaleString("en-US")} calls of 3 points or more. A point is 1 win in 100 games like it.`}
+              : ""}
       </p>
-      <ol className="mt-2">
+      <ol className="mt-4 border-t-2 border-ink">
         {rows.slice(0, shown).map((c, i) => (
-          <Item key={`${c.game}${c.play}`} call={c} rank={i + 1} />
+          <Item key={`${c.game}${c.play}`} call={c} rank={i + 1} list={pick.list} />
         ))}
       </ol>
-      {rows.length > shown && (
-        <button
-          type="button"
-          onClick={() => setShown(shown + 25)}
-          className="mt-4 min-h-11 w-full rounded-lg bg-slot font-semibold text-ink hover:bg-slot-stripe"
-        >
-          Show more ({(rows.length - shown).toLocaleString("en-US")} left)
-        </button>
-      )}
+      <More left={rows.length - shown} onMore={() => setShown(shown + 25)} />
       <p className="mt-6 border-l-4 border-slot-border pl-3 text-sm">
         Only calls the model was clear about. Left out: overtime, and most calls in the last 2:15 of
         games within 8 points, where the model is weakest.
@@ -132,22 +140,27 @@ export function Calls() {
   );
 }
 
-function Item({ call: c, rank }: { call: Listed; rank: number }) {
+function Item({ call: c, rank, list }: { call: Listed; rank: number; list: ListName }) {
   const options = (Object.entries(c.options) as [Choice, number][]).sort((a, b) => b[1] - a[1]);
   return (
-    <li className="grid grid-cols-[2.25rem_1fr] gap-x-2 border-t py-4">
-      <span className="font-display text-2xl leading-tight font-semibold text-muted-foreground tabular-nums">
-        {rank}
-      </span>
-      <div className="min-w-0 space-y-2">
-        <h2>
-          <span className="block text-sm text-muted-foreground">
-            {c.team} · {place(c)}
-          </span>
-          <span className="font-display text-xl leading-tight font-semibold text-ink">
-            {situation(c)}
-          </span>
-        </h2>
+    <li className="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-2 border-b py-4 md:grid-cols-[3rem_minmax(0,1fr)_auto]">
+      <span className="text-muted-foreground tabular-nums">{rank}</span>
+      <h2 className="min-w-0">
+        <span className="block text-sm text-muted-foreground">
+          <Badge club={c.team} small /> {place(c)}
+        </span>
+        <span className="mt-1 block text-lg leading-tight font-bold text-ink">{situation(c)}</span>
+      </h2>
+      <p className="pl-2 text-right">
+        <span
+          className={`text-2xl leading-none font-bold tabular-nums ${list === "costly" ? "text-low" : "text-accent"}`}
+        >
+          {list === "costly" ? "−" : "+"}
+          {c.gap.toFixed(1)}
+        </span>
+        <span className="block text-sm text-muted-foreground">points</span>
+      </p>
+      <div className="col-span-full mt-2 max-w-3xl space-y-2 md:col-start-2">
         <p className="text-ink">{verdict(c)}</p>
         <p className="text-sm">
           90% range {between(c.low, c.high).replaceAll("+", "")} points. In this spot, about{" "}
@@ -202,7 +215,7 @@ function Share({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => void share()}
-        className="min-h-11 rounded-lg bg-slot px-5 font-display text-lg font-semibold text-ink transition hover:bg-slot-stripe active:scale-95"
+        className="min-h-11 border border-slot-border px-5 font-semibold text-ink hover:bg-slot"
       >
         Share this list
       </button>

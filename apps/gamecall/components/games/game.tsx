@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import { signed } from "@/lib/coach-text";
 import { clearText, playsOf, whenText, type GameFile, type Play } from "@/lib/games";
 import { Pick } from "../coaches/pick";
+import { Back, More } from "../page";
+import { GameBoard } from "./board";
 import { WinLine } from "./line";
 import { PlayCard, PlayText } from "./play";
 
@@ -38,23 +40,26 @@ export function Game({ game }: { game: GameFile }) {
   const total = swing > 0 ? game.home : game.away;
   return (
     <article>
-      <h1 className="font-display text-verdict font-bold text-ink">
-        {game.away} {a}, {game.home} {h}
-      </h1>
-      <p className="text-muted-foreground">
-        {whenText(game)}
-        {game.neutral ? ", neutral site" : `, at ${game.home}`} · {game.coaches[1]} against{" "}
-        {game.coaches[0]}
-      </p>
-      <p className="mt-3 max-w-2xl text-lg text-pretty text-ink">
-        {clearText(game)}{" "}
-        {Math.abs(close) >= 0.05 &&
-          (Math.abs(swing) < 0.05
-            ? "Counting the calls it can't be sure of, that evens out."
-            : `Counting the calls it can't be sure of, that's ${total} ${Math.abs(swing).toFixed(1)}.`)}
-      </p>
-      <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <div ref={top} className="scroll-mt-4">
+      <div ref={top} className="full-bleed scroll-mt-0 bg-ink text-chalk md:bg-panel md:text-ink">
+        <div className="mx-auto max-w-6xl px-4 max-md:border-t max-md:border-ink-line md:flex md:items-center md:justify-between md:gap-6 md:[--on-ink:var(--body)]">
+          <Back href={`/games?season=${game.season}`}>All {game.season} games</Back>
+          <div className="pb-3 md:py-3 md:text-right">
+            <h1 className="text-xl leading-tight font-bold">
+              Final: {game.away} {a}, {game.home} {h}
+            </h1>
+            <p className="text-sm text-on-ink">
+              {whenText(game)}
+              {game.neutral ? ", neutral site" : `, at ${game.home}`} · {game.coaches[1]} against{" "}
+              {game.coaches[0]}
+            </p>
+          </div>
+        </div>
+        <div className="text-chalk md:px-4">
+          <GameBoard game={game} play={plays[at]!} />
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6 md:mt-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <div className="min-w-0">
           <WinLine
             game={game}
             plays={plays}
@@ -64,7 +69,15 @@ export function Game({ game }: { game: GameFile }) {
           />
         </div>
         <PlayCard game={game} play={plays[at]!} />
-        <section aria-label="Plays" className="lg:col-span-2">
+        <section aria-label="Plays" className="border-t pt-6 lg:col-span-2">
+          <h2 className="text-section font-semibold text-ink">Who gained from the calls</h2>
+          <p className="mt-2 mb-5 max-w-3xl text-pretty">
+            {clearText(game)}{" "}
+            {Math.abs(close) >= 0.05 &&
+              (Math.abs(swing) < 0.05
+                ? "Counting the calls it can't be sure of, that evens out."
+                : `Counting the calls it can't be sure of, that's ${total} ${Math.abs(swing).toFixed(1)}.`)}
+          </p>
           <Pick<View>
             label="Plays"
             value={view}
@@ -111,18 +124,10 @@ export function Game({ game }: { game: GameFile }) {
               </li>
             ))}
           </ul>
-          {list.length > shown && (
-            <button
-              type="button"
-              onClick={() => setShown(shown + 60)}
-              className="mt-4 min-h-11 w-full rounded-lg bg-slot font-semibold text-ink hover:bg-slot-stripe"
-            >
-              Show more ({list.length - shown} left)
-            </button>
-          )}
+          <More left={list.length - shown} onMore={() => setShown(shown + 60)} />
         </section>
       </div>
-      <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
+      <p className="mt-8 max-w-3xl text-sm text-muted-foreground">
         Every number comes from models that never saw this game, using that season&apos;s rules.
         Changes are in points of win probability and include luck and the players&apos; work, so a
         big swing isn&apos;t a verdict on the call.
