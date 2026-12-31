@@ -11,8 +11,8 @@ import {
   type Team,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
-import { Nudge } from "./field";
 import { Fold } from "./fold";
+import { Nudge } from "./nudge";
 
 export function Choice<T extends string>(p: {
   label: string;

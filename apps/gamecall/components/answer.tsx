@@ -183,9 +183,6 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-sm text-muted-foreground">
-        The field shades where the ball could be next.
-      </p>
     </div>
   );
 }
@@ -406,8 +403,8 @@ export function AnswerCard({
             className={`${ROW} items-end border-b-2 border-ink pb-1.5 text-[0.8125rem] leading-tight text-muted-foreground`}
           >
             <span>Option</span>
-            <span>{us}&apos;s chance to win, and how sure</span>
-            <span className="text-right">To win</span>
+            <span>How sure the model is</span>
+            <span className="text-right">{us} wins</span>
             <span className="text-right max-md:hidden">90% range</span>
             <span className="pr-2 text-right max-md:hidden">Gap</span>
           </div>
