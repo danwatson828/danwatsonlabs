@@ -47,7 +47,7 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 
 ## Shared components (packages/ui)
 
-- SiteNav: logo and "Dan Watson Labs" (Labs in accent) at top-left, linking home; Projects, About, Resume ↗ at right. Resume opens the PDF in a new tab. On phones the links sit on a row under the name. The logo is a W drawn as a line chart, ending on a high point, on an accent tile (`apps/web/components/brand.tsx`; `app/icon.svg` is the favicon copy).
+- SiteNav: logo and "Dan Watson Labs" (Labs in accent) at top-left, linking home; Projects, About, Résumé ↗ at right. Résumé opens the PDF in a new tab. On phones the links sit on a row under the name. The logo is a W drawn as a line chart, ending on a high point, on an accent tile (`apps/web/components/brand.tsx`; `app/icon.svg` is the favicon copy).
 - Footer: "Dan Watson", then LinkedIn, GitHub, Email. Hampton, NH is optional; confirm before launch.
 - Button (primary = accent fill, secondary = outline).
 - ProjectCard: screenshot in a 5:3 frame (border, card radius; hatched placeholder until a real image is dropped in; a click opens the live app), a context line from the tags ("Healthcare Analytics · Public Data · AI"), title, description, then a link row. Screenshots are 1500×900 captures of the live app at 1100×660, 2x.
@@ -61,21 +61,18 @@ The NBA hub has its own look so it never reads as the ACO explorer. Shared layou
 Who I am and what it has produced, then straight into the work. From 1024 up, every section uses the full width: nothing leaves the right side empty.
 
 1. Nav
-2. Hero, two columns. Left: "Dan Watson" (accent, 34px), H1 "Turning data, technology, and AI into _measurable business outcomes._" (the last clause italic, accent), the first intro paragraph, then "More About Me" (primary) and "Explore My Projects" (secondary, to #work). Right: screenshots of the featured apps, the first one large and the rest as named thumbnails below, each opening the live app. As more apps ship, this grows into a wall of screenshots filling the right side.
-3. The rest of the intro in one column (never split the story into side-by-side paragraphs), beside a results panel (accent-soft fill) with three Stats, each explained on /about.
-4. #work: H2 "Selected Projects" at left with its intro at right, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
-5. "How I Think About Data, Technology, and Outcomes": same header split, three numbered steps in a row, one closing line.
-6. "Let's Connect" band (accent-soft fill): Email Me (primary), Connect on LinkedIn ↗, GitHub ↗.
-7. Footer
+2. Hero, two columns. Left: "Dan Watson" (accent, 34px), H1 "I turn data, technology, and AI into _measurable business outcomes._" (the last clause italic, accent), three short paragraphs in one column (never split the story side by side), then "About Me" (primary) and "Résumé ↗" (secondary, the PDF in a new tab). Right: screenshots of the featured apps, the first one large and the rest as named thumbnails below, each opening the live app. As more apps ship, this grows into a wall of screenshots filling the right side.
+3. #work: H2 "Things I've Built" at left with its one-line intro at right, then the featured ProjectCards (3 or 4; three sit in a row from 1024 up). "See all projects →" shows only when /projects has more.
+4. Footer (LinkedIn, GitHub, Email)
 
 ### /about
 
-About me, with the resume's essentials built in. Headline and lede across the top, the story at left, an "at a glance" card at right (after the story on phones).
+Short, with the résumé's essentials built in. Headline and two short paragraphs across the top, a full-width Highlights panel, then the story at left and the experience card at right (after the story on phones).
 
-- "About Dan Watson" (accent), then H1: "The intersection of data, finance, technology, and decision-making."
-- Lede: name, role, what I focus on.
-- Story (`content/about.mdx`), with 24px headings: What I Do · How I Got Here · Building Things · A Little More About Me · Let's Connect (the same three buttons as Home).
-- Card: photo (only once one exists), two Stats ($160M+, 10 years), Experience and Education (title in ink, employer or school in accent, dates in subtle), and "Full resume (PDF) ↗".
+- "About Dan Watson" (accent), then H1: "Analytics, strategy, and measurable impact."
+- Highlights (accent-soft fill): four Stats in a row ($160M+, 4 weeks, 11%, $7M); two by two on tablets, stacked on phones.
+- Story (`content/about.mdx`), with 24px headings: The Background · Off the Clock.
+- Card: photo (only once one exists), Experience and Education (title in ink, employer or school in accent, dates in subtle), then "View Full Résumé (PDF) ↗" (primary), LinkedIn ↗ and GitHub ↗ (secondary).
 
 ### /resume
 
