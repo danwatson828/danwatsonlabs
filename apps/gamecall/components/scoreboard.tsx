@@ -1,45 +1,217 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import {
   clockText,
+  downText,
   inYear,
   label,
   margin,
   mostTimeouts,
+  moveBall,
+  moveLine,
+  onDowns,
   parseClock,
   pickTeam,
-  played,
-  playedTo,
   season,
+  setMoment,
   setQuarter,
   span,
+  spotText,
   team,
   timeText,
   yearsOf,
-  type TeamSeason,
+  type Moment,
   type Side,
   type Situation,
+  type TeamSeason,
 } from "@dwl/gamecall-engine";
 import { colors, league } from "@/lib/league";
 import { Choose } from "./choose";
 import { Choice } from "./conditions";
-import { Play } from "./field";
+import { Field, Football } from "./field";
+import { Nudge } from "./nudge";
 
 interface Props {
   value: Situation;
   onChange: (next: Situation) => void;
 }
-/** What the team with the ball is doing, and what pressing the other one does. */
-const HOLDS: Record<string, [on: string, off: string]> = {
-  try: ["Just scored", "Switch"],
-  kickoff: ["Kicking", "Switch"],
-};
-const HAS: [string, string] = ["Has the ball", "Give the ball"];
-const holds = (s: Situation) => HOLDS[String(s.moment)] ?? HAS;
-const QUARTERS = [1, 2, 3, 4, 5] as const;
-const ROW =
-  "grid grid-cols-[4.875rem_4.125rem_3.5rem_1fr_2.75rem] items-center xl:grid-cols-[1fr_1fr_3.25rem_2.75rem_2.75rem]";
+/** The parts of the board. Each has its own controls, opened by tapping what they change. */
+export type Part = "away" | "clock" | "home" | "play";
+const PARTS: Part[] = ["away", "clock", "home", "play"];
+
+const quarterText = (q: number) => (q === 5 ? "OT" : `Q${q}`);
+/** What the team with the ball is doing. */
+const doing = (s: Situation) =>
+  s.moment === "try" ? "just scored" : s.moment === "kickoff" ? "kicks off" : "ball";
+
+// --- The board -----------------------------------------------------------------------------------
+
+function PartButton(p: {
+  part: Part;
+  name: string;
+  open: Part | null;
+  onOpen: (part: Part) => void;
+  className: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  const on = p.open === p.part;
+  return (
+    <button
+      type="button"
+      id={`board-${p.part}`}
+      aria-label={`${p.name}. Change`}
+      onClick={() => p.onOpen(p.part)}
+      style={p.style}
+      className={`relative text-chalk transition-colors ${on ? "bg-ink-raised after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:bg-first-down" : "hover:bg-ink-raised"} ${p.className}`}
+    >
+      {p.children}
+    </button>
+  );
+}
+
+/** As on TV: the team in its color, with its score right beside it, and a football if it has it. */
+function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
+  const away = side === "away";
+  const left = s.timeouts[side];
+  const code = label(s, side);
+  const row = away ? "" : "flex-row-reverse";
+  return (
+    <PartButton
+      part={side}
+      {...open}
+      name={`${code} ${s.score[side]}, ${left} timeouts left`}
+      style={colors(s.team[side])}
+      className={`flex h-19 items-stretch md:h-20 ${row}`}
+    >
+      <span
+        className={`team-block flex min-w-0 grow items-center justify-center px-2.5 max-[359px]:px-1.5 md:px-1 ${row}`}
+      >
+        <span className="flex flex-col items-center gap-1.5">
+          <span className={`flex items-center gap-1.5 lg:gap-2.5 ${row}`}>
+            {s.ball === side && <Football className="w-5 max-[359px]:hidden lg:w-7" />}
+            <span
+              className={`leading-none font-bold whitespace-nowrap ${code.length > 3 ? "text-sm md:text-lg lg:text-xl" : "text-xl md:text-3xl"}`}
+            >
+              {code}
+            </span>
+          </span>
+          <span className="flex gap-1">
+            {Array.from({ length: Math.max(mostTimeouts(s), left) }, (_, i) => (
+              <span
+                key={i}
+                className={`h-1.25 w-3 md:w-4 ${i < left ? "bg-chalk" : "bg-chalk/30"}`}
+              />
+            ))}
+          </span>
+        </span>
+      </span>
+      <span className="grid w-15 shrink-0 place-items-center text-[2.375rem] leading-none font-bold tabular-nums max-[359px]:w-12 max-[359px]:text-3xl md:w-24 md:text-5xl">
+        {s.score[side]}
+      </span>
+    </PartButton>
+  );
+}
+
+interface Open {
+  open: Part | null;
+  onOpen: (part: Part) => void;
+}
+
+/** The game as a stadium shows it: score, clock, field and down. */
+export function Board({ value: s, onChange, ...open }: Props & Open) {
+  const us = label(s, s.ball);
+  const play = onDowns(s.moment) ? `, ${downText(s)} at ${spotText(s)}` : "";
+  return (
+    <div className="mx-auto max-w-6xl">
+      <div className="grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] shadow-[0_4px_var(--ink)] mb-1 border-t max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] border-ink-line md:grid-cols-[12rem_17rem_12rem] lg:grid-cols-[14rem_19rem_14rem] md:border-t-0 md:mx-auto md:mb-0 md:w-fit md:bg-ink md:shadow-none">
+        <BoardTeam side="away" s={s} {...open} />
+        <PartButton
+          part="clock"
+          {...open}
+          name={`${timeText(s)}. ${us} ${doing(s)}${play}`}
+          className="border-x border-ink-line text-center"
+        >
+          <span className="block text-2xl leading-none font-bold tabular-nums md:text-3xl">
+            {clockText(s)}
+          </span>
+          <span className="mt-1.5 block text-[0.9375rem] leading-none whitespace-nowrap text-on-ink md:max-lg:text-sm">
+            {quarterText(s.quarter)}
+            {/* A phone has the play on a bar of its own, under the field. */}
+            <span className="max-md:hidden">
+              {" · "}
+              <strong className="font-semibold text-chalk">
+                {us} {doing(s)}
+              </strong>
+              {play}
+            </span>
+          </span>
+        </PartButton>
+        <BoardTeam side="home" s={s} {...open} />
+      </div>
+      <Field value={s} onChange={onChange} />
+      <PartButton
+        part="play"
+        {...open}
+        name={`${us} ${doing(s)}${play}`}
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left md:hidden"
+      >
+        <span>
+          <strong className="font-bold">
+            {us} {doing(s)}
+          </strong>
+          {play}
+        </span>
+        <span aria-hidden className="font-semibold underline underline-offset-4">
+          Change
+        </span>
+      </PartButton>
+    </div>
+  );
+}
+
+// --- The controls --------------------------------------------------------------------------------
+
+function Row({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span aria-hidden className="w-18 shrink-0 text-[0.9375rem] text-ink md:w-16 md:text-sm">
+        {name}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function Pick<T extends string | number>(p: {
+  label: string;
+  value: T;
+  options: readonly (readonly [value: T, text: string, spoken?: string])[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={p.label}
+      className="segments min-w-0 grow bg-background *:min-w-0! *:grow *:basis-0 *:px-0! max-md:*:min-h-12!"
+    >
+      {p.options.map(([value, text, spoken]) => (
+        <button
+          key={value}
+          type="button"
+          aria-label={spoken}
+          aria-pressed={p.value === value}
+          onClick={() => p.onChange(value)}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const TYPED = "h-full w-full min-w-0 bg-transparent text-center text-xl font-bold tabular-nums";
 
 function Score({
   label,
@@ -69,117 +241,71 @@ function Score({
         setTyping(null);
       }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="type-box w-12 text-score"
+      className={TYPED}
     />
   );
 }
 
-function TeamRow({ side, value: s, onChange }: Props & { side: Side }) {
+function TeamControls({ side, value: s, onChange }: Props & { side: Side }) {
   const pick = s.team[side];
-  const { club, name } = team(league, pick);
+  const { club } = team(league, pick);
   const code = label(s, side);
-  const hasBall = s.ball === side;
-  const left = s.timeouts[side];
-  const most = mostTimeouts(s);
   const where = side === "home" ? "Home" : "Away";
   const choose = (next: TeamSeason) => onChange(pickTeam(s, side, next, league));
-  const [on, off] = holds(s);
-  return (
-    <div
-      role="group"
-      aria-label={`${pick.year} ${name}`}
-      className={`${ROW} h-12 text-ink not-first:border-t`}
-    >
-      <Choose
-        label={`${where} team`}
-        value={pick.code}
-        options={[...season(league, pick.year).teams]
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((t) => [t.code, t.name])}
-        onChange={(next) => choose({ code: next, year: pick.year })}
-        className="text-[1.1875rem] font-bold"
-      >
-        <span aria-hidden style={colors(pick)} className="team-block h-5 w-2" />
-      </Choose>
-      <Choose
-        label={`${where} team's season`}
-        value={String(pick.year)}
-        options={yearsOf(league, club).map((y) => [String(y), String(y)])}
-        onChange={(year) => choose(inYear(league, pick, Number(year)))}
-        className="text-muted-foreground tabular-nums"
-      />
-      <Score
-        label={`${code} score`}
-        value={s.score[side]}
-        onChange={(score) => onChange({ ...s, score: { ...s.score, [side]: score } })}
-      />
-      <button
-        type="button"
-        aria-pressed={hasBall}
-        aria-label={`${code}: ${on.toLowerCase()}`}
-        title={hasBall ? on : off}
-        onClick={() => onChange({ ...s, ball: side })}
-        className="grid size-11 place-items-center justify-self-center"
-      >
-        <span
-          aria-hidden
-          className={`size-5.5 rounded-full ${hasBall ? "border-6 border-accent" : "border-2 border-slot-border hover:border-ink"}`}
-        />
-      </button>
-      <button
-        type="button"
-        aria-label={`${code} timeouts left: ${left}. Press to change.`}
-        onClick={() =>
-          onChange({ ...s, timeouts: { ...s.timeouts, [side]: left === 0 ? most : left - 1 } })
-        }
-        title="Timeouts left"
-        className="flex h-11 min-w-11 items-center justify-end gap-0.75"
-      >
-        {[0, 1, 2].slice(0, Math.max(most, left)).map((i) => (
-          <span
-            key={i}
-            aria-hidden
-            className={`h-1.5 w-3 border border-ink ${i < left ? "bg-ink" : ""}`}
-          />
-        ))}
-      </button>
-    </div>
-  );
-}
-
-const quarterText = (q: number) => (q === 5 ? "OT" : `Q${q}`);
-
-/** On a phone the slider covers the quarters, so the row of buttons folds into a menu. */
-function Quarter({ value: s, onChange }: Props) {
+  const score = (to: number) =>
+    onChange({ ...s, score: { ...s.score, [side]: Math.min(Math.max(to, 0), 99) } });
+  // Nobody can have 1 point, so the buttons step over it.
+  const step = (by: -1 | 1) => score(s.score[side] + by === 1 ? 1 + by : s.score[side] + by);
+  const most = mostTimeouts(s);
   return (
     <>
-      <div role="group" aria-label="Quarter" className="segments grow *:grow max-xl:hidden">
-        {QUARTERS.map((q) => (
+      <Row name="Team">
+        <Choose
+          label={`${where} team`}
+          value={pick.code}
+          options={[...season(league, pick.year).teams]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((t) => [t.code, t.name])}
+          onChange={(next) => choose({ code: next, year: pick.year })}
+          className="menu-box grow text-lg md:text-base"
+        >
+          <span aria-hidden style={colors(pick)} className="team-block h-5 w-2" />
+        </Choose>
+        <Choose
+          label={`${where} team's season`}
+          value={String(pick.year)}
+          options={yearsOf(league, club).map((y) => [String(y), String(y)])}
+          onChange={(year) => choose(inYear(league, pick, Number(year)))}
+          className="menu-box grow tabular-nums"
+        />
+      </Row>
+      <Row name="Score">
+        <Nudge
+          text={<Score label={`${code} score`} value={s.score[side]} onChange={score} />}
+          less={`${code}: one point fewer`}
+          more={`${code}: one point more`}
+          onStep={step}
+        />
+        {[3, 7].map((points) => (
           <button
-            key={q}
+            key={points}
             type="button"
-            aria-pressed={s.quarter === q}
-            onClick={() => onChange(setQuarter(s, q))}
+            aria-label={`${code}: add ${points}`}
+            onClick={() => score(s.score[side] + points)}
+            className="h-12 w-12 shrink-0 border border-slot-border font-semibold text-ink active:bg-slot md:hidden"
           >
-            <span className="sr-only">{q === 5 ? "Overtime" : `Quarter ${q}`}</span>
-            <span aria-hidden>{quarterText(q)}</span>
+            +{points}
           </button>
         ))}
-      </div>
-      <Choose
-        label="Quarter"
-        value={quarterText(s.quarter)}
-        options={QUARTERS.map((q) => [quarterText(q), q === 5 ? "Overtime" : `Quarter ${q}`])}
-        onChange={(text) =>
-          onChange(
-            setQuarter(
-              s,
-              QUARTERS.find((q) => quarterText(q) === text)!,
-            ),
-          )
-        }
-        className="menu-box w-14! xl:hidden"
-      />
+      </Row>
+      <Row name="Timeouts">
+        <Pick
+          label={`${code} timeouts left`}
+          value={s.timeouts[side]}
+          options={Array.from({ length: most + 1 }, (_, i) => [i, String(i)] as const)}
+          onChange={(n) => onChange({ ...s, timeouts: { ...s.timeouts, [side]: n } })}
+        />
+      </Row>
     </>
   );
 }
@@ -198,7 +324,7 @@ function Clock({ value: s, onChange }: Props) {
       }}
       onBlur={() => setTyping(null)}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      className="type-box w-19 shrink-0 text-xl"
+      className={TYPED}
     />
   );
 }
@@ -226,79 +352,196 @@ function Drive({ value: s, onChange }: Props) {
   );
 }
 
-function Timeline({ value, onChange }: Props) {
-  const at = played(value);
-  const [start, end] = span(value);
-  const over = value.quarter === 5;
+const QUARTERS = [1, 2, 3, 4, 5] as const;
+
+function ClockControls({ value: s, onChange }: Props) {
+  const [start, end] = span(s);
+  const most = s.quarter === 5 ? end - start : 900;
+  const left = s.minutes * 60 + s.seconds;
+  // A half can start at 15:00. Overtime's kickoff takes a few seconds off first.
+  const top = s.quarter === 5 ? most - 5 : most;
+  const setLeft = (to: number) => {
+    const at = Math.min(Math.max(to, 1), top);
+    onChange({ ...s, minutes: Math.floor(at / 60), seconds: at % 60 });
+  };
+  // Seconds matter at the end of a half and not before it. Steps land on round times.
+  const step = (by: -1 | 1) => {
+    const size = left < 120 || (left === 120 && by < 0) ? 5 : 30;
+    setLeft(by > 0 ? (Math.floor(left / size) + 1) * size : (Math.ceil(left / size) - 1) * size);
+  };
   return (
-    <div>
-      <div className="relative">
-        <div aria-hidden className="absolute inset-0 grid grid-cols-4">
-          {(over ? [] : [1, 2, 3, 4]).map((q) => (
-            <span key={q} className={q > 1 ? "my-3.5 h-4 border-l border-ink" : ""} />
-          ))}
-        </div>
-        <input
-          type="range"
-          aria-label={over ? "Overtime clock" : "Game clock"}
-          aria-valuetext={timeText(value)}
-          min={start + (over ? 5 : 60)}
-          max={end - 5}
-          step={5}
-          value={at}
-          onChange={(e) => onChange(playedTo(value, Number(e.target.value)))}
-          style={{ "--played": `${((at - start) / (end - start)) * 100}%` } as React.CSSProperties}
-          className="timeline block"
+    <>
+      <Row name="Quarter">
+        <Pick
+          label="Quarter"
+          value={s.quarter}
+          options={QUARTERS.map(
+            (q) => [q, quarterText(q), q === 5 ? "Overtime" : `Quarter ${q}`] as const,
+          )}
+          onChange={(q) => onChange(setQuarter(s, q))}
         />
-      </div>
-      {!over && (
-        <div
-          aria-hidden
-          className="-mt-2 grid grid-cols-4 text-center text-[0.8125rem] leading-5 text-muted-foreground"
-        >
-          {[1, 2, 3, 4].map((q) => (
-            <span key={q} className={value.quarter === q ? "font-bold text-ink" : ""}>
-              Q{q}
-            </span>
-          ))}
+      </Row>
+      <Row name="Time left">
+        <Nudge
+          text={<Clock value={s} onChange={onChange} />}
+          less="Less time left"
+          more="More time left"
+          onStep={step}
+        />
+      </Row>
+      <input
+        type="range"
+        aria-label={s.quarter === 5 ? "Overtime clock" : "Quarter clock"}
+        aria-valuetext={timeText(s)}
+        min={5}
+        max={top}
+        step={5}
+        value={left}
+        onChange={(e) => setLeft(Number(e.target.value))}
+        style={{ "--along": `${(left / most) * 100}%` } as React.CSSProperties}
+        className="slider"
+      />
+      {s.quarter === 5 && (
+        <div className="text-sm *:border-b-0 *:py-1">
+          <Drive value={s} onChange={onChange} />
         </div>
       )}
-    </div>
+    </>
   );
 }
 
-/** Everything about the game but the field: teams, clock and down, in one strip. */
-export function Scoreboard({ value, onChange }: Props) {
+const MOMENTS: readonly (readonly [Moment, string, string])[] = [
+  [1, "1st", "First down"],
+  [2, "2nd", "Second down"],
+  [3, "3rd", "Third down"],
+  [4, "4th", "Fourth down"],
+  ["try", "TD", "After a touchdown"],
+  ["kickoff", "Kick", "Kickoff"],
+];
+
+function PlayControls({ value: s, onChange }: Props) {
+  const moments = MOMENTS.filter(([m]) => s.quarter < 5 || m === 4 || m === "try");
   return (
-    <section
-      aria-label="Scoreboard"
-      className="grid border-t-2 border-ink pt-1 md:grid-cols-2 md:gap-x-10 xl:grid-cols-[21.875rem_1fr_23.75rem] xl:gap-x-7 xl:pt-2.5"
+    <>
+      <Row name={s.moment === "try" ? "Scored" : s.moment === "kickoff" ? "Kicking" : "Ball"}>
+        <Pick<Side>
+          label="Who has the ball"
+          value={s.ball}
+          options={[
+            ["away", label(s, "away")],
+            ["home", label(s, "home")],
+          ]}
+          onChange={(ball) => onChange({ ...s, ball })}
+        />
+      </Row>
+      <Row name="Down">
+        <Pick
+          label="What's next"
+          value={s.moment}
+          options={moments}
+          onChange={(m) => onChange(setMoment(s, m))}
+        />
+      </Row>
+      {onDowns(s.moment) ? (
+        <>
+          <Row name="Spot">
+            <Nudge
+              text={<span className="block first-letter:uppercase">{spotText(s)}</span>}
+              less="Move the ball back a yard"
+              more="Move the ball up a yard"
+              onStep={(by) => onChange(moveBall(s, s.yardsToGoal - by))}
+            />
+          </Row>
+          <Row name="To go">
+            <Nudge
+              text={
+                s.yardsToGo === s.yardsToGoal ? `Goal, from the ${s.yardsToGo}` : `${s.yardsToGo}`
+              }
+              less="One yard fewer to go"
+              more="One yard more to go"
+              onStep={(by) => onChange(moveLine(s, s.yardsToGo + by))}
+            />
+          </Row>
+        </>
+      ) : (
+        <p className="py-2 text-sm">
+          {s.moment === "try"
+            ? "The touchdown's 6 points are already in the score."
+            : `${label(s, s.ball)} kicks off.`}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * The controls for each part of the board. With room they're all out, under the field. On a phone
+ * one part at a time comes up from the bottom, and the board above it stays in view and in use.
+ */
+export function Controls({
+  value,
+  onChange,
+  open,
+  onOpen,
+  onDone,
+  panel,
+  brief,
+}: Props &
+  Open & { onDone: () => void; panel: RefObject<HTMLDivElement | null>; brief: React.ReactNode }) {
+  const name: Record<Part, string> = {
+    away: label(value, "away"),
+    clock: "Clock",
+    home: label(value, "home"),
+    play: "Play",
+  };
+  const body: Record<Part, React.ReactNode> = {
+    away: <TeamControls side="away" value={value} onChange={onChange} />,
+    clock: <ClockControls value={value} onChange={onChange} />,
+    home: <TeamControls side="home" value={value} onChange={onChange} />,
+    play: <PlayControls value={value} onChange={onChange} />,
+  };
+  return (
+    <div
+      ref={panel}
+      onKeyDown={(e) => e.key === "Escape" && open && onDone()}
+      className={`bg-background md:border-b md:bg-panel ${open ? "rise max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-ink max-md:shadow-panel" : "max-md:hidden"}`}
     >
-      <div>
-        <TeamRow side="away" value={value} onChange={onChange} />
-        <TeamRow side="home" value={value} onChange={onChange} />
+      <div role="group" aria-label="What to change" className="flex border-b md:hidden">
+        {PARTS.map((part) => (
+          <button
+            key={part}
+            type="button"
+            aria-pressed={open === part}
+            onClick={() => onOpen(part)}
+            className={`min-h-12 grow basis-0 font-semibold ${open === part ? "text-ink shadow-[inset_0_-3px_var(--ink)]" : "text-muted-foreground"}`}
+          >
+            {name[part]}
+          </button>
+        ))}
       </div>
-      <div className="xl:contents">
-        <div className="max-md:border-t max-md:pt-2 md:pt-1 xl:border-l xl:pt-0 xl:pl-7">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-x-2.5 xl:grid-cols-[1fr_auto]">
-            <div className="max-xl:order-1 max-xl:contents xl:flex">
-              <Quarter value={value} onChange={onChange} />
-            </div>
-            <div className="max-xl:order-3">
-              <Clock value={value} onChange={onChange} />
-            </div>
-            <div className="max-xl:-order-1 xl:col-span-2">
-              <Timeline value={value} onChange={onChange} />
-            </div>
-          </div>
-          {value.quarter === 5 && (
-            <div className="pb-1 text-sm *:border-b-0 *:py-1">
-              <Drive value={value} onChange={onChange} />
-            </div>
-          )}
-        </div>
-        <Play value={value} onChange={onChange} />
+      <div className="mx-auto max-w-6xl gap-x-7 gap-y-5 px-4 py-3 md:grid md:grid-cols-2 md:py-4 xl:grid-cols-[1fr_1fr_1fr_1.3fr]">
+        {PARTS.map((part) => (
+          <section
+            key={part}
+            id={`controls-${part}`}
+            tabIndex={-1}
+            aria-label={name[part]}
+            className={`space-y-2 outline-none max-md:min-h-54 ${open === part ? "" : "max-md:hidden"}`}
+          >
+            {body[part]}
+          </section>
+        ))}
       </div>
-    </section>
+      <div className="flex items-center justify-between gap-3 border-t bg-accent-soft px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+        <div className="min-w-0">{brief}</div>
+        <button
+          type="button"
+          onClick={onDone}
+          className="h-12 shrink-0 bg-accent px-6 font-bold text-accent-foreground"
+        >
+          Done
+        </button>
+      </div>
+    </div>
   );
 }

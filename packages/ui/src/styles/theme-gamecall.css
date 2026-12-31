@@ -1,5 +1,6 @@
 /*
- * Fourth Down theme for apps/gamecall: a statistical table. White paper, black ink, thin rules
+ * Fourth Down theme for apps/gamecall: a scoreboard over a statistical table. The game is set on ink
+ * with a real field; the answer is on white paper with black ink, thin rules
  * and one blue, which marks what the model stands behind. Raw values live here and in globals.css
  * only (team colors are data: data/nfl/gamecall/teams.json). Applied with <html data-theme="gamecall">.
  *
@@ -25,4 +26,15 @@
   --low: #a33a00;
   --low-soft: #fbece4;
   --chalk: #ffffff;
+
+  /* The board: the game's setup, on ink so it can't be mistaken for the answer on white.
+     On --ink: chalk 18.3, on-ink 10.9. On --turf: chalk 6.1, first-down 4.2, scrimmage 3. */
+  --ink-raised: #232b36;
+  --ink-line: #3a424d;
+  --on-ink: #c3c9d0;
+  --turf: #316f48;
+  --turf-stripe: #2c6a43;
+  --scrimmage: #7db4ff;
+  --first-down: #ffd21f;
+  --football: #7c3f1d;
 }

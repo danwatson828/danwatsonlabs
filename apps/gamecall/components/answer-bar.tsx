@@ -7,6 +7,33 @@ import type { Shown } from "@/lib/use-answer";
 /** How much of the answer has to be on screen before the bar gets out of its way, in pixels. */
 const ENOUGH = 160;
 
+/** The answer in two lines, for wherever the full one is out of view. */
+export function Brief({ shown, impossible }: { shown: Shown | null; impossible: string | null }) {
+  return (
+    <>
+      <span className="block text-lg leading-tight font-extrabold text-ink">
+        {impossible ? "That can't happen." : shown?.summary.headline}
+      </span>
+      {impossible ? (
+        <span className="block text-sm">{impossible}</span>
+      ) : (
+        <>
+          {shown?.warning && (
+            <span className="block text-sm font-semibold text-low">{shown.warning.title}</span>
+          )}
+          <span className="flex flex-wrap gap-x-2.5 text-[0.8125rem] tabular-nums sm:text-sm">
+            {shown?.summary.rows.map((r) => (
+              <span key={r.action} className="whitespace-nowrap">
+                {NAME[r.action]} <strong className="text-ink">{percent(r.win)}</strong>
+              </span>
+            ))}
+          </span>
+        </>
+      )}
+    </>
+  );
+}
+
 /**
  * The answer in brief, along the bottom of the screen while the full one is out of view, so
  * every control shows what it did. Sticky, so it comes to rest above the footer and never hides it.
@@ -46,25 +73,7 @@ export function AnswerBar({
         className="flex min-h-18 w-full items-center justify-between gap-3 border-t-3 border-ink bg-background px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-left"
       >
         <span className="min-w-0">
-          <span className="block text-lg leading-tight font-extrabold text-ink">
-            {impossible ? "That can't happen." : shown?.summary.headline}
-          </span>
-          {impossible ? (
-            <span className="block text-sm">See what to change</span>
-          ) : (
-            <>
-              {shown?.warning && (
-                <span className="block text-sm font-semibold text-low">{shown.warning.title}</span>
-              )}
-              <span className="flex flex-wrap gap-x-3 text-sm tabular-nums">
-                {shown?.summary.rows.map((r) => (
-                  <span key={r.action} className="whitespace-nowrap">
-                    {NAME[r.action]} <strong className="text-ink">{percent(r.win)}</strong>
-                  </span>
-                ))}
-              </span>
-            </>
-          )}
+          <Brief shown={shown} impossible={impossible ? "See what to change" : null} />
           <span className="sr-only">. Go to the full answer</span>
         </span>
         <svg
