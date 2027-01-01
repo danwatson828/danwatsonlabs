@@ -34,7 +34,7 @@ export function nextCall(c: PlayerCard): Call | undefined {
     return {
       kind: "guarantee",
       short: "Guarantee Jan 10",
-      tip: `If he's still on the team Jan 10, his full ${m(now.salary)} is locked in. Waivers take 48 hours, so the team really has to decide by about Jan 7. Some deals are partly guaranteed already, and our source doesn't say which.`,
+      tip: `If he's still on the team Jan 10, his full ${m(now.salary)} is locked in. Waivers take 48 hours, so the team has to decide by about Jan 7. Some deals are partly guaranteed already, and our source doesn't say which.`,
       due: GUARANTEE,
       amount: now.salary,
     };
