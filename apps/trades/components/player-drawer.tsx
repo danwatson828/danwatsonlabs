@@ -119,7 +119,7 @@ function Drawer({
               Projection, this season ⓘ
             </span>
             <span className="cursor-help text-footer text-muted-foreground" title={DEFINE.rank}>
-              #{p.rank} in the league
+              #{p.rank} by projection
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -137,6 +137,7 @@ function Drawer({
             <p className="text-footer text-ink">
               This season: {one(p.soFar.gs)} in {p.soFar.gp} games.{" "}
               <Tip term="currentGs">Current GS</Tip> <strong>{one(p.now)}</strong>
+              {p.nowRank && `, #${p.nowRank} in the league`}
             </p>
           )}
           <p className="text-footer text-muted-foreground">

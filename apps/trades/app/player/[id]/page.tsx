@@ -12,7 +12,7 @@ import { TeamMark } from "@/components/team-mark";
 import { m1, one, Panel, SeasonTag, signed, WindowChip } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { ValueChart } from "@/components/value-chart";
-import { cardById, LEAGUE_PLAYERS } from "@/lib/league";
+import { cardById, EVERYONE, LEAGUE_PLAYERS } from "@/lib/league";
 import { fullName, teamByCode } from "@/lib/nba-teams";
 import {
   CAP_GROWTH,
@@ -92,7 +92,6 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
 
   const team = card.team || value.team || "";
   const teamInfo = team ? teamByCode(team) : undefined;
-  const better = DIST.filter((d) => d < row.gameScore).length / DIST.length;
   const tables = statTables(profile, TARGET_SEASON);
   const ranks = rankProfile(profile);
   const projections = statProjections(profile);
@@ -120,19 +119,19 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
     { label: "Drops 3+ from projection", p: share((g) => g <= row.gameScore - 3) },
   ];
 
+  const nowScore = value.seasons[0]!.gameScore;
   const comps = LEAGUE_PLAYERS.filter(
     (p) =>
       p.id !== row.id &&
-      p.gs !== undefined &&
-      Math.abs(p.gs - row.gameScore) <= 1.5 &&
+      p.now !== undefined &&
+      Math.abs(p.now - nowScore) <= 1.5 &&
       (card.age === undefined || p.age === undefined || Math.abs(p.age - card.age) <= 2),
   )
-    .sort((a, b) => Math.abs(a.gs! - row.gameScore) - Math.abs(b.gs! - row.gameScore))
+    .sort((a, b) => Math.abs(a.now! - nowScore) - Math.abs(b.now! - nowScore))
     .slice(0, 8);
 
   const under = value.seasons.filter((s) => s.salary !== undefined);
   const worthNow = value.seasons[0]!.value;
-  const nowScore = value.seasons[0]!.gameScore;
   const b = profile.bio;
   const ageNow = history.birthDate
     ? ageOf(history.birthDate, Date.parse(PROFILES_SOURCE.asOf))
@@ -211,9 +210,9 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
     },
     {
       label: "Rank",
-      value: `#${row.rank}`,
-      sub: `top ${pct(1 - better)}`,
-      title: DEFINE.rank,
+      value: `#${card.nowRank}`,
+      sub: `of ${EVERYONE.length}`,
+      title: "League rank by current Game Score.",
     },
     { label: "Salary", value: card.salary ? m1(card.salary) : "–" },
     { label: "Worth", value: m1(worthNow), title: DEFINE.worth },
@@ -599,7 +598,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                       title="Comparable players"
                       action={
                         <span className="text-footer text-muted-foreground">
-                          Projection within 1.5, age within 2
+                          Current GS within 1.5, age within 2
                         </span>
                       }
                     >
@@ -609,8 +608,8 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           "team",
                           "pos",
                           "age",
-                          "gs",
-                          "rank",
+                          "now",
+                          "nowRank",
                           "salary",
                           "worth",
                           "surplus",

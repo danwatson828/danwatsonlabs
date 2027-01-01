@@ -79,6 +79,8 @@ export interface PlayerCard {
   soFar?: { gp: number; gs: number };
   /** Game Score a game from here: his projection (or a rookie's slot) updated by soFar. */
   now?: number;
+  /** League rank by `now`, among everyone with a projection and the rookies who have played. */
+  nowRank?: number;
   /** Projected skills, in standard deviations from the average rotation player. */
   skills?: Skills;
   /** This season so far, when every game has been with this team. */
@@ -321,5 +323,14 @@ export const LEAGUE_PLAYERS: PlayerCard[] = (() => {
     (r) => onBooks.get(r.id) ?? { ...card(r.team || "FA", r.name, []), team: "" },
   );
 })();
+
+/** LEAGUE_PLAYERS and the rookies who have played, ranked by current Game Score. */
+export const EVERYONE: PlayerCard[] = [
+  ...LEAGUE_PLAYERS,
+  ...[...BOOKS.values()].flat().filter((c) => c.rookie && c.soFar),
+].sort((a, b) => (b.now ?? -Infinity) - (a.now ?? -Infinity));
+EVERYONE.forEach((c, i) => {
+  if (c.now !== undefined) c.nowRank = i + 1;
+});
 
 export const cardById = (id: number) => LEAGUE_PLAYERS.find((c) => c.id === id);

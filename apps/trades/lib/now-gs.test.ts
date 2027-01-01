@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { booksOf, TEAMS } from "@/lib/league";
+import { booksOf, EVERYONE, TEAMS } from "@/lib/league";
 import { nowGs } from "@/lib/now-gs";
 
 /** docs/evals/team-fit-v0.md, "This season's games" */
@@ -20,6 +20,13 @@ describe("current Game Score", () => {
     const rookies = cards.filter((c) => c.rookie && (c.min ?? 0) > 300);
     expect(rookies.length).toBeGreaterThan(10);
     for (const c of rookies) expect(c.soFar?.gp, c.key).toBeGreaterThan(0);
+  });
+
+  it("ranks everyone once, best first, rookies who've played included", () => {
+    expect(EVERYONE.some((c) => c.rookie)).toBe(true);
+    expect(new Set(EVERYONE.map((c) => c.key)).size).toBe(EVERYONE.length);
+    for (const [i, c] of EVERYONE.entries())
+      if (i && c.now !== undefined) expect(c.now).toBeLessThanOrEqual(EVERYONE[i - 1]!.now!);
   });
 
   it("leaves the projection alone for someone who hasn't played", () => {

@@ -12,7 +12,7 @@ const WINDOW = [
   { v: "negative", label: "Paid over value" },
 ];
 
-/** Every projected player, filterable. Rows open the player panel. */
+/** Every player with a projection or a rookie season under way, filterable. Rows open the player panel. */
 export function PlayersBrowser({ players, teams }: { players: PlayerCard[]; teams: string[] }) {
   const [q, setQ] = useState("");
   const [team, setTeam] = useState("");
@@ -104,6 +104,7 @@ export function PlayersBrowser({ players, teams }: { players: PlayerCard[]; team
           "team",
           "pos",
           "age",
+          "now",
           "gs",
           "last",
           "pts",

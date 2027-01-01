@@ -19,7 +19,8 @@ export type Col =
   | "pos"
   | "age"
   | "gs"
-  | "rank"
+  | "now"
+  | "nowRank"
   | "last"
   | "pts"
   | "reb"
@@ -36,12 +37,13 @@ const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   team: { label: "Team", title: "Team the player is under contract with." },
   pos: { label: "Pos", title: "Position: G guard, F forward, C center." },
   age: { label: "Age", num: true, title: "His age as of the latest games." },
+  now: { label: "Current GS", num: true, title: GLOSSARY.currentGs.short },
   gs: {
     label: "Proj GS",
     num: true,
     title: `Projected Game Score per game this season. ${GLOSSARY.gameScore.short}`,
   },
-  rank: { label: "Rank", num: true, title: "League rank by projected Game Score." },
+  nowRank: { label: "Rank", num: true, title: "League rank by current Game Score." },
   last: { label: "Last GS", num: true, title: "Game Score per game last season." },
   pts: { label: "Pts", num: true, title: "Points per game we expect this season." },
   reb: { label: "Reb", num: true, title: "Rebounds per game we expect this season." },
@@ -93,7 +95,7 @@ const value = (p: PlayerCard, c: Col): number | string | undefined => {
 export function PlayerTable({
   players,
   cols,
-  initialSort = "gs",
+  initialSort = "now",
   limit,
   action,
   empty = "No players match.",
@@ -108,7 +110,7 @@ export function PlayerTable({
   const { open } = usePlayerDrawer();
   const [sort, setSort] = useState<{ col: Col; desc: boolean }>({
     col: initialSort,
-    desc: initialSort !== "rank" && initialSort !== "age",
+    desc: initialSort !== "nowRank" && initialSort !== "age",
   });
   const [shown, setShown] = useState(limit ?? Infinity);
 
@@ -125,6 +127,7 @@ export function PlayerTable({
 
   const cell = (p: PlayerCard, c: Col) => {
     switch (c) {
+      case "now":
       case "gs":
       case "last":
       case "pts":
@@ -132,8 +135,8 @@ export function PlayerTable({
       case "ast":
       case "mpg":
         return one(p[c]);
-      case "rank":
-        return p.rank ? `#${p.rank}` : "–";
+      case "nowRank":
+        return p.nowRank ? `#${p.nowRank}` : "–";
       case "salary":
         return p.salary ? m1(p.salary) : "–";
       case "worth":
@@ -186,7 +189,7 @@ export function PlayerTable({
                     setSort((s) =>
                       s.col === c
                         ? { col: c, desc: !s.desc }
-                        : { col: c, desc: c !== "rank" && c !== "age" && c !== "thru" },
+                        : { col: c, desc: c !== "nowRank" && c !== "age" && c !== "thru" },
                     )
                   }
                   className="group/tip relative cursor-help uppercase underline decoration-muted-foreground/50 decoration-dotted underline-offset-[3px] hover:text-ink"
