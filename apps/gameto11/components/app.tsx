@@ -90,6 +90,8 @@ export function App() {
   const autoplay = useRef(false);
   /** The seed from a shared link, played once both players load. */
   const seedRef = useRef<number>(0);
+  /** Playing adds one step to the browser's history, so Back returns to the players. */
+  const stepped = useRef(false);
 
   const version = index ? linkVersion(MODEL_VERSION, index.dataSha256) : "";
   const { a, b } = picks;
@@ -174,7 +176,7 @@ export function App() {
   }, [choose]);
 
   const writeLink = useCallback(
-    (x: Pick, y: Pick, seed: number) => {
+    (x: Pick, y: Pick, seed: number, step = false) => {
       const q = formatLink({
         a: x.entry.slug,
         b: y.entry.slug,
@@ -183,10 +185,33 @@ export function App() {
         seed,
         v: version,
       });
-      window.history.replaceState(null, "", `?${q}`);
+      if (step) {
+        stepped.current = true;
+        window.history.pushState(null, "", `?${q}`);
+      } else window.history.replaceState(null, "", `?${q}`);
     },
     [version],
   );
+
+  const backToPick = useCallback(() => {
+    job.current++; // a warm-up still running no longer matters
+    setPhase("pick");
+    setLog(null);
+    document.title = "Game to 11";
+  }, []);
+
+  // Back leaves the game for the players, still picked. Forward opens the game's link again.
+  useEffect(() => {
+    const onPop = () => {
+      if (new URLSearchParams(window.location.search).has("seed")) window.location.reload();
+      else {
+        stepped.current = false;
+        backToPick();
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [backToPick]);
 
   const startGame = useCallback(
     (x: Pick, y: Pick, seed: number) => {
@@ -206,6 +231,8 @@ export function App() {
   const play = useCallback(
     (seed: number) => {
       if (!a || !b || !index) return;
+      // A shared link is already in the address bar, so its Back still leaves the site.
+      if (phase === "pick" && seed !== seedRef.current) writeLink(a, b, seed, true);
       const key = keyOf(a, b);
       if (sim?.key === key && sim.range) {
         startGame(a, b, seed);
@@ -250,7 +277,7 @@ export function App() {
       };
       worker.current.postMessage(req);
     },
-    [a, b, index, sim, startGame, writeLink],
+    [a, b, index, phase, sim, startGame, writeLink],
   );
 
   // The intro's steps. Reduced motion skips the row-by-row tape.
@@ -468,9 +495,11 @@ export function App() {
           shareLabel={shareLabel}
           onRunItBack={() => startGame(a, b, randomSeed())}
           onNew={() => {
-            setPhase("pick");
-            setLog(null);
-            window.history.replaceState(null, "", window.location.pathname);
+            if (stepped.current) window.history.back();
+            else {
+              backToPick();
+              window.history.replaceState(null, "", window.location.pathname);
+            }
           }}
         />
       )}
