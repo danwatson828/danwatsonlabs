@@ -28,7 +28,7 @@ Constraints:
 
 ## To turn it on (Dan)
 
-1. Settings > Actions > General > Workflow permissions: tick "Allow GitHub Actions to create and approve pull requests". Without it the branch is still pushed and checked, but someone has to open the pull request.
+1. Settings > Actions > General > Workflow permissions: tick "Allow GitHub Actions to create and approve pull requests". Without it the branch is still pushed and checked, but someone has to open the pull request. Since 2027-01-01 the run fails when that happens, because passing hid it: the site sat on December 7's results for 25 days.
 2. To have it merge itself: Settings > Secrets and variables > Actions > Variables: `DATA_AUTOMERGE` = `true`.
 
 ## Consequences
