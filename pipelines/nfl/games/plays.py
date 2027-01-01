@@ -3,7 +3,7 @@ codes. Nothing here is the source's play text, and most of its columns are never
 
 import polars as pl
 
-from nfl.coaches.states import LAST_SEASON, folds, one_person, possessions
+from nfl.coaches.states import FITTED_THROUGH, folds, one_person, possessions
 from nfl.download import RAW
 from nfl.wp import data as wp
 
@@ -23,8 +23,8 @@ FLAGS = ["first_down", "touchdown", "their_touchdown", "fumble_lost", "safety", 
          "recovered", "touchback"]  # fmt: skip
 
 
-def load() -> pl.DataFrame:
-    return wp.load_plays(RAW, EXTRA)
+def load(through: int = FITTED_THROUGH) -> pl.DataFrame:
+    return wp.load_plays(RAW, EXTRA, through)
 
 
 def _is(name: str) -> pl.Expr:
@@ -70,8 +70,7 @@ def flags() -> pl.Expr:
 
 def table(plays: pl.DataFrame) -> pl.DataFrame:
     """One row per play, in order. Timeouts and stoppages with no play are dropped."""
-    wp.check_unsealed(plays)
-    plays = plays.filter(pl.col("season") <= LAST_SEASON)
+    wp.check_shown(plays)
     stopped = (pl.col("play_type") == "no_play") & ~_is("penalty")
     events = wp._events(plays.filter(~stopped.fill_null(False)))
     return (

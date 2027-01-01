@@ -243,7 +243,7 @@ describe("widening", () => {
 describe("in words", () => {
   it("says what was matched", () => {
     expect(matchText(matchFor(at({})))).toBe(
-      "4th and 2, opponent 47 to opponent 37, tied, in the 4th quarter with over 5 minutes left, 2018 to 2025.",
+      "4th and 2, opponent 47 to opponent 37, tied, in the 4th quarter with over 5 minutes left, since 2018.",
     );
   });
 

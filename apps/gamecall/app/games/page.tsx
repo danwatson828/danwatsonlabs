@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Games } from "@/components/games/games";
+import { board } from "@/lib/coach-files";
 import { gameFile } from "@/lib/game-files";
 import { clearText, whenText } from "@/lib/games";
 import { preview } from "@/lib/preview";
+import { soFar } from "@/lib/season";
 
 type Props = { searchParams: Promise<{ game?: string | string[] }> };
 
@@ -23,9 +25,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default function Page() {
+  const all = board();
   return (
     <Suspense>
-      <Games />
+      <Games last={all.through} note={soFar(all)} />
     </Suspense>
   );
 }

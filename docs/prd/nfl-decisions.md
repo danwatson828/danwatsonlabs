@@ -111,7 +111,7 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 - The decision tool with ranges, the clear or close label and the flip view.
 - Similar situations, rankings with trends, share links, the model-quality page and the dataset.
 - Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
-- No accounts, no database and no AI calls. Data refreshes weekly in season.
+- No accounts, no database and no AI calls. Once the 2026 test has been run, the season is added weekly, [by hand](../../pipelines/nfl/README.md#the-weekly-update).
 - Footer: the case-study link (`<CaseStudyLink slug="fourth-down" />`) and the unofficial notice below.
 
 ## Names, marks and wording
@@ -163,7 +163,7 @@ All 18 confirmed by Dan on 2026-12-28. Values marked as starting points can stil
 
 12. "Clear" needs a joint 90% range above zero **and** a lead of at least 0.5 points over every other option. Otherwise "close".
 13. 200 game-level resamples for the full version, 50 for the first slice. Coach grades use 100 ([why](../nfl/methodology.md#7-coach-grading)).
-14. Train through 2021, tune on 2022–23, test on 2024–25. The 2026 season stays sealed until it ends.
+14. Train through 2021, tune on 2022–23, test on 2024–25. The 2026 season stays sealed until its regular season ends (changed 2027-01-01; it was the whole season).
 15. Overtime ties count as half a win.
 16. No weather in v1: temperature and wind are missing for a fifth or more of plays in every season sampled, and for most of 2022 and 2026.
 17. Models are fitted in Python and exported as compact files. Whether they run in the browser or on the server was decided in step 4: [the browser](../adr/018-gamecall-runs-in-the-browser.md).
@@ -200,7 +200,7 @@ One session per step. A working slice ships as soon as the first outcome models 
 | 10   | Late-game fix | **Built.** The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games                                                                          |
 | 11   | Overtime      | **Built.** The tool answers in overtime. The ranges were tested there and [hold up once the next score wins](../evals/nfl-overtime-v0.md). Before that it shows a warning and no label |
 | 12   | Public launch | **Built.** Open dataset, case study, listed on danwatsonlabs.com, search engines allowed                                                                                               |
-| 13   | 2026 test     | When the season ends: unseal it, score the model once and publish the result                                                                                                           |
+| 13   | 2026 test     | **Ready to run.** When the regular season ends: score the model once, publish the result, then add 2026 to the app each week                                                           |
 
 **Skipped for now,** by Dan's decision on 2026-12-30: the quiz, penalties and kickoffs. The kickoff answer already in the tool stays.
 

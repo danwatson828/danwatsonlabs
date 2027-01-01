@@ -77,3 +77,17 @@ def usual(d: pl.DataFrame) -> np.ndarray:
             for name, share in zip(names, pool.map(_without, names), strict=True):
                 out[np.ix_(rows[coach == name], range(len(options)))] = share
     return out
+
+
+def usual_in(d: pl.DataFrame, season: int) -> np.ndarray:
+    """The same, for one season's decisions alone, learned from that season and those before."""
+    out = np.full((d.height, 3), np.nan)
+    for kind, options in OPTIONS.items():
+        rows = np.flatnonzero((d["decision_type"] == kind).to_numpy())
+        some = d[rows]
+        _load(inputs(some), choice(some), some["coach"].to_numpy())
+        coach, now = some["coach"].to_numpy(), (some["season"] == season).to_numpy()
+        for name in np.unique(coach[now]):
+            at = rows[(coach == name) & now]
+            out[np.ix_(at, range(len(options)))] = _without(name)[now[coach == name]]
+    return out[(d["season"] == season).to_numpy()]

@@ -31,12 +31,12 @@ def folds_of(d: pl.DataFrame) -> pl.Series:
     )["fold"]
 
 
-def rows_for_engine(d: pl.DataFrame) -> dict[str, list]:
+def rows_for_engine(d: pl.DataFrame, fold: pl.Series | pl.Expr) -> dict[str, list]:
     s = from_decisions(d).with_columns(
         d["after", "after_mine", "after_quarter", "after_seconds", "after_diff", "after_spot",
           "after_timeouts", "after_opponent_timeouts"],
         is_try=d["decision_type"] == "try",
-        fold=folds_of(d),
+        fold=fold,
         decides=d["quarter"] <= 4,
     )  # fmt: skip
     # What follows a play in regulation can't be an overtime state, except its start.
@@ -46,11 +46,12 @@ def rows_for_engine(d: pl.DataFrame) -> dict[str, list]:
     return s.to_dict(as_series=False)
 
 
-def run_engine(name: str, d: pl.DataFrame) -> np.ndarray:
+def run_engine(name: str, d: pl.DataFrame, new: bool = False) -> np.ndarray:
     """The six numbers for every row, from the TypeScript engine. Overtime rows are blank."""
+    fold = pl.lit(0) if new else folds_of(d)  # in the new season, any group gives the same answer
     work = [fits.OUT / f".{name}.{part}" for part in ("bin.gz", "json", "out", "late")]
-    work[0].write_bytes(fits.packed(name))
-    work[1].write_text(json.dumps(rows_for_engine(d)))
+    work[0].write_bytes(fits.packed(name, new=new))
+    work[1].write_text(json.dumps(rows_for_engine(d, fold)))
     work[3].write_text(json.dumps(endings.for_engine(name)))
     try:
         subprocess.run(["node", str(ENGINE), *map(str, work)], check=True)
@@ -83,10 +84,10 @@ def after_state(r: dict) -> dict:
     }  # fmt: skip
 
 
-def in_python(name: str, d: pl.DataFrame) -> np.ndarray:
+def in_python(name: str, d: pl.DataFrame, new: bool = False) -> np.ndarray:
     """The same six numbers from the Python engine, one row at a time. NaN where the rules leave
     nothing to value."""
-    version, out = fits.load(name), np.full((d.height, len(NUMBERS)), np.nan)
+    version, out = fits.load(name, new), np.full((d.height, len(NUMBERS)), np.nan)
     win = version.win
     for i, r in enumerate(d.to_dicts()):
         model = version.fourth[r["season"]]
@@ -137,6 +138,16 @@ def late(d: pl.DataFrame) -> np.ndarray:
     return ((d["quarter"] == 4) & (d["half_seconds_left"] <= endings.FROM)).to_numpy()
 
 
+def numbers_for(name: str, some: pl.DataFrame, new: bool = False) -> np.ndarray:
+    numbers = run_engine(name, some, new)
+    extra = np.flatnonzero(some["quarter"].to_numpy() > 4)
+    numbers[extra] = in_python(name, some[extra], new)
+    # The game is over, so the result is what's left.
+    over = (some["after"] == "final").to_numpy()
+    numbers[over, 5] = some["won"].to_numpy()[over]
+    return numbers
+
+
 def value(name: str, d: pl.DataFrame, only: np.ndarray | None = None) -> str:
     """Writes one version's numbers for the games it left out, with the row each belongs to. With
     `only`, those rows are valued again and the rest are kept."""
@@ -145,13 +156,7 @@ def value(name: str, d: pl.DataFrame, only: np.ndarray | None = None) -> str:
         return name
     every = np.flatnonzero(fits.left_out(name, d["game_id"].to_numpy()))
     rows = every if only is None else every[only[every]]
-    some = d[rows]
-    numbers = run_engine(name, some)
-    extra = np.flatnonzero(some["quarter"].to_numpy() > 4)
-    numbers[extra] = in_python(name, some[extra])
-    # The game is over, so the result is what's left.
-    over = (some["after"] == "final").to_numpy()
-    numbers[over, 5] = some["won"].to_numpy()[over]
+    numbers = numbers_for(name, d[rows])
     if only is not None:
         with np.load(out) as f:
             if not np.array_equal(f["rows"], every):
@@ -169,3 +174,21 @@ def value_all(d: pl.DataFrame, draws: int, only_late: bool = False) -> None:
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for name in pool.map(lambda n: value(n, d, only), fits.names(draws)):
             print("valued", name, flush=True)
+
+
+def value_new(d: pl.DataFrame, draws: int) -> None:
+    """Every version's numbers for the season none of them saw, which changes each week. `rows`
+    counts on from the seasons before."""
+    rows = np.flatnonzero((d["season"] == fits.NEW).to_numpy())
+    some = d[rows]
+    endings.write_shipped()
+
+    def one(name: str) -> None:
+        np.savez(new_path(name), rows=rows, numbers=numbers_for(name, some, new=True))
+
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        list(pool.map(one, [fits.SHIPPED, *(n for n in fits.names(draws) if "draw" in n)]))
+
+
+def new_path(name: str) -> Path:
+    return fits.OUT / f"new-values-{name}.npz"

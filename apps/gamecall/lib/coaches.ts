@@ -79,6 +79,8 @@ export interface LeagueSeason {
 
 export interface Board {
   through: number;
+  /** The latest week, only while the newest season is being added week by week. */
+  week?: number;
   decisions: number;
   ranked_from: number;
   /** Whether scores repeat from season to season, so ranks can be shown. */

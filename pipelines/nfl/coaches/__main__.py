@@ -29,11 +29,12 @@ def main(step: str) -> None:
     elif step == "endings":
         endings.fit_all(DRAWS)
     elif step in ("value", "late"):
-        value.value_all(states.decisions(load_plays(RAW)), DRAWS, only_late=step == "late")
+        before = states.decisions(load_plays(RAW), states.FITTED_THROUGH)
+        value.value_all(before, DRAWS, only_late=step == "late")
     elif step == "grade":
         from nfl.coaches import report
 
-        report.main(load_plays(RAW), DRAWS)
+        report.main(load_plays(RAW, states.LAST_SEASON), DRAWS)
     else:
         raise SystemExit(__doc__)
 

@@ -9,6 +9,7 @@ import polars as pl
 import pytest
 
 from nfl import similar
+from nfl.coaches.states import LAST_SEASON
 from nfl.games.export import OUT as GAMES
 
 
@@ -18,7 +19,7 @@ def table() -> pl.DataFrame:
 
 
 def test_the_sealed_season_is_never_read(table):
-    assert (table["season"].min(), table["season"].max()) == (1999, 2025)
+    assert (table["season"].min(), table["season"].max()) == (1999, LAST_SEASON)
 
 
 @pytest.mark.parametrize("name", ["recent", "older", "tries"])

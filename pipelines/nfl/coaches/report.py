@@ -1,5 +1,9 @@
 """Turns valued decisions into grades, tests them, and writes the app's files.
 
+The study (the tests, how much coaches differ, and docs/evals) covers the seasons the models were
+fitted on. A season being played is added to the app's files by the study's rules, so it can't
+change them, and an old season's score doesn't move from week to week.
+
 `grades` is one row per decision with its three scores and its label. Everything after that is sums
 by coach, season or team. The rules are in `nfl.coaches.scoring` and the methodology.
 """
@@ -13,7 +17,7 @@ import polars as pl
 
 from nfl import overtime_ranges
 from nfl.coaches import fits, policy, scoring, states
-from nfl.coaches.value import NUMBERS, OPTIONS
+from nfl.coaches.value import NUMBERS, OPTIONS, new_path
 from nfl.ranges import app_margin, label
 from nfl.wp.engine import MODEL
 from nfl.wp.evaluate import Games
@@ -52,14 +56,27 @@ def load(d: pl.DataFrame, draws: int) -> Valued:
             refits[int(name.removeprefix("draw-")), rows] = numbers
         else:
             main[rows] = numbers
+    old = (d["season"] <= states.FITTED_THROUGH).to_numpy()
     path = fits.OUT / "usual.npy"
     if not path.exists():
-        np.save(path, policy.usual(d))
+        np.save(path, policy.usual(d.filter(pl.Series(old))))
+    usual = np.load(path)
+    if len(usual) != old.sum():
+        raise ValueError("the working files are for other decisions")
+    if not old.all():
+        for name in [fits.SHIPPED, *(f"draw-{i:03}" for i in range(draws))]:
+            with np.load(new_path(name)) as f:
+                rows, numbers = f["rows"], f["numbers"]
+            if not np.array_equal(rows, np.flatnonzero(~old)):
+                raise ValueError("value the new season's decisions again")
+            into = main if name == fits.SHIPPED else refits[int(name.removeprefix("draw-"))]
+            into[rows] = numbers
+        usual = np.concatenate([usual, np.load(fits.OUT / "new-usual.npy")])
     chosen = policy.choice(d)
     # A kick from beyond 70 yards has no value here, so neither has the decision to try one.
     can = np.isfinite(main[np.arange(d.height), chosen]) & np.isfinite(main[:, 5])
     keep = np.flatnonzero(can)
-    return Valued(d[keep], main[keep], refits[:, keep], np.load(path)[keep], chosen[keep])
+    return Valued(d[keep], main[keep], refits[:, keep], usual[keep], chosen[keep])
 
 
 # --- One row per decision ------------------------------------------------------------------------
@@ -250,7 +267,12 @@ def board(
         return out.sort("score", descending=True)
     rows = g["row"].to_numpy()
     moved = (shifts(refits.over[:, rows], key, size, kind) * n * weight).sum(2) * scale
-    draws = scoring.likely(parts.sum(1), np.sqrt((n**2 * doubt**2).sum(1)) * scale, moved)
+    before = g.filter(pl.col("season") <= states.FITTED_THROUGH).select(by).unique()
+    known = keys.join(before.with_columns(known=True), on=by, how="left", maintain_order="left")
+    draws = scoring.likely(
+        parts.sum(1), np.sqrt((n**2 * doubt**2).sum(1)) * scale, moved,
+        added=known["known"].is_null().to_numpy(),
+    )  # fmt: skip
     low, high = scoring.ends(draws)
     ranked = (n.sum(1) >= scoring.RANKED_FROM) & show_ranks
     place, first, last = (np.full(size, np.nan) for _ in range(3))
@@ -460,9 +482,9 @@ def lines(table: pl.DataFrame, names: list[str]) -> list[dict]:
     return [{k: _short(r[k]) for k in names} for r in table.to_dicts()]
 
 
-def boards(g: pl.DataFrame, refits: Refits, ranks: bool) -> dict[str, pl.DataFrame]:
+def boards(g: pl.DataFrame, refits: Refits, ranks: bool, spread: dict) -> dict[str, pl.DataFrame]:
     """The three lists: careers, single seasons and teams, each with everything beside the score."""
-    spread, swing = spreads(g), swings(g)
+    swing = swings(g)
     by = {"careers": ["coach"], "seasons": ["coach", "team", "season"], "teams": ["team"]}
     return {
         name: board(g, keys, spread, refits, rate=name != "seasons", show_ranks=ranks)
@@ -525,27 +547,24 @@ def write(path, body) -> None:
     path.write_text(json.dumps(body, separators=(",", ":"), ensure_ascii=False) + "\n")
 
 
-def main(plays: pl.DataFrame, draws: int) -> None:
+def main(plays: pl.DataFrame, draws: int) -> tuple[Valued, pl.DataFrame]:
+    """Writes the files. Gives back every decision, with its grade."""
     v, every_call = prepared(plays, draws)
     refits, g = moves(v, every_call), every_call.filter("counts")
-    tests = repeat_tests(g)
+    studied = pl.col("season") <= states.FITTED_THROUGH
+    study = states.LAST_SEASON == states.FITTED_THROUGH
+    checks = None if study else json.loads(EVAL.read_text())
+    tests = repeat_tests(g) if study else checks["repeats"]
     ranks = tests["over/all"]["next_season"]["passes"]
     every = {"all": g, "regular": g.filter(pl.col("season_type") == "REG")}
-    found = {name: boards(rows, refits, ranks) for name, rows in every.items()}
-    main_ = found["all"]
-    checks = {
-        "decisions": g.height,
-        "games": g["game_id"].n_unique(),
-        "coaches": main_["careers"].height,
-        "refits_per_game": np.isfinite(v.refits[:, :, 0]).sum(0).mean(),
-        "labels": dict(every_call.group_by("label").len().sort("label").iter_rows()),
-        "repeats": tests,
-        "spreads": {k: vars(s) for k, s in spreads(g).items()},
-        "stability": stability(g, main_["careers"]),
-        "go_check": go_check(every_call),
-        "average": by_choice(g),
+    found = {
+        name: boards(rows, refits, ranks, spreads(rows.filter(studied)))
+        for name, rows in every.items()
     }
-    EVAL.write_text(json.dumps(checks, indent=1, default=float) + "\n")
+    main_ = found["all"]
+    if study:
+        checks = the_study(v, every_call, g, tests, main_)
+        EVAL.write_text(json.dumps(checks, indent=1, default=float) + "\n")
 
     steady = {
         k: {x: s[x] for x in ("correlation", "kept", "depends")}
@@ -557,6 +576,8 @@ def main(plays: pl.DataFrame, draws: int) -> None:
         "repeats": {k: r["next_season"] for k, r in tests.items()},
         "league": league(every_call),
     }  # fmt: skip
+    if not study:
+        head["week"] = int(g.filter(pl.col("season") == states.LAST_SEASON)["week"].max())
     for name, tables in found.items():
         careers = tables["careers"].with_columns(
             first=pl.col("years").list.first(), last=pl.col("years").list.last()
@@ -592,7 +613,25 @@ def main(plays: pl.DataFrame, draws: int) -> None:
                 else None
             )
         write(OUT / "coach" / f"{slug(coach)}.json", body | listed(g.filter(his)))
-    print(json.dumps(checks, indent=1, default=float))
+    return v, every_call
+
+
+def the_study(
+    v: Valued, every_call: pl.DataFrame, g: pl.DataFrame, tests: dict, found: dict
+) -> dict:
+    """What docs/evals reports."""
+    return {
+        "decisions": g.height,
+        "games": g["game_id"].n_unique(),
+        "coaches": found["careers"].height,
+        "refits_per_game": np.isfinite(v.refits[:, :, 0]).sum(0).mean(),
+        "labels": dict(every_call.group_by("label").len().sort("label").iter_rows()),
+        "repeats": tests,
+        "spreads": {k: vars(s) for k, s in spreads(g).items()},
+        "stability": stability(g, found["careers"]),
+        "go_check": go_check(every_call),
+        "average": by_choice(g),
+    }
 
 
 def by_choice(g: pl.DataFrame) -> list[dict]:

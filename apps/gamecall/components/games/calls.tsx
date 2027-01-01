@@ -29,12 +29,13 @@ import { league } from "@/lib/league";
 
 const SHOWN = 10;
 const FIRST = 1999;
-/** The last finished season. */
-const LAST = league.season - 1;
 const TEAMS = Object.keys(league.colors).sort();
 
-/** The ranked list, filtered. The address always holds what's shown, so it can be shared. */
-export function Calls() {
+/**
+ * The ranked list, filtered. The address always holds what's shown, so it can be shared. `last` is
+ * the newest season on the site.
+ */
+export function Calls({ last }: { last: number }) {
   const query = useSearchParams();
   const pick = useMemo(() => readPick(query), [query]);
   const [shown, setShown] = useState(SHOWN);
@@ -70,8 +71,8 @@ export function Calls() {
             text={pick.season ? String(pick.season) : "Every season"}
             options={[
               ["", "Every season"],
-              ...Array.from({ length: LAST - FIRST + 1 }, (_, i): [string, string] => {
-                const y = String(LAST - i);
+              ...Array.from({ length: last - FIRST + 1 }, (_, i): [string, string] => {
+                const y = String(last - i);
                 return [y, y];
               }),
             ]}

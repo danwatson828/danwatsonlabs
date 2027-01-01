@@ -5,6 +5,7 @@ import { Fold } from "@/components/page";
 import { callList } from "@/lib/call-files";
 import { picked, readPick, title, toQuery, verdict } from "@/lib/calls";
 import { situation } from "@/lib/coach-text";
+import { board } from "@/lib/coach-files";
 import { preview } from "@/lib/preview";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -28,7 +29,7 @@ export default function Page() {
   return (
     <>
       <Suspense>
-        <Calls />
+        <Calls last={board().through} />
       </Suspense>
       <Fold title="How these lists are made">
         <div className="space-y-3">

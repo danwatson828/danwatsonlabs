@@ -390,7 +390,7 @@ export function matchText(m: Match): string {
     m.toGoal && m.toGo
       ? `4th and ${distanceText(m.toGo)}, ${spot(m.toGoal[1])} to ${spot(m.toGoal[0])}`
       : "After a touchdown";
-  return `${what}, ${marginText(m.margin)}, ${timeText(m.elapsed)}, ${m.since} to 2025.`;
+  return `${what}, ${marginText(m.margin)}, ${timeText(m.elapsed)}, since ${m.since}.`;
 }
 
 /** What was loosened to find enough, or null. */

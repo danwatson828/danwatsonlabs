@@ -12,7 +12,24 @@ Run from `pipelines/`:
 | `uv run pytest tests/test_nfl*`                                  | Rules on made-up plays, plus checks on the committed table. No downloads         |
 | `uv run pytest -m live tests/test_nfl_dataset.py`                | Field checks on the raw files                                                    |
 
-**Weekly 2026 update:** re-pin `pbp_2026` and `games`, build, run both test commands, commit the lock file and `data/nfl/`. nflverse replaces files in place, so once it does, the old bytes can't be downloaded again; `games.csv` changes daily in season. The committed table is the lasting copy.
+## The weekly update
+
+In season, from `pipelines/`:
+
+| Command                                                        | What it does                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `uv run python -m nfl.download --repin pbp_2026 --repin games` | Takes this week's files                                               |
+| `uv run python -m nfl.build`                                   | Adds the week to the decisions table                                  |
+| `uv run python -m nfl.weekly`                                  | Adds it to the coaches, teams, league, past games, calls and similar plays |
+
+Then run both test commands, and commit the lock file and `data/nfl/`.
+
+- **Nothing is fitted.** The season is valued by the shipped models, and its ranges come from all 100 refits. They stopped at 2025, so none of them saw any of it. Older seasons keep their values.
+- **The study stands.** The tests, how much coaches differ and `docs/evals` stay as they were through 2025, so an old season's score doesn't move from week to week.
+- **It needs the working files** in the git-ignored raw folder (`.coaches` and `.draws-2026`, 3.6 GB), so it runs on the computer that has them, not in CI. Making them again takes about 3 hours.
+- **It stops until [the 2026 test](../../docs/evals/nfl-2026-plan.md) has been run.** `nfl.wp.data.SHOWN_THROUGH` is the last season the app may show, and `SEALED_FROM` is the first one no fit may see.
+
+**Keep the committed table.** nflverse replaces files in place, so once it does, the old bytes can't be downloaded again; `games.csv` changes daily in season. The committed table is the lasting copy.
 
 ## The table
 
@@ -71,7 +88,7 @@ load().win_probability(
 - A leader in the last three minutes gets at least what [three runs and a punt](../../docs/evals/nfl-win-probability-v0.md#running-out-the-clock) would leave it with. This is a rule on top of the fitted model, not in the file.
 - Known weak spots: a trailing team still gets about 20% without the ball when it has three timeouts and 48 to 60 seconds, which is probably high. With the ball far from scoring and under 10 seconds left, it gets about 7%, and such teams won 2%.
 - `fit(tables, draws)` in `wp/engine.py` refits everything on a resampled set of games, in a few seconds. `draws` maps each game to how many times it was drawn.
-- Commands to search for a better model, tune, score and ship are in the eval note. Season 2026 is sealed and never read.
+- Commands to search for a better model, tune, score and ship are in the eval note. No fit ever reads season 2026.
 
 ## Fourth-down outcomes
 

@@ -8,6 +8,9 @@ const FROM = join(process.cwd(), "../../data/nfl/gamecall/games");
 const files = readdirSync(FROM).sort();
 const season = (file: string) =>
   JSON.parse(gunzipSync(readFileSync(join(FROM, file))).toString()) as { games: SourceGame[] };
+const { through } = JSON.parse(readFileSync(join(FROM, "../coaches/all.json"), "utf8")) as {
+  through: number;
+};
 const NAMES = COLUMNS.map(([name]) => name);
 const read = (line: string) =>
   Object.fromEntries(line.split(",").map((v, i) => [NAMES[i], v])) as Record<string, string>;
@@ -44,8 +47,8 @@ test("every row fits the columns, and the choice was one of the options", () => 
     }
 });
 
-test("the sealed season and anything about the result stay out", () => {
-  expect(files).not.toContain("2026.json.gz");
+test("it stops where the site does, and anything about the result stays out", () => {
+  expect([...files].sort().at(-1)).toBe(`${through}.json.gz`);
   expect(
     NAMES.filter((n) => /outcome|success|yards_gained|desc|result|play_id|coach/.test(n)),
   ).toEqual([]);

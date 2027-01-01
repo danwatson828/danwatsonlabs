@@ -58,7 +58,7 @@ type Column = [name: string, meaning: string, value: (r: Row) => Cell];
 
 export const COLUMNS: Column[] = [
   ["game_id", "nflverse's name for the game: season, week, away team, home team", (r) => r.game.id],
-  ["season", "Season, 1999 to 2025", (r) => r.game.season],
+  ["season", "The year the season started", (r) => r.game.season],
   ["week", "Week of the season. Playoff weeks carry on the count", (r) => r.game.week],
   ["playoffs", "true in the playoffs", (r) => r.game.playoffs],
   [

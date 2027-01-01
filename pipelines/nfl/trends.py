@@ -22,7 +22,7 @@ from nfl.coaches import scoring
 from nfl.coaches.report import EVAL as GRADES
 from nfl.coaches.report import OUT as COACHES
 from nfl.coaches.report import POINTS, write
-from nfl.coaches.states import LAST_SEASON
+from nfl.coaches.states import FITTED_THROUGH, LAST_SEASON
 from nfl.games.export import LABELS, TRY
 from nfl.games.export import OUT as GAMES
 
@@ -127,7 +127,7 @@ def repeat(teams: dict[tuple, dict]) -> dict:
 def with_ranks(teams: dict[tuple, dict]) -> None:
     """Each season's teams in order, with the 90% range of every place."""
     rng = np.random.default_rng(3)
-    for season in {s for _, s in teams}:
+    for season in sorted({s for _, s in teams}):
         some = [t for (_, s), t in teams.items() if s == season]
         middle = np.array([(t["high"] + t["low"]) / 2 for t in some])
         spread = np.array([(t["high"] - t["low"]) / 2 / Z for t in some])
@@ -298,12 +298,13 @@ def build() -> tuple[dict, dict]:
     """The app's file, and the checks."""
     board, coached = read("all.json"), read("all-seasons.json")
     if board["through"] != LAST_SEASON or max(s["season"] for s in coached) > LAST_SEASON:
-        raise ValueError("season 2026 is sealed")
+        raise ValueError("the coach files are from another week, or a sealed season")
     spreads = json.loads(GRADES.read_text())["spreads"]
     spread = scoring.Spread(**spreads["fourth_down"])
 
     teams = team_seasons(coached, spread)
-    tests = repeat(teams)
+    study = LAST_SEASON == FITTED_THROUGH
+    tests = repeat(teams) if study else json.loads(EVAL.read_text())["repeats"]
     if tests["decisions"]["passes"]:
         with_ranks(teams)
     seasons = {y: games(y) for y in range(board["league"][0]["season"], LAST_SEASON + 1)}
@@ -343,8 +344,9 @@ def build() -> tuple[dict, dict]:
 def main() -> None:
     body, checks = build()
     write(OUT, body)
-    EVAL.write_text(json.dumps(checks, indent=1) + "\n")
-    print(json.dumps(checks, indent=1))
+    if LAST_SEASON == FITTED_THROUGH:  # the study stands while a season is being played
+        EVAL.write_text(json.dumps(checks, indent=1) + "\n")
+        print(json.dumps(checks, indent=1))
 
 
 if __name__ == "__main__":
