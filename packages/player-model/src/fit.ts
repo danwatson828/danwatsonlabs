@@ -26,6 +26,30 @@ export interface FitPlayer extends RotationPlayer {
  */
 export const PROJECTION_GAMES = 8;
 
+/**
+ * The same for each skill's per-36 rate (docs/evals/team-fit-v0.md, "Skills this season").
+ * Passing and threes settle quickly; efficiency and steals take most of a season.
+ */
+export const SKILL_GAMES: Record<Skill, number> = {
+  fg3m: 12,
+  ast: 12,
+  oreb: 24,
+  dreb: 24,
+  blk: 24,
+  tov: 24,
+  eff: 48,
+  stl: 64,
+};
+
+/** Skill rates for the rest of the season: past seasons' rates, updated by his games so far. */
+export const updatedSkills = (past: Skills, soFar: Skills, games: number): Skills =>
+  Object.fromEntries(
+    SKILLS.map((k) => [
+      k,
+      (SKILL_GAMES[k] * past[k] + games * soFar[k]) / (SKILL_GAMES[k] + games),
+    ]),
+  ) as Skills;
+
 /** Game Score per game for the rest of the season: his projection, updated by his games so far. */
 export const updatedGs = (projected: number, soFar: number, games: number) =>
   (PROJECTION_GAMES * projected + games * soFar) / (PROJECTION_GAMES + games);

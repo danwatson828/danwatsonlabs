@@ -7,6 +7,7 @@ import {
   spreadAfter,
   updatedAhead,
   updatedGs,
+  updatedSkills,
   winsWithTeam,
   type FitPlayer,
   type Skills,
@@ -83,6 +84,19 @@ describe("spreadAfter (docs/evals/team-fit-v0.md, This season's games)", () => {
       2.3, 2.26, 2.15, 2.05, 2.05,
     ]);
     expect(spreadAfter(5, 2)).toBe(2);
+  });
+});
+
+describe("updatedSkills (docs/evals/team-fit-v0.md, Skills this season)", () => {
+  const all = (x: number) => Object.fromEntries(SKILLS.map((k) => [k, x])) as Skills;
+  it("moves passing faster than steals", () => {
+    const s = updatedSkills(all(0), all(1), 24);
+    expect(s.ast).toBeCloseTo(24 / 36, 10);
+    expect(s.dreb).toBeCloseTo(0.5, 10);
+    expect(s.stl).toBeCloseTo(24 / 88, 10);
+  });
+  it("is the past before he plays", () => {
+    expect(updatedSkills(all(2), all(9), 0)).toEqual(all(2));
   });
 });
 

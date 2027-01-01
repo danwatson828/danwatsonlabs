@@ -1,4 +1,5 @@
 import {
+  updatedGs,
   rankAmong,
   roleOn,
   SKILLS,
@@ -56,7 +57,15 @@ export const fitRoster = (cards: readonly PlayerCard[]): FitPlayer[] =>
     const gs = nowGs(c);
     return gs === undefined
       ? []
-      : [{ key: c.key, gs, mpg: c.mpg, group: positionGroup(c.pos), skills: c.skills }];
+      : [
+          {
+            key: c.key,
+            gs,
+            mpg: c.soFar ? updatedGs(c.mpg ?? c.soFar.mpg, c.soFar.mpg, c.soFar.gp) : c.mpg,
+            group: positionGroup(c.pos),
+            skills: c.skills,
+          },
+        ];
   });
 
 const ordinal = (n: number) => {

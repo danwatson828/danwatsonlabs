@@ -54,7 +54,7 @@ export function RosterRoles({ code, cards }: { code: string; cards: PlayerCard[]
             >
               On/off
             </Th>
-            <Th tip="Projected skills well above the average rotation player. Green: a skill this team ranks 21st or lower in.">
+            <Th tip="Skills well above the average rotation player. Green: a skill this team ranks 21st or lower in.">
               Strengths
             </Th>
           </tr>
@@ -172,8 +172,8 @@ export function TeamSkills({ code, cards }: { code: string; cards: PlayerCard[] 
         </tbody>
       </table>
       <p className="px-3 py-2 text-footer text-muted-foreground">
-        From the projected stats of the top eight players, weighted by minutes. These don&apos;t
-        change the win forecast: on past seasons, roster balance moved it very little.
+        From the top eight players&apos; past seasons and this one, weighted by minutes. These
+        don&apos;t change the win forecast: on past seasons, roster balance moved it very little.
       </p>
     </Panel>
   );

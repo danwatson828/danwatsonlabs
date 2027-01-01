@@ -15,11 +15,11 @@ import {
   PLAYER_ROWS,
   playerIdByName,
   rookieGameScore,
-  skillsOf,
   TARGET_SEASON,
 } from "@/lib/players";
 import { profileByName, profileOf, PROFILES_SOURCE, type Profile } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
+import { skillsNow } from "@/lib/skills";
 import { seasonSoFar } from "@/lib/so-far";
 import { rookieValueAt, valueAt } from "@/lib/slot-value";
 import { TEAM_ROWS } from "@/lib/teams";
@@ -84,12 +84,12 @@ export interface PlayerCard {
   exp?: number;
   min?: number;
   /** This season so far with any team: games and Game Score a game. */
-  soFar?: { gp: number; gs: number };
+  soFar?: { gp: number; mpg: number; gs: number };
   /** Game Score a game from here: his projection (or a rookie's slot) updated by soFar. */
   now?: number;
   /** League rank by `now`, among everyone with a projection and the rookies who have played. */
   nowRank?: number;
-  /** Projected skills, in standard deviations from the average rotation player. */
+  /** Skills now, in standard deviations from the average rotation player. */
   skills?: Skills;
   /** This season so far, when every game has been with this team. */
   season?: { gp: number; mpg: number; usg?: number; onOff?: number };
@@ -198,7 +198,7 @@ function card(
     freeAgency,
     exp: seen?.years,
     min: seen?.minutes,
-    skills: id === undefined || dead ? undefined : skillsOf(id),
+    skills: dead ? undefined : skillsNow(id, profile),
     season: profile && thisSeason(profile, team),
     dead,
   };

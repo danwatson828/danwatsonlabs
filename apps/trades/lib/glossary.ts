@@ -224,7 +224,8 @@ export const GLOSSARY = {
   },
   teamNeed: {
     term: "Team need",
-    short: "A skill the team ranks 21st or lower in, from its top eight players' projected stats.",
+    short:
+      "A skill the team ranks 21st or lower in, from its top eight players' past seasons and this one.",
     more: "Shown for context and not counted in wins. On past seasons, roster balance cut the forecast's miss by about 2%.",
     group: "Trades",
   },

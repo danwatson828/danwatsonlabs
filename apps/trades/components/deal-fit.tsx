@@ -78,7 +78,7 @@ export function DealFit({
                 <Th tip="Where his current Game Score ranks on the new roster.">
                   Role on new team
                 </Th>
-                <Th tip="Projected skills well above the average rotation player. Green: a skill the new team ranks 21st or lower in before the deal.">
+                <Th tip="Skills well above the average rotation player. Green: a skill the new team ranks 21st or lower in before the deal.">
                   Strengths
                 </Th>
               </tr>
@@ -165,7 +165,7 @@ export function DealFit({
           </tbody>
         </table>
         <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
-          From the projected stats of each team&apos;s top eight, weighted by minutes. Skills
+          From past seasons and this one for each team&apos;s top eight, weighted by minutes. Skills
           aren&apos;t in the win numbers: on past seasons, roster balance moved the forecast very
           little.
         </p>

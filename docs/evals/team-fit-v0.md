@@ -7,7 +7,7 @@
 - **Wins added** (`winsWithTeam` in `packages/player-model/src/fit.ts`): the drop in a team's top-8 current Game Score without the player, with everyone else moving up a spot, times 0.27 rating points per point of Game Score, times wins per rating point. It's the same strength model the trade simulation uses ([season-sim-v1.md](season-sim-v1.md), "Trades").
 - **Role:** where his current Game Score ranks on the roster and at his position.
 - **On/off:** this season only, with this team only, and only after 400 minutes on and 400 off. It isn't used in any number, because it depends heavily on teammates.
-- **Team skills:** the top eight's projected per-36 stats, weighted by minutes and ranked 1 to 30. Ranked 21st or lower counts as a need. A strength is a skill at least 0.75 standard deviations above the average player projected for 15 minutes or more.
+- **Team skills:** the top eight's per-36 stats, past seasons updated by this one, weighted by minutes and ranked 1 to 30. Ranked 21st or lower counts as a need. A strength is a skill at least 0.75 standard deviations above the average player projected for 15 minutes or more.
 
 ## This season's games
 
@@ -62,6 +62,23 @@ Checked in dollars (`apps/trades/lib/rookie-value.test.ts`): the curve from the 
 | The quarter who most beat their slot: short by | $12.8M    | **-$0.6M**             |
 
 A single rookie's value is still off by about $10M either way. What it fixes is the lean: good rookies were priced far too low.
+
+### Skills this season
+
+Strengths and team skills update too, each at its own speed. For players with 50 or more games: past seasons (3-2-1) against this season's first 30 games, predicting the rest. Weights picked on 2002-14, checked on 2,456 player-seasons from 2015-25. The number is the root-mean-square miss per 36 minutes.
+
+| Skill              | Past seasons count as | Past seasons only | This season only | Blend at the chosen weight |
+| ------------------ | --------------------- | ----------------- | ---------------- | -------------------------- |
+| Passing            | 12 games              | 1.011             | 0.772            | **about 0.733**            |
+| Threes             | 12 games              | 0.565             | 0.457            | **about 0.430**            |
+| Defensive rebounds | 24 games              | 0.918             | 0.787            | **0.725**                  |
+| Offensive rebounds | 24 games              | 0.436             | 0.412            | **0.361**                  |
+| Blocks             | 24 games              | 0.290             | 0.279            | **0.244**                  |
+| Turnovers          | 24 games              | 0.480             | 0.454            | **0.402**                  |
+| Scoring efficiency | 48 games              | 0.0424            | 0.0471           | **0.0389**                 |
+| Steals             | 64 games              | 0.293             | 0.335            | **about 0.269**            |
+
+Three things not tested: rookies start from the average rotation player instead of past seasons, minutes use the 8-game weight from Game Score, and the roster-balance test below used preseason skills.
 
 ## Does depth count?
 
