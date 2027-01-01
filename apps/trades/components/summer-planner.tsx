@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { capPosition, readable, taxBill, type BirdStatus } from "@dwl/cba-rules";
 import { CapBar } from "@/components/cap-bar";
@@ -7,6 +8,7 @@ import { Th, Tip } from "@/components/tip";
 import { CapChip, m1, Panel, Stat } from "@/components/ui";
 import {
   askOf,
+  fromQuery,
   HOW,
   isFreeAgent,
   isOut,
@@ -14,6 +16,7 @@ import {
   planOf,
   PRESETS,
   preset,
+  toQuery,
   winsAgainstBack,
   type Choice,
   type Choices,
@@ -100,8 +103,11 @@ const wins = (x: number) =>
 const ROSTER_MAX = 15;
 
 export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: string }) {
-  const [picked, setPicked] = useState<Preset | null>("start");
-  const [choices, setChoices] = useState<Choices>(() => preset("start", d));
+  // The plan lives in the link, so it survives a reload and can be sent to someone.
+  const params = useSearchParams();
+  const { from, edited, choices } = useMemo(() => fromQuery(params, d), [params, d]);
+  const picked = edited ? null : from;
+  const [copied, setCopied] = useState(false);
   const r = useMemo(() => planOf(d, choices), [d, choices]);
   const win = winsAgainstBack(d, choices, r);
   const position = capPosition({ teamSalary: r.payroll }, d.league);
@@ -110,10 +116,17 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
   const nameOf = (key: string) => byKey.get(key)?.name ?? key;
   const moveOf = (key: string) => r.moves.find((m) => m.name === key);
 
-  const change = (next: Choices) => {
-    setPicked(null);
-    setChoices(next);
+  const save = (start: Preset, next: Choices) => {
+    const q = toQuery(start, next, d).toString();
+    window.history.replaceState(null, "", q ? `?${q}` : window.location.pathname);
+    setCopied(false);
   };
+  const change = (next: Choices) => save(from, next);
+  const copy = () =>
+    navigator.clipboard.writeText(window.location.href).then(
+      () => setCopied(true),
+      () => window.prompt("Copy this link", window.location.href),
+    );
   const setOwn = (key: string, c: Choice) =>
     change({ ...choices, own: { ...choices.own, [key]: { ...choices.own[key], ...c } } });
 
@@ -138,15 +151,19 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
               key={k}
               type="button"
               aria-pressed={picked === k}
-              onClick={() => {
-                setPicked(k);
-                setChoices(preset(k, d));
-              }}
+              onClick={() => save(k, preset(k, d))}
               className="rounded border bg-panel px-2.5 py-1.5 text-link font-semibold text-muted-foreground aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-background"
             >
               {PRESETS[k]}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={copy}
+            className="rounded border bg-panel px-2.5 py-1.5 text-link font-semibold text-ink"
+          >
+            <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
+          </button>
         </div>
       </div>
 

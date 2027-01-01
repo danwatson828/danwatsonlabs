@@ -171,3 +171,65 @@ export const HOW: Record<SummerHow, string> = {
   early_bird: "Early Bird rights",
   non_bird: "Non-Bird rights",
 };
+
+const PLANS = { h: "hold", s: "sign", r: "release" } as const;
+const BIRDS = { f: "full", e: "early", n: "none" } as const;
+const letterOf = <T extends Record<string, string>>(codes: T, v?: string) =>
+  Object.keys(codes).find((k) => codes[k] === v) ?? "";
+const dollars = (s: string | undefined) =>
+  s && /^\d{1,9}$/.test(s) ? Math.min(Number(s), 2e8) : undefined;
+
+/** A plan as link parameters: the starting point, then only what was changed from it. */
+export function toQuery(from: Preset, c: Choices, d: SummerData): URLSearchParams {
+  const q = new URLSearchParams();
+  const base = preset(from, d).own;
+  if (from !== "start") q.set("from", from);
+  for (const p of d.players) {
+    const mine = c.own[p.key];
+    const was = base[p.key];
+    if (!mine || (["out", "plan", "salary", "bird"] as const).every((k) => mine[k] === was?.[k]))
+      continue;
+    const out = mine.out === undefined ? "" : mine.out ? "1" : "0";
+    const pay = mine.salary === undefined ? "" : String(Math.round(mine.salary));
+    q.append(
+      "own",
+      [p.key, out, letterOf(PLANS, mine.plan), pay, letterOf(BIRDS, mine.bird)].join("~"),
+    );
+  }
+  for (const s of c.signings) q.append("add", `${s.key}~${Math.round(s.salary)}`);
+  return q;
+}
+
+/** The plan in a link. Anything it names that no longer exists is skipped. */
+export function fromQuery(
+  q: Pick<URLSearchParams, "get" | "getAll">,
+  d: SummerData,
+): { from: Preset; edited: boolean; choices: Choices } {
+  const asked = q.get("from");
+  const from: Preset =
+    asked !== null && Object.hasOwn(PRESETS, asked) ? (asked as Preset) : "start";
+  const choices = preset(from, d);
+  const players = new Set(d.players.map((p) => p.key));
+  const market = new Set(d.market.map((p) => p.key));
+  let edited = false;
+  for (const row of q.getAll("own")) {
+    const [key = "", out, plan = "", pay, bird = ""] = row.split("~");
+    if (!players.has(key)) continue;
+    const salary = dollars(pay);
+    choices.own[key] = {
+      ...((out === "0" || out === "1") && { out: out === "1" }),
+      ...(Object.hasOwn(PLANS, plan) && { plan: PLANS[plan as keyof typeof PLANS] }),
+      ...(salary !== undefined && { salary }),
+      ...(Object.hasOwn(BIRDS, bird) && { bird: BIRDS[bird as keyof typeof BIRDS] }),
+    };
+    edited = true;
+  }
+  for (const row of q.getAll("add")) {
+    const [key = "", pay] = row.split("~");
+    const salary = dollars(pay);
+    if (salary === undefined || !market.delete(key)) continue;
+    choices.signings.push({ key, salary });
+    edited = true;
+  }
+  return { from, edited, choices };
+}

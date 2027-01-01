@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SummerPlanner } from "@/components/summer-planner";
 import { TEAMS } from "@/lib/league";
@@ -17,5 +18,9 @@ export async function generateMetadata({
 export default async function SummerTab({ params }: PageProps<"/team/[code]/summer">) {
   const t = teamOf((await params).code);
   if (!t) notFound();
-  return <SummerPlanner data={summerOf(t.code)} asOf={CONTRACT_YEARS_SOURCE.asOf} />;
+  return (
+    <Suspense>
+      <SummerPlanner data={summerOf(t.code)} asOf={CONTRACT_YEARS_SOURCE.asOf} />
+    </Suspense>
+  );
 }

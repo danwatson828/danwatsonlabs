@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { summerHold } from "@dwl/cba-rules";
 import { TEAMS } from "@/lib/league";
 import { summerOf } from "@/lib/summer";
-import { isFreeAgent, isOut, planOf, preset, winsAgainstBack } from "@/lib/summer-plan";
+import {
+  fromQuery,
+  toQuery,
+  isFreeAgent,
+  isOut,
+  planOf,
+  preset,
+  winsAgainstBack,
+} from "@/lib/summer-plan";
 
 describe("every team's summer", () => {
   const all = TEAMS.map((t) => {
@@ -51,5 +59,36 @@ describe("every team's summer", () => {
       expect(back.wins, d.code).toBeCloseTo(0, 6);
       expect(room.wins, d.code).toBeLessThanOrEqual(0);
     }
+  });
+});
+
+describe("a plan in a link", () => {
+  const d = summerOf("CHI");
+  const read = (q: URLSearchParams) => fromQuery(new URLSearchParams(q.toString()), d);
+
+  it("comes back the same", () => {
+    for (const from of ["start", "back", "room"] as const) {
+      const choices = preset(from, d);
+      expect(read(toQuery(from, choices, d))).toEqual({ from, edited: false, choices });
+      const free = d.players.filter((p) => isFreeAgent(p, choices));
+      choices.own[free[0]!.key] = { plan: "sign", salary: 12_345_678, bird: "early" };
+      choices.signings.push({ key: d.market[0]!.key, salary: 9_000_000 });
+      const back = read(toQuery(from, choices, d));
+      expect(back).toEqual({ from, edited: true, choices });
+      expect(planOf(d, back.choices)).toEqual(planOf(d, choices));
+    }
+  });
+
+  it("ignores what it can't use", () => {
+    const q = new URLSearchParams("from=toString&own=Nobody~1~s~5~f&add=Nobody~5&add=~");
+    const key = d.market[0]!.key;
+    q.append("add", `${key}~-5`);
+    q.append("add", `${key}~1e99`);
+    expect(read(q)).toEqual({ from: "start", edited: false, choices: preset("start", d) });
+    const twice = new URLSearchParams([
+      ["add", `${key}~5000000`],
+      ["add", `${key}~6000000`],
+    ]);
+    expect(read(twice).choices.signings).toEqual([{ key, salary: 5_000_000 }]);
   });
 });
