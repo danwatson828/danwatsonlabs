@@ -654,11 +654,9 @@ export function engine(fit: Fit) {
 
 // --- What happens next ---------------------------------------------------------------------------
 
-/** One option's possible endings: how likely each is, and where the ball could be. */
+/** One option's possible endings, and how likely each is. */
 export interface Next {
   results: { result: Result; chance: number }[];
-  /** By yard line, counted in yards from the goal the deciding team is attacking. */
-  spots: { yardsToGoal: number; ours: boolean; chance: number }[];
 }
 
 /** Every option's endings under one fit. Null for a kick that isn't offered. */
@@ -666,25 +664,12 @@ export function endings(fit: Fit) {
   const go = goModel(fit.go);
   const fieldGoal = fieldGoalModel(fit.field_goal);
 
-  function next(outcomes: Outcome[]): Next | null {
+  function next(outcomes: Pick<Outcome, "result" | "chance">[]): Next | null {
     if (!outcomes.length) return null;
     const results = new Map<Result, number>();
-    const spots = new Map<string, Next["spots"][number]>();
-    for (const { result, chance, spot } of outcomes) {
-      if (chance <= 0) continue;
-      results.set(result, (results.get(result) ?? 0) + chance);
-      if (spot === undefined) continue;
-      const ours = result === "first_down" || result === "next_down";
-      const yardsToGoal = clamp(Math.round(ours ? spot : 100 - spot), 1, 99);
-      const at = `${ours}${yardsToGoal}`;
-      const seen = spots.get(at);
-      if (seen) seen.chance += chance;
-      else spots.set(at, { yardsToGoal, ours, chance });
-    }
-    return {
-      results: [...results].map(([result, chance]) => ({ result, chance })),
-      spots: [...spots.values()],
-    };
+    for (const { result, chance } of outcomes)
+      if (chance > 0) results.set(result, (results.get(result) ?? 0) + chance);
+    return { results: [...results].map(([result, chance]) => ({ result, chance })) };
   }
   /** Where the ball is after a try or a kickoff says little, so those have no endings. */
   return (s: Fourth): Partial<Record<Action, Next | null>> => {
@@ -694,18 +679,7 @@ export function endings(fit: Fit) {
     if (moment === 4)
       return { go: next(go.outcomes(s)), field_goal, punt: next(puntOutcomes(fit.punt, s)) };
     const [run, pass] = ([0, 1] as const).map((call) =>
-      next(
-        endingsOf(fit.early, call, { ...s, down: moment, seconds: s.secondsLeft }).map(
-          ({ result, chance, spot }): Outcome => ({
-            result,
-            chance,
-            seconds: 0,
-            ...(result === "first_down" || result === "next_down" || result === "turnover"
-              ? { spot }
-              : {}),
-          }),
-        ),
-      ),
+      next(endingsOf(fit.early, call, { ...s, down: moment, seconds: s.secondsLeft })),
     );
     return { run: run!, pass: pass!, field_goal };
   };
