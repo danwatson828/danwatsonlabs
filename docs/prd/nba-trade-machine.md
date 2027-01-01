@@ -82,8 +82,8 @@ The foundation. Everything here is rules and money, no projections.
 
 ## Open questions
 
-- **Contracts source is blocked.** Spotrac refused automated requests for its robots.txt and terms (2026-12-04). See [contracts-source](../data/contracts-source.md#status-blocked).
-- **Stats source is not cleared.** Robots.txt is read for the candidates, terms are not. See [stats-source](../data/stats-source.md).
+- ~~Contracts source.~~ Chosen 2026-12-05. See [contracts-source](../data/contracts-source.md).
+- ~~Stats source.~~ Chosen 2026-12-05. See [stats-source](../data/stats-source.md#in-use).
 - Apron Team Salary counts items cap-hit tables leave out. How close can v1 get, and how do we show the gap?
 - Signing dates, Bird status and trade-acquisition dates drive many rules. Is there a source, or does the engine say "can't tell"?
 - Draft pick ownership and protections: which source?
