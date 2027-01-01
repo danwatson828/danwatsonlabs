@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from nfl import calls
+from nfl.coaches.states import LAST_SEASON
 from nfl.ranges import app_margin
 
 
@@ -40,7 +41,7 @@ def test_every_listed_call_matches_its_game(games, name):
     assert [r["gap"] for r in rows] == sorted((r["gap"] for r in rows), reverse=True)
     again = "run `uv run python -m nfl.calls` after rebuilding the past games"
     for r in rows:
-        assert int(r["game"][:4]) <= 2025  # 2026 is sealed
+        assert int(r["game"][:4]) <= LAST_SEASON
         play, (options, chosen, label, cost, *_) = games[r["game"], r["play"]]
         assert calls.LABELS[label] == "clear", again
         assert r["options"] == options, again

@@ -35,7 +35,9 @@ def test_the_committed_file_is_up_to_date():
     body, _ = trends.build()
     saved = json.loads(trends.OUT.read_text())
     again = "run `uv run python -m nfl.trends` after rebuilding coach or game files"
-    assert max(s["season"] for t in saved["teams"] for s in t["seasons"]) == 2025, again
+    assert max(s["season"] for t in saved["teams"] for s in t["seasons"]) == trends.LAST_SEASON, (
+        again
+    )
     for mine, theirs in zip(body["teams"], saved["teams"], strict=True):
         assert mine["team"] == theirs["team"], again
         for a, b in zip(mine["seasons"], theirs["seasons"], strict=True):

@@ -19,11 +19,14 @@ import {
   type Verdict,
 } from "@/lib/model";
 import { preview } from "@/lib/preview";
+import { readings, seasonTest } from "@/lib/season";
 
 export const metadata: Metadata = preview(
   "How good is this model?",
   "How close Fourth Down's chances of winning are to what happened, where it's weak, and what was tested and dropped.",
 );
+
+const test2026 = seasonTest();
 
 const NOTES = "https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/";
 const LINK = "text-ink underline decoration-slot-border underline-offset-4 hover:decoration-accent";
@@ -478,12 +481,32 @@ export default function Page() {
         </p>
       </Part>
 
-      <Part id="sealed" title="The 2026 season is sealed">
-        <p>
-          No 2026 result has been used to build or check the model. The 2026 teams in the app come
-          from betting lines. When the season ends, we&apos;ll score the model on it once and post
-          the result here, good or bad. It&apos;s the cleanest test we have left.
-        </p>
+      <Part id="sealed" title={test2026 ? "The one-time 2026 test" : "The 2026 season is sealed"}>
+        {test2026 ? (
+          <>
+            <p>
+              We set the rules and wrote every possible answer before looking, then scored the model
+              once on the {n(test2026.winning.games)} regular-season games. No model here has been
+              fitted on 2026.
+            </p>
+            <ul>
+              {readings(test2026).map((r) => (
+                <li key={r.title} className="border-t py-4">
+                  <h3 className="font-semibold text-ink">{r.title}</h3>
+                  <p className="mt-1">
+                    <strong className="font-semibold text-ink">{r.answer}.</strong> {r.detail}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>
+            No 2026 result has been used to build or check the model. The 2026 teams in the app come
+            from betting lines. When the regular season ends, we&apos;ll score the model on it once
+            and post the result here, good or bad. It&apos;s the cleanest test we have left.
+          </p>
+        )}
         <p>
           <strong className="font-semibold text-ink">One season can&apos;t settle much.</strong>{" "}
           Scored on a single season, even a perfect model would look about{" "}

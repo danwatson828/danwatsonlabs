@@ -38,8 +38,8 @@ class Tables:
         return self.goes, self.field_goals, self.punts
 
 
-def load_plays(raw: Path) -> pl.DataFrame:
-    return wp.load_plays(raw, EXTRA)
+def load_plays(raw: Path, through: int = wp.SEALED_FROM - 1) -> pl.DataFrame:
+    return wp.load_plays(raw, EXTRA, through)
 
 
 def _attempts(plays: pl.DataFrame) -> pl.DataFrame:
@@ -60,8 +60,9 @@ def _attempts(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def build_tables(plays: pl.DataFrame) -> Tables:
-    wp.check_unsealed(plays)
+def build_tables(plays: pl.DataFrame, *, for_test: bool = False) -> Tables:
+    if not for_test:
+        wp.check_unsealed(plays)
     events = wp._events(plays).with_columns(
         pl.col(c).shift(-1).over("game_id").alias(f"next_{c}")
         for c in ("timeouts", "opponent_timeouts")

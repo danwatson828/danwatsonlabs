@@ -7,6 +7,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from nfl.coaches.states import LAST_SEASON
 from nfl.games.export import OUT, decision, for_home, opens
 
 
@@ -53,7 +54,7 @@ def test_every_call_on_a_coach_page_is_in_its_game():
         season = json.loads(gzip.decompress(path.read_bytes()))
         seasons.add(season["season"])
         calls |= {(g["id"], d[-1]) for g in season["games"] for d in g["decisions"].values()}
-    assert seasons == set(range(1999, 2026))  # 2026 is sealed
+    assert seasons == set(range(1999, LAST_SEASON + 1))
 
     def linked(x):
         if isinstance(x, dict) and "play" in x:

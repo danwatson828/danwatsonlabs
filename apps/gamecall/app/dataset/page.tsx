@@ -3,8 +3,10 @@ import { join } from "node:path";
 import type { Metadata } from "next";
 import { ModelTabs } from "@/components/model/tabs";
 import { Top } from "@/components/page";
+import { board } from "@/lib/coach-files";
 import { COLUMNS, DATASET } from "@/lib/dataset";
 import { preview } from "@/lib/preview";
+import { soFar } from "@/lib/season";
 
 export const metadata: Metadata = preview(
   "Open decisions dataset",
@@ -69,8 +71,7 @@ export default function Page() {
             in here.
           </li>
           <li>
-            <strong className="font-semibold text-ink">2026 isn&apos;t included.</strong> We&apos;re
-            saving that season for a one-time test of the model.
+            <strong className="font-semibold text-ink">This season.</strong> {soFar(board())}
           </li>
           <li>
             <strong className="font-semibold text-ink">It can change.</strong> The file is rebuilt

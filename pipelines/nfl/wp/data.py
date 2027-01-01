@@ -1,7 +1,8 @@
 """Tables the win probability models are fitted on, derived from the pinned raw plays in memory.
 
-Nothing here is written to disk. The 2026 season is sealed (methodology, section 6): its file is
-never opened, and `check_unsealed` stops any fit or score that is handed it another way.
+Nothing here is written to disk. No fit may see 2026 (methodology, section 6). Its file is opened
+only when asked for: once by `nfl.season_test`, and after that by the code that shows games in the
+app. `check_unsealed` stops any fit that is handed it another way.
 """
 
 from dataclasses import dataclass
@@ -14,7 +15,10 @@ from nfl.decisions import second_half_receiver
 from nfl.eras import era_columns
 from nfl.sources import load_sources
 
-SEALED_FROM = 2026
+SEALED_FROM = 2026  # the first season no fit has seen
+# The one-time test of 2026. The app can show that season only once this exists (`nfl.season_test`).
+RESULTS = Path(__file__).parents[3] / "docs/evals/nfl-2026-results.json"
+SHOWN_THROUGH = SEALED_FROM if RESULTS.exists() else SEALED_FROM - 1
 TRAIN_THROUGH = 2021
 TUNE = (2022, 2023)
 TEST = (2024, 2025)
@@ -56,15 +60,24 @@ class Tables:
 def check_unsealed(*frames: pl.DataFrame) -> None:
     for frame in frames:
         if frame.height and frame["season"].max() >= SEALED_FROM:
-            raise SealedSeason(f"season {SEALED_FROM} is sealed until it ends")
+            raise SealedSeason(f"no model may be fitted on season {SEALED_FROM}")
 
 
-def load_plays(raw: Path, extra: tuple[str, ...] = ()) -> pl.DataFrame:
+def check_shown(*frames: pl.DataFrame) -> None:
+    """For code that shows past games, which may read a season once it has been tested."""
+    for frame in frames:
+        if frame.height and frame["season"].max() > SHOWN_THROUGH:
+            raise SealedSeason(f"season {SEALED_FROM} is sealed until `nfl.season_test` has run")
+
+
+def load_plays(
+    raw: Path, extra: tuple[str, ...] = (), through: int = SEALED_FROM - 1
+) -> pl.DataFrame:
     columns = [*COLUMNS, *extra]
     frames = [
         pl.read_parquet(raw / s.filename, columns=columns).select(columns)
         for s in load_sources()
-        if s.kind == "pbp" and s.season < SEALED_FROM
+        if s.kind == "pbp" and s.season <= through
     ]
     return pl.concat(frames, how="vertical_relaxed")
 
@@ -171,8 +184,12 @@ def _drive_ends(events: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def build_tables(plays: pl.DataFrame, extra: tuple[str, ...] = ()) -> Tables:
-    check_unsealed(plays)
+def build_tables(
+    plays: pl.DataFrame, extra: tuple[str, ...] = (), *, for_test: bool = False
+) -> Tables:
+    """`for_test` lets in the sealed season, for `nfl.season_test` alone."""
+    if not for_test:
+        check_unsealed(plays)
     events = _events(plays)
     regulation = pl.col("qtr") <= 4
     # A replayed snap repeats the row before it: same team, spot and distance. Keep the first.

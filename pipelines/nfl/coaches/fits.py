@@ -6,6 +6,9 @@ to leave it out, about 37% of them.
 
 Every version describes each season with its own rules, and with the kicks and punts of the seasons
 around it. Settings are the shipped models' own; nothing is chosen here.
+
+No version saw the season being played. Its main values come from the shipped models, and its ranges
+from every refit, all with the latest kicks and punts they know.
 """
 
 import json
@@ -16,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from nfl.coaches.states import FOLDS, LAST_SEASON, folds
+from nfl.coaches.states import FITTED_THROUGH, FOLDS, folds
 from nfl.download import RAW
 from nfl.draws import WORKERS, resample
 from nfl.draws import folder as drawn
@@ -28,9 +31,11 @@ from nfl.wp.engine import FIRST_SEASON
 from nfl.wp.kickoff import ONSIDE_RULES, kickoff_era
 from nfl.wp.overtime import overtime_rule, overtime_seconds
 
-SEASONS = range(FIRST_SEASON, LAST_SEASON + 1)
+SEASONS = range(FIRST_SEASON, FITTED_THROUGH + 1)
 FAVORED = [0, 2, 4, 6, 8, 11, 14, 18, 24]  # spreads the overtime table holds; smooth between
 OUT = RAW / ".coaches"
+SHIPPED = "shipped"  # the app's own models
+NEW = FITTED_THROUGH + 1  # the season no version saw
 
 
 def names(draws: int) -> list[str]:
@@ -39,6 +44,8 @@ def names(draws: int) -> list[str]:
 
 def paths(name: str) -> tuple[Path, Path]:
     """The fitted win probability and fourth-down files behind a version."""
+    if name == SHIPPED:
+        return wp.MODEL, fourth.MODEL
     if name.startswith("draw"):
         number = name.removeprefix("draw-")
         return drawn() / f"wp-{number}.json", drawn() / f"fourth-{number}.json"
@@ -54,8 +61,8 @@ def _load() -> None:
     from nfl.wp import data as wp_data
 
     plays = fourth_data.load_plays(RAW)
-    first = wp_data.build_tables(plays).seasons(FIRST_SEASON, LAST_SEASON)
-    _tables = (first, fourth_data.build_tables(plays).seasons(FIRST_SEASON, LAST_SEASON))
+    first = wp_data.build_tables(plays).seasons(FIRST_SEASON, FITTED_THROUGH)
+    _tables = (first, fourth_data.build_tables(plays).seasons(FIRST_SEASON, FITTED_THROUGH))
 
 
 def games_used(name: str) -> dict[str, int]:
@@ -98,6 +105,22 @@ def fit(name: str) -> str:
     return name
 
 
+def by_season(name: str, new: bool) -> dict[str, dict]:
+    """The parts of a version that differ by season: for every season it was fitted on, or for the
+    `new` one it wasn't, which uses the version's latest."""
+    if not new:
+        return json.loads((OUT / f"seasons-{name}.json").read_text())
+    wp_path, fourth_path = paths(name)
+    latest, engine = json.loads(fourth_path.read_text()), wp.load(wp_path)
+    return {
+        str(NEW): {
+            "field_goal": latest["field_goal"],
+            "punt": latest["punt"],
+            "overtime": [overtime_table(engine, NEW, p) for p in (False, True)],
+        }
+    }
+
+
 def fit_all(draws: int) -> None:
     OUT.mkdir(exist_ok=True)
     with ProcessPoolExecutor(WORKERS, initializer=_load) as pool:
@@ -114,10 +137,10 @@ class Version:
 
 
 @cache
-def load(name: str) -> Version:
+def load(name: str, new: bool = False) -> Version:
     wp_path, fourth_path = paths(name)
     base = fourth.load(fourth_path)
-    seasons = json.loads((OUT / f"seasons-{name}.json").read_text())
+    seasons = by_season(name, new)
     return Version(
         wp.load(wp_path),
         {
@@ -129,7 +152,7 @@ def load(name: str) -> Version:
     )
 
 
-def packed(name: str, early: dict[str, dict] | None = None) -> bytes:
+def packed(name: str, early: dict[str, dict] | None = None, new: bool = False) -> bytes:
     """The same version for the TypeScript engine, in the format of `nfl.export_web`. `early` has
     each season's tables for first to third down, if it's to value those."""
     from nfl.export_web import one_fit, pack
@@ -138,7 +161,7 @@ def packed(name: str, early: dict[str, dict] | None = None) -> bytes:
     raw = json.loads(wp_path.read_text())
     kick, points = raw["kickoffs"], raw["tries"]["extra_point"]
     body, trees = one_fit(wp_path, fourth_path, {})
-    seasons = json.loads((OUT / f"seasons-{name}.json").read_text())
+    seasons = by_season(name, new)
     body["seasons"] = {
         y: {
             "kickoffs": {

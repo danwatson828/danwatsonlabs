@@ -22,12 +22,12 @@ import polars as pl
 
 from nfl import endgame, endgame_draws
 from nfl.coaches import fits
-from nfl.coaches.states import FOLDS, LAST_SEASON, folds
-from nfl.endgame_pack import SHAPE, odds, one_score
+from nfl.coaches.states import FITTED_THROUGH, FOLDS, folds
+from nfl.endgame_pack import LEVELS, SHAPE, odds, one_score, unpack
 from nfl.wp import engine as wp
 from nfl.wp import first_down as fd
 
-NOW = LAST_SEASON + 1  # the rules the refits' tables are for
+NOW = FITTED_THROUGH + 1  # the rules the refits' tables are for
 STEP = 5000  # to 1 in log odds
 # A play or two can cross into the last two minutes from here (`NEEDED_FROM` in ending.ts).
 FROM = 300
@@ -145,9 +145,18 @@ def fit_all(draws: int) -> None:
     weigh_all(fits.names(draws))
 
 
+def write_shipped() -> None:
+    """The app's own table, in the form the versions' tables have."""
+    ours = unpack((wp.MODEL.parent / "gamecall/endgame.bin.gz").read_bytes())[0]
+    table = np.rint(odds(ours.model.shipped / LEVELS) * STEP).astype("<i2")
+    table.tofile(table_path(fits.SHIPPED, NOW))
+    weights_path(fits.SHIPPED).write_text(json.dumps([float(w) for w in ours.weights]))
+
+
 def for_engine(name: str) -> dict:
     """What the TypeScript engine needs to use a version's endings. `{fold}` and `{season}` are
-    filled in from each row."""
+    filled in from each row. For the new season a refit's table is used as it is: what's added and
+    what's taken off are the same."""
     own = fits.OUT.resolve()
     body = {
         "shape": SHAPE, "step": STEP, "weights": json.loads(weights_path(name).read_text()),

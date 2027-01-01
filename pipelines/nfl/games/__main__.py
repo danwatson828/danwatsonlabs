@@ -17,8 +17,10 @@ from nfl.draws import THREADS
 
 def main(step: str) -> None:
     import numpy as np
+    import polars as pl
 
     from nfl.coaches import fits
+    from nfl.coaches.states import FITTED_THROUGH, LAST_SEASON
     from nfl.games import plays
 
     path = fits.OUT / "games.npy"
@@ -34,10 +36,13 @@ def main(step: str) -> None:
         from nfl.fourth.data import load_plays
         from nfl.games import checks, export
 
-        v, g = prepared(load_plays(RAW), DRAWS)
+        # A season being played is added by `nfl.weekly`, and isn't in the checks.
+        v, g = prepared(load_plays(RAW, LAST_SEASON), DRAWS)
+        old = (g["season"] <= FITTED_THROUGH).to_numpy()
+        g, usual = g.filter(pl.Series(old)), v.usual[old]
         value = np.load(path)
         checks.main(t, value, g)
-        export.write(t, value, g, v.usual)
+        export.write(t, value, g, usual)
     else:
         raise SystemExit(__doc__)
 

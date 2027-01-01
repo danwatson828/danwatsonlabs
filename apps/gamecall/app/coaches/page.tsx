@@ -8,6 +8,7 @@ import { board } from "@/lib/coach-files";
 import { share, wins } from "@/lib/coach-text";
 import type { Career } from "@/lib/coaches";
 import { preview } from "@/lib/preview";
+import { soFar } from "@/lib/season";
 
 export const metadata: Metadata = preview(
   "Coaches",
@@ -169,8 +170,7 @@ export default function Page() {
             graded call.
           </p>
           <p>
-            <strong className="font-semibold text-ink">2026.</strong> This season will be added once
-            it&apos;s over.
+            <strong className="font-semibold text-ink">This season.</strong> {soFar(data)}
           </p>
         </div>
       </Fold>

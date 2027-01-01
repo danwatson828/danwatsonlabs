@@ -33,3 +33,4 @@ export {
 export { shapeOf, type Shape } from "./shape";
 export { warningFor, type Warning } from "./warning";
 export { flips, type Flip } from "./flips";
+export { SEASON } from "./win";

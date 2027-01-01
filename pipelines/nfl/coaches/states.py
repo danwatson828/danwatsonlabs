@@ -12,7 +12,8 @@ from nfl.wp import data as wp
 from nfl.wp.engine import MODEL
 
 FOLDS = 5
-LAST_SEASON = wp.SEALED_FROM - 1
+FITTED_THROUGH = wp.SEALED_FROM - 1
+LAST_SEASON = wp.SHOWN_THROUGH  # the last one in the app
 # Two head coaches share a name in the source: the father coached the Colts, the son the Falcons
 # and the Seahawks.
 SAME_NAME = {("Jim Mora", "IND"): "Jim E. Mora", ("Jim Mora", None): "Jim L. Mora"}
@@ -67,7 +68,7 @@ def next_states(plays: pl.DataFrame) -> pl.DataFrame:
     `after` is `first_down`, `kickoff`, `free_kick`, `touchdown`, `half` (it ended the first half),
     `regulation` (level after four quarters) or `final`. `after_mine` says whether the next state is
     seen from the same team's side as this event."""
-    wp.check_unsealed(plays)
+    wp.check_shown(plays)
     events = wp._events(plays)
     events = events.join(possessions(events), on=["game_id", "play_id"], how="left")
     events = events.with_columns(
@@ -111,11 +112,9 @@ def next_states(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def decisions(plays: pl.DataFrame) -> pl.DataFrame:
-    """The decisions table through the last finished season, with folds and next states."""
-    table = pl.read_parquet(MODEL.parent / "decisions.parquet").filter(
-        pl.col("season") <= LAST_SEASON
-    )
+def decisions(plays: pl.DataFrame, through: int = LAST_SEASON) -> pl.DataFrame:
+    """The decisions table through a season, with folds and next states."""
+    table = pl.read_parquet(MODEL.parent / "decisions.parquet").filter(pl.col("season") <= through)
     extra = next_states(plays).select("game_id", "play_id", "possession", "won", *AFTER)
     return (
         table.with_columns(

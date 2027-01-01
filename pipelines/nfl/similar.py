@@ -2,7 +2,7 @@
 
     uv run python -m nfl.similar
 
-Reads the committed decisions table and nothing else, up to the sealed season. Writes to
+Reads the committed decisions table and nothing else, leaving out a sealed season. Writes to
 `data/nfl/gamecall/similar/`:
 
 - `recent.bin.gz`: fourth downs since 2018, when coaches began going for it more.
@@ -21,7 +21,7 @@ import struct
 import numpy as np
 import polars as pl
 
-from nfl.wp.data import SEALED_FROM
+from nfl.wp.data import SHOWN_THROUGH
 from nfl.wp.engine import MODEL
 
 DECISIONS = MODEL.parent / "decisions.parquet"
@@ -39,7 +39,7 @@ TODAY = {"OAK": "LV", "SD": "LAC", "STL": "LA"}
 
 
 def load() -> pl.DataFrame:
-    """Every decision before the sealed season, in order."""
+    """Every decision the app may show, in order."""
     quarter = pl.min_horizontal("quarter", pl.lit(5)).cast(pl.Int64)
     long = pl.col("quarter").is_in([1, 3])
     clock = (
@@ -52,7 +52,7 @@ def load() -> pl.DataFrame:
     )
     return (
         pl.scan_parquet(DECISIONS)
-        .filter(pl.col("season") < SEALED_FROM)
+        .filter(pl.col("season") <= SHOWN_THROUGH)
         .collect()
         .with_columns(
             # A play at 0:00 still belongs to the quarter that's ending.

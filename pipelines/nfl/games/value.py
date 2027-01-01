@@ -21,7 +21,7 @@ import polars as pl
 from nfl import early
 from nfl.coaches import endings, fits
 from nfl.coaches.states import FOLDS
-from nfl.wp.engine import UnknownState
+from nfl.wp.engine import MODEL, UnknownState
 
 ENGINE = Path(__file__).parents[3] / "packages/gamecall-engine/scripts/plays.ts"
 # Runs and passes lead to different things in different years, so each stretch has its own tables.
@@ -65,7 +65,7 @@ def run_part(name: str, version: Path, late: Path, t: pl.DataFrame) -> np.ndarra
         out.unlink(missing_ok=True)
 
 
-def overtime(t: pl.DataFrame) -> np.ndarray:
+def overtime(t: pl.DataFrame, new: bool = False) -> np.ndarray:
     """First downs and kickoffs in overtime. The rest stay blank."""
     out = np.full(t.height, np.nan)
     kind = (
@@ -85,7 +85,7 @@ def overtime(t: pl.DataFrame) -> np.ndarray:
     fold = t["fold"].to_numpy()
     for i in rows:
         try:
-            win = fits.load(f"fold-{fold[i]}").win
+            win = fits.load(fits.SHIPPED if new else f"fold-{fold[i]}", new).win
             out[i] = win.win_probability(states[int(i)])[0]
         except UnknownState:
             continue
@@ -125,4 +125,24 @@ def value_all(plays: pl.DataFrame, t: pl.DataFrame, before: np.ndarray | None = 
         return out  # overtime is as it was
     extra = order[(t["quarter"] > 4).to_numpy() & (t["event"] != "try").to_numpy()]
     out[extra, 0] = overtime(t[extra])
+    return out
+
+
+def value_new(t: pl.DataFrame) -> np.ndarray:
+    """The same for the season no version saw, from the shipped models and the app's own table of
+    what runs and passes lead to. `nfl.coaches.value.value_new` comes first."""
+    out, name = np.full((t.height, 3), np.nan), "games-new"
+    version, late = OUT / f".{name}.bin.gz", OUT / f".{name}.late"
+    early_downs = json.loads((MODEL.parent / "early-downs.json").read_text())
+    version.write_bytes(fits.packed(fits.SHIPPED, {str(fits.NEW): early_downs}, new=True))
+    late.write_text(json.dumps(endings.for_engine(fits.SHIPPED)))
+    kind = (t["event"] != "try").to_numpy()
+    rows = np.flatnonzero((t["quarter"] <= 4).to_numpy() & kind)
+    try:
+        out[rows] = run_part(name, version, late, t[rows])
+    finally:
+        version.unlink()
+        late.unlink()
+    extra = np.flatnonzero((t["quarter"] > 4).to_numpy() & kind)
+    out[extra, 0] = overtime(t[extra], new=True)
     return out

@@ -145,16 +145,30 @@ def _correlation(x: np.ndarray, y: np.ndarray, w: np.ndarray) -> float:
 # --- Ranges and ranks ----------------------------------------------------------------------------
 
 
-def likely(shrunk: np.ndarray, doubt: np.ndarray, moved: np.ndarray, seed: int = 2) -> np.ndarray:
+def likely(
+    shrunk: np.ndarray,
+    doubt: np.ndarray,
+    moved: np.ndarray,
+    seed: int = 2,
+    added: np.ndarray | None = None,
+) -> np.ndarray:
     """Plausible true scores, version x coach. `moved` is how far each refit of the models moves
     each coach's shrunk score, so model error the refits show is in here too.
 
     Resampling a coach's games around a shrunk score gives ranges that are too short: with half of
     a raw score shrunk away they hold the truth 75% of the time, not 90%. So true scores are drawn
-    from what shrinkage itself says is left unknown."""
+    from what shrinkage itself says is left unknown.
+
+    `added` marks coaches or seasons that came with the season being played. They get chances of
+    their own, so adding one doesn't change the luck of the draw for everyone else."""
     rng = np.random.default_rng(seed)
     versions = moved[rng.integers(0, len(moved), max(len(moved), 2000))]
-    return shrunk + versions + rng.normal(size=versions.shape) * doubt
+    if added is None:
+        added = np.zeros(len(shrunk), bool)
+    chance = np.empty(versions.shape)
+    chance[:, ~added] = rng.normal(size=(len(versions), int((~added).sum())))
+    chance[:, added] = rng.normal(size=(len(versions), int(added.sum())))
+    return shrunk + versions + chance * doubt
 
 
 def ends(draws: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

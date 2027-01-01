@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { signed } from "@/lib/coach-text";
-import { league } from "@/lib/league";
 import { clearSwing, type GameFile, type Listed } from "@/lib/games";
 import { useFile } from "@/lib/use-file";
 import { Choose } from "../choose";
@@ -14,14 +13,13 @@ import { Game } from "./game";
 import { GameTabs } from "./tabs";
 
 const FIRST = 1999;
-/** The last finished season. */
-const LAST = league.season - 1;
 const SHOWN = 12;
 const ID = /^\d{4}_\d\d_[A-Z]+_[A-Z]+$/;
 
-export function Games() {
+/** `last` is the newest season on the site, and `note` says how far it runs. */
+export function Games(props: { last: number; note: string }) {
   const id = useSearchParams().get("game");
-  return id && ID.test(id) ? <OneGame key={id} id={id} /> : <Chooser />;
+  return id && ID.test(id) ? <OneGame key={id} id={id} /> : <Chooser {...props} />;
 }
 
 function OneGame({ id }: { id: string }) {
@@ -42,9 +40,9 @@ function OneGame({ id }: { id: string }) {
   );
 }
 
-function Chooser() {
+function Chooser({ last, note }: { last: number; note: string }) {
   const asked = Number(useSearchParams().get("season"));
-  const [season, setSeason] = useState(asked >= FIRST && asked <= LAST ? asked : LAST);
+  const [season, setSeason] = useState(asked >= FIRST && asked <= last ? asked : last);
   const [club, setClub] = useState("");
   const [shown, setShown] = useState(SHOWN);
   const games = useFile<Listed[]>(`/data/games/${season}.json`);
@@ -63,8 +61,8 @@ function Chooser() {
             label="Season"
             value={String(season)}
             text={`${season} season`}
-            options={Array.from({ length: LAST - FIRST + 1 }, (_, i) => {
-              const y = String(LAST - i);
+            options={Array.from({ length: last - FIRST + 1 }, (_, i) => {
+              const y = String(last - i);
               return [y, y];
             })}
             onChange={(y) => {
@@ -121,8 +119,7 @@ function Chooser() {
       </ul>
       <More left={rows.length - shown} onMore={() => setShown(shown + 50)} />
       <p className="mt-6 max-w-3xl text-sm text-muted-foreground">
-        Teams go by today&apos;s names, so LV is also Oakland. Games from {league.season} will be
-        added when the season is over.
+        Teams go by today&apos;s names, so LV is also Oakland. {note}
       </p>
     </>
   );

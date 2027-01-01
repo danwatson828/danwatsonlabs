@@ -240,12 +240,12 @@ One caution: a good coach's team is favored partly because of the coach. The spr
 
 By time, never at random, and whole games stay together.
 
-| Use                          | Seasons   |
-| ---------------------------- | --------- |
-| Train                        | 1999–2021 |
-| Tune, choose features        | 2022–2023 |
-| Test                         | 2024–2025 |
-| Sealed until the season ends | 2026      |
+| Use                   | Seasons   |
+| --------------------- | --------- |
+| Train                 | 1999–2021 |
+| Tune, choose features | 2022–2023 |
+| Test                  | 2024–2025 |
+| Sealed for one test   | 2026      |
 
 **2024–25 was meant to be scored once.** Win probability was scored on it twice, the fourth-down models once, and the [past-games check](../evals/nfl-past-games-v0.md) covers it too. Nothing was tuned on those scores, but it's no longer a fresh test. [The rules for 2026](../evals/nfl-2026-plan.md) are set in advance, because one season is too few to use the same targets.
 

@@ -21,8 +21,8 @@ import polars as pl
 from nfl.coaches import fits
 from nfl.coaches.policy import choice
 from nfl.coaches.report import EVAL as GRADES
-from nfl.coaches.states import LAST_SEASON, one_person
-from nfl.coaches.value import OPTIONS
+from nfl.coaches.states import FITTED_THROUGH, LAST_SEASON, one_person
+from nfl.coaches.value import OPTIONS, new_path
 from nfl.games.export import LABELS
 from nfl.games.export import OUT as GAMES
 from nfl.ranges import app_margin, label
@@ -66,7 +66,7 @@ def committed() -> pl.DataFrame:
     for path in sorted(GAMES.glob("*.json.gz")):
         season = json.loads(gzip.decompress(path.read_bytes()))
         if season["season"] > LAST_SEASON:
-            raise ValueError("season 2026 is sealed")
+            raise ValueError(f"season {season['season']} is sealed")
         for g in season["games"]:
             for options, _, said, cost, _, _, play in g["decisions"].values():
                 if LABELS[said] == "clear":
@@ -82,18 +82,26 @@ def table() -> tuple[pl.DataFrame, np.ndarray, np.ndarray]:
     the league takes each option."""
     d = pl.read_parquet(MODEL.parent / "decisions.parquet").filter(pl.col("season") <= LAST_SEASON)
     main = np.full((d.height, 3), np.nan)
-    for path in fits.OUT.glob("values-fold-*.npz"):
+    paths = list(fits.OUT.glob("values-fold-*.npz"))
+    if not paths:
+        raise SystemExit("run `nfl.coaches fit`, `value` and `grade` first")
+    usual = np.load(fits.OUT / "usual.npy")
+    if LAST_SEASON > FITTED_THROUGH:
+        paths.append(new_path(fits.SHIPPED))
+        usual = np.concatenate([usual, np.load(fits.OUT / "new-usual.npy")])
+    for path in paths:
         with np.load(path) as f:
             main[f["rows"]] = f["numbers"][:, :3]
-    if not np.isfinite(main).any():
-        raise SystemExit("run `nfl.coaches fit`, `value` and `grade` first")
-    return d, main, np.load(fits.OUT / "usual.npy")
+    return d, main, usual
 
 
 def refits_of(rows: np.ndarray) -> dict[int, np.ndarray]:
     """The values of these decisions in every refit that missed their game."""
     found: dict[int, list] = {int(r): [] for r in rows}
-    for path in sorted(fits.OUT.glob("values-draw-*.npz")):
+    paths = sorted(fits.OUT.glob("values-draw-*.npz"))
+    if LAST_SEASON > FITTED_THROUGH:
+        paths += sorted(fits.OUT.glob("new-values-draw-*.npz"))
+    for path in paths:
         with np.load(path) as f:
             seen, at, _ = np.intersect1d(f["rows"], rows, return_indices=True)
             for r, numbers in zip(seen, f["numbers"][at, :3], strict=True):
@@ -215,6 +223,8 @@ def main() -> None:
     late = (
         pl.col("quarter").eq(4) & (pl.col("half_seconds_left") <= 300) & (pl.col("lead").abs() <= 8)
     )
+    if LAST_SEASON > FITTED_THROUGH:
+        return print({name: some.height for name, some in lists.items()})  # the study stands
     checks = {
         "left_out": left_out,
         "listed": {name: some.height for name, some in lists.items()},

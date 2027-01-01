@@ -8,7 +8,7 @@ import pytest
 
 from nfl.coaches import scoring
 from nfl.coaches.report import EVAL, next_score_wins
-from nfl.coaches.states import folds, one_person
+from nfl.coaches.states import FITTED_THROUGH, LAST_SEASON, folds, one_person
 from nfl.fourth.punt import nearest
 from nfl.wp.engine import MODEL
 
@@ -166,15 +166,23 @@ def test_calls_that_dont_count_dont_move_the_average():
 BOARD = json.loads((MODEL.parent / "gamecall/coaches/all.json").read_text())
 
 
+def studied(name: str) -> int:
+    """Graded decisions in the seasons docs/evals covers, without the one being played."""
+    rows = json.loads((MODEL.parent / f"gamecall/coaches/{name}.json").read_text())
+    rows = rows if isinstance(rows, list) else rows["league"]
+    return sum(s["n"] for s in rows if s["season"] <= FITTED_THROUGH)
+
+
 def test_the_committed_grades_leave_the_sealed_season_out():
-    assert BOARD["through"] == 2025
-    assert max(c["years"][1] for c in BOARD["careers"]) == 2025
-    assert [s["season"] for s in BOARD["league"]] == list(range(1999, 2026))
+    assert BOARD["through"] == LAST_SEASON
+    assert max(c["years"][1] for c in BOARD["careers"]) == LAST_SEASON
+    assert [s["season"] for s in BOARD["league"]] == list(range(1999, LAST_SEASON + 1))
 
 
 def test_the_committed_grades_hold_together():
     careers, checks = BOARD["careers"], json.loads(EVAL.read_text())
-    assert sum(c["n"] for c in careers) == BOARD["decisions"] == checks["decisions"]
+    assert sum(c["n"] for c in careers) == BOARD["decisions"]
+    assert studied("all-seasons") == checks["decisions"]
     assert BOARD["ranks"] == checks["repeats"]["over/all"]["next_season"]["passes"]
     for c in careers + BOARD["teams"]:
         assert c["low"] <= c["score"] <= c["high"]
@@ -189,8 +197,8 @@ def test_calls_with_no_verdict_arent_graded():
     """Dan, 2026-12-30: leave them out. The labels are the app's, so a call that gets one counts."""
     labels = json.loads(EVAL.read_text())["labels"]
     assert labels["none"] > 0
-    assert BOARD["decisions"] == labels["clear"] + labels["close"]
-    assert sum(s["n"] for s in BOARD["league"]) == sum(labels.values())
+    assert studied("all-seasons") == labels["clear"] + labels["close"]
+    assert studied("all") == sum(labels.values())
 
 
 def test_overtime_calls_count_only_once_the_next_score_wins():
