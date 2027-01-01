@@ -404,10 +404,10 @@ The PRD's warm-up shows the engine's real stages, each with a progress bar fed b
 | ------------ | ------------------------------------------- | ---------- |
 | Lacing up    | Load both profiles                          | none       |
 | Stretching   | Win probability                             | 10,000     |
-| Shootaround  | The "why" (baseline, 13 groups, all evened) | 15 × 2,000 |
+| Shootaround  | The "why" (baseline, 16 groups, all evened) | 18 × 5,000 |
 | Film study   | Data range                                  | 20 × 1,000 |
 
-About 60,000 games in all, within the PRD's 8-second budget on a mid-range phone. If it runs long on slow phones, the "why" and the range drop to fewer games before the win probability does, and the eval reports the noise that costs. "Run it back" reuses every result, so it starts at once. The featured matchups on the start screen are computed at build time.
+About 120,000 games in all, within the PRD's 8-second budget on a mid-range phone. If it runs long on slow phones, the "why" and the range drop to fewer games before the win probability does, and the eval reports the noise that costs. "Run it back" reuses every result, so it starts at once. The featured matchups on the start screen are computed at build time.
 
 ## 8. The "why": factor ablation
 
@@ -435,9 +435,9 @@ Shot mix is style, not ability, so it's never evened out and never credited. Who
 
 **Method:**
 
-1. Run the baseline: 2,000 games with the real profiles, half with each player starting, giving _p_₀.
-2. For each group, run the same 2,000 games with that group evened out, giving _p_g. The effect is _p_₀ − _p_g: the points of win probability that factor is worth to the first player. Positive favors the first player, negative the second.
-3. **Common random numbers.** Each roll draws from a stream keyed by (game seed, possession, attempt within the possession, roll type). So evening out one factor changes only the rolls that factor touches, and the effects come out precise from 2,000 games instead of needing far more.
+1. Run the baseline: 5,000 games with the real profiles, half with each player starting, giving _p_₀.
+2. For each group, run the same 5,000 games with that group evened out, giving _p_g. The effect is _p_₀ − _p_g: the points of win probability that factor is worth to the first player. Positive favors the first player, negative the second.
+3. **Common random numbers.** Each roll draws from a stream keyed by (game seed, possession, attempt within the possession, roll type). So evening out one factor changes only the rolls that factor touches, and the effects need far fewer games. Over 12 seeds, an effect's standard deviation was about 0.9 points at 2,000 games and 0.5 at 5,000, so the app plays 5,000.
 4. **Run everything evened at once** too (styles kept), giving _p_all. The leftover, (_p_₀ − _p_all) − the sum of the effects, is what the factors do together. Effects overlap: size helps blocks, and blocks help rebounds.
 
 **On screen:** the top three effects by size ("Quickness: Jordan +9"). If all three favor one player, the other player's two biggest (a point or more) follow, so a close matchup never shows one side only. When the leftover isn't zero, a note says how much the edges overlap or compound. If everything evened still leaves a player 3 points or more from even, a line says so and names the cause: shot choice and the eras their stats come from. The reason line names the favorite's biggest edge, or in a coin flip, the biggest edge on each side.

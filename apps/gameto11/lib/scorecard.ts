@@ -47,7 +47,7 @@ export function topFactors(why: Why): Factor[] {
 
 /**
  * What's left when every skill, body and signature-move gap is evened out: the shots each player
- * takes and the era his numbers come from. Under three points it could be noise (2,000 games).
+ * takes and the era his numbers come from. Under three points it could be noise (5,000 games).
  */
 export function styleLine(names: { a: string; b: string }, why: Why): string | null {
   if (Math.abs(why.pAll - 0.5) < 0.03) return null;
@@ -132,5 +132,6 @@ export function firstBallLine(wp: WinProbability): string {
   const p = wp.firstBall * 100;
   // Below a point, or under zero, is the noise of 10,000 games.
   if (p < 1) return "Having the ball first is worth less than a point here.";
-  return `Having the ball first is worth ${points(p)} points of win probability here.`;
+  const n = points(p);
+  return `Having the ball first is worth ${n} ${n === "1" ? "point" : "points"} of win probability here.`;
 }
