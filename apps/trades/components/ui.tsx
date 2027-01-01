@@ -1,10 +1,11 @@
+import { money } from "@/lib/format";
 import type { CapPosition } from "@dwl/cba-rules";
 import { capStatus } from "@/lib/cap-status";
 
 /** Shared pieces of the front office system. Server-safe (no hooks). */
 
-export const m1 = (n: number) => `$${(n / 1_000_000).toFixed(1)}M`;
-export const m0 = (n: number) => `$${Math.round(n / 1_000_000)}M`;
+export const m1 = (n: number) => money(n);
+export const m0 = (n: number) => money(n, 0);
 export const signed = (n: number) => `${n >= 0 ? "+" : "−"}${m1(Math.abs(n))}`;
 export const one = (n: number | undefined) => (n === undefined ? "–" : n.toFixed(1));
 

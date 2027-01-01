@@ -1,3 +1,5 @@
+import { money } from "@/lib/format";
+
 /**
  * What each slot is worth: one bar per pick, 1-60, height = four-season surplus. A dashed line
  * splits the rounds. Server-safe SVG; every bar has its numbers in a title for hover, and a few
@@ -11,8 +13,7 @@ const RIGHT = 8;
 const TOP = 18;
 const AXIS = 172;
 
-const fmt = (n: number) =>
-  n === 0 ? "$0" : `$${(n / 1e6).toFixed(n >= 10e6 || n <= -10e6 ? 0 : 1)}M`;
+const fmt = (n: number) => (n === 0 ? "$0" : money(n, Math.abs(n) >= 10e6 ? 0 : 1));
 
 export function ValueCurve({
   values,
