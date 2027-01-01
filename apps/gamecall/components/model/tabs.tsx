@@ -1,7 +1,7 @@
 import { InkTabs } from "../page";
 
 const TABS = [
-  ["/model", "How good it is"],
+  ["/model", "Accuracy"],
   ["/dataset", "Open dataset"],
 ] as const;
 
