@@ -41,6 +41,7 @@ import {
   type DealTerms,
   type PicksData,
 } from "@/lib/deal-picks";
+import { dealWorth } from "@/lib/deal-worth";
 import type { PlayerCard } from "@/lib/league";
 import type { PickAsset } from "@/lib/pick-terms";
 
@@ -335,8 +336,8 @@ export function TradeBuilder({
 
   const worthIn = inc.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
   const worthOut = out.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
-  const gsIn = inc.reduce((a, c) => a + (c.gs ?? 0), 0);
-  const gsOut = out.reduce((a, c) => a + (c.gs ?? 0), 0);
+  const gsIn = inc.reduce((a, c) => a + (c.gs ?? c.rookie?.gs ?? 0), 0);
+  const gsOut = out.reduce((a, c) => a + (c.gs ?? c.rookie?.gs ?? 0), 0);
   const after = meT.payroll - sum(out) + sum(inc);
   const myVerdict = verdicts.find((v) => v.team === me);
   const realCost = seasons
@@ -361,7 +362,7 @@ export function TradeBuilder({
     ...stepien.filter((s) => s.status === "not_legal").map((s) => `${s.team}: ${s.explanation}`),
   ];
   // Surplus over the years each piece covers: contracts for players, four seasons for picks.
-  const surplusOf = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (c.surplus ?? 0), 0);
+  const surplusOf = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (dealWorth(c) ?? 0), 0);
   const pickSum = (ds: DealPick[]) => ds.reduce((a, d) => a + d.value, 0);
   const net = surplusOf(inc) + pickSum(inPicks) - surplusOf(out) - pickSum(outPicks);
 
@@ -443,8 +444,8 @@ export function TradeBuilder({
           {outPicks.length + inPicks.length > 0 && (
             <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
               Picks carry no salary, so they don&apos;t change the salary match. Pick values are{" "}
-              <Tip term="pickValue">four seasons of surplus</Tip>, weighted by the chance each
-              conveys.
+              <Tip term="pickValue">four seasons of worth minus pay</Tip>, weighted by the chance
+              each conveys.
             </p>
           )}
         </section>
@@ -643,8 +644,8 @@ export function TradeBuilder({
                     </dd>
                     <dt className="label col-span-3 pt-2">Over the years</dt>
                     <dt className="text-muted-foreground">
-                      <Tip tip="Worth minus pay over the seasons each player is under contract.">
-                        Contract surplus
+                      <Tip tip="Worth minus pay over the seasons each player is under contract. Rookies with no projection count at what their draft slot usually returns.">
+                        Contract value
                       </Tip>
                     </dt>
                     <dd className="text-right tabular-nums">{signed(surplusOf(out))}</dd>
@@ -1109,7 +1110,7 @@ function Pieces({
           : ps.col === "gs"
             ? (c.gs ?? -99)
             : ps.col === "surplus"
-              ? (c.surplus ?? -1e12)
+              ? (dealWorth(c) ?? -1e12)
               : Number(c.thru?.slice(0, 4) ?? 0);
       return (v(a) - v(b)) * (ps.desc ? -1 : 1);
     });
@@ -1182,11 +1183,11 @@ function Pieces({
                   tip="Projected Game Score per game"
                 />
                 <SortTh
-                  label="Surplus"
+                  label="Value"
                   active={ps.col === "surplus"}
                   desc={ps.desc}
                   onClick={() => flipP("surplus")}
-                  tip="Worth minus pay over the rest of the contract"
+                  tip="Contract value: worth minus pay over the rest of the deal. * marks a rookie, at what his draft slot usually returns."
                 />
                 <SortTh
                   label="Thru"
@@ -1201,6 +1202,8 @@ function Pieces({
             <tbody>
               {players.map((c) => {
                 const on = picked.includes(c.key);
+                const worth = dealWorth(c);
+                const rookie = c.gs === undefined && c.rookie !== undefined;
                 return (
                   <tr
                     key={c.key}
@@ -1232,11 +1235,13 @@ function Pieces({
                       </span>
                     </td>
                     <td className="num">{m1(c.salary)}</td>
-                    <td className="num">{c.gs !== undefined ? one(c.gs) : "–"}</td>
+                    <td className="num">
+                      {rookie ? `${one(c.rookie!.gs)}*` : c.gs !== undefined ? one(c.gs) : "–"}
+                    </td>
                     <td
-                      className={`num ${c.surplus === undefined ? "text-subtle" : c.surplus < 0 ? "text-low" : "text-accent"}`}
+                      className={`num ${worth === undefined ? "text-subtle" : worth < 0 ? "text-low" : "text-accent"}`}
                     >
-                      {c.surplus !== undefined ? signed(c.surplus) : "–"}
+                      {worth !== undefined ? `${signed(worth)}${rookie ? "*" : ""}` : "–"}
                     </td>
                     <td className="num text-muted-foreground sm:max-2xl:hidden">{c.thru ?? "–"}</td>
                   </tr>
@@ -1274,7 +1279,7 @@ function Pieces({
                   active={ks.col === "value"}
                   desc={ks.desc}
                   onClick={() => flipK("value")}
-                  tip="Four seasons of surplus, weighted by the chance it conveys"
+                  tip="Worth minus pay over his first four seasons, weighted by the chance they get the pick"
                 />
               </tr>
             </thead>

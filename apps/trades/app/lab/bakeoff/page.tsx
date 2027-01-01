@@ -31,21 +31,29 @@ const OPEN = BAKEOFF.filter((t) => t.verdict === "replace");
 export default function BakeoffPage() {
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
-      <div className="flex flex-col gap-1">
-        <Link href="/lab" className="text-footer text-muted-foreground underline">
+      <section className="panel flex flex-col gap-2 p-3 md:p-4">
+        <Link href="/lab" className="w-fit text-footer text-muted-foreground underline">
           ← Model lab
         </Link>
-        <h1 className="text-title font-semibold tracking-tight text-ink">Model bake-off</h1>
-        <p className="max-w-prose text-blurb text-muted-foreground">
-          Every model the hub uses, raced against regression, GLM, random forest and XGBoost on the
-          same forecasts. Each season is predicted only by fits that never saw it, and every gap
-          comes with a 95% range so luck can&apos;t pass for skill. The first run found the player
-          projection, the draft slot curve and the multi-season record forecast losing; each was
-          replaced with the winner and raced again, its old version kept as a row below.
+        <h1 className="text-title font-semibold text-balance text-ink">
+          {OPEN.length
+            ? `A standard model beats ours in ${OPEN.length} of ${BAKEOFF.length} races.`
+            : `We raced our models against the standard ones. None of them clearly beat ours.`}
+        </h1>
+        <p className="max-w-[70ch] text-lead text-body">
+          There are {BAKEOFF.length} races, one for each thing we forecast. The challengers are
+          regression, random forest and XGBoost, which are what most analysts would reach for.
+          Everyone is graded on seasons they never saw, and &ldquo;too close&rdquo; means the gap
+          could be luck.
+        </p>
+        <p className="max-w-[70ch] text-footer text-muted-foreground">
+          It didn&apos;t start out this way. In the first run, three of ours lost: the player
+          projection, the value of a draft slot and the forecast for later seasons. We swapped in
+          the winners and ran it again. The old versions are still in the tables below.
           {OPEN.length > 0 &&
             ` Still open: ${OPEN.map((t) => `“${shortTitle(t)}”`).join(" and ")}. A challenger now wins there on the longer history, and replacing the app's model is the next change.`}
         </p>
-      </div>
+      </section>
 
       <div className="panel grid grid-cols-2 gap-3 p-2.5 md:grid-cols-3">
         {BAKEOFF.map((t) => (

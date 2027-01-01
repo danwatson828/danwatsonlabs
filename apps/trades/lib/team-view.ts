@@ -11,6 +11,7 @@ import {
   TEAMS,
   type PlayerCard,
 } from "@/lib/league";
+import { dealWorth } from "@/lib/deal-worth";
 import { LEAGUE_YEARS } from "@/lib/player-value";
 import { DATA_TODAY } from "@/lib/today";
 
@@ -50,6 +51,15 @@ const MOVE_LABEL: Record<PathMove["kind"], (name: string) => string> = {
   dump: (n) => `Trade ${n} for nothing back`,
 };
 
+/**
+ * What giving him away costs: his play this season at today's prices, or what the whole deal is
+ * worth beyond his pay when that's more. With no projection yet, a rookie counts at what his
+ * draft slot usually returns, and anyone else at his pay.
+ */
+function givenUp(c: PlayerCard): number {
+  return Math.max(c.worth?.[0] ?? c.salary, dealWorth(c) ?? 0);
+}
+
 export function teamView(code: string) {
   const summary = TEAMS.find((t) => t.code === code);
   if (!summary) return undefined;
@@ -71,8 +81,7 @@ export function teamView(code: string) {
     }, 0),
   );
 
-  // Value lost by a move: the market value of the play that leaves with him this season.
-  const valueLost = Object.fromEntries(cards.map((c) => [c.key, c.worth?.[0] ?? 0]));
+  const valueLost = Object.fromEntries(cards.map((c) => [c.key, givenUp(c)]));
   const view = (m: PathMove): PathView => {
     const card = byKey.get(m.player)!;
     return {

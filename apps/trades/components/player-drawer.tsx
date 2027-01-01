@@ -137,7 +137,9 @@ function Drawer({
         </div>
       ) : (
         <p className="border-b px-3 py-2.5 text-footer text-muted-foreground">
-          No projection: no NBA minutes in the last three seasons.
+          No projection yet: no NBA minutes in the last three seasons.
+          {p.rookie &&
+            ` Until then we count him as a typical No. ${p.rookie.pick} pick: a ${one(p.rookie.gs)} Game Score, worth about ${m1(p.rookie.value)} more than his rookie pay over four seasons.`}
         </p>
       )}
 

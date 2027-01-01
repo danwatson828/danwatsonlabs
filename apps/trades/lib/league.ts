@@ -5,6 +5,7 @@ import { nameKey, sameName } from "@dwl/player-model";
 import { tradeWindow } from "@dwl/player-model/window";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
+import { dealWorth } from "@/lib/deal-worth";
 import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
 import { yearsOf } from "@/lib/experience";
@@ -17,6 +18,7 @@ import {
 } from "@/lib/players";
 import { profileOf, PROFILES_SOURCE } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
+import { valueAt } from "@/lib/slot-value";
 import { TEAM_ROWS } from "@/lib/teams";
 
 /**
@@ -66,7 +68,7 @@ export interface PlayerCard {
    * A player with no NBA seasons to project from: his draft slot and what rookies taken there
    * averaged, the forecast's stand-in for a projection. `from` says how the slot is known.
    */
-  rookie?: { year: number; pick: number; gs: number; from: "draft" | "contract" };
+  rookie?: { year: number; pick: number; gs: number; value: number; from: "draft" | "contract" };
   /** Years in the league this season, and regular-season minutes so far (roster experience). */
   exp?: number;
   min?: number;
@@ -178,7 +180,9 @@ function rookiePrior(name: string, cells: PlayerCard["years"]): PlayerCard["rook
     !known && first && rookieDeal ? rookieScalePick(first.salary, 1, LEAGUE_YEARS[0]!) : undefined;
   const slot = known ?? (signed && { year: TARGET_SEASON, pick: signed.pick });
   const gs = slot ? rookieGameScore(slot.pick, TARGET_SEASON) : undefined;
-  return slot && gs !== undefined ? { ...slot, gs, from: known ? "draft" : "contract" } : undefined;
+  return slot && gs !== undefined
+    ? { ...slot, gs, value: valueAt(slot.pick), from: known ? "draft" : "contract" }
+    : undefined;
 }
 
 /** What the forecast counts a player for: his projection, or a rookie's slot average. */
@@ -258,7 +262,7 @@ export const TEAMS: TeamSummary[] = NBA_TEAMS.map((t) => {
     netRank: rating?.netRank,
     wins: rating?.lastSeason.wins,
     losses: rating?.lastSeason.losses,
-    surplus: cards.reduce((a, c) => a + (c.surplus ?? 0), 0),
+    surplus: cards.reduce((a, c) => a + (dealWorth(c) ?? 0), 0),
   };
 });
 

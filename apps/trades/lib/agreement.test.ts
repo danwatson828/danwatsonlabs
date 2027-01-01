@@ -1,5 +1,7 @@
 import { capPosition, LEAGUE_2026_27 as L } from "@dwl/cba-rules";
 import { describe, expect, it } from "vitest";
+import { dealWorth } from "./deal-worth";
+import { valueAt } from "./draft";
 import { GLOSSARY } from "./glossary";
 import { booksOf, LEAGUE_PLAYERS, TEAMS } from "./league";
 import { historyOf } from "./players";
@@ -47,6 +49,24 @@ describe("one salary per player everywhere", () => {
   });
 });
 
+describe("rookies with no projection yet", () => {
+  const rookies = TEAMS.flatMap((t) => booksOf(t.code)).filter((p) => p.rookie && !p.dead);
+  it("count at what their draft slot returns, in a deal and in the team's total", () => {
+    expect(rookies.length).toBeGreaterThan(20);
+    for (const p of rookies) {
+      expect(p.surplus, p.name).toBeUndefined();
+      expect(dealWorth(p), p.name).toBe(valueAt(p.rookie!.pick));
+    }
+    for (const t of TEAMS) {
+      const live = booksOf(t.code).filter((c) => !c.dead);
+      expect(t.surplus, t.code).toBeCloseTo(
+        live.reduce((a, c) => a + (dealWorth(c) ?? 0), 0),
+        0,
+      );
+    }
+  });
+});
+
 describe("one age per player everywhere", () => {
   it("is his age on the day of the stats, not the age the projection uses", () => {
     const day = Date.parse(PROFILES_SOURCE.asOf);
@@ -75,6 +95,15 @@ describe("cap moves on a team page", () => {
     for (const { code } of TEAMS)
       for (const l of teamView(code)!.lines)
         for (const m of [...l.moves, ...l.plan]) expect(["waive", "dump"]).toContain(m.kind);
+  });
+
+  it("never treat a rookie as free to give away, or ignore the good years left on a deal", () => {
+    for (const { code } of TEAMS)
+      for (const l of teamView(code)!.lines)
+        for (const m of [...l.moves, ...l.plan]) {
+          if (m.card.rookie) expect(m.valueLost, m.label).toBeGreaterThan(0);
+          expect(m.valueLost, m.label).toBeGreaterThanOrEqual(Math.max(0, m.card.surplus ?? 0));
+        }
   });
 });
 
