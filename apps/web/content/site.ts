@@ -1,7 +1,7 @@
 import type { FooterLink } from "@dwl/ui/components/footer";
 import type { NavItem } from "@dwl/ui/components/site-nav";
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://danwatsonlabs.com";
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.danwatsonlabs.com";
 
 export const site = {
   name: "Dan Watson",
