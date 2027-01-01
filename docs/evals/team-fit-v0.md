@@ -95,6 +95,24 @@ If a team's players are beating their projections, is the team better than its r
 
 If depth didn't matter, the second number would be 0. If it counts in full, the two would match. The ratio is 1.08 (0.89 to 1.25), so **depth counts in full, as far as these games can tell.** Counting the replacement also fits better than ignoring him in 9 of 10 seasons. `apps/trades/lib/depth.test.ts` reruns the main result.
 
+## Do midseason trades deliver?
+
+Partly. I took every player who changed teams between December 10 and the end of February since 2004-05 and played at least five games for both. That changed 434 team rosters over 19 seasons (the short 2011-12, 2019-20 and 2020-21 seasons are left out). For each team I worked out the change in its top eight the way the trade lab does, then compared its margin after the moves with its margin before, holding last season's margin fixed. Teams that made no move are in as a comparison, 569 team-seasons in all.
+
+| Points a game for each point of Game Score added   | Estimate | 95% range (by season) |
+| -------------------------------------------------- | -------- | --------------------- |
+| Full season, used everywhere else                  | 0.27     | –                     |
+| Rest of the season after a midseason move          | 0.16     | 0.08 to 0.24          |
+| The same, counting only players who'd been playing | 0.14     | 0.03 to 0.25          |
+
+So teams got about 60% of what the players' numbers promised. The likely reasons are time to fit in, smaller roles on a new team, injuries, and sellers resting players. This test can't tell them apart. The share also isn't steady: the slope is 0.08 before 2014-15 and 0.21 since.
+
+The trade lab now counts 60% for the rest of the season, and widens its range for how unsure that share is (±15 points). Leaving one season out at a time, the fitted slope cut the typical miss on a team's margin from 3.97 to 3.93 points and did better in 13 of 19 seasons. The full 0.27 wasn't clearly better than ignoring the trade. The gain is small because most of what a team does after a trade isn't the trade.
+
+"Wins added over 82 games" still uses the full value. It describes a whole season on a team, and that's what the 0.27 was fitted on.
+
+The query is `pipelines/nba/trade_check.sql`, its output is `data/nba/trade_check.json`, and `apps/trades/lib/trade-share.test.ts` refits the slope.
+
 ## Does balance forecast results?
 
 Walk-forward test on 2012 to 2025 (420 team-seasons): fit on earlier seasons, forecast the next one's net rating, compare the average miss. Each roster is described only by what its players did in earlier seasons. Ranges are 95%, resampling seasons.

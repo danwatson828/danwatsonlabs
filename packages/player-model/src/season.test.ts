@@ -380,6 +380,16 @@ describe("rotationShift", () => {
     expect(s.changed).toBe(0);
   });
 
+  it("widens with an unsure slope, more for a bigger change", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = [...before, { key: "new", gs: 18 }];
+    const sure = rotationShift(before, after, opts);
+    const unsure = rotationShift(before, after, { ...opts, perGsSd: 0.1 });
+    expect(unsure.mean).toBe(sure.mean);
+    // 8 more points of Game Score, each worth 0.25 ± 0.1.
+    expect(unsure.sd).toBeCloseTo(Math.hypot(sure.sd, 0.8), 10);
+  });
+
   it("counts the gain over the player pushed out of the top group", () => {
     const before = roster([20, 15, 10, 4]);
     const after = [...before, { key: "new", gs: 18 }];

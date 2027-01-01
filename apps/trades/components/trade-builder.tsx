@@ -84,6 +84,9 @@ export interface SeasonInputs {
   absenceCost: number;
   model: SeasonModel;
   perGs: number;
+  /** The same for a trade's effect on the rest of this season, and its standard error. */
+  tradePerGs: number;
+  tradePerGsSd: number;
   playerSd: number;
   /** Wins per 82 games for each point of scoring margin. */
   winsPerPoint: number;
@@ -252,7 +255,11 @@ export function TradeBuilder({
       });
     const outKeys = new Set(out.map((c) => c.key));
     const incKeys = new Set(inc.map((c) => c.key));
-    const opts = { perGs: season.perGs, playerSd: season.playerSd };
+    const opts = {
+      perGs: season.tradePerGs,
+      perGsSd: season.tradePerGsSd,
+      playerSd: season.playerSd,
+    };
     const ages = (cs: PlayerCard[]) =>
       cs.map((c) => ({ years: c.exp ?? drafts.carryover[0]!.meanExperience, minutes: c.min ?? 0 }));
     const now = (code: string) =>
@@ -1395,7 +1402,9 @@ function Pieces({
                         >
                           {c.name}
                         </button>
-                        <span className="text-muted-foreground lg:max-2xl:hidden">{c.pos}</span>
+                        <span className="whitespace-nowrap text-muted-foreground lg:max-2xl:hidden">
+                          {c.pos}
+                        </span>
                       </span>
                     </td>
                     <td className="num">{m1(c.salary)}</td>

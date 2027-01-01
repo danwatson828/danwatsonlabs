@@ -10,6 +10,7 @@ import { DaysTo } from "@/components/countdown";
 import { RangeBar, SeedOdds, WinsDistribution } from "@/components/forecast";
 import { Th, Tip } from "@/components/tip";
 import { WhatIf } from "@/components/what-if";
+import { MIDSEASON_SHARE } from "@dwl/player-model/fit";
 import { PlayerName } from "@/components/player-name";
 import { TeamRail, Workspace } from "@/components/team-rail";
 import { m1, one, Panel, signed, Stat } from "@/components/ui";
@@ -327,7 +328,9 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   The best legal deal for each player on a team with under{" "}
                   {Math.round(SELLER_TOP6 * 100)}% top-6 odds, sending one or two players. Contract
                   values are within {m1(SEASON_INPUTS.topPick)}, what a No. 1 pick is worth. Some
-                  deals need a team to open a roster spot first.
+                  deals need a team to open a roster spot first. Net wins are for a full season:
+                  after midseason trades, teams have got about {Math.round(100 * MIDSEASON_SHARE)}%
+                  of it that year.
                 </p>
               </Panel>
             ),

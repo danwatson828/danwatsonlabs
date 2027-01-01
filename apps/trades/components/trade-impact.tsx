@@ -34,10 +34,13 @@ export function TradeImpact({
   sides,
   runs,
   perGs,
+  full,
 }: {
   sides: SideImpact[];
   runs: number;
   perGs: number;
+  /** The same over a full season. */
+  full: number;
 }) {
   const me = sides[0]!;
   const dw = me.after.mean - me.before.mean;
@@ -155,7 +158,10 @@ export function TradeImpact({
       <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
         We play the rest of the season {runs.toLocaleString()} times with the deal and{" "}
         {runs.toLocaleString()} without it, with the same luck in both, so the gap is the deal. Each
-        extra point of Game Score in the best eight is worth {perGs.toFixed(2)} points a game.
+        extra point of Game Score in the best eight is worth {perGs.toFixed(2)} points a game
+        {perGs < full
+          ? ` for the rest of this season, ${Math.round((100 * perGs) / full)}% of its full-season value: that's what teams have got from past midseason moves.`
+          : "."}{" "}
         Injured players miss games for whichever team they&apos;re on. Roster fit isn&apos;t counted
         here; it&apos;s in the tables below.{" "}
         <Link href="/lab#forecast" className="underline">

@@ -235,7 +235,12 @@ export function DealSim({
       {o && (
         <div className={busy ? "opacity-50 transition-opacity" : "transition-opacity"}>
           <div className="flex flex-col gap-3">
-            <TradeImpact sides={o.sides} runs={o.runs} perGs={season.perGs} />
+            <TradeImpact
+              sides={o.sides}
+              runs={o.runs}
+              perGs={season.tradePerGs}
+              full={season.perGs}
+            />
             {children}
             {picks && (
               <PicksAfter

@@ -1,5 +1,6 @@
 import "server-only";
 import { addDays, LEAGUE_2026_27 } from "@dwl/cba-rules";
+import { MIDSEASON_SHARE, MIDSEASON_SHARE_SE } from "@dwl/player-model/fit";
 import type { DraftInputs } from "@/components/deal-sim";
 import type { SeasonInputs } from "@/components/trade-builder";
 import { CARRYOVER, EXPERIENCE_NOW } from "@/lib/experience";
@@ -33,6 +34,9 @@ export const SEASON_INPUTS: SeasonInputs = {
   absenceCost: ABSENCE_COST.perGs,
   model: MODEL,
   perGs: PER_GS,
+  // Once games are played, a trade has delivered only part of its value that season.
+  tradePerGs: PER_GS * (KNOWN.played.length ? MIDSEASON_SHARE : 1),
+  tradePerGsSd: PER_GS * (KNOWN.played.length ? MIDSEASON_SHARE_SE : 0),
   playerSd: PLAYER_SD,
   winsPerPoint: WIN_FIT.b,
   topPick: valueAt(1),

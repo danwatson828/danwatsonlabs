@@ -141,3 +141,11 @@ export function teamSkills(roster: readonly FitPlayer[], size = 8): Skills | und
 /** 1 = best. `others` leaves the team itself out. */
 export const rankAmong = (value: number, others: readonly number[]) =>
   others.filter((o) => o > value).length + 1;
+
+/**
+ * How much of a roster change's value on paper shows up in the rest of that season, and its
+ * standard error. From 434 midseason roster changes, 2004-05 to 2025-26
+ * (docs/evals/team-fit-v0.md, "Do midseason trades deliver?").
+ */
+export const MIDSEASON_SHARE = 0.6;
+export const MIDSEASON_SHARE_SE = 0.15;

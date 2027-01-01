@@ -585,12 +585,12 @@ export interface RotationPlayer {
  * change in its top-`size` projected Game Score, times `perGs` rating points per point of Game
  * Score (the fitted slope). Players in both top groups cancel out; each player who enters or
  * leaves the group brings a miss (his own `sd`, or `playerSd`), so the shift is only as sure as
- * those projections. `pBetter` is the chance the shift is above zero.
+ * those projections, and on the slope itself when `perGsSd` is given. `pBetter` is the chance the shift is above zero.
  */
 export function rotationShift(
   before: readonly RotationPlayer[],
   after: readonly RotationPlayer[],
-  opts: { perGs: number; playerSd: number; size?: number },
+  opts: { perGs: number; perGsSd?: number; playerSd: number; size?: number },
 ): Strength & { gsBefore: number; gsAfter: number; changed: number; pBetter: number } {
   const size = opts.size ?? 8;
   const top = (ps: readonly RotationPlayer[]) => [...ps].sort((a, b) => b.gs - a.gs).slice(0, size);
@@ -604,7 +604,9 @@ export function rotationShift(
   const gsBefore = total(b);
   const gsAfter = total(a);
   const mean = opts.perGs * (gsAfter - gsBefore);
-  const sd = opts.perGs * Math.sqrt(moved.reduce((v, p) => v + (p.sd ?? opts.playerSd) ** 2, 0));
+  const players =
+    opts.perGs * Math.sqrt(moved.reduce((v, p) => v + (p.sd ?? opts.playerSd) ** 2, 0));
+  const sd = Math.hypot(players, (opts.perGsSd ?? 0) * (gsAfter - gsBefore));
   const pBetter = sd > 0 ? normalCdf(mean / sd) : mean > 0 ? 1 : mean < 0 ? 0 : 0.5;
   return { mean, sd, gsBefore, gsAfter, changed, pBetter };
 }

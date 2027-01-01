@@ -24,7 +24,7 @@ Four sources, each pinned to an exact version:
 <Figure
   src="/projects/trades/data-flow.svg"
   height={678}
-  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (218 tests) and a TypeScript model package (217 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
+  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (218 tests) and a TypeScript model package (218 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
 />
 
 The app has no database. A Python pipeline turns each source into a JSON file with an as-of date, and the site builds from those files. Every source file is pinned by its hash, so if the upstream file changes, the run stops instead of quietly loading something new. It also won't write anything unless there are 30 teams, each payroll lands between $100M and $280M, and no player is on two teams.
@@ -135,6 +135,8 @@ Every number in it is fitted on seasons before the one being forecast. A few mor
 ### Trades, and when to make them
 
 The trade lab plays the rest of the season 2,000 times with the deal and 2,000 times without it, on the same random numbers. Same dice both ways, so the difference is the deal's and not luck's.
+
+I also checked whether trades deliver. Across 434 midseason roster changes since 2004-05, teams got about 60% of what the new players' numbers promised for the rest of that season (somewhere between 30% and 90%). So that's what the trade lab counts.
 
 Timing matters too. A deal made later helps fewer games. On December 8, a trade worth one point a game for a bubble team was worth about 1.6 wins right away and 0.7 to 0.8 at the deadline. Waiting buys certainty and costs games, and the hub puts a number on both.
 
