@@ -40,7 +40,7 @@ Error is log loss, and lower is better: 0.388 now, 0.391 before.
 
 ## Where not to trust it
 
-- **Most of the last 2:15 of close games**, and overtime until the next score wins. The page gives no label there and carries a warning in the last 2:15. The exception is a fourth down with 1:30 or less left for a team that's tied, ahead or down 1 to 3.
+- **Most of the last 2:15 of close games**, and overtime. The page gives no label there and carries a warning in the last 2:15. The exception is a fourth down with 1:30 or less left for a team that's tied, ahead or down 1 to 3.
 - **The biggest decision swings mostly come from exactly those spots.** In 2008, Cincinnati's 35.1 points over Philadelphia came mainly from two late punts. So the page leads with clear calls, and the list of games is sorted by them.
 - **Run and pass numbers** say what each has led to in similar spots. They aren't advice.
 

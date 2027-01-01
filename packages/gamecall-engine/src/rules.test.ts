@@ -125,10 +125,10 @@ describe("impossible situations", () => {
       margins.gap.touchdown_needed,
     );
   });
-  it("warns in overtime until the next score wins, except on tries the rules settle", () => {
+  it("warns in overtime, except on tries the rules settle", () => {
     const warned = (c: Partial<Situation>) =>
       warningFor(toFourth({ ...setQuarter(DEFAULT, 5), ...c }, league)) !== null;
-    expect([warned({}), warned({ firstDrive: false })]).toEqual([true, false]);
+    expect([warned({}), warned({ firstDrive: false })]).toEqual([true, true]);
     const tryAt = (home: number) => warned({ moment: "try", score: { home, away: 28 } });
     expect([34, 27, 28, 26].map(tryAt)).toEqual([true, true, false, false]);
   });

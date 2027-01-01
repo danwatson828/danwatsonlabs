@@ -168,9 +168,12 @@ def value(name: str, d: pl.DataFrame, only: np.ndarray | None = None) -> str:
     return name
 
 
-def value_all(d: pl.DataFrame, draws: int, only_late: bool = False) -> None:
+def extra(d: pl.DataFrame) -> np.ndarray:
+    return (d["quarter"] > 4).to_numpy()
+
+
+def value_all(d: pl.DataFrame, draws: int, only: np.ndarray | None = None) -> None:
     fits._load()
-    only = late(d) if only_late else None
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for name in pool.map(lambda n: value(n, d, only), fits.names(draws)):
             print("valued", name, flush=True)

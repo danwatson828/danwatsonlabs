@@ -40,7 +40,7 @@ COLUMNS = [
 ]  # fmt: skip
 
 
-# Overtime calls can be clear once the next score wins, but the lists have always left overtime out.
+# Overtime calls are never clear, so the lists leave overtime out.
 EXTRA = pl.col("quarter") > 4
 
 

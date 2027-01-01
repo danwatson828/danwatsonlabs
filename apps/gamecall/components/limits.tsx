@@ -24,8 +24,8 @@ const LIMITS: [string, string][] = [
     "Teams made 11 of 20 in 2024 and 2025. The model expected about 6.",
   ],
   [
-    "Early overtime is shaky.",
-    "Today's rules are two seasons old. Until the next score wins, the ranges missed too often in simulated games, so those answers carry a warning and no clear or close label.",
+    "Overtime is shaky.",
+    "Today's rules are two seasons old, and the ranges missed too often in simulated games. So those answers carry a warning and no clear or close label.",
   ],
   [
     "Close games in the last 2:15 are its weakest spot.",

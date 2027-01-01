@@ -48,7 +48,7 @@ export interface Summary {
  * Goes up by one when the code would answer the same situation differently: a rule, a margin or a
  * label. Shared links carry it (docs/adr/020). answers.test.ts fails when it should have changed.
  */
-export const ANSWERS = 5;
+export const ANSWERS = 6;
 
 /** Half a point of win probability: a smaller edge isn't worth calling one. */
 export const FLOOR = 0.005;
@@ -103,8 +103,8 @@ export function marginFor(
   s: Pick<Fourth, "moment" | "quarter" | "secondsLeft" | "scoreDiff" | "possession">,
 ): Margin {
   if (s.quarter === 5) {
-    if (s.moment === "try" || s.scoreDiff <= -6) return { win: 18.5, gap: 18.6 };
-    return s.possession === 3 ? { win: 2.6, gap: 3.7 } : { win: 2.8, gap: 4.5 };
+    if (s.moment === "try" || s.scoreDiff <= -6) return { win: 18.5, gap: 18.8 };
+    return s.possession === 3 ? { win: 2.5, gap: 3.2 } : { win: 2.8, gap: 4.5 };
   }
   if (s.quarter < 4) return { win: 1.3, gap: 0.5 };
   const late = lateKind(s);

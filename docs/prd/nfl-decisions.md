@@ -27,7 +27,7 @@ Fourth-down numbers are everywhere on Sundays, and most arrive as one confident 
 
 In v1 every game uses the current season's rules (assumption 18), so season rules aren't an input.
 
-**Overtime** covers fourth downs and the choice after a touchdown, under regular-season rules. It has its own ten-minute clock and two timeouts, and asks one more thing when the score is level: is this the first possession, or does the next score win? Once the next score wins, answers get clear and close labels. Before that they carry a warning instead, because [the ranges didn't pass their test](../evals/nfl-overtime-v0.md). Not covered: playoff overtime, earlier downs, kickoffs, and past overtime plays, which had other rules. Similar situations are hidden for the same reason.
+**Overtime** covers fourth downs and the choice after a touchdown, under regular-season rules. It has its own ten-minute clock and two timeouts, and asks one more thing when the score is level: is this the first possession, or does the next score win? Fourth downs carry a warning instead of a clear or close label, because [the ranges didn't pass their test](../evals/nfl-overtime-v0.md). Not covered: playoff overtime, earlier downs, kickoffs, and past overtime plays, which had other rules. Similar situations are hidden for the same reason.
 
 **The answer, takeaway first.** One sentence on top: "Go for it. It's worth about 3 points of win probability over a field goal." Then one row per available decision:
 
@@ -107,7 +107,7 @@ Readiness: **A**, the outcomes and the choice are both recorded in clean fields.
 
 ## v1 scope
 
-- Fourth down and extra point versus two, in regulation and overtime. _In overtime: regular season only, with clear and close labels once the next score wins._
+- Fourth down and extra point versus two, in regulation and overtime. _In overtime: regular season only, and with a warning in place of clear and close labels._
 - The decision tool with ranges, the clear or close label and the flip view.
 - Similar situations, rankings with trends, share links, the model-quality page and the dataset.
 - Phone first, checked at 375px. Keyboard and screen-reader usable. Ranges never rely on color alone.
@@ -195,12 +195,12 @@ One session per step. A working slice ships as soon as the first outcome models 
 
 **Next, in this order** (set 2026-12-30)
 
-| Step | Session       | Done when                                                                                                                                                                              |
-| ---- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 10   | Late-game fix | **Built.** The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games                                                                          |
-| 11   | Overtime      | **Built.** The tool answers in overtime. The ranges were tested there and [hold up once the next score wins](../evals/nfl-overtime-v0.md). Before that it shows a warning and no label |
-| 12   | Public launch | **Built.** Open dataset, case study, listed on danwatsonlabs.com, search engines allowed                                                                                               |
-| 13   | 2026 test     | **Ready to run.** When the regular season ends: score the model once, publish the result, then add 2026 to the app each week                                                           |
+| Step | Session       | Done when                                                                                                                                                     |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10   | Late-game fix | **Built.** The jumps and misses late in one-score games are fixed, or shown not to be fixable with real games                                                 |
+| 11   | Overtime      | **Built.** The tool answers in overtime. The ranges were tested there and [missed too often](../evals/nfl-overtime-v0.md), so it shows a warning and no label |
+| 12   | Public launch | **Built.** Open dataset, case study, listed on danwatsonlabs.com, search engines allowed                                                                      |
+| 13   | 2026 test     | **Ready to run.** When the regular season ends: score the model once, publish the result, then add 2026 to the app each week                                  |
 
 **Skipped for now,** by Dan's decision on 2026-12-30: the quiz, penalties and kickoffs. The kickoff answer already in the tool stays.
 

@@ -60,9 +60,8 @@ export default function Page() {
       <TeamList rows={rows} ranks={data.ranks} />
       <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
         Covers fourth downs, extra points and two-point choices from 1999 to {data.through}, scored
-        against what the league usually did in the same spot that season. Overtime until the next
-        score wins and most of the last 2:15 of one-score games are left out, because the model is
-        weakest there.{" "}
+        against what the league usually did in the same spot that season. Overtime and most of the
+        last 2:15 of one-score games are left out, because the model is weakest there.{" "}
         {data.ranks
           ? "One season says a little about the next, so there are ranks, shown as the span each team could plausibly hold. In a single season most spans are wide."
           : "Scores didn't repeat well enough from one season to the next to put teams in order, so there are no ranks."}{" "}

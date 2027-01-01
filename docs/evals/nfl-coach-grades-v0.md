@@ -1,13 +1,13 @@
 # Do coaches differ in how well they make these calls?
 
-Fourth downs and extra point or two-point choices from 1999 to 2025, graded for 174 head coaches. [Calls the app gives no verdict on](#calls-with-no-verdict-dont-count) are left out. Code: `pipelines/nfl/coaches`. Method and rules: [methodology](../nfl/methodology.md), section 7. All numbers: [`nfl-coach-grades.json`](nfl-coach-grades.json). Run 2026-12-31. Season 2026 is sealed and isn't in here.
+Fourth downs and extra point or two-point choices from 1999 to 2025, graded for 174 head coaches. [Calls the app gives no verdict on](#calls-with-no-verdict-dont-count) are left out. Code: `pipelines/nfl/coaches`. Method and rules: [methodology](../nfl/methodology.md), section 7. All numbers: [`nfl-coach-grades.json`](nfl-coach-grades.json). Run 2027-01-01. Season 2026 is sealed and isn't in here.
 
 ## Answer
 
 - **Yes, a little.** A coach's score in one season helps predict the next (correlation 0.29, range 0.21 to 0.36), so ranks are shown.
-- **Only the ends can be told apart.** Of 162 coaches with 100 or more graded calls, 13 are clearly above average and 13 clearly below. The typical coach's rank range is about 108 places wide.
+- **Only the ends can be told apart.** Of 162 coaches with 100 or more graded calls, 12 are clearly above average and 14 clearly below. The typical coach's rank range is about 107 places wide.
 - **Choosing one point or two shows no repeatable skill.** It adds almost nothing to any score.
-- **Luck barely carries over** (0.07, range 0.00 to 0.13). Pure chance wouldn't at all, so a little of it is probably how good the players are.
+- **Luck barely carries over** (0.07, range −0.00 to 0.13), and not clearly enough to say it does.
 - **A high score mostly means going for it more than usual.** So the ranks lean on the model being right about what going is worth ([later checks](nfl-coach-checks-v1.md)).
 - **The model may rate going for it too highly.** The order holds if going is worth up to about a point less than it says, and not if it's worth 2 points less.
 
@@ -17,16 +17,16 @@ Points per 160 calls, about a season. 100 points is one win, so the best score i
 
 | Rank | Coach           | Score (90% range)     | Rank range |
 | ---: | --------------- | --------------------- | ---------- |
-|    1 | Jack Del Rio    | +11.4 (+8.0 to +14.9) | 1 to 8     |
-|    2 | Kliff Kingsbury | +11.2 (+6.3 to +15.9) | 1 to 15    |
-|    3 | Tom Cable       | +7.7 (+1.4 to +13.7)  | 1 to 60    |
-|    4 | Nick Sirianni   | +7.6 (+3.1 to +11.9)  | 2 to 39    |
-|    5 | Jim Haslett     | +7.6 (+3.7 to +12.4)  | 2 to 33    |
-|  158 | Brian Billick   | −5.8 (−9.9 to −2.2)   | 113 to 161 |
-|  159 | Jon Gruden      | −6.1 (−9.0 to −2.5)   | 118 to 159 |
-|  160 | DeMeco Ryans    | −6.2 (−11.6 to −1.0)  | 95 to 162  |
-|  161 | Terry Robiskie  | −6.2 (−13.4 to +0.6)  | 73 to 162  |
-|  162 | Antonio Pierce  | −7.7 (−13.8 to −1.0)  | 94 to 162  |
+|    1 | Kliff Kingsbury | +11.5 (+6.8 to +16.1) | 1 to 12    |
+|    2 | Jack Del Rio    | +11.1 (+7.7 to +14.4) | 1 to 9     |
+|    3 | Bill Parcells   | +7.7 (+3.3 to +11.9)  | 2 to 36    |
+|    4 | Jim Haslett     | +7.3 (+3.5 to +12.0)  | 2 to 34    |
+|    5 | Doug Pederson   | +7.2 (+3.6 to +11.0)  | 3 to 35    |
+|  158 | Jon Gruden      | −5.6 (−8.4 to −2.2)   | 113 to 159 |
+|  159 | Brian Billick   | −6.0 (−9.9 to −2.5)   | 116 to 161 |
+|  160 | DeMeco Ryans    | −6.1 (−11.4 to −1.0)  | 97 to 162  |
+|  161 | Terry Robiskie  | −6.7 (−13.6 to −0.0)  | 80 to 162  |
+|  162 | Antonio Pierce  | −7.7 (−13.5 to −1.1)  | 97 to 162  |
 
 A score compares a coach with the league **that season**, so a coach from 2003 can lead one from 2023 while going for it far less.
 
@@ -36,9 +36,9 @@ Career totals, in wins. This is how plays turned out against what the model expe
 
 | Luckiest       | Wins (90% range)    | Unluckiest    | Wins (90% range)    |
 | -------------- | ------------------- | ------------- | ------------------- |
-| Andy Reid      | +7.1 (+6.2 to +7.9) | Mike Shanahan | −3.9 (−4.5 to −3.4) |
-| Bill Belichick | +6.0 (+5.0 to +6.6) | Anthony Lynn  | −2.8 (−3.0 to −2.6) |
-| Jeff Fisher    | +4.5 (+3.8 to +5.1) | Chan Gailey   | −2.5 (−2.7 to −2.3) |
+| Andy Reid      | +6.4 (+5.6 to +7.3) | Mike Shanahan | −3.1 (−3.7 to −2.6) |
+| Bill Belichick | +5.3 (+4.4 to +5.8) | Anthony Lynn  | −2.8 (−3.0 to −2.6) |
+| Jeff Fisher    | +4.6 (+3.9 to +5.3) | Matt LaFleur  | −2.6 (−2.9 to −2.3) |
 
 These ranges cover the model's uncertainty only. 26 of 162 coaches have more luck than chance alone would leave nine times in ten; about 16 would be expected. So some of it is probably the quality of the players.
 
@@ -52,10 +52,10 @@ The rule was set before any score was worked out: the 90% range of the correlati
 | Fourth downs           | 0.29 (0.21 to 0.36)      | Yes     |
 | One point or two       | 0.07 (−0.04 to 0.18)     | **No**  |
 | Correct on clear calls | 0.61 (0.55 to 0.67)      | Yes     |
-| Luck, all              | 0.07 (0.00 to 0.13)      | Barely  |
-| Luck on fourth downs   | 0.06 (0.00 to 0.12)      | Barely  |
+| Luck, all              | 0.07 (−0.00 to 0.13)     | No      |
+| Luck on fourth downs   | 0.07 (0.01 to 0.13)      | Barely  |
 
-Correct on clear calls repeats best partly because it isn't compared with the league that season: every coach has got better at it, from 57% in 1999 to 79% in 2025.
+Correct on clear calls repeats best partly because it isn't compared with the league that season: every coach has got better at it, from 56% in 1999 to 79% in 2025.
 
 ## Is going for it overrated?
 
@@ -82,17 +82,17 @@ What that does to the ranking. The first two checks and their limits (correlatio
 
 | Scored another way                       | Rank correlation | Top 10 kept | Within the limits |
 | ---------------------------------------- | ---------------: | ----------: | ----------------- |
-| Only clear calls count                   |             0.95 |           9 | Yes               |
-| Edges for going under 1.5 points ignored |             0.99 |          10 | Yes               |
-| Every edge for going cut in half         |             0.95 |           9 | Yes               |
+| Only clear calls count                   |             0.94 |           8 | Yes               |
+| Edges for going under 1.5 points ignored |             0.99 |           9 | Yes               |
+| Every edge for going cut in half         |             0.96 |           9 | Yes               |
 
 **These are gentle tests.** Halving every edge mostly rescales the scores, so the order can hardly move. [A harder one](nfl-coach-checks-v1.md#does-the-order-survive-if-going-is-worth-less) takes a fixed amount off going everywhere: the order holds at 1.1 points, only just, and breaks at 2.
 
 ## What the late-game model changed
 
-Since 2026-12-31, the last two minutes of one-score games use [their own model](nfl-late-final-v0.md) here, as on the call page. Fourth downs with 1:30 or less left now get a label, and count, when the team is tied, ahead or down 1 to 3.
+Since 2026-12-31, the last two minutes of one-score games use [their own model](nfl-late-final-v0.md) here, as on the call page. Fourth downs with 1:30 or less left now get a label, and count, when the team is tied, ahead or down 1 to 3. This is the change as measured that day, when some overtime calls still counted.
 
-| Grades                        | Before              | Now                 |
+| Grades                        | Before              | After               |
 | ----------------------------- | ------------------- | ------------------- |
 | Calls graded                  | 138,773             | 140,404             |
 | Score, one season to the next | 0.31 (0.23 to 0.38) | 0.29 (0.21 to 0.36) |
@@ -106,26 +106,26 @@ Since 2026-12-31, the last two minutes of one-score games use [their own model](
 
 ## Calls with no verdict don't count
 
-The app gives no verdict in overtime until the next score wins, or on most calls in the last 2:15 of a one-score game, because the model is weakest there. If the model won't say which call was right, it shouldn't mark a coach on it. This follows [the check that recommended it](nfl-coach-checks-v1.md#what-leaving-out-no-verdict-calls-changed).
+The app gives no verdict on fourth downs in overtime, or on most calls in the last 2:15 of a one-score game, because the model is weakest there. If the model won't say which call was right, it shouldn't mark a coach on it. This follows [the check that recommended it](nfl-coach-checks-v1.md#what-leaving-out-no-verdict-calls-changed).
 
-**3,605 calls drop out, 2.5% of them:** 3,394 late in close games and 211 in overtime. The other 496 overtime calls count, because the next score won.
+**4,101 calls drop out, 2.8% of them:** 3,394 late in close games and 707 in overtime.
 
 | Grades                        | With them           | Without them        |
 | ----------------------------- | ------------------- | ------------------- |
-| Calls                         | 144,009             | 140,404             |
+| Calls                         | 144,009             | 139,908             |
 | Score, one season to the next | 0.28 (0.19 to 0.35) | 0.29 (0.21 to 0.36) |
 
-- **Leaving them out moves ranks 8 places on average, and half by 5 or fewer.** Nine of the top 10 stay. The largest move is Nathaniel Hackett (65th to 135th).
+- **Leaving them out moves ranks 10 places on average, and half by 6 or fewer.** All of the top 10 stay. The largest move is Nathaniel Hackett (64th to 134th).
 - **They're out of everything on coach and team pages:** score, luck, points given up and how often a coach went. The league page and past games still show every call.
 - **It follows the app's own label.** If the model gets good enough to label another spot, those calls count again at the next rebuild.
-- **Old overtimes are a stretch.** The overtime ranges were tested under today's rules, with 10 minutes or less left. Once the next score wins, every rule since 1999 plays the same way, and until 2012 that was true from the first possession of a regular-season overtime. So those calls count too, though some came with up to 15 minutes left.
+- **All overtime calls left on 2027-01-01.** Until then the 496 made once the next score won still counted. A bigger test found the ranges there [too narrow](nfl-overtime-v0.md), so they went too. Ranks moved 4 places on average and half moved 2 or fewer; nine of the top 10 stayed. The largest moves were Ben McAdoo (151st to 83rd) and Dan Reeves (105th to 150th).
 
 ## Where does Bill Belichick rank?
 
-**107th of 162, about average.** His score is −1.4 points a season (−3.6 to +1.0), so any rank from 67th to 130th is plausible. The app shows that span, not one place, for every coach who can't be told apart from average.
+**81st of 162, about average.** His score is −0.2 points a season (−2.5 to +2.0), so any rank from 53rd to 116th is plausible. The app shows that span, not one place, for every coach who can't be told apart from average. He was 107th until overtime calls stopped counting: three of his four costliest were in overtime.
 
-- **A few calls weigh on him.** The costliest came with four seconds left in a tied 2010 game against Baltimore: a deep pass on 4th and 1 instead of a 62-yard field goal, 12.0 points. It counts again now that late calls get a label. The next three were in overtimes where the next score won, in 2000 and 2013.
-- **He was ahead, then the league passed him.** He ranks 12th of 80 for 2000–09, 35th of 63 for 2010–16 and 67th of 69 for 2017–23. In 2020–23 he went for it 14.1% of the time in spots where the league's usual rate was 19.1%.
+- **His costliest call that counts** came with four seconds left in a tied 2010 game against Baltimore: a deep pass on 4th and 1 instead of a 62-yard field goal, 12.0 points.
+- **He was ahead, then the league passed him.** He averaged +2.2 points a season for 2000–09, 0.0 for 2010–16 and −3.3 for 2017–23. In 2020–23 he went for it 14.0% of the time in spots where the league's usual rate was 19.2%.
 - **This is only fourth downs and tries.** It says nothing about the rest of coaching.
 
 ## What to know before quoting this

@@ -1,6 +1,5 @@
 /**
- * When not to trust the answer: overtime until the next score wins, and most one-score games in the
- * last 2:15. Those ranges missed too often in simulated games (docs/evals/nfl-overtime-v0.md and
+ * When not to trust the answer: overtime, and most one-score games in the last 2:15. Those ranges missed too often in simulated games (docs/evals/nfl-overtime-v0.md and
  * docs/evals/nfl-late-final-v0.md). The usual model's mistakes just before the last two minutes are
  * in docs/evals/nfl-win-probability-v0.md ("Known limits").
  */
@@ -43,10 +42,9 @@ const GIVES: Record<string, string> = { 4: "a punt", kickoff: "kicking deep" };
 const settled = (s: Fourth) => s.moment === "try" && (s.scoreDiff === -2 || s.scoreDiff === 0);
 
 function overtimeWarning(s: Fourth): Warning | null {
-  // Once the next score wins, the ranges passed their test.
-  if (settled(s) || (s.moment !== "try" && s.possession === 3)) return null;
+  if (settled(s)) return null;
   const reasons = [
-    "Few games have been played under today's overtime rules, so the model works from how drives end late in the fourth quarter. In simulated games its ranges missed the truth too often until the next score wins.",
+    "Few games have been played under today's overtime rules, so the model works from how drives end late in the fourth quarter. In simulated games its ranges missed the truth too often.",
   ];
   if (s.moment !== "try" && s.possession === 1)
     reasons.push(

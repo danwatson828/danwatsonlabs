@@ -220,6 +220,28 @@ it("reads a past season's overtime from its table, with the two sides adding up 
   expect(tied(20)).toBeCloseTo(0.7, 10); // past the table's end
 });
 
+it("doesn't let overtime run out after a first down at the goal line", async () => {
+  const answer = engine((await allFits()).shipped);
+  const go = (yardsToGo: number) =>
+    answer({
+      quarter: 5,
+      possession: 2,
+      secondsLeft: 17,
+      scoreDiff: -6,
+      favoredBy: 0,
+      total: 45,
+      yardsToGoal: 3,
+      yardsToGo,
+      roof: "outdoors",
+      home: 1,
+      timeouts: 1,
+      opponentTimeouts: 1,
+      receivesSecondHalf: null,
+    }).values.go!;
+  // Needing a yard less was 23 points worse when the clock ran as it does mid-game.
+  expect(go(1)).toBeGreaterThan(go(2) - 0.15);
+});
+
 it("brings the last two minutes in without a jump", async () => {
   const { shipped } = await allFits();
   const [mixed, usual] = [engine(shipped), engine({ ...shipped, ending: undefined })];

@@ -321,7 +321,9 @@ class Go:
         distance, line = s["yards_to_go"], s["yards_to_goal"]
         room = np.rint(line - distance).astype(int)
         reach = survival(self.gain, distance, room)
-        at = pace(s["quarter"], s["score_diff"], s["seconds_left"], s["timeouts"])
+        # Teams hurry in overtime as they do late in the fourth quarter.
+        quarter = np.minimum(s["quarter"], 4)
+        at = pace(quarter, s["score_diff"], s["seconds_left"], s["timeouts"])
         stop, rows = self.clock.stop, []
         for i, p in enumerate(converts):
             if room[i] <= 0:

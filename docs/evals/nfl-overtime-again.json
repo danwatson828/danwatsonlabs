@@ -1,0 +1,30 @@
+{
+  "situations": 200,
+  "histories": 12,
+  "refits": 39,
+  "margins": {
+    "gap": 2.3,
+    "win": 2.1
+  },
+  "after": {
+    "gaps_held": {
+      "held": 0.8566666666666667,
+      "low": 0.8049583333333333,
+      "high": 0.9041666666666667,
+      "situations": 100
+    },
+    "wins_held": {
+      "held": 0.8904166666666666,
+      "low": 0.8606875,
+      "high": 0.9187569444444443,
+      "situations": 100
+    },
+    "gap_points_long": 10.339653403092225,
+    "clear_share": 0.7316666666666667,
+    "right_when_clear": 1.0,
+    "cost_when_clear": 0.0,
+    "worst_cost_when_clear": 0.0,
+    "best_in_contention_when_close": 1.0
+  },
+  "labels": false
+}
