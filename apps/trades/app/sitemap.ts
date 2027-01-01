@@ -8,6 +8,7 @@ const PAGES = [
   "/",
   "/teams",
   "/players",
+  "/free-agents",
   "/payroll",
   "/trade",
   "/sign",
