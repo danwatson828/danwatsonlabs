@@ -130,7 +130,7 @@ export function TaxCalculator({ payroll, league }: { payroll: number; league: Le
         </dl>
 
         <div aria-label="Tax brackets">
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] gap-x-0.5 gap-y-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-x-0.5 gap-y-2">
             {Array.from({ length: shown }, (_, i) => {
               const b = bill.brackets[i];
               const fill = b ? (b.to - b.from) / width : 0;
