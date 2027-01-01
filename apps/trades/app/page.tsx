@@ -57,8 +57,8 @@ export default function Home() {
             <p className="max-w-[62ch] text-lead text-pretty text-body">
               The {other.name} are the {other.conference}&apos;s best bet, at {pct(other.title)}.{" "}
               {s.bubble} teams are on the playoff bubble
-              {deadline ? `, and the trade deadline is ${deadline.days} days away` : ""}. The odds
-              come from 10,000 simulations of the rest of the season and the playoffs.
+              {deadline ? `, and the trade deadline is ${day(deadline.date)}` : ""}. The odds come
+              from 10,000 simulations of the rest of the season and the playoffs.
             </p>
           </div>
           <div className="flex flex-col gap-1.5">
