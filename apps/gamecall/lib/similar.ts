@@ -408,11 +408,11 @@ export function loosenedText({ loosened, match: m }: Pick<Similar, "loosened" | 
   return `Too few plays were a close match, so we loosened ${list}.`;
 }
 
-/** "4th and 2 at the opponent 38, down 3–6, 4:12 left in the 4th" */
+/** "4th and 2 at the opponent's 38, down 3–6, 4:12 left in the 4th" */
 export function pastText(p: Past): string {
   const [us, them] = p.score;
   const what = p.toGo
-    ? `4th and ${p.toGo >= p.toGoal ? "goal" : p.toGo} at ${p.toGoal === 50 ? "" : "the "}${spot(p.toGoal)}`
+    ? `4th and ${p.toGo >= p.toGoal ? "goal" : p.toGo} at ${spot(p.toGoal)}`
     : "After a touchdown";
   const score = us === them ? `tied ${us}–${them}` : `${us > them ? "up" : "down"} ${us}–${them}`;
   const quarter = Math.floor(p.elapsed / 900);

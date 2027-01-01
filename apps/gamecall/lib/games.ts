@@ -157,7 +157,7 @@ export const clockText = (p: Pick<Play, "quarter" | "clock">) =>
 export function downText(p: Play): string {
   if (p.down === 0) return "Kickoff";
   if (p.down === TRY) return "After a touchdown";
-  return `${ordinal(p.down)} and ${p.toGo >= p.line ? "goal" : p.toGo} at ${p.line === 50 ? "" : "the "}${spot(p.line)}`;
+  return `${ordinal(p.down)} and ${p.toGo >= p.line ? "goal" : p.toGo} at ${spot(p.line)}`;
 }
 
 const yards = (n: number) => `${Math.abs(n)} yard${Math.abs(n) === 1 ? "" : "s"}`;

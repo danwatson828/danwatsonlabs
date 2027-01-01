@@ -10,7 +10,8 @@ function Team(p: { code: string; score: number; left: number; ball: boolean; awa
   return (
     <div className={`flex h-19 items-stretch md:h-20 ${row}`}>
       <span className="sr-only">
-        {p.code} {p.score}, {p.left} timeouts left{p.ball && ", with the ball"}
+        {p.code} {p.score}, {p.left} timeout{p.left === 1 ? "" : "s"} left
+        {p.ball && ", with the ball"}
       </span>
       <span
         aria-hidden
@@ -49,7 +50,7 @@ export function GameBoard({ game, play }: { game: GameFile; play: Play }) {
   const ball = kickoff ? play.line : 100 - play.line;
   const downs = play.down >= 1 && play.down <= 4;
   const [left, right] = kickoff ? [them, us] : [us, them];
-  const what = downText(play).replace("the opponent", them).replace("the own", us);
+  const what = downText(play).replace("the opponent's", them).replace("their own", us);
   const doing = (
     <>
       <strong className="font-bold text-chalk">
