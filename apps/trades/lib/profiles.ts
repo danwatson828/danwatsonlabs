@@ -129,6 +129,14 @@ export interface Profile {
 const PROFILES = data.players as unknown as Profile[];
 const BY_ID = new Map(PROFILES.map((p) => [p.id, p]));
 export const profileOf = (id: number) => BY_ID.get(id);
+/** A player's profile by name, for rookies: with no earlier season, no projection carries his id. */
+const BY_NAME = new Map<string, Profile | undefined>();
+for (const p of PROFILES) {
+  const k = nameKey(p.name);
+  // Two players with one name: neither is a safe match.
+  BY_NAME.set(k, BY_NAME.has(k) ? undefined : p);
+}
+export const profileByName = (name: string) => BY_NAME.get(nameKey(name));
 export const PROFILES_SOURCE = {
   name: data.source,
   asOf: data.asOf,

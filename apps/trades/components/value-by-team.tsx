@@ -34,7 +34,7 @@ export function ValueByTeam({ card }: { card: PlayerCard }) {
             <Th num term="winsAdded">
               Wins added
             </Th>
-            <Th tip="Where his projection would rank on that roster.">Role</Th>
+            <Th tip="Where his current Game Score would rank on that roster.">Role</Th>
           </tr>
         </thead>
         <tbody>

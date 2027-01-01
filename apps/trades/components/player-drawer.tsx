@@ -133,6 +133,12 @@ function Drawer({
             Tick: projection · bar: likely range · ring: last season · grey: middle half of the
             league
           </p>
+          {p.soFar && (
+            <p className="text-footer text-ink">
+              This season: {one(p.soFar.gs)} in {p.soFar.gp} games.{" "}
+              <Tip term="currentGs">Current GS</Tip> <strong>{one(p.now)}</strong>
+            </p>
+          )}
           <p className="text-footer text-muted-foreground">
             {one(p.pts)} pts · {one(p.reb)} reb · {one(p.ast)} ast in {one(p.mpg)} min, projected
           </p>
@@ -141,7 +147,7 @@ function Drawer({
         <p className="border-b px-3 py-2.5 text-footer text-muted-foreground">
           No projection yet: no NBA minutes in the last three seasons.
           {p.rookie &&
-            ` Until then we count him as a typical No. ${p.rookie.pick} pick: a ${one(p.rookie.gs)} Game Score, worth about ${m1(p.rookie.value)} more than his rookie pay over four seasons.`}
+            ` He starts as a typical No. ${p.rookie.pick} pick: a ${one(p.rookie.gs)} Game Score.${p.soFar ? ` He's at ${one(p.soFar.gs)} in ${p.soFar.gp} games, which puts his current GS at ${one(p.now)}.` : ""} Players picked there have been worth about ${m1(p.rookie.value)} more than his rookie pay over four seasons.`}
         </p>
       )}
 

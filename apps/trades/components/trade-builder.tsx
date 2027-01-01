@@ -43,6 +43,7 @@ import {
 } from "@/lib/deal-picks";
 import { DealFit } from "@/components/deal-fit";
 import { dealWorth } from "@/lib/deal-worth";
+import { nowGs } from "@/lib/now-gs";
 import { fitRoster } from "@/lib/fit-player";
 import type { PlayerCard } from "@/lib/league";
 import type { PickAsset } from "@/lib/pick-terms";
@@ -234,7 +235,7 @@ export function TradeBuilder({
     // A rookie counts for his slot's rookie average, as in the forecast.
     const rp = (cs: PlayerCard[]) =>
       cs.flatMap((c) => {
-        const gs = c.gs ?? c.rookie?.gs;
+        const gs = nowGs(c);
         return gs === undefined ? [] : [{ key: c.key, gs }];
       });
     const outKeys = new Set(out.map((c) => c.key));
@@ -357,8 +358,8 @@ export function TradeBuilder({
 
   const worthIn = inc.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
   const worthOut = out.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
-  const gsIn = inc.reduce((a, c) => a + (c.gs ?? c.rookie?.gs ?? 0), 0);
-  const gsOut = out.reduce((a, c) => a + (c.gs ?? c.rookie?.gs ?? 0), 0);
+  const gsIn = inc.reduce((a, c) => a + (nowGs(c) ?? 0), 0);
+  const gsOut = out.reduce((a, c) => a + (nowGs(c) ?? 0), 0);
   const after = meT.payroll - sum(out) + sum(inc);
   const myVerdict = verdicts.find((v) => v.team === me);
   const realCost = seasons
@@ -706,7 +707,7 @@ export function TradeBuilder({
                     >
                       {m1(worthIn)}
                     </dd>
-                    <dt className="text-muted-foreground">Projected GS</dt>
+                    <dt className="text-muted-foreground">Current GS</dt>
                     <dd className="text-right tabular-nums">{one(gsOut)}</dd>
                     <dd
                       className={`text-right tabular-nums ${gsIn >= gsOut ? "text-accent" : "text-low"}`}
@@ -1179,7 +1180,7 @@ function Pieces({
         ps.col === "salary"
           ? c.salary
           : ps.col === "gs"
-            ? (c.gs ?? -99)
+            ? (nowGs(c) ?? -99)
             : ps.col === "surplus"
               ? (dealWorth(c) ?? -1e12)
               : Number(c.thru?.slice(0, 4) ?? 0);
@@ -1307,7 +1308,7 @@ function Pieces({
                     </td>
                     <td className="num">{m1(c.salary)}</td>
                     <td className="num">
-                      {rookie ? `${one(c.rookie!.gs)}*` : c.gs !== undefined ? one(c.gs) : "–"}
+                      {nowGs(c) === undefined ? "–" : `${one(nowGs(c))}${rookie ? "*" : ""}`}
                     </td>
                     <td
                       className={`num ${worth === undefined ? "text-subtle" : worth < 0 ? "text-low" : "text-accent"}`}
@@ -1322,7 +1323,8 @@ function Pieces({
           </table>
           {players.some((c) => !c.gs && c.rookie) && (
             <p className="px-3 py-1.5 text-footer text-muted-foreground">
-              * Rookie: what his draft slot usually returns, until he has a projection.
+              * Rookie: value is what his draft slot usually returns. GS starts there and updates
+              with his games.
             </p>
           )}
         </div>

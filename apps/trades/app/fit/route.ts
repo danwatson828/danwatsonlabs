@@ -1,4 +1,5 @@
 import { booksOf, TEAMS } from "@/lib/league";
+import { nowGs } from "@/lib/now-gs";
 import { valueByTeam, type FitSummary } from "@/lib/team-fit";
 
 /** Every player's value to his team and the next three, as JSON for the player side panel. */
@@ -8,7 +9,7 @@ export function GET() {
   const out: Record<string, FitSummary> = {};
   for (const { code } of TEAMS)
     for (const card of booksOf(code)) {
-      if (card.dead || (card.gs ?? card.rookie?.gs) === undefined) continue;
+      if (nowGs(card) === undefined) continue;
       const rows = valueByTeam(card);
       const pick = ({ code, wins, role, met }: (typeof rows)[number]) => ({
         code,

@@ -4,6 +4,7 @@ import {
   roleOn,
   SKILLS,
   teamSkills,
+  updatedGs,
   winsWithTeam,
   type FitPlayer,
   type Skills,
@@ -61,6 +62,16 @@ describe("teamSkills", () => {
   });
   it("skips players with no history to read skills from", () => {
     expect(teamSkills([{ key: "rookie", gs: 10 }])).toBeUndefined();
+  });
+});
+
+describe("updatedGs: the projection counts as 8 games (docs/evals/team-fit-v0.md)", () => {
+  it("is the projection before he plays, and halfway after 8 games", () => {
+    expect(updatedGs(10, 0, 0)).toBe(10);
+    expect(updatedGs(10, 20, 8)).toBe(15);
+  });
+  it("is mostly this season by 32 games", () => {
+    expect(updatedGs(10, 20, 32)).toBe(18);
   });
 });
 

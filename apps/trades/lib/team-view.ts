@@ -1,3 +1,4 @@
+import { nowGs } from "@/lib/now-gs";
 import "server-only";
 import { capOutlook, type OutlookRow, type Season } from "@dwl/cba-rules";
 import { capPaths, seasonPoint, type Line, type PathMove } from "@dwl/cba-rules/paths";
@@ -111,12 +112,12 @@ export function teamView(code: string) {
 
   // Rotation: the top projected players. Upgrade targets elsewhere beat the weakest of them.
   const rotation = live
-    .filter((c) => c.gs !== undefined)
-    .sort((a, b) => b.gs! - a.gs!)
+    .filter((c) => nowGs(c) !== undefined)
+    .sort((a, b) => nowGs(b)! - nowGs(a)!)
     .slice(0, ROTATION);
-  const bar = rotation.at(-1)?.gs ?? 0;
+  const bar = (rotation.length && nowGs(rotation.at(-1)!)) || 0;
   const targets = LEAGUE_PLAYERS.filter(
-    (p) => p.team && p.team !== code && p.gs !== undefined && p.gs > bar && p.salary > 0,
+    (p) => p.team && p.team !== code && (nowGs(p) ?? 0) > bar && p.salary > 0,
   )
     .sort((a, b) => (b.surplus ?? -Infinity) - (a.surplus ?? -Infinity))
     .slice(0, 12);

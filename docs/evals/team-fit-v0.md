@@ -4,10 +4,29 @@
 
 ## What the app shows
 
-- **Wins added** (`winsWithTeam` in `packages/player-model/src/fit.ts`): the drop in a team's top-8 projected Game Score without the player, with everyone else moving up a spot, times 0.27 rating points per point of Game Score, times wins per rating point. It's the same strength model the trade simulation uses ([season-sim-v1.md](season-sim-v1.md), "Trades").
-- **Role:** where his projection ranks on the roster and at his position.
+- **Wins added** (`winsWithTeam` in `packages/player-model/src/fit.ts`): the drop in a team's top-8 current Game Score without the player, with everyone else moving up a spot, times 0.27 rating points per point of Game Score, times wins per rating point. It's the same strength model the trade simulation uses ([season-sim-v1.md](season-sim-v1.md), "Trades").
+- **Role:** where his current Game Score ranks on the roster and at his position.
 - **On/off:** this season only, with this team only, and only after 400 minutes on and 400 off. It isn't used in any number, because it depends heavily on teammates.
 - **Team skills:** the top eight's projected per-36 stats, weighted by minutes and ranked 1 to 30. Ranked 21st or lower counts as a need. A strength is a skill at least 0.75 standard deviations above the average player projected for 15 minutes or more.
+
+## This season's games
+
+A preseason projection goes stale. So a player's Game Score here is his projection updated by this season: the projection counts as 8 games, and every game he has played counts as one. After 32 games it's one-fifth projection, four-fifths this season.
+
+Tested on every player-season from 2002 to 2025 with 20 or more games left, using box scores from the NBA Analytics database. The weight was picked on 2002-14 and checked on 2015-25. The number is the average miss on his Game Score a game for the rest of the season, 2015-25:
+
+| Games played | Projection only | Projection as 8 games | As 12 games | As 15 games |
+| ------------ | --------------- | --------------------- | ----------- | ----------- |
+| 5            | 2.144           | **1.821**             | 1.848       | 1.872       |
+| 10           | 2.184           | **1.747**             | 1.761       | 1.781       |
+| 20           | 2.284           | **1.661**             | 1.676       | 1.697       |
+| 30           | 2.363           | **1.645**             | 1.659       | 1.675       |
+| 45           | 2.533           | 1.692                 | 1.705       | 1.721       |
+
+- Split by date instead, at New Year's, the blend misses by 1.641 and this season alone by 1.730 (2,941 player-seasons).
+- Rookies, starting from what players drafted near them averaged, also do best near 8 games (2.315 to 1.916 at 10 games). By 30 games their own numbers alone do as well.
+- **The projection tested is a 3-2-1 average of past seasons, not the app's ridge,** which is more accurate and may deserve a little more weight. Anywhere from 5 to 12 games moves the miss by under 0.03.
+- It's used for wins added, roles, the trade lab and upgrade targets. **The season forecast still starts from preseason projections,** because it learns from team results and would count this season twice. Salary value also still uses the projection.
 
 ## Does depth count?
 

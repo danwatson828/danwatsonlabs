@@ -8,6 +8,7 @@ import {
   type Skill,
 } from "@dwl/player-model/fit";
 import { positionGroup } from "@dwl/player-model/stats";
+import { nowGs } from "@/lib/now-gs";
 import type { PlayerCard } from "@/lib/league";
 
 /**
@@ -52,8 +53,8 @@ const GROUP_WORD: Record<string, string> = { G: "guard", F: "forward", C: "cente
 /** Everyone on a roster with a projection, or a rookie at his draft slot's average. */
 export const fitRoster = (cards: readonly PlayerCard[]): FitPlayer[] =>
   cards.flatMap((c) => {
-    const gs = c.gs ?? c.rookie?.gs;
-    return c.dead || gs === undefined
+    const gs = nowGs(c);
+    return gs === undefined
       ? []
       : [{ key: c.key, gs, mpg: c.mpg, group: positionGroup(c.pos), skills: c.skills }];
   });

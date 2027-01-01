@@ -75,7 +75,9 @@ export function DealFit({
                 >
                   New team
                 </Th>
-                <Th tip="Where his projection ranks on the new roster.">Role on new team</Th>
+                <Th tip="Where his current Game Score ranks on the new roster.">
+                  Role on new team
+                </Th>
                 <Th tip="Projected skills well above the average rotation player. Green: a skill the new team ranks 21st or lower in before the deal.">
                   Strengths
                 </Th>

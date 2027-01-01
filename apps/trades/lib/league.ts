@@ -1,8 +1,8 @@
 import "server-only";
 import { capPosition, rookieScalePick, type CapPosition } from "@dwl/cba-rules";
 import type { ScenarioPlayer } from "@dwl/cba-rules/scenario";
-import { nameKey, sameName } from "@dwl/player-model";
-import type { Skills } from "@dwl/player-model/fit";
+import { gameScore, nameKey, sameName } from "@dwl/player-model";
+import { updatedGs, type Skills } from "@dwl/player-model/fit";
 import { tradeWindow } from "@dwl/player-model/window";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
@@ -18,7 +18,7 @@ import {
   skillsOf,
   TARGET_SEASON,
 } from "@/lib/players";
-import { profileOf, PROFILES_SOURCE } from "@/lib/profiles";
+import { profileByName, profileOf, PROFILES_SOURCE, type Profile } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
 import { valueAt } from "@/lib/slot-value";
 import { TEAM_ROWS } from "@/lib/teams";
@@ -74,6 +74,10 @@ export interface PlayerCard {
   /** Years in the league this season, and regular-season minutes so far (roster experience). */
   exp?: number;
   min?: number;
+  /** This season so far with any team: games and Game Score a game. */
+  soFar?: { gp: number; gs: number };
+  /** Game Score a game from here: his projection (or a rookie's slot) updated by soFar. */
+  now?: number;
   /** Projected skills, in standard deviations from the average rotation player. */
   skills?: Skills;
   /** This season so far, when every game has been with this team. */
@@ -126,8 +130,18 @@ function card(
   const rookie = dead || row ? undefined : rookiePrior(name, cells);
   const meta = POSITION.get(nameKey(name));
   const seen = dead ? undefined : yearsOf(name);
+  const profile = dead ? undefined : id === undefined ? profileByName(name) : profileOf(id);
+  const soFar = profile === undefined ? undefined : seasonSoFar(profile);
+  const start = row?.gameScore ?? rookie?.gs;
   return {
     key: `${team}:${name}${dead ? ":dead" : ""}`,
+    soFar,
+    now:
+      start === undefined || dead
+        ? undefined
+        : soFar
+          ? updatedGs(start, soFar.gs, soFar.gp)
+          : start,
     id,
     hasPage: id !== undefined && profileOf(id) !== undefined,
     name,
@@ -165,17 +179,23 @@ function card(
     exp: seen?.years,
     min: seen?.minutes,
     skills: id === undefined || dead ? undefined : skillsOf(id),
-    season: id === undefined || dead ? undefined : thisSeason(id, team),
+    season: profile && thisSeason(profile, team),
     dead,
   };
+}
+
+/** His Game Score a game this season, all teams together. */
+function seasonSoFar(profile: Profile): PlayerCard["soFar"] {
+  const l = profile.lines.find((x) => x.type === "regular" && x.season === TARGET_SEASON);
+  return l && l.gp > 0 ? { gp: l.gp, gs: gameScore(l) / l.gp } : undefined;
 }
 
 /** On/off needs this many minutes both with him and without him to be worth showing. */
 const ON_OFF_MINUTES = 400;
 
 /** His numbers with this team this season. Left out if he changed teams: the line mixes both. */
-function thisSeason(id: number, team: string): PlayerCard["season"] {
-  const l = profileOf(id)?.lines.find(
+function thisSeason(profile: Profile, team: string): PlayerCard["season"] {
+  const l = profile.lines.find(
     (x) => x.type === "regular" && x.season === TARGET_SEASON && x.team === team && x.teams === 1,
   );
   if (!l || !l.gp) return undefined;
@@ -214,7 +234,10 @@ function rookiePrior(name: string, cells: PlayerCard["years"]): PlayerCard["rook
     : undefined;
 }
 
-/** What the forecast counts a player for: his projection, or a rookie's slot average. */
+/**
+ * What the season forecast counts a player for: his preseason projection, or a rookie's slot
+ * average. Not `now`: the forecast learns from team results, and would count this season twice.
+ */
 export const strengthOf = (c: PlayerCard) => c.gs ?? c.rookie?.gs;
 
 const BOOKS = new Map<string, PlayerCard[]>();

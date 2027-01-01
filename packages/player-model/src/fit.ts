@@ -19,6 +19,17 @@ export interface FitPlayer extends RotationPlayer {
   skills?: Skills;
 }
 
+/**
+ * How many games this season a projection is worth (docs/evals/team-fit-v0.md, "This season's
+ * games"). 8 missed the rest of a player's season least on 2002-14, and held on 2015-25, for
+ * veterans and for rookies starting from their draft slot's average.
+ */
+export const PROJECTION_GAMES = 8;
+
+/** Game Score per game for the rest of the season: his projection, updated by his games so far. */
+export const updatedGs = (projected: number, soFar: number, games: number) =>
+  (PROJECTION_GAMES * projected + games * soFar) / (PROJECTION_GAMES + games);
+
 const byGs = (a: RotationPlayer, b: RotationPlayer) => b.gs - a.gs;
 
 /** Wins per 82 games the team loses without him, with everyone else moving up a spot. */

@@ -81,7 +81,7 @@ export function TradeImpact({
           <thead>
             <tr>
               <Th tip="The two teams in the deal; yours first.">Team</Th>
-              <Th num tip={`${"Top 8 projected Game Score, summed: before → after the deal."}`}>
+              <Th num tip={`${"Top 8 current Game Score, summed: before → after the deal."}`}>
                 Top 8
               </Th>
               <Th

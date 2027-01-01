@@ -212,8 +212,15 @@ export const GLOSSARY = {
     term: "Wins added",
     short:
       "Wins over 82 games a team would lose without the player, with everyone else moving up a spot.",
-    more: "It depends on the roster: a deep team has better players to replace him, so the same player adds less there. Only a team's eight best projections count, everyone healthy.",
+    more: "It depends on the roster: a deep team has better players to replace him, so the same player adds less there. Only a team's eight highest current Game Scores count, everyone healthy.",
     group: "Trades",
+  },
+  currentGs: {
+    term: "Current GS",
+    short:
+      "Game Score a game from here on: the preseason projection updated by this season's games.",
+    more: "The projection counts as 8 games, so after 32 games it's one-fifth projection and four-fifths this season. On past seasons that cut the miss on the rest of a player's year by about 30% from the projection alone. Salary value still uses the projection.",
+    group: "Players",
   },
   teamNeed: {
     term: "Team need",

@@ -1,3 +1,4 @@
+import { nowGs } from "@/lib/now-gs";
 import { PlayerName } from "@/components/player-name";
 import { SkillChips } from "@/components/skill-chips";
 import { Th } from "@/components/tip";
@@ -18,7 +19,7 @@ export function RosterRoles({ code, cards }: { code: string; cards: PlayerCard[]
   const ranks = teamSkillRanks(code);
   const needs = SKILLS.filter((k) => ranks[k] >= NEED_RANK);
   const rows = cards
-    .map((c) => ({ c, wins: winsHere(code, c.key), gs: c.gs ?? c.rookie?.gs ?? -Infinity }))
+    .map((c) => ({ c, wins: winsHere(code, c.key), gs: nowGs(c) ?? -Infinity }))
     .sort((a, b) => b.wins - a.wins || b.gs - a.gs);
   const most = Math.max(1, ...rows.map((r) => r.wins));
   const byMinutes = cards
@@ -32,7 +33,10 @@ export function RosterRoles({ code, cards }: { code: string; cards: PlayerCard[]
           <tr>
             <Th>Player</Th>
             <Th term="winsAdded">Wins added</Th>
-            <Th tip="Where his projection ranks on this roster, overall and at his position.">
+            <Th num term="currentGs">
+              Current GS
+            </Th>
+            <Th tip="Where his current Game Score ranks on this roster, overall and at his position.">
               Role
             </Th>
             <Th num tip="Minutes a game this season, and his rank on the team.">
@@ -67,7 +71,7 @@ export function RosterRoles({ code, cards }: { code: string; cards: PlayerCard[]
                     {one(wins)}
                   </span>
                   <span
-                    className="h-1.5 w-16 shrink-0 rounded-full bg-slot max-sm:hidden"
+                    className="h-1.5 w-10 shrink-0 rounded-full bg-slot max-sm:hidden"
                     aria-hidden
                   >
                     <span
@@ -76,6 +80,16 @@ export function RosterRoles({ code, cards }: { code: string; cards: PlayerCard[]
                     />
                   </span>
                 </span>
+              </td>
+              <td className="num whitespace-nowrap">
+                {nowGs(c) === undefined ? (
+                  "–"
+                ) : (
+                  <>
+                    <span className="text-ink">{one(nowGs(c))}</span>{" "}
+                    <span className="text-muted-foreground">({one(c.gs ?? c.rookie?.gs)})</span>
+                  </>
+                )}
               </td>
               <td className="whitespace-nowrap sm:min-w-40 sm:whitespace-normal">
                 {roleText(roster, c.key) ?? "No projection"}
@@ -106,8 +120,9 @@ export function RosterRoles({ code, cards }: { code: string; cards: PlayerCard[]
         </tbody>
       </table>
       <p className="px-3 py-2 text-footer text-muted-foreground">
-        Wins added covers the eight best projections, everyone healthy. A player outside them shows
-        0.0 even if he plays regular minutes.
+        Current GS: his projection, in parentheses, updated by this season&apos;s games. Wins added
+        covers the eight highest, everyone healthy. A player outside them shows 0.0 even if he plays
+        regular minutes.
       </p>
     </Panel>
   );

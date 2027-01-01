@@ -1,3 +1,4 @@
+import { nowGs } from "@/lib/now-gs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { winsAdded } from "@/lib/team-fit";
@@ -242,11 +243,11 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                 bodyClass="flex flex-col gap-2 p-3 text-link"
               >
                 <p className="text-footer text-muted-foreground">
-                  Players on other teams who project better than the {b.short}&apos; 8th man, by
-                  contract value. Wins added: over 82 games, on this roster, before counting who
-                  goes out. Each extra point of Game Score makes you about {one(PER_GS)} points a
-                  game better, and a full point a game from here is worth about {one(b.value.wins)}{" "}
-                  wins.
+                  Players on other teams with a higher current Game Score than the {b.short}&apos;
+                  8th man, by contract value. Wins added: over 82 games, on this roster, before
+                  counting who goes out. Each extra point of Game Score makes you about{" "}
+                  {one(PER_GS)} points a game better, and a full point a game from here is worth
+                  about {one(b.value.wins)} wins.
                 </p>
                 <ul className="divide-y rounded-sm border">
                   {v.targets.slice(0, 5).map((p) => (
@@ -257,7 +258,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                       <span className="min-w-0">
                         <PlayerName card={p} />{" "}
                         <span className="text-footer text-muted-foreground">
-                          {p.team} · {one(winsAdded(code, p))} wins added · {one(p.gs)} GS ·{" "}
+                          {p.team} · {one(winsAdded(code, p))} wins added · {one(nowGs(p))} GS ·{" "}
                           {m1(p.salary)}
                         </span>
                       </span>
