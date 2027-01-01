@@ -56,11 +56,14 @@ function inputs(s: Situation, line: Line): Input[] {
     out.push({
       directions: both((sign) => (n) => {
         const to = yardsToGo + sign * n;
-        return to < fewestToGo(yardsToGoal) || to > Math.min(yardsToGoal, TO_GO)
+        // The cap is on moving out: a longer one can still get shorter.
+        return to < fewestToGo(yardsToGoal) ||
+          to > Math.min(yardsToGoal, Math.max(yardsToGo, TO_GO))
           ? null
           : { ...s, yardsToGo: to };
       }),
-      steps: [1, 2, 3, 4, 6, 8, 10, 14],
+      // Every yard, so a jump past the line to gain never hides that only 4th and 1 flips it.
+      steps: Array.from({ length: 30 }, (_, i) => i + 1),
       say: downText,
     });
     out.push({
@@ -106,7 +109,9 @@ function inputs(s: Situation, line: Line): Input[] {
   out.push({
     directions: both((sign) => (n) => {
       const to = start + sign * n;
-      return Math.abs(to) > MOST_SPREAD ? null : { ...s, spread: ours * to || 0 };
+      return Math.abs(to) > Math.max(MOST_SPREAD, Math.abs(start))
+        ? null
+        : { ...s, spread: ours * to || 0 };
     }),
     steps: [1, 2, 4, 7, 10, 14],
     say: (x) => {

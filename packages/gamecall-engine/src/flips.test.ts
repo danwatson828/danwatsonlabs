@@ -30,6 +30,20 @@ it("finds the nearest flip and nothing nearer", async () => {
   ]);
 });
 
+it("finds a shorter distance from a long one, and one that only 4th and 1 flips", async () => {
+  const shortest =
+    (upTo: number) =>
+    (s: Fourth): Answer => ({
+      values: { go: s.yardsToGo <= upTo ? 0.6 : 0.4, punt: 0.5 },
+      success: {},
+    });
+  const change = async (upTo: number, yardsToGo: number) =>
+    (await flips(shortest(upTo), at({ yardsToGo }), line))!.map((f) => f.change);
+  expect(await change(4, 20)).toEqual(["4th and 4"]);
+  for (const yardsToGo of [5, 6, 7, 10, 25])
+    expect(await change(1, yardsToGo)).toEqual(["4th and 1"]);
+});
+
 it("only offers flips that can happen and that the model agrees with", async () => {
   const states = [
     at(),
