@@ -1,3 +1,4 @@
+import { rotationShift } from "@dwl/player-model/season";
 import {
   updatedGs,
   rankAmong,
@@ -67,6 +68,21 @@ export const fitRoster = (cards: readonly PlayerCard[]): FitPlayer[] =>
           },
         ];
   });
+
+/**
+ * Wins over 82 games a roster gains from swapping `gone` for `added`. Players match by key: the
+ * same player can come from two loads of the books.
+ */
+export function swapWins(
+  roster: readonly PlayerCard[],
+  gone: readonly PlayerCard[],
+  added: readonly PlayerCard[],
+  rates: { perGs: number; playerSd: number; winsPerPoint: number },
+): number {
+  const out = new Set(gone.map((c) => c.key));
+  const after = [...roster.filter((c) => !out.has(c.key)), ...added];
+  return rotationShift(fitRoster(roster), fitRoster(after), rates).mean * rates.winsPerPoint;
+}
 
 const ordinal = (n: number) => {
   const s = n % 100 > 10 && n % 100 < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");

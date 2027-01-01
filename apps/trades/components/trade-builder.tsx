@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   checkTrade,
   findTrades,
+  type TradeOption,
   type ProjectedLeagueYear,
   type Roster,
   type TeamStatus,
@@ -45,7 +46,7 @@ import { DealFit } from "@/components/deal-fit";
 import { dealWorth } from "@/lib/deal-worth";
 import { spreadAfter } from "@dwl/player-model/fit";
 import { nowGs } from "@/lib/now-gs";
-import { fitRoster } from "@/lib/fit-player";
+import { swapWins } from "@/lib/fit-player";
 import type { PlayerCard } from "@/lib/league";
 import type { PickAsset } from "@/lib/pick-terms";
 
@@ -86,6 +87,8 @@ export interface SeasonInputs {
   playerSd: number;
   /** Wins per 82 games for each point of scoring margin. */
   winsPerPoint: number;
+  /** What the No. 1 pick returns beyond his pay: the most a pick could add to even out a deal. */
+  topPick: number;
   seed: number;
   /** First day after the trade deadline: a deal made at the deadline helps from here. */
   afterDeadline: string;
@@ -93,6 +96,11 @@ export interface SeasonInputs {
 const today = () => new Date().toISOString().slice(0, 10);
 const sum = (cs: PlayerCard[]) => cs.reduce((a, c) => a + c.salary, 0);
 const live = (cs: PlayerCard[]) => cs.filter((c) => !c.dead);
+/** A deal the salaries allow, even if a team has to open a roster spot first. */
+const doable = (o: TradeOption) =>
+  o.verdicts.every((v) => v.status === "legal" || v.status === "needs_roster_move");
+const overfull = (o: TradeOption) =>
+  o.verdicts.filter((v) => v.status === "needs_roster_move").map((v) => v.team);
 const scen = (cs: PlayerCard[]): ScenarioPlayer[] =>
   cs.map((c) => ({ name: c.key, seasons: c.years }));
 
@@ -126,6 +134,7 @@ export function TradeBuilder({
   const [side, setSide] = useState<"mine" | "theirs">("mine");
   const [view, setView] = useState("pieces");
   const [sortIdeas, setSortIdeas] = useState<"wins" | "value">("wins");
+  const [allIdeas, setAllIdeas] = useState(false);
   const partner = teams.some((t) => t.code === params.get("with") && t.code !== me)
     ? params.get("with")!
     : teams.find((t) => t.code !== me)!.code;
@@ -285,7 +294,7 @@ export function TradeBuilder({
       return {
         team: code,
         teamSalary: t.payroll,
-        rosterSize: live(cs).length,
+        rosterSize: t.roster ?? live(cs).length,
         players: live(cs)
           .filter((c) => c.salary > 0)
           .map((c) => ({ name: c.key, salary: c.salary })),
@@ -304,9 +313,12 @@ export function TradeBuilder({
         },
         years[0]!,
       );
-      return res.options
-        .filter((o) => o.works)
-        .map((o) => ({ team: o.partner, keys: o.incoming.map((p) => p.name), mine: false }));
+      return res.options.filter(doable).map((o) => ({
+        team: o.partner,
+        keys: o.incoming.map((p) => p.name),
+        mine: false,
+        full: overfull(o),
+      }));
     }
     const res = findTrades(
       {
@@ -318,9 +330,12 @@ export function TradeBuilder({
       },
       years[0]!,
     );
-    return res.options
-      .filter((o) => o.works)
-      .map((o) => ({ team: me, keys: o.incoming.map((p) => p.name), mine: true }));
+    return res.options.filter(doable).map((o) => ({
+      team: me,
+      keys: o.incoming.map((p) => p.name),
+      mine: true,
+      full: overfull(o),
+    }));
   }, [league, out, inc, teams, me, books, partner, theirsAll, years]);
 
   const byKey = useMemo(() => {
@@ -330,34 +345,29 @@ export function TradeBuilder({
     return m;
   }, [books, league]);
 
-  const ranked = useMemo(
-    () =>
-      ideas
-        .map((i) => ({ ...i, cards: i.keys.map((k) => byKey.get(k)!).filter(Boolean) }))
-        .map((i) => ({
-          ...i,
-          value: i.cards.reduce((a, c) => a + (dealWorth(c) ?? 0), 0),
-          // Wins per 82 games for my team if this package completes the deal.
-          wins:
-            rotationShift(
-              fitRoster(mine),
-              fitRoster(
-                i.mine
-                  ? [...mine.filter((c) => !i.keys.includes(c.key)), ...inc]
-                  : [
-                      ...mine.filter((c) => !out.includes(c)),
-                      ...i.keys.map((k) => byKey.get(k)!).filter(Boolean),
-                    ],
-              ),
-              { perGs: season.perGs, playerSd: season.playerSd },
-            ).mean * season.winsPerPoint,
-        }))
-        .sort((a, b) =>
-          sortIdeas === "wins" ? b.wins - a.wins : a.mine ? a.value - b.value : b.value - a.value,
-        )
-        .slice(0, 12),
-    [ideas, byKey, mine, out, inc, season, sortIdeas],
-  );
+  const ranked = useMemo(() => {
+    const worth = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (dealWorth(c) ?? 0), 0);
+    const winsFrom = (roster: PlayerCard[], gone: PlayerCard[], added: PlayerCard[]) =>
+      swapWins(roster, gone, added, season);
+    const packages = ideas
+      .map((i) => {
+        const cards = i.keys.map((k) => byKey.get(k)!).filter(Boolean);
+        const [sent, got] = i.mine ? [cards, inc] : [out, cards];
+        return { ...i, cards, sent, got, value: worth(got) - worth(sent) };
+      })
+      // A gap a first-round pick could cover.
+      .filter((i) => allIdeas || Math.abs(i.value) <= season.topPick)
+      .map((i) => ({ ...i, wins: winsFrom(mine, i.sent, i.got) }))
+      .sort((a, b) => (sortIdeas === "wins" ? b.wins - a.wins : b.value - a.value));
+    return {
+      count: packages.length,
+      top: packages.slice(0, 12).map((i) => {
+        const other = i.mine ? partner : i.team;
+        const roster = i.mine ? theirsAll : (league?.[other] ?? []);
+        return { ...i, other, otherWins: winsFrom(live(roster), i.got, i.sent) };
+      }),
+    };
+  }, [ideas, byKey, mine, out, inc, season, sortIdeas, allIdeas, league, partner, theirsAll]);
 
   const worthIn = inc.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
   const worthOut = out.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
@@ -380,12 +390,31 @@ export function TradeBuilder({
     ruled && ruled.status !== "not_legal" && stepienBad
       ? { team: stepienBad.team, status: "not_legal" }
       : ruled;
-  const problems = [
-    ...verdicts
-      .filter((v) => v.status !== "legal")
-      .flatMap((v) => v.reasons.slice(0, 2).map((r) => `${v.team}: ${r}`)),
-    ...stepien.filter((s) => s.status === "not_legal").map((s) => `${s.team}: ${s.explanation}`),
-  ];
+  // One side is still empty and the rules don't pass yet: say what's missing, not a cap ruling.
+  const empty =
+    !inc.length && !inPicks.length ? "gets" : !out.length && !outPicks.length ? "sends" : null;
+  const unfinished = overall?.status === "not_legal" ? empty : null;
+  const chip = !overall
+    ? undefined
+    : unfinished
+      ? { tone: "border-border text-muted-foreground", label: `Add what ${me} ${unfinished}` }
+      : {
+          tone: STATUS[overall.status].tone,
+          label:
+            overall.status === "legal"
+              ? "Works for both teams"
+              : `${overall.team}: ${STATUS[overall.status].label}`,
+        };
+  const problems = unfinished
+    ? []
+    : [
+        ...verdicts
+          .filter((v) => v.status !== "legal")
+          .flatMap((v) => v.reasons.slice(0, 2).map((r) => `${v.team}: ${r}`)),
+        ...stepien
+          .filter((s) => s.status === "not_legal")
+          .map((s) => `${s.team}: ${s.explanation}`),
+      ];
   // Surplus over the years each piece covers: contracts for players, four seasons for picks.
   const surplusOf = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (dealWorth(c) ?? 0), 0);
   const pickSum = (ds: DealPick[]) => ds.reduce((a, d) => a + d.value, 0);
@@ -417,12 +446,8 @@ export function TradeBuilder({
               </select>
             </label>
             <div className="flex items-center gap-2" role="status">
-              {overall ? (
-                <span className={`chip ${STATUS[overall.status].tone}`}>
-                  {overall.status === "legal"
-                    ? "Works for both teams"
-                    : `${overall.team}: ${STATUS[overall.status].label}`}
-                </span>
+              {chip ? (
+                <span className={`chip ${chip.tone}`}>{chip.label}</span>
               ) : (
                 <span className="text-footer text-muted-foreground">
                   Tap players or picks below to build a deal
@@ -599,78 +624,112 @@ export function TradeBuilder({
               content: (
                 <>
                   {/* Ideas */}
-                  {ranked.length > 0 && (
+                  {ideas.length > 0 && (
                     <Panel
-                      title={
-                        out.length
-                          ? "Packages that match salaries"
-                          : `${me} packages that match salaries`
-                      }
+                      title={`${out.length ? "Packages" : `${me} packages`} that match salaries`}
                       action={
-                        <span
-                          className="flex items-center gap-1 text-footer"
-                          role="group"
-                          aria-label="Sort packages by"
-                        >
-                          <span className="text-muted-foreground">Sort by</span>
-                          {(
-                            [
-                              ["wins", `${me} wins`],
-                              ["value", "Contract value"],
-                            ] as const
-                          ).map(([id, label]) => (
-                            <button
-                              key={id}
-                              type="button"
-                              aria-pressed={sortIdeas === id}
-                              onClick={() => setSortIdeas(id)}
-                              className={`rounded px-2 py-0.5 normal-case tracking-normal ${sortIdeas === id ? "bg-ink text-background" : "text-ink hover:bg-slot"}`}
-                            >
-                              {label}
-                            </button>
-                          ))}
+                        <span className="text-footer text-muted-foreground">
+                          {ranked.top.length < ranked.count
+                            ? `top ${ranked.top.length} of ${ranked.count.toLocaleString()}`
+                            : ranked.count}
                         </span>
                       }
-                      bodyClass="flex gap-px overflow-x-auto bg-border"
                     >
-                      {ranked.map((i) => (
-                        <button
-                          key={i.team + i.keys.join()}
-                          type="button"
-                          onClick={() =>
-                            i.mine
-                              ? setDeal({ send: i.keys })
-                              : setDeal({ with: i.team, get: i.keys })
-                          }
-                          className="flex w-52 shrink-0 flex-col gap-1 bg-panel p-3 text-left hover:bg-slot"
-                        >
-                          <span className="label">{i.mine ? "You send" : `From ${i.team}`}</span>
-                          {i.cards.map((c) => (
-                            <span key={c.key} className="flex justify-between gap-2 text-link">
-                              <span className="truncate font-semibold text-ink">{c.name}</span>
-                              <span className="shrink-0 tabular-nums text-muted-foreground">
-                                {m1(c.salary)}
-                              </span>
-                            </span>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 border-b px-3 py-2 text-footer">
+                        <Choice
+                          label="Show"
+                          value={allIdeas}
+                          onPick={setAllIdeas}
+                          options={[
+                            [false, "Close in value"],
+                            [true, "All"],
+                          ]}
+                        />
+                        <Choice
+                          label="Sort by"
+                          value={sortIdeas}
+                          onPick={setSortIdeas}
+                          options={[
+                            ["wins", `${me} wins`],
+                            ["value", "Contract value"],
+                          ]}
+                        />
+                      </div>
+                      {ranked.top.length > 0 ? (
+                        <ul className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+                          {ranked.top.map((i) => (
+                            <li key={i.team + i.keys.join()} className="bg-panel">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeal(
+                                    i.mine ? { send: i.keys } : { with: i.team, get: i.keys },
+                                  );
+                                  setView("sim");
+                                }}
+                                className="flex h-full w-full flex-col gap-1 p-3 text-left hover:bg-slot"
+                              >
+                                <span className="label">
+                                  {i.mine ? `${me} sends` : `From ${i.team}`}
+                                </span>
+                                {i.cards.map((c) => (
+                                  <span
+                                    key={c.key}
+                                    className="flex justify-between gap-2 text-link"
+                                  >
+                                    <span className="truncate font-semibold text-ink">
+                                      {c.name}
+                                    </span>
+                                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                                      {m1(c.salary)}
+                                    </span>
+                                  </span>
+                                ))}
+                                {(
+                                  [
+                                    [me, i.wins, i.value],
+                                    [i.other, i.otherWins, -i.value],
+                                  ] as const
+                                ).map(([code, wins, value]) => (
+                                  <span
+                                    key={code}
+                                    className="grid grid-cols-[2.5rem_1fr_auto] gap-2 text-footer tabular-nums"
+                                  >
+                                    <span className="text-muted-foreground">{code}</span>
+                                    <span className={tone(wins, 0.05)}>{plusWins(wins)}</span>
+                                    <span className={tone(value, 5e4)}>{signed(value)}</span>
+                                  </span>
+                                ))}
+                                {i.full.length > 0 && (
+                                  <span className="text-footer text-muted-foreground">
+                                    {i.full.join(" and ")} must open a roster spot first
+                                  </span>
+                                )}
+                              </button>
+                            </li>
                           ))}
-                          <span
-                            className={`text-footer font-semibold tabular-nums ${i.wins < -0.05 ? "text-low" : i.wins > 0.05 ? "text-accent" : "text-ink"}`}
-                          >
-                            {me} {i.wins >= 0 ? "+" : "−"}
-                            {Math.abs(i.wins).toFixed(1)} wins per 82
-                          </span>
-                          <span
-                            className={`text-footer tabular-nums ${i.value < 0 ? "text-low" : "text-accent"}`}
-                          >
-                            {signed(i.value)} contract value
-                          </span>
-                        </button>
-                      ))}
+                        </ul>
+                      ) : (
+                        <p className="px-3 py-4 text-link text-muted-foreground">
+                          None of the {ideas.length.toLocaleString()} packages that match salaries
+                          are close in value. Choose All to see them.
+                        </p>
+                      )}
+                      <p className="border-t px-3 py-2 text-footer text-muted-foreground">
+                        Each team&apos;s change in wins over 82 games, then in{" "}
+                        <Tip term="surplus">contract value</Tip>. Close in value: the gap is at most{" "}
+                        {m1(season.topPick)}, what a No. 1 pick is worth, so a pick could cover it.
+                      </p>
                     </Panel>
                   )}
-                  {ready && out.length > 0 && inc.length === 0 && league && !ranked.length && (
-                    <p className="text-footer text-muted-foreground">
-                      No team has a package of one or two players that works for this.
+                  {ready && league && !ideas.length && !(out.length && inc.length) && (
+                    <p className="panel px-3 py-4 text-link text-muted-foreground">
+                      No package of one or two players makes the salaries work for this.
+                    </p>
+                  )}
+                  {out.length > 0 && inc.length > 0 && (
+                    <p className="panel px-3 py-4 text-link text-muted-foreground">
+                      Both sides have players. Clear one side to see packages for it.
                     </p>
                   )}
                   {!out.length && !inc.length && (
@@ -958,7 +1017,7 @@ export function TradeBuilder({
       </aside>
 
       {/* Phone: the deal and its verdict stay in reach while you scroll the pieces */}
-      {ready && overall && (
+      {ready && chip && (
         <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2 rounded-md border bg-panel py-1.5 pr-1.5 pl-3 shadow-lg md:hidden">
           <a href="#deal" className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
             <span className="text-link font-semibold text-ink">
@@ -967,11 +1026,7 @@ export function TradeBuilder({
                 {signed(net)} value
               </span>
             </span>
-            <span className={`chip ${STATUS[overall.status].tone}`}>
-              {overall.status === "legal"
-                ? "Works for both teams"
-                : `${overall.team}: ${STATUS[overall.status].label}`}
-            </span>
+            <span className={`chip ${chip.tone}`}>{chip.label}</span>
           </a>
           <button
             type="button"
@@ -986,6 +1041,40 @@ export function TradeBuilder({
         </div>
       )}
     </div>
+  );
+}
+
+const plusWins = (w: number) => `${w >= 0 ? "+" : "−"}${Math.abs(w).toFixed(1)} wins`;
+const tone = (x: number, flat: number) =>
+  x < -flat ? "text-low" : x > flat ? "text-accent" : "text-ink";
+
+/** A labeled row of buttons, one pressed. */
+function Choice<T extends string | boolean>({
+  label,
+  value,
+  onPick,
+  options,
+}: {
+  label: string;
+  value: T;
+  onPick: (v: T) => void;
+  options: readonly (readonly [T, string])[];
+}) {
+  return (
+    <span className="flex items-center gap-1" role="group" aria-label={label}>
+      <span className="text-muted-foreground">{label}</span>
+      {options.map(([v, text]) => (
+        <button
+          key={text}
+          type="button"
+          aria-pressed={value === v}
+          onClick={() => onPick(v)}
+          className={`rounded px-2 py-0.5 ${value === v ? "bg-ink text-background" : "text-ink hover:bg-slot"}`}
+        >
+          {text}
+        </button>
+      ))}
+    </span>
   );
 }
 

@@ -80,6 +80,10 @@ Strengths and team skills update too, each at its own speed. For players with 50
 
 Three things not tested: rookies start from the average rotation player instead of past seasons, minutes use the 8-game weight from Game Score, and the roster-balance test below used preseason skills.
 
+### Should the season forecast use it? No
+
+If a team's players are beating their projections, is the team better than its record says? After 30 games I predicted each team's margin the rest of the way from its margin so far, last season's margin and its preseason top eight, then added the change in its top eight. Fitted on 356 team-seasons from 2002-14, checked on 330 from 2015-25: the average miss was 2.85 points without it and 2.86 with it. The margin already contains how the players are playing. So the forecast keeps learning from results only.
+
 ## Does depth count?
 
 "Wins added" says a player is worth less to a deep team, because someone better moves up. Real games can check that. In each of 11,979 games from 2016-17 to 2025-26 we know who sat, so the margin can be split into two parts: the projected Game Score sitting out, and the projected Game Score moving into the top eight to replace it. Each team's season gets its own level, and home court is taken out.

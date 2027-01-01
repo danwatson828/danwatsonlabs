@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { booksOf, TEAMS } from "./league";
-import { NEED_RANK, SKILLS } from "./fit-player";
+import { NEED_RANK, SKILLS, swapWins } from "./fit-player";
 import { teamRoster, teamSkillRanks, winsAdded, winsHere } from "./team-fit";
 
 /** docs/evals/team-fit-v0.md */
@@ -34,4 +34,14 @@ describe("team skills", () => {
       expect(xs.filter((x) => x >= NEED_RANK).length, k).toBeGreaterThanOrEqual(8);
     }
   });
+});
+
+it("a swap takes the player out of his old roster, whichever copy of his card it's given", () => {
+  const rates = { perGs: 0.27, playerSd: 2, winsPerPoint: 2.7 };
+  const roster = booksOf("DAL").filter((c) => !c.dead);
+  const best = roster.toSorted((a, b) => (b.now ?? 0) - (a.now ?? 0))[0]!;
+  const loss = swapWins(roster, [best], [], rates);
+  expect(loss).toBeLessThan(0);
+  expect(swapWins(roster, [{ ...best }], [], rates)).toBe(loss);
+  expect(swapWins(roster, [{ ...best }], [best], rates)).toBeCloseTo(0, 10);
 });
