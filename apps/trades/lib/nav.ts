@@ -22,8 +22,7 @@ export const LEAGUE = [
 ] as const;
 
 export const TOOLS = [
-  { href: "/trade", label: "Trade checker" },
-  { href: "/search", label: "Trade finder" },
+  { href: "/trade", label: "Build a trade" },
   { href: "/sign", label: "Sign a free agent" },
   { href: "/resign", label: "Re-sign our player" },
   { href: "/waive", label: "Waive and stretch" },

@@ -10,7 +10,7 @@ import { TeamRail, Workspace } from "@/components/team-rail";
 import { m1, one, Panel, signed, Stat } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { briefingOf, pct, pts, type Item, type Tone } from "@/lib/briefing";
-import { seasonLabel } from "@/lib/players";
+import { TEAMS } from "@/lib/league";
 import { ordinal } from "@/lib/ranks";
 import {
   BACKTEST,
@@ -31,6 +31,9 @@ export async function generateMetadata({ params }: PageProps<"/team/[code]">): P
   return { title: b ? `${b.name} briefing · Front Office` : "Team not found" };
 }
 
+/** Items shown before "more": a phone screen's worth. */
+const SHOWN = 3;
+
 const day = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
@@ -44,30 +47,71 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
   if (!b) notFound();
   const { code, view: v, now, forecast: f } = b;
   const gp = now.wins + now.losses;
-  const payroll = v.outlook[0]!.teamSalary;
-  const binding = v.lines.find((l) => l.over > 0);
-  const tax = v.lines.find((l) => l.line === "tax")!;
   const at20 = BACKTEST.find((r) => r.at === 20)!;
   const s = strategyOf(code);
   const near = BACKTEST.reduce((best, r) =>
     Math.abs(r.at - gp) < Math.abs(best.at - gp) ? r : best,
   );
   const picks = draftSummary(code);
+  const surplusRank = TEAMS.filter((t) => t.surplus > v.summary.surplus).length + 1;
+  const [first, ...rest] = b.items;
   const pickRank = portfolio().findIndex((p) => p.code === code) + 1;
 
   return (
     <Workspace rail={<TeamRail v={v} />}>
+      {/* The one thing to do first, then the rest of the list. Stats and charts come after. */}
+      <section className="panel" aria-labelledby="first">
+        <div className="flex flex-col gap-2 p-3 md:p-4">
+          <p className="label">
+            {first!.tone === "act" ? "Do this first" : "Start here"} · results through{" "}
+            {day(SEASON.asOf)}
+          </p>
+          <h2 id="first" className="text-title font-semibold text-balance text-ink">
+            {first!.title}
+          </h2>
+          <p className="max-w-[70ch] text-lead text-body">{first!.detail}</p>
+          {first!.href && (
+            <Link
+              href={first!.href}
+              className="mt-1 inline-flex min-h-10 items-center self-start rounded bg-ink px-4 text-link font-semibold text-background hover:opacity-90"
+            >
+              {first!.cta ?? "Open"}
+            </Link>
+          )}
+        </div>
+        {rest.length > 0 && (
+          <div className="border-t">
+            <h3 className="label px-3 pt-2.5 md:px-4">After that</h3>
+            <div className="divide-y md:px-1">
+              {rest.slice(0, SHOWN).map((it) => (
+                <Decision key={it.title} item={it} />
+              ))}
+            </div>
+            {rest.length > SHOWN && (
+              <details className="border-t md:px-1">
+                <summary className="cursor-pointer px-3 py-2.5 text-link font-semibold text-ink">
+                  {rest.length - SHOWN} more
+                </summary>
+                <div className="divide-y border-t">
+                  {rest.slice(SHOWN).map((it) => (
+                    <Decision key={it.title} item={it} />
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+      </section>
+
       <section className="panel flex flex-col gap-1.5 p-3 md:p-4">
-        <p className="label">
-          Briefing · {seasonLabel(SEASON.season)} · results through {day(SEASON.asOf)}
-        </p>
+        <p className="label">Where they stand</p>
         <h2 className="text-lead font-semibold text-ink">{b.headline}</h2>
         <p className="text-link text-ink">{b.outlook}</p>
         <p className="text-footer text-muted-foreground">{b.why}</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2 border-t pt-2 text-footer text-body">
           <span className="font-semibold text-ink">
-            {PHASE.label} · trade deadline{" "}
-            <DaysTo date={dateOf("deadline").date} fallback={TODAY} />.
+            {PHASE.label}, <DaysTo date={dateOf("deadline").date} fallback={TODAY} /> to the
+            deadline.
           </span>
           <span>{s.play}</span>
           <Link href={`/team/${code}/calendar`} className="font-semibold text-ink underline">
@@ -76,52 +120,22 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         </p>
       </section>
 
-      {/* On a phone the team header already shows record, forecast, top 6 and payroll. */}
-      <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-4 xl:grid-cols-7 [&>.dup]:max-sm:hidden">
-        <Stat
-          className="dup"
-          label="Record"
-          value={`${now.wins}–${now.losses}`}
-          sub={`${ordinal(b.seedNow)} ${now.conference} · ${gp} of 82`}
-        />
-        <Stat
-          className="dup"
-          label={<Tip term="forecastWins">Forecast wins</Tip>}
-          value={f.p50}
-          sub={`likely ${f.p25}–${f.p75} · 80% ${f.p10}–${f.p90}`}
-        />
-        <Stat
-          className="dup"
-          label={<Tip term="top6">Top-6 seed</Tip>}
-          value={pct(f.playoff)}
-          sub={`play-in ${pct(f.playIn)} · out ${pct(f.miss)}`}
-          tone={f.playoff >= 0.5 ? "good" : f.playoff + f.playIn < 0.15 ? "low" : undefined}
-        />
+      {/* The team header already shows record, forecast, top 6 and payroll. */}
+      <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-3">
         <Stat
           label={<Tip term="strength">Strength</Tip>}
           value={pts(now.strength.mean)}
           sub={`${ordinal(b.strengthRank)} of 30 · pts/game vs avg`}
         />
         <Stat
-          className="dup"
-          label="Payroll"
-          value={m1(payroll)}
-          sub={
-            binding
-              ? `${m1(binding.over)} over ${binding.name}`
-              : `${m1(tax.amount - payroll)} under the tax`
-          }
-          tone={binding && binding.line !== "tax" ? "low" : undefined}
-        />
-        <Stat
           label={
-            <Tip tip="Add up what every player is worth, take away what they're paid, over every season left on their deals. A minus means the team is paying more than the play is worth.">
+            <Tip tip="Add up what every player is worth, take away what they're paid, over every season left on their deals, up to five. A minus means the team is paying more than the play is worth. Most teams are below zero, because long deals outlast a player's best years, so compare the rank.">
               Contract value
             </Tip>
           }
           value={signed(v.summary.surplus)}
-          sub="worth minus pay, all deals"
-          tone={v.summary.surplus < 0 ? "low" : "good"}
+          sub={`No. ${surplusRank} of 30 · worth minus pay`}
+          tone={surplusRank <= 10 ? "good" : surplusRank > 20 ? "low" : undefined}
         />
         <Stat
           label={<Tip term="draftCapital">Draft capital</Tip>}
@@ -137,56 +151,6 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
       <ViewTabs
         label="Briefing views"
         views={[
-          {
-            id: "decide",
-            label: "Decisions",
-            content: (
-              <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                <Panel title="What needs a decision" bodyClass="divide-y">
-                  {b.items.map((it) => (
-                    <Decision key={it.title} item={it} />
-                  ))}
-                </Panel>
-                <Panel
-                  title="Upgrade targets"
-                  action={
-                    <span className="text-footer text-muted-foreground">
-                      above your 8th man ({one(v.bar)} GS)
-                    </span>
-                  }
-                  bodyClass="flex flex-col gap-2 p-3 text-link"
-                >
-                  <p className="text-footer text-muted-foreground">
-                    Players on other teams who project better than your 8th man, best contracts
-                    first. Each extra point of Game Score makes you about {one(PER_GS)} points a
-                    game better, and a full point a game from here is worth about{" "}
-                    {one(b.value.wins)} wins.
-                  </p>
-                  <ul className="divide-y rounded-sm border">
-                    {v.targets.slice(0, 5).map((p) => (
-                      <li
-                        key={p.key}
-                        className="flex items-center justify-between gap-2 px-2.5 py-1.5"
-                      >
-                        <span className="min-w-0">
-                          <PlayerName card={p} />{" "}
-                          <span className="text-footer text-muted-foreground">
-                            {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
-                          </span>
-                        </span>
-                        <Link
-                          href={`/team/${code}/trade?with=${p.team}&get=${encodeURIComponent(p.key)}`}
-                          className="shrink-0 text-footer font-semibold text-ink underline"
-                        >
-                          Test it →
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </div>
-            ),
-          },
           {
             id: "forecast",
             label: "Forecast",
@@ -260,6 +224,48 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                 bodyClass="p-3"
               >
                 <WhatIf code={code} season={SEASON_INPUTS} starts={MOVE_POINTS} />
+              </Panel>
+            ),
+          },
+          {
+            id: "targets",
+            label: "Upgrades",
+            content: (
+              <Panel
+                title="Upgrade targets"
+                action={
+                  <span className="text-footer text-muted-foreground">
+                    above your 8th man ({one(v.bar)} GS)
+                  </span>
+                }
+                bodyClass="flex flex-col gap-2 p-3 text-link"
+              >
+                <p className="text-footer text-muted-foreground">
+                  Players on other teams who project better than your 8th man, best contracts first.
+                  Each extra point of Game Score makes you about {one(PER_GS)} points a game better,
+                  and a full point a game from here is worth about {one(b.value.wins)} wins.
+                </p>
+                <ul className="divide-y rounded-sm border">
+                  {v.targets.slice(0, 5).map((p) => (
+                    <li
+                      key={p.key}
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5"
+                    >
+                      <span className="min-w-0">
+                        <PlayerName card={p} />{" "}
+                        <span className="text-footer text-muted-foreground">
+                          {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
+                        </span>
+                      </span>
+                      <Link
+                        href={`/team/${code}/trade?with=${p.team}&get=${encodeURIComponent(p.key)}`}
+                        className="shrink-0 text-footer font-semibold text-ink underline"
+                      >
+                        Test it →
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </Panel>
             ),
           },
@@ -380,8 +386,10 @@ const TONE: Record<Tone, { label: string; className: string }> = {
 function Decision({ item }: { item: Item }) {
   const t = TONE[item.tone];
   return (
-    <div className="flex gap-2.5 px-3 py-2.5">
-      <span className={`chip h-fit shrink-0 ${t.className}`}>{t.label}</span>
+    <div className="flex gap-2.5 px-3 py-2.5 max-sm:flex-wrap">
+      <span className={`chip h-fit w-12 shrink-0 justify-center text-center ${t.className}`}>
+        {t.label}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-link font-semibold text-ink">{item.title}</p>
         <p className="text-footer text-body">{item.detail}</p>
@@ -389,7 +397,7 @@ function Decision({ item }: { item: Item }) {
       {item.href && (
         <Link
           href={item.href}
-          className="h-fit shrink-0 text-footer font-semibold text-ink underline"
+          className="h-fit shrink-0 text-footer font-semibold text-ink underline max-sm:basis-full max-sm:py-1 max-sm:pl-14"
         >
           {item.cta ?? "Open"}
         </Link>

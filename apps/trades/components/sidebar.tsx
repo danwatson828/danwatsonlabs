@@ -143,7 +143,7 @@ export function Sidebar({ today: dataToday }: { today: string }) {
                     key={d.id}
                     className="flex items-baseline justify-between gap-2 text-footer"
                   >
-                    <span className="truncate text-ink">{d.label}</span>
+                    <span className="text-ink">{d.label}</span>
                     <span
                       className={`shrink-0 tabular-nums ${d.id === "deadline" ? "font-semibold text-ink" : "text-muted-foreground"}`}
                     >

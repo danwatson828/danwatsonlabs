@@ -366,7 +366,9 @@ export function TradeBuilder({
   const net = surplusOf(inc) + pickSum(inPicks) - surplusOf(out) - pickSum(outPicks);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div
+      className={`grid grid-cols-[minmax(0,1fr)] gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_18rem] ${ready ? "max-md:pb-24" : ""}`}
+    >
       <div className="flex min-w-0 flex-col gap-3">
         {/* Deal tray */}
         <section id="deal" className="panel scroll-mt-16" aria-label="The deal">
@@ -454,7 +456,7 @@ export function TradeBuilder({
           views={[
             {
               id: "pieces",
-              label: "Pieces",
+              label: "Players & picks",
               content: (
                 <>
                   {/* Pieces: both sides on a wide screen, one at a time on a phone */}
@@ -521,7 +523,7 @@ export function TradeBuilder({
             },
             {
               id: "sim",
-              label: "Simulate",
+              label: "Does it help?",
               content: moves ? (
                 <DealSim
                   me={me}
@@ -544,7 +546,7 @@ export function TradeBuilder({
             },
             {
               id: "ideas",
-              label: "Ideas",
+              label: "Find a deal",
               content: (
                 <>
                   {/* Ideas */}
@@ -879,24 +881,33 @@ export function TradeBuilder({
         />
       </aside>
 
-      {/* Phone: the deal stays in reach while you scroll the pieces */}
+      {/* Phone: the deal and its verdict stay in reach while you scroll the pieces */}
       {ready && overall && (
-        <a
-          href="#deal"
-          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2 rounded-md border bg-panel px-3 py-2 shadow-lg md:hidden"
-        >
-          <span className="min-w-0 truncate text-link text-ink">
-            <span className="font-semibold">
-              {out.length + outPicks.length} out · {inc.length + inPicks.length} in
+        <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2 rounded-md border bg-panel py-1.5 pr-1.5 pl-3 shadow-lg md:hidden">
+          <a href="#deal" className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+            <span className="text-link font-semibold text-ink">
+              {out.length + outPicks.length} out, {inc.length + inPicks.length} in
+              <span className={`ml-2 tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}>
+                {signed(net)} value
+              </span>
             </span>
-            <span className={`ml-2 tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}>
-              {signed(net)}
+            <span className={`chip ${STATUS[overall.status].tone}`}>
+              {overall.status === "legal"
+                ? "Works for both teams"
+                : `${overall.team}: ${STATUS[overall.status].label}`}
             </span>
-          </span>
-          <span className={`chip shrink-0 ${STATUS[overall.status].tone}`}>
-            {overall.status === "legal" ? "Works" : STATUS[overall.status].label}
-          </span>
-        </a>
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setView(view === "sim" ? "pieces" : "sim");
+              document.getElementById("deal")?.scrollIntoView();
+            }}
+            className="min-h-10 shrink-0 rounded bg-ink px-3 text-link font-semibold text-background"
+          >
+            {view === "sim" ? "Edit the deal" : "Does it help?"}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -1032,6 +1043,7 @@ function SortTh({
   onClick,
   num = true,
   tip,
+  className = "",
 }: {
   label: string;
   active: boolean;
@@ -1039,10 +1051,11 @@ function SortTh({
   onClick: () => void;
   num?: boolean;
   tip?: string;
+  className?: string;
 }) {
   return (
     <th
-      className={num ? "num" : ""}
+      className={`${num ? "num" : ""} ${className}`}
       aria-sort={active ? (desc ? "descending" : "ascending") : undefined}
     >
       <button
@@ -1181,6 +1194,7 @@ function Pieces({
                   desc={ps.desc}
                   onClick={() => flipP("thru")}
                   tip="Last season under contract"
+                  className="sm:max-2xl:hidden"
                 />
               </tr>
             </thead>
@@ -1214,7 +1228,7 @@ function Pieces({
                         >
                           {c.name}
                         </button>
-                        <span className="text-muted-foreground">{c.pos}</span>
+                        <span className="text-muted-foreground lg:max-2xl:hidden">{c.pos}</span>
                       </span>
                     </td>
                     <td className="num">{m1(c.salary)}</td>
@@ -1224,7 +1238,7 @@ function Pieces({
                     >
                       {c.surplus !== undefined ? signed(c.surplus) : "–"}
                     </td>
-                    <td className="num text-muted-foreground">{c.thru ?? "–"}</td>
+                    <td className="num text-muted-foreground sm:max-2xl:hidden">{c.thru ?? "–"}</td>
                   </tr>
                 );
               })}

@@ -1,85 +1,171 @@
 import type { Metadata } from "next";
-import { seasonLabel } from "@/lib/players";
-import { LAST_SEASON, TARGET_SEASON, TEAM_ROWS, TEAM_SOURCE } from "@/lib/teams";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { TeamLogo } from "@/components/team-mark";
+import { Th } from "@/components/tip";
+import { pts } from "@/lib/briefing";
+import { seasonLabel } from "@/lib/players";
+import { forecastOf, SEASON, TEAMS_NOW } from "@/lib/season";
+import { LAST_SEASON, TEAM_ROWS, TEAM_SOURCE, type TeamRow } from "@/lib/teams";
 
 export const metadata: Metadata = { title: "Teams · Front Office" };
 
-const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
+/** Rating points either way that fill half the bar. */
+const SCALE = 12;
+/** How many places apart last season's and this season's ranks have to be to call it a move. */
+const MOVED = 8;
 
 export default function TeamsPage() {
-  const risers = TEAM_ROWS.filter((t) => t.netRank - t.strengthRank >= 8).map((t) => t.name);
-  const fallers = TEAM_ROWS.filter((t) => t.strengthRank - t.netRank >= 8).map((t) => t.name);
+  const rows = TEAMS_NOW.map((now) => ({
+    now,
+    team: TEAM_ROWS.find((t) => t.abbreviation === now.code)!,
+    forecast: forecastOf(now.code)!,
+  }))
+    .toSorted((a, b) => b.now.strength.mean - a.now.strength.mean)
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+  const names = (list: typeof rows) => list.map((r) => r.team.name).join(", ");
+  const up = rows.filter((r) => r.team.netRank - r.rank >= MOVED);
+  const down = rows.filter((r) => r.rank - r.team.netRank >= MOVED);
+  const label = seasonLabel(LAST_SEASON);
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+    <div className="page-container flex flex-col gap-6 py-8 md:py-12">
       <PageHeader
-        title="How good was each team, and how good is the roster now?"
-        lead={
-          <>
-            {seasonLabel(LAST_SEASON)} results next to the talent on today&apos;s roster, ranked by
-            that talent. To measure it, we add up the projected {seasonLabel(TARGET_SEASON)} Game
-            Scores of the eight players likely to play the most.
-          </>
-        }
-        note={
-          <>
-            Real data: {TEAM_SOURCE.name}, regular seasons {TEAM_SOURCE.seasons[0]} to{" "}
-            {TEAM_SOURCE.seasons.at(-1)}. Net rating is points scored minus allowed per 100
-            possessions (possessions {TEAM_SOURCE.possessions}). Roster talent is a rough read, not
-            a win forecast: it can&apos;t see fit, depth or coaching.
-          </>
-        }
+        title="Who's actually good right now?"
+        lead={`Every team ranked by how good we think it is with everyone healthy: how it has played, adjusted for who it has faced, mixed with how good its roster looks on paper. Forecast wins also count who's hurt and how long they'll be out, so a good team can have a low forecast.`}
       />
-      {(risers.length > 0 || fallers.length > 0) && (
-        <p className="rounded-lg border bg-accent-soft p-4 text-blurb text-ink">
-          {risers.length > 0 && (
-            <>Roster ranks well above last season&apos;s result: {risers.join(", ")}. </>
-          )}
-          {fallers.length > 0 && <>Well below: {fallers.join(", ")}.</>} Eight or more places apart.
-        </p>
-      )}
-
-      <ol className="flex flex-col gap-4">
-        {TEAM_ROWS.map((t) => (
-          <li key={t.abbreviation} className="flex flex-col gap-3 rounded-lg border p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-heading font-semibold text-ink">
-                <span className="mr-2 tabular-nums text-muted-foreground">{t.strengthRank}</span>
-                {t.name}
-              </h2>
-              <span className="tabular-nums text-muted-foreground">
-                roster talent{" "}
-                <span className="font-semibold text-ink">{t.strength.toFixed(0)}</span>
-              </span>
+      {up.length + down.length > 0 && (
+        <dl className="grid gap-3 sm:grid-cols-2">
+          {[
+            { title: `Much better than ${label}`, list: up },
+            { title: `Much worse than ${label}`, list: down },
+          ].map((g) => (
+            <div key={g.title} className="panel p-3">
+              <dt className="label">{g.title}</dt>
+              <dd className="text-link text-ink">{names(g.list) || "Nobody"}</dd>
             </div>
-            <p className="text-blurb">
-              {seasonLabel(LAST_SEASON)}: {t.lastSeason.wins}-{t.lastSeason.losses}, net rating{" "}
-              <span className={t.lastSeason.netRating >= 0 ? "text-accent" : "text-low"}>
-                {signed(t.lastSeason.netRating)}
-              </span>{" "}
-              (#{t.netRank}). Offense {t.lastSeason.offRating.toFixed(1)}, defense{" "}
-              {t.lastSeason.defRating.toFixed(1)}.
-            </p>
-            <p className="text-footer text-muted-foreground">
-              Net rating by season:{" "}
-              {t.history.map((h) => `${seasonLabel(h.season)} ${signed(h.netRating)}`).join(" · ")}
-            </p>
-            <details className="text-footer text-muted-foreground">
-              <summary className="cursor-pointer">Top eight by projected minutes</summary>
-              <ul className="mt-2 flex flex-col divide-y">
-                {t.core.map((p) => (
-                  <li key={p.name} className="flex justify-between gap-3 py-1">
-                    <span className="text-ink">{p.name}</span>
-                    <span className="tabular-nums">
-                      {p.gameScore.toFixed(1)} Game Score · {p.mpg.toFixed(0)} min
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-        ))}
-      </ol>
+          ))}
+        </dl>
+      )}
+      <section className="panel overflow-x-auto">
+        <table className="dt">
+          <thead>
+            <tr>
+              <Th num tip="Rank by how good we think the team is today.">
+                #
+              </Th>
+              <Th tip="Click a team for its briefing.">Team</Th>
+              <Th num tip="Wins and losses so far.">
+                W–L
+              </Th>
+              <Th tip="Points a game better or worse than an average team. It mixes results so far with the roster, and leans on results more as the season goes.">
+                How good
+              </Th>
+              <Th num tip="The middle of 10,000 simulated seasons, with today's injuries counted.">
+                <span className="max-sm:hidden">Forecast </span>wins
+              </Th>
+              <Th
+                num
+                className="max-sm:hidden"
+                tip="Rank by projected Game Score of the eight players likely to play the most. It can't see fit, depth or coaching."
+              >
+                Roster rank
+              </Th>
+              <Th
+                num
+                className="max-sm:hidden"
+                tip={`Points scored minus allowed per 100 possessions in ${label}, and where that ranked.`}
+              >
+                {label}
+              </Th>
+              <Th
+                className="max-md:hidden"
+                tip="Net rating every season since 2004-05. The line across is league average."
+              >
+                Since 2004-05
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ now, team, forecast, rank }) => (
+              <tr key={now.code}>
+                <td className="num">{rank}</td>
+                <td>
+                  <Link
+                    href={`/team/${now.code}`}
+                    className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"
+                  >
+                    <TeamLogo code={now.code} size={18} />
+                    <span className="max-sm:hidden">{team.name}</span>
+                    <span className="sm:hidden">{now.code}</span>
+                  </Link>
+                </td>
+                <td className="num whitespace-nowrap">
+                  {now.wins}–{now.losses}
+                </td>
+                <td>
+                  <span className="flex items-center gap-2">
+                    <Diverging value={now.strength.mean} />
+                    <span className="w-10 text-right tabular-nums">{pts(now.strength.mean)}</span>
+                  </span>
+                </td>
+                <td className="num">{forecast.p50}</td>
+                <td className="num max-sm:hidden">{team.strengthRank}</td>
+                <td className="num max-sm:hidden">
+                  {pts(team.lastSeason.netRating)}{" "}
+                  <span className="text-muted-foreground">({team.netRank})</span>
+                </td>
+                <td className="max-md:hidden">
+                  <History team={team} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <p className="text-footer text-muted-foreground">
+        Results through {SEASON.asOf}. Past seasons: {TEAM_SOURCE.name}, possessions{" "}
+        {TEAM_SOURCE.possessions}.{" "}
+        <Link href="/lab" className="underline">
+          How much to trust this
+        </Link>
+      </p>
     </div>
+  );
+}
+
+/** A bar out from the middle: right is better than average, left is worse. */
+function Diverging({ value }: { value: number }) {
+  const width = `${(Math.min(Math.abs(value), SCALE) / SCALE) * 50}%`;
+  return (
+    <span aria-hidden className="relative h-2 w-10 shrink-0 rounded-full bg-muted sm:w-28">
+      <span
+        className={`absolute inset-y-0 ${value >= 0 ? "left-1/2 bg-accent" : "right-1/2 bg-low"}`}
+        style={{ width }}
+      />
+      <span className="absolute -inset-y-0.5 left-1/2 border-l border-ink" />
+    </span>
+  );
+}
+
+const W = 120;
+const H = 24;
+function History({ team }: { team: TeamRow }) {
+  const h = team.history;
+  const y = (n: number) => H / 2 - (Math.max(-15, Math.min(15, n)) / 15) * (H / 2 - 2);
+  const points = h.map((s, i) => `${(i / (h.length - 1)) * W},${y(s.netRating).toFixed(1)}`);
+  const best = h.reduce((a, b) => (b.netRating > a.netRating ? b : a));
+  const worst = h.reduce((a, b) => (b.netRating < a.netRating ? b : a));
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width={W}
+      height={H}
+      role="img"
+      aria-label={`Best ${pts(best.netRating)} in ${seasonLabel(best.season)}, worst ${pts(worst.netRating)} in ${seasonLabel(worst.season)}`}
+    >
+      <title>{`Best ${pts(best.netRating)} in ${seasonLabel(best.season)}, worst ${pts(worst.netRating)} in ${seasonLabel(worst.season)}`}</title>
+      <line x1={0} x2={W} y1={H / 2} y2={H / 2} className="stroke-border" />
+      <polyline points={points.join(" ")} fill="none" className="stroke-ink" strokeWidth={1.5} />
+    </svg>
   );
 }

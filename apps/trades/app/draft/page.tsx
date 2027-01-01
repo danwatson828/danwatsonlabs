@@ -52,7 +52,7 @@ export default function DraftPage() {
   const youngest = ages.at(-1)!;
 
   const lead =
-    `The ${nameOf(top.pick.original)} are in line for the earliest pick in ${DRAFT_YEAR}, with a ${pct(top.outlook.slots[0]!)} chance at No. 1. ` +
+    `The ${nameOf(top.pick.original)} should pick earliest in ${DRAFT_YEAR}, though the lottery gives them only a ${pct(top.outlook.slots[0]!)} shot at No. 1. ` +
     `${owedNow.length} of this year's 30 first-round picks will probably end up with a different team. ` +
     `The ${nameOf(mostCap.code)} have the most valuable pile of picks through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
     `Over a four-year rookie deal, a No. 1 pick has been worth about ${m1(values[0]!)} more than he's paid. At No. 14 it's ${m1(values[13]!)}, and at No. 30, ${m1(values[29]!)}.`;
@@ -134,8 +134,8 @@ export default function DraftPage() {
                         </span>
                         <span className="col-start-2 col-end-4 text-footer text-muted-foreground">
                           <span className="tabular-nums">
-                            Likely No. {Math.round(o.expectedSlot)} · top 4 {pct(top4)} · No. 1{" "}
-                            {pct(o.slots[0]!)}
+                            Lands around No. {Math.round(o.expectedSlot)} · {pct(top4)} top 4 ·{" "}
+                            {pct(o.slots[0]!)} No. 1
                           </span>
                           {r.pick.terms.type !== "own" && (
                             <>

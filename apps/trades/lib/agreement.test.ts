@@ -7,6 +7,7 @@ import { SEASON_INPUTS } from "./season-inputs";
 import { pointValue } from "./briefing";
 import { teamView } from "./team-view";
 import { tradeTeams } from "./trade-teams";
+import { MARKET, MARKET_POINTS, playerValue } from "./player-value";
 
 /** Pages that answer the same question have to give the same answer. */
 describe("one payroll everywhere", () => {
@@ -22,6 +23,24 @@ describe("one payroll everywhere", () => {
       expect(live + dead, t.code).toBeCloseTo(t.teamSalary, 0);
       expect(team.position).toEqual(capPosition({ teamSalary: t.teamSalary }, L));
     }
+  });
+});
+
+describe("one salary per player everywhere", () => {
+  const paid = TEAMS.flatMap((t) => booksOf(t.code)).filter((c) => !c.dead && c.id && c.salary > 0);
+
+  it("his own page shows what his team's books show, this season and later", () => {
+    for (const c of paid) {
+      const v = playerValue(c.id!)!;
+      expect(v.salaryNow, c.name).toBe(c.salary);
+      expect(v.contractSurplus, c.name).toBeCloseTo(c.surplus!, 0);
+    }
+  });
+
+  it("the going rate is fitted on those same salaries", () => {
+    const bySalary = new Map(paid.map((c) => [c.id, c.salary]));
+    for (const p of MARKET_POINTS) expect(p.salary, p.name).toBe(bySalary.get(p.id));
+    expect(MARKET.n).toBe(MARKET_POINTS.length);
   });
 });
 

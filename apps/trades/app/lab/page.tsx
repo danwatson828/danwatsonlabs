@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { trust } from "@/lib/home";
 import { ReliabilityChart } from "@/components/reliability-chart";
 import { LeagueSim } from "@/components/sim";
 import { TeamMark } from "@/components/team-mark";
@@ -59,46 +60,78 @@ export const metadata: Metadata = { title: "Model lab · Front Office" };
 const LAST_SEASON = BACKTEST.season;
 const signed1 = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 
+/** The replay checkpoint closest to how far into this season we are. */
+function nearest() {
+  const perTeam = Math.round((2 * SEASON.played) / 30);
+  const near = SEASON_BACKTEST.reduce((best, r) =>
+    Math.abs(r.at - perTeam) < Math.abs(best.at - perTeam) ? r : best,
+  );
+  return { perTeam, near };
+}
+
+function Trust({ figure, title, text }: { figure: string; title: string; text: string }) {
+  return (
+    <li className="flex flex-col gap-1">
+      <h2 className="text-link font-semibold text-ink">{title}</h2>
+      <p className="text-figure font-semibold tabular-nums text-accent">{figure}</p>
+      <p className="text-link text-body">{text}</p>
+    </li>
+  );
+}
+
 export default function LabPage() {
+  const { near } = nearest();
+  const t = trust();
   const gain = 1 - BACKTEST.modelMae / BACKTEST.baselineMae;
   const season = seasonLabel(BACKTEST.season);
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-title font-semibold tracking-tight text-ink">Model lab</h1>
+      <section className="panel flex flex-col gap-4 p-3 md:p-5" aria-labelledby="trust">
+        <div className="flex flex-col gap-1.5">
+          <p className="label">Model lab</p>
+          <h1 id="trust" className="text-title font-semibold text-balance text-ink">
+            Can you trust these numbers? As a guide, yes. As a promise, no.
+          </h1>
+          <p className="max-w-[70ch] text-lead text-body">
+            We ran every forecast on past seasons it had never seen, then checked it against what
+            happened. Here&apos;s how it did, and where it falls short.
+          </p>
+        </div>
+        <ul className="grid gap-4 border-t pt-4 md:grid-cols-3">
+          <Trust
+            figure={`±${one(near.model)} wins`}
+            title="How many games will they win?"
+            text={`${near.at} games into a season, about where we are now, the forecast missed the final win total by ${one(near.model)} on average. ${near.pace === undefined ? "" : `Just going by their record so far missed by ${one(near.pace)}.`}`}
+          />
+          <Trust
+            figure={`${Math.round(near.coverage * 100)}% of the time`}
+            title="Is the range honest?"
+            text={`We say 8 in 10 seasons should land in the range. At this point in past seasons, ${Math.round(near.coverage * 100)}% did, so it's ${near.coverage >= 0.8 ? "a little wider than it needs to be" : "a little too narrow"}.`}
+          />
+          <Trust
+            figure={`${Math.round((1 - t.playerMiss! / t.playerRepeatMiss!) * 100)}% closer`}
+            title="How good will a player be?"
+            text={`Over ${t.playerSeasons} past seasons, projections missed by ${t.playerMiss!.toFixed(2)} Game Score a game. Assuming everyone repeats last year missed by ${t.playerRepeatMiss!.toFixed(2)}.`}
+          />
+        </ul>
+        <div className="border-t pt-4">
+          <h2 className="text-link font-semibold text-ink">What it can&apos;t see</h2>
+          <p className="max-w-[70ch] text-link text-body">
+            Most defense, how players fit together, coaching, and trades that haven&apos;t happened
+            yet. It knows who&apos;s on the injury report today, not who gets hurt tomorrow. And one
+            season is only 82 games, so luck alone moves a team by several wins.
+          </p>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2">
+        <h2 className="text-heading font-semibold text-ink">The details, if you want them</h2>
         <p className="text-footer text-muted-foreground">
-          Does any of this work? Every forecast here is graded on a season it never saw, using{" "}
-          {STATS_SOURCE.name} from {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)}.{" "}
+          {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)}.{" "}
           <Link href="/lab/bakeoff" className="underline">
             How it does against other models →
           </Link>
         </p>
-      </div>
-
-      <div className="panel grid grid-cols-2 gap-3 p-2.5 md:grid-cols-4">
-        <Stat
-          label={`Player miss, ${season}`}
-          value={`${BACKTEST.modelMae.toFixed(2)} GS`}
-          sub={`${Math.round(gain * 100)}% closer than repeating last season (${BACKTEST.baselineMae.toFixed(2)}); our older model missed by ${BACKTEST_V0.modelMae.toFixed(2)}`}
-          tone="good"
-        />
-        <Stat
-          label="Does the 80% range hold?"
-          value={`${Math.round(CALIBRATION.mean * 100)}%`}
-          sub={`Share of players who landed inside it, over ${ROLLING.length} seasons. Should be 80%. In ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
-          tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
-        />
-        <Stat
-          label="Wins from net rating"
-          value={`R² ${WIN_FIT.r2.toFixed(2)}`}
-          sub={`How much of a team's wins its scoring margin explains, over ${WIN_POINTS} team-seasons (±${WIN_FIT.residSd.toFixed(1)} wins)`}
-        />
-        <Stat
-          label={`Team wins, ${season}`}
-          value={`${RETRO.mae.toFixed(1)} off`}
-          sub={`Average miss, set before the season. Guessing 41 wins for everyone misses by ${RETRO.naiveMae.toFixed(1)}`}
-          tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
-        />
       </div>
 
       <ViewTabs
@@ -115,6 +148,32 @@ export default function LabPage() {
             label: "Player model",
             content: (
               <>
+                <div className="panel grid grid-cols-2 gap-3 p-2.5 md:grid-cols-4">
+                  <Stat
+                    label={`Player miss, ${season}`}
+                    value={`${BACKTEST.modelMae.toFixed(2)} GS`}
+                    sub={`${Math.round(gain * 100)}% closer than repeating last season (${BACKTEST.baselineMae.toFixed(2)}); our older model missed by ${BACKTEST_V0.modelMae.toFixed(2)}`}
+                    tone="good"
+                  />
+                  <Stat
+                    label="Does the 80% range hold?"
+                    value={`${Math.round(CALIBRATION.mean * 100)}%`}
+                    sub={`Share of players who landed inside it, over ${ROLLING.length} seasons. Should be 80%. In ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
+                    tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
+                  />
+                  <Stat
+                    label="Wins from net rating"
+                    value={`R² ${WIN_FIT.r2.toFixed(2)}`}
+                    sub={`How much of a team's wins its scoring margin explains, over ${WIN_POINTS} team-seasons (±${WIN_FIT.residSd.toFixed(1)} wins)`}
+                  />
+                  <Stat
+                    label={`Team wins, ${season}`}
+                    value={`${RETRO.mae.toFixed(1)} off`}
+                    sub={`Average miss, set before the season. Guessing 41 wins for everyone misses by ${RETRO.naiveMae.toFixed(1)}`}
+                    tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
+                  />
+                </div>
+
                 <div className="grid gap-3 lg:grid-cols-3">
                   <Panel title={`Player misses, ${season}`} bodyClass="p-2.5">
                     <MissHistogram />
@@ -534,10 +593,7 @@ function Scatter() {
 
 /** The in-season forecast's parameters and its replay on finished seasons. */
 function InSeason() {
-  const perTeam = Math.round((2 * SEASON.played) / 30);
-  const near = SEASON_BACKTEST.reduce((best, r) =>
-    Math.abs(r.at - perTeam) < Math.abs(best.at - perTeam) ? r : best,
-  );
+  const { perTeam, near } = nearest();
   const params = [
     {
       label: "Home edge",
@@ -582,7 +638,7 @@ function InSeason() {
         the three short ones), using only what was known at the time, and compared it with how each
         season ended.
       </p>
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
           <table className="dt">
             <thead>

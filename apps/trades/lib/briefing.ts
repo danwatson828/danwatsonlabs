@@ -1,4 +1,5 @@
 import "server-only";
+import { addDays, daysBetween } from "@dwl/cba-rules";
 import { simulateRest } from "@dwl/player-model/season";
 import { m1 } from "@/components/ui";
 import { teamByCode, fullName } from "@/lib/nba-teams";
@@ -17,7 +18,10 @@ import {
   teamNow,
   TEAMS_NOW,
 } from "@/lib/season";
+import { SEASONS } from "@/lib/league";
 import { teamView, type TeamView } from "@/lib/team-view";
+import { dateOf, TODAY } from "@/lib/timing";
+import { nextCall } from "@/lib/contract-calls";
 
 /**
  * The executive briefing for one team: where it stands, what the forecast says and why, and the
@@ -36,6 +40,8 @@ export const vsAverage = (x: number) =>
   Math.abs(x) < 0.05
     ? "right at average"
     : `${Math.abs(x).toFixed(1)} points a game ${x > 0 ? "better" : "worse"} than average`;
+const listOf = (names: string[]) =>
+  names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 const date = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
@@ -62,6 +68,8 @@ export function pointValue(code: string, points = 1) {
 export type Tone = "act" | "watch" | "note";
 export interface Item {
   tone: Tone;
+  /** Due within weeks: it leads the page. */
+  urgent?: boolean;
   title: string;
   detail: string;
   href?: string;
@@ -128,7 +136,7 @@ function build(code: string) {
   else if (postseason >= 0.15)
     items.push({
       tone: "act",
-      title: `On the bubble: ${pct(f.playoff)} top 6, ${pct(f.playIn)} play-in`,
+      title: `Look for an upgrade: ${pct(f.playoff)} to finish top 6`,
       detail: `${worth} Teams in this spot get the most out of a trade.`,
       href: `/team/${code}/trade`,
       cta: "Test a trade",
@@ -146,7 +154,7 @@ function build(code: string) {
   const gap = now.rating - now.prior.mean;
   if (gp >= 10 && Math.abs(gap) >= 3)
     items.push({
-      tone: "watch",
+      tone: gap > 0 ? "note" : "watch",
       title: gap > 0 ? "Better than they looked on paper" : "Worse than they looked on paper",
       detail: `They've played ${vsAverage(now.rating)}; the roster looked ${vsAverage(now.prior.mean)}. ${gp} games can still fool you, so we expect something in between from here: ${vsAverage(now.strength.mean)}.`,
       href: `/team/${code}/roster`,
@@ -159,7 +167,7 @@ function build(code: string) {
     const first = (binding.plan.length > 1 ? binding.plan : binding.moves)[0];
     items.push({
       tone: binding.line === "tax" ? "watch" : "act",
-      title: `${m1(binding.over)} over ${binding.name}`,
+      title: `Get back under ${binding.name}: ${m1(binding.over)} to cut`,
       detail: `${LINE_RULES[binding.line] ?? ""}${first ? ` Cheapest way under: ${first.label.replace(/^./, (c) => c.toLowerCase())}${binding.plan.length > 1 ? ` (${binding.plan.length} moves)` : ""}.` : " No single move gets them there."}`,
       href: `/team/${code}/cap`,
       cta: "Cap options",
@@ -174,6 +182,20 @@ function build(code: string) {
       cta: "Cap sheet",
     });
   }
+
+  // Contracts that lock in soon: a decision with a clock on it.
+  const due = v.cards.filter((c) => nextCall(c)?.kind === "guarantee");
+  const guarantee = dateOf("guarantee").date;
+  const left = daysBetween(TODAY, guarantee);
+  if (due.length && left >= 2 && left <= 21)
+    items.push({
+      tone: "act",
+      urgent: true,
+      title: `Keep or cut ${listOf(due.map((c) => c.name))} by ${date(addDays(guarantee, -3))}`,
+      detail: `${due.length === 1 ? "His" : "Their"} ${m1(due.reduce((a, c) => a + c.salary, 0))} locks in for the season on ${date(guarantee)}, and waivers take 48 hours.`,
+      href: `/team/${code}/cap`,
+      cta: "See the contracts",
+    });
 
   // 4. Rotation players out.
   const out = v.rotation.flatMap((c) => {
@@ -201,7 +223,7 @@ function build(code: string) {
     items.push({
       tone: "watch",
       title: `Toughest contract: ${worst.name}`,
-      detail: `Paid ${m1(-worst.surplus!)} more than his projected play is worth${worst.thru ? ` through ${worst.thru}` : ""}.${worst.window?.verdict === "now" ? " It's easiest to trade now." : ""}`,
+      detail: `Paid ${m1(-worst.surplus!)} more than his projected play is worth${worst.thru ? ` through ${worst.thru < LAST ? worst.thru : LAST}` : ""}.${worst.window?.verdict === "now" ? " It's easiest to trade now." : ""}`,
       href: worst.id ? `/player/${worst.id}` : undefined,
       cta: "Player",
     });
@@ -229,6 +251,10 @@ function build(code: string) {
       detail: `Their typical opponent from here is ${vsAverage(now.schedule)}. That's already in the forecast.`,
     });
 
+  // What to do first: anything with a clock on it, then decisions, then things to watch.
+  const order = (i: Item) => (i.urgent ? 0 : { act: 1, watch: 2, note: 3 }[i.tone]);
+  items.sort((a, b) => order(a) - order(b));
+
   return {
     code,
     name,
@@ -249,6 +275,9 @@ function build(code: string) {
 }
 
 export type Briefing = NonNullable<ReturnType<typeof briefingOf>>;
+
+/** The last season player values run to; a few contracts go past it. */
+const LAST = SEASONS.at(-1)!;
 
 /** The league at a glance: the favorites, the bubble, and who has moved since the preseason. */
 export function leagueBriefing() {

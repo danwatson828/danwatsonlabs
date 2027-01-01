@@ -57,7 +57,7 @@ export interface PlayerCard {
   years: { season: string; salary: number; status: CellStatus }[];
   /** Market value of his projected play, by SEASONS. */
   worth?: number[];
-  /** Worth minus pay over the seasons he's under contract. */
+  /** Worth minus pay over the seasons he's under contract, up to the five we project. */
   surplus?: number;
   window?: { verdict: string; peak: string; now: number };
   thru?: string;
@@ -139,7 +139,11 @@ function card(
     worth,
     surplus:
       worth && under.length
-        ? under.reduce((a, c) => a + (worth[SEASONS.indexOf(c.season)] ?? 0) - c.salary, 0)
+        ? under
+            // Seven deals run a season past the five we project; pay with no worth beside it
+            // would read as a loss.
+            .filter((c) => SEASONS.includes(c.season))
+            .reduce((a, c) => a + worth[SEASONS.indexOf(c.season)]! - c.salary, 0)
         : undefined,
     window: win && {
       verdict: win.verdict,
