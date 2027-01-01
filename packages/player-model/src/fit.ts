@@ -30,6 +30,23 @@ export const PROJECTION_GAMES = 8;
 export const updatedGs = (projected: number, soFar: number, games: number) =>
   (PROJECTION_GAMES * projected + games * soFar) / (PROJECTION_GAMES + games);
 
+/**
+ * How much of an in-season change in a player's Game Score carries into each later season
+ * (docs/evals/team-fit-v0.md, "Later seasons"): 0.60 to 0.73 fitted through 2014, one to four
+ * seasons out, and 0.76 to 0.81 on the seasons after.
+ */
+export const CHANGE_CARRIED = 0.7;
+
+/** Projected Game Scores, this season first, updated by this season's games. */
+export const updatedAhead = (
+  projected: readonly number[],
+  soFar?: { gs: number; gp: number },
+): number[] => {
+  if (!soFar || !projected.length) return [...projected];
+  const change = updatedGs(projected[0]!, soFar.gs, soFar.gp) - projected[0]!;
+  return projected.map((gs, i) => gs + change * (i === 0 ? 1 : CHANGE_CARRIED));
+};
+
 const byGs = (a: RotationPlayer, b: RotationPlayer) => b.gs - a.gs;
 
 /** Wins per 82 games the team loses without him, with everyone else moving up a spot. */

@@ -167,7 +167,7 @@ export default function Home() {
               tone="good"
               code={s.best.team}
               title={`${s.best.name}, ${s.best.team}`}
-              body={`That's how much more his projected play is worth than he's paid${s.best.thru ? ` through ${s.best.thru}` : " over his deal"}.`}
+              body={`That's how much more his play is worth than he's paid${s.best.thru ? ` through ${s.best.thru}` : " over his deal"}.`}
               href={`/player/${s.best.id}`}
               cta="His value by season"
               wide
@@ -180,7 +180,7 @@ export default function Home() {
               tone="low"
               code={s.worst.team}
               title={`${s.worst.name}, ${s.worst.team}`}
-              body={`That's how much more he's paid than his projected play is worth${s.worst.thru ? ` through ${s.worst.thru}` : " over his deal"}.`}
+              body={`That's how much more he's paid than his play is worth${s.worst.thru ? ` through ${s.worst.thru}` : " over his deal"}.`}
               href={`/player/${s.worst.id}`}
               cta="His value by season"
               wide

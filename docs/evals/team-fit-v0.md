@@ -26,7 +26,20 @@ Tested on every player-season from 2002 to 2025 with 20 or more games left, usin
 - Split by date instead, at New Year's, the blend misses by 1.641 and this season alone by 1.730 (2,941 player-seasons).
 - Rookies, starting from what players drafted near them averaged, also do best near 8 games (2.315 to 1.916 at 10 games). By 30 games their own numbers alone do as well.
 - **The projection tested is a 3-2-1 average of past seasons, not the app's ridge,** which is more accurate and may deserve a little more weight. Anywhere from 5 to 12 games moves the miss by under 0.03.
-- It's used for wins added, roles, the trade lab and upgrade targets. **The season forecast still starts from preseason projections,** because it learns from team results and would count this season twice. Salary value also still uses the projection.
+- It's used for wins added, roles, the trade lab and upgrade targets. **The season forecast still starts from preseason projections,** because it learns from team results and would count this season twice. Rookies' contract value also still comes from their draft slot.
+
+### Later seasons
+
+Contract value needs the seasons after this one too. So: how much of a player's in-season change is still there later? For everyone with 30 or more games, I compared the change after 30 games with his Game Score one to four seasons on, against players with the same time in the league. Fitted on seasons through 2014, checked on updates made from 2015 on.
+
+| Seasons ahead | Share carried, fitted | Share carried, checked | Players | Miss, projection only | Miss, with the change |
+| ------------- | --------------------- | ---------------------- | ------- | --------------------- | --------------------- |
+| 1             | 0.72                  | 0.80                   | 2,768   | 2.372                 | **1.995**             |
+| 2             | 0.65                  | 0.81                   | 2,138   | 2.719                 | **2.407**             |
+| 3             | 0.73                  | 0.76                   | 1,617   | 3.039                 | **2.731**             |
+| 4             | 0.60                  | 0.78                   | 1,194   | 3.387                 | **3.080**             |
+
+The app carries **70%** into every later season of a contract, then ages him as before. Only players still in the league with 20 or more games that year are in this test, so it says nothing about players who drop out.
 
 ## Does depth count?
 

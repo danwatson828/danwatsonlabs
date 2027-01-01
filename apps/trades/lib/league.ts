@@ -1,7 +1,7 @@
 import "server-only";
 import { capPosition, rookieScalePick, type CapPosition } from "@dwl/cba-rules";
 import type { ScenarioPlayer } from "@dwl/cba-rules/scenario";
-import { gameScore, nameKey, sameName } from "@dwl/player-model";
+import { nameKey, sameName } from "@dwl/player-model";
 import { updatedGs, type Skills } from "@dwl/player-model/fit";
 import { tradeWindow } from "@dwl/player-model/window";
 import contracts from "../../../data/nba/contracts.json";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/players";
 import { profileByName, profileOf, PROFILES_SOURCE, type Profile } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
+import { seasonSoFar } from "@/lib/so-far";
 import { valueAt } from "@/lib/slot-value";
 import { TEAM_ROWS } from "@/lib/teams";
 
@@ -182,12 +183,6 @@ function card(
     season: profile && thisSeason(profile, team),
     dead,
   };
-}
-
-/** His Game Score a game this season, all teams together. */
-function seasonSoFar(profile: Profile): PlayerCard["soFar"] {
-  const l = profile.lines.find((x) => x.type === "regular" && x.season === TARGET_SEASON);
-  return l && l.gp > 0 ? { gp: l.gp, gs: gameScore(l) / l.gp } : undefined;
 }
 
 /** On/off needs this many minutes both with him and without him to be worth showing. */

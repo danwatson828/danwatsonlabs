@@ -7,9 +7,12 @@ import {
   projectLeagueYears,
 } from "@dwl/cba-rules";
 import { nameKey, projectAhead, sameName } from "@dwl/player-model";
+import { updatedAhead } from "@dwl/player-model/fit";
 import { fitMarketValue } from "@dwl/player-model/market";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
+import { profileOf } from "@/lib/profiles";
+import { seasonSoFar } from "@/lib/so-far";
 import { AGE_CURVE, historyOf, PLAYER_ROWS, seasonLabel, TARGET_SEASON } from "@/lib/players";
 
 /**
@@ -124,16 +127,21 @@ export function playerValue(id: number): PlayerValue | undefined {
     AGE_CURVE,
     SEASONS_AHEAD,
   );
+  // What he's shown this season counts too: in full now, and by 70% in later seasons.
+  const scores = updatedAhead(
+    ahead.map((a) => a.gameScore),
+    seasonSoFar(profileOf(id)),
+  );
   const seasons: ValueSeason[] = ahead.map((a, i) => {
     const label = seasonLabel(a.season);
     const league = LEAGUE_YEARS[i]!;
-    const value = Math.round((MARKET.at(a.gameScore) * league.salaryCap) / L.salaryCap);
+    const value = Math.round((MARKET.at(scores[i]!) * league.salaryCap) / L.salaryCap);
     const fromYears = deal?.years?.years.find((y) => y.season === label);
     const salary = i === 0 ? deal?.now : fromYears?.salary;
     return {
       season: label,
       age: a.age,
-      gameScore: a.gameScore,
+      gameScore: scores[i]!,
       value,
       salary,
       status: fromYears?.status ?? (salary ? "guaranteed" : undefined),

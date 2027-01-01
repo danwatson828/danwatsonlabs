@@ -106,14 +106,14 @@ export const GLOSSARY = {
   },
   worth: {
     term: "Worth",
-    short: "What teams are paying this season for the level he's projected to play at.",
-    more: "We line up every player's salary with his projected Game Score to get a going rate, then apply it to him.",
+    short: "What teams are paying this season for the level he's playing at.",
+    more: "We line up every player's salary with his projected Game Score to get a going rate, then apply it to his current one.",
     group: "Contracts",
   },
   surplus: {
     term: "Contract value",
     short: "What he's worth minus what he's paid, added up over every season left on his deal.",
-    more: "A minus means he's paid more than his projected play would cost today. Rookies with no projection yet count at what their draft slot usually returns. It can't see what a box score misses.",
+    more: "A minus means he's paid more than his play would cost today. Rookies with no projection yet count at what their draft slot usually returns. It can't see what a box score misses.",
     group: "Contracts",
   },
   nonGuaranteed: {
@@ -219,7 +219,7 @@ export const GLOSSARY = {
     term: "Current GS",
     short:
       "Game Score a game from here on: the preseason projection updated by this season's games.",
-    more: "The projection counts as 8 games, so after 32 games it's one-fifth projection and four-fifths this season. On past seasons that cut the miss on the rest of a player's year by about 30% from the projection alone. Salary value still uses the projection.",
+    more: "The projection counts as 8 games, so after 32 games it's one-fifth projection and four-fifths this season. On past seasons that cut the miss on the rest of a player's year by about 30% from the projection alone. Contract values use it too: 70% of this season's change carries into later seasons.",
     group: "Players",
   },
   teamNeed: {

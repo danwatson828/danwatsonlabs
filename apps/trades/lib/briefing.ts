@@ -223,7 +223,7 @@ function build(code: string) {
     items.push({
       tone: "watch",
       title: `Lowest contract value: ${worst.name}`,
-      detail: `Paid ${m1(-worst.surplus!)} more than his projected play is worth${worst.thru ? ` through ${worst.thru < LAST ? worst.thru : LAST}` : ""}.${worst.window?.verdict === "now" ? " His trade value peaks this season." : ""}`,
+      detail: `Paid ${m1(-worst.surplus!)} more than his play is worth${worst.thru ? ` through ${worst.thru < LAST ? worst.thru : LAST}` : ""}.${worst.window?.verdict === "now" ? " His trade value peaks this season." : ""}`,
       href: worst.id ? `/player/${worst.id}` : undefined,
       cta: "Player",
     });

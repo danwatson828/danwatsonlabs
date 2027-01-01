@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlayerHero, type HeroFact } from "@/components/player-hero";
+import { GLOSSARY } from "@/lib/glossary";
+import { CHANGE_CARRIED, PROJECTION_GAMES } from "@dwl/player-model/fit";
 import { MarketChart, RankBars, StatProjections } from "@/components/player-panels";
 import { PlayerTable } from "@/components/player-table";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
@@ -45,7 +47,7 @@ import {
 import { ordinal } from "@/lib/ranks";
 import { ageOf } from "@/lib/rosters";
 import { teamColor } from "@/lib/team-brand";
-import { Th } from "@/components/tip";
+import { Th, Tip } from "@/components/tip";
 
 export const dynamicParams = false;
 export const generateStaticParams = () =>
@@ -130,6 +132,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
 
   const under = value.seasons.filter((s) => s.salary !== undefined);
   const worthNow = value.seasons[0]!.value;
+  const nowScore = value.seasons[0]!.gameScore;
   const b = profile.bio;
   const ageNow = history.birthDate
     ? ageOf(history.birthDate, Date.parse(PROFILES_SOURCE.asOf))
@@ -201,10 +204,10 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
       : [{ label: "Games", value: "0", sub: last ? `of ${last.rostered}` : "Didn't play" }];
   const nextFacts: HeroFact[] = [
     {
-      label: "Proj GS",
-      value: one(row.gameScore),
-      sub: `${one(row.low)}–${one(row.high)}`,
-      title: `${DEFINE.gs} ${DEFINE.range}`,
+      label: "Current GS",
+      value: one(nowScore),
+      sub: `projected ${one(row.gameScore)}`,
+      title: `${GLOSSARY.currentGs.short} ${DEFINE.range} His: ${one(row.low)} to ${one(row.high)}.`,
     },
     {
       label: "Rank",
@@ -487,8 +490,8 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           }}
                           me={{
                             id: row.id,
-                            gameScore: row.gameScore,
-                            worth: MARKET.at(row.gameScore),
+                            gameScore: nowScore,
+                            worth: MARKET.at(nowScore),
                             salary: card.salary || undefined,
                           }}
                         />
@@ -506,6 +509,13 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           <b className="text-ink">Projection.</b> {one(row.gameScore)} Game Score a
                           game in {seasonLabel(TARGET_SEASON)}.
                         </li>
+                        {card.soFar && (
+                          <li>
+                            <b className="text-ink">This season.</b> {one(card.soFar.gs)} in{" "}
+                            {card.soFar.gp} games. The projection counts as {PROJECTION_GAMES}{" "}
+                            games, so his <Tip term="currentGs">current GS</Tip> is {one(nowScore)}.
+                          </li>
+                        )}
                         <li>
                           <b className="text-ink">Replacement level.</b> The {MARKET.nMinimum}{" "}
                           players paid near the minimum (up to {m1(MARKET_BOUNDS.minimumCeiling)})
@@ -520,20 +530,21 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                         </li>
                         <li>
                           <b className="text-ink">His worth.</b> {m1(MARKET.floor)} +{" "}
-                          {m1(MARKET.dollarsPerPoint)} × ({one(row.gameScore)} −{" "}
+                          {m1(MARKET.dollarsPerPoint)} × ({one(nowScore)} −{" "}
                           {one(MARKET.replacement)}) ={" "}
-                          <b className="text-ink">{m1(MARKET.at(row.gameScore))}</b>
-                          {MARKET.at(row.gameScore) >= MARKET_BOUNDS.maximumSalary
+                          <b className="text-ink">{m1(MARKET.at(nowScore))}</b>
+                          {MARKET.at(nowScore) >= MARKET_BOUNDS.maximumSalary
                             ? `, capped at the max (${m1(MARKET_BOUNDS.maximumSalary)})`
-                            : row.gameScore <= MARKET.replacement
+                            : nowScore <= MARKET.replacement
                               ? " (at or below replacement, so the floor)"
                               : ""}
                           .
                         </li>
                         <li>
-                          <b className="text-ink">Later seasons.</b> His projection moves along the
-                          age curve and the dollars grow with the cap (
-                          {(CAP_GROWTH * 100).toFixed(1)}% a year after 2026-27).
+                          <b className="text-ink">Later seasons.</b>{" "}
+                          {Math.round(CHANGE_CARRIED * 100)}% of this season&apos;s change carries
+                          forward. Then he moves along the age curve and the dollars grow with the
+                          cap ({(CAP_GROWTH * 100).toFixed(1)}% a year after 2026-27).
                         </li>
                         <li className="text-muted-foreground">
                           The market as it stands, not a fair price: rookie deals (cheap) and old
@@ -548,7 +559,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           <tr>
                             <th>Season</th>
                             <th className="num">Age</th>
-                            <th className="num">Proj</th>
+                            <th className="num">GS</th>
                             <th className="num">Paid</th>
                             <th className="num">Worth</th>
                           </tr>

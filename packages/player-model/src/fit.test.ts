@@ -4,6 +4,7 @@ import {
   roleOn,
   SKILLS,
   teamSkills,
+  updatedAhead,
   updatedGs,
   winsWithTeam,
   type FitPlayer,
@@ -72,6 +73,16 @@ describe("updatedGs: the projection counts as 8 games (docs/evals/team-fit-v0.md
   });
   it("is mostly this season by 32 games", () => {
     expect(updatedGs(10, 20, 32)).toBe(18);
+  });
+});
+
+describe("updatedAhead: 70% of a change this season carries forward", () => {
+  it("moves this season in full and later ones by 70%", () => {
+    // 8 games of 20 on a projection of 10: up 5 now, 3.5 after.
+    expect(updatedAhead([10, 9, 8], { gs: 20, gp: 8 })).toEqual([15, 12.5, 11.5]);
+  });
+  it("changes nothing before he plays", () => {
+    expect(updatedAhead([10, 9])).toEqual([10, 9]);
   });
 });
 
