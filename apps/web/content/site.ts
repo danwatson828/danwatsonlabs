@@ -12,6 +12,11 @@ export const site = {
     "Dan Watson is an analytics and strategy leader turning data, technology, and AI into measurable business outcomes. Projects, background, and résumé.",
   navLabel: "Main",
   skipLink: "Skip to content",
+  notFound: {
+    title: "That page isn't here.",
+    body: "The link may be old or mistyped. All of my projects are one click away.",
+    cta: { label: "See my projects", href: "/projects" },
+  },
 };
 
 const email = "mailto:dwatson828@gmail.com";
