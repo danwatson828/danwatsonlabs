@@ -95,6 +95,8 @@ export interface SeasonInputs {
   seed: number;
   /** First day after the trade deadline: a deal made at the deadline helps from here. */
   afterDeadline: string;
+  /** The deadline has passed and the season isn't over. */
+  tradesClosed: boolean;
 }
 const today = () => new Date().toISOString().slice(0, 10);
 const sum = (cs: PlayerCard[]) => cs.reduce((a, c) => a + c.salary, 0);
@@ -491,6 +493,12 @@ export function TradeBuilder({
               onTerms={(k, t) => setDeal({ get: setTerms(get, k, t) })}
             />
           </div>
+          {season.tradesClosed && (
+            <p className="border-b px-3 py-2 text-footer text-low">
+              The trade deadline has passed, so no deal can be made until after the season. Win
+              numbers show what it would be worth if it could happen today.
+            </p>
+          )}
           {problems.length > 0 && (
             <ul className="border-t px-3 py-2 text-footer">
               {problems.map((r) => (

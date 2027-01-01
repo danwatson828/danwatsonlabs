@@ -35,6 +35,9 @@ it("a midseason roster change delivers about 60% of its value on paper", () => {
   expect(Math.abs(slope(check.active) / PER_GS - MIDSEASON_SHARE)).toBeLessThan(MIDSEASON_SHARE_SE);
 });
 
-it("the trade lab uses that share while the season is on", () => {
-  expect(SEASON_INPUTS.tradePerGs / SEASON_INPUTS.perGs).toBeCloseTo(MIDSEASON_SHARE, 6);
+it("the trade lab uses that share once games are played, and full value before", () => {
+  expect(SEASON_INPUTS.tradePerGs / SEASON_INPUTS.perGs).toBeCloseTo(
+    SEASON_INPUTS.played.length ? MIDSEASON_SHARE : 1,
+    6,
+  );
 });

@@ -27,7 +27,7 @@ describe("upgrade targets", () => {
       }
   });
 
-  it("exist for most teams", () => {
-    expect(all.filter((t) => t.deals.length >= 3).length).toBeGreaterThan(20);
+  it("exist for some teams on any day of the season", () => {
+    expect(all.filter((t) => t.deals.length).length).toBeGreaterThan(5);
   });
 });

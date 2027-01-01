@@ -5,6 +5,7 @@ import type { DraftInputs } from "@/components/deal-sim";
 import type { SeasonInputs } from "@/components/trade-builder";
 import { CARRYOVER, EXPERIENCE_NOW } from "@/lib/experience";
 import { YEARS } from "@/lib/draft";
+import { TRADES_CLOSED } from "@/lib/timing";
 import { valueAt } from "@/lib/slot-value";
 import { WIN_FIT } from "@/lib/model-lab";
 import {
@@ -41,6 +42,7 @@ export const SEASON_INPUTS: SeasonInputs = {
   winsPerPoint: WIN_FIT.b,
   topPick: valueAt(1),
   seed: FORECAST_SEED,
+  tradesClosed: TRADES_CLOSED,
   afterDeadline: addDays(LEAGUE_2026_27.tradeDeadline, 1),
 };
 

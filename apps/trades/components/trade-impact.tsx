@@ -35,12 +35,15 @@ export function TradeImpact({
   runs,
   perGs,
   full,
+  closed,
 }: {
   sides: SideImpact[];
   runs: number;
   perGs: number;
   /** The same over a full season. */
   full: number;
+  /** Past the trade deadline, when there's no later date to compare. */
+  closed: boolean;
 }) {
   const me = sides[0]!;
   const dw = me.after.mean - me.before.mean;
@@ -69,7 +72,7 @@ export function TradeImpact({
             ? "Nobody in your best eight changes, so your forecast barely moves."
             : `With everyone healthy, the chance ${me.code} is better for it is ${pct(me.shift.pBetter)}. Player projections can miss.`}
         </p>
-        {me.shift.changed > 0 && (
+        {me.shift.changed > 0 && !closed && (
           <p className="text-footer text-ink">
             <Tip term="pointValue">Timing</Tip>: make the same deal at the Feb 11 deadline and
             it&apos;s worth {pts(late)} wins (top-6 odds {pct(me.atDeadline.playoff)}).{" "}

@@ -240,6 +240,7 @@ export function DealSim({
               runs={o.runs}
               perGs={season.tradePerGs}
               full={season.perGs}
+              closed={season.tradesClosed}
             />
             {children}
             {picks && (

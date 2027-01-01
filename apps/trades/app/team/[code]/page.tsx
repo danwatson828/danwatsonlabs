@@ -30,7 +30,7 @@ import {
 } from "@/lib/season";
 import { draftSummary, portfolio } from "@/lib/draft";
 import { SEASON_INPUTS } from "@/lib/season-inputs";
-import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY } from "@/lib/timing";
+import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY, TRADES_CLOSED } from "@/lib/timing";
 
 export async function generateMetadata({ params }: PageProps<"/team/[code]">): Promise<Metadata> {
   const b = briefingOf((await params).code);
@@ -130,8 +130,14 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         <p className="text-footer text-muted-foreground">{b.why}</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2 border-t pt-2 text-footer text-body">
           <span className="font-semibold text-ink">
-            {PHASE.label}, <DaysTo date={dateOf("deadline").date} fallback={TODAY} /> to the
-            deadline.
+            {TRADES_CLOSED ? (
+              "The trade deadline has passed."
+            ) : (
+              <>
+                {PHASE.label}, <DaysTo date={dateOf("deadline").date} fallback={TODAY} /> to the
+                deadline.
+              </>
+            )}
           </span>
           <span>{s.play}</span>
           <Link href={`/team/${code}/calendar`} className="font-semibold text-ink underline">
@@ -325,6 +331,8 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   </p>
                 )}
                 <p className="border-t px-3 py-2 text-footer text-muted-foreground">
+                  {TRADES_CLOSED &&
+                    "The deadline has passed, so none of these can happen until after the season. "}
                   The best legal deal for each player on a team with under{" "}
                   {Math.round(SELLER_TOP6 * 100)}% top-6 odds, sending one or two players. Contract
                   values are within {m1(SEASON_INPUTS.topPick)}, what a No. 1 pick is worth. Some
