@@ -30,6 +30,18 @@ describe("result words", () => {
     expect(firstBallLine(wp)).toMatch(/ball first/);
   });
 
+  it("a coin flip is never an upset", () => {
+    const wp = winProbability(J, S, { games: 1_000, seed: 7 });
+    const won = (pA: number) =>
+      takeaway({ a: "Wilt", b: "Shaq" }, { winner: "a", score: [11, 2] }, { ...wp, pA }, null);
+    expect(won(0.49)).toMatchObject({
+      upset: false,
+      headline: "Wilt beats Shaq 11–2, and would win 49 of 100.",
+      reason: "A coin flip. Nothing separates them.",
+    });
+    expect(won(0.4).upset).toBe(true);
+  });
+
   it("box score adds up to the final score", () => {
     const log = playGame(J, S, 3);
     const box = boxScore(log);

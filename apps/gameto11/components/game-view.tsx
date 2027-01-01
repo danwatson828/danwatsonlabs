@@ -295,6 +295,7 @@ export function GameView({
         <ol
           className="mt-2 max-h-56 space-y-1.5 overflow-y-auto text-sm"
           aria-label="Every play, newest first"
+          tabIndex={0}
         >
           {[...listed].reverse().map((b, k) => (
             <li

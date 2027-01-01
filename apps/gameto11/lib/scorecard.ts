@@ -60,7 +60,8 @@ export function takeaway(
   const lo = Math.min(...final.score);
   const pWin = w === "a" ? wp.pA : 1 - wp.pA;
   const of100 = pct(pWin);
-  const upset = pWin < 0.5;
+  const coinFlip = Math.abs(wp.pA - 0.5) < 0.02;
+  const upset = pWin < 0.5 && !coinFlip;
   const headline = upset
     ? `Upset! ${winnerName} beats ${loserName} ${hi}–${lo}, but would win only ${of100} of 100.`
     : `${winnerName} beats ${loserName} ${hi}–${lo}, and would win ${of100} of 100.`;
@@ -71,7 +72,7 @@ export function takeaway(
     ? topFactors(why, Object.keys(GROUPS).length).find((f) => f.favors === fav)
     : undefined;
   let reason: string | null = null;
-  if (Math.abs(wp.pA - 0.5) < 0.02) reason = "A coin flip. Nothing separates them.";
+  if (coinFlip) reason = "A coin flip. Nothing separates them.";
   else if (top)
     reason = `${top.label} is the difference${fav === w ? "" : `, and it usually favors ${names[fav]}`}.`;
   else if (lopsided(wp)) reason = `${names[fav]} is better at nearly everything.`;
