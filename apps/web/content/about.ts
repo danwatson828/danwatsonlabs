@@ -48,7 +48,10 @@ export const about = {
   education: {
     heading: "Education",
     items: [
-      { title: "MIDS", where: "University of California, Berkeley" },
+      {
+        title: "Master of Information and Data Science",
+        where: "University of California, Berkeley",
+      },
       { title: "JD", where: "Suffolk University" },
       { title: "MS Finance, BS Economics-Finance", where: "Bentley University" },
     ] satisfies CardItem[],
