@@ -68,7 +68,7 @@ export const projects: Project[] = [
     screenshotCaption: ["Screenshot: NBA Front Office Hub"],
     screenshot: {
       src: "/front-office-hub.png",
-      alt: "The hub's league briefing. Headline: The Spurs are the team to beat: 21% to win the title. Below it, title odds for the top eight teams as bars, beside a grid of all 30 team logos to pick your team from.",
+      alt: "The hub's league briefing. Headline: The Spurs are the team to beat: 26% to win the title. Below it, title odds for the top eight teams as bars, beside a grid of all 30 team logos to pick your team from.",
     },
   },
   {
