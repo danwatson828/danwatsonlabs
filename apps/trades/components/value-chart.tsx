@@ -51,7 +51,7 @@ export function ValueChart({
             textAnchor="end"
             className="fill-muted-foreground text-[14px] tabular-nums"
           >
-            {t === 0 ? "$0" : `$${t / 1e6}M`}
+            {t === 0 ? "$0" : `${t < 0 ? "−" : ""}$${Math.abs(t) / 1e6}M`}
           </text>
         </g>
       ))}
