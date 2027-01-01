@@ -388,10 +388,10 @@ function PlayoffPicture() {
           If the favorites hold, the {b.championName} meet the {b.runnerUpName} in the Finals.
         </h2>
         <p className="max-w-[70ch] text-lead text-body">
-          The {b.championName} would have a {pct(b.finalsP)} chance in that series, but only{" "}
-          {pct(postseasonOf(b.champion)?.title ?? 0)} to win it all from here, because they have to
-          get there first. The closest first-round series is {c.hiSeed} {c.hi} against {c.loSeed}{" "}
-          {c.lo}, {pct(c.p)} to {pct(1 - c.p)}.
+          The {b.championName} would win that series {pct(b.finalsP)} of the time, but only win it
+          all from here {pct(postseasonOf(b.champion)?.title ?? 0)}, because they have to get there
+          first. The closest first-round series is {c.hiSeed} {c.hi} against {c.loSeed} {c.lo},{" "}
+          {pct(c.p)} to {pct(1 - c.p)}.
         </p>
       </div>
       <ViewTabs

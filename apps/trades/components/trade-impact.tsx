@@ -64,7 +64,7 @@ export function TradeImpact({
         <p className="text-footer text-muted-foreground">
           {me.shift.changed === 0
             ? "Nobody in your best eight changes, so your forecast barely moves."
-            : `With everyone healthy, there's a ${pct(me.shift.pBetter)} chance ${me.code} is the better team for it. Player projections can miss.`}
+            : `With everyone healthy, the chance ${me.code} is better for it is ${pct(me.shift.pBetter)}. Player projections can miss.`}
         </p>
         {me.shift.changed > 0 && (
           <p className="text-footer text-ink">
