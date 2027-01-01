@@ -7,7 +7,9 @@ import type { PlayerCard } from "@/lib/league";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { TeamMark } from "@/components/team-mark";
 import { m1, one, SeasonTag, signed, WindowChip } from "@/components/ui";
-import { Th } from "@/components/tip";
+import { Th, Tip } from "@/components/tip";
+import { SKILL_LABEL } from "@/lib/fit-player";
+import type { FitSummary } from "@/lib/team-fit";
 
 /**
  * Click a player anywhere and he opens here, on the right, without leaving the page. An
@@ -143,6 +145,8 @@ function Drawer({
         </p>
       )}
 
+      <TeamValueRows key={p.key} id={p.key} />
+
       <div className="grid grid-cols-2 gap-x-4 border-b px-3 py-2.5">
         <Mini label="Paid 26-27" value={p.salary ? m1(p.salary) : "–"} />
         <Mini
@@ -207,7 +211,7 @@ function Drawer({
             <p className="label">Trade window</p>
             <p className="text-footer text-muted-foreground">
               {p.window.verdict === "negative"
-                ? `He's paid at least what his play is worth all the way through. Easiest to move in ${p.window.peak}.`
+                ? `He's paid at least what his play is worth all the way through. It costs least to trade him in ${p.window.peak}.`
                 : `His play is worth ${m1(p.window.now)} more than his pay from here on. That gap is biggest at the start of ${p.window.peak}.`}
             </p>
           </div>
@@ -239,6 +243,56 @@ function Drawer({
         )}
       </div>
     </>
+  );
+}
+
+let fitCache: Promise<Record<string, FitSummary>> | undefined;
+/** Every player's value by team, loaded once, the first time a panel opens. */
+const loadFit = () =>
+  (fitCache ??= fetch("/fit")
+    .then(async (r): Promise<Record<string, FitSummary>> => (r.ok ? await r.json() : {}))
+    .catch((): Record<string, FitSummary> => {
+      fitCache = undefined;
+      return {};
+    }));
+
+/** Wins he adds to his team, and the three teams he'd add the most to. */
+function TeamValueRows({ id }: { id: string }) {
+  const [fit, setFit] = useState<FitSummary | null>(null);
+  useEffect(() => {
+    let on = true;
+    void loadFit().then((all) => on && setFit(all[id] ?? null));
+    return () => {
+      on = false;
+    };
+  }, [id]);
+  if (!fit) return null;
+  return (
+    <div className="border-b px-3 py-2.5">
+      <p className="flex items-baseline justify-between pb-1">
+        <Tip term="winsAdded">
+          <span className="label">Wins added by team</span>
+        </Tip>
+        <span className="text-footer text-muted-foreground">over 82 games</span>
+      </p>
+      <ul className="flex flex-col gap-1.5 text-footer">
+        {[fit.own, ...fit.others].map((t, i) => (
+          <li key={t.code} className="grid grid-cols-[3rem_2rem_1fr] items-baseline gap-2">
+            <span className="font-semibold text-ink">{t.code}</span>
+            <span className="text-right font-semibold tabular-nums text-ink">{one(t.wins)}</span>
+            <span className="text-muted-foreground">
+              {t.role}
+              {t.met.length > 0 && (
+                <span className="block text-accent">
+                  {i === 0 ? "Covers a need" : "Fills a need"}:{" "}
+                  {t.met.map((k) => SKILL_LABEL[k].short.toLowerCase()).join(", ")}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

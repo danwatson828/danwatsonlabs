@@ -2,9 +2,9 @@ import Link from "next/link";
 import { TeamLogo } from "@/components/team-mark";
 import { Th } from "@/components/tip";
 import { one, Panel } from "@/components/ui";
-import { NEED_RANK, roleText, SKILL_LABEL, SKILLS, strengthsOf } from "@/lib/fit-player";
-import { TEAMS, type PlayerCard } from "@/lib/league";
-import { joined, teamRoster, teamSkillRanks, winsAdded, winsHere } from "@/lib/team-fit";
+import { SKILL_LABEL } from "@/lib/fit-player";
+import type { PlayerCard } from "@/lib/league";
+import { valueByTeam } from "@/lib/team-fit";
 
 const SHOWN = 5;
 
@@ -13,20 +13,7 @@ const SHOWN = 5;
  * others by wins added, with teams that rank low in his strengths breaking ties.
  */
 export function ValueByTeam({ card }: { card: PlayerCard }) {
-  const strong = strengthsOf(card);
-  const rows = TEAMS.map(({ code }) => {
-    const ranks = teamSkillRanks(code);
-    const needs = SKILLS.filter((k) => ranks[k] >= NEED_RANK);
-    const own = code === card.team;
-    return {
-      code,
-      own,
-      needs,
-      wins: own ? winsHere(code, card.key) : winsAdded(code, card),
-      role: roleText(own ? teamRoster(code) : joined(code, card), card.key),
-      met: strong.filter((k) => needs.includes(k)).length,
-    };
-  }).sort((a, b) => b.wins - a.wins || b.met - a.met);
+  const rows = valueByTeam(card);
   const mine = rows.find((r) => r.own);
   const others = rows.filter((r) => !r.own);
   const shown = [...(mine ? [mine] : []), ...others.slice(0, SHOWN)];
@@ -69,13 +56,10 @@ export function ValueByTeam({ card }: { card: PlayerCard }) {
               <td className="num font-semibold text-ink">{one(r.wins)}</td>
               <td>
                 {r.role ?? "–"}
-                {r.met > 0 && (
+                {r.met.length > 0 && (
                   <span className="block text-footer text-accent">
                     {r.own ? "Covers a need" : "Fills a need"}:{" "}
-                    {strong
-                      .filter((k) => r.needs.includes(k))
-                      .map((k) => SKILL_LABEL[k].short.toLowerCase())
-                      .join(", ")}
+                    {r.met.map((k) => SKILL_LABEL[k].short.toLowerCase()).join(", ")}
                   </span>
                 )}
               </td>

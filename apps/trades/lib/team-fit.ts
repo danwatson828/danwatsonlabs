@@ -1,5 +1,15 @@
 import "server-only";
-import { fitRoster, skillRanks, winsWithTeam, type FitPlayer } from "@/lib/fit-player";
+import {
+  fitRoster,
+  NEED_RANK,
+  roleText,
+  skillRanks,
+  SKILLS,
+  strengthsOf,
+  winsWithTeam,
+  type FitPlayer,
+  type Skill,
+} from "@/lib/fit-player";
 import { booksOf, TEAMS, type PlayerCard } from "@/lib/league";
 import { WIN_FIT } from "@/lib/model-lab";
 import { PER_GS } from "@/lib/season";
@@ -36,3 +46,32 @@ export const joined = (code: string, card: PlayerCard) => [
   ...teamRoster(code),
   ...fitRoster([card]),
 ];
+
+export interface TeamValue {
+  code: string;
+  wins: number;
+  role?: string;
+  /** His strengths that are needs of that team. */
+  met: Skill[];
+}
+export interface FitSummary {
+  own: TeamValue;
+  others: TeamValue[];
+}
+
+/** What one player adds to every team, most wins first; needs he covers break ties. */
+export function valueByTeam(card: PlayerCard): (TeamValue & { own: boolean })[] {
+  const strong = strengthsOf(card);
+  return TEAMS.map(({ code }) => {
+    const ranks = teamSkillRanks(code);
+    const needs = SKILLS.filter((k) => ranks[k] >= NEED_RANK);
+    const own = code === card.team;
+    return {
+      code,
+      own,
+      wins: own ? winsHere(code, card.key) : winsAdded(code, card),
+      role: roleText(own ? teamRoster(code) : joined(code, card), card.key),
+      met: strong.filter((k) => needs.includes(k)),
+    };
+  }).sort((a, b) => b.wins - a.wins || b.met.length - a.met.length);
+}

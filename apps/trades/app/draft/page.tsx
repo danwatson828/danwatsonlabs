@@ -309,10 +309,10 @@ export default function DraftPage() {
             content: (
               <Panel title="How later drafts are projected" bodyClass="flex flex-col gap-3 p-3">
                 <p className="max-w-3xl text-link text-muted-foreground">
-                  This season comes from the forecast. A later season starts from how good each team
-                  is now (its strength, points a game against an average team) and how long its
-                  rotation has been in the league: good teams stay good for a season or two, and
-                  older rosters fade sooner. Fitted on every team from 2013-14 to 2025-26.
+                  This season comes from the forecast. A later season starts from each team&apos;s
+                  rating now ( points a game against an average team) and how long its rotation has
+                  been in the league: good teams stay good for a season or two, and older rosters
+                  fade sooner. Fitted on every team from 2013-14 to 2025-26.
                 </p>
                 <div className="overflow-x-auto">
                   <table className="dt">

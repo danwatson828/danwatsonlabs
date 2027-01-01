@@ -1,4 +1,4 @@
-The Front Office Hub is the desk an NBA capologist and an analyst would share. It checks a trade against the salary-cap rules and says why, lays out every team's payroll and tax bill, prices every player against his contract, and gives every team's odds from 10,000 simulated seasons. Under it are a rules engine where every rule starts as a test that cites the labor deal, and a forecast I replayed on 17 past seasons before I trusted it.
+The Front Office Hub is the desk an NBA capologist and an analyst would share. It checks a trade against the salary-cap rules and says why, lays out every team's payroll and tax bill, prices every player against his contract, and gives every team's odds from 10,000 simulated seasons. Under it are a rules engine where every rule starts as a test that cites the labor deal, and a forecast I replayed on 17 past seasons before using it.
 
 ## The problem
 
@@ -6,7 +6,7 @@ A front office makes the same few calls over and over. Trade him or keep him. Re
 
 1. **Can we?** What the collective bargaining agreement (CBA) allows, given where the team sits against the cap, the tax and the two aprons.
 2. **What does it cost?** Salary and tax, this season and the next four.
-3. **Is it worth it?** How good the player is, how good he'll be, and what the team becomes.
+3. **What is he worth?** His play now, his projection, and what the team becomes.
 
 Public tools answer one of these at a time. Trade machines check salary matching. Stat sites show what already happened. Nobody puts the rules, the money and the value on one screen with the reasons spelled out, so that's what I built.
 
@@ -148,7 +148,7 @@ It also ranks each team's shooting, passing, rebounding and defense out of 30, a
 
 Everything below is out of sample: each past season replayed with only what was known before it. Full write-ups: [season forecast](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/season-sim-v1.md), [model bake-off](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/model-bakeoff.md), [projections](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nba-projections-v0.md), [draft value](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/draft-value-v0.md).
 
-### The forecast beats the eye test, all season
+### Forecast miss against record pace
 
 I replayed 17 finished seasons from fixed points in the schedule and scored each forecast on how the season ended. Ten games in, the forecast misses a team's final wins by 5.8 on average. Record pace, today's win rate times 82, misses by 9.4.
 
@@ -158,11 +158,11 @@ I replayed 17 finished seasons from fixed points in the schedule and scored each
   alt="Line chart of the average miss on final wins by games played. The forecast falls from 7.4 wins on opening night to 2.2 at 60 games and stays below record pace, which starts at 9.4 at 10 games. The roster alone stays at 7.4. The 80% ranges held 81% to 86% of the time."
 />
 
-The forecast's edge over pace is biggest early, when a record is mostly noise, and fades by midseason, as it should. Its 80% ranges hold 81% to 86% of the time: honest, leaning a little wide.
+The forecast's edge over pace is biggest early, when a record is mostly noise, and fades by midseason, as it should. Its 80% ranges hold 81% to 86% of the time, a little wider than they need to be.
 
-### When it says 30%, it happens about 30% of the time
+### Odds against results
 
-Beating a baseline doesn't prove a 30% call comes true 30% of the time. So I grouped every midseason call, for every round from making the playoffs to winning the title, by the odds it gave, and checked how often teams got there.
+A 30% call should come true 30% of the time. To check, I grouped every midseason call, for every round from making the playoffs to winning the title, by the odds it gave, and checked how often teams got there.
 
 <Figure
   src="/projects/trades/calibration.svg"
@@ -178,7 +178,7 @@ Taking the players who sat off their team's games cuts the error on single-game 
 
 ### Seven forecasts, raced against standard models
 
-Nobody should take my word that a hand-built model is good enough. So I rebuilt the hub's models in Python, with tests pinning them to the app's numbers, and raced each of seven forecasts against OLS, ridge, GLMs, random forest, XGBoost and blends on the same past seasons.
+I rebuilt the hub's models in Python, with tests pinning them to the app's numbers, and raced each of seven forecasts against OLS, ridge, GLMs, random forest, XGBoost and blends on the same past seasons.
 
 <Figure
   src="/projects/trades/bakeoff.svg"
