@@ -5,6 +5,7 @@ import { trends } from "@/lib/trend-files";
 
 const PAGES = [
   "/",
+  "/sheet",
   "/coaches",
   "/teams",
   "/league",
