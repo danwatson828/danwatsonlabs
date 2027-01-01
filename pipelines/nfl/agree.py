@@ -15,6 +15,7 @@ import gzip
 import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +29,7 @@ from nfl.wp.evaluate import Games
 SEASONS = (2022, 2023)
 THEIRS = ["go_wp", "fg_wp", "punt_wp"]  # in the order of CHOICES
 CALLS = RAW / ".agree.parquet"
-CHUNK = 520  # 16 even parts for 8 workers; a play's answer doesn't depend on its part
+WORKERS = 6
 NA_INT = -(2**31)
 
 
@@ -89,51 +90,50 @@ def read_rds(path: Path) -> pl.DataFrame:
 # --- Our calls -----------------------------------------------------------------------------------
 
 
-def _part(states: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """The main answers and the 50 refits' answers for some states."""
-    from nfl.draws import DRAWS, folder
+def _one(number: int, states: pl.DataFrame) -> np.ndarray:
+    """One refit's answers, with its own last two minutes. Number -1 is the shipped fit."""
+    from nfl.draws import folder
+    from nfl.endgame import Mixed
+    from nfl.endgame_draws import saved
     from nfl.fourth import engine as fourth
     from nfl.wp import engine as wp
 
-    main = values(fourth.load(), wp.load(), states)
-    refits = [
-        values(
-            fourth.load(folder() / f"fourth-{i:03}.json"),
-            wp.load(folder() / f"wp-{i:03}.json"),
-            states,
-        )
-        for i in range(DRAWS)
-    ]
-    return main, np.array(refits)
+    paths = [folder() / f"{kind}-{number:03}.json" for kind in ("wp", "fourth")]
+    if number < 0:
+        paths = [wp.MODEL, fourth.MODEL]
+    return values(fourth.load(paths[1]), Mixed.of(wp.load(paths[0]), saved(number)), states)
 
 
 WARNED_FROM = 135  # seconds, `LATE` in packages/gamecall-engine/src/warning.ts
 
 
 def warned(s: dict) -> bool:
-    """Where the app shows a warning in place of a label: `lateWarning` in
-    packages/gamecall-engine/src/warning.ts."""
+    """Where the chance of winning itself is weak: `warningFor` in
+    packages/gamecall-engine/src/warning.ts, before it lets some late fourth downs have a label
+    (`nfl.ranges.late_kind`). Past games mark these plays."""
     return s["quarter"] == 4 and s["seconds_left"] <= WARNED_FROM and abs(s["score_diff"]) <= 8
 
 
 def calls() -> pl.DataFrame:
     """Every regulation fourth down, with our answer and label as the app would show them."""
-    from nfl.ranges import MARGIN, label, part_of_game
+    from nfl.draws import DRAWS
+    from nfl.ranges import app_margin, label, late_kind, part_of_game
 
     rows = decisions(*SEASONS)
     states = from_decisions(rows)
-    with ProcessPoolExecutor(8) as pool:
-        parts = list(pool.map(_part, states.iter_slices(CHUNK)))
-    main = np.concatenate([p[0] for p in parts])
-    refits = np.concatenate([p[1] for p in parts], axis=1)
+    with ProcessPoolExecutor(WORKERS) as pool:
+        main, *refits = pool.map(_one, range(-1, DRAWS), repeat(states))
+    refits = np.array(refits)
     out = []
     for i, s in enumerate(states.to_dicts()):
-        best, near, (_, low, _) = label(main[i], refits[:, i], MARGIN["gap"][part_of_game(s)])
+        s["decision_type"] = "fourth_down"
+        margin = app_margin(s)
+        best, near, (_, low, _) = label(main[i], refits[:, i], margin or 0)
         out.append(
             {
                 "ours": CHOICES[best],
-                "label": "warned" if warned(s) else "clear" if len(near) == 1 else "close",
-                "part": part_of_game(s),
+                "label": "none" if margin is None else "clear" if len(near) == 1 else "close",
+                "part": "last_90" if late_kind(s) else part_of_game(s),
                 "sure_by": 100 * float(low.min()),  # the least it's ahead by, over the range
                 **{f"our_{c}": v for c, v in zip(CHOICES, main[i].tolist(), strict=True)},
             }
@@ -179,12 +179,12 @@ def report(d: pl.DataFrame) -> None:
 
     clear = d.filter(pl.col("label") == "clear")
     line("clear", clear)
-    for name in ("close", "warned"):
+    for name in ("close", "none"):
         line(name, d.filter(pl.col("label") == name))
     line("all", d)
     for c in CHOICES:
         line(f"clear, ours: {c}", clear.filter(pl.col("ours") == c))
-    for p in ("earlier", "fourth_quarter", "late_and_close"):
+    for p in ("earlier", "fourth_quarter", "late_and_close", "last_90"):
         line(f"clear, {p}", clear.filter(pl.col("part") == p))
     for s in SEASONS:
         line(f"clear, {s}", clear.filter(pl.col("season") == s))
