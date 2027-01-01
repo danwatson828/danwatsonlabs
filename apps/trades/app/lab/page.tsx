@@ -1,3 +1,4 @@
+import { spreadAfter } from "@dwl/player-model/fit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { trust } from "@/lib/home";
@@ -623,8 +624,8 @@ function InSeason() {
     },
     {
       label: "Player miss",
-      value: `±${one(PLAYER_SD)} GS`,
-      note: "How far off one player's projection tends to be: the ± on a trade",
+      value: `±${one(spreadAfter(20, PLAYER_SD))} GS`,
+      note: `How far off one player's estimate tends to be after 20 games: the ± on a trade. Before he plays it's ±${one(PLAYER_SD)}`,
     },
   ];
   return (

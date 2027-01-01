@@ -30,6 +30,17 @@ export const PROJECTION_GAMES = 8;
 export const updatedGs = (projected: number, soFar: number, games: number) =>
   (PROJECTION_GAMES * projected + games * soFar) / (PROJECTION_GAMES + games);
 
+/** Spread of the miss on the rest of his season, by games played (docs/evals/team-fit-v0.md). */
+const SPREAD: readonly (readonly [number, number])[] = [
+  [5, 2.26],
+  [10, 2.15],
+  [20, 2.05],
+];
+
+/** How far a player's updated Game Score can miss: the projection's own spread until he plays. */
+export const spreadAfter = (games: number, projectionSd: number): number =>
+  Math.min(projectionSd, ...SPREAD.filter(([n]) => games >= n).map(([, sd]) => sd));
+
 /**
  * How much of an in-season change in a player's Game Score carries into each later season
  * (docs/evals/team-fit-v0.md, "Later seasons"): 0.60 to 0.73 fitted through 2014, one to four

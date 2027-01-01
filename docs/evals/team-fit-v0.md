@@ -26,6 +26,7 @@ Tested on every player-season from 2002 to 2025 with 20 or more games left, usin
 - Split by date instead, at New Year's, the blend misses by 1.641 and this season alone by 1.730 (2,941 player-seasons).
 - Rookies, starting from what players drafted near them averaged, also do best near 8 games (2.315 to 1.916 at 10 games). By 30 games their own numbers alone do as well.
 - **The projection tested is a 3-2-1 average of past seasons, not the app's ridge,** which is more accurate and may deserve a little more weight. Anywhere from 5 to 12 games moves the miss by under 0.03.
+- The spread of the miss on 2015-25 is ±2.26 Game Score after 5 games, ±2.15 after 10 and ±2.05 after 20, and it stays about there. The range on a trade uses these. They come from the simpler projection too, so they may be slightly wide.
 - It's used for wins added, roles, the trade lab and upgrade targets. **The season forecast still starts from preseason projections,** because it learns from team results and would count this season twice. Rookies' contract value also still comes from their draft slot.
 
 ### Later seasons

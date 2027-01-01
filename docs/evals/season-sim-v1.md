@@ -108,7 +108,7 @@ How to read it:
 
 `rotationShift` turns a roster change into a change in strength. It takes the change in the team's top-8 projected Game Score and multiplies it by 0.27 rating points per point of Game Score (0.23 when the fit had only 2016-17 on). That slope comes from a fit on rosters only: last season's rating can't see who left, so it can't price a trade.
 
-The change is only as certain as the projections of the players who enter or leave a top 8. Each one adds a miss with spread ±2.3 Game Score (the centered spread of every backtested player projection). Players who stay in both top 8s cancel out.
+The change is only as certain as the projections of the players who enter or leave a top 8. Each one adds a miss with spread ±2.3 Game Score (the centered spread of every backtested player projection) before he plays, narrowing to ±2.05 once he has 20 games ([team-fit-v0](team-fit-v0.md)). Players who stay in both top 8s cancel out.
 
 The trade lab then plays the rest of the season 2,000 times with the deal and 2,000 times without it, on the same draws. Shifted and unshifted runs draw the same random numbers (`z2` is drawn for every team in every run), so the difference between the two forecasts comes from the deal, not from luck. "Chance it makes you stronger" is Φ(shift / spread).
 

@@ -43,6 +43,7 @@ import {
 } from "@/lib/deal-picks";
 import { DealFit } from "@/components/deal-fit";
 import { dealWorth } from "@/lib/deal-worth";
+import { spreadAfter } from "@dwl/player-model/fit";
 import { nowGs } from "@/lib/now-gs";
 import { fitRoster } from "@/lib/fit-player";
 import type { PlayerCard } from "@/lib/league";
@@ -236,7 +237,9 @@ export function TradeBuilder({
     const rp = (cs: PlayerCard[]) =>
       cs.flatMap((c) => {
         const gs = nowGs(c);
-        return gs === undefined ? [] : [{ key: c.key, gs }];
+        return gs === undefined
+          ? []
+          : [{ key: c.key, gs, sd: spreadAfter(c.soFar?.gp ?? 0, season.playerSd) }];
       });
     const outKeys = new Set(out.map((c) => c.key));
     const incKeys = new Set(inc.map((c) => c.key));

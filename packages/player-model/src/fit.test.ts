@@ -4,6 +4,7 @@ import {
   roleOn,
   SKILLS,
   teamSkills,
+  spreadAfter,
   updatedAhead,
   updatedGs,
   winsWithTeam,
@@ -73,6 +74,15 @@ describe("updatedGs: the projection counts as 8 games (docs/evals/team-fit-v0.md
   });
   it("is mostly this season by 32 games", () => {
     expect(updatedGs(10, 20, 32)).toBe(18);
+  });
+});
+
+describe("spreadAfter (docs/evals/team-fit-v0.md, This season's games)", () => {
+  it("narrows as he plays, and never widens the projection's own spread", () => {
+    expect([0, 5, 10, 20, 60].map((n) => spreadAfter(n, 2.3))).toEqual([
+      2.3, 2.26, 2.15, 2.05, 2.05,
+    ]);
+    expect(spreadAfter(5, 2)).toBe(2);
   });
 });
 

@@ -393,6 +393,15 @@ describe("rotationShift", () => {
     expect(s.sd).toBeCloseTo(0.25 * 3 * Math.SQRT2, 10);
   });
 
+  it("uses a player's own spread when he has one", () => {
+    const s = rotationShift(
+      roster([20, 15, 10]),
+      [...roster([20, 15]), { key: "new", gs: 18, sd: 2 }],
+      opts,
+    );
+    expect(s.sd).toBeCloseTo(0.25 * Math.hypot(3, 2), 10);
+  });
+
   it("charges a team for a starter it sends out, and the bench player who moves up", () => {
     const before = roster([20, 15, 10, 4]);
     const after = before.filter((p) => p.key !== "p0");
