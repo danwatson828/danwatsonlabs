@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LEAGUE_2026_27 as L, taxBill } from "@dwl/cba-rules";
+import { LEAGUE_2026_27 as L, taxBill, readable } from "@dwl/cba-rules";
 import { PageHeader } from "@/components/page-header";
 import { capStatus } from "@/lib/cap-status";
 import { money } from "@/lib/format";
 import { fullName, teamByCode } from "@/lib/nba-teams";
-import { CONTRACTS_SOURCE, leagueSummary } from "@/lib/rosters";
+import { TEAMS } from "@/lib/league";
+import { CONTRACT_YEARS_SOURCE as SOURCE } from "@/lib/player-value";
 
-export const metadata: Metadata = { title: "Cap sheets · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Cap sheets · Front Office" };
 
 const LINES = [
   { label: "Cap", value: L.salaryCap },
@@ -21,14 +22,12 @@ const pct = (n: number) =>
   `${Math.min(100, Math.max(0, ((n - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100))}%`;
 
 export default function PayrollPage() {
-  const rows = leagueSummary()
-    .map((s) => ({
-      ...s,
-      team: teamByCode(s.code)!,
-      status: capStatus(s.position),
-      tax: taxBill({ taxSalary: s.salaryTotal }, L),
-    }))
-    .sort((a, b) => b.salaryTotal - a.salaryTotal);
+  const rows = TEAMS.map((s) => ({
+    ...s,
+    team: teamByCode(s.code)!,
+    status: capStatus(s.position),
+    tax: taxBill({ taxSalary: s.payroll }, L),
+  })).sort((a, b) => b.payroll - a.payroll);
   const taxpayers = rows.filter((r) => r.tax.amount > 0);
   const overSecond = rows.filter((r) => r.position.overSecondApron > 0).length;
 
@@ -36,15 +35,17 @@ export default function PayrollPage() {
     <div className="page-container flex flex-col gap-10 py-10 md:py-14">
       <PageHeader
         title="Cap sheets"
-        lead={`${taxpayers.length} teams are over the tax line and ${overSecond} are over the second apron. Together they'd owe ${money(taxpayers.reduce((a, r) => a + r.tax.amount, 0))} in tax if the season ended today.`}
+        lead={`${taxpayers.length} teams are over the tax line and ${overSecond} are over the second apron. If the season ended today, they'd owe ${money(taxpayers.reduce((a, r) => a + r.tax.amount, 0))} in tax between them.`}
         note={
           <>
-            Rostered 2026-27 salaries as of {CONTRACTS_SOURCE.asOf} (source:{" "}
-            <a href={CONTRACTS_SOURCE.url} className="underline">
-              {CONTRACTS_SOURCE.name}
+            2026-27 salaries as of {readable(SOURCE.asOf)}, including money still owed to players a
+            team has let go. From{" "}
+            <a href={SOURCE.url} className="underline">
+              {SOURCE.name}
             </a>
-            ). No dead money or cap holds, so a team&apos;s real number can be higher. Tax assumes
-            no team is a repeater; the bill is fixed only at the end of the regular season.
+            . Teams that paid the tax in three of the last four seasons pay a higher rate, and we
+            don&apos;t have that history, so their real bills would be bigger. The final bill is set
+            at the end of the regular season.
           </>
         }
       />
@@ -68,14 +69,14 @@ export default function PayrollPage() {
                   {r.status.label}
                 </span>
               </span>
-              <span className="text-right tabular-nums text-ink">{money(r.salaryTotal)}</span>
+              <span className="text-right tabular-nums text-ink">{money(r.payroll)}</span>
               <span
                 aria-hidden
                 className="relative col-span-2 h-2 rounded-full bg-muted md:col-span-1"
               >
                 <span
                   className={`absolute inset-y-0 left-0 rounded-full ${r.position.overTax > 0 ? "bg-low" : "bg-accent"}`}
-                  style={{ width: pct(r.salaryTotal) }}
+                  style={{ width: pct(r.payroll) }}
                 />
                 {LINES.map((l) => (
                   <span

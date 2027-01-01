@@ -15,8 +15,11 @@ import {
 import { compareScenario, type ScenarioPlayer } from "@dwl/cba-rules/scenario";
 import { rosterYearsAfter } from "@dwl/player-model/draft";
 import {
+  absenceSteps,
   rotationShift,
+  type Absence,
   type Fixture,
+  type Played,
   type SeasonModel,
   type SeasonTeam,
 } from "@dwl/player-model/season";
@@ -67,6 +70,12 @@ const STATUS: Record<TeamStatus, { label: string; tone: string }> = {
 export interface SeasonInputs {
   teams: SeasonTeam[];
   fixtures: Fixture[];
+  /** Results so far, for tiebreakers. */
+  played: Played[];
+  /** Who's out and what it costs his team, by player card key. */
+  absences: (Absence & { key: string })[];
+  /** Rating points per point of Game Score sitting out. */
+  absenceCost: number;
   model: SeasonModel;
   perGs: number;
   playerSd: number;
@@ -232,19 +241,24 @@ export function TradeBuilder({
         years: drafts.carryover[0]!.meanExperience,
         minutes: 0,
       };
+    const mineAfter = rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]);
+    const theirsAfter = rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]);
+    // A hurt player's missed games go with him to his new team.
+    const outFor = (code: string, roster: typeof mineAfter) => {
+      const keys = new Set(roster.map((p) => p.key));
+      const hurt = season.absences.filter((a) => keys.has(a.key));
+      return absenceSteps(code, roster, hurt, season.absenceCost);
+    };
     return {
       shifts: {
-        [me]: rotationShift(
-          rp(mine),
-          rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]),
-          opts,
-        ),
-        [partner]: rotationShift(
-          rp(theirs),
-          rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]),
-          opts,
-        ),
+        [me]: rotationShift(rp(mine), mineAfter, opts),
+        [partner]: rotationShift(rp(theirs), theirsAfter, opts),
       },
+      absences: [
+        ...season.absences.filter((a) => a.code !== me && a.code !== partner),
+        ...outFor(me, mineAfter),
+        ...outFor(partner, theirsAfter),
+      ],
       years: {
         [me]: rosterYearsAfter(now(me), ages(out), ages(inc)),
         [partner]: rosterYearsAfter(now(partner), ages(inc), ages(out)),
@@ -515,6 +529,7 @@ export function TradeBuilder({
                   season={season}
                   drafts={drafts}
                   shifts={moves.shifts}
+                  absences={moves.absences}
                   years={moves.years}
                   picks={picks}
                   dealPicks={[...outPicks, ...inPicks]}

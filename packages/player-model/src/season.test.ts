@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rng } from "./sim";
 import {
+  type Absence,
   absenceSteps,
   driftBetweenHalves,
   fitAbsenceCost,
@@ -520,7 +521,7 @@ describe("absences", () => {
     k % 2 ? "A" : "B",
     k % 2 ? "B" : "A",
   ]);
-  const run = (absences?: { code: string; until: string; delta: number }[]) =>
+  const run = (absences?: Absence[]) =>
     simulateRest(teams, fixtures, MODEL, { runs: 3000, seed: 5, absences }).teams[0]!.mean;
 
   it("costs a team wins in the games before its player is back", () => {
@@ -536,6 +537,32 @@ describe("absences", () => {
     const half = run([{ code: "A", until: "2026-12-15", delta: -6 }]);
     expect(half).toBeGreaterThan(all);
     expect(half).toBeLessThan(run());
+  });
+
+  it("split at a date, two halves cost what the whole does", () => {
+    const whole = run([{ code: "A", until: "2026-12-29", delta: -6 }]);
+    const split = run([
+      { code: "A", until: "2026-12-15", delta: -6 },
+      { code: "A", from: "2026-12-15", until: "2026-12-29", delta: -6 },
+    ]);
+    expect(split).toBe(whole);
+  });
+
+  // The value of a move is the gap between two forecasts, so both have to know who's hurt.
+  it("a shift is worth the same kind of gap with the same players out on both sides", () => {
+    const out = [{ code: "A", until: "2026-12-29", delta: -6 }];
+    const shifted = (absences?: Absence[]) =>
+      simulateRest(teams, fixtures, MODEL, {
+        runs: 3000,
+        seed: 5,
+        absences,
+        shift: { A: { mean: 1, sd: 0 } },
+      }).teams[0]!.mean;
+    const fair = shifted(out) - run(out);
+    expect(fair).toBeGreaterThan(0.5);
+    expect(fair).toBeLessThan(1.6);
+    // Mixing the two counts the injury as part of the move.
+    expect(shifted() - run(out)).toBeGreaterThan(3);
   });
 });
 

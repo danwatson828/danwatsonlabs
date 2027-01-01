@@ -31,6 +31,8 @@ export function WhatIf({
       simulateRest(season.teams, season.fixtures, season.model, {
         runs: RUNS,
         seed: season.seed,
+        played: season.played,
+        absences: season.absences,
       }).teams.find((t) => t.code === code)!,
     [season, code],
   );
@@ -39,6 +41,8 @@ export function WhatIf({
       simulateRest(season.teams, season.fixtures, season.model, {
         runs: RUNS,
         seed: season.seed,
+        played: season.played,
+        absences: season.absences,
         shift: { [code]: { mean: points, sd: 0 } },
         shiftFrom: from,
       }).teams.find((t) => t.code === code)!,

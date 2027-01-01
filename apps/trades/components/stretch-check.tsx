@@ -176,10 +176,10 @@ export function StretchCheck({
           {statusBefore}) to{" "}
           <span className="font-semibold text-ink tabular-nums">{money(after)}</span> ({statusAfter}
           ){onRoster ? "" : ", counting the waived salary on top of the roster"}.
-          {!onRoster && " Pick one of his players to swap his salary out."}
+          {!onRoster && " Pick a player above to take his salary off."}
         </p>
         <p className="text-footer text-muted-foreground">
-          Rostered salaries only: the data has no dead money or cap holds already on the books.
+          Payroll includes money already owed to players the team has let go.
         </p>
       </section>
 

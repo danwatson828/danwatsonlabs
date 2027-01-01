@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RookieScaleTool } from "@/components/rookie-scale";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "What a pick costs · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "What a pick costs · Front Office" };
 
 export default function RookiesPage() {
   return (

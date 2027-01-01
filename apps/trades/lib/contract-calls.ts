@@ -34,7 +34,7 @@ export function nextCall(c: PlayerCard): Call | undefined {
     return {
       kind: "guarantee",
       short: "Guarantee Jan 10",
-      tip: `${m(now.salary)} becomes guaranteed for the season if still on the roster on Jan 10. Waivers take 48 hours, so a release has to start by about Jan 7. (Status as the contract source marks it; some deals carry partial guarantees.)`,
+      tip: `If he's still on the team Jan 10, his full ${m(now.salary)} is locked in. Waivers take 48 hours, so the team really has to decide by about Jan 7. Some deals are partly guaranteed already, and our source doesn't say which.`,
       due: GUARANTEE,
       amount: now.salary,
     };
@@ -42,7 +42,7 @@ export function nextCall(c: PlayerCard): Call | undefined {
     return {
       kind: "playerOption",
       short: `Player option ${yy(next.season)}`,
-      tip: `${m(next.salary)} for ${next.season} is the player's call, made before free agency. Expect an opt-out when the market would pay more.`,
+      tip: `He decides whether to play ${next.season} for ${m(next.salary)}. Players usually opt out if someone else would pay more.`,
       due: SUMMER,
       amount: next.salary,
     };
@@ -50,7 +50,7 @@ export function nextCall(c: PlayerCard): Call | undefined {
     return {
       kind: "teamOption",
       short: `Team option ${yy(next.season)}`,
-      tip: `${m(next.salary)} for ${next.season} is the team's call: pick it up, or decline and clear the salary.`,
+      tip: `The team decides whether to keep him in ${next.season} for ${m(next.salary)} or let him go.`,
       due: SUMMER,
       amount: next.salary,
     };
@@ -58,7 +58,7 @@ export function nextCall(c: PlayerCard): Call | undefined {
     return {
       kind: "notGuaranteedNext",
       short: `Not guaranteed ${yy(next.season)}`,
-      tip: `${m(next.salary)} for ${next.season} isn't guaranteed: cheap to keep as salary in a trade, cheap to waive.`,
+      tip: `His ${m(next.salary)} for ${next.season} isn't locked in, so he's cheap to let go and handy for matching salary in a trade.`,
       due: SUMMER,
       amount: next.salary,
     };
@@ -66,7 +66,7 @@ export function nextCall(c: PlayerCard): Call | undefined {
     return {
       kind: "fa",
       short: `${c.freeAgency.type} 2027`,
-      tip: `Contract ends after this season. ${c.freeAgency.type === "RFA" ? "Restricted: the team can match any offer sheet." : "Unrestricted: can sign anywhere."} Until the Feb ${DEADLINE.slice(8)} deadline the expiring salary is useful for matching in trades.`,
+      tip: `His contract ends after this season. ${c.freeAgency.type === "RFA" ? "He's restricted, so his team can match any offer and keep him." : "He can sign with anyone."} Until the Feb ${DEADLINE.slice(8)} deadline, his salary is useful for matching in a trade.`,
       due: SUMMER,
       amount: now?.salary ?? 0,
     };

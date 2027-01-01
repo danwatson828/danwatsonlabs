@@ -67,10 +67,10 @@ export default function LabPage() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-title font-semibold tracking-tight text-ink">Model lab</h1>
         <p className="text-footer text-muted-foreground">
-          Every check reruns at build time on {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to{" "}
-          {STATS_SOURCE.seasons.at(-1)}. Every forecast is scored on a season its fit never saw.{" "}
+          Does any of this work? Every forecast here is graded on a season it never saw, using{" "}
+          {STATS_SOURCE.name} from {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)}.{" "}
           <Link href="/lab/bakeoff" className="underline">
-            Against regression, GLM and XGBoost →
+            How it does against other models →
           </Link>
         </p>
       </div>
@@ -79,24 +79,24 @@ export default function LabPage() {
         <Stat
           label={`Player miss, ${season}`}
           value={`${BACKTEST.modelMae.toFixed(2)} GS`}
-          sub={`vs ${BACKTEST.baselineMae.toFixed(2)} repeating last season (${Math.round(gain * 100)}% better), ${BACKTEST_V0.modelMae.toFixed(2)} the old 3-2-1 model`}
+          sub={`${Math.round(gain * 100)}% closer than repeating last season (${BACKTEST.baselineMae.toFixed(2)}); our older model missed by ${BACKTEST_V0.modelMae.toFixed(2)}`}
           tone="good"
         />
         <Stat
-          label="80% range, out of sample"
+          label="Does the 80% range hold?"
           value={`${Math.round(CALIBRATION.mean * 100)}%`}
-          sub={`Average over ${ROLLING.length} seasons, each tested on a range set before it · ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
+          sub={`Share of players who landed inside it, over ${ROLLING.length} seasons. Should be 80%. In ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
           tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
         />
         <Stat
           label="Wins from net rating"
           value={`R² ${WIN_FIT.r2.toFixed(2)}`}
-          sub={`${WIN_POINTS} team-seasons · ±${WIN_FIT.residSd.toFixed(1)} wins`}
+          sub={`How much of a team's wins its scoring margin explains, over ${WIN_POINTS} team-seasons (±${WIN_FIT.residSd.toFixed(1)} wins)`}
         />
         <Stat
-          label={`Team wins, ${season} retro`}
+          label={`Team wins, ${season}`}
           value={`${RETRO.mae.toFixed(1)} off`}
-          sub={`vs ${RETRO.naiveMae.toFixed(1)} guessing 41 · lines fitted on earlier seasons only`}
+          sub={`Average miss, set before the season. Guessing 41 wins for everyone misses by ${RETRO.naiveMae.toFixed(1)}`}
           tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
         />
       </div>
@@ -308,10 +308,10 @@ export default function LabPage() {
           },
           {
             id: "retro",
-            label: "Retro check",
+            label: "Past season",
             content: (
               <Panel
-                title={`Retro check: ${season} wins, forecast before the season`}
+                title={`${season} wins, forecast before the season`}
                 bodyClass="overflow-x-auto"
               >
                 <table className="dt">
@@ -400,8 +400,8 @@ export default function LabPage() {
                     {WIN_FIT.b.toFixed(2)} × net); 82 games played as coin flips at that rate.
                   </li>
                   <li>
-                    Standings: by wins within each conference, ties broken at random. Seeds 1–6
-                    playoffs, 7–10 play-in.
+                    Standings: by wins within each conference, ties broken at random (the in-season
+                    forecast uses the real tiebreakers). Seeds 1–6 playoffs, 7–10 play-in.
                   </li>
                   <li>
                     Not modeled: injuries beyond what the misses already contain, minutes changes,
@@ -542,7 +542,7 @@ function InSeason() {
     {
       label: "Home edge",
       value: `${one(MODEL.edge)} pts`,
-      note: "Average home margin, three seasons before this one",
+      note: "How much home teams won by on average over the last three seasons",
     },
     {
       label: "One game's spread",
@@ -550,39 +550,37 @@ function InSeason() {
       note: `How far a margin lands from the two ratings plus the edge. Who wins is surer, ±${one(MODEL.winSd ?? MODEL.gameSd)}: blowouts widen margins, not who wins`,
     },
     {
-      label: "Roster prior",
+      label: "What the roster says",
       value: `R² ${PRIOR_R2.toFixed(2)}`,
       note: `Final rating from top-8 Game Score (${PRIOR_COEF[1]!.toFixed(2)} per point) and last season's (${PRIOR_COEF[2]!.toFixed(2)}); misses by ±${one(PRIOR_SD)}, ±${one(PRIOR_STRENGTH_SD)} less the luck in a final rating`,
     },
     {
       label: "Drift",
       value: `±${one(DRIFT)} pts`,
-      note: "How far true strength moves between halves: injuries, trades, minutes",
+      note: "How much a team's real level moves from one half of the season to the other",
     },
     {
-      label: "Trade slope",
+      label: "What a better player adds",
       value: `${PER_GS.toFixed(2)} pts`,
-      note: "Rating per point of top-8 Game Score, roster-only fit",
+      note: "Points a game for each extra point of Game Score in the best eight",
     },
     {
       label: "Player miss",
       value: `±${one(PLAYER_SD)} GS`,
-      note: "Spread of one player's projection miss: the ± on a trade",
+      note: "How far off one player's projection tends to be: the ± on a trade",
     },
   ];
   return (
     <section id="forecast" className="flex scroll-mt-14 flex-col gap-3">
       <h2 className="text-lead font-semibold text-ink">In season: the forecast on every page</h2>
       <p className="max-w-3xl text-link text-body">
-        Results so far are banked. Each team&apos;s strength is the roster projection updated with
-        its opponent-adjusted margin, each weighted by how far it can be trusted; then the{" "}
-        {SEASON.upcoming} games left are played 10,000 times. To check it, the same forecast was
-        replayed on {REPLAY_SEASONS.length} finished seasons ({seasonLabel(REPLAY_SEASONS[0]!)} to{" "}
-        {seasonLabel(REPLAY_SEASONS.at(-1)!)}, less the three short ones) from fixed points in the
-        schedule, with every number fitted only on seasons before, and scored on how each season
-        ended. Each run then plays the play-in (from 2020-21; before it, seeds 7 and 8 went straight
-        in) and four best-of-seven rounds with the same game model, which gives the playoff and
-        title odds; those are replayed and scored below.
+        Games already played count as they happened. For each team, we mix how good the roster looks
+        with how it has actually played, and lean more on results as the season goes. Then we play
+        the {SEASON.upcoming} games left 10,000 times, plus the play-in and four best-of-seven
+        rounds. To see if it works, we ran the same thing on {REPLAY_SEASONS.length} finished
+        seasons ({seasonLabel(REPLAY_SEASONS[0]!)} to {seasonLabel(REPLAY_SEASONS.at(-1)!)}, minus
+        the three short ones), using only what was known at the time, and compared it with how each
+        season ended.
       </p>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
@@ -626,9 +624,9 @@ function InSeason() {
             </tbody>
           </table>
           <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
-            Average miss of final wins, {near.teams} team-seasons per row. Record pace: today&apos;s
-            win rate times 82. Highlighted: closest to today ({perTeam} games). The ranges should
-            hold about 80% of the time; narrower ones would look sharper and be wrong more often.
+            Average miss in final wins, {near.teams} team-seasons per row. The highlighted row is
+            closest to where we are now ({perTeam} games in). &ldquo;Record pace&rdquo; is just the
+            win rate so far times 82. The range should hold about 80% of the time.
           </p>
         </Panel>
         <Panel title="What it's built from" bodyClass="grid gap-px bg-border sm:grid-cols-2">

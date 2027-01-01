@@ -23,7 +23,7 @@ import historyData from "../../../data/nba/draft_history.json";
 import { CARRYOVER, CARRYOVER_FACTS, EXPERIENCE_NOW } from "@/lib/experience";
 import { assetsFor, type PickAsset } from "@/lib/pick-terms";
 import { MARKET, MARKET_POINTS } from "@/lib/player-value";
-import { FIXTURES, FORECAST_SEED, MODEL, TEAMS_NOW } from "@/lib/season";
+import { FIXTURES, FORECAST_SEED, KNOWN, MODEL, TEAMS_NOW } from "@/lib/season";
 
 /**
  * Draft picks (docs/evals/draft-value-v0.md): who owns what, where each pick should land, and
@@ -78,6 +78,7 @@ export function draftSim() {
   simulateRest(TEAMS_NOW, FIXTURES, MODEL, {
     runs: RUNS,
     seed: FORECAST_SEED,
+    ...KNOWN,
     onRun: (r) =>
       season.push({ wins: [...r.wins], place: [...r.place], strength: [...r.strength] }),
   });

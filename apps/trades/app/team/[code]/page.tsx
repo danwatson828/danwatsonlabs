@@ -114,7 +114,11 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
           tone={binding && binding.line !== "tax" ? "low" : undefined}
         />
         <Stat
-          label={<Tip term="surplus">Contract value</Tip>}
+          label={
+            <Tip tip="Add up what every player is worth, take away what they're paid, over every season left on their deals. A minus means the team is paying more than the play is worth.">
+              Contract value
+            </Tip>
+          }
           value={signed(v.summary.surplus)}
           sub="worth minus pay, all deals"
           tone={v.summary.surplus < 0 ? "low" : "good"}
@@ -153,10 +157,10 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   bodyClass="flex flex-col gap-2 p-3 text-link"
                 >
                   <p className="text-footer text-muted-foreground">
-                    Players who project better than your 8th man, best contract value first. One
-                    point of strength today is worth {pts(b.value.wins)} wins and{" "}
-                    {pts(100 * b.value.playoff)} points of top-6 odds; a player 1 Game Score better
-                    adds {one(PER_GS)} points.
+                    Players on other teams who project better than your 8th man, best contracts
+                    first. Each extra point of Game Score makes you about {one(PER_GS)} points a
+                    game better, and a full point a game from here is worth about{" "}
+                    {one(b.value.wins)} wins.
                   </p>
                   <ul className="divide-y rounded-sm border">
                     {v.targets.slice(0, 5).map((p) => (
@@ -200,8 +204,8 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <WinsDistribution t={f} preseason={b.preseason.p50} />
                   <SeedOdds seeds={f.seeds} />
                   <p className="text-footer text-muted-foreground">
-                    Darkest bars: the likely range (half of seasons). Lighter: 8 in 10. Triangle:
-                    the preseason roster projection ({b.preseason.p50}). Replayed on{" "}
+                    Half the seasons land in the darkest bars and 8 in 10 in the lighter ones. The
+                    triangle is what we expected before the season ({b.preseason.p50}). Replayed on{" "}
                     {REPLAY_SEASONS.length} past seasons from {near.at} games in, final wins missed
                     by {one(near.model)} on average and 8-in-10 ranges held {pct(near.coverage)} of
                     the time.{" "}
@@ -217,7 +221,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <Why
                     label={<Tip term="roster">Roster projection</Tip>}
                     value={pts(now.prior.mean)}
-                    detail={`Top 8 players' projected Game Score plus last season's rating, fitted on past seasons. Misses by ±${one(now.prior.sd)} a game.`}
+                    detail={`The best eight players' projected Game Scores, plus how good the team was last season. It's usually within ${one(now.prior.sd)} points a game.`}
                   />
                   <Why
                     label={<Tip term="srs">{`Results, ${gp} games`}</Tip>}
@@ -227,7 +231,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <Why
                     label={<Tip term="weight">Blend</Tip>}
                     value={`${pts(now.strength.mean)} ± ${one(now.strength.sd)}`}
-                    detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster, each weighted by how far it can be trusted. Strength still drifts ±${one(DRIFT)} by spring (injuries, trades).`}
+                    detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster. Teams still change by spring, usually by up to ${one(DRIFT)} points a game.`}
                   />
                   <Why
                     label={

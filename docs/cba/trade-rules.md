@@ -180,7 +180,7 @@ Outside Dec 15 through the deadline, a team combining three or more players for 
 
 ### D1. Newly signed free agents
 
-A free agent can't be traded until the later of three months after signing or Dec 15. A Bird-rights re-signing above the cap with a raise over 120% waits until the later of three months or Jan 15 (not if the new deal is a bare minimum).
+A free agent can't be traded until the later of three months after signing or Dec 15. A Bird-rights re-signing above the cap with a raise over 20% waits until the later of three months or Jan 15 (not if the new deal is a bare minimum).
 
 **Source:** Art. VII §8(d)(ii)–(iii).
 

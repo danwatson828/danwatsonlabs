@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { StretchCheck } from "@/components/stretch-check";
 import { DataNote } from "@/components/data-note";
 import { PageHeader } from "@/components/page-header";
-import { tradeTeams } from "@/lib/rosters";
+import { tradeTeams } from "@/lib/trade-teams";
 
-export const metadata: Metadata = { title: "What does waiving him cost? · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "What does waiving him cost? · Front Office" };
 
 export default async function WaivePage({ searchParams }: PageProps<"/waive">) {
   const { team } = await searchParams;
@@ -14,13 +14,14 @@ export default async function WaivePage({ searchParams }: PageProps<"/waive">) {
         title="What does waiving him cost?"
         lead={
           <>
-            A waived player&apos;s salary still counts against the cap. A team can spread it over
-            more seasons to make each one lighter. See what that does, season by season.
+            Let a player go and you still owe him, and it still counts against the cap. But you can
+            spread the bill over more seasons so each one hurts less. Here&apos;s what that looks
+            like, year by year.
           </>
         }
         note={
           <>
-            Stretch provision from the 2023 CBA, Art. VII §7(d)(6). 2026-27 cap. <DataNote />
+            Spreading it out is called the stretch provision (CBA Art. VII §7(d)(6)). <DataNote />
           </>
         }
       />

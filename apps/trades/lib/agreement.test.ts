@@ -1,0 +1,69 @@
+import { capPosition, LEAGUE_2026_27 as L } from "@dwl/cba-rules";
+import { describe, expect, it } from "vitest";
+import { GLOSSARY } from "./glossary";
+import { booksOf, TEAMS } from "./league";
+import { ABSENCES, forecastOf, TEAMS_NOW } from "./season";
+import { SEASON_INPUTS } from "./season-inputs";
+import { pointValue } from "./briefing";
+import { teamView } from "./team-view";
+import { tradeTeams } from "./trade-teams";
+
+/** Pages that answer the same question have to give the same answer. */
+describe("one payroll everywhere", () => {
+  it("the one-question tools use the team pages' payroll, waived money included", () => {
+    for (const t of tradeTeams()) {
+      const team = TEAMS.find((x) => x.code === t.code)!;
+      expect(t.teamSalary, t.code).toBe(team.payroll);
+      expect(t.teamSalary, t.code).toBe(teamView(t.code)!.outlook[0]!.teamSalary);
+      const dead = booksOf(t.code)
+        .filter((c) => c.dead)
+        .reduce((a, c) => a + c.salary, 0);
+      const live = t.players.reduce((a, p) => a + p.salary, 0);
+      expect(live + dead, t.code).toBeCloseTo(t.teamSalary, 0);
+      expect(team.position).toEqual(capPosition({ teamSalary: t.teamSalary }, L));
+    }
+  });
+});
+
+describe("the value of getting better", () => {
+  it("is never negative: both forecasts know who's hurt", () => {
+    for (const t of TEAMS_NOW) expect(pointValue(t.code).wins, t.code).toBeGreaterThan(0.3);
+  });
+
+  it("the browser's simulations start from the same injuries as the forecast", () => {
+    expect(SEASON_INPUTS.absences).toHaveLength(ABSENCES.length);
+    expect(SEASON_INPUTS.played.length).toBeGreaterThan(0);
+    expect(forecastOf(SEASON_INPUTS.teams[0]!.code)).toBeDefined();
+  });
+});
+
+describe("cap moves on a team page", () => {
+  it("never suggest what can't be done once the season starts", () => {
+    for (const { code } of TEAMS)
+      for (const l of teamView(code)!.lines)
+        for (const m of [...l.moves, ...l.plan]) expect(["waive", "dump"]).toContain(m.kind);
+  });
+});
+
+describe("numbers quoted in the glossary", () => {
+  it("say how fast results outweigh the roster", () => {
+    const more = GLOSSARY.weight.more;
+    expect(more).toContain("about half after 18 games");
+    // Same weight the forecast uses for a team that has played this many games.
+    const t = TEAMS_NOW.find((x) => x.wins + x.losses >= 25)!;
+    const n = t.wins + t.losses;
+    const odds = t.weight / (1 - t.weight) / n;
+    const at = (g: number) => (odds * g) / (1 + odds * g);
+    expect(at(18)).toBeCloseTo(0.5, 1);
+    expect(at(37)).toBeCloseTo(2 / 3, 1);
+    expect(at(82)).toBeCloseTo(0.8, 1);
+  });
+
+  it("match this season's cap lines", () => {
+    const m = (x: number) => `$${(x / 1e6).toFixed(1)}M`;
+    expect(GLOSSARY.cap.short).toContain(m(L.salaryCap));
+    expect(GLOSSARY.tax.short).toContain(m(L.taxLevel));
+    expect(GLOSSARY.firstApron.short).toContain(m(L.firstApron));
+    expect(GLOSSARY.secondApron.short).toContain(m(L.secondApron));
+  });
+});

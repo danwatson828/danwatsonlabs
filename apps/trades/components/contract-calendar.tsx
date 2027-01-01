@@ -15,18 +15,18 @@ const GROUPS: { title: string; date?: string; kinds: CallKind[]; note: string }[
     title: "Guarantee date",
     date: "2027-01-10",
     kinds: ["guarantee"],
-    note: "Keep or waive. Kept past Jan 10, the rest of the season's salary is owed. Waivers take 48 hours: start by about Jan 7. Status as the contract source marks it; some deals carry partial guarantees.",
+    note: "Keep him or let him go. Anyone still here on Jan 10 gets paid for the whole season. Waivers take 48 hours, so decide by about Jan 7. Some deals are partly guaranteed already, and our source doesn't say which.",
   },
   {
     title: "Trade deadline: expiring contracts",
     date: "2027-02-11",
     kinds: ["fa"],
-    note: "Contracts that end this season. Before the deadline they're salary to match in a trade; after it, they run out and become cap room or Bird rights in July.",
+    note: "These deals end this season. Until the deadline, they're handy for matching salary in a trade. After that, the player becomes a free agent this summer.",
   },
   {
     title: "Summer 2027: options",
     kinds: ["teamOption", "playerOption", "notGuaranteedNext"],
-    note: "Decided before free agency opens; the exact date is in each contract. Player options: expect an opt-out when the market pays more.",
+    note: "These get decided before free agency opens; the exact date is in each contract. Players usually opt out if someone else would pay more.",
   },
 ];
 

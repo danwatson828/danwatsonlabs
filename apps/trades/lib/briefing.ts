@@ -9,6 +9,7 @@ import {
   FORECAST_RUNS,
   FORECAST_SEED,
   forecastOf,
+  KNOWN,
   MODEL,
   preseasonOf,
   rankBy,
@@ -27,6 +28,14 @@ import { teamView, type TeamView } from "@/lib/team-view";
 export const pct = (x: number) =>
   x >= 0.995 ? ">99%" : x <= 0.005 ? "<1%" : `${Math.round(x * 100)}%`;
 export const pts = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`;
+/** pct() for use inside a sentence. */
+const inWords = (x: number) =>
+  x >= 0.995 ? "better than 99%" : x <= 0.005 ? "less than 1%" : pct(x);
+/** "4.2 points a game better than average", so a rating never needs decoding. */
+export const vsAverage = (x: number) =>
+  Math.abs(x) < 0.05
+    ? "right at average"
+    : `${Math.abs(x).toFixed(1)} points a game ${x > 0 ? "better" : "worse"} than average`;
 const date = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
@@ -41,6 +50,7 @@ export function pointValue(code: string, points = 1) {
     runs: FORECAST_RUNS,
     seed: FORECAST_SEED,
     shift: { [code]: { mean: points, sd: 0 } },
+    ...KNOWN,
   }).teams.find((t) => t.code === code)!;
   return {
     wins: shifted.mean - base.mean,
@@ -60,9 +70,9 @@ export interface Item {
 
 const LINE_RULES: Record<string, string> = {
   secondApron:
-    "Trades can't combine two or more salaries or send cash, and can take back at most the salary they send (Art. VII §2(e)(4) rows H and I, §6(j)(3)).",
-  firstApron: "A trade can take back at most the salary it sends (Art. VII §6(j)(3)).",
-  tax: "Every dollar over is taxed at the end of the season, at rising rates.",
+    "In a trade they can't combine salaries, send cash, or take back more than they send (Art. VII §2(e)(4), §6(j)(3)).",
+  firstApron: "In a trade they can't take back more salary than they send (Art. VII §6(j)(3)).",
+  tax: "They'll be taxed on every dollar over at the end of the season, and the rate climbs as they go.",
 };
 
 const MEMO = new Map<string, ReturnType<typeof build>>();
@@ -91,21 +101,27 @@ function build(code: string) {
   const postseason = f.playoff + f.playIn;
 
   const headline = `${name} are ${now.wins}–${now.losses}, ${ordinal(seedNow)} in the ${now.conference}.`;
-  const outlook = `Forecast: ${f.p50} wins (likely ${f.p25}–${f.p75}), ${pct(f.playoff)} for a top-6 seed, ${pct(postseason)} to reach at least the play-in.`;
+  const outlook = `We have them finishing with about ${f.p50} wins (likely ${f.p25} to ${f.p75}). ${
+    f.playoff >= 0.995
+      ? "They're all but sure of a top-6 seed."
+      : postseason <= 0.005
+        ? "They're almost certainly out of the playoffs."
+        : `They have a ${inWords(f.playoff)} chance at a top-6 seed and ${inWords(postseason)} to at least make the play-in.`
+  }`;
   const why =
     gp > 0
-      ? `They've played ${pts(now.rating)} points a game better than average against their schedule; the roster projected ${pts(now.prior.mean)}. ${gp} games in, the forecast leans ${pct(now.weight)} on results.`
-      : `No games yet: the forecast is the roster projection, ${pts(now.prior.mean)} points a game against an average team.`;
+      ? `Adjusted for who they've faced, they've played ${vsAverage(now.rating)}. On paper, the roster looked ${vsAverage(now.prior.mean)}. After ${gp} games, the forecast is ${pct(now.weight)} results and ${pct(1 - now.weight)} roster.`
+      : `No games yet, so this is all roster: ${vsAverage(now.prior.mean)}.`;
 
   const items: Item[] = [];
 
   // 1. Where the season is headed, and what improving is worth.
-  const worth = `One more point a game from here is worth ${pts(value.wins)} wins and ${pts(100 * value.playoff)} points of top-6 odds.`;
+  const worth = `Playing one point a game better from here would add about ${Math.max(0, value.wins).toFixed(1)} wins${100 * value.playoff >= 1 ? ` and ${Math.round(100 * value.playoff)} points to their top-6 odds` : ""}.`;
   if (f.playoff >= 0.85)
     items.push({
       tone: "note",
-      title: `Playoff team: ${pct(f.playoff)} for a top-6 seed`,
-      detail: `Top-2 seed ${pct(top2)}. ${worth}`,
+      title: `Playoff team: ${pct(f.playoff)} to finish top 6`,
+      detail: `${pct(top2)} to get a top-2 seed. ${worth}`,
       href: `/team/${code}/trade`,
       cta: "Test an upgrade",
     });
@@ -113,7 +129,7 @@ function build(code: string) {
     items.push({
       tone: "act",
       title: `On the bubble: ${pct(f.playoff)} top 6, ${pct(f.playIn)} play-in`,
-      detail: `${worth} This is where a trade moves the season most.`,
+      detail: `${worth} Teams in this spot get the most out of a trade.`,
       href: `/team/${code}/trade`,
       cta: "Test a trade",
     });
@@ -121,7 +137,7 @@ function build(code: string) {
     items.push({
       tone: "watch",
       title: `Long shot: ${pct(postseason)} to reach the play-in`,
-      detail: `${worth} The leverage is next season: ${m1(v.expiring.reduce((s, c) => s + c.salary, 0))} expires this summer.`,
+      detail: `${worth} The bigger chance is this summer, when ${m1(v.expiring.reduce((s, c) => s + c.salary, 0))} comes off the books.`,
       href: `/team/${code}/cap`,
       cta: "Plan the summer",
     });
@@ -131,8 +147,8 @@ function build(code: string) {
   if (gp >= 10 && Math.abs(gap) >= 3)
     items.push({
       tone: "watch",
-      title: gap > 0 ? "Playing above the roster" : "Playing below the roster",
-      detail: `Results ${pts(now.rating)} a game against their schedule, roster projection ${pts(now.prior.mean)}. ${gp} games is still noisy, so the forecast keeps ${pct(1 - now.weight)} of the projection: ${pts(now.strength.mean)} from here.`,
+      title: gap > 0 ? "Better than they looked on paper" : "Worse than they looked on paper",
+      detail: `They've played ${vsAverage(now.rating)}; the roster looked ${vsAverage(now.prior.mean)}. ${gp} games can still fool you, so we expect something in between from here: ${vsAverage(now.strength.mean)}.`,
       href: `/team/${code}/roster`,
       cta: "See the rotation",
     });
@@ -144,7 +160,7 @@ function build(code: string) {
     items.push({
       tone: binding.line === "tax" ? "watch" : "act",
       title: `${m1(binding.over)} over ${binding.name}`,
-      detail: `${LINE_RULES[binding.line] ?? ""}${first ? ` Cheapest way under: ${first.label.toLowerCase().replace(/^./, (c) => c.toUpperCase())}${binding.plan.length > 1 ? ` (${binding.plan.length} moves)` : ""}.` : " No move on the books gets there alone."}`,
+      detail: `${LINE_RULES[binding.line] ?? ""}${first ? ` Cheapest way under: ${first.label.replace(/^./, (c) => c.toLowerCase())}${binding.plan.length > 1 ? ` (${binding.plan.length} moves)` : ""}.` : " No single move gets them there."}`,
       href: `/team/${code}/cap`,
       cta: "Cap options",
     });
@@ -153,7 +169,7 @@ function build(code: string) {
     items.push({
       tone: "note",
       title: `${m1(tax.amount - v.outlook[0]!.teamSalary)} under the tax`,
-      detail: "The most salary a trade can add this season without a tax bill.",
+      detail: "How much payroll they can add this season before the tax kicks in.",
       href: `/team/${code}/cap`,
       cta: "Cap sheet",
     });
@@ -184,8 +200,8 @@ function build(code: string) {
   if (worst && worst.surplus! < -5e6)
     items.push({
       tone: "watch",
-      title: `Costliest contract: ${worst.name}`,
-      detail: `Paid ${m1(-worst.surplus!)} more than the projected play is worth${worst.thru ? `, through ${worst.thru}` : ""}.${worst.window?.verdict === "now" ? " Trade value peaks now." : ""}`,
+      title: `Toughest contract: ${worst.name}`,
+      detail: `Paid ${m1(-worst.surplus!)} more than his projected play is worth${worst.thru ? ` through ${worst.thru}` : ""}.${worst.window?.verdict === "now" ? " It's easiest to trade now." : ""}`,
       href: worst.id ? `/player/${worst.id}` : undefined,
       cta: "Player",
     });
@@ -193,11 +209,11 @@ function build(code: string) {
   if (sellers.length && f.playoff < 0.5)
     items.push({
       tone: "note",
-      title: `Trade value peaks now: ${sellers
+      title: `Worth the most in a trade right now: ${sellers
         .slice(0, 3)
         .map((c) => c.name)
         .join(", ")}`,
-      detail: "For a team outside the top six, this is when these contracts return the most.",
+      detail: "If they're selling, these contracts only get harder to move from here.",
       href: `/team/${code}/trade`,
       cta: "Shop them",
     });
@@ -206,8 +222,11 @@ function build(code: string) {
   if (scheduleRank <= 5 || scheduleRank >= 26)
     items.push({
       tone: "note",
-      title: `${scheduleRank <= 5 ? "Hard" : "Soft"} schedule left: ${ordinal(scheduleRank)} toughest`,
-      detail: `Opponents left average ${pts(now.schedule)} a game against the league; it's already in the forecast.`,
+      title:
+        scheduleRank <= 5
+          ? `Tough schedule left: ${scheduleRank === 1 ? "the hardest" : `${ordinal(scheduleRank)} hardest`} in the league`
+          : `Easy schedule left: ${scheduleRank === 30 ? "the easiest" : `${ordinal(31 - scheduleRank)} easiest`} in the league`,
+      detail: `Their typical opponent from here is ${vsAverage(now.schedule)}. That's already in the forecast.`,
     });
 
   return {
@@ -252,10 +271,10 @@ export function leagueBriefing() {
     .slice(-3)
     .reverse();
   const name = (code: string) => teamByCode(code)?.name ?? code;
-  const headline = `${name(west.code)} and ${name(east.code)} are the favorites; ${bubble.length} teams are on the bubble.`;
+  const headline = `The ${name(west.code)} and ${name(east.code)} are the favorites, and ${bubble.length} teams are on the bubble.`;
   const lede = `${name(west.code)}: ${pct(west.forecast.seeds[0] ?? 0)} to finish 1st in the West. ${name(east.code)}: ${pct(east.forecast.seeds[0] ?? 0)} in the East. ${
     up[0]
-      ? `${name(up[0].code)} have gained the most since the preseason, ${pts(up[0].moved)} wins.`
+      ? `The ${name(up[0].code)} have climbed the most since the preseason: ${pts(up[0].moved)} wins.`
       : ""
   }`;
   return { rows, east, west, bubble, up, down, headline, lede };

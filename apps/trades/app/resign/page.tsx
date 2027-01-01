@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { ResignCheck } from "@/components/resign-check";
 
-export const metadata: Metadata = { title: "Re-sign our player · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Re-sign our player · Front Office" };
 
 export default function ResignPage() {
   return (

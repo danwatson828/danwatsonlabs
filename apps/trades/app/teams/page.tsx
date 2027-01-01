@@ -3,7 +3,7 @@ import { seasonLabel } from "@/lib/players";
 import { LAST_SEASON, TARGET_SEASON, TEAM_ROWS, TEAM_SOURCE } from "@/lib/teams";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "Teams · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Teams · Front Office" };
 
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 
@@ -17,16 +17,16 @@ export default function TeamsPage() {
         lead={
           <>
             {seasonLabel(LAST_SEASON)} results next to the talent on today&apos;s roster, ranked by
-            that talent: the top eight players by projected minutes, their{" "}
-            {seasonLabel(TARGET_SEASON)} Game Scores added up.
+            that talent. To measure it, we add up the projected {seasonLabel(TARGET_SEASON)} Game
+            Scores of the eight players likely to play the most.
           </>
         }
         note={
           <>
-            Real data: {TEAM_SOURCE.name}, regular seasons {TEAM_SOURCE.seasons.join(", ")}. Net
-            rating is points scored minus allowed per 100 possessions (possessions{" "}
-            {TEAM_SOURCE.possessions}). Roster talent is a rough read, not a win forecast: it skips
-            fit, depth and coaching.
+            Real data: {TEAM_SOURCE.name}, regular seasons {TEAM_SOURCE.seasons[0]} to{" "}
+            {TEAM_SOURCE.seasons.at(-1)}. Net rating is points scored minus allowed per 100
+            possessions (possessions {TEAM_SOURCE.possessions}). Roster talent is a rough read, not
+            a win forecast: it can&apos;t see fit, depth or coaching.
           </>
         }
       />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContractCheck } from "@/components/contract-check";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "Is this contract allowed? · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Is this contract allowed? · Front Office" };
 
 export default function ContractPage() {
   return (

@@ -52,10 +52,10 @@ export default function DraftPage() {
   const youngest = ages.at(-1)!;
 
   const lead =
-    `${nameOf(top.pick.original)} project to pick first in ${DRAFT_YEAR} on average, with a ${pct(top.outlook.slots[0]!)} chance at No. 1. ` +
-    `${owedNow.length} of this year's 30 firsts will probably be made by someone other than the team whose record sets them. ` +
-    `${nameOf(mostCap.code)} hold the most draft capital through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
-    `A No. 1 pick is worth about ${m1(values[0]!)} over four seasons, No. 14 about ${m1(values[13]!)}, No. 30 about ${m1(values[29]!)}.`;
+    `The ${nameOf(top.pick.original)} are in line for the earliest pick in ${DRAFT_YEAR}, with a ${pct(top.outlook.slots[0]!)} chance at No. 1. ` +
+    `${owedNow.length} of this year's 30 first-round picks will probably end up with a different team. ` +
+    `The ${nameOf(mostCap.code)} have the most valuable pile of picks through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
+    `Over a four-year rookie deal, a No. 1 pick has been worth about ${m1(values[0]!)} more than he's paid. At No. 14 it's ${m1(values[13]!)}, and at No. 30, ${m1(values[29]!)}.`;
 
   return (
     <div className="flex flex-col gap-4 p-3 md:p-4">

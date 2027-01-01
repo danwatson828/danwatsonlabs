@@ -56,20 +56,20 @@ export function TradeImpact({
         <p className="flex flex-wrap items-center gap-2 text-link">
           <span className={`chip ${v.tone}`}>{v.label}</span>
           <span className="font-semibold text-ink">
-            {pts(dw)} wins over the last {left} games · top-6 odds {pct(me.before.playoff)} →{" "}
+            {pts(dw)} wins over the last {left} games. Top-6 odds {pct(me.before.playoff)} →{" "}
             {pct(me.after.playoff)}
           </span>
         </p>
         <p className="text-footer text-muted-foreground">
-          {pct(me.shift.pBetter)} chance it makes {me.code} stronger, allowing for how far player
-          projections miss.
-          {me.shift.changed === 0 && " Neither top 8 changes, so the forecast doesn't move."}
+          {me.shift.changed === 0
+            ? "Nobody in your best eight changes, so your forecast barely moves."
+            : `There's a ${pct(me.shift.pBetter)} chance it really makes ${me.code} better, since player projections can miss.`}
         </p>
         {me.shift.changed > 0 && (
           <p className="text-footer text-ink">
-            <Tip term="pointValue">Timing</Tip>: made at the Feb 11 deadline instead, the same deal
-            is worth {pts(me.atDeadline.mean - me.before.mean)} wins (top-6 odds{" "}
-            {pct(me.atDeadline.playoff)}): it only helps the games after it.
+            <Tip term="pointValue">Timing</Tip>: make the same deal at the Feb 11 deadline and
+            it&apos;s worth {pts(me.atDeadline.mean - me.before.mean)} wins (top-6 odds{" "}
+            {pct(me.atDeadline.playoff)}), because it only helps the games after it.
           </p>
         )}
       </div>
@@ -150,10 +150,11 @@ export function TradeImpact({
         </table>
       </div>
       <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
-        The rest of the season played {runs.toLocaleString()} times with and without the deal on the
-        same draws, so the gap is the deal, not luck. Strength moves {perGs.toFixed(2)} points a
-        game per point of top-8 Game Score; the ± comes from the projections of players who enter or
-        leave a top 8. Doesn&apos;t see fit, position or minutes beyond the top 8.{" "}
+        We play the rest of the season {runs.toLocaleString()} times with the deal and{" "}
+        {runs.toLocaleString()} without it, with the same luck in both, so the gap is the deal. Each
+        extra point of Game Score in the best eight is worth {perGs.toFixed(2)} points a game.
+        Injured players miss games for whichever team they&apos;re on. It can&apos;t see fit or
+        position.{" "}
         <Link href="/lab#forecast" className="underline">
           Method
         </Link>

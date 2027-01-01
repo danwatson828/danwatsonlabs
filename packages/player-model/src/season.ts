@@ -269,9 +269,11 @@ function quantile(hist: number[], runs: number, q: number): number {
   return hist.length - 1;
 }
 
-/** A player out: `delta` added to the team's strength in games before `until`. */
+/** A player out: `delta` added to the team's strength in games from `from` to before `until`. */
 export interface Absence {
   code: string;
+  /** The first day it counts, if not from today (a hurt player who arrives in a later trade). */
+  from?: string;
   until: string;
   delta: number;
 }
@@ -467,7 +469,10 @@ export function simulateRest(
   const idx = new Map(teams.map((t, i) => [t.code, i]));
   const from = opts.shiftFrom;
   const away = (code: string, d: string) =>
-    (opts.absences ?? []).reduce((a, x) => (x.code === code && d < x.until ? a + x.delta : a), 0);
+    (opts.absences ?? []).reduce(
+      (a, x) => (x.code === code && d < x.until && (!x.from || d >= x.from) ? a + x.delta : a),
+      0,
+    );
   const games = upcoming.flatMap(([d, h, a]) => {
     const i = idx.get(h);
     const j = idx.get(a);

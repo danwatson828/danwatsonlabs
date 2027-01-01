@@ -59,8 +59,8 @@ export default async function CalendarTab({ params }: PageProps<"/team/[code]/ca
       : "No non-guaranteed contracts this season: nothing to decide.",
     deadline: (
       <>
-        A +1 point move now is worth {first.wins.toFixed(1)} wins; made at the deadline,{" "}
-        {dl.wins.toFixed(1)}.{" "}
+        Getting a point a game better now is worth {first.wins.toFixed(1)} wins. Wait for the
+        deadline and it&apos;s {dl.wins.toFixed(1)}.{" "}
         {expiring.length
           ? `Expiring contracts to match salary with: ${names(expiring)}.`
           : "No expiring contracts to match salary with."}

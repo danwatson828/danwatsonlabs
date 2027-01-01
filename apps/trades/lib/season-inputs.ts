@@ -4,18 +4,31 @@ import type { DraftInputs } from "@/components/deal-sim";
 import type { SeasonInputs } from "@/components/trade-builder";
 import { CARRYOVER, EXPERIENCE_NOW } from "@/lib/experience";
 import { YEARS } from "@/lib/draft";
-import { FIXTURES, FORECAST_SEED, MODEL, PER_GS, PLAYER_SD, TEAMS_NOW } from "@/lib/season";
+import {
+  ABSENCE_COST,
+  FIXTURES,
+  FORECAST_SEED,
+  KNOWN,
+  MODEL,
+  PER_GS,
+  PLAYER_SD,
+  TEAMS_NOW,
+} from "@/lib/season";
 
 /** What the browser needs to replay the rest of the season: standings, schedule, model. */
 export const SEASON_INPUTS: SeasonInputs = {
-  teams: TEAMS_NOW.map(({ code, conference, wins, losses, strength }) => ({
+  teams: TEAMS_NOW.map(({ code, conference, division, wins, losses, strength }) => ({
     code,
     conference,
+    division,
     wins,
     losses,
     strength,
   })),
   fixtures: [...FIXTURES],
+  played: KNOWN.played,
+  absences: KNOWN.absences.map(({ code, key, until, delta }) => ({ code, key, until, delta })),
+  absenceCost: ABSENCE_COST.perGs,
   model: MODEL,
   perGs: PER_GS,
   playerSd: PLAYER_SD,

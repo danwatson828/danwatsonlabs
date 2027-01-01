@@ -1,6 +1,6 @@
 import "server-only";
 import { capOutlook, type OutlookRow, type Season } from "@dwl/cba-rules";
-import { capPaths, type Line, type PathMove } from "@dwl/cba-rules/paths";
+import { capPaths, seasonPoint, type Line, type PathMove } from "@dwl/cba-rules/paths";
 import {
   booksOf,
   LEAGUE_PLAYERS,
@@ -12,6 +12,7 @@ import {
   type PlayerCard,
 } from "@/lib/league";
 import { LEAGUE_YEARS } from "@/lib/player-value";
+import { DATA_TODAY } from "@/lib/today";
 
 /**
  * Everything the team workspace shows, joined once per team: the books, payroll against each
@@ -42,11 +43,11 @@ const LINE_NAME: Record<Line, string> = {
   secondApron: "the 2nd apron",
 };
 
-const VERB: Record<PathMove["kind"], string> = {
-  decline: "Decline team option:",
-  waive: "Waive before guarantee:",
-  stretch: "Waive and stretch:",
-  dump: "Trade for nothing back:",
+const MOVE_LABEL: Record<PathMove["kind"], (name: string) => string> = {
+  decline: (n) => `Decline ${n}'s team option`,
+  waive: (n) => `Waive ${n} before Jan 10`,
+  stretch: (n) => `Waive and stretch ${n}`,
+  dump: (n) => `Trade ${n} for nothing back`,
 };
 
 export function teamView(code: string) {
@@ -82,12 +83,13 @@ export function teamView(code: string) {
       valueLost: m.valueLost,
       note: m.note,
       card,
-      label: `${VERB[m.kind]} ${card.name}`,
+      label: MOVE_LABEL[m.kind](card.name),
     };
   };
   const year = LEAGUE_YEARS[0]!;
+  const inSeason = seasonPoint(DATA_TODAY);
   const lines: LineView[] = (["secondApron", "firstApron", "tax"] as Line[]).map((line) => {
-    const p = capPaths(scenarioOf(cards), line, year, { valueLost });
+    const p = capPaths(scenarioOf(cards), line, year, { valueLost, inSeason });
     return {
       line,
       name: LINE_NAME[line],

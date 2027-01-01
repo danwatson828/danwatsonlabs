@@ -726,14 +726,19 @@ export const ABSENCES: (Absence & {
 export const INJURIES_AS_OF = INJURY_REPORT.asOf;
 
 export const FIXTURES = UPCOMING;
+/**
+ * What every simulation of the rest of this season has to know besides the teams: the results so
+ * far (for tiebreakers) and who's out. The value of a move is a gap between two forecasts, so
+ * one that leaves these out is measuring injuries too.
+ */
+export const KNOWN = { played: PLAYED, absences: ABSENCES };
 export const FORECAST_RUNS = 10_000;
 export const FORECAST_SEED = 2026;
 // The regular season is exactly simulateRest's; each run also plays the postseason out.
 const SEASON_SIM = simulateSeason(TEAMS_NOW, UPCOMING, MODEL, {
   runs: FORECAST_RUNS,
   seed: FORECAST_SEED,
-  played: PLAYED,
-  absences: ABSENCES,
+  ...KNOWN,
 });
 export const FORECAST: Forecast = SEASON_SIM.forecast;
 const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
@@ -895,6 +900,10 @@ export const BRACKET = chalkBracket(
   MODEL,
 );
 
+/** What a team's missing players take off its strength on a date (usually negative). */
+const outOn = (code: string, date: string) =>
+  ABSENCES.reduce((sum, x) => (x.code === code && date < x.until ? sum + x.delta : sum), 0);
+
 const SWING_RUNS = 2000;
 const TOP6_NOW = new Map(FORECAST.teams.map((t) => [t.code, t.playoff]));
 const tight = (q: number) => q * (1 - q);
@@ -924,7 +933,8 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
     .filter(({ g }) => g[0] <= end)
     .map(({ g, index }) => {
       const [, h, a] = g;
-      const p = winProbability(NOW.get(h)!.strength.mean, NOW.get(a)!.strength.mean, EDGE, WIN_SD);
+      const at = (code: string) => NOW.get(code)!.strength.mean + outOn(code, g[0]);
+      const p = winProbability(at(h), at(a), EDGE, WIN_SD);
       const screen = (tight(TOP6_NOW.get(h)!) + tight(TOP6_NOW.get(a)!)) * (0.5 + tight(p));
       return { g, index, p, screen };
     })
@@ -934,8 +944,7 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
       const s = gameSwing(TEAMS_NOW, UPCOMING, MODEL, index, {
         runs: SWING_RUNS,
         seed: FORECAST_SEED,
-        played: PLAYED,
-        absences: ABSENCES,
+        ...KNOWN,
       });
       const top6 = (run: typeof s.ifHomeWins, code: string) =>
         run.forecast.teams.find((t) => t.code === code)!.playoff;

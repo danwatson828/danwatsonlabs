@@ -18,7 +18,7 @@ import { AGE_CURVE, historyOf, PLAYER_ROWS, seasonLabel, TARGET_SEASON } from "@
  */
 
 export const CONTRACT_YEARS_SOURCE = {
-  name: "gabriel1200/site_Data, from Spotrac and RealGM",
+  name: "Spotrac and RealGM, collected by gabriel1200",
   url: years.sourceUrl,
   asOf: years.asOf,
 };

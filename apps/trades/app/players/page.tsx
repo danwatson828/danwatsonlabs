@@ -1,3 +1,4 @@
+import { readable } from "@dwl/cba-rules";
 import type { Metadata } from "next";
 import { PlayersBrowser } from "@/components/players-browser";
 import { LEAGUE_PLAYERS, TEAMS } from "@/lib/league";
@@ -25,8 +26,9 @@ export default function PlayersPage() {
           Players, projected for {seasonLabel(TARGET_SEASON)}
         </h1>
         <p className="text-footer text-muted-foreground">
-          Projection beat repeating last season by {Math.round(gain * 100)}% in a backtest (
-          {BACKTEST.modelMae.toFixed(2)} vs {BACKTEST.baselineMae.toFixed(2)} GS miss).
+          Tested on a season it hadn&apos;t seen, it was {Math.round(gain * 100)}% closer than just
+          repeating last year ({BACKTEST.modelMae.toFixed(2)} off a game, against{" "}
+          {BACKTEST.baselineMae.toFixed(2)}).
         </p>
       </div>
       <PlayersBrowser players={LEAGUE_PLAYERS} teams={TEAMS.map((t) => t.code).sort()} />
@@ -34,27 +36,27 @@ export default function PlayersPage() {
         <summary className="cursor-pointer text-link">How the numbers work</summary>
         <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
           <li>
-            Proj: Game Score per game (John Hollinger) next season, from a ridge regression fitted
-            on every season since {seasonLabel(PROJECTION_BY_SEASON[0]!.season - 2)}: a 3-2-1
-            weighted history pulled toward league average, each of the last three seasons, minutes,
-            the shape of the box score, years in the league and draft slot. Out of sample it beat
-            the old 3-2-1 projection with aging in {won} of {PROJECTION_BY_SEASON.length} seasons (
-            {seasonLabel(BACKTEST.season)}: {BACKTEST.modelMae.toFixed(2)} vs{" "}
-            {BACKTEST_V0.modelMae.toFixed(2)} GS miss).
+            Proj: the Game Score per game we expect this season. It&apos;s a ridge regression on
+            every season since {seasonLabel(PROJECTION_BY_SEASON[0]!.season - 2)}, using his last
+            three seasons (recent ones count more), minutes, playing style, years in the league and
+            draft slot. On seasons it hadn&apos;t seen, it beat our older, simpler projection in{" "}
+            {won} of {PROJECTION_BY_SEASON.length} ({seasonLabel(BACKTEST.season)}:{" "}
+            {BACKTEST.modelMae.toFixed(2)} vs {BACKTEST_V0.modelMae.toFixed(2)} GS miss).
           </li>
           <li>
-            Players who missed last season keep the 3-2-1 projection plus one year of aging (
-            {one(AGE_CURVE.at(21))} per 36 at 21, {one(AGE_CURVE.at(33))} at 33). The stat line
-            (points, rebounds, assists) is the 3-2-1 one for everyone.
+            If he missed all of last season, we use the simpler one: his last three seasons weighted
+            3-2-1, then a year of aging ({one(AGE_CURVE.at(21))} per 36 minutes at 21,{" "}
+            {one(AGE_CURVE.at(33))} at 33). Everyone&apos;s points, rebounds and assists come from
+            that one too.
           </li>
           <li>
-            Worth: what that projection draws in salary on this season&apos;s market. Deal +/−:
-            worth minus pay over the contract.
+            Worth: what teams are paying this season for that level of play. Deal +/−: what
+            he&apos;s worth minus what he&apos;s paid, over the whole contract.
           </li>
-          <li>Trade window: when his contract carries the most surplus to a partner.</li>
+          <li>Trade window: when his contract would look best to another team.</li>
           <li>
-            Stats: {STATS_SOURCE.name}, {STATS_SOURCE.seasons.join(", ")}, through{" "}
-            {STATS_SOURCE.asOf}. Rookies have no projection.
+            Stats: {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)},
+            through {readable(STATS_SOURCE.asOf)}. Rookies have no projection.
           </li>
         </ul>
       </details>

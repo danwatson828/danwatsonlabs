@@ -10,7 +10,7 @@ import { m1, one, Panel, signed } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { Freshness } from "@/components/freshness";
 import { YourTeam } from "@/components/your-team";
-import { pct, pts } from "@/lib/briefing";
+import { pct, pts, vsAverage } from "@/lib/briefing";
 import {
   bracket,
   gamesThatMatter,
@@ -73,10 +73,10 @@ export default function Home() {
             </p>
             <TitleOdds rows={race} />
             <p className="text-footer text-muted-foreground">
-              Tested on past seasons: final wins within ±{one(t.forecastMiss)} on average{" "}
-              {t.forecastAt} games in, player projections within {t.playerMiss?.toFixed(2) ?? "–"}{" "}
-              Game Score a game, and first or tied in {t.firstOrTied} of {t.targets} races against
-              standard models.{" "}
+              Can you trust it? On past seasons, {t.forecastAt} games in, the win forecast missed by{" "}
+              {one(t.forecastMiss)} on average. Player projections missed by{" "}
+              {t.playerMiss?.toFixed(2) ?? "–"} Game Score a game. Up against standard models, ours
+              came first or tied in {t.firstOrTied} of {t.targets} tests.{" "}
               <Link href="/lab#forecast" className="font-semibold text-ink hover:underline">
                 How often the odds were right →
               </Link>
@@ -109,7 +109,7 @@ export default function Home() {
               tone="good"
               code={s.riser.code}
               title={`${s.riser.name}: ${s.riser.before} → ${s.riser.now} wins`}
-              body={`Playing ${pts(s.riser.rating)} a game against their schedule; the roster said ${pts(s.riser.prior)}.`}
+              body={`Playing ${vsAverage(s.riser.rating)}. The roster looked ${vsAverage(s.riser.prior)}.`}
               href={`/team/${s.riser.code}`}
               cta="Their briefing"
             />
@@ -121,7 +121,7 @@ export default function Home() {
               tone="low"
               code={s.faller.code}
               title={`${s.faller.name}: ${s.faller.before} → ${s.faller.now} wins`}
-              body={`Playing ${pts(s.faller.rating)} a game against their schedule; the roster said ${pts(s.faller.prior)}.`}
+              body={`Playing ${vsAverage(s.faller.rating)}. The roster looked ${vsAverage(s.faller.prior)}.`}
               href={`/team/${s.faller.code}`}
               cta="Their briefing"
             />
@@ -129,7 +129,7 @@ export default function Home() {
           <section className="panel col-span-2 flex flex-col gap-2 p-3">
             <p className="label">Lottery race</p>
             <p className="text-link font-semibold text-ink">
-              {s.lottery[0]?.name} lead the race for No. 1: {pct(s.lottery[0]?.first ?? 0)}.
+              The {s.lottery[0]?.name} have the best shot at No. 1: {pct(s.lottery[0]?.first ?? 0)}.
             </p>
             <ul className="flex flex-col gap-1">
               {s.lottery.map((l) => (
@@ -152,8 +152,8 @@ export default function Home() {
               ))}
             </ul>
             <p className="text-footer text-muted-foreground">
-              Odds of the No. 1 pick, lottery included. The top pick returns {m1(s.firstPick)} more
-              than its salary over a rookie deal.{" "}
+              Chance of landing the No. 1 pick, lottery included. Over a rookie deal, a top pick has
+              been worth about {m1(s.firstPick)} more than he&apos;s paid.{" "}
               <Link href="/draft" className="font-semibold text-ink hover:underline">
                 Draft board →
               </Link>
@@ -166,7 +166,7 @@ export default function Home() {
               tone="good"
               code={s.best.team}
               title={`${s.best.name}, ${s.best.team}`}
-              body={`Worth that much more than his pay through ${s.best.thru ?? "his deal"}, at market prices for his projected play.`}
+              body={`That's how much more his projected play is worth than he's paid${s.best.thru ? ` through ${s.best.thru}` : " over his deal"}.`}
               href={`/player/${s.best.id}`}
               cta="His value by season"
               wide
@@ -179,7 +179,7 @@ export default function Home() {
               tone="low"
               code={s.worst.team}
               title={`${s.worst.name}, ${s.worst.team}`}
-              body={`Paid that much more than his projected play is worth through ${s.worst.thru ?? "his deal"}.`}
+              body={`That's how much more he's paid than his projected play is worth${s.worst.thru ? ` through ${s.worst.thru}` : " over his deal"}.`}
               href={`/player/${s.worst.id}`}
               cta="His value by season"
               wide
@@ -266,8 +266,8 @@ function RaceOverSeason() {
         {r.savedFrom
           ? `Saved each morning since ${day(r.savedFrom)}. Before that (shaded), `
           : "Shaded dates: "}
-        the forecast replayed afterward with only the results before each date and the same model,
-        but today&apos;s rosters, so a trade made since then shows up early.{" "}
+        we went back and ran the same forecast with only the results up to each date. It uses
+        today&apos;s rosters, so a trade made since then shows up early.{" "}
         <Link href="/lab#forecast" className="font-semibold text-ink hover:underline">
           Method →
         </Link>
@@ -321,8 +321,8 @@ function GamesThatMatter() {
           {!top
             ? "No games in the coming week."
             : games[1] && top.stakes - games[1].stakes < 0.01
-              ? `${games.length} games this week each move about ${Math.round(100 * top.stakes)} points of top-6 odds.`
-              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, moves the race most: ${Math.round(100 * top.stakes)} points of top-6 odds.`}
+              ? `${games.length} games this week each swing the top-6 race by about ${Math.round(100 * top.stakes)} points.`
+              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, is the big one. It swings the top-6 race by ${Math.round(100 * top.stakes)} points.`}
         </h2>
       </div>
       {top && (
@@ -351,7 +351,7 @@ function GamesThatMatter() {
                     <span className="font-semibold text-ink">{weekday(g.date)}</span> · {g.away} at{" "}
                     {g.home}
                   </span>
-                  <span className="tabular-nums">moves {Math.round(100 * g.stakes)} pts</span>
+                  <span className="tabular-nums">swings {Math.round(100 * g.stakes)} pts</span>
                 </p>
                 <ul className="flex flex-col gap-1">
                   {side(g.away, 1 - g.homeWin, g.top6.away)}
@@ -363,10 +363,11 @@ function GamesThatMatter() {
         </>
       )}
       <p className="mt-auto text-footer text-muted-foreground">
-        Each game is played out twice, once each way, over {(2000).toLocaleString("en-US")}{" "}
-        simulated seasons on the same dice, so the gap is the game&apos;s. Moves: the top-6 odds
-        that change hands across the league, rivals included. Win: each team&apos;s chance to win
-        the game. Results through {day(SEASON.asOf)}.
+        We play out {(2000).toLocaleString("en-US")} seasons where one team wins, then the same
+        seasons where the other does. The gap is what the game is worth. &ldquo;Swings&rdquo; adds
+        up everyone&apos;s top-6 odds that change, rivals included. &ldquo;Win&rdquo; is each
+        team&apos;s chance to win the game, counting who&apos;s hurt. Results through{" "}
+        {day(SEASON.asOf)}.
       </p>
     </section>
   );
@@ -386,10 +387,10 @@ function PlayoffPicture() {
           If the favorites hold, the {b.championName} meet the {b.runnerUpName} in the Finals.
         </h2>
         <p className="max-w-[70ch] text-lead text-body">
-          The {b.championName} would be {pct(b.finalsP)} to win that series, but{" "}
-          {pct(postseasonOf(b.champion)?.title ?? 0)} to win the title: first they have to get
-          there. The closest first-round series: {c.hiSeed} {c.hi} against {c.loSeed} {c.lo},{" "}
-          {pct(c.p)} to {pct(1 - c.p)}.
+          The {b.championName} would have a {pct(b.finalsP)} chance in that series, but only{" "}
+          {pct(postseasonOf(b.champion)?.title ?? 0)} to win it all from here, because they have to
+          get there first. The closest first-round series is {c.hiSeed} {c.hi} against {c.loSeed}{" "}
+          {c.lo}, {pct(c.p)} to {pct(1 - c.p)}.
         </p>
       </div>
       <ViewTabs
@@ -402,10 +403,9 @@ function PlayoffPicture() {
               <>
                 <Bracket conferences={b.conferences} finals={b.finals} />
                 <p className="text-footer text-muted-foreground">
-                  Seeds by forecast wins (7 and 8 come through the play-in). Each side&apos;s chance
-                  to win the series at today&apos;s strengths, home court to the better seed; the
-                  favorite goes through. One path, not the odds: those are in the title table and
-                  the races.
+                  Teams are seeded by forecast wins, and the favorite wins every series. The better
+                  seed gets home court. This is only one way it could go; for the real odds, see the
+                  title table and the two races.
                 </p>
               </>
             ),
@@ -452,7 +452,10 @@ function Race({ conference }: { conference: string }) {
             <Th num term="top6">
               Top 6
             </Th>
-            <Th num tip="Share of simulated seasons, playoffs included, that end with a title.">
+            <Th
+              num
+              tip="How often they win the title when we play out the season and the playoffs."
+            >
               Title
             </Th>
           </tr>
@@ -493,8 +496,8 @@ function Race({ conference }: { conference: string }) {
         </tbody>
       </table>
       <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
-        Lines mark the top-6 and play-in cuts. Bar: final wins, darker for the likely half, lighter
-        for 8 in 10, tick at the median.{" "}
+        The lines mark the top-6 and play-in cutoffs. On each bar, the dark part is where half the
+        seasons land, the light part is 8 in 10, and the tick is the middle.{" "}
         <Link href="/lab#forecast" className="underline">
           Method and track record
         </Link>
@@ -509,29 +512,29 @@ function CapPressure() {
   const bands = [
     {
       label: "Over the 2nd apron",
-      note: "can't combine salaries or send cash",
+      note: "no combining salaries or sending cash",
       teams: TEAMS.filter((t) => t.payroll > y.secondApron),
     },
     {
       label: "Over the 1st apron",
-      note: "take back at most what they send",
+      note: "can't take back more than they send",
       teams: TEAMS.filter((t) => t.payroll > y.firstApron && t.payroll <= y.secondApron),
     },
     {
       label: "Over the tax",
-      note: "every dollar taxed",
+      note: "taxed on every dollar over",
       teams: TEAMS.filter((t) => t.payroll > y.taxLevel && t.payroll <= y.firstApron),
     },
     {
       label: "Cap room",
-      note: "can absorb salary outright",
+      note: "can just add players",
       teams: TEAMS.filter((t) => t.payroll <= y.salaryCap),
     },
   ];
   const aprons = bands[0]!.teams.length + bands[1]!.teams.length;
   return (
     <Panel
-      title={`Cap pressure: ${aprons} teams over an apron`}
+      title={`Who's squeezed by the cap: ${aprons} teams over an apron`}
       bodyClass="grid divide-y sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4"
     >
       {bands.map((b) => (

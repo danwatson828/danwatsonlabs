@@ -24,7 +24,7 @@ Four sources, each pinned to an exact version:
 <Figure
   src="/projects/trades/data-flow.svg"
   height={678}
-  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (207 tests) and a TypeScript model package (198 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
+  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (218 tests) and a TypeScript model package (200 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
 />
 
 The app has no database. A Python pipeline turns each source into a JSON file with an as-of date, and the site builds from those files. Every source file is pinned by its hash, so if the upstream file changes, the run stops instead of quietly loading something new. It also won't write anything unless there are 30 teams, each payroll lands between $100M and $280M, and no player is on two teams.
@@ -43,7 +43,7 @@ The engine is a TypeScript package with no framework in it: inputs in, a verdict
   alt="Four steps: write the rule in plain words with its article and a worked example; turn the example into a failing test; write a pure function; return a verdict that explains itself. The example is the first-apron rule, and the verdict reads: takes in $10,100,000, but the most it can take back is $10,000,000; send out more salary or take in $100,000 less."
 />
 
-There are 207 of these tests across trades, payroll and tax, exceptions, signings, re-signings, the rookie scale, the stretch provision and draft-pick rules. A [coverage map](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/cba/README.md) lists every article of the CBA and what the hub does with it, including the ones it ignores and why.
+There are 218 of these tests across trades, payroll and tax, exceptions, signings, re-signings, the rookie scale, the stretch provision and draft-pick rules. A [coverage map](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/cba/README.md) lists every article of the CBA and what the hub does with it, including the ones it ignores and why.
 
 "Can't tell" is a real answer. The CBA doesn't say whether outgoing salary leaves before cap room is measured, so for a team under the cap that depends on it, the checker says so instead of guessing.
 
@@ -189,6 +189,7 @@ In the first round, two of my models lost clearly, the player projection and the
 - Say "can't tell" instead of guessing. A capologist would rather hear "check this yourself" than a confident wrong answer about the apron.
 - Game Score over a fancier impact metric. It's built from data I have, anyone can check it, and its blind spots are known and stated on the page.
 - Rate teams as they've played, not at full strength. I tested crediting teams for injured stars coming back, and it missed final wins by more at every point. Teams that lose players keep losing them: games missed in the first half predict the second half at r = 0.59.
+- Price a move with the same injuries on both sides. What a trade is worth is the gap between two forecasts. For a while the one with the trade didn't know who was hurt, so it was measuring injuries along with the deal. Now both know, and a hurt player's missed games go with him to his new team.
 - Leave out a playoff term that looks real. Teams whose strength sits in their top three beat their playoff odds, by just under two standard errors. But a term fitted on those replays would be graded on its own fit, so it waits for a test on seasons it hasn't seen.
 
 ## What I'd do next
