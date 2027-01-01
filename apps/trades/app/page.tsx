@@ -323,7 +323,7 @@ function GamesThatMatter() {
             ? "No games in the coming week."
             : games[1] && top.stakes - games[1].stakes < 0.01
               ? `${games.length} games this week each swing the top-6 race by about ${Math.round(100 * top.stakes)} points.`
-              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, has the most riding on it: a ${Math.round(100 * top.stakes)}-point swing in the top-6 race.`}
+              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, has the most riding on it: the top-6 race swings ${Math.round(100 * top.stakes)} points.`}
         </h2>
       </div>
       {top && (

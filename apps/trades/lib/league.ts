@@ -287,6 +287,8 @@ for (const t of NBA_TEAMS) {
   BOOKS.set(t.code, cards);
 }
 
+export const ROTATION = 8;
+
 /** Every player card on a team's books, dead money last. */
 export const booksOf = (code: string) => BOOKS.get(code) ?? [];
 

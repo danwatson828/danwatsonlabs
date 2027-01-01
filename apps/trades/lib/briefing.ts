@@ -114,7 +114,7 @@ function build(code: string) {
       ? "They're all but sure of a top-6 seed."
       : postseason <= 0.005
         ? "They're almost certainly out of the playoffs."
-        : `They have a ${inWords(f.playoff)} chance at a top-6 seed and ${inWords(postseason)} to at least make the play-in.`
+        : `Their chance of a top-6 seed is ${inWords(f.playoff)}, and of at least the play-in, ${inWords(postseason)}.`
   }`;
   const why =
     gp > 0

@@ -1,7 +1,10 @@
 import { nowGs } from "@/lib/now-gs";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { winsAdded } from "@/lib/team-fit";
+import { SkillChips } from "@/components/skill-chips";
+import { NEED_RANK, SKILLS } from "@/lib/fit-player";
+import { teamSkillRanks } from "@/lib/team-fit";
+import { SELLER_TOP6, upgradeTargets } from "@/lib/targets";
 import { notFound } from "next/navigation";
 import { DaysTo } from "@/components/countdown";
 import { RangeBar, SeedOdds, WinsDistribution } from "@/components/forecast";
@@ -20,7 +23,6 @@ import {
   DRIFT,
   GAME_SPREAD,
   HOME_EDGE,
-  PER_GS,
   REPLAY_SEASONS,
   SEASON,
 } from "@/lib/season";
@@ -48,6 +50,9 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
   const b = briefingOf((await params).code);
   if (!b) notFound();
   const { code, view: v, now, forecast: f } = b;
+  const skills = teamSkillRanks(code);
+  const targets = upgradeTargets(code);
+  const needs = SKILLS.filter((k) => skills[k] >= NEED_RANK);
   const gp = now.wins + now.losses;
   const at20 = BACKTEST.find((r) => r.at === 20)!;
   const s = strategyOf(code);
@@ -237,40 +242,80 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                 title="Upgrade targets"
                 action={
                   <span className="text-footer text-muted-foreground">
-                    above the 8th man ({one(v.bar)} GS)
+                    better than the 8th man ({one(v.bar)} GS)
                   </span>
                 }
-                bodyClass="flex flex-col gap-2 p-3 text-link"
+                bodyClass="overflow-x-auto"
               >
-                <p className="text-footer text-muted-foreground">
-                  Players on other teams with a higher current Game Score than the {b.short}&apos;
-                  8th man, by contract value. Wins added: over 82 games, on this roster, before
-                  counting who goes out. Each extra point of Game Score makes you about{" "}
-                  {one(PER_GS)} points a game better, and a full point a game from here is worth
-                  about {one(b.value.wins)} wins.
+                {targets.length ? (
+                  <table className="dt">
+                    <thead>
+                      <tr>
+                        <Th>Get</Th>
+                        <Th
+                          num
+                          tip="Change in wins over 82 games after the whole deal, everyone healthy."
+                        >
+                          Net wins
+                        </Th>
+                        <Th tip="The one or two players that leave this team with the most wins, with salaries that work and contract values close.">
+                          Send
+                        </Th>
+                        <Th num term="currentGs">
+                          Current GS
+                        </Th>
+                        <Th num tip="Salary this season.">
+                          Salary
+                        </Th>
+                        <Th tip="Skills well above the average rotation player. Green: a skill this team ranks 21st or lower in.">
+                          Strengths
+                        </Th>
+                        <Th tip="Opens this deal in the trade lab.">Deal</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {targets.map(({ card: p, send, wins }) => (
+                        <tr key={p.key}>
+                          <td className="whitespace-nowrap">
+                            <PlayerName card={p} />{" "}
+                            <span className="text-footer text-muted-foreground">{p.team}</span>
+                          </td>
+                          <td className="num text-accent">+{one(wins)}</td>
+                          <td className="whitespace-nowrap">
+                            {send.map((c) => c.name).join(", ")}
+                          </td>
+                          <td className="num">{one(nowGs(p))}</td>
+                          <td className="num">{m1(p.salary)}</td>
+                          <td>
+                            <SkillChips card={p} needs={needs} />
+                          </td>
+                          <td>
+                            <Link
+                              href={`/team/${code}/trade?${new URLSearchParams([
+                                ["with", p.team],
+                                ...send.map((c) => ["send", c.key]),
+                                ["get", p.key],
+                              ])}`}
+                              className="whitespace-nowrap font-semibold text-ink underline"
+                            >
+                              Test it →
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="p-3 text-link text-muted-foreground">
+                    No deal of one or two players for one meets these limits.
+                  </p>
+                )}
+                <p className="border-t px-3 py-2 text-footer text-muted-foreground">
+                  The best legal deal for each player on a team with under{" "}
+                  {Math.round(SELLER_TOP6 * 100)}% top-6 odds, sending one or two players. Contract
+                  values are within {m1(SEASON_INPUTS.topPick)}, what a No. 1 pick is worth. Some
+                  deals need a team to open a roster spot first.
                 </p>
-                <ul className="divide-y rounded-sm border">
-                  {v.targets.slice(0, 5).map((p) => (
-                    <li
-                      key={p.key}
-                      className="flex items-center justify-between gap-2 px-2.5 py-1.5"
-                    >
-                      <span className="min-w-0">
-                        <PlayerName card={p} />{" "}
-                        <span className="text-footer text-muted-foreground">
-                          {p.team} · {one(winsAdded(code, p))} wins added · {one(nowGs(p))} GS ·{" "}
-                          {m1(p.salary)}
-                        </span>
-                      </span>
-                      <Link
-                        href={`/team/${code}/trade?with=${p.team}&get=${encodeURIComponent(p.key)}`}
-                        className="shrink-0 text-footer font-semibold text-ink underline"
-                      >
-                        Test it →
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
               </Panel>
             ),
           },

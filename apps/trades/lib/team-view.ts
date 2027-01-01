@@ -4,7 +4,7 @@ import { capOutlook, type OutlookRow, type Season } from "@dwl/cba-rules";
 import { capPaths, seasonPoint, type Line, type PathMove } from "@dwl/cba-rules/paths";
 import {
   booksOf,
-  LEAGUE_PLAYERS,
+  ROTATION,
   payrollOf,
   scenarioOf,
   SEASONS,
@@ -22,7 +22,7 @@ import { DATA_TODAY } from "@/lib/today";
  * The rules engine (cba-rules) and player model do the math; this only joins.
  */
 
-export const ROTATION = 8;
+export { ROTATION };
 
 export interface PathView extends Omit<PathMove, "player" | "label" | "move"> {
   card: PlayerCard;
@@ -110,21 +110,15 @@ export function teamView(code: string) {
     };
   });
 
-  // Rotation: the top projected players. Upgrade targets elsewhere beat the weakest of them.
+  // Rotation: the top projected players.
   const rotation = live
     .filter((c) => nowGs(c) !== undefined)
     .sort((a, b) => nowGs(b)! - nowGs(a)!)
     .slice(0, ROTATION);
   const bar = (rotation.length && nowGs(rotation.at(-1)!)) || 0;
-  const targets = LEAGUE_PLAYERS.filter(
-    (p) => p.team && p.team !== code && (nowGs(p) ?? 0) > bar && p.salary > 0,
-  )
-    .sort((a, b) => (b.surplus ?? -Infinity) - (a.surplus ?? -Infinity))
-    .slice(0, 12);
-
   const expiring = live.filter((c) => c.thru === SEASONS[0]).sort((a, b) => b.salary - a.salary);
 
-  return { summary, cards, outlook, options, lines, rotation, bar, targets, expiring };
+  return { summary, cards, outlook, options, lines, rotation, bar, expiring };
 }
 
 export type TeamView = NonNullable<ReturnType<typeof teamView>>;
