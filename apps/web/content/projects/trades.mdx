@@ -24,7 +24,7 @@ Four sources, each pinned to an exact version:
 <Figure
   src="/projects/trades/data-flow.svg"
   height={678}
-  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (218 tests) and a TypeScript model package (200 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
+  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (218 tests) and a TypeScript model package (217 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
 />
 
 The app has no database. A Python pipeline turns each source into a JSON file with an as-of date, and the site builds from those files. Every source file is pinned by its hash, so if the upstream file changes, the run stops instead of quietly loading something new. It also won't write anything unless there are 30 teams, each payroll lands between $100M and $280M, and no player is on two teams.
@@ -146,7 +146,7 @@ These numbers use how he's playing now, not only the preseason projection. I che
 
 Each team's briefing uses them to list upgrades: for every player on a team likely to sell, it checks each package of one or two players for legal salaries and a close match in contract value, then keeps the one that adds the most wins after everyone has moved.
 
-It also ranks each team's shooting, passing, rebounding and defense out of 30, and marks the players whose strengths match a weak spot. I tested whether that kind of fit forecasts results, on 420 team-seasons. It cut the average miss by about 2%. That's real but small, so fit sits beside the win numbers and isn't counted in them.
+Each roster page also ranks the team's shooting, passing, rebounding and defense out of 30, and marks the players whose strengths match a weak spot. I tested whether that kind of fit forecasts results, on 420 team-seasons. It cut the average miss by about 2%. That's real but small, so fit sits beside the win numbers and isn't counted in them.
 
 ## How I know it works
 
