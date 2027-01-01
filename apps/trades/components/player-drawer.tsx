@@ -226,7 +226,7 @@ function Drawer({
             {action.label}
           </button>
         )}
-        {p.id && (
+        {p.hasPage && (
           <Link
             href={`/player/${p.id}`}
             onClick={onClose}

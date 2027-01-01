@@ -15,6 +15,7 @@ import {
   rookieGameScore,
   TARGET_SEASON,
 } from "@/lib/players";
+import { profileOf } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
 import { TEAM_ROWS } from "@/lib/teams";
 
@@ -34,6 +35,8 @@ export interface PlayerCard {
   key: string;
   /** Player page id, if he has a projection. */
   id?: number;
+  /** Whether /player/<id> exists: a few long-gone players have a projection but no profile. */
+  hasPage: boolean;
   name: string;
   team: string;
   pos: string;
@@ -116,6 +119,7 @@ function card(
   return {
     key: `${team}:${name}${dead ? ":dead" : ""}`,
     id,
+    hasPage: id !== undefined && profileOf(id) !== undefined,
     name,
     team,
     pos: row?.position || meta?.pos || "",

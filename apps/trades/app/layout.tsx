@@ -30,7 +30,7 @@ const SEARCH: SearchItem[] = [
     sub: t.code,
     href: `/team/${t.code}`,
   })),
-  ...LEAGUE_PLAYERS.filter((p) => p.id).map((p) => ({
+  ...LEAGUE_PLAYERS.filter((p) => p.hasPage).map((p) => ({
     kind: "player" as const,
     label: p.name,
     sub: [p.team, p.pos].filter(Boolean).join(" · "),

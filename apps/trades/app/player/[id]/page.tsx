@@ -46,7 +46,8 @@ import { teamColor } from "@/lib/team-brand";
 import { Th } from "@/components/tip";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => PLAYER_ROWS.map((r) => ({ id: String(r.id) }));
+export const generateStaticParams = () =>
+  LEAGUE_PLAYERS.filter((p) => p.hasPage).map((p) => ({ id: String(p.id) }));
 
 const rowOf = (id: string) => PLAYER_ROWS.find((r) => String(r.id) === id);
 
