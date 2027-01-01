@@ -155,7 +155,7 @@ Very late tries are rare: 53 to 84 a season come in the last two minutes of the 
 
 - Make chance by distance, roof and era, falling smoothly.
 - Teams try very long kicks mostly with a strong kicker, so observed long makes flatter the average. **The effect we can measure is small, and leaning only on shorter kicks predicted worse,** so every kick is used and the far end is steadied by the fact that nobody makes one from 75.
-- Weather and the individual kicker were tested as additions. **Neither made it:** wind helps where it was recorded, but most recent games have no reading.
+- Weather and the individual kicker were tested as additions. **Neither made it:** wind lowers the error, more so with readings from the weather line, but calibration got worse both times, so the rule kept it out.
 - A miss gives the ball to the opponent at the spot of the kick, or its 20 if that's better for it.
 
 ### Punts

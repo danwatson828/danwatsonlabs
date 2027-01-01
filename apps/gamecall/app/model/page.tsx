@@ -475,8 +475,10 @@ export default function Page() {
         </ul>
         <p className="text-sm text-muted-foreground">
           Error is log loss times 1,000, against the model it was meant to improve. Below zero is
-          better. Wind lowered the error, but made the chances less accurate, and most recent games
-          have no wind reading. One change passed the rule and was still left out: averaging a
+          better. Wind lowered the error, but the chances matched real makes a little less closely.
+          A second try, with wind read from the weather notes for 99% of outdoor kicks, came out the
+          same way, so it stays out. It does matter: a 50-yard kick goes from about 79% in calm air
+          to 66% in a 20 mph wind. One change passed the rule and was still left out: averaging a
           second kind of model into the conversion rates. The gain was tiny, and it would have made
           the download several times larger.
         </p>

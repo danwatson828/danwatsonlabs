@@ -17,8 +17,20 @@ from nfl.wp import data as wp
 EXTRA = (
     *[c for c in RAW_COLUMNS if c not in wp.COLUMNS],
     "qb_spike", "third_down_converted", "third_down_failed", "temp", "wind",
+    "weather",
 )  # fmt: skip
+TOO_WINDY = 40  # miles an hour: the few readings above this are typing mistakes (71, 89)
 KICK_YARDS = 18  # ten yards of end zone and an eight-yard snap
+
+
+def wind_speed(weather: str = "weather") -> pl.Expr:
+    """Miles an hour from the game book's weather line, such as "Cloudy Temp: 43° F, Wind: SW 12
+    mph". The number before any gust counts, calm is 0, and a blank or impossible one is missing.
+    """
+    said = pl.col(weather).str.extract(r"(?i).*\bwind:\s*(.*)$")
+    speed = said.str.extract(r"(\d+)").cast(pl.Float64)
+    speed = pl.when(speed <= TOO_WINDY).then(speed)
+    return pl.when(speed.is_null() & said.str.contains("(?i)calm")).then(0.0).otherwise(speed)
 
 
 @dataclass(frozen=True)
@@ -95,12 +107,13 @@ def build_tables(plays: pl.DataFrame, *, for_test: bool = False) -> Tables:
             .when(scored)
             .then(pl.lit("opponent")),
             safety=pl.col("safety").fill_null(0) == 1,
+            wind_said=wind_speed(),
         )
         .select(
             *wp.STATE, "fourth", "yards_to_go", "choice", "execution", "outcome", "success",
             "yards_gained", "kept", "next_spot", "seconds", "timeouts_used",
             "opponent_timeouts_used", "touchdown", "safety", "roof", "temp", "wind",
-            "kicker_player_id",
+            "wind_said", "kicker_player_id",
         )
         .drop_nulls(["score_diff", "yards_to_goal", "yards_to_go", "favored_by", "total"])
     )  # fmt: skip

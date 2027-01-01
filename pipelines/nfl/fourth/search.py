@@ -276,6 +276,7 @@ def kick(
                     "season": np.minimum(s["season"], last),
                     "temp": rows["temp"].cast(pl.Float64).fill_null(60).to_numpy(),
                     "wind": rows["wind"].cast(pl.Float64).fill_null(8).to_numpy(),
+                    "wind_said": rows["wind_said"].fill_null(8).to_numpy(),
                 }
             )
 
@@ -317,6 +318,9 @@ def search_field_goal(tables: Tables) -> None:
             "without roof": kick(same("roof", "outdoors")),
             "open roof as outdoors": kick(no_open),
             "plus wind": kick(extra=lambda s: [(Line(), (s["wind"] - 8) / 10, [outside(s)])]),
+            "plus wind, from the weather line": kick(
+                extra=lambda s: [(Line(), (s["wind_said"] - 8) / 10, [outside(s)])]
+            ),
             "plus temperature": kick(
                 extra=lambda s: [(Line(), (s["temp"] - 60) / 20, [outside(s)])]
             ),

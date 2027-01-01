@@ -158,22 +158,30 @@ Error in yards times 100, fourth downs.
 
 Log loss times 1,000, 2010–23. The shipped model's calibration error is 1.19 points.
 
-| Candidate                           | Against what ships       | Calibration | Decision                                                         |
-| ----------------------------------- | ------------------------ | ----------: | ---------------------------------------------------------------- |
-| Without era                         | +5.83 (+4.42 to +7.19)   |        4.06 | **Kept**                                                         |
-| Without roof                        | +0.65 (+0.07 to +1.20)   |        1.33 | **Kept**                                                         |
-| Open roof counted as outdoors       | +0.38 (+0.15 to +0.64)   |        1.24 | **Open roof kept separate**                                      |
-| Every season counted alike          | +0.30 (+0.11 to +0.51)   |        1.38 | **Recent seasons weighted, half-life 8**                         |
-| Half-life 4                         | −0.20 (−0.39 to −0.02)   |        1.25 | Failed: calibration slightly worse                               |
-| Half-life 16                        | +0.11 (+0.01 to +0.21)   |        1.29 | Failed                                                           |
-| **Plus wind**                       | −0.64 (−1.05 to −0.19)   |        1.44 | Failed: calibration worse, and most recent games have no reading |
-| Plus temperature                    | +0.06 (−0.35 to +0.54)   |        1.38 | Failed                                                           |
-| **Plus the individual kicker**      | −0.05 (−0.48 to +0.40)   |        1.15 | Failed: no proven gain                                           |
-| Plus a curve in era                 | −0.06 (−0.29 to +0.18)   |        1.33 | Failed                                                           |
-| Without the imagined 75-yard misses | +0.01 (−0.23 to +0.24)   |        1.31 | Kept for a stable far end                                        |
-| Fitted only to kicks of 52 and in   | +10.69 (+8.35 to +12.96) |        2.57 | Failed                                                           |
+| Candidate                            | Against what ships       | Calibration | Decision                                                         |
+| ------------------------------------ | ------------------------ | ----------: | ---------------------------------------------------------------- |
+| Without era                          | +5.83 (+4.42 to +7.19)   |        4.06 | **Kept**                                                         |
+| Without roof                         | +0.65 (+0.07 to +1.20)   |        1.33 | **Kept**                                                         |
+| Open roof counted as outdoors        | +0.38 (+0.15 to +0.64)   |        1.24 | **Open roof kept separate**                                      |
+| Every season counted alike           | +0.30 (+0.11 to +0.51)   |        1.38 | **Recent seasons weighted, half-life 8**                         |
+| Half-life 4                          | −0.20 (−0.39 to −0.02)   |        1.25 | Failed: calibration slightly worse                               |
+| Half-life 16                         | +0.11 (+0.01 to +0.21)   |        1.29 | Failed                                                           |
+| **Plus wind**                        | −0.64 (−1.05 to −0.19)   |        1.44 | Failed: calibration worse, and most recent games have no reading |
+| **Plus wind, from the weather line** | −1.15 (−1.64 to −0.65)   |        1.33 | Failed: calibration worse (2027-01-01)                           |
+| Plus temperature                     | +0.06 (−0.35 to +0.54)   |        1.38 | Failed                                                           |
+| **Plus the individual kicker**       | −0.05 (−0.48 to +0.40)   |        1.15 | Failed: no proven gain                                           |
+| Plus a curve in era                  | −0.06 (−0.29 to +0.18)   |        1.33 | Failed                                                           |
+| Without the imagined 75-yard misses  | +0.01 (−0.23 to +0.24)   |        1.31 | Kept for a stable far end                                        |
+| Fitted only to kicks of 52 and in    | +10.69 (+8.35 to +12.96) |        2.57 | Failed                                                           |
 
 Wind is real: where it was recorded it lowered log loss by 0.0008. It's worth another try if a complete weather source turns up.
+
+**Tried again, 2027-01-01.** The play-by-play files also hold the game book's weather line ("Wind: SW 12 mph"). It gives a speed for 99% of outdoor kicks since 2010, 2022-23 included, where the `wind` column has about half to 80%. The two agree exactly in 91% of games that have both. The same term, fitted on the fuller readings:
+
+- lowered log loss by 0.0012, nearly twice as much as before, and by 0.0018 in 2022-23 (0.0006 to 0.0029)
+- made calibration worse: 1.33 points against 1.19, and 2.23 against 2.09 in 2022-23
+
+The rule above says calibration can't get worse, so it stays out. The effect is large all the same: a 50-yard kick outdoors goes from 79% in calm air to 66% in a 20 mph wind. Two things to settle before a third try: whether 0.14 points of calibration is more than noise, and whether wind should matter more on longer kicks. Both need writing down first, and neither should change the model before the one-time 2026 test.
 
 ### Punts
 
