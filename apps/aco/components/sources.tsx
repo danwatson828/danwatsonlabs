@@ -351,7 +351,12 @@ function Risk({ ctx, basis }: { ctx: SourcesContext; basis: BasisKey }) {
         )}
       </div>
       {ctx.types.length > 0 && (
-        <div className="mt-4 overflow-x-auto rounded-card border">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Risk score by enrollment type"
+          className="mt-4 overflow-x-auto rounded-card border"
+        >
           <table className="w-full min-w-[28rem] text-left text-footer">
             <caption className="sr-only">Risk score by enrollment type</caption>
             <thead className="text-subtle">
@@ -409,7 +414,12 @@ function Years({ ctx }: { ctx: SourcesContext }) {
   const cell = (v: number | undefined) => (v === undefined ? "–" : pts(v));
   const anyRest = ctx.history.some((h) => !h.split);
   return (
-    <div className="overflow-x-auto rounded-card border">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label="Savings and their pieces by year"
+      className="overflow-x-auto rounded-card border"
+    >
       <table className="w-full min-w-[36rem] text-left text-footer">
         <caption className="sr-only">Its savings and their pieces, year by year</caption>
         <thead className="text-subtle">

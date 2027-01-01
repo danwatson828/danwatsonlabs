@@ -114,7 +114,7 @@ export function Fact({
       <dt className="text-link font-medium text-ink">{label}</dt>
       <dd className="order-first">
         {history ? (
-          <Tip content={history} wide underline={false} label={`${value}. Show its history`}>
+          <Tip content={history} wide underline={false}>
             <span className="flex items-end gap-2">
               {big}
               <span className="mb-1 text-xs font-semibold text-accent">History</span>

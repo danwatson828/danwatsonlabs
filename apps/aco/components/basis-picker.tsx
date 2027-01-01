@@ -34,7 +34,7 @@ export function BasisPicker({
                 : "bg-background text-ink hover:border-accent"
             }`}
           >
-            {b.label} <span className="font-normal opacity-80">({b.n})</span>
+            {b.label} <span className="font-normal">({b.n})</span>
           </button>
         ))}
       </div>

@@ -121,7 +121,12 @@ export function RiskLever({
         </p>
       )}
 
-      <div className="mt-6 overflow-x-auto">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Risk growth by enrollment type"
+        className="mt-6 overflow-x-auto"
+      >
         <table className="w-full min-w-[32rem] text-sm tabular-nums">
           <caption className="sr-only">Risk growth by enrollment type, against the cap</caption>
           <thead>
