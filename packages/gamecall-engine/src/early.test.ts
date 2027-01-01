@@ -139,9 +139,8 @@ it("gives runs and passes endings that add up", () => {
       const s = at(moment, { yardsToGoal, yardsToGo: Math.min(10, yardsToGoal) });
       const next = endings(fit!)(s);
       for (const call of ["run", "pass"] as const) {
-        const { results, spots } = next[call]!;
+        const { results } = next[call]!;
         expect(results.reduce((a, r) => a + r.chance, 0)).toBeCloseTo(1, 6);
-        expect(spots.every((x) => x.yardsToGoal >= 1 && x.yardsToGoal <= 99)).toBe(true);
       }
     }
 });

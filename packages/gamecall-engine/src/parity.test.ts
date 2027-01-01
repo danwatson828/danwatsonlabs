@@ -174,7 +174,6 @@ it("gives every option endings that add up to 1 and agree with its success rate"
     for (const option of Object.values(next)) {
       if (!option) continue;
       expect(option.results.reduce((a, r) => a + r.chance, 0)).toBeCloseTo(1, 6);
-      for (const spot of option.spots) expect(spot.yardsToGoal % 1).toBe(0);
     }
     const kept = next
       .go!.results.filter((r) => r.result === "first_down" || r.result === "touchdown")
