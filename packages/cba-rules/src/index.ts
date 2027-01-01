@@ -72,6 +72,15 @@ export {
   type TaxBill,
   type TaxBillInput,
 } from "./tax";
+export {
+  summerHold,
+  summerPlan,
+  type OwnFreeAgent,
+  type SummerHow,
+  type SummerMove,
+  type SummerPlan,
+  type SummerResult,
+} from "./summer";
 export { stretchWaived, type StretchInput, type StretchResult } from "./stretch";
 export {
   findTrades,

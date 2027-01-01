@@ -1,0 +1,200 @@
+import { describe, expect, it } from "vitest";
+import {
+  LEAGUE_2026_27 as L,
+  minimumSalary,
+  projectLeagueYears,
+  rookieCapHold,
+  signingOptions,
+  summerPlan,
+  type SummerPlan,
+} from "./index";
+
+// A team's summer, added up in the order it happens. Docs: docs/cba/summer.md.
+// Team Salary: Art. VII §4(a), holds §4(d), first-round picks §4(e), empty spots §4(f).
+// Apron Team Salary leaves holds, unsigned picks and empty spots out: §2(e)(1).
+
+const AVG = 14_000_000;
+const men = (n: number, salary: number) =>
+  Array.from({ length: n }, (_, i) => ({ name: `P${i}`, salary }));
+const plan = (p: Partial<SummerPlan>): SummerPlan => ({
+  contracts: [],
+  dead: 0,
+  own: [],
+  picks: [],
+  signings: [],
+  averageSalary: AVG,
+  ...p,
+});
+const bird = { bird: "full", yearsOfService: 8 } as const;
+
+describe("before anyone signs", () => {
+  it("adds a rookie minimum for every spot under 12 (§4(f)(1))", () => {
+    const r = summerPlan(plan({ contracts: men(8, 10_000_000) }), L);
+    expect(r.emptySpots).toBe(4);
+    expect(r.opening).toBe(80_000_000 + 4 * minimumSalary(0, L));
+    expect(r.room).toBe(L.salaryCap - r.opening);
+  });
+
+  it("counts held free agents and unsigned first-rounders toward the 12 (§4(f)(2))", () => {
+    const own = [{ name: "FA", ...bird, priorSalary: 20_000_000, plan: "hold" as const }];
+    const r = summerPlan(plan({ contracts: men(8, 10_000_000), own, picks: [5] }), L);
+    expect(r.emptySpots).toBe(2);
+    expect(r.holds).toEqual([{ name: "FA", amount: 30_000_000 }]); // 150% of last salary
+    expect(r.opening).toBe(80_000_000 + 30_000_000 + rookieCapHold(5, L) + 2 * minimumSalary(0, L));
+  });
+
+  it("a renounced free agent counts nothing, and his spot is empty (§4(g))", () => {
+    const own = [{ name: "FA", ...bird, priorSalary: 20_000_000, plan: "release" as const }];
+    const r = summerPlan(plan({ contracts: men(8, 10_000_000), own }), L);
+    expect(r.holds).toEqual([]);
+    expect(r.emptySpots).toBe(4);
+  });
+
+  it("holds a minimum player at no more than the two-year minimum (§4(d)(4))", () => {
+    const own = [
+      { name: "Vet", bird: "none", yearsOfService: 9, priorSalary: 2_500_000, plan: "hold" },
+    ] as SummerPlan["own"];
+    const r = summerPlan(plan({ contracts: men(12, 15_000_000), own }), L);
+    expect(r.holds[0]!.amount).toBe(minimumSalary(2, L));
+  });
+});
+
+describe("signing", () => {
+  it("uses cap room first, then his small hold turns into a big contract (§6(b)(1))", () => {
+    // $100M in 10 contracts, a Bird player held at 190% of $10M = $19M, one empty spot.
+    const own = [
+      { name: "Ours", ...bird, priorSalary: 10_000_000, plan: "sign", salary: 40_000_000 },
+    ] as SummerPlan["own"];
+    const signings = [{ name: "Star", salary: 45_000_000, yearsOfService: 8 }];
+    const r = summerPlan(plan({ contracts: men(10, 10_000_000), own, signings }), L);
+    expect(r.opening).toBe(100_000_000 + 19_000_000 + minimumSalary(0, L));
+    expect(r.moves.map((m) => [m.name, m.how])).toEqual([
+      ["Star", "cap_room"],
+      ["Ours", "bird"],
+    ]);
+    // Over the cap at the end, which is the point.
+    expect(r.payroll).toBe(185_000_000);
+    expect(r.payroll).toBeGreaterThan(L.salaryCap);
+  });
+
+  it("gives back the empty-spot charge of the man who fills it", () => {
+    // Room with the charge in is $X; the signing may use $X plus one rookie minimum.
+    const contracts = men(11, 14_000_000);
+    const room = L.salaryCap - 154_000_000;
+    expect(room).toBeLessThan(15_044_443 + 5_476_705); // so it's an exceptions team
+    const contracts2 = men(11, 10_000_000);
+    const most = L.salaryCap - 110_000_000;
+    const sign = (salary: number, c = contracts2) =>
+      summerPlan(plan({ contracts: c, signings: [{ name: "A", salary, yearsOfService: 10 }] }), L)
+        .moves[0]!.how;
+    expect(sign(most)).toBe("cap_room");
+    expect(sign(most + 1)).toBe(null);
+    expect(sign(10_000_000, contracts)).toBe("non_taxpayer_mle");
+  });
+
+  it("after using cap room, only the room mid-level and minimums are left (§6(n))", () => {
+    const signings = [
+      { name: "A", salary: 54_900_000, yearsOfService: 8 },
+      { name: "B", salary: 9_000_000, yearsOfService: 8 },
+      { name: "C", salary: 5_000_000, yearsOfService: 8 },
+    ];
+    const r = summerPlan(plan({ contracts: men(11, 10_000_000), signings }), L);
+    expect(r.moves.map((m) => m.how)).toEqual(["cap_room", "room_mle", null]);
+  });
+
+  it("the full mid-level hard-caps the team at the first apron, counting re-signings (§2(e)(4))", () => {
+    const own = [
+      { name: "Ours", ...bird, priorSalary: 20_000_000, plan: "sign", salary: 30_000_000 },
+    ] as SummerPlan["own"];
+    const signings = [{ name: "A", salary: 15_000_000, yearsOfService: 8 }];
+    const under = summerPlan(plan({ contracts: men(10, 16_000_000), own, signings }), L);
+    expect(under.moves[0]).toMatchObject({ how: "non_taxpayer_mle" });
+    expect(under.hardCap).toBe("first");
+    // $5M more on the books and the same plan would pass the first apron.
+    const over = summerPlan(plan({ contracts: men(10, 16_500_000), own, signings }), L);
+    expect(over.payroll + 15_000_000).toBeGreaterThan(L.firstApron);
+    expect(over.moves[0]!.how).toBe(null);
+  });
+
+  it("an offer above his Bird limit needs room or an exception like anyone else's", () => {
+    const own = [
+      {
+        name: "Ours",
+        bird: "none",
+        yearsOfService: 5,
+        priorSalary: 5_000_000,
+        plan: "sign",
+        salary: 12_000_000,
+      },
+    ] as SummerPlan["own"];
+    const r = summerPlan(plan({ contracts: men(12, 14_000_000), own }), L);
+    expect(r.moves).toMatchObject([{ name: "Ours", how: "non_taxpayer_mle" }]);
+    expect(r.holds).toEqual([]);
+  });
+
+  it("minimum contracts always fit under the aprons (§6(i))", () => {
+    const signings = [{ name: "Vet", salary: minimumSalary(3, L), yearsOfService: 3 }];
+    const r = summerPlan(plan({ contracts: men(13, 17_000_000), signings }), L);
+    expect(r.moves[0]!.how).toBe("minimum");
+  });
+});
+
+describe("what is left to spend", () => {
+  const left = (n: number, salary: number, signings: SummerPlan["signings"] = []) =>
+    summerPlan(plan({ contracts: men(n, salary), signings }), L).left;
+
+  it("room and the room mid-level, for a team under the cap", () => {
+    expect(left(12, 10_000_000)).toEqual([
+      { how: "cap_room", most: L.salaryCap - 120_000_000 },
+      { how: "room_mle", most: 0.05678 * L.salaryCap },
+    ]);
+  });
+  it("the mid-level and bi-annual over the cap, never past the first apron they bring", () => {
+    expect(left(12, 14_000_000).map((o) => o.how)).toEqual(["non_taxpayer_mle", "bi_annual"]);
+    const near = left(12, 17_000_000); // $5.0M under the first apron
+    expect(near[0]).toEqual({ how: "non_taxpayer_mle", most: L.firstApron - 204_000_000 });
+  });
+  it("the taxpayer mid-level between the aprons, nothing past the second", () => {
+    expect(left(12, 17_800_000).map((o) => o.how)).toEqual(["taxpayer_mle"]);
+    expect(left(12, 19_000_000)).toEqual([]);
+  });
+  it("drops what has been used", () => {
+    const signings = [{ name: "A", salary: 15_044_000, yearsOfService: 8 }];
+    expect(left(12, 14_000_000, signings).map((o) => o.how)).toEqual(["bi_annual"]);
+  });
+});
+
+describe("where it ends up", () => {
+  it("payroll leaves out holds and empty spots, and counts a pick at his hold (§2(e)(1))", () => {
+    const own = [{ name: "FA", ...bird, priorSalary: 20_000_000, plan: "hold" as const }];
+    const r = summerPlan(
+      plan({ contracts: men(8, 10_000_000), dead: 1_000_000, own, picks: [5] }),
+      L,
+    );
+    expect(r.payroll).toBe(81_000_000 + rookieCapHold(5, L));
+    expect(r.players).toBe(9);
+  });
+});
+
+describe("a season the league hasn't set yet", () => {
+  const next = projectLeagueYears(L, 0.07, 1)[1]!;
+  it("grows the minimum and rookie scales with the projected cap (Art. I (jj), Exhibit B)", () => {
+    const g = next.salaryCap / L.salaryCap;
+    expect(minimumSalary(0, next)).toBeCloseTo(minimumSalary(0, L) * g, -1);
+    expect(rookieCapHold(1, next) / rookieCapHold(1, L)).toBeCloseTo(g, 3);
+  });
+  it("plans on that season's lines", () => {
+    expect(summerPlan(plan({ contracts: men(12, 10_000_000) }), next).room).toBe(
+      next.salaryCap - 120_000_000,
+    );
+  });
+});
+
+it("a team that used cap room has no mid-level or bi-annual (signingOptions, §6(n)(2))", () => {
+  const r = signingOptions(
+    { teamSalary: L.salaryCap, usedRoom: true },
+    { firstYearSalary: 9_000_000, years: 1 },
+    L,
+  );
+  expect(r.best?.exception).toBe("room_mle");
+});

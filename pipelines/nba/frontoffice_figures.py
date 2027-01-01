@@ -122,7 +122,7 @@ def data_flow() -> Path:
     s.arrow(296, y + h2, 296, y2)
     left = [
         "Salary matching, aprons, exceptions, signings, the tax bill",
-        "218 tests, each citing its article",
+        "236 tests, each citing its article",
     ]
     right = [
         "Player projections, market value, the season and playoff sim, pick value",

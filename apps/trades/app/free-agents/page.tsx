@@ -120,7 +120,7 @@ function RoomTable({ rows }: { rows: RoomRow[] }) {
             <tr key={r.code}>
               <td>
                 <Link
-                  href={`/team/${r.code}/cap`}
+                  href={`/team/${r.code}/summer`}
                   className="font-semibold text-ink hover:underline"
                 >
                   {r.code}
@@ -209,7 +209,8 @@ export default function FreeAgentsPage() {
           <li>
             A team&apos;s own free agents also count against its cap until they sign or it gives up
             its rights to them (cap holds). Draft picks and empty roster spots count too. None of
-            those are taken out here, so real room will be smaller.
+            those are taken out here, so real room will be smaller. Pick a team to plan its summer
+            with all of it counted.
           </li>
           <li>
             Contracts: {CONTRACT_YEARS_SOURCE.name}, as of {readable(CONTRACT_YEARS_SOURCE.asOf)}.

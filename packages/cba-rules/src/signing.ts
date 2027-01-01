@@ -28,6 +28,8 @@ export interface SigningTeam {
   /** First-year salary already signed with each exception this season. */
   used?: { nonTaxpayerMle?: number; taxpayerMle?: number; roomMle?: number; biAnnual?: number };
   usedBiAnnualLastSeason?: boolean;
+  /** Already signed someone into cap room: its other exceptions are gone (§6(n)(2)). */
+  usedRoom?: boolean;
 }
 
 export interface Offer {
@@ -88,7 +90,7 @@ export function signingOptions(team: SigningTeam, offer: Offer, league: LeagueYe
   const baeLeft = baeOpen ? Math.max(0, amt.biAnnual - (used.biAnnual ?? 0)) : 0;
   const room = Math.max(0, league.salaryCap - team.teamSalary);
   // §6(n)(1): exceptions only if at/over the cap or under it by less than the exceptions.
-  const roomTeam = room > 0 && room >= ntLeft + baeLeft && !usedOtherMle;
+  const roomTeam = team.usedRoom || (room > 0 && room >= ntLeft + baeLeft && !usedOtherMle);
 
   const option = (
     exception: SigningException,

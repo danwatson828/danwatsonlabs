@@ -8,6 +8,7 @@ export const TEAM_TABS = [
   { seg: "/roster", label: "Roster", short: "Roster" },
   { seg: "/cap", label: "Cap & tax", short: "Cap" },
   { seg: "/trade", label: "Trade lab", short: "Trade" },
+  { seg: "/summer", label: "Plan the summer", short: "Summer" },
   { seg: "/draft", label: "Picks", short: "Picks" },
   { seg: "/calendar", label: "Calendar", short: "Dates" },
 ] as const;
