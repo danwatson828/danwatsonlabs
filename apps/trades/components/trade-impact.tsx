@@ -43,6 +43,7 @@ export function TradeImpact({
   const dw = me.after.mean - me.before.mean;
   const v = VERDICT[Math.abs(dw) < EVEN ? "even" : dw > 0 ? "better" : "worse"];
   const left = me.before.remaining;
+  const late = me.atDeadline.mean - me.before.mean;
 
   return (
     <section className="panel" aria-label="Does it make you better?">
@@ -63,13 +64,15 @@ export function TradeImpact({
         <p className="text-footer text-muted-foreground">
           {me.shift.changed === 0
             ? "Nobody in your best eight changes, so your forecast barely moves."
-            : `There's a ${pct(me.shift.pBetter)} chance it really makes ${me.code} better, since player projections can miss.`}
+            : `With everyone healthy, there's a ${pct(me.shift.pBetter)} chance ${me.code} is the better team for it. Player projections can miss.`}
         </p>
         {me.shift.changed > 0 && (
           <p className="text-footer text-ink">
             <Tip term="pointValue">Timing</Tip>: make the same deal at the Feb 11 deadline and
-            it&apos;s worth {pts(me.atDeadline.mean - me.before.mean)} wins (top-6 odds{" "}
-            {pct(me.atDeadline.playoff)}), because it only helps the games after it.
+            it&apos;s worth {pts(late)} wins (top-6 odds {pct(me.atDeadline.playoff)}).{" "}
+            {Math.abs(late) <= Math.abs(dw)
+              ? "It counts for fewer games."
+              : "That's a bigger change than doing it now, because someone in the deal is hurt right now."}
           </p>
         )}
       </div>
