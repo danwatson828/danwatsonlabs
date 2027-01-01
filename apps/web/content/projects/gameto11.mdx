@@ -108,7 +108,7 @@ Two kinds of checks run on every change. The first are calibration targets. Two 
 
 The second kind use outcomes the model never saw. Full write-ups: [calibration](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-v0.md), [validation](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-validation.md), [sensitivity](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/gameto11-sensitivity.md).
 
-### It finds the Hall of Fame without being told
+### Ratings against the Hall of Fame
 
 Nothing in the model knows who's in the Hall of Fame. Rank every player who retired by 2019 by his chance of beating a typical player from his era. A random Hall of Famer outranks a random non-member 88% of the time (AUC 0.88).
 
@@ -142,7 +142,7 @@ Pair random players from two types and shot-makers seem to beat rim bigs 69% of 
   alt="Two four-by-four heat maps of win rates between player types. Random pairs range from 38% to 69%. Pairs matched on strength range from 47% to 53%."
 />
 
-### The error bars are honest
+### How often the error bars hold
 
 I hid every 1983–90 stat the model would normally fill in, fit the fill-in model on 1991 onward, and compared its guesses with what was recorded. A well-sized ±1 sd range should hold the truth 68% of the time. These held it 67–81% of the time: on target, or a little cautious.
 

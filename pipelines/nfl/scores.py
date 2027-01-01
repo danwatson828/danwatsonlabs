@@ -1,4 +1,4 @@
-"""Collects the published scores behind Gamecall's "How good is this model?" page.
+"""Collects the published scores behind Gamecall's "Model accuracy" page.
 
     uv run python -m nfl.scores
 

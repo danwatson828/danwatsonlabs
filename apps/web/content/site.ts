@@ -13,7 +13,7 @@ export const site = {
   navLabel: "Main",
   skipLink: "Skip to content",
   notFound: {
-    title: "That page isn't here.",
+    title: "Page not found",
     body: "The link may be old or mistyped. All of my projects are one click away.",
     cta: { label: "See my projects", href: "/projects" },
   },

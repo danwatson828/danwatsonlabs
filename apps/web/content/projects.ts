@@ -68,7 +68,7 @@ export const projects: Project[] = [
     screenshotCaption: ["Screenshot: NBA Front Office Hub"],
     screenshot: {
       src: "/front-office-hub.png",
-      alt: "The hub's league briefing. Headline: The Spurs are the team to beat: 26% to win the title. Below it, title odds for the top eight teams as bars, beside a grid of all 30 team logos to pick your team from.",
+      alt: "The hub's league briefing. Headline: The Spurs have the highest title odds: 26%. Below it, title odds for the top eight teams as bars, beside a grid of all 30 team logos to pick your team from.",
     },
   },
   {
@@ -76,8 +76,8 @@ export const projects: Project[] = [
     title: "Game to 11",
     summary: "Pick any two NBA players from any era and watch them play one-on-one.",
     blurb: [
-      "Who wins, Jordan or LeBron? Pick any two players from any era, give one of them the ball, and watch them play to 11.",
-      "Then it plays 10,000 more to see who'd really win, and shows you what made the difference. Skills are measured against the players of each man's own time, so a 1965 star isn't punished for playing in 1965.",
+      "Pick any two players from any era, give one of them the ball, and watch them play to 11.",
+      "Then it plays 10,000 more for each player's chance of winning, and shows what made the difference. Skills are measured against the players of each man's own time, so a 1965 star isn't punished for playing in 1965.",
     ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gameto11",
     liveUrl: "https://gameto11.danwatsonlabs.com",
@@ -92,8 +92,7 @@ export const projects: Project[] = [
   {
     slug: "fourth-down",
     title: "Fourth Down",
-    summary:
-      "Go for it, kick or punt? See what each choice does to an NFL team's chance of winning.",
+    summary: "See what each fourth-down choice does to an NFL team's chance of winning.",
     blurb: [
       "Set up any fourth down and see what going for it, kicking or punting does to a team's chance of winning. When it's too close to call, it says so.",
       "It also grades every coach since 1999 on the calls they made, apart from how lucky they got, and lets you replay any game play by play.",

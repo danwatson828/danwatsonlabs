@@ -262,7 +262,7 @@ function Flips({ shown, onChange }: { shown: Shown; onChange: (s: Situation) => 
   if (warning || !flips || !summary.rows[0]!.gapRange) return null;
   return (
     <div>
-      <h3 className="text-lg font-bold text-ink">What would flip it?</h3>
+      <h3 className="text-lg font-bold text-ink">What would change the call</h3>
       {flips.length > 0 ? (
         <>
           <ul className={`mt-2 border-t transition-opacity ${stale ? "opacity-50" : ""}`}>
@@ -498,7 +498,7 @@ export function AnswerCard({
         <Flips shown={shown} onChange={onChange} />
         {summary.rows[0]!.wins && (
           <div className="max-w-xl">
-            <h3 className="text-lg font-bold text-ink">How sure is the model?</h3>
+            <h3 className="text-lg font-bold text-ink">How sure the model is</h3>
             <p className="mt-1 text-[0.9375rem]">
               We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
               mistakes all 50 share. Each range shows where 90% of the answers land.

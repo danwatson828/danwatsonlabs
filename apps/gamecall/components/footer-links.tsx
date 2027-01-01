@@ -8,7 +8,7 @@ const PAGES = [
   ["/league", "League"],
   ["/games", "Past games"],
   ["/games/calls", "Best and worst calls"],
-  ["/model", "How good is this model?"],
+  ["/model", "Model accuracy"],
   ["/dataset", "Download the data"],
 ] as const;
 

@@ -207,11 +207,11 @@ export default async function Compare({
   const alike =
     pairs.length === 1
       ? near === 1
-        ? "Yes. At least one is among the other's 30 closest matches on these shares."
-        : "Not really. Neither is among the other's 30 closest matches on these shares."
+        ? "Similar: at least one is among the other's 30 closest matches on these shares."
+        : "Different: neither is among the other's 30 closest matches on these shares."
       : near === 0
-        ? "Not really. None of them is among another's 30 closest matches on these shares."
-        : `${near === pairs.length ? "Yes" : "Some do"}. ${near} of ${pairs.length} pairs are among each other's 30 closest matches on these shares.`;
+        ? "Different: none of them is among another's 30 closest matches on these shares."
+        : `${near} of ${pairs.length} pairs are among each other's 30 closest matches on these shares.`;
 
   const matches = full.map((c) => ({
     ...c,
@@ -417,7 +417,7 @@ export default async function Compare({
       )}
 
       <Section
-        title="Do they serve similar people?"
+        title="Who each ACO serves"
         intro={`${alike} Where they differ, so will admissions, nursing-facility stays and ER visits, for reasons that aren't performance.`}
         source={`CMS results_${year}.csv, PY${year} (N_Ben_Age, N_Ben_Female, Perc_Dual, Perc_LTI, N_AB_Year by enrollment type).`}
       >

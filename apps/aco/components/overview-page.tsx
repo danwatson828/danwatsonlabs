@@ -228,7 +228,7 @@ export function OverviewPage({ year }: { year: Year }) {
           />
           <Door
             href="/case-mix"
-            title="Can risk scores level the field?"
+            title="Risk scores and fair comparison"
             text={`Only ${adjusted} of ${Object.keys(proofs).length} measures of care use could be fairly adjusted for who an ACO serves.`}
           />
         </ul>

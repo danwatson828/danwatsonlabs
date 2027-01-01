@@ -445,7 +445,7 @@ export function Performance({ id, rows, year, mine, proof, personYears }: Props)
       >
         <span>
           <span className="block font-serif text-2xl text-ink">
-            What would catching up be worth?
+            What catching up would be worth
           </span>
           <span className="mt-1 block">
             Set targets from these {peers.length} peers, see what the ACO would keep, and what
@@ -521,7 +521,7 @@ function Balance({ me, peers, rows }: { me: Row; peers: Row[]; rows: Row[] }) {
   return (
     <details className="mt-2 text-sm">
       <summary className="cursor-pointer font-semibold text-accent">
-        How alike are their patients?
+        How their patients compare
       </summary>
       <div className="relative overflow-x-auto">
         <table className="mt-3 w-full max-w-2xl tabular-nums">

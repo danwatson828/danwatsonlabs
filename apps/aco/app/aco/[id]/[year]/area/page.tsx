@@ -71,7 +71,7 @@ export default async function AreaTab(props: AcoParams) {
         </Section>
       )}
       <Section
-        title="Is it the ACO, or where it is?"
+        title="The ACO and its location, side by side"
         intro={
           market.reason
             ? "The data can't settle that, but for most ACOs it can put the two side by side."

@@ -58,7 +58,7 @@ export default function Page() {
     <>
       <Top
         nav={<Tabs on="/coaches" />}
-        title="Which coaches make the best calls?"
+        title="Coach decision scores"
         cells={[
           { value: String(beat), name: "clearly better", tone: "good" },
           { value: String(judged.length - beat - short), name: "can't tell" },
@@ -88,7 +88,7 @@ export default function Page() {
         calls too.
       </p>
 
-      <Part id="luck" title="Who had the most luck?">
+      <Part id="luck" title="Luck, separate from the score">
         <p>
           Luck here is how these plays turned out, compared with what the model expected from the
           choice. It includes good and bad execution by the players as well as chance, so it says
