@@ -1,7 +1,10 @@
 import { capPosition, LEAGUE_2026_27 as L } from "@dwl/cba-rules";
 import { describe, expect, it } from "vitest";
 import { GLOSSARY } from "./glossary";
-import { booksOf, TEAMS } from "./league";
+import { booksOf, LEAGUE_PLAYERS, TEAMS } from "./league";
+import { historyOf } from "./players";
+import { PROFILES_SOURCE } from "./profiles";
+import { ageOf } from "./rosters";
 import { ABSENCES, forecastOf, TEAMS_NOW } from "./season";
 import { SEASON_INPUTS } from "./season-inputs";
 import { pointValue } from "./briefing";
@@ -41,6 +44,17 @@ describe("one salary per player everywhere", () => {
     const bySalary = new Map(paid.map((c) => [c.id, c.salary]));
     for (const p of MARKET_POINTS) expect(p.salary, p.name).toBe(bySalary.get(p.id));
     expect(MARKET.n).toBe(MARKET_POINTS.length);
+  });
+});
+
+describe("one age per player everywhere", () => {
+  it("is his age on the day of the stats, not the age the projection uses", () => {
+    const day = Date.parse(PROFILES_SOURCE.asOf);
+    for (const p of LEAGUE_PLAYERS) {
+      const born = p.id === undefined ? undefined : historyOf(p.id)?.birthDate;
+      if (!born) continue;
+      expect(p.age, `${p.name}, born ${born}`).toBe(ageOf(born, day));
+    }
   });
 });
 

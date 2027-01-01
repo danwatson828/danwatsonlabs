@@ -15,7 +15,7 @@ import {
   rookieGameScore,
   TARGET_SEASON,
 } from "@/lib/players";
-import { profileOf } from "@/lib/profiles";
+import { profileOf, PROFILES_SOURCE } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
 import { TEAM_ROWS } from "@/lib/teams";
 
@@ -41,7 +41,7 @@ export interface PlayerCard {
   team: string;
   pos: string;
   age?: number;
-  /** Projected Game Score per game next season, with its likely range. */
+  /** Projected Game Score per game this season, with its likely range. */
   gs?: number;
   low?: number;
   high?: number;
@@ -82,10 +82,12 @@ interface YearsRow {
 }
 
 const ROWS_BY_ID = new Map(PLAYER_ROWS.map((r) => [r.id, r]));
+/** Ages are as of the latest stats, like the player pages. */
+const TODAY = Date.parse(PROFILES_SOURCE.asOf);
 const POSITION = new Map<string, { pos: string; age?: number }>();
 for (const t of contracts.teams)
   for (const p of t.players)
-    POSITION.set(nameKey(p.name), { pos: p.position, age: ageOf(p.birthDate) });
+    POSITION.set(nameKey(p.name), { pos: p.position, age: ageOf(p.birthDate, TODAY) });
 
 function card(
   team: string,
@@ -123,7 +125,7 @@ function card(
     name,
     team,
     pos: row?.position || meta?.pos || "",
-    age: row?.age ?? meta?.age,
+    age: meta?.age ?? row?.age,
     gs: row?.gameScore,
     rookie,
     low: row?.low,

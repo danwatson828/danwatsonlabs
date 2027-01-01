@@ -92,8 +92,8 @@ export function ContractCalendar({ cards, today }: { cards: PlayerCard[]; today:
 
 function Row({ c, call }: { c: PlayerCard; call: Call }) {
   return (
-    <li className="flex items-center justify-between gap-2 px-2 py-1 text-link">
-      <span className="min-w-0 truncate">
+    <li className="flex flex-wrap items-center justify-between gap-x-2 px-2 py-1 text-link">
+      <span className="min-w-0">
         <PlayerName card={c} />
       </span>
       <span className="shrink-0 text-footer tabular-nums">

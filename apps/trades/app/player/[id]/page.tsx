@@ -42,6 +42,7 @@ import {
   type ProfileLine,
 } from "@/lib/profiles";
 import { ordinal } from "@/lib/ranks";
+import { ageOf } from "@/lib/rosters";
 import { teamColor } from "@/lib/team-brand";
 import { Th } from "@/components/tip";
 
@@ -121,7 +122,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
       p.id !== row.id &&
       p.gs !== undefined &&
       Math.abs(p.gs - row.gameScore) <= 1.5 &&
-      (row.age === undefined || p.age === undefined || Math.abs(p.age - row.age) <= 2),
+      (card.age === undefined || p.age === undefined || Math.abs(p.age - card.age) <= 2),
   )
     .sort((a, b) => Math.abs(a.gs! - row.gameScore) - Math.abs(b.gs! - row.gameScore))
     .slice(0, 8);
@@ -130,7 +131,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
   const worthNow = value.seasons[0]!.value;
   const b = profile.bio;
   const ageNow = history.birthDate
-    ? Math.floor((Date.parse(PROFILES_SOURCE.asOf) - Date.parse(history.birthDate)) / 3.15576e10)
+    ? ageOf(history.birthDate, Date.parse(PROFILES_SOURCE.asOf))
     : undefined;
 
   const bio: HeroFact[] = [
@@ -213,7 +214,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
     { label: "Salary", value: card.salary ? m1(card.salary) : "–" },
     { label: "Worth", value: m1(worthNow), title: DEFINE.worth },
     {
-      label: "Deal +/−",
+      label: "Contract value",
       value: card.surplus !== undefined ? signed(card.surplus) : "–",
       title: DEFINE.surplus,
     },
@@ -493,7 +494,10 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                         <p className="text-[0.625rem] text-muted-foreground">
                           Grey dots: {MARKET.n} players&apos; projected Game Score and 2026-27
                           salary. Line: the market. White dot: his worth; orange: his pay
-                          {card.salary ? " (the gap is his deal +/−)" : ""}.
+                          {card.salary
+                            ? " (the gap, added up over the deal, is his contract value)"
+                            : ""}
+                          .
                         </p>
                       </div>
                       <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-footer text-body">
@@ -673,7 +677,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
             >
               {card.window.verdict === "negative"
                 ? `His deal costs a partner value at every point. It costs least to move at the start of ${card.window.peak}.`
-                : `${m1(card.window.now)} of surplus left on the deal now. His trade value is highest at the start of ${card.window.peak}.`}
+                : `His play is worth ${m1(card.window.now)} more than his pay from here on. That gap is biggest at the start of ${card.window.peak}.`}
             </Panel>
           )}
         </aside>

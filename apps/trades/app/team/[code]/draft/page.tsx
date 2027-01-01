@@ -76,8 +76,8 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
   const thisYear = assets.filter((a) => a.year === DRAFT_YEAR && a.round === 1);
 
   const lead =
-    `The ${team.name} hold ${sum.firsts.toFixed(1)} expected firsts and ${sum.seconds.toFixed(1)} seconds through ${YEARS.at(-1)}, ` +
-    `worth ${m1(sum.value)} in all (No. ${rank} of 30). ` +
+    `The ${team.name} can expect about ${Math.round(sum.firsts)} first-round picks and ${Math.round(sum.seconds)} second-rounders through ${YEARS.at(-1)}, ` +
+    `worth ${m1(sum.value)} in all. That's No. ${rank} of 30. ` +
     `Their own ${DRAFT_YEAR} first should land around ${slot(o.expectedSlot, 1)}` +
     (keepOwn < 0.995 ? `, and it's theirs only ${pct(keepOwn)} of the time. ` : ". ") +
     (openYears.length

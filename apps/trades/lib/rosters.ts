@@ -36,11 +36,14 @@ export function rosterOf(code: string) {
   return { ...row, position: capPosition({ teamSalary: row.salaryTotal }, L) };
 }
 
-/** Age on Feb 1 of the season, the usual NBA convention. */
-export function ageOf(birthDate: string | null): number | undefined {
+/**
+ * His age on a day (ms since 1970), for showing. The projections use their own age, on
+ * February 1 of each season (`ageOn` in @dwl/player-model).
+ */
+export function ageOf(birthDate: string | null, day: number): number | undefined {
   if (!birthDate) return undefined;
   const b = new Date(`${birthDate}T00:00:00Z`);
-  const ref = new Date("2027-02-01T00:00:00Z");
+  const ref = new Date(day);
   let age = ref.getUTCFullYear() - b.getUTCFullYear();
   if (
     ref.getUTCMonth() < b.getUTCMonth() ||

@@ -35,7 +35,7 @@ export type Col =
 const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   team: { label: "Team", title: "Team the player is under contract with." },
   pos: { label: "Pos", title: "Position: G guard, F forward, C center." },
-  age: { label: "Age", num: true, title: "Age today, from the birth date on the contract." },
+  age: { label: "Age", num: true, title: "His age as of the latest games." },
   gs: {
     label: "Proj GS",
     num: true,
@@ -43,10 +43,10 @@ const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   },
   rank: { label: "Rank", num: true, title: "League rank by projected Game Score." },
   last: { label: "Last GS", num: true, title: "Game Score per game last season." },
-  pts: { label: "Pts", num: true, title: "Points per game last season." },
-  reb: { label: "Reb", num: true, title: "Rebounds per game last season." },
-  ast: { label: "Ast", num: true, title: "Assists per game last season." },
-  mpg: { label: "Min", num: true, title: "Minutes per game last season." },
+  pts: { label: "Pts", num: true, title: "Points per game we expect this season." },
+  reb: { label: "Reb", num: true, title: "Rebounds per game we expect this season." },
+  ast: { label: "Ast", num: true, title: "Assists per game we expect this season." },
+  mpg: { label: "Min", num: true, title: "Minutes per game we expect this season." },
   salary: { label: "Salary 26-27", num: true, title: "Salary on the books this season." },
   worth: { label: "Worth", num: true, title: GLOSSARY.worth.short },
   surplus: { label: "Contract value", num: true, title: GLOSSARY.surplus.short },
@@ -59,7 +59,7 @@ const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   window: {
     label: "Trade window",
     title:
-      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or negative (paid more than the play is worth).",
+      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or no bargain (paid at least what his play is worth all the way through).",
   },
 };
 

@@ -52,7 +52,7 @@ export default function PlayersPage() {
             that one too.
           </li>
           <li>
-            Worth: what teams are paying this season for that level of play. Deal +/−: what
+            Worth: what teams are paying this season for that level of play. Contract value: what
             he&apos;s worth minus what he&apos;s paid, over the whole contract.
           </li>
           <li>

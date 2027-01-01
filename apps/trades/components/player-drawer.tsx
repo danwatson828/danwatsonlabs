@@ -114,7 +114,7 @@ function Drawer({
         <div className="flex flex-col gap-1.5 border-b px-3 py-2.5">
           <div className="flex items-baseline justify-between">
             <span className="label cursor-help" title={DEFINE.gs}>
-              Projection, next season ⓘ
+              Projection, this season ⓘ
             </span>
             <span className="cursor-help text-footer text-muted-foreground" title={DEFINE.rank}>
               #{p.rank} in the league
@@ -205,8 +205,8 @@ function Drawer({
             <p className="label">Trade window</p>
             <p className="text-footer text-muted-foreground">
               {p.window.verdict === "negative"
-                ? `Costs a partner value at every point; cheapest to move in ${p.window.peak}.`
-                : `${m1(p.window.now)} of surplus left now; most at the start of ${p.window.peak}.`}
+                ? `He's paid at least what his play is worth all the way through. Easiest to move in ${p.window.peak}.`
+                : `His play is worth ${m1(p.window.now)} more than his pay from here on. That gap is biggest at the start of ${p.window.peak}.`}
             </p>
           </div>
           <WindowChip verdict={p.window.verdict} peak={p.window.peak} />

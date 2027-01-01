@@ -76,7 +76,7 @@ export function RangeStrip({
 
 /** One-line definitions shown on hover wherever these numbers appear. */
 export const DEFINE = {
-  gs: "Projected Game Score per game next season. Game Score (Hollinger) rolls a box score into one number: about 10 is a solid starter, 20+ a star.",
+  gs: "Projected Game Score per game this season. Game Score (Hollinger) rolls a box score into one number: about 10 is a solid starter, 20+ a star.",
   range:
     "Likely range: in the backtest, 8 in 10 players' actual seasons landed inside a range this wide around their projection.",
   worth:

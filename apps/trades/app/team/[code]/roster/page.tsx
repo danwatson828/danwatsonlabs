@@ -23,28 +23,14 @@ export default async function RosterTab({ params }: PageProps<"/team/[code]/rost
         title={`Under contract · ${live.length}`}
         action={
           <span className="text-footer text-muted-foreground">
-            Click a player for the contract and projection · hover a header for what it means
+            Tap a player for his contract, stats and projection
           </span>
         }
       >
         <PlayerTable
           players={live}
           initialSort="salary"
-          cols={[
-            "pos",
-            "age",
-            "gs",
-            "rank",
-            "pts",
-            "reb",
-            "ast",
-            "salary",
-            "worth",
-            "surplus",
-            "thru",
-            "next",
-            "window",
-          ]}
+          cols={["gs", "salary", "worth", "surplus", "next", "age", "pos"]}
         />
       </Panel>
       {dead.length > 0 && (
