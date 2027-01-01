@@ -1,6 +1,6 @@
 # Does Gamecall agree with nfl4th?
 
-[`nfl4th`](https://github.com/nflverse/nfl4th), by Ben Baldwin and Sebastian Carl, is the best-known open fourth-down model. It publishes its answer for every fourth down. This compares its best option with ours on 2022 and 2023. Code: `pipelines/nfl/agree.py`. Run 2026-12-30.
+[`nfl4th`](https://github.com/nflverse/nfl4th), by Ben Baldwin and Sebastian Carl, is the best-known open fourth-down model. It publishes its answer for every fourth down. This compares its best option with ours on 2022 and 2023. Code: `pipelines/nfl/agree.py`. First run 2026-12-30. Run again 2027-01-01 with the app's current labels and its model for the last two minutes, which changed little.
 
 ## Answer
 
@@ -12,25 +12,25 @@
 
 Every regulation fourth down that both models value: 8,256. Ranges are 90%, from resampling games.
 
-| Our label                            | Fourth downs | Same best option      | Average cost when they differ | Highest cost |
-| ------------------------------------ | -----------: | --------------------- | ----------------------------: | -----------: |
-| **Clear**                            |    **3,890** | **99.4% (99.1–99.6)** |                       **0.4** |      **0.9** |
-| Close                                |        4,060 | 77.8% (76.6–78.9)     |                           0.5 |          4.4 |
-| No label (last 2:15, one-score game) |          306 | 95.8% (93.8–97.5)     |                           1.7 |          4.8 |
-| All                                  |        8,256 | 88.6% (87.9–89.2)     |                           0.5 |          4.8 |
+| Our label                                           | Fourth downs | Same best option      | Average cost when they differ | Highest cost |
+| --------------------------------------------------- | -----------: | --------------------- | ----------------------------: | -----------: |
+| **Clear**                                           |    **3,964** | **99.4% (99.1–99.6)** |                       **0.4** |      **0.9** |
+| Close                                               |        4,105 | 77.7% (76.6–78.9)     |                           0.5 |          4.4 |
+| No label (most of the last 2:15 of one-score games) |          187 | 96.3% (94.1–98.4)     |                           1.3 |          4.3 |
+| All                                                 |        8,256 | 88.5% (87.9–89.2)     |                           0.5 |          4.4 |
 
 Cost is what our pick gives up, in points of win probability, if nfl4th is right.
 
 | Our clear call    | Fourth downs | Same best option |
 | ----------------- | -----------: | ---------------: |
-| Go for it         |        1,581 |            99.5% |
-| Kick a field goal |          817 |            98.7% |
-| Punt              |        1,492 |            99.6% |
+| Go for it         |        1,600 |            99.5% |
+| Kick a field goal |          838 |            98.7% |
+| Punt              |        1,526 |            99.6% |
 
 - **The label does its job.** Where the two models disagree, we've nearly always said "close" already.
 - **The two aren't copies.** On a typical play, their edge for going over the best kick differs by 0.5 points.
 - **Both like going far more than coaches do.** Going is the best option on 45% of these plays for us and 44% for nfl4th. Coaches went on 20%.
-- **It says little about close games late.** Only 28 calls with 5:00 to 2:16 left in one-score games were clear. All 28 match.
+- **It says little about close games late.** Only 103 clear calls came in the last 5:00 of one-score games: 28 with more than 2:15 left and 75 in the last 1:30. All 103 match.
 
 ## The 25 clear disagreements
 
@@ -68,6 +68,6 @@ No clear error there, so the difference may come from what happens after the pla
 ## How it was done
 
 - **Files:** `pre_computed_go_boost_2022.rds` and `_2023.rds` from nfl4th's public `nfl4th_infrastructure` release, downloaded 2026-12-29. They stay out of git.
-- **Ours:** the shipped model and its 50 refits, with the [corrected ranges](nfl-range-coverage-v0.md). Each play uses its own season's kickoff rules. On 40 random plays, all under 2025 rules, the app's engine gave the same labels as this Python code.
-- **Left out:** 49 plays that nfl4th doesn't value, all in the last 15 seconds of a game. None had a clear label.
+- **Ours:** the shipped model and its 50 refits, with the [corrected ranges](nfl-range-coverage-v0.md). Each uses its own version of the [last-two-minutes model](nfl-late-final-v0.md). Each play uses its own season's kickoff rules. On 40 random plays, all under 2025 rules, the app's engine gave the same labels as this Python code.
+- **Left out:** 49 plays that nfl4th doesn't value, all in the last 15 seconds of a game. We label 25 of them clear.
 - **2024 and 2025 weren't used here,** and 2026 stays sealed.
