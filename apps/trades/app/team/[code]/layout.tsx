@@ -78,7 +78,10 @@ export default async function TeamLayout({ params, children }: LayoutProps<"/tea
               title="Team salary on the books this season (2026-27), against the cap, tax and aprons."
             />
             <div className="hidden items-center sm:flex">
-              <CapChip position={t.position} />
+              <dt className="sr-only">Cap position</dt>
+              <dd>
+                <CapChip position={t.position} />
+              </dd>
             </div>
           </dl>
         </div>

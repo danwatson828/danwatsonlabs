@@ -175,7 +175,11 @@ export function PlayerTable({
           <tr>
             <th className="sticky left-0 bg-panel">Player</th>
             {cols.map((c, i) => (
-              <th key={c} className={HEAD[c].num ? "num" : ""}>
+              <th
+                key={c}
+                className={HEAD[c].num ? "num" : ""}
+                aria-sort={sort.col === c ? (sort.desc ? "descending" : "ascending") : undefined}
+              >
                 <button
                   type="button"
                   onClick={() =>
@@ -186,7 +190,6 @@ export function PlayerTable({
                     )
                   }
                   className="group/tip relative cursor-help uppercase underline decoration-muted-foreground/50 decoration-dotted underline-offset-[3px] hover:text-ink"
-                  aria-sort={sort.col === c ? (sort.desc ? "descending" : "ascending") : undefined}
                 >
                   {HEAD[c].label}
                   {sort.col === c ? (sort.desc ? " ↓" : " ↑") : ""}

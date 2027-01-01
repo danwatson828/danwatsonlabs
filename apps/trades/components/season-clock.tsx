@@ -35,7 +35,7 @@ export function SeasonClock({ dates, today }: { dates: KeyDate[]; today: string 
   const axis = 58;
   const marks = dates.filter((d) => SHORT[d.id]);
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="Season timeline" className="overflow-x-auto">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full min-w-[40rem]"

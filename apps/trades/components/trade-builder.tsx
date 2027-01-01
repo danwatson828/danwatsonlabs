@@ -1275,7 +1275,7 @@ function Pieces({
                         />
                         <span className="font-semibold text-ink">{a.year}</span>
                         <span
-                          className={`chip ${a.round === 1 ? "border-series-1/40 bg-series-1/10 text-series-1" : "border-border bg-slot text-muted-foreground"}`}
+                          className={`chip ${a.round === 1 ? "border-series-1/40 bg-series-1/10 text-ink" : "border-border bg-slot text-muted-foreground"}`}
                         >
                           {a.round === 1 ? "1st" : "2nd"}
                         </span>

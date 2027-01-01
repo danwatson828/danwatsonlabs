@@ -3,7 +3,7 @@ import { DaysTo } from "@/components/countdown";
 import { Panel } from "@/components/ui";
 
 const KIND: Record<KeyDate["kind"], { label: string; className: string }> = {
-  trade: { label: "Trades", className: "border-series-1/40 bg-series-1/10 text-series-1" },
+  trade: { label: "Trades", className: "border-series-1/40 bg-series-1/10 text-ink" },
   money: { label: "Money", className: "border-low/40 bg-low-soft text-low" },
   roster: { label: "Roster", className: "border-accent/40 bg-accent-soft text-accent" },
   season: { label: "Season", className: "border-border text-muted-foreground" },
