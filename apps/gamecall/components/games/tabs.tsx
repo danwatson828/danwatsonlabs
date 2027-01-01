@@ -2,7 +2,7 @@ import { InkTabs } from "../page";
 
 const TABS = [
   ["/games", "Every game"],
-  ["/games/calls", "Best and worst calls"],
+  ["/games/calls", "Biggest gains and costs"],
 ] as const;
 
 /** The two ways into past games. */

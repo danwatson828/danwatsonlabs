@@ -40,10 +40,11 @@ export default function Page() {
             option. 100 points is one win.
           </p>
           <p>
-            <strong className="font-semibold text-ink">Why the smart list leaves some out.</strong>{" "}
-            Punting on 4th and 31 beats going for it by a mile, but everyone punts. So that list
-            only has calls that fewer than half the league would have made in the same spot that
-            season.
+            <strong className="font-semibold text-ink">
+              Why the highest-gain list leaves some out.
+            </strong>{" "}
+            Punting on 4th and 31 beats going for it by a lot, but everyone punts. So that list only
+            has calls that fewer than half the league would have made in the same spot that season.
           </p>
           <p>
             <strong className="font-semibold text-ink">Read the range.</strong> The model gives the
