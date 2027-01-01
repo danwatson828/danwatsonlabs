@@ -126,7 +126,7 @@ def data_flow() -> Path:
     ]
     right = [
         "Player projections, market value, the season and playoff sim, pick value",
-        "218 tests",
+        "220 tests",
     ]
     h3 = max(box_height(w, left, 10.5), box_height(w, right, 10.5))
     box(s, 14, y2, w, "Rules engine · TS", left, ACCENT_SOFT, EDGE, size=10.5, h=h3)

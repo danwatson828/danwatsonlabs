@@ -351,8 +351,11 @@ function GamesThatMatter() {
                   <span>
                     <span className="font-semibold text-ink">{weekday(g.date)}</span> · {g.away} at{" "}
                     {g.home}
+                    {g.tired && ` · ${g.tired} played the night before`}
                   </span>
-                  <span className="tabular-nums">swings {Math.round(100 * g.stakes)} pts</span>
+                  <span className="shrink-0 tabular-nums">
+                    swings {Math.round(100 * g.stakes)} pts
+                  </span>
                 </p>
                 <ul className="flex flex-col gap-1">
                   {side(g.away, 1 - g.homeWin, g.top6.away)}
@@ -367,8 +370,8 @@ function GamesThatMatter() {
         We play out {(2000).toLocaleString("en-US")} seasons where one team wins, then the same
         seasons where the other does. The gap is what the game is worth. &ldquo;Swings&rdquo; adds
         up everyone&apos;s top-6 odds that change, rivals included. &ldquo;Win&rdquo; is each
-        team&apos;s chance to win the game, counting who&apos;s hurt. Results through{" "}
-        {day(SEASON.asOf)}.
+        team&apos;s chance to win the game, counting who&apos;s hurt and who played the night
+        before. Results through {day(SEASON.asOf)}.
       </p>
     </section>
   );

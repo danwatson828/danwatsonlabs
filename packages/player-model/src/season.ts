@@ -108,6 +108,23 @@ export function srs(
   return new Map(codes.map((c, i) => [c, r[i]!]));
 }
 
+/**
+ * Which side is on the second night of a back-to-back, per game: 1 the home team only, -1 the
+ * visitor only, 0 both or neither. Games may come in any order.
+ */
+export function tiredGap(games: readonly (Fixture | Played)[]): number[] {
+  const dates = new Map<string, Set<string>>();
+  for (const [d, h, a] of games)
+    for (const t of [h, a]) {
+      if (!dates.has(t)) dates.set(t, new Set());
+      dates.get(t)!.add(d);
+    }
+  return games.map(([d, h, a]) => {
+    const before = new Date(Date.parse(d) - 86_400_000).toISOString().slice(0, 10);
+    return Number(dates.get(h)!.has(before)) - Number(dates.get(a)!.has(before));
+  });
+}
+
 /** Standard normal CDF (Abramowitz & Stegun 7.1.26 erf, error under 1.5e-7). */
 export function normalCdf(z: number): number {
   const x = Math.abs(z) / Math.SQRT2;

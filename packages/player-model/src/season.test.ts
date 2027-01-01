@@ -18,6 +18,7 @@ import {
   updateStrength,
   winProbability,
   winSpread,
+  tiredGap,
   type Fixture,
   type Played,
   type SeasonModel,
@@ -675,5 +676,30 @@ describe("srs with absences, and fitAbsenceCost", () => {
       ([d, h, a]) => [d, h, a, 100 + truth.get(h)! - truth.get(a)! + 2, 100] as Played,
     );
     expect(fitAbsenceCost([{ played: flat, lost, edge: 2 }]).perGs).toBeCloseTo(0, 6);
+  });
+});
+
+// Second nights of back-to-backs cost about 2 to 3 points in real games, 2003-04 to 2025-26
+// (docs/evals/season-sim-v1.md, "Rest").
+describe("rest", () => {
+  const schedule: Fixture[] = [
+    ["2026-12-31", "AAA", "BBB"],
+    ["2027-01-01", "AAA", "CCC"],
+    ["2027-01-02", "CCC", "AAA"],
+    ["2027-01-04", "BBB", "AAA"],
+  ];
+
+  it("finds who played the night before, across months and years", () => {
+    expect(tiredGap(schedule)).toEqual([0, 1, 0, 0]);
+    expect(tiredGap([...schedule].reverse())).toEqual([0, 0, 1, 0]);
+  });
+
+  it("counts a visitor's back-to-back for the home team", () => {
+    expect(
+      tiredGap([
+        ["2027-01-01", "AAA", "BBB"],
+        ["2027-01-02", "CCC", "AAA"],
+      ]),
+    ).toEqual([0, -1]);
   });
 });

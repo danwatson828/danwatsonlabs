@@ -104,6 +104,22 @@ How to read it:
 - The 80% ranges hold 81–86% of the time: calibrated, leaning a little wide. They are about 16 wins wide at 20 games. Pages also show the likely range (the middle 50%), which is about half as wide.
 - A tighter range would look more confident and miss more often. The width reflects real uncertainty: injuries, trades and the schedule.
 
+## Rest (2027-01-01)
+
+Does the second night of a back-to-back matter, beyond what the home edge already holds?
+
+- **Cost.** 2.7 points going into 2026-27 by the database fit, and growing: 1.4 in 2016, 2.6 in 2025 by the app's own fit (`restBefore`, five full seasons, the same least squares as an absence's cost). It includes stars who sit those nights.
+- **Single games: kept.** Replayed on eight seasons, each with a cost fitted on earlier seasons only. Log loss, lower is better:
+
+| Games in | Games | No rest | Rest   | Better in | Who sat known | Plus rest | Better in |
+| -------- | ----- | ------- | ------ | --------- | ------------- | --------- | --------- |
+| 20       | 7,461 | 0.6355  | 0.6330 | 8 of 8    | 0.6183        | 0.6166    | 7 of 8    |
+| 30       | 6,263 | 0.6317  | 0.6300 | 7 of 8    | 0.6124        | 0.6115    | 6 of 8    |
+| 41       | 4,955 | 0.6262  | 0.6245 | 7 of 8    | 0.6041        | 0.6031    | 5 of 8    |
+| 60       | 2,679 | 0.6144  | 0.6116 | 7 of 8    | 0.5880        | 0.5859    | 5 of 8    |
+
+- **Final wins: dropped.** In the full replay the average miss didn't improve (4.96 to 4.97 wins at 20 games, 3.48 to 3.49 at 41, 2.159 to 2.156 at 60). Teams have similar numbers of back-to-backs, so it evens out. The season forecast leaves rest out.
+
 ## Trades
 
 `rotationShift` turns a roster change into a change in strength. It takes the change in the team's top-8 projected Game Score and multiplies it by 0.27 rating points per point of Game Score (0.23 when the fit had only 2016-17 on). That slope comes from a fit on rosters only: last season's rating can't see who left, so it can't price a trade.
@@ -146,7 +162,7 @@ All 9 bands hold the odds given at midseason; across the five points from 10 gam
 
 ## Engine tests
 
-`season.test.ts` (45 tests):
+`season.test.ts` (47 tests):
 
 - records and the home edge
 - SRS recovers exact ratings and credits a hard schedule
@@ -159,6 +175,7 @@ All 9 bands hold the odds given at midseason; across the five points from 10 gam
 - a shift on the same draws moves only what it touches
 - drift widens the range of every team with games left
 - `splitAt`, `fitLinear` and `driftBetweenHalves` on constructed data
+- `tiredGap`: who played the night before, across months and years, for home teams and visitors
 - `rotationShift`: no change, a bumped 8th man, a lost starter, and the chance it helps
 - a shift that starts later: equal to the plain shift before the first game, to no shift after the last, and in between halfway
 - tiebreakers: head-to-head first for two teams; a division leader over a team that isn't; division record before conference record in one division; conference record across divisions; for three, the division leader first and then head-to-head for the other two; and a coin flip when nothing separates them

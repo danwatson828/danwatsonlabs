@@ -24,6 +24,7 @@ import {
   conferenceTable,
   DRIFT,
   GAME_SPREAD,
+  BACK_TO_BACKS,
   HOME_EDGE,
   REPLAY_SEASONS,
   SEASON,
@@ -230,7 +231,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                       </Tip>
                     }
                     value={`${f.remaining} games`}
-                    detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest). Home court is worth ${one(HOME_EDGE)} points.`}
+                    detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest), with ${BACK_TO_BACKS.get(code)} back-to-backs left. Home court is worth ${one(HOME_EDGE)} points.`}
                   />
                 </Panel>
               </>

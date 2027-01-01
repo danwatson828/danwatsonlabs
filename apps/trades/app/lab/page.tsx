@@ -34,6 +34,8 @@ import {
 import { booksOf, TEAMS } from "@/lib/league";
 import {
   ABSENCE_CHECK,
+  REST_CHECK,
+  REST_COST,
   ABSENCE_COST,
   ABSENCES,
   BACKTEST as SEASON_BACKTEST,
@@ -719,6 +721,8 @@ function ModelGaps() {
   const r = ROTATION_CHECK;
   const check = ABSENCE_CHECK;
   const mid = check.byCut.find((c) => c.at === 41)!;
+  const restRows = REST_CHECK.rows.filter((x) => x.at === 41);
+  const restBetter = restRows.filter((x) => x.logLoss[1]! < x.logLoss[0]!).length;
   const sharper = 1 - mid.brier[1]! / mid.brier[0]!;
   return (
     <div className="flex flex-col gap-2">
@@ -729,7 +733,11 @@ function ModelGaps() {
       <p className="max-w-3xl text-link text-body">
         A point of top-8 Game Score sitting out costs {ABSENCE_COST.perGs.toFixed(2)} ±{" "}
         {ABSENCE_COST.se.toFixed(2)} points a game, fitted on {ABSENCE_COST.n.toLocaleString()}{" "}
-        games of who sat. Each replayed season used only the cost fitted before it.
+        games of who sat. Each replayed season used only the cost fitted before it. Playing the
+        night before costs {one(REST_COST.perGs)} ± {one(REST_COST.se)} points. Counting it made
+        single-game calls better in {restBetter} of {restRows.length} replayed seasons from
+        midseason on, but didn&apos;t change how close the final win totals came, so it&apos;s used
+        only for single games.
       </p>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title={`Who's out now: ${out.length} players`} bodyClass="overflow-x-auto">
