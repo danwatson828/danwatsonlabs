@@ -8,6 +8,7 @@ const PAGES = [
   "/",
   "/teams",
   "/players",
+  "/deadline",
   "/free-agents",
   "/payroll",
   "/trade",
@@ -22,7 +23,7 @@ const PAGES = [
   "/lab/bakeoff",
   "/glossary",
 ];
-const TABS = ["", "/roster", "/cap", "/trade", "/draft", "/calendar"];
+const TABS = ["", "/roster", "/cap", "/trade", "/summer", "/draft", "/calendar"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const teams = NBA_TEAMS.flatMap((t) => TABS.map((tab) => `/team/${t.code}${tab}`));

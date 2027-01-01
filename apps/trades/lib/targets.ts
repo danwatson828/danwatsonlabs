@@ -17,6 +17,14 @@ export const SELLER_TOP6 = 0.25;
 /** The widest contract-value gap a pick could cover: what the No. 1 pick is worth. */
 const GAP = valueAt(1);
 
+/** The trade lab with this deal filled in. */
+export const dealHref = (code: string, d: Pick<UpgradeTarget, "card" | "send">) =>
+  `/team/${code}/trade?${new URLSearchParams([
+    ["with", d.card.team],
+    ...d.send.map((c) => ["send", c.key]),
+    ["get", d.card.key],
+  ])}`;
+
 export interface UpgradeTarget {
   card: PlayerCard;
   /** What this team sends: the one or two players that leave it with the most wins. */
@@ -40,7 +48,7 @@ function tradeRoster(code: string): Roster {
 }
 
 /** The best deal for `target` this team can make with one or two of its players, if there is one. */
-function bestDeal(code: string, target: PlayerCard): UpgradeTarget | undefined {
+export function bestDeal(code: string, target: PlayerCard): UpgradeTarget | undefined {
   const mine = live(code);
   const byKey = new Map(mine.map((c) => [c.key, c]));
   const rates = { ...FIT_OPTS, playerSd: PLAYER_SD };

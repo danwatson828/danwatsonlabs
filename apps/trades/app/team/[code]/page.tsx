@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SkillChips } from "@/components/skill-chips";
 import { NEED_RANK, SKILLS } from "@/lib/fit-player";
 import { teamSkillRanks } from "@/lib/team-fit";
-import { SELLER_TOP6, upgradeTargets } from "@/lib/targets";
+import { dealHref, SELLER_TOP6, upgradeTargets } from "@/lib/targets";
 import { notFound } from "next/navigation";
 import { DaysTo } from "@/components/countdown";
 import { RangeBar, SeedOdds, WinsDistribution } from "@/components/forecast";
@@ -312,11 +312,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                           </td>
                           <td>
                             <Link
-                              href={`/team/${code}/trade?${new URLSearchParams([
-                                ["with", p.team],
-                                ...send.map((c) => ["send", c.key]),
-                                ["get", p.key],
-                              ])}`}
+                              href={dealHref(code, { card: p, send })}
                               className="whitespace-nowrap font-semibold text-ink underline"
                             >
                               Test it →
