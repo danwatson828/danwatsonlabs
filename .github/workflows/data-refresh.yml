@@ -81,13 +81,15 @@ jobs:
             body="Results through $asof, the injury report, the player pages' season lines, and the forecast as it stood this morning, from the daily refresh (.github/workflows/data-refresh.yml). Data only: CI checks that the site still builds and its tests pass on the new numbers."
             if ! pr=$(gh pr create --base main --head "$BRANCH" \
                 --title "Daily data: results through $asof" --body "$body" | grep -o '[0-9]*$'); then
-              echo "::warning::Pushed $BRANCH but couldn't open a pull request. Allow it under Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open one from the branch."
+              echo "::error::Pushed $BRANCH but couldn't open a pull request. Allow it under Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open one from the branch."
               pr=""
             fi
           fi
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
           # A push made with this workflow's token doesn't start other workflows; a dispatch does.
           gh workflow run ci.yml --ref "$BRANCH"
+          # Without a pull request the site keeps its old data, so the run mustn't look fine.
+          [ -n "$pr" ]
 
       - name: Merge once CI passes (only with DATA_AUTOMERGE)
         if: steps.push.outputs.pr != '' && vars.DATA_AUTOMERGE == 'true'
