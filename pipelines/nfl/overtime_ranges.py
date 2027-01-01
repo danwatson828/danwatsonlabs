@@ -73,15 +73,13 @@ def folder():
     return path
 
 
-def situations() -> list[dict]:
+def pools() -> dict[str, pl.DataFrame]:
+    """Real decisions to draw situations from."""
     from nfl.coaches.states import possessions
     from nfl.download import RAW
     from nfl.fourth.data import load_plays
     from nfl.wp import data as wp
 
-    path = folder() / "situations.json"
-    if path.exists():
-        return json.loads(path.read_text())
     drive = possessions(wp._events(load_plays(RAW))).with_columns(pl.col("play_id").cast(pl.Int32))
     d = (
         pl.read_parquet(MODEL.parent / "decisions.parquet")
@@ -98,39 +96,49 @@ def situations() -> list[dict]:
     )
     extra = d.filter(fourth, pl.col("quarter") == 5, left > 10)
     late = d.filter(pl.col("quarter") == 4, left.is_between(11, PERIOD), diff.is_between(-8, -4))
-    pools = {
+    return {
         "first": extra.filter(diff == 0, pl.col("possession") == 1),
         "level": extra.filter(diff == 0, pl.col("possession") > 1),
         "down 3": extra.filter(diff == -3),
         "down 6 to 8": late.filter(fourth),
+        "late": late,
     }
-    rng, rows = np.random.default_rng(SEED), []
 
-    def add(kind: str, group: str, score: int, number: int, r: dict) -> None:
-        seconds = r["half_seconds_left"]
-        rows.append(
-            {
-                "kind": kind, "group": group, "season": SEASON, "quarter": 5,
-                # A 15-minute overtime is moved on to where a 10-minute one would be.
-                "seconds_left": float(seconds - 300 if seconds > PERIOD else seconds),
-                "score_diff": score, "possession": number, "favored_by": r["favored_by"],
-                "total": r["total_line"], "yards_to_goal": r["yards_to_goal"],
-                "yards_to_go": r["yards_to_go"], "roof": r["roof"] or "outdoors",
-                "home": 0.5 if r["neutral_site"] else float(r["is_home"]),
-                "timeouts": min(r["team_timeouts"], 2),
-                "opponent_timeouts": min(r["opponent_timeouts"], 2),
-                "receives_second_half": None,
-            }
-        )  # fmt: skip
+
+def as_overtime(kind: str, group: str, score: int, number: int, r: dict) -> dict:
+    """A real decision, as if made in overtime today."""
+    seconds = r["half_seconds_left"]
+    return {
+        "kind": kind, "group": group, "season": SEASON, "quarter": 5,
+        # A 15-minute overtime is moved on to where a 10-minute one would be.
+        "seconds_left": float(seconds - 300 if seconds > PERIOD else seconds),
+        "score_diff": score, "possession": number, "favored_by": r["favored_by"],
+        "total": r["total_line"], "yards_to_goal": r["yards_to_goal"],
+        "yards_to_go": r["yards_to_go"], "roof": r["roof"] or "outdoors",
+        "home": 0.5 if r["neutral_site"] else float(r["is_home"]),
+        "timeouts": min(r["team_timeouts"], 2),
+        "opponent_timeouts": min(r["opponent_timeouts"], 2),
+        "receives_second_half": None,
+    }  # fmt: skip
+
+
+def situations() -> list[dict]:
+    path = folder() / "situations.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    of, rng, rows = pools(), np.random.default_rng(SEED), []
+
+    def add(*args) -> None:
+        rows.append(as_overtime(*args))
 
     for group, n in FOURTHS.items():
-        for r in pools[group].sample(n, seed=SEED).to_dicts():
+        for r in of[group].sample(n, seed=SEED).to_dicts():
             score = 0 if group in ("first", "level") else -3
             if group == "down 6 to 8":
                 score = int(rng.choice([-6, -7, -8], p=[0.1, 0.8, 0.1]))
             add("fourth_down", group, score, {"first": 1, "level": 3}.get(group, 2), r)
     for score, n in TRIES.items():
-        for r in late.sample(n, seed=SEED + 10 + score).to_dicts():
+        for r in of["late"].sample(n, seed=SEED + 10 + score).to_dicts():
             add("touchdown", "try", score, 1 if score == 6 else 2, r)
     path.write_text(json.dumps(rows))
     return rows
@@ -177,7 +185,8 @@ def values(win, model, rows: list[dict]) -> np.ndarray:
     return out
 
 
-def _history(number: int) -> int:
+def fits(number: int):
+    """One simulated history's main fit, then its refits: a win engine and the outcome models."""
     from nfl.draws import resample
     from nfl.fourth import engine as fourth
     from nfl.simulate import World, schedule, season_tables
@@ -185,20 +194,22 @@ def _history(number: int) -> int:
     from nfl.wp.kickoff import Kickoffs
     from nfl.wp.overtime import Drives, Overtime
 
-    path = folder() / f"history-{number:03}.npy"
-    if path.exists():
-        return number
-    games, rows = schedule(), situations()
+    games = schedule()
     rng = np.random.default_rng([SEED, 2, number])
     t, fourth_tables = season_tables(World.shipped(), games, rng)
-    ids, out = games["game_id"].to_list(), []
+    ids = games["game_id"].to_list()
     for refit in range(REFITS + 1):
         draws = resample(ids, refit - 1, seed=SEED + 1 + number) if refit else None
         kickoffs, tries = Kickoffs.fit(t.kickoffs, draws), fit_tries(t.tries, draws)
         extra = Overtime(Drives.fit(t.first_downs, draws), kickoffs, tries)
-        win = Engine(None, kickoffs, extra, tries, SEASON)
-        out.append(values(win, fourth.fit(fourth_tables, draws), rows))
-    np.save(path, np.array(out))
+        yield Engine(None, kickoffs, extra, tries, SEASON), fourth.fit(fourth_tables, draws)
+
+
+def _history(number: int) -> int:
+    path = folder() / f"history-{number:03}.npy"
+    if not path.exists():
+        rows = situations()
+        np.save(path, np.array([values(win, model, rows) for win, model in fits(number)]))
     return number
 
 

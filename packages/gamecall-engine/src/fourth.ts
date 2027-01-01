@@ -209,7 +209,7 @@ function gainModel(weights: readonly number[]) {
 /** How much hurry the team with the ball is in, as a place in the fitted clock table. */
 function pace(s: Fourth): number {
   const { quarter, scoreDiff: d, secondsLeft: t } = s;
-  const fourth = quarter === 4;
+  const fourth = quarter >= 4; // teams hurry in overtime as they do late in the fourth quarter
   if (fourth && d > 0 && t <= 120) return 7;
   if ((quarter === 2 || fourth) && t <= 120)
     return 3 + (t <= 40 ? 2 : 0) + (s.timeouts === 0 ? 1 : 0);

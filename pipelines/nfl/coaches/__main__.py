@@ -4,6 +4,7 @@
     uv run python -m nfl.coaches endings  # the last two minutes for them, ~45 minutes
     uv run python -m nfl.coaches value    # every decision under them, ~1.5 hours. Can be resumed
     uv run python -m nfl.coaches late     # after a change to the last two minutes alone, minutes
+    uv run python -m nfl.coaches overtime # after a change to overtime alone, minutes
     uv run python -m nfl.coaches grade    # scores, tests and the app's files, a few minutes
 
 `fit` needs the refits from `uv run python -m nfl.draws 100`, and `value` needs Node. Working files
@@ -28,9 +29,10 @@ def main(step: str) -> None:
         fits.fit_all(DRAWS)
     elif step == "endings":
         endings.fit_all(DRAWS)
-    elif step in ("value", "late"):
+    elif step in ("value", "late", "overtime"):
         before = states.decisions(load_plays(RAW), states.FITTED_THROUGH)
-        value.value_all(before, DRAWS, only_late=step == "late")
+        only = {"late": value.late, "overtime": value.extra}.get(step)
+        value.value_all(before, DRAWS, only and only(before))
     elif step == "grade":
         from nfl.coaches import report
 

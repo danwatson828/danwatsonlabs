@@ -36,6 +36,37 @@ The first row's change is −0.0216 (−0.0285 to −0.0144). The rule also aske
 
 **What else moved.** The chance of winning at the start of overtime shifts by up to about 4 points for lopsided games. In regulation, fourth downs and tries only change in the last 36 seconds of games that could reach overtime, by up to about a point.
 
+## How the clock runs (2027-01-01)
+
+**Found by checking thousands of random situations.** Down 6 with 0:17 left in overtime, 4th and 2 at the 3 had a 46% chance and 4th and 1 had 23%. After a first down, the model let the clock run as it does mid-game, so time ran out. The simulator has always had teams hurry here.
+
+The change: in overtime, the clock after a first down runs as it does in the fourth quarter at the same score and time left. Nothing is refitted.
+
+**The rule, written before scoring it.** Keep the change if both hold:
+
+1. In the simulated situations it touches, going for it is closer to the true odds on average.
+2. On real overtime fourth downs, log loss isn't clearly worse (the 90% range of the change reaches zero).
+
+Then run the range test again with the same rules for margins and labels.
+
+**Both held, so the change is in.**
+
+| Going for it, 70 simulated situations it touches | Before | After |
+| ------------------------------------------------ | -----: | ----: |
+| All: average miss from the true odds, in points  |    5.1 |   4.7 |
+| · last two minutes (24)                          |    5.6 |   4.5 |
+| · tied (13)                                      |    5.6 |   3.3 |
+| · down 3 (29)                                    |    2.4 |   2.2 |
+| · down 6 to 8 (28)                               |    7.7 |   8.1 |
+
+On the 664 real overtime fourth downs, log loss changed by −0.0002 (−0.0009 to +0.0004). The best option changed on 3 of them.
+
+**The range test moved the other way.** With the new clock, the ranges once the next score wins need a smaller margin on the even-numbered situations, and then hold 85.2% of the time on the odd ones. Before, it was 88.3%. The bar is 88%. That's 45 situations, too few to tell either number from the bar.
+
+**So one bigger test decides, and this is its rule, written before running it.** 200 real overtime fourth downs the first test didn't use, and 12 new simulated histories. The margin is set on the even-numbered half. If the ranges for the gaps and for the chances both hold at least 88% of the time on the odd half, these calls keep their labels, with the new margins. If not, they lose them. There's no third try.
+
+**What it didn't fix.** Teams down 6 to 8 are still overrated, now slightly more. And in the last seconds near the goal line the model is still rough: in the spot above, 4th and 1 now has 28% and 4th and 2 has 40% in an even matchup. It works in 30-second steps, which is too coarse there. Those spots show a warning and no label.
+
 ## Real games
 
 Every regular-season overtime fourth down from 1999 to 2025, each valued under its own season's rules by models that never saw that game. A tie counts as half a win.
