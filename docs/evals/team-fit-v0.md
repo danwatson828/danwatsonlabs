@@ -9,6 +9,17 @@
 - **On/off:** this season only, with this team only, and only after 400 minutes on and 400 off. It isn't used in any number, because it depends heavily on teammates.
 - **Team skills:** the top eight's projected per-36 stats, weighted by minutes and ranked 1 to 30. Ranked 21st or lower counts as a need. A strength is a skill at least 0.75 standard deviations above the average player projected for 15 minutes or more.
 
+## Does depth count?
+
+"Wins added" says a player is worth less to a deep team, because someone better moves up. Real games can check that. In each of 11,979 games from 2016-17 to 2025-26 we know who sat, so the margin can be split into two parts: the projected Game Score sitting out, and the projected Game Score moving into the top eight to replace it. Each team's season gets its own level, and home court is taken out.
+
+| What moves the margin              | Points per point of Game Score | 95% range (by season) |
+| ---------------------------------- | ------------------------------ | --------------------- |
+| Game Score sitting out             | −0.24                          | −0.27 to −0.21        |
+| Game Score moving up to replace it | +0.26                          | 0.19 to 0.33          |
+
+If depth didn't matter, the second number would be 0. If it counts in full, the two would match. The ratio is 1.08 (0.89 to 1.25), so **depth counts in full, as far as these games can tell.** Counting the replacement also fits better than ignoring him in 9 of 10 seasons. `apps/trades/lib/depth.test.ts` reruns the main result.
+
 ## Does balance forecast results?
 
 Walk-forward test on 2012 to 2025 (420 team-seasons): fit on earlier seasons, forecast the next one's net rating, compare the average miss. Each roster is described only by what its players did in earlier seasons. Ranges are 95%, resampling seasons.
