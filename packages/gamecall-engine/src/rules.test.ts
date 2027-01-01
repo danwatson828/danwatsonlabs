@@ -8,6 +8,7 @@ import {
   moveBall,
   moveLine,
   parseClock,
+  parseDigits,
   pickTeam,
   played,
   playedTo,
@@ -383,6 +384,10 @@ describe("setting it on the field and the scoreboard", () => {
     expect(parseClock("2:05")).toEqual({ minutes: 2, seconds: 5 });
     expect(parseClock(":09")).toEqual({ minutes: 0, seconds: 9 });
     expect(parseClock("soon")).toBeNull();
+    expect(parseDigits("830")).toEqual({ minutes: 8, seconds: 30 });
+    expect(parseDigits("8")).toEqual({ minutes: 8, seconds: 0 });
+    expect(parseDigits("1205")).toEqual({ minutes: 12, seconds: 5 });
+    expect(parseDigits("8:30")).toBeNull();
   });
   it("says it the way a scoreboard would", () => {
     expect(situationText(DEFAULT)).toBe(

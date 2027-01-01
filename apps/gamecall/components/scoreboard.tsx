@@ -12,6 +12,7 @@ import {
   moveLine,
   onDowns,
   parseClock,
+  parseDigits,
   pickTeam,
   season,
   setMoment,
@@ -49,7 +50,8 @@ const doing = (s: Situation) =>
 
 function PartButton(p: {
   part: Part;
-  name: string;
+  /** Spoken after what the button shows. */
+  also?: string;
   open: Part | null;
   onOpen: (part: Part) => void;
   className: string;
@@ -61,12 +63,12 @@ function PartButton(p: {
     <button
       type="button"
       id={`board-${p.part}`}
-      aria-label={`${p.name}. Change`}
       onClick={() => p.onOpen(p.part)}
       style={p.style}
       className={`relative text-chalk transition-colors ${on ? "bg-ink-raised after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:bg-first-down" : "hover:bg-ink-raised"} ${p.className}`}
     >
       {p.children}
+      <span className="sr-only">{p.also}. Change</span>
     </button>
   );
 }
@@ -81,7 +83,7 @@ function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
     <PartButton
       part={side}
       {...open}
-      name={`${code} ${s.score[side]}, ${left} timeouts left`}
+      also={`, ${left} timeout${left === 1 ? "" : "s"} left`}
       style={colors(s.team[side])}
       className={`flex h-19 items-stretch ${row}`}
     >
@@ -95,7 +97,7 @@ function BoardTeam({ side, s, ...open }: { side: Side; s: Situation } & Open) {
               className={`leading-none font-bold whitespace-nowrap ${code.length > 3 ? "text-sm" : "text-xl"}`}
             >
               {code}
-            </span>
+            </span>{" "}
           </span>
           <span className="flex gap-1">
             {Array.from({ length: Math.max(mostTimeouts(s), left) }, (_, i) => (
@@ -128,13 +130,8 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
       <LiveBoard value={s} onChange={onChange} />
       <div className="mb-1 grid grid-cols-[minmax(0,1fr)_5.75rem_minmax(0,1fr)] border-t border-ink-line shadow-[0_4px_var(--ink)] max-[359px]:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] md:hidden">
         <BoardTeam side="away" s={s} {...open} />
-        <PartButton
-          part="clock"
-          {...open}
-          name={`${timeText(s)}. ${us} ${doing(s)}${play}`}
-          className="border-x border-ink-line text-center"
-        >
-          <span className="block text-2xl leading-none font-bold tabular-nums">{clockText(s)}</span>
+        <PartButton part="clock" {...open} className="border-x border-ink-line text-center">
+          <span className="block text-2xl leading-none font-bold tabular-nums">{clockText(s)}</span>{" "}
           <span className="mt-1.5 block text-[0.9375rem] leading-none whitespace-nowrap text-on-ink">
             {quarterText(s.quarter)}
           </span>
@@ -145,7 +142,6 @@ export function Board({ value: s, onChange, ...open }: Props & Open) {
       <PartButton
         part="play"
         {...open}
-        name={`${us} ${doing(s)}${play}`}
         className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left md:hidden"
       >
         <span>
@@ -328,6 +324,8 @@ function Clock({ value: s, onChange, className = "text-xl" }: Props & { classNam
   return (
     <input
       aria-label={`Time left in ${s.quarter === 5 ? "overtime" : "the quarter"}`}
+      inputMode="numeric"
+      autoComplete="off"
       value={typing ?? clockText(s)}
       onFocus={(e) => e.target.select()}
       onChange={(e) => {
@@ -335,7 +333,12 @@ function Clock({ value: s, onChange, className = "text-xl" }: Props & { classNam
         const clock = parseClock(e.target.value);
         if (clock) onChange({ ...s, ...clock });
       }}
-      onBlur={() => setTyping(null)}
+      onBlur={() => {
+        // Digits alone wait until the box is left: 8 could be the start of 8:30.
+        const clock = typing === null ? null : parseDigits(typing);
+        if (clock) onChange({ ...s, ...clock });
+        setTyping(null);
+      }}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       className={`${TYPED} ${className}`}
     />
@@ -497,7 +500,7 @@ function PlayControls({ value: s, onChange }: Props) {
 
 // --- The board with room: every number on it is its own control ----------------------------------
 
-const ON_BOARD = "min-h-9 min-w-0 hover:bg-ink-raised hover:no-underline";
+const ON_BOARD = "min-h-8! min-w-0 hover:bg-ink-raised hover:no-underline";
 
 /** Two small arrows beside a number. */
 function Arrows(p: { less: string; more: string; onStep: (by: -1 | 1) => void }) {
@@ -645,7 +648,7 @@ function LiveBoard({ value: s, onChange }: Props) {
     <div className="mx-auto grid w-fit grid-cols-[13rem_20rem_13rem] bg-ink text-chalk max-md:hidden lg:grid-cols-[17rem_21rem_17rem]">
       <LiveTeam side="away" value={s} onChange={onChange} />
       <div className="flex h-20 flex-col justify-center border-x border-ink-line">
-        <div className="flex h-11 items-center justify-center">
+        <div className="flex h-12 shrink-0 items-center justify-center">
           <Choose
             label="Quarter"
             value={String(s.quarter)}

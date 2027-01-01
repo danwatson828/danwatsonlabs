@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Games } from "@/components/games/games";
 import { board } from "@/lib/coach-files";
@@ -24,7 +25,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   );
 }
 
-export default function Page() {
+export default async function Page({ searchParams }: Props) {
+  const { game: id } = await searchParams;
+  if (id !== undefined && !(typeof id === "string" && gameFile(id))) notFound();
   const all = board();
   return (
     <Suspense>

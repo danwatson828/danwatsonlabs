@@ -160,6 +160,14 @@ export function setQuarter(s: Situation, quarter: Situation["quarter"]): Situati
   return { ...next, score: { ...s.score, [s.ball]: theirs + (moment === "try" ? 6 : 0) } };
 }
 
+/** A clock typed without its colon, as phones' number pads have none: 830 is 8:30, and 8 is 8:00. */
+export function parseDigits(text: string): Pick<Situation, "minutes" | "seconds"> | null {
+  const typed = text.trim();
+  if (!/^\d{1,4}$/.test(typed)) return null;
+  if (typed.length < 3) return { minutes: Number(typed), seconds: 0 };
+  return { minutes: Number(typed.slice(0, -2)), seconds: Number(typed.slice(-2)) };
+}
+
 export function parseClock(text: string): Pick<Situation, "minutes" | "seconds"> | null {
   const found = /^\s*(\d{1,2})?\s*:\s*(\d{1,2})\s*$/.exec(text);
   return found ? { minutes: Number(found[1] ?? 0), seconds: Number(found[2]) } : null;
