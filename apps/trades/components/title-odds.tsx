@@ -45,6 +45,7 @@ export function TitleOdds({ rows, top = 8 }: { rows: Row[]; top?: number }) {
             </Link>
             <span
               tabIndex={0}
+              role="img"
               aria-label={`${r.name}: ${pct(r.title)} to win the title`}
               className="group/tip relative flex h-4 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >

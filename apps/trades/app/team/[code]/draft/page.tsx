@@ -331,7 +331,7 @@ function PickRow({ a }: { a: PickAsset }) {
     <li className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-link">
       <span className="min-w-0 text-ink">
         {a.round === 1 ? (
-          <span className="chip mr-1.5 border-series-1/40 bg-series-1/10 text-series-1">1st</span>
+          <span className="chip mr-1.5 border-series-1/40 bg-series-1/10 text-ink">1st</span>
         ) : (
           <span className="chip mr-1.5 border-border bg-slot text-muted-foreground">2nd</span>
         )}

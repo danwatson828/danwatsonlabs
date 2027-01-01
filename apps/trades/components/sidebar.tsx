@@ -180,22 +180,24 @@ export function Sidebar({ today: dataToday }: { today: string }) {
             </details>
           </nav>
 
-          <dl className="mx-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t pt-3 text-footer">
-            <dt className="label col-span-2 pb-1">{L.season} lines</dt>
-            {(
-              [
-                ["Cap", L.salaryCap],
-                ["Tax", L.taxLevel],
-                ["1st apron", L.firstApron],
-                ["2nd apron", L.secondApron],
-              ] as const
-            ).map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd className="text-right tabular-nums text-ink">{m(v)}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mx-2.5 border-t pt-3 text-footer">
+            <p className="label pb-1.5">{L.season} lines</p>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+              {(
+                [
+                  ["Cap", L.salaryCap],
+                  ["Tax", L.taxLevel],
+                  ["1st apron", L.firstApron],
+                  ["2nd apron", L.secondApron],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="text-right tabular-nums text-ink">{m(v)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </aside>
     </>
