@@ -130,13 +130,13 @@ export function TaxCalculator({ payroll, league }: { payroll: number; league: Le
         </dl>
 
         <div aria-label="Tax brackets">
-          <div className="flex gap-0.5">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] gap-x-0.5 gap-y-2">
             {Array.from({ length: shown }, (_, i) => {
               const b = bill.brackets[i];
               const fill = b ? (b.to - b.from) / width : 0;
               const r = rates[i]?.rate;
               return (
-                <div key={i} className="flex flex-1 flex-col gap-0.5">
+                <div key={i} className="flex flex-col gap-0.5">
                   <div className="h-2.5 overflow-hidden rounded-sm bg-slot">
                     <div className="h-full bg-low/70" style={{ width: `${fill * 100}%` }} />
                   </div>

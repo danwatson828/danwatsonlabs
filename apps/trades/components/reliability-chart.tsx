@@ -17,7 +17,7 @@ const TICKS = [0, 0.25, 0.5, 0.75, 1];
 export function ReliabilityChart({ bins, label }: { bins: CalibrationBin[]; label: string }) {
   const band = (b: CalibrationBin) => `${pct(b.lo)}–${pct(b.hi)}`;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <svg
         viewBox={`0 0 ${S} ${S}`}
         className="w-full max-w-[20rem] overflow-visible"
@@ -113,30 +113,32 @@ export function ReliabilityChart({ bins, label }: { bins: CalibrationBin[]; labe
       </svg>
       <details className="text-footer text-muted-foreground">
         <summary className="cursor-pointer font-semibold text-ink">The numbers</summary>
-        <table className="dt mt-1">
-          <thead>
-            <tr>
-              <th>Odds given</th>
-              <th className="num">Calls</th>
-              <th className="num">Average</th>
-              <th className="num">Happened</th>
-              <th className="num">Chance allows</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bins.map((b) => (
-              <tr key={b.lo}>
-                <td>{band(b)}</td>
-                <td className="num">{b.n}</td>
-                <td className="num">{pct(b.predicted)}</td>
-                <td className="num">{pct(b.observed)}</td>
-                <td className="num whitespace-nowrap">
-                  {pct(b.low)}–{pct(b.high)}
-                </td>
+        <div tabIndex={0} role="group" aria-label="The numbers" className="overflow-x-auto">
+          <table className="dt mt-1">
+            <thead>
+              <tr>
+                <th>Odds given</th>
+                <th className="num">Calls</th>
+                <th className="num">Average</th>
+                <th className="num">Happened</th>
+                <th className="num">Chance allows</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {bins.map((b) => (
+                <tr key={b.lo}>
+                  <td>{band(b)}</td>
+                  <td className="num">{b.n}</td>
+                  <td className="num">{pct(b.predicted)}</td>
+                  <td className="num">{pct(b.observed)}</td>
+                  <td className="num whitespace-nowrap">
+                    {pct(b.low)}–{pct(b.high)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </div>
   );
