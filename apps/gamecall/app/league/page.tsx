@@ -112,8 +112,9 @@ export default function Page() {
       >
         <p>
           Points of win probability a team gave up per game by not taking the model&apos;s best
-          option, on fourth downs and tries. Lower is better: {first.gave_up[0].toFixed(1)} in{" "}
-          {first.season}, {last.gave_up[0].toFixed(1)} in {last.season}.
+          option, on fourth downs and after touchdowns. Lower is better:{" "}
+          {first.gave_up[0].toFixed(1)} in {first.season}, {last.gave_up[0].toFixed(1)} in{" "}
+          {last.season}.
         </p>
         <Trend
           title="Points given up per team per game, by season"

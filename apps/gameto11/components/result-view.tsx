@@ -157,8 +157,8 @@ export function ResultView({
           Why: the scorecard
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Each bar grows toward the player with the edge. The number is how many points of win
-          probability it&apos;s worth.
+          Each bar grows toward the player with the edge. The number is how much it adds to his
+          chance of winning. An 8 means about 8 more wins in every 100 games.
         </p>
         <div className="mt-3">
           <Corners players={players} names={names} wp={wp} />

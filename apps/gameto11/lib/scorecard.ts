@@ -93,6 +93,7 @@ export function noEdgeLine(wp: WinProbability): string {
 /** What having the ball first is worth, in points, to whoever has it. */
 export function firstBallLine(wp: WinProbability): string {
   const p = wp.firstBall * 100;
-  if (Math.abs(p) < 1) return "Having the ball first is worth less than a point here.";
-  return `Having the ball first is worth ${points(Math.abs(p))} points of win probability here.`;
+  // Below a point, or under zero, is the noise of 10,000 games.
+  if (p < 1) return "Having the ball first is worth less than a point here.";
+  return `Having the ball first is worth ${points(p)} points of win probability here.`;
 }

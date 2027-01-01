@@ -37,15 +37,15 @@ export const projects: Project[] = [
     slug: "aco",
     title: "Medicare ACO Explorer",
     summary:
-      "See how all 472 Medicare ACOs perform, compare them with their peers, and ask an AI agent about the data.",
+      "See how all 472 Medicare ACOs are doing, who earned money, and what would move the needle for each one.",
     blurb: [
-      "An interactive exploration of Medicare's largest value-based care program. Analyze performance across all 472 ACOs, compare organizations against relevant peers, understand performance gaps, and explore the financial opportunity associated with improving outcomes.",
-      "Includes an AI-powered agent that makes the underlying data easier to explore.",
+      "Medicare lets groups of doctors and hospitals keep part of what they save. This shows how all 472 of those groups did, and why.",
+      "Look up any of them, see how it stacks up against similar ones, and find out what it might earn by closing the gap. It's all public Medicare data, run through the program's real payment rules.",
     ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/aco",
     liveUrl: "https://aco.danwatsonlabs.com",
     status: "live",
-    tags: ["Healthcare Analytics", "Public Data", "AI"],
+    tags: ["Healthcare Analytics", "Public Data", "Financial Modeling"],
     screenshotCaption: ["Screenshot: Medicare ACO Explorer"],
     screenshot: {
       src: "/aco-explorer.png",
@@ -56,10 +56,10 @@ export const projects: Project[] = [
     slug: "trades",
     title: "NBA Front Office Hub",
     summary:
-      "Trades, salary cap, payrolls, player value and title odds for NBA front offices, in one place.",
+      "Run an NBA team: see if a trade is legal, what it costs, and whether it makes you better.",
     blurb: [
-      "A decision-support platform for NBA front offices. Explore trade scenarios, salary cap implications, team payrolls, player value, and championship probabilities using interactive tools and simulations.",
-      "Built to bring the analytical complexity of an NBA front office into one place.",
+      "Pick a team and see what its front office sees: where the season is headed, what it can spend, and who's worth the money.",
+      "Build a trade and it checks the league's real salary rules, works out the tax bill, and plays the rest of the season thousands of times with and without the deal. The forecast updates every morning.",
     ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/trades",
     liveUrl: "https://frontoffice.danwatsonlabs.com",
@@ -74,10 +74,10 @@ export const projects: Project[] = [
   {
     slug: "gameto11",
     title: "Game to 11",
-    summary: "Pick two NBA players from any era and simulate them one-on-one.",
+    summary: "Pick any two NBA players from any era and watch them play one-on-one.",
     blurb: [
-      "What happens when you match up two NBA players from different eras in a one-on-one game?",
-      "This project uses historical statistics and player-specific performance models to simulate matchups, account for differences between eras, and estimate results across 100 games.",
+      "Who wins, Jordan or LeBron? Pick any two players from any era, give one of them the ball, and watch them play to 11.",
+      "Then it plays 10,000 more to see who'd really win, and shows you what made the difference. Skills are measured against the players of each man's own time, so a 1965 star isn't punished for playing in 1965.",
     ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gameto11",
     liveUrl: "https://gameto11.danwatsonlabs.com",
@@ -95,8 +95,8 @@ export const projects: Project[] = [
     summary:
       "Go for it, kick or punt? See what each choice does to an NFL team's chance of winning.",
     blurb: [
-      "A tool for evaluating NFL fourth-down decisions. Explore the tradeoffs between going for it, kicking a field goal, and punting, with each decision evaluated based on its impact on win probability.",
-      "The model also evaluates historical coaching decisions and incorporates uncertainty into the analysis.",
+      "Set up any fourth down and see what going for it, kicking or punting does to a team's chance of winning. When it's too close to call, it says so.",
+      "It also grades every coach since 1999 on the calls they made, apart from how lucky they got, and lets you replay any game play by play.",
     ],
     githubUrl: "https://github.com/danwatson828/danwatsonlabs/tree/main/apps/gamecall",
     liveUrl: "https://fourthdown.danwatsonlabs.com",
