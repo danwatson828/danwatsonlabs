@@ -31,6 +31,8 @@ For each option, the engine lists what could happen next, how likely each result
 
 One answer takes thousands of lookups for each of those 50 fits. On a server, the Python version took over two seconds. So I ported the engine to TypeScript, and it runs in your browser. A test holds the two versions within 0.01 points of each other on 400 fourth downs.
 
+The [call sheet](https://fourthdown.danwatsonlabs.com/sheet) runs the same engine across a whole matchup. Pick two teams and a point in the game, and it gives the longest fourth down worth going for at each spot and score, plus a chart for one point or two. It stops at five minutes left, because the model is too hopeful about long tries after that.
+
 ## Accuracy
 
 Its chances are close to what happened. Every chance in this chart comes from a version of the model that never saw that game.

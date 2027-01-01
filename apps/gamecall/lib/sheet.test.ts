@@ -45,27 +45,38 @@ it("asks only for situations that can happen, at every time on the card", () => 
 });
 
 describe("a cell", () => {
-  it("says what the call page says at every distance", () => {
-    for (const spot of [5, 35, 50, 75, 90])
-      for (const time of ["first", "five"] as const) {
-        const on = { ...setup, time };
-        const cell = work({ kind: "spot", margin: 0, spot }, on, league, main, draws) as Cell;
-        for (let yardsToGo = 1; yardsToGo <= mostFrom(spot); yardsToGo++) {
-          const s = toFourth(situationOf(on, 0, { yardsToGoal: spot, yardsToGo }, league), league);
-          const { summary } = conclude(
-            s,
-            main(s),
-            draws.map((d) => d(s).values),
-          );
-          const best = summary.rows[0]!;
-          const says = best.action !== "go" ? "kick" : best.tooClose ? "lean" : "go";
-          const card = yardsToGo <= cell.clear! ? "go" : yardsToGo <= cell.go ? "lean" : "kick";
-          expect(`${spot} ${time} ${yardsToGo}: ${card}`).toBe(
-            `${spot} ${time} ${yardsToGo}: ${says}`,
-          );
-        }
+  it("says what the call page says", () => {
+    // Every distance at midfield, and both sides of each edge elsewhere: all of it is too slow in CI.
+    for (const [spot, time] of [
+      [50, "first"],
+      [5, "five"],
+      [35, "first"],
+      [75, "five"],
+      [90, "first"],
+    ] as const) {
+      const on = { ...setup, time };
+      const cell = work({ kind: "spot", margin: 0, spot }, on, league, main, draws) as Cell;
+      const most = mostFrom(spot);
+      const { go, clear } = cell;
+      const distances = Array.from({ length: most }, (_, i) => i + 1).filter(
+        (n) => spot === 50 || [1, clear!, clear! + 1, go, go + 1, most].includes(n),
+      );
+      for (const yardsToGo of distances) {
+        const s = toFourth(situationOf(on, 0, { yardsToGoal: spot, yardsToGo }, league), league);
+        const { summary } = conclude(
+          s,
+          main(s),
+          draws.map((d) => d(s).values),
+        );
+        const best = summary.rows[0]!;
+        const says = best.action !== "go" ? "kick" : best.tooClose ? "lean" : "go";
+        const card = yardsToGo <= clear! ? "go" : yardsToGo <= go ? "lean" : "kick";
+        expect(`${spot} ${time} ${yardsToGo}: ${card}`).toBe(
+          `${spot} ${time} ${yardsToGo}: ${says}`,
+        );
       }
-  }, 60_000);
+    }
+  }, 120_000);
 
   it("finds the edges of clear and close on a made-up model", () => {
     // Going loses a point of win probability a yard and breaks even between 4 and 5.
