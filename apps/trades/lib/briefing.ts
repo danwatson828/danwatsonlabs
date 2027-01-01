@@ -209,7 +209,7 @@ function build(code: string) {
       detail: out
         .map(
           ({ c, inj }) =>
-            `${c.name}${inj.injury ? ` (${inj.injury.toLowerCase()}` : " ("}${inj.returnDate ? `, est. back ${date(inj.returnDate)}` : ""})`,
+            `${c.name} (${[inj.injury?.toLowerCase() || "out", inj.returnDate && `est. back ${date(inj.returnDate)}`].filter(Boolean).join(", ")})`,
         )
         .join("; "),
       href: `/team/${code}/roster`,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { yearRuns } from "@/lib/year-runs";
 import type { DraftPick } from "@dwl/cba-rules";
 import { ProtectionTool } from "@/components/protection-tool";
 import { SlotChart } from "@/components/slot-chart";
@@ -81,7 +82,7 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
     `Their own ${DRAFT_YEAR} first should land around ${slot(o.expectedSlot, 1)}` +
     (keepOwn < 0.995 ? `, and it's theirs only ${pct(keepOwn)} of the time. ` : ". ") +
     (openYears.length
-      ? `They can trade their ${new Intl.ListFormat("en", { type: "disjunction" }).format(openYears.map(String))} first today.`
+      ? `Their own firsts they can trade today, one at a time: ${yearRuns(openYears).join(", ")}.`
       : "No own first can be traded on its own today.");
 
   return (
@@ -106,7 +107,7 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
           />
           <Stat
             label={<Tip term="stepien">Tradable today</Tip>}
-            value={openYears.length ? openYears.join(", ") : "None"}
+            value={openYears.length ? yearRuns(openYears).join(", ") : "None"}
             sub="own firsts, one at a time"
           />
         </div>

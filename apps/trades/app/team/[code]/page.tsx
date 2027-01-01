@@ -16,6 +16,7 @@ import { m1, one, Panel, signed, Stat } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { briefingOf, pct, pts, type Item, type Tone } from "@/lib/briefing";
 import { TEAMS } from "@/lib/league";
+import { profileOf } from "@/lib/profiles";
 import { ordinal } from "@/lib/ranks";
 import {
   BACKTEST,
@@ -33,6 +34,17 @@ import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY } from "@/lib/timing";
 export async function generateMetadata({ params }: PageProps<"/team/[code]">): Promise<Metadata> {
   const b = briefingOf((await params).code);
   return { title: b ? `${b.name} briefing · Front Office` : "Team not found" };
+}
+
+/** A note beside a hurt player's name: wins added assume he's healthy. */
+function OutUntil({ id }: { id?: number }) {
+  const injury = id === undefined ? undefined : profileOf(id)?.injury;
+  if (injury?.status !== "Out") return null;
+  return (
+    <span className="block text-footer text-low">
+      Out{injury.returnDate ? `, est. back ${day(injury.returnDate)}` : ""}
+    </span>
+  );
 }
 
 /** Items shown before "more": a phone screen's worth. */
@@ -279,6 +291,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                           <td className="whitespace-nowrap">
                             <PlayerName card={p} />{" "}
                             <span className="text-footer text-muted-foreground">{p.team}</span>
+                            <OutUntil id={p.id} />
                           </td>
                           <td className="num text-accent">+{one(wins)}</td>
                           <td className="whitespace-nowrap">
