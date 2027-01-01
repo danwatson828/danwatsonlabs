@@ -349,7 +349,11 @@ export default async function SavingsPage({
                         return (
                           <td key={pc.key} className="py-3 pr-3 text-right">
                             <span className="font-semibold text-ink">{share(s?.share)}</span>
-                            {s && <span className="block text-footer text-subtle">{range(s)}</span>}
+                            {s && (
+                              <span className="block text-footer text-muted-foreground">
+                                {range(s)}
+                              </span>
+                            )}
                           </td>
                         );
                       })}

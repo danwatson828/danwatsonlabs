@@ -166,7 +166,9 @@ export function OverviewPage({ year }: { year: Year }) {
             label={`Savings rates of ${all.length} ACOs in ${year}.`}
             height={150}
           />
-          <p className="mt-1 text-footer text-subtle">The few past either end sit at the edge.</p>
+          <p className="mt-1 text-footer text-muted-foreground">
+            The few past either end sit at the edge.
+          </p>
         </section>
         <Worth year={year} ladder={ladder} checked={checked} />
       </div>
