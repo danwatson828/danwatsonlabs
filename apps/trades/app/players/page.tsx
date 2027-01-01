@@ -1,6 +1,7 @@
 import { readable } from "@dwl/cba-rules";
 import type { Metadata } from "next";
 import { PlayersBrowser } from "@/components/players-browser";
+import { trust } from "@/lib/home";
 import { LEAGUE_PLAYERS, TEAMS } from "@/lib/league";
 import {
   AGE_CURVE,
@@ -17,7 +18,8 @@ export const metadata: Metadata = { title: "Players · Front Office" };
 const one = (n: number) => n.toFixed(1);
 
 export default function PlayersPage() {
-  const gain = 1 - BACKTEST.modelMae / BACKTEST.baselineMae;
+  const t = trust();
+  const gain = 1 - t.playerMiss! / t.playerRepeatMiss!;
   const won = PROJECTION_BY_SEASON.filter((r) => r.ridge < r.v0).length;
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
@@ -26,9 +28,9 @@ export default function PlayersPage() {
           Players, projected for {seasonLabel(TARGET_SEASON)}
         </h1>
         <p className="text-footer text-muted-foreground">
-          Tested on a season it hadn&apos;t seen, it was {Math.round(gain * 100)}% closer than just
-          repeating last year ({BACKTEST.modelMae.toFixed(2)} off a game, against{" "}
-          {BACKTEST.baselineMae.toFixed(2)}).
+          On {t.playerSeasons} past seasons it hadn&apos;t seen, it was {Math.round(gain * 100)}%
+          closer than just repeating last year ({t.playerMiss!.toFixed(2)} Game Score off, against{" "}
+          {t.playerRepeatMiss!.toFixed(2)}).
         </p>
       </div>
       <PlayersBrowser players={LEAGUE_PLAYERS} teams={TEAMS.map((t) => t.code).sort()} />
@@ -53,7 +55,11 @@ export default function PlayersPage() {
             Worth: what teams are paying this season for that level of play. Deal +/−: what
             he&apos;s worth minus what he&apos;s paid, over the whole contract.
           </li>
-          <li>Trade window: when his contract would look best to another team.</li>
+          <li>
+            Trade window: when his contract would look best to another team. &ldquo;No
+            bargain&rdquo; means he&apos;s paid at least what his play is worth every season. Worth
+            tops out at the league&apos;s max salary, so the very best players can land there too.
+          </li>
           <li>
             Stats: {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)},
             through {readable(STATS_SOURCE.asOf)}. Rookies have no projection.

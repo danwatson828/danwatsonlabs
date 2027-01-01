@@ -9,8 +9,9 @@ export const metadata: Metadata = { title: "What does waiving him cost? · Front
 export default async function WaivePage({ searchParams }: PageProps<"/waive">) {
   const { team } = await searchParams;
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
+        context="Rules tool"
         title="What does waiving him cost?"
         lead={
           <>

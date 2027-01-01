@@ -24,7 +24,11 @@ export function StretchCheck({
   const [playerName, setPlayerName] = useState("");
   const [years, setYears] = useState(2);
   const [salaryM, setSalaryM] = useState("30");
-  const [when, setWhen] = useState<"offseason" | "season">("offseason");
+  const [when, setWhen] = useState<"offseason" | "season">(() => {
+    // July and August are the offseason window (Art. VII §7(d)(6)); start on whichever it is now.
+    const month = new Date().getMonth();
+    return month === 6 || month === 7 ? "offseason" : "season";
+  });
   const [deadM, setDeadM] = useState("0");
 
   const salary = Math.max(0, Number(salaryM) || 0) * 1_000_000;
@@ -57,10 +61,10 @@ export function StretchCheck({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-3">
       <div
         role="status"
-        className={`flex flex-col gap-2 rounded-lg border p-4 ${r.allowed ? "bg-accent-soft" : "bg-low-soft"}`}
+        className={`flex flex-col gap-2 rounded-md border p-3 md:p-4 ${r.allowed ? "bg-accent-soft" : "bg-low-soft"}`}
       >
         <p className="text-lead text-ink">
           {r.allowed
@@ -70,8 +74,8 @@ export function StretchCheck({
         <p className="text-footer text-muted-foreground">CBA: {r.rule}</p>
       </div>
 
-      <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
-        <legend className="px-1 text-link text-muted-foreground">The player you waive</legend>
+      <fieldset className="panel flex flex-col gap-4 p-3 md:p-4">
+        <legend className="label float-left w-full">The player you waive</legend>
         <div className="flex flex-wrap gap-4">
           <select
             aria-label="Team"
@@ -168,7 +172,7 @@ export function StretchCheck({
         </label>
       </fieldset>
 
-      <section className="flex flex-col gap-2 rounded-lg border p-4">
+      <section className="flex flex-col gap-2 panel p-3 md:p-4">
         <h2 className="text-heading text-ink">{team.name} this season</h2>
         <p className="text-blurb text-body">
           Payroll goes from{" "}
@@ -183,7 +187,7 @@ export function StretchCheck({
         </p>
       </section>
 
-      <table className="w-full rounded-lg border text-blurb">
+      <table className="panel w-full text-blurb">
         <caption className="sr-only">Cap charge by season</caption>
         <thead>
           <tr className="border-b text-left text-link text-muted-foreground">

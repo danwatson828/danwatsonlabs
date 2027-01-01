@@ -15,7 +15,7 @@ export default async function TradePage({ searchParams }: PageProps<"/trade">) {
   const { team } = await searchParams;
   if (TEAMS.some((t) => t.code === team)) redirect(`/team/${team}/trade`);
   return (
-    <div className="page-container flex flex-col gap-8 py-10 md:py-14">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
         title="Build a trade"
         lead="Pick your team. Then choose who you'd send and who you'd want back, and we'll tell you if it's legal, what it costs, and whether it makes you better. Stuck? It'll suggest deals too."

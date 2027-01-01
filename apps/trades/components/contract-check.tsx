@@ -38,10 +38,10 @@ export function ContractCheck() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-3">
       <div
         role="status"
-        className={`flex flex-col gap-2 rounded-lg border p-4 ${v.ok ? "bg-accent-soft" : "bg-low-soft"}`}
+        className={`flex flex-col gap-2 rounded-md border p-3 md:p-4 ${v.ok ? "bg-accent-soft" : "bg-low-soft"}`}
       >
         <p className="text-lead text-ink">
           {v.ok
@@ -60,8 +60,8 @@ export function ContractCheck() {
         )}
       </div>
 
-      <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
-        <legend className="px-1 text-link text-muted-foreground">The contract</legend>
+      <fieldset className="panel flex flex-col gap-4 p-3 md:p-4">
+        <legend className="label float-left w-full">The contract</legend>
         <select
           aria-label="Who he's signing with"
           value={bird}
@@ -145,7 +145,7 @@ export function ContractCheck() {
         </label>
       </fieldset>
 
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="flex flex-col panel divide-y">
         {salaries.map((s, i) => (
           <li key={SEASONS[i]} className="flex items-baseline justify-between gap-3 p-4">
             <span className="font-semibold text-ink">{SEASONS[i]}</span>
@@ -182,7 +182,7 @@ export function ContractCheck() {
 
 function Limit({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="rounded-lg border p-4">
+    <div className="panel p-3 md:p-4">
       <dt className="text-link text-muted-foreground">{label}</dt>
       <dd className="text-heading font-semibold tabular-nums text-ink">{value}</dd>
       <dd className="text-footer text-muted-foreground">{note}</dd>

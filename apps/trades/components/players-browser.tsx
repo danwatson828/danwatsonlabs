@@ -9,7 +9,7 @@ const WINDOW = [
   { v: "", label: "Any window" },
   { v: "now", label: "Peak now" },
   { v: "later", label: "Peaks later" },
-  { v: "negative", label: "Negative" },
+  { v: "negative", label: "No bargain" },
 ];
 
 /** Every projected player, filterable. Rows open the player panel. */
@@ -105,7 +105,6 @@ export function PlayersBrowser({ players, teams }: { players: PlayerCard[]; team
           "pos",
           "age",
           "gs",
-          "rank",
           "last",
           "pts",
           "reb",

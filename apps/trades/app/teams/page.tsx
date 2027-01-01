@@ -28,7 +28,7 @@ export default function TeamsPage() {
   const down = rows.filter((r) => r.rank - r.team.netRank >= MOVED);
   const label = seasonLabel(LAST_SEASON);
   return (
-    <div className="page-container flex flex-col gap-6 py-8 md:py-12">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
         title="Who's actually good right now?"
         lead={`Every team ranked by how good we think it is with everyone healthy: how it has played, adjusted for who it has faced, mixed with how good its roster looks on paper. Forecast wins also count who's hurt and how long they'll be out, so a good team can have a low forecast.`}

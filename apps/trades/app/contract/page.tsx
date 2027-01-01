@@ -6,8 +6,9 @@ export const metadata: Metadata = { title: "Is this contract allowed? · Front O
 
 export default function ContractPage() {
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
+        context="Rules tool"
         title="Is this contract allowed?"
         lead={
           <>

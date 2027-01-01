@@ -32,7 +32,7 @@ export default function PayrollPage() {
   const overSecond = rows.filter((r) => r.position.overSecondApron > 0).length;
 
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
         title="Cap sheets"
         lead={`${taxpayers.length} teams are over the tax line and ${overSecond} are over the second apron. If the season ended today, they'd owe ${money(taxpayers.reduce((a, r) => a + r.tax.amount, 0))} in tax between them.`}
@@ -54,12 +54,12 @@ export default function PayrollPage() {
         Lines, left to right: {LINES.map((l) => `${l.label} ${money(l.value)}`).join(" · ")}
       </p>
 
-      <ol className="flex flex-col divide-y border-y">
+      <ol className="panel divide-y">
         {rows.map((r) => (
           <li key={r.code}>
             <Link
               href={`/team/${r.code}`}
-              className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 py-3 hover:bg-slot md:grid-cols-[14rem_6rem_1fr_9rem]"
+              className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-3 py-2.5 hover:bg-slot md:grid-cols-[14rem_6rem_1fr_9rem]"
             >
               <span className="flex flex-col">
                 <span className="font-semibold text-ink">{fullName(r.team)}</span>
