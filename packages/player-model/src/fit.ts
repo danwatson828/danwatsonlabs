@@ -48,6 +48,12 @@ export const spreadAfter = (games: number, projectionSd: number): number =>
  */
 export const CHANGE_CARRIED = 0.7;
 
+/**
+ * The same for a rookie against his draft slot's average (docs/evals/team-fit-v0.md, "Rookies"):
+ * 0.84 to 0.96 fitted on seasons through 2011, 0.91 to 0.93 after.
+ */
+export const ROOKIE_CHANGE_CARRIED = 0.9;
+
 /** Projected Game Scores, this season first, updated by this season's games. */
 export const updatedAhead = (
   projected: readonly number[],

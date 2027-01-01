@@ -21,7 +21,7 @@ import {
 import { profileByName, profileOf, PROFILES_SOURCE, type Profile } from "@/lib/profiles";
 import { ageOf } from "@/lib/rosters";
 import { seasonSoFar } from "@/lib/so-far";
-import { valueAt } from "@/lib/slot-value";
+import { rookieValueAt, valueAt } from "@/lib/slot-value";
 import { TEAM_ROWS } from "@/lib/teams";
 
 /**
@@ -71,7 +71,15 @@ export interface PlayerCard {
    * A player with no NBA seasons to project from: his draft slot and what rookies taken there
    * averaged, the forecast's stand-in for a projection. `from` says how the slot is known.
    */
-  rookie?: { year: number; pick: number; gs: number; value: number; from: "draft" | "contract" };
+  rookie?: {
+    year: number;
+    pick: number;
+    gs: number;
+    value: number;
+    /** `value` updated by his games so far, once he has some. */
+    valueNow?: number;
+    from: "draft" | "contract";
+  };
   /** Years in the league this season, and regular-season minutes so far (roster experience). */
   exp?: number;
   min?: number;
@@ -152,7 +160,16 @@ function card(
     pos: row?.position || meta?.pos || "",
     age: meta?.age ?? row?.age,
     gs: row?.gameScore,
-    rookie,
+    rookie:
+      rookie && soFar
+        ? {
+            ...rookie,
+            valueNow: rookieValueAt(
+              rookie.pick,
+              updatedGs(rookie.gs, soFar.gs, soFar.gp) - rookie.gs,
+            ),
+          }
+        : rookie,
     low: row?.low,
     high: row?.high,
     rank: row?.rank,

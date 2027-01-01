@@ -188,7 +188,7 @@ function LinePanel({ l }: { l: LineView }) {
             </Th>
             <Th
               num
-              tip="What they'd give up: his play this season at today's prices, or what his whole deal is worth beyond his pay if that's more. Rookies count at what their draft slot usually returns."
+              tip="What they'd give up: his play this season at today's prices, or what his whole deal is worth beyond his pay if that's more. Rookies count at what their draft slot usually returns, updated by their games."
             >
               Loses
             </Th>

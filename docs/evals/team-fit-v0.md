@@ -27,7 +27,7 @@ Tested on every player-season from 2002 to 2025 with 20 or more games left, usin
 - Rookies, starting from what players drafted near them averaged, also do best near 8 games (2.315 to 1.916 at 10 games). By 30 games their own numbers alone do as well.
 - **The projection tested is a 3-2-1 average of past seasons, not the app's ridge,** which is more accurate and may deserve a little more weight. Anywhere from 5 to 12 games moves the miss by under 0.03.
 - The spread of the miss on 2015-25 is ±2.26 Game Score after 5 games, ±2.15 after 10 and ±2.05 after 20, and it stays about there. The range on a trade uses these. They come from the simpler projection too, so they may be slightly wide.
-- It's used for wins added, roles, the trade lab and upgrade targets. **The season forecast still starts from preseason projections,** because it learns from team results and would count this season twice. Rookies' contract value also still comes from their draft slot.
+- It's used for wins added, roles, the trade lab and upgrade targets. **The season forecast still starts from preseason projections,** because it learns from team results and would count this season twice.
 
 ### Later seasons
 
@@ -41,6 +41,27 @@ Contract value needs the seasons after this one too. So: how much of a player's 
 | 4             | 0.60                  | 0.78                   | 1,194   | 3.387                 | **3.080**             |
 
 The app carries **70%** into every later season of a contract, then ages him as before. Only players still in the league with 20 or more games that year are in this test, so it says nothing about players who drop out.
+
+### Rookies
+
+A rookie starts at what his draft slot usually returns. His first 30 games say a lot more: about **90%** of his gap to the slot's average (after the 8-game blend) is still there later. Fitted on seasons through 2011, checked on rookies from 2012 on.
+
+| Seasons later | Share carried, fitted | Share carried, checked | Players | Miss, slot only | Miss, with his games |
+| ------------- | --------------------- | ---------------------- | ------- | --------------- | -------------------- |
+| 1             | 0.96                  | 0.92                   | 399     | 2.570           | **2.058**            |
+| 2             | 0.94                  | 0.93                   | 340     | 3.082           | **2.702**            |
+| 3             | 0.84                  | 0.91                   | 285     | 3.458           | **3.083**            |
+
+His contract value is the slot's value with every past pick's Game Score moved by 90% of his gap. Picks who washed out still count as zeros, so the risk stays in.
+
+Checked in dollars (`apps/trades/lib/rookie-value.test.ts`): the curve from the 2003-12 drafts, plus each rookie season, predicting what seasons 2 to 4 returned for 378 picks from 2013-22.
+
+|                                                | Slot only | With his rookie season |
+| ---------------------------------------------- | --------- | ---------------------- |
+| Typical miss                                   | $11.2M    | **$10.2M**             |
+| The quarter who most beat their slot: short by | $12.8M    | **-$0.6M**             |
+
+A single rookie's value is still off by about $10M either way. What it fixes is the lean: good rookies were priced far too low.
 
 ## Does depth count?
 

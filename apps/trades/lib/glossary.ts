@@ -113,7 +113,7 @@ export const GLOSSARY = {
   surplus: {
     term: "Contract value",
     short: "What he's worth minus what he's paid, added up over every season left on his deal.",
-    more: "A minus means he's paid more than his play would cost today. Rookies with no projection yet count at what their draft slot usually returns. It can't see what a box score misses.",
+    more: "A minus means he's paid more than his play would cost today. Rookies with no projection yet count at what their draft slot usually returns, updated by their games. It can't see what a box score misses.",
     group: "Contracts",
   },
   nonGuaranteed: {

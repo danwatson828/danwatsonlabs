@@ -4,7 +4,7 @@ import type { PlayerCard } from "@/lib/league";
 /** A player's standout skills. Filled chips are skills his team ranks low in. */
 export function SkillChips({ card, needs }: { card: PlayerCard; needs: readonly Skill[] }) {
   const strong = strengthsOf(card);
-  if (!card.skills) return <span className="text-muted-foreground">No NBA stats yet</span>;
+  if (!card.skills) return <span className="text-muted-foreground">No past NBA seasons</span>;
   if (!strong.length) return <span className="text-muted-foreground">–</span>;
   return (
     <span className="flex gap-1 sm:flex-wrap">

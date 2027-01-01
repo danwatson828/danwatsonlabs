@@ -1,5 +1,6 @@
 "use client";
 
+import { dealWorth } from "@/lib/deal-worth";
 import { useMemo, useState } from "react";
 import type { PlayerCard } from "@/lib/league";
 import { usePlayerDrawer } from "@/components/player-drawer";
@@ -77,6 +78,8 @@ const value = (p: PlayerCard, c: Col): number | string | undefined => {
   switch (c) {
     case "worth":
       return p.worth?.[0];
+    case "surplus":
+      return dealWorth(p);
     case "window":
       return p.window
         ? ({ later: 0, now: 1, negative: 2 } as Record<string, number>)[p.window.verdict]
@@ -141,12 +144,17 @@ export function PlayerTable({
         return p.salary ? m1(p.salary) : "–";
       case "worth":
         return p.worth ? m1(p.worth[0]!) : "–";
-      case "surplus":
-        return p.surplus === undefined ? (
+      case "surplus": {
+        const v = dealWorth(p);
+        return v === undefined ? (
           "–"
         ) : (
-          <span className={p.surplus < 0 ? "text-low" : "text-accent"}>{signed(p.surplus)}</span>
+          <span className={v < 0 ? "text-low" : "text-accent"}>
+            {signed(v)}
+            {p.rookie ? "*" : ""}
+          </span>
         );
+      }
       case "window":
         return <WindowChip verdict={p.window?.verdict} peak={p.window?.peak} />;
       case "team":

@@ -148,7 +148,7 @@ function Drawer({
         <p className="border-b px-3 py-2.5 text-footer text-muted-foreground">
           No projection yet: no NBA minutes in the last three seasons.
           {p.rookie &&
-            ` He starts as a typical No. ${p.rookie.pick} pick: a ${one(p.rookie.gs)} Game Score.${p.soFar ? ` He's at ${one(p.soFar.gs)} in ${p.soFar.gp} games, which puts his current GS at ${one(p.now)}.` : ""} Players picked there have been worth about ${m1(p.rookie.value)} more than his rookie pay over four seasons.`}
+            ` He starts as a typical No. ${p.rookie.pick} pick: a ${one(p.rookie.gs)} Game Score.${p.soFar ? ` He's at ${one(p.soFar.gs)} in ${p.soFar.gp} games, which puts his current GS at ${one(p.now)}.` : ""} Players picked there have been worth about ${m1(p.rookie.value)} more than his rookie pay over four seasons.${p.rookie.valueNow === undefined ? "" : ` With his games so far, it's ${signed(p.rookie.valueNow)}.`}`}
         </p>
       )}
 

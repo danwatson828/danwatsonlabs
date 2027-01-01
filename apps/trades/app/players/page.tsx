@@ -67,8 +67,8 @@ export default function PlayersPage() {
           </li>
           <li>
             Stats: {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)},
-            through {readable(STATS_SOURCE.asOf)}. Rookies have no projection: they start at what
-            their draft slot usually returns.
+            through {readable(STATS_SOURCE.asOf)}. Rookies have no projection: they (*) start at
+            what their draft slot usually returns, and their games update it.
           </li>
         </ul>
       </details>

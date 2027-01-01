@@ -247,7 +247,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
         bio={bio}
         lastSeason={{ label: lastLabel, facts: lastFacts }}
         nextSeason={{
-          label: `${seasonLabel(TARGET_SEASON)}${TARGET_SEASON === LAST_PROFILE_SEASON ? " proj" : ""}`,
+          label: `${seasonLabel(TARGET_SEASON)}${TARGET_SEASON === LAST_PROFILE_SEASON ? " now" : ""}`,
           facts: nextFacts,
         }}
         latest={latest}

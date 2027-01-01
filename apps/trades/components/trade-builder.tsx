@@ -719,7 +719,7 @@ export function TradeBuilder({
                     </dd>
                     <dt className="label col-span-3 pt-2">Over the years</dt>
                     <dt className="text-muted-foreground">
-                      <Tip tip="Worth minus pay over the seasons each player is under contract. Rookies with no projection count at what their draft slot usually returns.">
+                      <Tip tip="Worth minus pay over the seasons each player is under contract. Rookies with no projection count at what their draft slot usually returns, updated by their games.">
                         Contract value
                       </Tip>
                     </dt>
@@ -1262,7 +1262,7 @@ function Pieces({
                   active={ps.col === "surplus"}
                   desc={ps.desc}
                   onClick={() => flipP("surplus")}
-                  tip="Contract value: worth minus pay over the rest of the deal. * marks a rookie, at what his draft slot usually returns."
+                  tip="Contract value: worth minus pay over the rest of the deal. * marks a rookie: what his draft slot usually returns, updated by his games."
                 />
                 <SortTh
                   label="Thru"
@@ -1326,8 +1326,8 @@ function Pieces({
           </table>
           {players.some((c) => !c.gs && c.rookie) && (
             <p className="px-3 py-1.5 text-footer text-muted-foreground">
-              * Rookie: value is what his draft slot usually returns. GS starts there and updates
-              with his games.
+              * Rookie: GS and value start at what his draft slot usually returns and update with
+              his games.
             </p>
           )}
         </div>

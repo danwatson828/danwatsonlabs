@@ -1,7 +1,7 @@
 import { capPosition, LEAGUE_2026_27 as L } from "@dwl/cba-rules";
 import { describe, expect, it } from "vitest";
 import { dealWorth } from "./deal-worth";
-import { valueAt } from "./draft";
+import { rookieValueAt, valueAt } from "./slot-value";
 import { GLOSSARY } from "./glossary";
 import { booksOf, LEAGUE_PLAYERS, TEAMS } from "./league";
 import { historyOf } from "./players";
@@ -51,11 +51,17 @@ describe("one salary per player everywhere", () => {
 
 describe("rookies with no projection yet", () => {
   const rookies = TEAMS.flatMap((t) => booksOf(t.code)).filter((p) => p.rookie && !p.dead);
-  it("count at what their draft slot returns, in a deal and in the team's total", () => {
+  it("count at their draft slot until they play, then with their games, in a deal and the team total", () => {
     expect(rookies.length).toBeGreaterThan(20);
     for (const p of rookies) {
       expect(p.surplus, p.name).toBeUndefined();
-      expect(dealWorth(p), p.name).toBe(valueAt(p.rookie!.pick));
+      expect(p.rookie!.value, p.name).toBe(valueAt(p.rookie!.pick));
+      // docs/evals/team-fit-v0.md, "Rookies"
+      const change = p.soFar ? p.now! - p.rookie!.gs : 0;
+      expect(dealWorth(p), p.name).toBeCloseTo(
+        p.soFar ? rookieValueAt(p.rookie!.pick, change) : valueAt(p.rookie!.pick),
+        0,
+      );
     }
     for (const t of TEAMS) {
       const live = booksOf(t.code).filter((c) => !c.dead);

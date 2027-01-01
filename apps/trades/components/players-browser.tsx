@@ -101,10 +101,10 @@ export function PlayersBrowser({ players, teams }: { players: PlayerCard[]; team
         players={rows}
         limit={60}
         cols={[
+          "now",
           "team",
           "pos",
           "age",
-          "now",
           "gs",
           "last",
           "pts",
