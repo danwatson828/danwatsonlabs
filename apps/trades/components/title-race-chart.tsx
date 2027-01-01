@@ -318,29 +318,32 @@ export function TitleRaceChart({
           </li>
         )}
       </ul>
-      <table className="sr-only">
-        <caption>Title odds by date</caption>
-        <thead>
-          <tr>
-            <th scope="col">Team</th>
-            {dates.map((d) => (
-              <th key={d} scope="col">
-                {short(d)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {drawn.map((l) => (
-            <tr key={l.code}>
-              <th scope="row">{l.name}</th>
-              {l.title.map((v, i) => (
-                <td key={dates[i]}>{pct(v)}</td>
+      {/* A table is never narrower than its columns, so sr-only has to go around it. */}
+      <div className="sr-only">
+        <table>
+          <caption>Title odds by date</caption>
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              {dates.map((d) => (
+                <th key={d} scope="col">
+                  {short(d)}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {drawn.map((l) => (
+              <tr key={l.code}>
+                <th scope="row">{l.name}</th>
+                {l.title.map((v, i) => (
+                  <td key={dates[i]}>{pct(v)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
