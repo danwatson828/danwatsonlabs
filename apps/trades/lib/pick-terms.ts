@@ -63,7 +63,7 @@ export function describeTerms(p: DraftPick): string {
       return `The ${roundName(r)}s of ${teams} are ranked: ${who}.`;
     }
     case "complex":
-      return `Terms too tangled to model exactly; valued as if ${t.holder} makes it.`;
+      return `Terms too complex to model exactly; valued as if ${t.holder} makes it.`;
   }
 }
 
@@ -182,7 +182,7 @@ export function assetsFor(
       if (h.p === 0) continue;
       const note =
         t.type === "complex"
-          ? " (tangled terms)"
+          ? " (complex terms)"
           : t.type === "split" || t.type === "conditional"
             ? " (protected)"
             : t.type === "frozen"

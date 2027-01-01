@@ -5,7 +5,7 @@ import { TeamLogo } from "@/components/team-mark";
 import { Th, Tip } from "@/components/tip";
 
 /**
- * "Does this make us better?" for a deal: each team's strength change from its top-8 projections
+ * Change in wins for a deal: each team's strength change from its top-8 projections
  * and the rest of the season played with and without it on the same draws. Renders numbers the
  * builder computed with player-model; computes nothing itself.
  */
@@ -25,9 +25,9 @@ const pts = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`;
 const EVEN = 0.5;
 
 const VERDICT = {
-  better: { label: "Better", tone: "border-accent/40 bg-accent-soft text-accent" },
+  better: { label: "More wins", tone: "border-accent/40 bg-accent-soft text-accent" },
   even: { label: "About even", tone: "border-border bg-slot text-ink" },
-  worse: { label: "Worse", tone: "border-low/40 bg-low-soft text-low" },
+  worse: { label: "Fewer wins", tone: "border-low/40 bg-low-soft text-low" },
 };
 
 export function TradeImpact({
@@ -46,9 +46,9 @@ export function TradeImpact({
   const late = me.atDeadline.mean - me.before.mean;
 
   return (
-    <section className="panel" aria-label="Does it make you better?">
+    <section className="panel" aria-label="Change in wins">
       <h2 className="panel-head">
-        <span>Does it make you better?</span>
+        <span>Change in wins</span>
         <span className="normal-case tracking-normal text-muted-foreground">
           this season, from today
         </span>
@@ -156,8 +156,8 @@ export function TradeImpact({
         We play the rest of the season {runs.toLocaleString()} times with the deal and{" "}
         {runs.toLocaleString()} without it, with the same luck in both, so the gap is the deal. Each
         extra point of Game Score in the best eight is worth {perGs.toFixed(2)} points a game.
-        Injured players miss games for whichever team they&apos;re on. It can&apos;t see fit or
-        position.{" "}
+        Injured players miss games for whichever team they&apos;re on. Roster fit isn&apos;t counted
+        here; it&apos;s in the tables below.{" "}
         <Link href="/lab#forecast" className="underline">
           Method
         </Link>

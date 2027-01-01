@@ -38,7 +38,7 @@ export default function BakeoffPage() {
         <h1 className="text-title font-semibold text-balance text-ink">
           {OPEN.length
             ? `A standard model beats ours in ${OPEN.length} of ${BAKEOFF.length} races.`
-            : `We raced our models against the standard ones. None of them clearly beat ours.`}
+            : `We raced our models against the standard ones. None beat ours by enough to switch.`}
         </h1>
         <p className="max-w-[70ch] text-lead text-body">
           There are {BAKEOFF.length} races, one for each thing we forecast. The challengers are
@@ -47,9 +47,9 @@ export default function BakeoffPage() {
           could be luck.
         </p>
         <p className="max-w-[70ch] text-footer text-muted-foreground">
-          It didn&apos;t start out this way. In the first run, three of ours lost: the player
-          projection, the value of a draft slot and the forecast for later seasons. We swapped in
-          the winners and ran it again. The old versions are still in the tables below.
+          Three of ours lost along the way: the player projection, the value of a draft slot and the
+          forecast for later seasons. We swapped in the winners and ran it again. The old versions
+          are still in the tables below.
           {OPEN.length > 0 &&
             ` Still open: ${OPEN.map((t) => `“${shortTitle(t)}”`).join(" and ")}. A challenger now wins there on the longer history, and replacing the app's model is the next change.`}
         </p>

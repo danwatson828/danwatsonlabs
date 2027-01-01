@@ -4,6 +4,7 @@ import type { DraftInputs } from "@/components/deal-sim";
 import type { SeasonInputs } from "@/components/trade-builder";
 import { CARRYOVER, EXPERIENCE_NOW } from "@/lib/experience";
 import { YEARS } from "@/lib/draft";
+import { WIN_FIT } from "@/lib/model-lab";
 import {
   ABSENCE_COST,
   FIXTURES,
@@ -32,6 +33,7 @@ export const SEASON_INPUTS: SeasonInputs = {
   model: MODEL,
   perGs: PER_GS,
   playerSd: PLAYER_SD,
+  winsPerPoint: WIN_FIT.b,
   seed: FORECAST_SEED,
   afterDeadline: addDays(LEAGUE_2026_27.tradeDeadline, 1),
 };

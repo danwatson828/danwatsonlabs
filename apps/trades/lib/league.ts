@@ -2,6 +2,7 @@ import "server-only";
 import { capPosition, rookieScalePick, type CapPosition } from "@dwl/cba-rules";
 import type { ScenarioPlayer } from "@dwl/cba-rules/scenario";
 import { nameKey, sameName } from "@dwl/player-model";
+import type { Skills } from "@dwl/player-model/fit";
 import { tradeWindow } from "@dwl/player-model/window";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
@@ -14,6 +15,7 @@ import {
   PLAYER_ROWS,
   playerIdByName,
   rookieGameScore,
+  skillsOf,
   TARGET_SEASON,
 } from "@/lib/players";
 import { profileOf, PROFILES_SOURCE } from "@/lib/profiles";
@@ -72,6 +74,10 @@ export interface PlayerCard {
   /** Years in the league this season, and regular-season minutes so far (roster experience). */
   exp?: number;
   min?: number;
+  /** Projected skills, in standard deviations from the average rotation player. */
+  skills?: Skills;
+  /** This season so far, when every game has been with this team. */
+  season?: { gp: number; mpg: number; usg?: number; onOff?: number };
   dead: boolean;
 }
 
@@ -158,7 +164,30 @@ function card(
     freeAgency,
     exp: seen?.years,
     min: seen?.minutes,
+    skills: id === undefined || dead ? undefined : skillsOf(id),
+    season: id === undefined || dead ? undefined : thisSeason(id, team),
     dead,
+  };
+}
+
+/** On/off needs this many minutes both with him and without him to be worth showing. */
+const ON_OFF_MINUTES = 400;
+
+/** His numbers with this team this season. Left out if he changed teams: the line mixes both. */
+function thisSeason(id: number, team: string): PlayerCard["season"] {
+  const l = profileOf(id)?.lines.find(
+    (x) => x.type === "regular" && x.season === TARGET_SEASON && x.team === team && x.teams === 1,
+  );
+  if (!l || !l.gp) return undefined;
+  const o = l.onOff;
+  return {
+    gp: l.gp,
+    mpg: l.min / l.gp,
+    usg: l.adv.usg,
+    onOff:
+      o && o.onMin >= ON_OFF_MINUTES && o.offMin >= ON_OFF_MINUTES
+        ? (48 * o.onPm) / o.onMin - (48 * o.offPm) / o.offMin
+        : undefined,
   };
 }
 

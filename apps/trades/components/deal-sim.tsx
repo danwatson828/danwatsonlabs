@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { simulateDrafts, type Carryover, type SeasonRun } from "@dwl/player-model/draft";
 import {
   simulateRest,
@@ -137,6 +137,7 @@ export function DealSim({
   picks,
   dealPicks,
   active,
+  children,
 }: {
   me: string;
   partner: string;
@@ -152,6 +153,8 @@ export function DealSim({
   dealPicks: DealPick[];
   /** Only run while it's on screen. */
   active: boolean;
+  /** Shown between the win change and the picks. */
+  children?: ReactNode;
 }) {
   const [runs, setRuns] = useState(2000);
   const [draw, setDraw] = useState(0);
@@ -233,6 +236,7 @@ export function DealSim({
         <div className={busy ? "opacity-50 transition-opacity" : "transition-opacity"}>
           <div className="flex flex-col gap-3">
             <TradeImpact sides={o.sides} runs={o.runs} perGs={season.perGs} />
+            {children}
             {picks && (
               <PicksAfter
                 me={me}

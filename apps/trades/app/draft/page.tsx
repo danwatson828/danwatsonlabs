@@ -54,7 +54,7 @@ export default function DraftPage() {
   const lead =
     `The ${nameOf(top.pick.original)} should pick earliest in ${DRAFT_YEAR}, though the lottery gives them only a ${pct(top.outlook.slots[0]!)} shot at No. 1. ` +
     `${owedNow.length} of this year's 30 first-round picks will probably end up with a different team. ` +
-    `The ${nameOf(mostCap.code)} have the most valuable pile of picks through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
+    `The ${nameOf(mostCap.code)} have the most valuable picks through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
     `Over a four-year rookie deal, a No. 1 pick has been worth about ${m1(values[0]!)} more than he's paid. At No. 14 it's ${m1(values[13]!)}, and at No. 30, ${m1(values[29]!)}.`;
 
   return (
@@ -64,7 +64,7 @@ export default function DraftPage() {
           Draft · {DRAFT_YEAR} and every pick through {YEARS.at(-1)}
         </p>
         <h1 className="text-title font-semibold tracking-tight text-ink">
-          Who picks where, and what it&apos;s worth
+          Draft order and pick values
         </h1>
         <p className="max-w-3xl text-lead text-body">{lead}</p>
         <div className="grid grid-cols-2 gap-3 border-t pt-3 sm:grid-cols-4">
@@ -83,7 +83,7 @@ export default function DraftPage() {
             value={swaps}
             sub="rights to the better pick"
           />
-          <Stat label="Tangled" value={tangled} sub="valued with a best guess" />
+          <Stat label="Complex terms" value={tangled} sub="valued approximately" />
         </div>
       </section>
 

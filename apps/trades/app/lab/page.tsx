@@ -90,7 +90,7 @@ export default function LabPage() {
         <div className="flex flex-col gap-1.5">
           <p className="label">Model lab</p>
           <h1 id="trust" className="text-title font-semibold text-balance text-ink">
-            Can you trust these numbers? As a guide, yes. As a promise, no.
+            Forecast accuracy on past seasons
           </h1>
           <p className="max-w-[70ch] text-lead text-body">
             We ran every forecast on past seasons it had never seen, then checked it against what
@@ -100,32 +100,33 @@ export default function LabPage() {
         <ul className="grid gap-4 border-t pt-4 md:grid-cols-3">
           <Trust
             figure={`±${one(near.model)} wins`}
-            title="How many games will they win?"
+            title="Team wins"
             text={`${near.at} games into a season, about where we are now, the forecast missed the final win total by ${one(near.model)} on average. ${near.pace === undefined ? "" : `Just going by their record so far missed by ${one(near.pace)}.`}`}
           />
           <Trust
             figure={`${Math.round(near.coverage * 100)}% of the time`}
-            title="Is the range honest?"
+            title="Forecast ranges"
             text={`We say 8 in 10 seasons should land in the range. At this point in past seasons, ${Math.round(near.coverage * 100)}% did, so it's ${near.coverage >= 0.8 ? "a little wider than it needs to be" : "a little too narrow"}.`}
           />
           <Trust
             figure={`${Math.round((1 - t.playerMiss! / t.playerRepeatMiss!) * 100)}% closer`}
-            title="How good will a player be?"
+            title="Player projections"
             text={`Over ${t.playerSeasons} past seasons, projections missed by ${t.playerMiss!.toFixed(2)} Game Score a game. Assuming everyone repeats last year missed by ${t.playerRepeatMiss!.toFixed(2)}.`}
           />
         </ul>
         <div className="border-t pt-4">
-          <h2 className="text-link font-semibold text-ink">What it can&apos;t see</h2>
+          <h2 className="text-link font-semibold text-ink">What isn&apos;t included</h2>
           <p className="max-w-[70ch] text-link text-body">
-            Most defense, how players fit together, coaching, and trades that haven&apos;t happened
-            yet. It knows who&apos;s on the injury report today, not who gets hurt tomorrow. And one
-            season is only 82 games, so luck alone moves a team by several wins.
+            Most defense, coaching, and trades that haven&apos;t happened yet. Roster fit is shown
+            on team pages but not counted in wins. It knows who&apos;s on the injury report today,
+            not who gets hurt tomorrow. And one season is only 82 games, so luck alone moves a team
+            by several wins.
           </p>
         </div>
       </section>
 
       <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2">
-        <h2 className="text-heading font-semibold text-ink">The details, if you want them</h2>
+        <h2 className="text-heading font-semibold text-ink">Full results</h2>
         <p className="text-footer text-muted-foreground">
           {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)}.{" "}
           <Link href="/lab/bakeoff" className="underline">
@@ -156,7 +157,7 @@ export default function LabPage() {
                     tone="good"
                   />
                   <Stat
-                    label="Does the 80% range hold?"
+                    label="80% range, how often it held"
                     value={`${Math.round(CALIBRATION.mean * 100)}%`}
                     sub={`Share of players who landed inside it, over ${ROLLING.length} seasons. Should be 80%. In ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
                     tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
@@ -631,12 +632,12 @@ function InSeason() {
       <h2 className="text-lead font-semibold text-ink">In season: the forecast on every page</h2>
       <p className="max-w-3xl text-link text-body">
         Games already played count as they happened. For each team, we mix how good the roster looks
-        with how it has actually played, and lean more on results as the season goes. Then we play
-        the {SEASON.upcoming} games left 10,000 times, plus the play-in and four best-of-seven
-        rounds. To see if it works, we ran the same thing on {REPLAY_SEASONS.length} finished
-        seasons ({seasonLabel(REPLAY_SEASONS[0]!)} to {seasonLabel(REPLAY_SEASONS.at(-1)!)}, minus
-        the three short ones), using only what was known at the time, and compared it with how each
-        season ended.
+        with how it has played, and lean more on results as the season goes. Then we play the{" "}
+        {SEASON.upcoming} games left 10,000 times, plus the play-in and four best-of-seven rounds.
+        To see if it works, we ran the same thing on {REPLAY_SEASONS.length} finished seasons (
+        {seasonLabel(REPLAY_SEASONS[0]!)} to {seasonLabel(REPLAY_SEASONS.at(-1)!)}, minus the three
+        short ones), using only what was known at the time, and compared it with how each season
+        ended.
       </p>
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
@@ -727,7 +728,7 @@ function ModelGaps() {
       <p className="max-w-3xl text-link text-body">
         A point of top-8 Game Score sitting out costs {ABSENCE_COST.perGs.toFixed(2)} ±{" "}
         {ABSENCE_COST.se.toFixed(2)} points a game, fitted on {ABSENCE_COST.n.toLocaleString()}{" "}
-        games of who actually sat. Each replayed season used only the cost fitted before it.
+        games of who sat. Each replayed season used only the cost fitted before it.
       </p>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title={`Who's out now: ${out.length} players`} bodyClass="overflow-x-auto">
@@ -776,7 +777,7 @@ function ModelGaps() {
                 </Th>
                 <Th
                   num
-                  tip="Who actually sat each game taken off his team, at the fitted cost: what a game-day injury report gives."
+                  tip="Who sat each game taken off his team, at the fitted cost: what a game-day injury report gives."
                 >
                   Who sat
                 </Th>
@@ -879,7 +880,7 @@ function PlayoffTrack() {
         {pctOf(title0.skill)} on opening night
       </h3>
       <p className="max-w-3xl text-link text-body">
-        The same replays play the postseason too, and are scored on how far each team really got (
+        The same replays play the postseason too, and are scored on how far each team got (
         {CHAMPIONS.length} seasons, playoffs from {PLAYOFFS_SOURCE.name}). The score is the Brier
         score: the average squared gap between the odds and what happened. Below, it&apos;s shown as
         how much smaller that gap is than giving every team the same odds. At midseason, {topThree}{" "}
@@ -996,7 +997,7 @@ function Calibration() {
         A good forecast is right about how often it&apos;s right: about 30% of its 30% calls should
         come true. Each dot is a band of odds from the replays ({mid.teamSeasons} team-seasons, each
         scored on all five rounds). At midseason, {mid.inside} of {mid.bins.length} bands land
-        inside the range chance allows for that many calls; an honest forecast misses about 1 in 10.{" "}
+        inside the range chance allows for that many calls; a well-sized range misses about 1 in 10.{" "}
         {lean < -0.03
           ? `The odds run a little hot on favorites: from 60% up, teams got there ${Math.round(-100 * lean)} points less often than the odds said.`
           : lean > 0.03

@@ -118,7 +118,7 @@ function build(code: string) {
   }`;
   const why =
     gp > 0
-      ? `Adjusted for who they've faced, they've played ${vsAverage(now.rating)}. On paper, the roster looked ${vsAverage(now.prior.mean)}. After ${gp} games, the forecast is ${pct(now.weight)} results and ${pct(1 - now.weight)} roster.`
+      ? `Adjusted for who they've faced, they've played ${vsAverage(now.rating)}. The roster projected ${vsAverage(now.prior.mean)}. After ${gp} games, the forecast is ${pct(now.weight)} results and ${pct(1 - now.weight)} roster.`
       : `No games yet, so this is all roster: ${vsAverage(now.prior.mean)}.`;
 
   const items: Item[] = [];
@@ -128,7 +128,7 @@ function build(code: string) {
   if (f.playoff >= 0.85)
     items.push({
       tone: "note",
-      title: `Playoff team: ${pct(f.playoff)} to finish top 6`,
+      title: `Top-6 odds: ${pct(f.playoff)}`,
       detail: `${pct(top2)} to get a top-2 seed. ${worth}`,
       href: `/team/${code}/trade`,
       cta: "Test an upgrade",
@@ -136,16 +136,16 @@ function build(code: string) {
   else if (postseason >= 0.15)
     items.push({
       tone: "act",
-      title: `Look for an upgrade: ${pct(f.playoff)} to finish top 6`,
-      detail: `${worth} Teams in this spot get the most out of a trade.`,
+      title: `Top-6 odds: ${pct(f.playoff)}. Play‑in or better: ${pct(postseason)}`,
+      detail: `${worth}`,
       href: `/team/${code}/trade`,
       cta: "Test a trade",
     });
   else
     items.push({
       tone: "watch",
-      title: `Long shot: ${pct(postseason)} to reach the play-in`,
-      detail: `${worth} The bigger chance is this summer, when ${m1(v.expiring.reduce((s, c) => s + c.salary, 0))} comes off the books.`,
+      title: `Play-in odds: ${pct(postseason)}`,
+      detail: `${worth} ${m1(v.expiring.reduce((s, c) => s + c.salary, 0))} comes off the books this summer.`,
       href: `/team/${code}/cap`,
       cta: "Plan the summer",
     });
@@ -155,8 +155,8 @@ function build(code: string) {
   if (gp >= 10 && Math.abs(gap) >= 3)
     items.push({
       tone: gap > 0 ? "note" : "watch",
-      title: gap > 0 ? "Better than they looked on paper" : "Worse than they looked on paper",
-      detail: `They've played ${vsAverage(now.rating)}; the roster looked ${vsAverage(now.prior.mean)}. ${gp} games can still fool you, so we expect something in between from here: ${vsAverage(now.strength.mean)}.`,
+      title: `${Math.abs(gap).toFixed(1)} points a game ${gap > 0 ? "above" : "below"} their preseason rating`,
+      detail: `They've played ${vsAverage(now.rating)}; the roster projected ${vsAverage(now.prior.mean)}. The forecast from here is in between: ${vsAverage(now.strength.mean)}.`,
       href: `/team/${code}/roster`,
       cta: "See the rotation",
     });
@@ -222,8 +222,8 @@ function build(code: string) {
   if (worst && worst.surplus! < -5e6)
     items.push({
       tone: "watch",
-      title: `Toughest contract: ${worst.name}`,
-      detail: `Paid ${m1(-worst.surplus!)} more than his projected play is worth${worst.thru ? ` through ${worst.thru < LAST ? worst.thru : LAST}` : ""}.${worst.window?.verdict === "now" ? " It's easiest to trade now." : ""}`,
+      title: `Lowest contract value: ${worst.name}`,
+      detail: `Paid ${m1(-worst.surplus!)} more than his projected play is worth${worst.thru ? ` through ${worst.thru < LAST ? worst.thru : LAST}` : ""}.${worst.window?.verdict === "now" ? " His trade value peaks this season." : ""}`,
       href: worst.id ? `/player/${worst.id}` : undefined,
       cta: "Player",
     });
@@ -231,13 +231,13 @@ function build(code: string) {
   if (sellers.length && f.playoff < 0.5)
     items.push({
       tone: "note",
-      title: `Worth the most in a trade right now: ${sellers
+      title: `Trade value peaks this season: ${sellers
         .slice(0, 3)
         .map((c) => c.name)
         .join(", ")}`,
-      detail: "If they're selling, these contracts only get harder to move from here.",
+      detail: "These contracts lose trade value each season from here.",
       href: `/team/${code}/trade`,
-      cta: "Shop them",
+      cta: "Build a trade",
     });
 
   // 6. Schedule.

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { RookieScaleTool } from "@/components/rookie-scale";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "What a pick costs · Front Office" };
+export const metadata: Metadata = { title: "First-round pick salaries · Front Office" };
 
 export default function RookiesPage() {
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
         context="Rules tool"
-        title="What does a first-round pick cost?"
+        title="Rookie scale: first-round pick salaries"
         lead={
           <>
             Every first-round pick is paid off a fixed scale. Pick a slot to see his four seasons,

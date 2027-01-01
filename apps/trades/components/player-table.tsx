@@ -59,7 +59,7 @@ const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   window: {
     label: "Trade window",
     title:
-      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or no bargain (paid at least what his play is worth all the way through).",
+      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or paid over value (paid at least what his play is worth all the way through).",
   },
 };
 

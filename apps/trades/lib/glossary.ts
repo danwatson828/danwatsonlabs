@@ -57,21 +57,20 @@ export const GLOSSARY = {
   },
   srs: {
     term: "Results (SRS)",
-    short:
-      "How the team has really played: its average margin, adjusted for who it faced and where.",
+    short: "How the team has played: its average margin, adjusted for who it faced and where.",
     more: "Also called the Simple Rating System. Winning by 5 against good teams on the road counts for more than winning by 5 at home against bad ones.",
     group: "Forecast",
   },
   roster: {
     term: "Roster projection",
-    short: "How good the roster looks on paper, before a single game.",
+    short: "The roster’s rating from player projections, before a single game.",
     more: "Add up the projected Game Scores of the best eight players, mix in last season's rating, and weigh them by what worked in past seasons.",
     group: "Forecast",
   },
   weight: {
     term: "Weight on results",
-    short: "How much the forecast trusts this season's results over the roster on paper.",
-    more: "One game is mostly noise, so trust builds slowly: about half after 18 games, two-thirds after 37 and four-fifths by the end.",
+    short: "How much of the forecast comes from this season's results rather than the roster.",
+    more: "One game is mostly noise, so the share builds slowly: about half after 18 games, two-thirds after 37 and four-fifths by the end.",
     group: "Forecast",
   },
   miss: {
@@ -206,7 +205,20 @@ export const GLOSSARY = {
   stronger: {
     term: "Chance stronger",
     short:
-      "The chance the deal really makes the team better, given how far off player projections can be.",
+      "The chance the deal makes the team better, given how far off player projections can be.",
+    group: "Trades",
+  },
+  winsAdded: {
+    term: "Wins added",
+    short:
+      "Wins over 82 games a team would lose without the player, with everyone else moving up a spot.",
+    more: "It depends on the roster: a deep team has better players to replace him, so the same player adds less there. Only a team's eight best projections count, everyone healthy.",
+    group: "Trades",
+  },
+  teamNeed: {
+    term: "Team need",
+    short: "A skill the team ranks 21st or lower in, from its top eight players' projected stats.",
+    more: "Shown for context and not counted in wins. On past seasons, roster balance cut the forecast's miss by about 2%.",
     group: "Trades",
   },
   pickValue: {
@@ -225,13 +237,13 @@ export const GLOSSARY = {
   expectedSlot: {
     term: "Likely slot",
     short: "Where the pick lands on average when we play out 2,000 drafts.",
-    more: "This season comes from the forecast and the lottery. In later seasons, records drift back toward the middle the way they really have since 2013.",
+    more: "This season comes from the forecast and the lottery. In later seasons, records drift back toward the middle the way they have since 2013.",
     group: "Draft",
   },
   lottery: {
     term: "Lottery",
     short: "The 14 teams that miss the playoffs draw for the top four picks.",
-    more: "The three worst records each get a 14% shot at No. 1. The very worst team can't fall past No. 5.",
+    more: "The three worst records each get a 14% shot at No. 1. The worst team can't fall past No. 5.",
     group: "Draft",
   },
   protected: {
@@ -242,8 +254,7 @@ export const GLOSSARY = {
   },
   conveys: {
     term: "Conveys",
-    short:
-      "The pick really goes to the team it's owed to, because it landed outside the protected spots.",
+    short: "The pick goes to the team it's owed to, because it landed outside the protected spots.",
     group: "Draft",
   },
   swap: {

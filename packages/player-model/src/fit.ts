@@ -1,0 +1,74 @@
+import { rotationLoss, type RotationPlayer } from "./season";
+
+/**
+ * A player inside one team: what he adds to that roster, where he ranks on it, and how the
+ * roster's skills compare with the league (docs/evals/team-fit-v0.md). Wins come only from the
+ * top-8 strength model the forecast uses. Skills are shown beside them and never added in: on
+ * past seasons roster balance improved the forecast by about 2%.
+ */
+
+export const SKILLS = ["fg3m", "eff", "ast", "tov", "oreb", "dreb", "blk", "stl"] as const;
+export type Skill = (typeof SKILLS)[number];
+/** Standard deviations from the average rotation player. Higher is always better. */
+export type Skills = Record<Skill, number>;
+
+export interface FitPlayer extends RotationPlayer {
+  /** Projected minutes a game. */
+  mpg?: number;
+  group?: string;
+  skills?: Skills;
+}
+
+const byGs = (a: RotationPlayer, b: RotationPlayer) => b.gs - a.gs;
+
+/** Wins per 82 games the team loses without him, with everyone else moving up a spot. */
+export function winsWithTeam(
+  roster: readonly RotationPlayer[],
+  key: string,
+  opts: { perGs: number; winsPerPoint: number; size?: number },
+): number {
+  return rotationLoss(roster, new Set([key]), opts.size) * opts.perGs * opts.winsPerPoint;
+}
+
+export interface Role {
+  /** Rank on the team by projection, 1 = best. */
+  rank: number;
+  inRotation: boolean;
+  /** Rank among the team's players at his position. */
+  groupRank?: number;
+  groupSize?: number;
+}
+
+/** Where a player stands on a roster, overall and at his position. */
+export function roleOn(roster: readonly FitPlayer[], key: string, size = 8): Role | undefined {
+  const sorted = [...roster].sort(byGs);
+  const i = sorted.findIndex((p) => p.key === key);
+  if (i < 0) return undefined;
+  const group = sorted[i]!.group;
+  const same = group ? sorted.filter((p) => p.group === group) : [];
+  return {
+    rank: i + 1,
+    inRotation: i < size,
+    ...(group && {
+      groupRank: same.findIndex((p) => p.key === key) + 1,
+      groupSize: same.length,
+    }),
+  };
+}
+
+/** A roster's skills: its top `size` players' averages, weighted by projected minutes. */
+export function teamSkills(roster: readonly FitPlayer[], size = 8): Skills | undefined {
+  const top = roster
+    .filter((p): p is FitPlayer & { skills: Skills; mpg: number } => !!p.skills && !!p.mpg)
+    .sort(byGs)
+    .slice(0, size);
+  const minutes = top.reduce((a, p) => a + p.mpg, 0);
+  if (!minutes) return undefined;
+  return Object.fromEntries(
+    SKILLS.map((k) => [k, top.reduce((a, p) => a + p.skills[k] * p.mpg, 0) / minutes]),
+  ) as Skills;
+}
+
+/** 1 = best. `others` leaves the team itself out. */
+export const rankAmong = (value: number, others: readonly number[]) =>
+  others.filter((o) => o > value).length + 1;

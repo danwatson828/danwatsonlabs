@@ -30,14 +30,14 @@ export default function TeamsPage() {
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
-        title="Who's actually good right now?"
-        lead={`Every team ranked by how good we think it is with everyone healthy: how it has played, adjusted for who it has faced, mixed with how good its roster looks on paper. Forecast wins also count who's hurt and how long they'll be out, so a good team can have a low forecast.`}
+        title="Team ratings"
+        lead={`Every team by rating, in points a game better or worse than average with everyone healthy. It mixes results so far, adjusted for opponents, with the roster's projections. Forecast wins also count who's hurt and how long they'll be out, so a highly rated team can have a lower forecast.`}
       />
       {up.length + down.length > 0 && (
         <dl className="grid gap-3 sm:grid-cols-2">
           {[
-            { title: `Much better than ${label}`, list: up },
-            { title: `Much worse than ${label}`, list: down },
+            { title: `Up the most since ${label}`, list: up },
+            { title: `Down the most since ${label}`, list: down },
           ].map((g) => (
             <div key={g.title} className="panel p-3">
               <dt className="label">{g.title}</dt>
@@ -50,7 +50,7 @@ export default function TeamsPage() {
         <table className="dt">
           <thead>
             <tr>
-              <Th num tip="Rank by how good we think the team is today.">
+              <Th num tip="Rank by rating today.">
                 #
               </Th>
               <Th tip="Click a team for its briefing.">Team</Th>
@@ -58,10 +58,10 @@ export default function TeamsPage() {
                 W–L
               </Th>
               <Th tip="Points a game better or worse than an average team. It mixes results so far with the roster, and leans on results more as the season goes.">
-                How good
+                Rating
               </Th>
               <Th num tip="The middle of 10,000 simulated seasons, with today's injuries counted.">
-                <span className="max-sm:hidden">Forecast </span>wins
+                <span className="max-sm:hidden">Forecast&nbsp;</span>wins
               </Th>
               <Th
                 num
@@ -126,7 +126,7 @@ export default function TeamsPage() {
         Results through {SEASON.asOf}. Past seasons: {TEAM_SOURCE.name}, possessions{" "}
         {TEAM_SOURCE.possessions}.{" "}
         <Link href="/lab" className="underline">
-          How much to trust this
+          Forecast accuracy
         </Link>
       </p>
     </div>

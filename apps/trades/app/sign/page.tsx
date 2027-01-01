@@ -6,7 +6,7 @@ import { SigningCheck } from "@/components/signing-check";
 import { CONTRACT_YEARS_SOURCE } from "@/lib/player-value";
 import { tradeTeams } from "@/lib/trade-teams";
 
-export const metadata: Metadata = { title: "Can we sign him? · Front Office" };
+export const metadata: Metadata = { title: "Sign a free agent · Front Office" };
 
 export default async function SignPage({ searchParams }: PageProps<"/sign">) {
   const { team } = await searchParams;
@@ -14,7 +14,7 @@ export default async function SignPage({ searchParams }: PageProps<"/sign">) {
     <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
         context="Rules tool"
-        title="Can we sign him?"
+        title="Sign a free agent"
         lead="Pick a team and make an offer. Teams over the cap can only sign players through a few exceptions; we'll show which one fits, if any, and what it locks the team into."
         note={
           <>
@@ -27,7 +27,7 @@ export default async function SignPage({ searchParams }: PageProps<"/sign">) {
             also shrink a little every day, and we show the full amount. Keeping your own player
             works differently:{" "}
             <Link href="/resign" className="underline">
-              Can we keep him?
+              Re-sign a player
             </Link>
           </>
         }

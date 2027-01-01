@@ -41,7 +41,9 @@ import {
   type DealTerms,
   type PicksData,
 } from "@/lib/deal-picks";
+import { DealFit } from "@/components/deal-fit";
 import { dealWorth } from "@/lib/deal-worth";
+import { fitRoster } from "@/lib/fit-player";
 import type { PlayerCard } from "@/lib/league";
 import type { PickAsset } from "@/lib/pick-terms";
 
@@ -80,6 +82,8 @@ export interface SeasonInputs {
   model: SeasonModel;
   perGs: number;
   playerSd: number;
+  /** Wins per 82 games for each point of scoring margin. */
+  winsPerPoint: number;
   seed: number;
   /** First day after the trade deadline: a deal made at the deadline helps from here. */
   afterDeadline: string;
@@ -119,6 +123,7 @@ export function TradeBuilder({
   const [picks, setPicks] = useState<PicksData | null>(null);
   const [side, setSide] = useState<"mine" | "theirs">("mine");
   const [view, setView] = useState("pieces");
+  const [sortIdeas, setSortIdeas] = useState<"wins" | "value">("wins");
   const partner = teams.some((t) => t.code === params.get("with") && t.code !== me)
     ? params.get("with")!
     : teams.find((t) => t.code !== me)!.code;
@@ -222,7 +227,7 @@ export function TradeBuilder({
     [ready, books, out, inc, years],
   );
 
-  // Does it make you better: each top 8 before and after and the strength change that implies,
+  // Change in wins: each top 8 before and after and the strength change that implies,
   // and each roster's years in the league after it. DealSim plays the seasons and drafts.
   const moves = useMemo(() => {
     if (!ready) return null;
@@ -327,11 +332,27 @@ export function TradeBuilder({
         .map((i) => ({ ...i, cards: i.keys.map((k) => byKey.get(k)!).filter(Boolean) }))
         .map((i) => ({
           ...i,
-          value: i.cards.reduce((a, c) => a + (c.worth?.[0] ?? 0) - c.salary, 0),
+          value: i.cards.reduce((a, c) => a + (dealWorth(c) ?? 0), 0),
+          // Wins per 82 games for my team if this package completes the deal.
+          wins:
+            rotationShift(
+              fitRoster(mine),
+              fitRoster(
+                i.mine
+                  ? [...mine.filter((c) => !i.keys.includes(c.key)), ...inc]
+                  : [
+                      ...mine.filter((c) => !out.includes(c)),
+                      ...i.keys.map((k) => byKey.get(k)!).filter(Boolean),
+                    ],
+              ),
+              { perGs: season.perGs, playerSd: season.playerSd },
+            ).mean * season.winsPerPoint,
         }))
-        .sort((a, b) => (a.mine ? a.value - b.value : b.value - a.value))
+        .sort((a, b) =>
+          sortIdeas === "wins" ? b.wins - a.wins : a.mine ? a.value - b.value : b.value - a.value,
+        )
         .slice(0, 12),
-    [ideas, byKey],
+    [ideas, byKey, mine, out, inc, season, sortIdeas],
   );
 
   const worthIn = inc.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
@@ -524,20 +545,43 @@ export function TradeBuilder({
             },
             {
               id: "sim",
-              label: "Does it help?",
+              label: "Impact",
               content: moves ? (
-                <DealSim
-                  me={me}
-                  partner={partner}
-                  season={season}
-                  drafts={drafts}
-                  shifts={moves.shifts}
-                  absences={moves.absences}
-                  years={moves.years}
-                  picks={picks}
-                  dealPicks={[...outPicks, ...inPicks]}
-                  active={view === "sim"}
-                />
+                <>
+                  <DealSim
+                    me={me}
+                    partner={partner}
+                    season={season}
+                    drafts={drafts}
+                    shifts={moves.shifts}
+                    absences={moves.absences}
+                    years={moves.years}
+                    picks={picks}
+                    dealPicks={[...outPicks, ...inPicks]}
+                    active={view === "sim"}
+                  >
+                    {league && (out.length > 0 || inc.length > 0) && (
+                      <DealFit
+                        league={league}
+                        opts={{ perGs: season.perGs, winsPerPoint: season.winsPerPoint }}
+                        sides={[
+                          {
+                            code: me,
+                            before: mine,
+                            after: [...mine.filter((c) => !out.includes(c)), ...inc],
+                            incoming: inc,
+                          },
+                          {
+                            code: partner,
+                            before: theirs,
+                            after: [...theirs.filter((c) => !inc.includes(c)), ...out],
+                            incoming: out,
+                          },
+                        ]}
+                      />
+                    )}
+                  </DealSim>
+                </>
               ) : (
                 <p className="panel px-3 py-4 text-link text-muted-foreground">
                   Add players or picks to the deal, then simulate the rest of the season and the
@@ -554,12 +598,33 @@ export function TradeBuilder({
                   {ranked.length > 0 && (
                     <Panel
                       title={
-                        out.length ? "Packages that make it work" : `What ${partner} would take`
+                        out.length
+                          ? "Packages that match salaries"
+                          : `${me} packages that match salaries`
                       }
                       action={
-                        <span className="text-footer text-muted-foreground">
-                          {out.length ? "Best value back first" : "Least value given first"} · click
-                          to load
+                        <span
+                          className="flex items-center gap-1 text-footer"
+                          role="group"
+                          aria-label="Sort packages by"
+                        >
+                          <span className="text-muted-foreground">Sort by</span>
+                          {(
+                            [
+                              ["wins", `${me} wins`],
+                              ["value", "Contract value"],
+                            ] as const
+                          ).map(([id, label]) => (
+                            <button
+                              key={id}
+                              type="button"
+                              aria-pressed={sortIdeas === id}
+                              onClick={() => setSortIdeas(id)}
+                              className={`rounded px-2 py-0.5 normal-case tracking-normal ${sortIdeas === id ? "bg-ink text-background" : "text-ink hover:bg-slot"}`}
+                            >
+                              {label}
+                            </button>
+                          ))}
                         </span>
                       }
                       bodyClass="flex gap-px overflow-x-auto bg-border"
@@ -585,9 +650,15 @@ export function TradeBuilder({
                             </span>
                           ))}
                           <span
+                            className={`text-footer font-semibold tabular-nums ${i.wins < -0.05 ? "text-low" : i.wins > 0.05 ? "text-accent" : "text-ink"}`}
+                          >
+                            {me} {i.wins >= 0 ? "+" : "−"}
+                            {Math.abs(i.wins).toFixed(1)} wins per 82
+                          </span>
+                          <span
                             className={`text-footer tabular-nums ${i.value < 0 ? "text-low" : "text-accent"}`}
                           >
-                            {signed(i.value)} worth vs pay
+                            {signed(i.value)} contract value
                           </span>
                         </button>
                       ))}
@@ -906,7 +977,7 @@ export function TradeBuilder({
             }}
             className="min-h-10 shrink-0 rounded bg-ink px-3 text-link font-semibold text-background"
           >
-            {view === "sim" ? "Edit the deal" : "Does it help?"}
+            {view === "sim" ? "Edit the deal" : "See the impact"}
           </button>
         </div>
       )}
@@ -1249,6 +1320,11 @@ function Pieces({
               })}
             </tbody>
           </table>
+          {players.some((c) => !c.gs && c.rookie) && (
+            <p className="px-3 py-1.5 text-footer text-muted-foreground">
+              * Rookie: what his draft slot usually returns, until he has a projection.
+            </p>
+          )}
         </div>
       )}
       {tab === "picks" && picks.length > 0 && (

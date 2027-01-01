@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { winsAdded } from "@/lib/team-fit";
 import { notFound } from "next/navigation";
 import { DaysTo } from "@/components/countdown";
 import { RangeBar, SeedOdds, WinsDistribution } from "@/components/forecast";
@@ -63,7 +64,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
       <section className="panel" aria-labelledby="first">
         <div className="flex flex-col gap-2 p-3 md:p-4">
           <p className="label">
-            {first!.tone === "act" ? "Do this first" : "Start here"} · results through{" "}
+            {first!.tone === "act" ? "Top item" : "Season outlook"} · results through{" "}
             {day(SEASON.asOf)}
           </p>
           <h2 id="first" className="text-title font-semibold text-balance text-ink">
@@ -81,7 +82,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         </div>
         {rest.length > 0 && (
           <div className="border-t">
-            <h3 className="label px-3 pt-2.5 md:px-4">After that</h3>
+            <h3 className="label px-3 pt-2.5 md:px-4">Also on the list</h3>
             <div className="divide-y md:px-1">
               {rest.slice(0, SHOWN).map((it) => (
                 <Decision key={it.title} item={it} />
@@ -104,7 +105,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
       </section>
 
       <section className="panel flex flex-col gap-1.5 p-3 md:p-4">
-        <p className="label">Where they stand</p>
+        <p className="label">Current position</p>
         <h2 className="text-lead font-semibold text-ink">{b.headline}</h2>
         <p className="text-link text-ink">{b.outlook}</p>
         <p className="text-footer text-muted-foreground">{b.why}</p>
@@ -235,15 +236,17 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                 title="Upgrade targets"
                 action={
                   <span className="text-footer text-muted-foreground">
-                    above your 8th man ({one(v.bar)} GS)
+                    above the 8th man ({one(v.bar)} GS)
                   </span>
                 }
                 bodyClass="flex flex-col gap-2 p-3 text-link"
               >
                 <p className="text-footer text-muted-foreground">
-                  Players on other teams who project better than your 8th man, best contracts first.
-                  Each extra point of Game Score makes you about {one(PER_GS)} points a game better,
-                  and a full point a game from here is worth about {one(b.value.wins)} wins.
+                  Players on other teams who project better than the {b.short}&apos; 8th man, by
+                  contract value. Wins added: over 82 games, on this roster, before counting who
+                  goes out. Each extra point of Game Score makes you about {one(PER_GS)} points a
+                  game better, and a full point a game from here is worth about {one(b.value.wins)}{" "}
+                  wins.
                 </p>
                 <ul className="divide-y rounded-sm border">
                   {v.targets.slice(0, 5).map((p) => (
@@ -254,7 +257,8 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                       <span className="min-w-0">
                         <PlayerName card={p} />{" "}
                         <span className="text-footer text-muted-foreground">
-                          {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
+                          {p.team} · {one(winsAdded(code, p))} wins added · {one(p.gs)} GS ·{" "}
+                          {m1(p.salary)}
                         </span>
                       </span>
                       <Link
@@ -337,7 +341,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
             {
               href: `/team/${code}/roster`,
               title: "Roster & rotation",
-              text: "Who plays, how each projects, who's hurt, contracts by player.",
+              text: "What each player adds to this team, team skills, injuries and contracts.",
             },
             {
               href: `/team/${code}/cap`,
@@ -347,7 +351,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
             {
               href: `/team/${code}/trade`,
               title: "Trade lab",
-              text: "Build a deal: is it legal, does it make you better this season, what it costs later.",
+              text: "Build a deal and see if it’s legal, the wins it adds or loses, and what it costs later.",
             },
             {
               href: `/team/${code}/calendar`,

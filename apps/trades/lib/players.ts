@@ -24,6 +24,7 @@ import {
   type RidgeFit,
 } from "@dwl/player-model";
 import { slotGameScore, type HistoryPick } from "@dwl/player-model/draft";
+import { SKILLS, type Skill, type Skills } from "@dwl/player-model/fit";
 import { pooledMisses } from "@dwl/player-model/stats";
 import contracts from "../../../data/nba/contracts.json";
 import drafts from "../../../data/nba/draft_history.json";
@@ -198,6 +199,51 @@ export function historyOf(id: number) {
     ageLastSeason: p.birthDate ? ageOn(p.birthDate, lastSeason) : undefined,
     birthDate: p.birthDate,
   };
+}
+
+/** Per-36 skill rates from a projected line, oriented so higher is better. */
+function skillRates(p: { mpg: number; perGame: Rates }): Skills {
+  const g = p.perGame;
+  const per36 = (x: number) => (x * 36) / p.mpg;
+  return {
+    fg3m: per36(g.fg3m),
+    eff: g.pts / (2 * (g.fga + 0.44 * g.fta)),
+    ast: per36(g.ast),
+    tov: -per36(g.tov),
+    oreb: per36(g.oreb),
+    dreb: per36(g.dreb),
+    blk: per36(g.blk),
+    stl: per36(g.stl),
+  };
+}
+let skillScale: Record<Skill, { mean: number; sd: number }> | undefined;
+/**
+ * His projected skills, in standard deviations from the average player projected for 15 or more
+ * minutes a game.
+ */
+export function skillsOf(id: number): Skills | undefined {
+  if (!skillScale) {
+    const pool = PROJECTIONS.filter((p) => p.mpg >= 15).map(skillRates);
+    skillScale = Object.fromEntries(
+      SKILLS.map((k) => {
+        const xs = pool.map((r) => r[k]);
+        const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+        return [
+          k,
+          { mean, sd: Math.sqrt(xs.reduce((a, x) => a + (x - mean) ** 2, 0) / xs.length) },
+        ];
+      }),
+    ) as Record<Skill, { mean: number; sd: number }>;
+  }
+  const proj = projectionOf(id);
+  if (!proj || !proj.mpg) return undefined;
+  const r = skillRates(proj);
+  return Object.fromEntries(
+    SKILLS.map((k) => [
+      k,
+      Math.round(((r[k] - skillScale![k].mean) / skillScale![k].sd) * 100) / 100,
+    ]),
+  ) as Skills;
 }
 
 const byId = new Map(players.map((p) => [p.id, p]));

@@ -311,7 +311,7 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
           {PICKS_SOURCE.name}
         </a>
         , as of {PICKS_SOURCE.asOf}. Terms the model can&apos;t follow exactly are marked
-        &ldquo;tangled&rdquo; and valued as if the team they&apos;re owed to makes the pick. Method
+        &ldquo;complex&rdquo; and valued as if the team they&apos;re owed to makes the pick. Method
         and checks:{" "}
         <Link href="/draft" className="underline">
           Draft

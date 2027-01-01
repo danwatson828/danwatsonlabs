@@ -112,7 +112,7 @@ The change is only as certain as the projections of the players who enter or lea
 
 The trade lab then plays the rest of the season 2,000 times with the deal and 2,000 times without it, on the same draws. Shifted and unshifted runs draw the same random numbers (`z2` is drawn for every team in every run), so the difference between the two forecasts comes from the deal, not from luck. "Chance it makes you stronger" is Φ(shift / spread).
 
-What the trade view doesn't see: fit, position, minutes beyond the top 8, and how a coach would use the new player.
+What the trade numbers don't count: fit (shown beside them, see [team-fit-v0.md](team-fit-v0.md)), position, minutes beyond the top 8, and how a coach would use the new player.
 
 ## Timing
 

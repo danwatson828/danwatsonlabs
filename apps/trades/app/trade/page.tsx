@@ -18,7 +18,7 @@ export default async function TradePage({ searchParams }: PageProps<"/trade">) {
     <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
         title="Build a trade"
-        lead="Pick your team. Then choose who you'd send and who you'd want back, and we'll tell you if it's legal, what it costs, and whether it makes you better. Stuck? It'll suggest deals too."
+        lead="Pick your team. Then choose who you'd send and who you'd want back, and we'll tell you if it's legal, what it costs, and how many wins it adds or loses. It can also find deals for you."
       />
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {TEAMS.toSorted((a, b) => a.name.localeCompare(b.name)).map((t) => (

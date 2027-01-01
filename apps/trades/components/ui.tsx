@@ -101,7 +101,7 @@ export function SeasonTag({ status }: { status: string }) {
 const VERDICT: Record<string, { label: string; tone: string }> = {
   now: { label: "Peak now", tone: "border-accent/30 bg-accent-soft text-accent" },
   later: { label: "Peaks later", tone: "border-series-1/30 text-ink" },
-  negative: { label: "No bargain", tone: "border-low/40 bg-low-soft text-low" },
+  negative: { label: "Paid over value", tone: "border-low/40 bg-low-soft text-low" },
 };
 
 export function WindowChip({ verdict, peak }: { verdict?: string; peak?: string }) {

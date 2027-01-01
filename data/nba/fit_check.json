@@ -1,0 +1,68 @@
+{
+  "teamSeasons": 420,
+  "models": [
+    {
+      "model": "Talent and last season",
+      "miss": 2.924,
+      "gap": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "seasonsBetter": 0,
+      "seasons": 14
+    },
+    {
+      "model": "Plus each skill",
+      "miss": 2.896,
+      "gap": -0.028,
+      "low": -0.115,
+      "high": 0.063,
+      "seasonsBetter": 9,
+      "seasons": 14
+    },
+    {
+      "model": "Plus balance (weakest skill, holes)",
+      "miss": 2.862,
+      "gap": -0.062,
+      "low": -0.082,
+      "high": -0.042,
+      "seasonsBetter": 12,
+      "seasons": 14
+    },
+    {
+      "model": "Plus holes only",
+      "miss": 2.87,
+      "gap": -0.054,
+      "low": -0.077,
+      "high": -0.031,
+      "seasonsBetter": 12,
+      "seasons": 14
+    },
+    {
+      "model": "Plus talent squared (a control)",
+      "miss": 2.913,
+      "gap": -0.011,
+      "low": -0.027,
+      "high": 0.001,
+      "seasonsBetter": 8,
+      "seasons": 14
+    },
+    {
+      "model": "Plus balance and talent squared",
+      "miss": 2.865,
+      "gap": -0.059,
+      "low": -0.08,
+      "high": -0.039,
+      "seasonsBetter": 13,
+      "seasons": 14
+    },
+    {
+      "model": "Plus usage overlap",
+      "miss": 2.917,
+      "gap": -0.007,
+      "low": -0.03,
+      "high": 0.018,
+      "seasonsBetter": 9,
+      "seasons": 14
+    }
+  ]
+}

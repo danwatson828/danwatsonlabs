@@ -52,10 +52,10 @@ export default function Home() {
               <Freshness asOf={SEASON.asOf} label={day(SEASON.asOf)} />
             </p>
             <h1 className="max-w-[34ch] text-hero font-semibold text-balance text-ink">
-              The {fav.name} are the team to beat: {pct(fav.title)} to win the title.
+              The {fav.name} have the highest title odds: {pct(fav.title)}.
             </h1>
             <p className="max-w-[62ch] text-lead text-pretty text-body">
-              The {other.name} are the {other.conference}&apos;s best bet, at {pct(other.title)}.{" "}
+              The {other.name} are highest in the {other.conference}, at {pct(other.title)}.{" "}
               {s.bubble} teams are on the playoff bubble
               {deadline ? `, and the trade deadline is ${day(deadline.date)}` : ""}. The odds come
               from 10,000 simulations of the rest of the season and the playoffs.
@@ -73,7 +73,7 @@ export default function Home() {
             </p>
             <TitleOdds rows={race} />
             <p className="text-footer text-muted-foreground">
-              Can you trust it? On past seasons, {t.forecastAt} games in, the win forecast missed by{" "}
+              Accuracy on past seasons: {t.forecastAt} games in, the win forecast missed by{" "}
               {one(t.forecastMiss)} on average. Player projections missed by{" "}
               {t.playerMiss?.toFixed(2) ?? "–"} Game Score a game. Up against standard models, ours
               came first or tied in {t.firstOrTied} of {t.targets} tests.{" "}
@@ -99,7 +99,7 @@ export default function Home() {
       {/* 4. What moved. */}
       <section aria-labelledby="moving" className="flex flex-col gap-2">
         <h2 id="moving" className="text-heading font-semibold text-ink">
-          What&apos;s moving
+          Around the league
         </h2>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {s.riser && (
@@ -129,7 +129,8 @@ export default function Home() {
           <section className="panel col-span-2 flex flex-col gap-2 p-3">
             <p className="label">Lottery race</p>
             <p className="text-link font-semibold text-ink">
-              The {s.lottery[0]?.name} have the best shot at No. 1: {pct(s.lottery[0]?.first ?? 0)}.
+              {s.lottery[0]?.name}: {pct(s.lottery[0]?.first ?? 0)} to land the No. 1 pick, the
+              highest.
             </p>
             <ul className="flex flex-col gap-1">
               {s.lottery.map((l) => (
@@ -161,7 +162,7 @@ export default function Home() {
           </section>
           {s.best && (
             <Story
-              label="Best contract"
+              label="Highest contract value"
               figure={signed(s.best.surplus)}
               tone="good"
               code={s.best.team}
@@ -174,7 +175,7 @@ export default function Home() {
           )}
           {s.worst && (
             <Story
-              label="Heaviest contract"
+              label="Lowest contract value"
               figure={signed(s.worst.surplus)}
               tone="low"
               code={s.worst.team}
@@ -316,13 +317,13 @@ function GamesThatMatter() {
   return (
     <section className="panel flex flex-col gap-3 p-3 md:p-4">
       <div className="flex flex-col gap-1">
-        <p className="label">Games that matter this week</p>
+        <p className="label">Biggest games this week</p>
         <h2 className="text-title font-semibold text-balance text-ink">
           {!top
             ? "No games in the coming week."
             : games[1] && top.stakes - games[1].stakes < 0.01
               ? `${games.length} games this week each swing the top-6 race by about ${Math.round(100 * top.stakes)} points.`
-              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, is the big one. It swings the top-6 race by ${Math.round(100 * top.stakes)} points.`}
+              : `${top.awayName} at ${top.homeName}, ${weekday(top.date)}, has the most riding on it: a ${Math.round(100 * top.stakes)}-point swing in the top-6 race.`}
         </h2>
       </div>
       {top && (

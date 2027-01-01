@@ -5,6 +5,7 @@ import { MarketChart, RankBars, StatProjections } from "@/components/player-pane
 import { PlayerTable } from "@/components/player-table";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { StatTable } from "@/components/stat-table";
+import { ValueByTeam } from "@/components/value-by-team";
 import { TeamMark } from "@/components/team-mark";
 import { m1, one, Panel, SeasonTag, signed, WindowChip } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
@@ -641,6 +642,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
               </p>
             </Panel>
           )}
+          {card.gs !== undefined && <ValueByTeam card={card} />}
           <Panel title="Contract">
             {under.length ? (
               <ul className="divide-y">
