@@ -146,8 +146,8 @@ export default function Page() {
           </p>
           <p>
             <strong className="font-semibold text-ink">Clear calls only,</strong> except for the
-            cost, which counts every call. Overtime until the next score wins and most calls in the
-            last 2:15 of close games are never clear, because the model is weakest there.
+            cost, which counts every call. Overtime and most calls in the last 2:15 of close games
+            are never clear, because the model is weakest there.
           </p>
           <p>
             <strong className="font-semibold text-ink">Ranges</strong> come from resampling games.

@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 
 from nfl.coaches import scoring
-from nfl.coaches.report import EVAL, next_score_wins
+from nfl.coaches.report import EVAL, gap_margin
 from nfl.coaches.states import FITTED_THROUGH, LAST_SEASON, folds, one_person
 from nfl.fourth.punt import nearest
 from nfl.wp.engine import MODEL
@@ -201,17 +201,15 @@ def test_calls_with_no_verdict_arent_graded():
     assert studied("all") == sum(labels.values())
 
 
-def test_overtime_calls_count_only_once_the_next_score_wins():
-    report = json.loads((EVAL.parent / "nfl-overtime-ranges.json").read_text())
-    assert report["labels"] == {
-        "next_score_wins": True, "field_goal_counts": False, "touchdown_needed": False
-    }  # fmt: skip
-    assert next_score_wins("any_score", 1, 0)  # sudden death, until 2011
-    assert not next_score_wins("fg_answer", 1, 0)
-    assert not next_score_wins("both_possess", 1, 0)
-    assert next_score_wins("both_possess", 2, 0)  # nobody scored first
-    assert not next_score_wins("fg_answer", 2, -3)
-    assert next_score_wins("fg_answer", 3, 0)
+def test_overtime_calls_arent_graded():
+    """The ranges missed too often, in the first test and in the bigger one that settled it."""
+    first = json.loads((EVAL.parent / "nfl-overtime-ranges.json").read_text())
+    again = json.loads((EVAL.parent / "nfl-overtime-again.json").read_text())
+    assert not any(first["labels"].values())
+    assert not again["labels"]
+    spot = {"decision_type": "fourth_down", "seconds_left": 400, "score_diff": 0}
+    assert gap_margin(spot | {"quarter": 5}) is None
+    assert gap_margin(spot | {"quarter": 2}) is not None
 
 
 def test_every_coach_has_a_page():

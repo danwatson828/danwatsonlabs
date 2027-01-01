@@ -79,4 +79,4 @@ Both change what the app says, so they're a separate decision.
 
 - **It tests the method, not the NFL.** If the real model makes bigger mistakes than the simulated one, the ranges are still too narrow.
 - **It's a near miss.** The true rate could be on either side of 88%.
-- **Not covered:** kickoffs, runs and passes, leads over 14 points, and overtime, which had [its own test](nfl-overtime-v0.md) and passed only once the next score wins.
+- **Not covered:** kickoffs, runs and passes, leads over 14 points, and overtime, which had [its own test](nfl-overtime-v0.md) and didn't pass.

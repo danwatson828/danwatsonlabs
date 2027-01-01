@@ -109,7 +109,7 @@ def less_for_going(values: np.ndarray, fourth: np.ndarray, points: float) -> np.
 
 
 def with_unlabelled(v: report.Valued, g: pl.DataFrame) -> dict:
-    """What leaving out the calls the app won't label (overtime until the next score wins, and the
+    """What leaving out the calls the app won't label (overtime, and the
     last 2:15 of close games) changed: the ranking now, against the one if they still counted. `g`
     has every call."""
     none, group = pl.col("label") == "none", report.season_and_kind(v.d)

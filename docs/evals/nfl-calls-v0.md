@@ -14,13 +14,12 @@ By points of win probability against the best **other** option, from models that
 
 | Left out                                              | Clear calls |
 | ----------------------------------------------------- | ----------: |
-| Overtime                                              |         324 |
 | Botched snaps, where the choice isn't certain         |         142 |
 | A gap under 3 points                                  |      35,765 |
 | The best call, but half the league would have made it |       9,367 |
-| **Listed: 4,150 costly and 725 smart, of 50,473**     |             |
+| **Listed: 4,150 costly and 725 smart, of 50,149**     |             |
 
-Close calls aren't in the 50,473. Overtime calls can be clear [once the next score wins](nfl-overtime-v0.md), since 2026-12-30, but the lists still leave overtime out. Most calls in the last 2:15 of one-score games are never clear. Since 2026-12-31, fourth downs with 1:30 or less left can be, for a team that's tied, ahead or down 1 to 3 ([why](nfl-late-final-v0.md)). That brought 17 new calls into the two top 25s, and we read those too.
+Close calls aren't in the 50,149. Overtime calls are never clear ([why](nfl-overtime-v0.md)). Most calls in the last 2:15 of one-score games are never clear. Since 2026-12-31, fourth downs with 1:30 or less left can be, for a team that's tied, ahead or down 1 to 3 ([why](nfl-late-final-v0.md)). That brought 17 new calls into the two top 25s, and we read those too.
 
 **One rule was added after a first look.** Ranked on the gap alone, the smartest list was full of choices nobody would argue about, such as punting on 4th and 31. So a smart call must also be one that fewer than half the league would have made in that spot that season. The costliest list has no such rule, and shows the share instead: 89% of the league would have made the second costliest call too.
 

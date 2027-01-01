@@ -52,8 +52,8 @@ TRIES = {6: 24, -1: 24, 0: 6, -2: 6}  # by score after the touchdown
 # has the same numbers.
 PARTS = ("next_score_wins", "field_goal_counts", "touchdown_needed")
 MARGIN = {
-    "gap": {"next_score_wins": 3.7, "field_goal_counts": 4.5, "touchdown_needed": 18.6},
-    "win": {"next_score_wins": 2.6, "field_goal_counts": 2.8, "touchdown_needed": 18.5},
+    "gap": {"next_score_wins": 3.2, "field_goal_counts": 4.5, "touchdown_needed": 18.8},
+    "win": {"next_score_wins": 2.5, "field_goal_counts": 2.8, "touchdown_needed": 18.5},
 }
 HOLDS = 0.88  # a part has to reach this to get labels
 OUT = MODEL.parents[2] / "docs/evals/nfl-overtime-ranges.json"
@@ -243,7 +243,7 @@ def margins(rows: list[dict], true: np.ndarray, every: np.ndarray) -> dict[str, 
             miss = np.maximum(low - true[i, ok], true[i, ok] - high) / undecided(m[ok])
             need["win"][now].extend(100 * miss)
     return {
-        k: {p: round(max(0.0, float(np.quantile(v, SHARE))), 1) for p, v in parts.items()}
+        k: {p: round(max(0.0, float(np.quantile(v, SHARE))), 1) for p, v in parts.items() if v}
         for k, parts in need.items()
     }
 
@@ -272,7 +272,7 @@ def calls(rows: list[dict], true: np.ndarray, every: np.ndarray, margin: dict) -
     parts = {"all": d} | {g: d.filter(pl.col("group") == g) for g in [*FOURTHS, "try"]}
     parts |= {p: d.filter(pl.col("part") == p) for p in PARTS}
     parts["fourth downs"] = d.filter(pl.col("group") != "try")
-    return {k: _summary(v) for k, v in parts.items()}
+    return {k: _summary(v) for k, v in parts.items() if v.height}
 
 
 def _summary(d: pl.DataFrame) -> dict:

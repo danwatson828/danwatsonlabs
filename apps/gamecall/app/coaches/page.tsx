@@ -81,11 +81,11 @@ export default function Page() {
 
       <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
         Covers every fourth down and every extra point or two-point choice from 1999 to{" "}
-        {data.through}, scored against what the league usually did in the same spot. Overtime until
-        the next score wins and most of the last 2:15 of one-score games are left out, because the
-        model is weakest there. Coaches with fewer than {data.ranked_from} calls show up only in a
-        search. The head coach is listed as the decision-maker of record. Coordinators, analysts and
-        quarterbacks shape these calls too.
+        {data.through}, scored against what the league usually did in the same spot. Overtime and
+        most of the last 2:15 of one-score games are left out, because the model is weakest there.
+        Coaches with fewer than {data.ranked_from} calls show up only in a search. The head coach is
+        listed as the decision-maker of record. Coordinators, analysts and quarterbacks shape these
+        calls too.
       </p>
 
       <Part id="luck" title="Who had the most luck?">
@@ -152,9 +152,8 @@ export default function Page() {
           </p>
           <p>
             <strong className="font-semibold text-ink">Clear calls.</strong> How often the coach
-            chose the option the model clearly preferred. Overtime until the next score wins and
-            most calls in the last 2:15 of close games never count as clear, because the model is
-            weakest there.
+            chose the option the model clearly preferred. Overtime and most calls in the last 2:15
+            of close games never count as clear, because the model is weakest there.
           </p>
           <p>
             <strong className="font-semibold text-ink">What could be wrong.</strong> Before 2024,

@@ -59,7 +59,7 @@ function verdict(call: Call): string {
 function because(call: Call): string {
   const best = [...call.options].sort((a, b) => b[1] - a[1])[0]![0];
   if (call.label === "none")
-    return `The model leans toward ${NAME[best]}, but it isn't tested well enough here to call it.`;
+    return `The model leans toward ${NAME[best]}, but it isn't reliable enough here to call it.`;
   if (call.label === "close") return "The model can't separate the top options.";
   return "That's the model's estimate, and it's clear about it.";
 }

@@ -15,7 +15,6 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
-from nfl import overtime_ranges
 from nfl.coaches import fits, policy, scoring, states
 from nfl.coaches.value import NUMBERS, OPTIONS, new_path
 from nfl.ranges import app_margin, label
@@ -82,30 +81,19 @@ def load(d: pl.DataFrame, draws: int) -> Valued:
 # --- One row per decision ------------------------------------------------------------------------
 
 
-def next_score_wins(rule: str | None, possession: int | None, score_diff: int) -> bool:
-    """Whether any score ends this overtime, under the rules it was played by. The app labels these
-    calls and no others in overtime (docs/evals/nfl-overtime-v0.md, `warning.ts` in the engine). Its
-    clock and rules are today's, but from here every rule since 1999 plays the same way."""
-    return score_diff == 0 and (rule == "any_score" or (possession or 1) > 1)
-
-
 def gap_margin(s: dict) -> float | None:
-    """Points added to each side of a gap's range, or None where the app gives no label."""
-    if s["quarter"] > 4:
-        level = next_score_wins(s["overtime_rule"], s["possession"], s["score_diff"])
-        return overtime_ranges.MARGIN["gap"]["next_score_wins"] if level else None
-    return app_margin(s)
+    """Points added to each side of a gap's range, or None where the app gives no label. Overtime
+    never gets one: its ranges didn't pass (docs/evals/nfl-overtime-v0.md, `warning.ts`)."""
+    return None if s["quarter"] > 4 else app_margin(s)
 
 
 def labels(v: Valued) -> tuple[list[str], np.ndarray]:
     """`clear`, `close` or `none`, as the app labels them, and whether the choice was ruled out.
-    No label: overtime until the next score wins, and most close games in the last 2:15."""
+    No label: overtime, and most close games in the last 2:15."""
     names, out = [], np.zeros(v.d.height, bool)
     now = v.d.select(
         "quarter",
         "decision_type",
-        "overtime_rule",
-        "possession",
         seconds_left="half_seconds_left",
         score_diff=pl.col("team_score") - pl.col("opponent_score"),
     ).to_dicts()
