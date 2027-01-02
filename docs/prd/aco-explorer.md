@@ -26,7 +26,7 @@ Medicare Shared Savings Program results are public, but CMS releases them as wid
 
 ### Screens
 
-Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Care use, Opportunity, Peers, Payment, Quality, Its area. There is no history tab: headline numbers open their own history (with the ACO's peer rank each year), and jargon words open a plain definition.
+Five sections in the nav: Overview (the year's findings), ACOs (search and the full list), Compare (pick two to four), Insights (the two studies), and Ask when the API is set. An ACO's page has tabs: Summary, Care use, Opportunity, Peers, Payment, Next contract (what each agreement it could sign would pay, `docs/methods/aco-renewal.md`), Quality, Its market. There is no history tab: headline numbers open their own history (with the ACO's peer rank each year), and jargon words open a plain definition.
 
 ### Summary
 

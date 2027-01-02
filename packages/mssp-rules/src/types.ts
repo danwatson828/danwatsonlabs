@@ -4,7 +4,7 @@ export type Track = "BASIC_A" | "BASIC_B" | "BASIC_C" | "BASIC_D" | "BASIC_E" | 
 export type QualityStandard = "met" | "alternative" | "not_met";
 
 export interface PaymentInput {
-  performanceYear: 2022 | 2023 | 2024 | 2025;
+  performanceYear: 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028;
   track: Track;
   /** Total updated benchmark, dollars. */
   benchmark: number;
@@ -15,7 +15,7 @@ export interface PaymentInput {
   quality: { standard: QualityStandard; /** 0–100 */ score: number };
   assignedBeneficiaries: number;
   lowRevenue: boolean;
-  /** ISO date the current agreement period began. Only used to test for 2024 or later. */
+  /** ISO date the agreement period began. Rules changed for those from 2024 and from 2027. */
   agreementStart: string;
   /** ACO participants' Parts A and B FFS revenue. CMS doesn't publish it; see `lossLimitBasis`. */
   participantRevenue?: number;

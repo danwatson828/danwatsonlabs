@@ -18,7 +18,13 @@ from aco.results import read_results
 from aco.sources import Source, load_sources
 
 OUT = Path(__file__).parents[2] / "data" / "aco"
-ANALYZE_OUTPUTS = ("model_results.json", "case_mix.json", "market.json", "savings_sources.json")
+ANALYZE_OUTPUTS = (
+    "model_results.json",
+    "case_mix.json",
+    "market.json",
+    "savings_sources.json",
+    "renewal.json",
+)
 SERVICE_AREA_YEARS = ("2022", "2023", "2024", "2025")  # results files carry no state from 2022
 Missing = dict[tuple[str, str, str], str]  # (period, aco_id, field) -> reason
 
@@ -222,7 +228,7 @@ def write(
         "outputs": {
             str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(out.rglob("*"))
-            # analyze.py owns these; model_results.json records the dataset hash.
+            # analyze.py and renewal.py own these; model_results.json records the dataset hash.
             if p.is_file() and p.name not in ("manifest.json", *ANALYZE_OUTPUTS)
         },
     }
