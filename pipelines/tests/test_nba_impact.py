@@ -14,7 +14,7 @@ from nba.impact_check import (
     parse_runs,
     team_rating,
 )
-from nba.impact_export import latest
+from nba.impact_export import FILE_URL, check, latest
 
 
 def rows(*values):
@@ -66,3 +66,18 @@ def test_margins_adjust_for_opponent_and_home():
         if h != v
     ]
     assert margins(games, list("ABC")) == pytest.approx([6, 0, -6])
+
+
+def test_refuses_to_go_backward():
+    old = {"season": 2026, "asOf": "2027-01-01", "players": dict.fromkeys(range(100))}
+    check({**old, "asOf": "2027-01-02"}, old)
+    with pytest.raises(ValueError, match="older"):
+        check({**old, "asOf": "2026-12-31"}, old)
+    with pytest.raises(ValueError, match="only 50 players"):
+        check({**old, "players": dict.fromkeys(range(50))}, old)
+
+
+def test_file_address():
+    assert FILE_URL.format(2027).endswith(
+        "/releases/download/nba_current_impact/nba_current_impact_2027.parquet"
+    )

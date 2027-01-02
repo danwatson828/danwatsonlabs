@@ -5,16 +5,18 @@ ends in). A rating is points per 100 possessions against an average player, offe
 apart, estimated from play-by-play with who was on the floor. Each row is dated and uses only
 games before its date. This keeps the latest date's ratings, for players on a team's books.
 
-Download nba_current_impact_2027.parquet from SOURCE_URL into a folder of its own, then:
-    uv run python -m nba.impact_export FOLDER
+The daily refresh runs it with no folder, which downloads this season's file (about 1 MB):
+    uv run python -m nba.impact_export [FOLDER]
 """
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 from pathlib import Path
 
+import httpx
 import polars as pl
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "nba"
@@ -22,6 +24,7 @@ SOURCE = "SportsDataverse current impact ratings"
 SOURCE_URL = (
     "https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact"
 )
+FILE_URL = SOURCE_URL.replace("/tag/", "/download/") + "/nba_current_impact_{}.parquet"
 #: The season under way, by the year it starts in.
 SEASON = 2026
 
@@ -42,8 +45,26 @@ def latest(rows: pl.DataFrame, ids: set[int]) -> dict[str, list[float]]:
     }
 
 
-def main(folder: str) -> int:
-    rows = pl.read_parquet(Path(folder) / f"nba_current_impact_{SEASON + 1}.parquet")
+def check(new: dict, old: dict) -> None:
+    """Refuse a file that would take the site backward: older, or missing many players."""
+    if new["season"] != old["season"]:
+        return
+    if new["asOf"] < old["asOf"]:
+        raise ValueError(f"ratings are from {new['asOf']}, older than {old['asOf']}")
+    if len(new["players"]) < 0.9 * len(old["players"]):
+        raise ValueError(f"only {len(new['players'])} players, down from {len(old['players'])}")
+
+
+def read(folder: str | None) -> pl.DataFrame:
+    if folder:
+        return pl.read_parquet(Path(folder) / f"nba_current_impact_{SEASON + 1}.parquet")
+    got = httpx.get(FILE_URL.format(SEASON + 1), follow_redirects=True, timeout=60)
+    got.raise_for_status()
+    return pl.read_parquet(io.BytesIO(got.content))
+
+
+def main(folder: str | None = None) -> int:
+    rows = read(folder)
     players = json.loads((DATA / "contract_years.json").read_text())["players"]
     ids = {int(p["nbaId"]) for p in players if p.get("nbaId")}
     out = {
@@ -54,7 +75,10 @@ def main(folder: str) -> int:
         "columns": ["offense", "defense", "offensive possessions"],
         "players": latest(rows, ids),
     }
-    (DATA / "impact.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    file = DATA / "impact.json"
+    if file.exists():
+        check(out, json.loads(file.read_text()))
+    file.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"{len(out['players'])} players, {out['asOf']}")
     return 0
 
