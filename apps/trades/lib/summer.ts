@@ -2,13 +2,20 @@ import "server-only";
 import { CAP_BY_SEASON, LEAGUE_2026_27, type BirdStatus } from "@dwl/cba-rules";
 import { assetsOf, DRAFT_YEAR } from "@/lib/draft";
 import { booksOf, payrollOf, SEASONS, TEAMS, type PlayerCard } from "@/lib/league";
-import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
+import { LEAGUE_YEARS, MARKET as MARKET_VALUE, playerValue } from "@/lib/player-value";
 import { DRAFT_SLOT, TARGET_SEASON } from "@/lib/players";
 import { profileOf } from "@/lib/profiles";
 import { PER_GS } from "@/lib/season";
 import { taxHistoryOf } from "@/lib/tax-history";
 import { WIN_FIT } from "@/lib/model-lab";
-import type { SummerData, SummerPlayer } from "@/lib/summer-plan";
+import {
+  likelyOut,
+  planOf,
+  preset,
+  type SummerData,
+  type SummerPlayer,
+  type SummerTeams,
+} from "@/lib/summer-plan";
 
 /**
  * What the summer planner starts from: who is under contract next season, who isn't, and what
@@ -50,12 +57,14 @@ function playerOf(c: PlayerCard): SummerPlayer {
     drafted !== undefined && drafted.pick <= 30 && TARGET_SEASON - drafted.year <= 3;
   const next = c.years.find((y) => y.season === NEXT && y.status !== "dead");
   const after = c.years.find((y) => y.season === AFTER && y.status !== "dead");
+  const ahead = c.id === undefined ? undefined : playerValue(c.id)?.seasons;
   return {
     key: c.key,
     name: c.name,
     team: c.team,
     age: c.age,
-    gs: (c.id === undefined ? undefined : playerValue(c.id)?.seasons[1]?.gameScore) ?? c.rookie?.gs,
+    gs: ahead?.[1]?.gameScore ?? c.rookie?.gs,
+    gsAfter: ahead?.[2]?.gameScore ?? c.rookie?.gs,
     worth: c.worth?.[1],
     last: c.salary,
     // Years of service count this season once it's over.
@@ -112,6 +121,28 @@ export function summerOf(code: string): SummerData {
         slot: Math.min(30, Math.max(1, Math.round(a.expectedSlot))),
       })),
     market: MARKET.filter((p) => p.team !== code).slice(0, 80),
+    replacementGs: MARKET_VALUE.replacement,
     winsPerGs: PER_GS * WIN_FIT.b,
   };
+}
+
+/** Every team as a trade partner: its books on day one, and who it has signed for next season. */
+export function summerTeams(): SummerTeams {
+  return Object.fromEntries(
+    TEAMS.map((t) => {
+      const d = summerOf(t.code);
+      const r = planOf(d, preset("start", d));
+      return [
+        t.code,
+        {
+          name: t.name,
+          teamSalary: r.opening,
+          apronSalary: r.payroll,
+          players: d.players
+            .filter((p) => p.next && !likelyOut(p))
+            .sort((a, b) => (b.worth ?? 0) - (a.worth ?? 0)),
+        },
+      ];
+    }),
+  );
 }

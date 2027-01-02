@@ -31,7 +31,9 @@ export interface SummerPlayer {
   age?: number;
   /** Projected Game Score next season. */
   gs?: number;
-  /** What that usually gets paid. */
+  /** And the season after. */
+  gsAfter?: number;
+  /** What next season's play usually gets paid. */
   worth?: number;
   /** This season's salary. */
   last: number;
@@ -61,9 +63,22 @@ export interface SummerData {
   picks: { label: string; slot: number }[];
   /** Other teams' likely free agents. */
   market: SummerPlayer[];
+  /** Game Score of a player on the minimum, who fills an empty rotation spot. */
+  replacementGs: number;
   /** Wins over a season for one point of Game Score in the rotation. */
   winsPerGs: number;
 }
+
+/** Another team, as a trade partner sees it on day one of the summer. */
+export interface SummerTeam {
+  name: string;
+  /** With its cap holds, picks and empty spots, which decide whether it has room. */
+  teamSalary: number;
+  apronSalary: number;
+  /** Under contract next season, most valuable first. */
+  players: SummerPlayer[];
+}
+export type SummerTeams = Record<string, SummerTeam>;
 
 export interface Choice {
   /** His option is turned down, or his non-guaranteed deal dropped. */
@@ -75,6 +90,8 @@ export interface Choice {
 export interface Choices {
   own: Record<string, Choice>;
   signings: { key: string; salary: number }[];
+  /** In order, as player keys. */
+  trades: { team: string; out: string[]; in: string[] }[];
 }
 
 /** What he'd likely sign for: his projected worth, or the minimum when that's less or unknown. */
@@ -119,7 +136,7 @@ export type Preset = keyof typeof PRESETS;
 
 export function preset(kind: Preset, d: SummerData): Choices {
   const own: Choices["own"] = {};
-  const fresh: Choices = { own: {}, signings: [] };
+  const fresh: Choices = { own: {}, signings: [], trades: [] };
   for (const p of d.players) {
     const team = p.next?.status === "team" || p.next?.status === "nonGuaranteed";
     if (kind === "room") own[p.key] = { ...(team && { out: true }), plan: "release" };
@@ -127,17 +144,57 @@ export function preset(kind: Preset, d: SummerData): Choices {
     else if (kind === "back" && isOut(p, fresh))
       own[p.key] = { plan: "sign", salary: Math.min(askOf(p, d), limitOf(p, d)) };
   }
-  return { own, signings: [] };
+  return { own, signings: [], trades: [] };
 }
 
-export function planOf(d: SummerData, c: Choices): SummerResult {
+/** Trades with everyone in them still under contract, and a team whose books have loaded. */
+function tradesOf(d: SummerData, c: Choices, teams: SummerTeams) {
+  const here = new Map(d.players.filter((p) => !isOut(p, c)).map((p) => [p.key, p]));
+  return c.trades.flatMap((t, at) => {
+    const books = teams[t.team];
+    if (!books) return [];
+    const there = new Map(books.players.map((p) => [p.key, p]));
+    const out = t.out.flatMap((k) => here.get(k) ?? []);
+    const inc = t.in.flatMap((k) => there.get(k) ?? []);
+    return out.length + inc.length ? [{ at, team: t.team, out, in: inc }] : [];
+  });
+}
+
+/** The ruling on each of the reader's trades. None for one that's still empty or loading. */
+export function rulingsOf(d: SummerData, c: Choices, r: SummerResult, teams: SummerTeams) {
+  const made = tradesOf(d, c, teams);
+  return c.trades.map((_, at) => r.trades[made.findIndex((t) => t.at === at)]);
+}
+
+/** Who is under contract next season once the trades that work are made. */
+export function rosterOf(d: SummerData, c: Choices, r: SummerResult, teams: SummerTeams = {}) {
+  let roster = d.players.filter((p) => !isOut(p, c));
+  tradesOf(d, c, teams).forEach((t, i) => {
+    if (r.trades[i]?.status === "not_legal") return;
+    roster = [...roster.filter((p) => !t.out.includes(p)), ...t.in];
+  });
+  return roster;
+}
+
+export function planOf(d: SummerData, c: Choices, teams: SummerTeams = {}): SummerResult {
   const market = new Map(d.market.map((p) => [p.key, p]));
+  const piece = (p: SummerPlayer) => ({
+    name: p.key,
+    salary: p.next!.salary,
+    minimum: p.next!.salary <= minimumSalary(p.yearsOfService, d.league),
+  });
   return summerPlan(
     {
       contracts: d.players
         .filter((p) => !isOut(p, c))
         .map((p) => ({ name: p.key, salary: p.next!.salary })),
       dead: d.dead,
+      trades: tradesOf(d, c, teams).map((t) => ({
+        team: t.team,
+        out: t.out.map(piece),
+        in: t.in.map(piece),
+      })),
+      partners: teams,
       own: d.players
         .filter((p) => isFreeAgent(p, c))
         .map((p) => ({
@@ -165,8 +222,9 @@ export function afterOf(
   d: SummerData,
   c: Choices,
   r: SummerResult,
-): SummerAfter & { ending: SummerPlayer[] } {
-  const stays = d.players.filter((p) => !isOut(p, c));
+  teams: SummerTeams = {},
+): SummerAfter & { ending: SummerPlayer[]; signed: SummerPlayer[] } {
+  const stays = rosterOf(d, c, r, teams);
   const signed = (p: SummerPlayer) => p.after && !dropped(p.after, p.worthAfter);
   // A minimum deal is a minimum deal, even for a player they have Bird rights to.
   const byKey = new Map([...d.players, ...d.market].map((p) => [p.key, p]));
@@ -186,7 +244,12 @@ export function afterOf(
   const ending = [...stays.filter((p) => !signed(p)), ...short.map((m) => byKey.get(m.name)!)].sort(
     (a, b) => (b.worth ?? 0) - (a.worth ?? 0),
   );
-  return { ...later, ending };
+  const deals = new Set(later.deals.map((x) => x.name));
+  return {
+    ...later,
+    ending,
+    signed: [...stays.filter(signed), ...[...byKey.values()].filter((p) => deals.has(p.key))],
+  };
 }
 
 /** The tax bill in the planned season and the one after, each at the rate their history sets. */
@@ -201,21 +264,39 @@ export const taxOf = (d: SummerData, payroll: number, after: number) =>
   );
 
 const ROTATION = 8;
-const top = (ps: SummerPlayer[]) =>
-  ps
-    .flatMap((p) => p.gs ?? [])
+/** The top eight, with players on the minimum in any spot nobody better fills. */
+const top = (ps: SummerPlayer[], d: SummerData, season: "gs" | "gsAfter") =>
+  [
+    ...ps.flatMap((p) => p[season] ?? []),
+    ...Array.from({ length: ROTATION }, () => d.replacementGs),
+  ]
     .sort((a, b) => b - a)
     .slice(0, ROTATION)
     .reduce((a, b) => a + b, 0);
 
 /** Wins next season against bringing this whole team back: the top eight, before and after. */
-export function winsAgainstBack(d: SummerData, c: Choices, r: SummerResult): number {
+export function winsAgainstBack(
+  d: SummerData,
+  c: Choices,
+  r: SummerResult,
+  teams: SummerTeams = {},
+): number {
   const signed = new Set(r.moves.filter((m) => m.how).map((m) => m.name));
   const after = [
-    ...d.players.filter((p) => !isOut(p, c) || signed.has(p.key)),
-    ...d.market.filter((p) => signed.has(p.key)),
+    ...rosterOf(d, c, r, teams),
+    ...[...d.players, ...d.market].filter((p) => signed.has(p.key)),
   ];
-  return (top(after) - top(d.players)) * d.winsPerGs;
+  return (top(after, d, "gs") - top(d.players, d, "gs")) * d.winsPerGs;
+}
+
+/**
+ * The same a season later, from the players each plan has signed for it. Spots left open count as
+ * players on the minimum, so what the room could buy is on top of this.
+ */
+export function winsAfterAgainstBack(d: SummerData, signed: SummerPlayer[]): number {
+  const back = preset("back", d);
+  const theirs = afterOf(d, back, planOf(d, back)).signed;
+  return (top(signed, d, "gsAfter") - top(theirs, d, "gsAfter")) * d.winsPerGs;
 }
 
 export const HOW: Record<SummerHow, string> = {
@@ -237,6 +318,8 @@ const letterOf = <T extends Record<string, string>>(codes: T, v?: string) =>
 const dollars = (s: string | undefined) =>
   s && /^\d{1,9}$/.test(s) ? Math.min(Number(s), 2e8) : undefined;
 
+export const MAX_TRADES = 5;
+
 /** A plan as link parameters: the starting point, then only what was changed from it. */
 export function toQuery(from: Preset, c: Choices, d: SummerData): URLSearchParams {
   const q = new URLSearchParams();
@@ -255,6 +338,7 @@ export function toQuery(from: Preset, c: Choices, d: SummerData): URLSearchParam
     );
   }
   for (const s of c.signings) q.append("add", `${s.key}~${Math.round(s.salary)}`);
+  for (const t of c.trades) q.append("trade", [t.team, t.out.join("|"), t.in.join("|")].join("~"));
   return q;
 }
 
@@ -287,6 +371,19 @@ export function fromQuery(
     const salary = dollars(pay);
     if (salary === undefined || !market.delete(key)) continue;
     choices.signings.push({ key, salary });
+    edited = true;
+  }
+  // Their players load after the page does, so planOf checks those.
+  const sent = new Set<string>();
+  for (const row of q.getAll("trade").slice(0, MAX_TRADES)) {
+    const [team = "", out = "", inc = ""] = row.split("~");
+    if (!/^[A-Z]{3}$/.test(team) || team === d.code) continue;
+    const fresh = (keys: string) =>
+      keys
+        .split("|")
+        .filter((k) => k && !sent.has(k) && sent.add(k))
+        .slice(0, 15);
+    choices.trades.push({ team, out: fresh(out).filter((k) => players.has(k)), in: fresh(inc) });
     edited = true;
   }
   return { from, edited, choices };
