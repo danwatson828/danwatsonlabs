@@ -397,7 +397,7 @@ export default function Drivers() {
         </Section>
 
         <Section
-          toc="Does it hold up?"
+          toc="Repeat checks"
           title="The admissions link survives every refit. The nursing-facility one is fragile."
           intro="The same savings model, refit five ways. Admissions and nursing-facility stays point the same way every time, but the nursing-facility link shrinks by about three quarters without the most extreme ACOs."
           method="Gross savings per person-year for a typical year's rise in each, refit on all ACOs, without the extremes, weighted by size, on 2024 to 2025 only, and on ACOs with at least 10,000 person-years. Solid dots have a 95% range clear of zero."

@@ -330,9 +330,9 @@ async function content(query: URLSearchParams, color: Color) {
   if (answer) return <Call s={situation} a={answer} color={color} />;
   return (
     <Words
-      title="Go, kick or punt?"
+      title="Fourth-down calculator"
       small="Set any situation and see the call"
-      text="What each choice does to the chance of winning, how sure the model is, and what would flip it."
+      text="What each choice does to the chance of winning, how sure the model is, and what would change the call."
       color={color}
     />
   );

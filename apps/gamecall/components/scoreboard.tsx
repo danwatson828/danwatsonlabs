@@ -68,7 +68,7 @@ function PartButton(p: {
       className={`relative text-chalk transition-colors ${on ? "bg-ink-raised after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 after:bg-first-down" : "hover:bg-ink-raised"} ${p.className}`}
     >
       {p.children}
-      <span className="sr-only">{p.also}. Change</span>
+      <span className="sr-only left-0">{p.also}. Change</span>
     </button>
   );
 }

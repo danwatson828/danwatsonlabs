@@ -17,7 +17,7 @@ import {
   type Situation,
   type Summary,
 } from "@dwl/gamecall-engine";
-import { NAME, percent } from "@/lib/options";
+import { NAME, percent, shares } from "@/lib/options";
 import type { Shown } from "@/lib/use-answer";
 
 const signed = (p: number) => {
@@ -168,16 +168,17 @@ function Endings({ action, next, s }: { action: Action; next: Next; s: Situation
   const rows = next.results
     .filter((r) => r.chance >= 0.01)
     .sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result));
+  const split = shares(rows.map((r) => r.chance));
   return (
     <div>
       <h3 className="text-lg font-bold text-ink">
         If {label(s, s.ball)} {VERB[action]}
       </h3>
       <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <li key={r.result}>
             <strong className="block text-2xl leading-tight font-extrabold text-ink tabular-nums">
-              {percent(r.chance)}
+              {split[i]}%
             </strong>
             {RESULT[r.result](label(s, s.ball), label(s, other(s.ball)))}
           </li>
@@ -262,7 +263,7 @@ function Flips({ shown, onChange }: { shown: Shown; onChange: (s: Situation) => 
   if (warning || !flips || !summary.rows[0]!.gapRange) return null;
   return (
     <div>
-      <h3 className="text-lg font-bold text-ink">What would flip it?</h3>
+      <h3 className="text-lg font-bold text-ink">What would change the call</h3>
       {flips.length > 0 ? (
         <>
           <ul className={`mt-2 border-t transition-opacity ${stale ? "opacity-50" : ""}`}>
@@ -498,7 +499,7 @@ export function AnswerCard({
         <Flips shown={shown} onChange={onChange} />
         {summary.rows[0]!.wins && (
           <div className="max-w-xl">
-            <h3 className="text-lg font-bold text-ink">How sure is the model?</h3>
+            <h3 className="text-lg font-bold text-ink">How sure the model is</h3>
             <p className="mt-1 text-[0.9375rem]">
               We rebuilt it 50 times on reshuffled games, then spread the results out to allow for
               mistakes all 50 share. Each range shows where 90% of the answers land.

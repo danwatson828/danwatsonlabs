@@ -6,7 +6,7 @@ An ACO, or accountable care organization, is a group of doctors and hospitals th
 
 Every year CMS publishes the results: one row per ACO, up to 200 columns. Most of what an ACO would want to know is in there. Who's doing best? Who's a fair comparison? What would catching up be worth, after the program's payment rules take their cut?
 
-The usual answer is a benchmark report. It compares you with a group nobody defined, colors you red or green, and stops before the money. I wanted a tool that lets you pick your peers, shows where you rank, prices the gap in what the ACO would actually keep, and says when an answer isn't trustworthy.
+The usual answer is a benchmark report. It compares you with a group nobody defined, colors you red or green, and stops before the money. I wanted a tool that lets you pick your peers, shows where you rank, prices the gap in what the ACO would actually keep, and says when the data can't support an answer.
 
 ## Where the data comes from
 
@@ -86,7 +86,7 @@ The first driver analysis said hospital stays had nothing to do with savings. Th
   alt="Line of dots: the median savings rate by tenth of ACOs ranked by hospital stays in PY2025. The tenth with the fewest stays saved 7.0%, the tenth with the most 2.1%. A dashed straight line through every ACO is flat."
 />
 
-So every driver is now fit four ways: every ACO, without nursing-home ACOs, without the top and bottom 1%, and on ranks. A driver holds only if all four find it, pointing the same way. Then all ten go into one model together, fit on earlier years and scored on PY2025. Four hold up every way: share dually eligible, risk score growth, being low revenue and primary care visits. Together, the ten explain 9% of the differences between ACOs in the usual range in PY2025, and 3% across all of them. The page says so. That's a small number, and it's the honest one: most of what separates ACOs isn't in these files.
+So every driver is now fit four ways: every ACO, without nursing-home ACOs, without the top and bottom 1%, and on ranks. A driver holds only if all four find it, pointing the same way. Then all ten go into one model together, fit on earlier years and scored on PY2025. Four hold up every way: share dually eligible, risk score growth, being low revenue and primary care visits. Together, the ten explain 9% of the differences between ACOs in the usual range in PY2025, and 3% across all of them. The page says so. That's a small number: most of what separates ACOs isn't in these files.
 
 Quality tells a similar story. Better-scoring ACOs differ from others in 38 of 212 quality tests, but only one link survives comparing an ACO with itself a year earlier. It isn't about savings, and it's partly arithmetic.
 

@@ -14,7 +14,18 @@ export async function generateMetadata({
 }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
-  return project ? { title: project.title, description: project.blurb.join(" ") } : {};
+  if (!project) return {};
+  const title = project.title;
+  const description = project.blurb.join(" ");
+  const images = project.screenshot
+    ? [{ url: project.screenshot.src, alt: project.screenshot.alt }]
+    : undefined;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "article", url: `/projects/${slug}`, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {

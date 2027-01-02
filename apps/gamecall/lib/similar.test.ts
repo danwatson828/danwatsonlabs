@@ -243,7 +243,7 @@ describe("widening", () => {
 describe("in words", () => {
   it("says what was matched", () => {
     expect(matchText(matchFor(at({})))).toBe(
-      "4th and 2, opponent 47 to opponent 37, tied, in the 4th quarter with over 5 minutes left, since 2018.",
+      "4th and 2, the opponent's 47 to the opponent's 37, tied, in the 4th quarter with over 5 minutes left, since 2018.",
     );
   });
 
@@ -270,7 +270,7 @@ describe("in words", () => {
   it("tells a play in our own words", () => {
     const fake = { ...play().result, fake: true };
     expect(pastText(play({ score: [17, 20], elapsed: 3348 }))).toBe(
-      "4th and 2 at the opponent 42, down 17–20, 4:12 left in the 4th",
+      "4th and 2 at the opponent's 42, down 17–20, 4:12 left in the 4th",
     );
     expect(resultText(play({ result: fake }))).toBe(
       "KC went for it and got the first down on a fake kick",

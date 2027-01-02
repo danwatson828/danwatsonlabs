@@ -50,7 +50,7 @@ export default function Page() {
     <>
       <Top
         nav={<Tabs on="/teams" />}
-        title="Which teams make the best calls?"
+        title="Team decision scores"
         cells={[
           { value: String(beat), name: "clearly better", tone: "good" },
           { value: String(data.teams.length - beat - short), name: "can't tell" },
@@ -86,8 +86,8 @@ export default function Page() {
             does.
           </p>
           <p>
-            <strong className="font-semibold text-ink">Does it repeat?</strong> A little. The
-            correlation from one season to the next is {decisions.correlation.toFixed(2)} (90% range{" "}
+            <strong className="font-semibold text-ink">Year to year.</strong> The correlation from
+            one season to the next is {decisions.correlation.toFixed(2)} (90% range{" "}
             {decisions.low.toFixed(2)} to {decisions.high.toFixed(2)}). It&apos;s{" "}
             {data.repeats.same_coach.correlation.toFixed(2)} when the coach stays and{" "}
             {data.repeats.new_coach.correlation.toFixed(2)} when a new one arrives.

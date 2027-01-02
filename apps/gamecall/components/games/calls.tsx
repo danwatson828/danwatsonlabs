@@ -106,7 +106,7 @@ export function Calls({ last }: { last: number }) {
           value={pick.list}
           options={[
             ["costly", "Costliest"],
-            ["smart", "Smartest"],
+            ["smart", "Highest gain"],
           ]}
           onChange={(list) => set({ list })}
         />

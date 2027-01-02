@@ -5,7 +5,14 @@ import jordan from "../../../data/gameto11/players/jordan.json";
 import scalabrine from "../../../data/gameto11/players/scalabrine.json";
 import { boxScore } from "./box";
 import { fullName, matchupNames, shortName } from "./names";
-import { firstBallLine, noEdgeLine, takeaway, topFactors } from "./scorecard";
+import {
+  firstBallLine,
+  noEdgeLine,
+  overlapLine,
+  styleLine,
+  takeaway,
+  topFactors,
+} from "./scorecard";
 import { contrast, matchupKits } from "./colors";
 
 const J = fromExport(jordan as unknown as ExportedProfile, "peak");
@@ -37,9 +44,37 @@ describe("result words", () => {
     expect(won(0.49)).toMatchObject({
       upset: false,
       headline: "Wilt beats Shaq 11–2, and would win 49 of 100.",
-      reason: "A coin flip. Nothing separates them.",
+      reason: "A coin flip.",
     });
     expect(won(0.4).upset).toBe(true);
+  });
+
+  it("shows both sides of a close matchup", () => {
+    // Wilt's three biggest edges alone would make a coin flip look like a blowout.
+    const why = {
+      p0: 0.49,
+      pAll: 0.44,
+      leftover: -0.07,
+      effects: [
+        { group: "handle" as const, effect: 0.15 },
+        { group: "defense" as const, effect: 0.07 },
+        { group: "signature" as const, effect: 0.07 },
+        { group: "strength" as const, effect: -0.06 },
+        { group: "finishing" as const, effect: -0.05 },
+        { group: "clutch" as const, effect: -0.04 },
+      ],
+    };
+    const names = { a: "Wilt", b: "Shaq" };
+    expect(topFactors(why).map((f) => f.favors)).toEqual(["a", "a", "a", "b", "b"]);
+    const wp = { ...winProbability(J, S, { games: 200, seed: 7 }), pA: 0.49 };
+    expect(takeaway(names, { winner: "a", score: [11, 8] }, wp, why).reason).toBe(
+      "A coin flip: Wilt has the edge in ball handling, Shaq in strength.",
+    );
+    expect(styleLine(names, why)).toMatch(/Shaq would win 56 of 100/);
+    expect(styleLine(names, { ...why, pAll: 0.51 })).toBeNull();
+    // Signed toward the first player: the sum flatters Wilt here, and Shaq when it's positive.
+    expect(overlapLine(names, why)).toMatch(/7 points more for Wilt/);
+    expect(overlapLine(names, { ...why, leftover: 0.07 })).toMatch(/7 points more for Shaq/);
   });
 
   it("box score adds up to the final score", () => {

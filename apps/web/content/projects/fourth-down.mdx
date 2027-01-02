@@ -31,7 +31,11 @@ For each option, the engine lists what could happen next, how likely each result
 
 One answer takes thousands of lookups for each of those 50 fits. On a server, the Python version took over two seconds. So I ported the engine to TypeScript, and it runs in your browser. A test holds the two versions within 0.01 points of each other on 400 fourth downs.
 
-## Is it any good?
+The [call sheet](https://fourthdown.danwatsonlabs.com/sheet) runs the same engine across a whole matchup. Pick two teams and a point in the game, and it gives the longest fourth down worth going for at each spot and score, plus a chart for one point or two. It stops at five minutes left, because the model is too hopeful about long tries after that.
+
+[Score or wait](https://fourthdown.danwatsonlabs.com/sheet/goal-line) covers the end: tied or down 1 or 2 by the goal line, when to run the clock before scoring, and when the defense should let them in. In 62 games the model hadn't seen, it gave those teams a 92.2% chance and they won 91.8%. I left out teams already ahead, because there it was far too sure.
+
+## Accuracy
 
 Its chances are close to what happened. Every chance in this chart comes from a version of the model that never saw that game.
 
@@ -79,7 +83,7 @@ Late in a close game, one tick of the clock could move a team's chance by 4.2 po
 
 ### It may like going for it too much
 
-Before 2024, teams that kicked when the model preferred going won 0.5 points more often than it expected. That's small, but it's real, so a slight edge for going isn't advice.
+Before 2024, teams that kicked when the model preferred going won 0.4 points more often than it expected. That's small, but it's real, so a slight edge for going isn't advice.
 
 ## Grading coaches
 
@@ -89,7 +93,7 @@ I set one rule before seeing a single name: no ranks unless a coach's score in o
 
 Calls the app won't give a verdict on, in overtime and at the end of close games, don't count. They were 3% of calls but about a sixth of the spread in scores, from the spots where the model is weakest.
 
-I later checked what the score is really picking up. Mostly, it's going for it more often than the league does. Take that out and a fourth-down score's 0.29 falls to 0.10. So the ranks are only as good as the model's view of going for it. The order holds if going is worth 1.1 points less than it says, but not 2 ([the checks](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-checks-v1.md)).
+I later checked what the score picks up. Mostly, it's going for it more often than the league does. Take that out and a fourth-down score's 0.29 falls to 0.10. So the ranks are only as good as the model's view of going for it. The order holds if going is worth 1.1 points less than it says, but not 2 ([the checks](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nfl-coach-checks-v1.md)).
 
 <Figure
   src="/projects/fourth-down/past-game.png"

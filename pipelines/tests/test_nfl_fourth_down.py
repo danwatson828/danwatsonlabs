@@ -29,6 +29,25 @@ def win():
     return wp.load()
 
 
+@pytest.mark.parametrize(
+    ("line", "speed"),
+    [
+        ("Cloudy Temp: 54° F, Humidity: 87%, Wind: WSW 23 mph", 23),
+        ("Clear, windy and cool Temp: 55° F, Wind: NW 15 MPH, gusting to 20 mph", 15),
+        ("Threat of rain, wind from a storm Temp: 65° F, Wind: NNE 14 mph", 14),
+        ("Cloudy Temp: 35° F, Humidity: 83%, Wind: Calm mph", 0),
+        ("Sunny with calm winds Temp: 66° F, Wind: 0 mph", 0),
+        ("Cloudy Temp: 43° F, Wind: From SSE 71 mph", None),
+        ("Temp: 64° F, Humidity: 19%, Wind: mph", None),
+        ("Temp: 64° F", None),
+        (None, None),
+    ],
+)
+def test_wind_is_read_from_the_weather_line(line, speed):
+    frame = pl.DataFrame({"weather": [line]}, schema={"weather": pl.String})
+    assert frame.select(data.wind_speed()).item() == speed
+
+
 BASE = Fourth(
     season=2025, quarter=4, seconds_left=300, score_diff=-2, favored_by=1.5, yards_to_goal=40,
     yards_to_go=3, timeouts=2, opponent_timeouts=1, home=1,

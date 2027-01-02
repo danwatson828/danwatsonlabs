@@ -10,7 +10,15 @@ import {
 import { boxScore } from "@/lib/box";
 import type { Kit } from "@/lib/colors";
 import { MOVE_LABELS, pct } from "@/lib/format";
-import { firstBallLine, noEdgeLine, points, takeaway, topFactors } from "@/lib/scorecard";
+import {
+  firstBallLine,
+  noEdgeLine,
+  overlapLine,
+  points,
+  styleLine,
+  takeaway,
+  topFactors,
+} from "@/lib/scorecard";
 import { Figure, shape } from "./caricature";
 import { Court } from "./court";
 import { FinalBoard } from "./final-board";
@@ -33,7 +41,7 @@ function Corners({
   const w = Math.max(sa.half, sb.half) * 2 + 10;
   const corner = (s: Side, i: 0 | 1) => {
     const p = players[s];
-    const odds = pct(s === "a" ? wp.pA : 1 - wp.pA);
+    const odds = s === "a" ? pct(wp.pA) : 100 - pct(wp.pA);
     return (
       <div className="flex min-w-0 flex-col items-center text-center">
         <svg viewBox={`${-w / 2} ${-top} ${w} ${top + 2}`} className="h-36 w-full" aria-hidden>
@@ -131,11 +139,12 @@ export function ResultView({
 }) {
   const t = takeaway(names, log.final, wp, why);
   const factors = topFactors(why);
+  const style = styleLine(names, why);
+  const overlap = overlapLine(names, why);
   const box = boxScore(log);
   const color = (s: Side) => kits[s === "a" ? 0 : 1].jersey ?? "var(--accent)";
   const max = Math.max(1, ...factors.map((f) => f.points));
   const fav: Side = wp.pA >= 0.5 ? "a" : "b";
-  const favP = fav === "a" ? wp.pA : 1 - wp.pA;
 
   return (
     <div className="space-y-4">
@@ -147,8 +156,8 @@ export function ResultView({
         </h2>
         {t.reason && <p className="mt-2 text-lead font-bold text-ink">{t.reason}</p>}
         <p className="mt-2 text-sm">
-          In 10,000 simulated games, {names[fav]} wins {pct(favP)}% (give or take{" "}
-          {Math.max(1, Math.round(wp.band * 100))}).
+          In 10,000 simulated games, {names[fav]} wins {fav === "a" ? pct(wp.pA) : 100 - pct(wp.pA)}
+          % (give or take {Math.max(1, Math.round(wp.band * 100))}).
         </p>
       </section>
 
@@ -157,8 +166,8 @@ export function ResultView({
           Why: the scorecard
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Each bar grows toward the player with the edge. The number is how many points of win
-          probability it&apos;s worth.
+          Each bar grows toward the player with the edge. The number is how much it adds to his
+          chance of winning. An 8 means about 8 more wins in every 100 games.
         </p>
         <div className="mt-3">
           <Corners players={players} names={names} wp={wp} />
@@ -177,14 +186,9 @@ export function ResultView({
           ))}
           {!factors.length && <li className="text-sm">{noEdgeLine(wp)}</li>}
         </ol>
-        {Math.abs(why.leftover) >= 0.05 && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {why.leftover < 0
-              ? `The edges overlap: added up one at a time, they come to ${points(-why.leftover * 100)} points more than all of them together.`
-              : `The edges compound: all together, they're worth ${points(why.leftover * 100)} points more than added up one at a time.`}
-          </p>
-        )}
+        {overlap && <p className="mt-3 text-xs text-muted-foreground">{overlap}</p>}
         <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
+          {style && <li>{style}</li>}
           <li>{firstBallLine(wp)}</li>
           <li>
             Average final: {names.a} {wp.avgScore[0].toFixed(1)}, {names.b}{" "}

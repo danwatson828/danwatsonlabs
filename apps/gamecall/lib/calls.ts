@@ -1,4 +1,4 @@
-/** The costliest and the smartest calls, as written by pipelines/nfl/calls.py. */
+/** The costliest and the highest-gain calls, as written by pipelines/nfl/calls.py. */
 import { happened, where } from "./coach-text";
 import type { Choice, Decision } from "./coaches";
 
@@ -103,7 +103,7 @@ export const picked = (all: Listed[], p: Pick) =>
 
 /** "The costliest DET calls in the 2023 playoffs" */
 export function title(p: Pick): string {
-  const which = p.list === "smart" ? "The smartest" : "The costliest";
+  const which = p.list === "smart" ? "The highest-gain" : "The costliest";
   const when = p.season
     ? ` in ${p.playoffs ? "the " : ""}${p.season}${p.playoffs ? " playoffs" : ""}`
     : p.playoffs

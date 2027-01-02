@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 
 const PAGES = [
   { href: "/", name: "Make the call" },
+  { href: "/sheet", name: "Call sheet" },
   { href: "/coaches", name: "Coaches & teams", also: ["/teams", "/league"] },
   { href: "/games", name: "Past games" },
   { href: "/model", name: "Model", also: ["/dataset"] },

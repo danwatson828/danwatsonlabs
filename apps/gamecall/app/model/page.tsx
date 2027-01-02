@@ -22,7 +22,7 @@ import { preview } from "@/lib/preview";
 import { readings, seasonTest } from "@/lib/season";
 
 export const metadata: Metadata = preview(
-  "How good is this model?",
+  "Model accuracy",
   "How close Fourth Down's chances of winning are to what happened, where it's weak, and what was tested and dropped.",
 );
 
@@ -108,7 +108,7 @@ export default function Page() {
     <>
       <Top
         nav={<ModelTabs on="/model" />}
-        title="How good is this model?"
+        title="Model accuracy"
         cells={[
           { value: one(worstGap(groups)), name: "points off, at worst", tone: "good" },
           { value: `${4 - missed} of 4`, name: "targets met" },
@@ -122,11 +122,12 @@ export default function Page() {
         four targets we could score.
       </p>
 
-      <Part id="calibration" title="When it says 65%, do teams win 65% of the time?">
+      <Part id="calibration" title="Predicted chances against results">
         <p>
-          Close to it. This covers {n(plays)} plays from 1999 to 2025, before overtime. Each chance
-          comes from a version of the model that never saw that game. It did learn from other games
-          that season, which is easier than calling a season that hasn&apos;t been played.
+          Chances and results are close. This covers {n(plays)} plays from 1999 to 2025, before
+          overtime. Each chance comes from a version of the model that never saw that game. It did
+          learn from other games that season, which is easier than calling a season that hasn&apos;t
+          been played.
         </p>
         <CalibrationChart groups={groups} />
         <details>
@@ -317,7 +318,7 @@ export default function Page() {
         </p>
       </Part>
 
-      <Part id="ranges" title="Do the ranges hold up?">
+      <Part id="ranges" title="Range coverage">
         <p>
           In real games nobody knows the true chance of winning. So we built simulated seasons where
           we do, and counted how often our 90% ranges held the truth. Our first ranges held it only{" "}
@@ -436,7 +437,7 @@ export default function Page() {
           </Weak>
           <Weak claim="What it can't see.">
             Injuries, weather, the kicker, the play called and how far past the line &ldquo;4th and
-            1&rdquo; really is.
+            1&rdquo; is.
           </Weak>
           <Weak claim="What nobody has checked.">
             The ranges for kickoffs, runs and passes, and our{" "}
@@ -451,7 +452,7 @@ export default function Page() {
       <Part id="dropped" title="What we tested and dropped">
         <p>
           The rule, set in advance: keep a change only if it clearly lowers the error on seasons it
-          hadn&apos;t seen, without making the chances less honest.
+          hadn&apos;t seen, without making the chances less accurate.
         </p>
         <ul>
           {scores.tried.map((t) => {
@@ -474,8 +475,10 @@ export default function Page() {
         </ul>
         <p className="text-sm text-muted-foreground">
           Error is log loss times 1,000, against the model it was meant to improve. Below zero is
-          better. Wind lowered the error, but made the chances less honest, and most recent games
-          have no wind reading. One change passed the rule and was still left out: averaging a
+          better. Wind lowered the error, but the chances matched real makes a little less closely.
+          A second try, with wind read from the weather notes for 99% of outdoor kicks, came out the
+          same way, so it stays out. It does matter: a 50-yard kick goes from about 79% in calm air
+          to 66% in a 20 mph wind. One change passed the rule and was still left out: averaging a
           second kind of model into the conversion rates. The gain was tiny, and it would have made
           the download several times larger.
         </p>

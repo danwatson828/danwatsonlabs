@@ -210,7 +210,7 @@ export default function CaseMixPage() {
         </Section>
 
         <Section
-          toc="Coding or sickness?"
+          toc="Coding and sickness"
           title="For admissions, a rising score looks more like coding than sickness"
           intro={`ACOs that record more diagnoses may also simply use more care. If the score measured sickness, use should rise along with it. Across ACOs, a 1% higher score goes with ${two(t.between.estimate)}% more admissions, and when one ACO's score rises 1%, its admissions rise ${two(t.within.estimate)}%. But in ACOs whose membership changed by under 5%, admissions rise only ${two(t.within_stable.estimate)}%, under half. More coding of the same patients would look like that, so admissions don't use the score.`}
           source="Regressions on log rates with year effects and composition held equal, errors clustered by ACO, 95% intervals."
@@ -325,7 +325,7 @@ export default function CaseMixPage() {
         </Section>
 
         <Section
-          toc="Fair to every ACO?"
+          toc="Fairness by group"
           title="What passed is right on average for every kind of ACO"
           intro="Actual divided by predicted, for fifths of ACOs from lowest to highest predicted. 1.00 is perfect, and anything outside 0.95 to 1.05 fails."
           method="The last column is the worst miss across quarters of dual, under-65, 85-and-over and nursing-home shares, and thirds of size. Slope compares how spread out the predictions are with what happened; 0.9 to 1.1 passes."

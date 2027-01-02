@@ -6,6 +6,9 @@
 import { dataRange, whyFactors, winProbability } from "@dwl/gameto11-engine";
 import type { SimMessage, SimRequest, Stage } from "./messages";
 
+/** Games per edge. At 2,000 an edge moved about a point from seed to seed; at 5,000, half a point. */
+const WHY_GAMES = 5_000;
+
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 const send = (m: SimMessage) => ctx.postMessage(m);
 
@@ -21,6 +24,10 @@ ctx.onmessage = (ev: MessageEvent<SimRequest>) => {
     };
   };
   send({ id, type: "wp", wp: winProbability(a, b, { seed, onProgress: progress("stretch") }) });
-  send({ id, type: "why", why: whyFactors(a, b, { seed, onProgress: progress("shootaround") }) });
+  send({
+    id,
+    type: "why",
+    why: whyFactors(a, b, { seed, games: WHY_GAMES, onProgress: progress("shootaround") }),
+  });
   send({ id, type: "range", range: dataRange(a, b, { seed, onProgress: progress("film") }) });
 };

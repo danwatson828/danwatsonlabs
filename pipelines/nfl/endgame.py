@@ -386,7 +386,7 @@ class Solver:
 
 def fit(
     rows: pl.DataFrame, field_goals: pl.DataFrame, kickoffs: Kickoffs, tries: TryRates,
-    season: int, choices: bool = False, around: int | None = None,
+    season: int, choices: bool = False, around: int | None = None, solver: type[Solver] = Solver,
 ) -> Endgame:  # fmt: skip
     """`season` picks the kickoff and extra-point rules. Kickers are the latest ones, or those of
     the seasons `around` one."""
@@ -402,11 +402,10 @@ def fit(
     rules = max((e for e in kickoffs.onside if e <= season), default=min(kickoffs.onside))
     line = max((e for e in tries.extra_point if tries.extra_point[e] > 0), default=0)
     one = tries.extra_point[2 if season < 2015 and 2 in tries.extra_point else line]
-    solver = Solver(
+    return solver(
         play_table(rows), make, kickoffs.normal[era], kickoffs.onside[rules], one, tries.two_point,
         choices,
-    )  # fmt: skip
-    return solver.solve()
+    ).solve()  # fmt: skip
 
 
 # --- Team strength -------------------------------------------------------------------------------

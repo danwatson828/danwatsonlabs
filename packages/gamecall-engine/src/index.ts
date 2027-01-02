@@ -22,6 +22,7 @@ export * from "./teams";
 export {
   ANSWERS,
   conclude,
+  FLOOR,
   jointRanges,
   marginFor,
   points,

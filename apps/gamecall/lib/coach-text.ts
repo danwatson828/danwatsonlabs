@@ -74,19 +74,19 @@ const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(
 
 export function spot(yardsToGoal: number): string {
   if (yardsToGoal === 50) return "midfield";
-  return yardsToGoal > 50 ? `own ${100 - yardsToGoal}` : `opponent ${yardsToGoal}`;
+  return yardsToGoal > 50 ? `their own ${100 - yardsToGoal}` : `the opponent's ${yardsToGoal}`;
 }
 export function lead([us, them]: [number, number]): string {
   if (us === them) return "tied";
   return us > them ? `up ${us - them}` : `down ${them - us}`;
 }
 
-/** "4th and 2 at the opponent 38, down 3, 4:12 left in the 4th" */
+/** "4th and 2 at the opponent's 38, down 3, 4:12 left in the 4th" */
 export function situation(d: Pick<Decision, "to_go" | "line" | "score" | "quarter" | "seconds">) {
   const what =
     d.to_go === null
       ? "After a touchdown"
-      : `4th and ${d.to_go >= d.line ? "goal" : d.to_go} at ${d.line === 50 ? "" : "the "}${spot(d.line)}`;
+      : `4th and ${d.to_go >= d.line ? "goal" : d.to_go} at ${spot(d.line)}`;
   return `${what}, ${lead(d.score)}, ${clock(d.quarter, d.seconds)}`;
 }
 
