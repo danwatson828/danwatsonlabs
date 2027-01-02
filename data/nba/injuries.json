@@ -2,8 +2,8 @@
  "source": "ESPN site API box scores and injury report",
  "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
  "season": 2026,
- "asOf": "2027-01-01",
- "fetchedAt": "2027-01-01T18:41:11+00:00",
+ "asOf": "2027-01-02",
+ "fetchedAt": "2027-01-02T17:15:10+00:00",
  "players": [
   {
    "espnId": "4397183",
@@ -45,10 +45,10 @@
    "espnId": "3146557",
    "name": "Jock Landale",
    "team": "ATL",
-   "status": "Day-To-Day",
+   "status": "Out",
    "injury": "Left knee (inflammation)",
-   "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-04",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4712863",
@@ -74,8 +74,8 @@
    "team": "BOS",
    "status": "Day-To-Day",
    "injury": "Right wrist (sprain)",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4065648",
@@ -83,8 +83,8 @@
    "team": "BOS",
    "status": "Day-To-Day",
    "injury": "Rest",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4351852",
@@ -92,8 +92,17 @@
    "team": "BOS",
    "status": "Day-To-Day",
    "injury": "Rest",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
+  },
+  {
+   "espnId": "4251",
+   "name": "Paul George",
+   "team": "BOS",
+   "status": "Day-To-Day",
+   "injury": "Left arm",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4395651",
@@ -105,15 +114,6 @@
    "updated": "2026-12-29"
   },
   {
-   "espnId": "4066218",
-   "name": "Grant Williams",
-   "team": "CHA",
-   "status": "Day-To-Day",
-   "injury": "Personal",
-   "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
-  },
-  {
    "espnId": "5061575",
    "name": "Kon Knueppel",
    "team": "CHA",
@@ -121,6 +121,15 @@
    "injury": "Left hamstring (strain)",
    "returnDate": "2027-01-07",
    "updated": "2026-12-29"
+  },
+  {
+   "espnId": "4576060",
+   "name": "Ryan Kalkbrenner",
+   "team": "CHA",
+   "status": "Out",
+   "injury": "Left thigh (soreness)",
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4397189",
@@ -132,6 +141,15 @@
    "updated": "2026-12-26"
   },
   {
+   "espnId": "4871145",
+   "name": "Josh Giddey",
+   "team": "CHI",
+   "status": "Day-To-Day",
+   "injury": "Back",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-01"
+  },
+  {
    "espnId": "5105555",
    "name": "Tobe Awaka",
    "team": "CHI",
@@ -139,6 +157,15 @@
    "injury": "Right shoulder (sprain)",
    "returnDate": "2027-01-01",
    "updated": "2026-12-31"
+  },
+  {
+   "espnId": "4701233",
+   "name": "Craig Porter Jr.",
+   "team": "CLE",
+   "status": "Day-To-Day",
+   "injury": "Illness",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "5106261",
@@ -150,13 +177,22 @@
    "updated": "2027-01-01"
   },
   {
+   "espnId": "4066328",
+   "name": "Jarrett Allen",
+   "team": "CLE",
+   "status": "Day-To-Day",
+   "injury": "Knee",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-01"
+  },
+  {
    "espnId": "4683747",
    "name": "Jaylon Tyson",
    "team": "CLE",
    "status": "Out",
    "injury": "Right ankle",
-   "returnDate": "2027-01-07",
-   "updated": "2026-12-30"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "5106268",
@@ -172,9 +208,9 @@
    "name": "Caleb Martin",
    "team": "DAL",
    "status": "Day-To-Day",
-   "injury": "Ankle",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "injury": "Left ankle (bruise)",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "5041939",
@@ -182,8 +218,8 @@
    "team": "DAL",
    "status": "Day-To-Day",
    "injury": "Right arm (strain)",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4278049",
@@ -191,8 +227,8 @@
    "team": "DAL",
    "status": "Day-To-Day",
    "injury": "Knee",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4683688",
@@ -243,9 +279,18 @@
    "espnId": "3936099",
    "name": "Derrick Jones Jr.",
    "team": "DEN",
-   "status": "Day-To-Day",
+   "status": "Out",
    "injury": "Right groin (strain)",
-   "returnDate": "2027-01-02",
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-01"
+  },
+  {
+   "espnId": "2991139",
+   "name": "Kris Dunn",
+   "team": "DEN",
+   "status": "Suspension",
+   "injury": "Suspension",
+   "returnDate": "2027-01-03",
    "updated": "2027-01-01"
   },
   {
@@ -254,8 +299,8 @@
    "team": "DEN",
    "status": "Out",
    "injury": "Illness",
-   "returnDate": "2027-01-02",
-   "updated": "2026-12-30"
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4592427",
@@ -263,15 +308,6 @@
    "team": "DEN",
    "status": "Out",
    "injury": "Left thumb (sprain)",
-   "returnDate": "2027-01-05",
-   "updated": "2026-12-28"
-  },
-  {
-   "espnId": "4698719",
-   "name": "Trevon Brazile",
-   "team": "DEN",
-   "status": "Out",
-   "injury": "Right thumb (sprain)",
    "returnDate": "2027-01-05",
    "updated": "2026-12-28"
   },
@@ -292,6 +328,15 @@
    "injury": "Left ankle (sprain)",
    "returnDate": "2027-01-05",
    "updated": "2026-12-29"
+  },
+  {
+   "espnId": "4278562",
+   "name": "Paul Reed",
+   "team": "DET",
+   "status": "Day-To-Day",
+   "injury": "Head",
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "2990962",
@@ -325,18 +370,18 @@
    "name": "De'Anthony Melton",
    "team": "GSW",
    "status": "Out",
-   "injury": "Left knee (soreness)",
-   "returnDate": "2027-01-02",
-   "updated": "2026-12-29"
+   "injury": "Left knee",
+   "returnDate": "2027-01-06",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "3134903",
    "name": "Gary Payton II",
    "team": "GSW",
-   "status": "Day-To-Day",
-   "injury": "Knee",
-   "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
+   "status": "Out",
+   "injury": "Left knee",
+   "returnDate": "2027-01-06",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "6430",
@@ -354,7 +399,7 @@
    "status": "Day-To-Day",
    "injury": "Right knee (bruise)",
    "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
+   "updated": "2027-01-01"
   },
   {
    "espnId": "5105553",
@@ -371,17 +416,8 @@
    "team": "HOU",
    "status": "Day-To-Day",
    "injury": "Illness",
-   "returnDate": "2027-01-01",
-   "updated": "2027-01-01"
-  },
-  {
-   "espnId": "4433192",
-   "name": "Tari Eason",
-   "team": "HOU",
-   "status": "Day-To-Day",
-   "injury": "Left thigh",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4433076",
@@ -414,10 +450,10 @@
    "espnId": "5075626",
    "name": "Baba Miller",
    "team": "LAC",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Foot",
    "returnDate": "2027-01-03",
-   "updated": "2027-01-01"
+   "updated": "2027-01-02"
   },
   {
    "espnId": "6580",
@@ -436,6 +472,15 @@
    "injury": "Ankle",
    "returnDate": "2027-01-03",
    "updated": "2027-01-01"
+  },
+  {
+   "espnId": "4398390",
+   "name": "Jalen Pickett",
+   "team": "LAC",
+   "status": "Day-To-Day",
+   "injury": "Left calf (bruise)",
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4396818",
@@ -459,10 +504,10 @@
    "espnId": "4433136",
    "name": "Walker Kessler",
    "team": "LAL",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Illness",
    "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
+   "updated": "2027-01-01"
   },
   {
    "espnId": "5105550",
@@ -479,8 +524,8 @@
    "team": "MEM",
    "status": "Out",
    "injury": "Right hamstring (strain)",
-   "returnDate": "2027-01-05",
-   "updated": "2026-12-21"
+   "returnDate": "2027-07-01",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4594326",
@@ -515,7 +560,7 @@
    "team": "MEM",
    "status": "Out",
    "injury": "Right knee (surgery)",
-   "returnDate": "2027-01-18",
+   "returnDate": "2027-01-02",
    "updated": "2026-11-07"
   },
   {
@@ -526,6 +571,15 @@
    "injury": "Right hamstring (strain)",
    "returnDate": "2027-01-05",
    "updated": "2026-12-10"
+  },
+  {
+   "espnId": "4601025",
+   "name": "Pelle Larsson",
+   "team": "MIA",
+   "status": "Day-To-Day",
+   "injury": "Left ankle (soreness)",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "2528210",
@@ -551,8 +605,8 @@
    "team": "MIL",
    "status": "Out",
    "injury": "Abdomen (soreness)",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-30"
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "3133628",
@@ -567,10 +621,10 @@
    "espnId": "4591725",
    "name": "Ryan Rollins",
    "team": "MIL",
-   "status": "Day-To-Day",
+   "status": "Out",
    "injury": "Back",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4594268",
@@ -587,8 +641,8 @@
    "team": "MIN",
    "status": "Out",
    "injury": "Right ankle (sprain)",
-   "returnDate": "2027-01-02",
-   "updated": "2026-12-30"
+   "returnDate": "2027-01-05",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4432247",
@@ -623,33 +677,15 @@
    "team": "MIN",
    "status": "Out",
    "injury": "Left wrist (bruise)",
-   "returnDate": "2027-01-05",
-   "updated": "2026-12-28"
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4277813",
    "name": "Herbert Jones",
    "team": "NOP",
    "status": "Day-To-Day",
-   "injury": "Right ankle (soreness)",
-   "returnDate": "2027-01-02",
-   "updated": "2027-01-01"
-  },
-  {
-   "espnId": "4278104",
-   "name": "Michael Porter Jr.",
-   "team": "NOP",
-   "status": "Day-To-Day",
-   "injury": "Illness",
-   "returnDate": "2027-01-02",
-   "updated": "2027-01-01"
-  },
-  {
-   "espnId": "4395628",
-   "name": "Zion Williamson",
-   "team": "NOP",
-   "status": "Day-To-Day",
-   "injury": "Back",
+   "injury": "Right ankle (sprain)",
    "returnDate": "2027-01-02",
    "updated": "2027-01-01"
   },
@@ -657,9 +693,9 @@
    "espnId": "2528426",
    "name": "Jordan Clarkson",
    "team": "NYK",
-   "status": "Day-To-Day",
+   "status": "Out",
    "injury": "Right foot",
-   "returnDate": "2027-01-02",
+   "returnDate": "2027-01-04",
    "updated": "2027-01-01"
   },
   {
@@ -667,7 +703,7 @@
    "name": "Landry Shamet",
    "team": "NYK",
    "status": "Day-To-Day",
-   "injury": "Right calf",
+   "injury": "Right shoulder (soreness)",
    "returnDate": "2027-01-02",
    "updated": "2027-01-01"
   },
@@ -704,7 +740,7 @@
    "team": "NYK",
    "status": "Day-To-Day",
    "injury": "Left hamstring",
-   "returnDate": "2027-01-01",
+   "returnDate": "2027-01-03",
    "updated": "2026-12-28"
   },
   {
@@ -821,8 +857,8 @@
    "team": "PHI",
    "status": "Day-To-Day",
    "injury": "Left toe (sprain)",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-04",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "5124612",
@@ -830,17 +866,8 @@
    "team": "PHI",
    "status": "Day-To-Day",
    "injury": "Back",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
-  },
-  {
-   "espnId": "3907497",
-   "name": "Dejounte Murray",
-   "team": "PHX",
-   "status": "Day-To-Day",
-   "injury": "Illness",
-   "returnDate": "2027-01-02",
-   "updated": "2027-01-01"
+   "returnDate": "2027-01-04",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "3155526",
@@ -877,6 +904,15 @@
    "injury": "Right ankle",
    "returnDate": "2027-01-06",
    "updated": "2026-12-30"
+  },
+  {
+   "espnId": "4279888",
+   "name": "Ja Morant",
+   "team": "POR",
+   "status": "Day-To-Day",
+   "injury": "Illness",
+   "returnDate": "2027-01-02",
+   "updated": "2027-01-01"
   },
   {
    "espnId": "4914336",
@@ -954,7 +990,7 @@
    "espnId": "4592479",
    "name": "Julian Champagnie",
    "team": "SAS",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Rest",
    "returnDate": "2027-01-03",
    "updated": "2027-01-01"
@@ -981,19 +1017,10 @@
    "espnId": "4845367",
    "name": "Stephon Castle",
    "team": "SAS",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Rest",
    "returnDate": "2027-01-03",
    "updated": "2027-01-01"
-  },
-  {
-   "espnId": "4395724",
-   "name": "Immanuel Quickley",
-   "team": "TOR",
-   "status": "Day-To-Day",
-   "injury": "Finger",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
   },
   {
    "espnId": "3134908",
@@ -1001,8 +1028,8 @@
    "team": "TOR",
    "status": "Day-To-Day",
    "injury": "Right ribs (bruise)",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-02"
   },
   {
    "espnId": "6450",
@@ -1035,10 +1062,10 @@
    "espnId": "4873138",
    "name": "Ace Bailey",
    "team": "UTA",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Right hip (soreness)",
    "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4590360",
@@ -1071,10 +1098,10 @@
    "espnId": "4397077",
    "name": "Jaxson Hayes",
    "team": "UTA",
-   "status": "Out",
+   "status": "Day-To-Day",
    "injury": "Left knee (tendinitis)",
    "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
+   "updated": "2027-01-02"
   },
   {
    "espnId": "4432811",
@@ -1092,15 +1119,6 @@
    "status": "Out",
    "injury": "Right foot",
    "returnDate": "2027-01-02",
-   "updated": "2026-12-31"
-  },
-  {
-   "espnId": "5160992",
-   "name": "Alex Sarr",
-   "team": "WAS",
-   "status": "Day-To-Day",
-   "injury": "Right thumb (sprain)",
-   "returnDate": "2027-01-01",
    "updated": "2026-12-31"
   },
   {
@@ -1158,22 +1176,13 @@
    "updated": "2026-12-29"
   },
   {
-   "espnId": "4997537",
-   "name": "Tristan Vukcevic",
-   "team": "WAS",
-   "status": "Out",
-   "injury": "Left hip (pinched nerve)",
-   "returnDate": "2027-01-05",
-   "updated": "2026-12-31"
-  },
-  {
    "espnId": "5144126",
    "name": "Will Riley",
    "team": "WAS",
    "status": "Day-To-Day",
    "injury": "Head",
-   "returnDate": "2027-01-01",
-   "updated": "2026-12-31"
+   "returnDate": "2027-01-03",
+   "updated": "2027-01-01"
   }
  ]
 }
