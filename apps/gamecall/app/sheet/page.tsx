@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fold, Top } from "@/components/page";
 import { Sheet } from "@/components/sheet/sheet";
+import { SheetTabs } from "@/components/sheet/tabs";
 import { league } from "@/lib/league";
 import { preview } from "@/lib/preview";
 import { TIMES, type Setup } from "@/lib/sheet";
@@ -31,6 +32,7 @@ export default async function Page({ searchParams }: Props) {
     <>
       <div className="print:hidden">
         <Top
+          nav={<SheetTabs on="/sheet" />}
           title="Call sheet"
           about="Pick the matchup. Get the card: when to go on fourth down, and when to go for two."
         />
