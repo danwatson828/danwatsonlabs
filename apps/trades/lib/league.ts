@@ -7,6 +7,7 @@ import { tradeWindow } from "@dwl/player-model/window";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
 import { dealWorth } from "@/lib/deal-worth";
+import { impactOf, rankBoth, type Impact } from "@/lib/impact";
 import { fullName, NBA_TEAMS } from "@/lib/nba-teams";
 import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
 import { yearsOf } from "@/lib/experience";
@@ -89,6 +90,8 @@ export interface PlayerCard {
   now?: number;
   /** League rank by `now`, among everyone with a projection and the rookies who have played. */
   nowRank?: number;
+  /** A public rating from who was on the floor, beside ours (lib/impact.ts). */
+  impact?: Impact;
   /** Skills now, in standard deviations from the average rotation player. */
   skills?: Skills;
   /** This season so far, when every game has been with this team. */
@@ -147,6 +150,7 @@ function card(
   return {
     key: `${team}:${name}${dead ? ":dead" : ""}`,
     soFar,
+    impact: dead ? undefined : impactOf(name, soFar?.mpg),
     now:
       start === undefined || dead
         ? undefined
@@ -351,5 +355,6 @@ export const EVERYONE: PlayerCard[] = [
 EVERYONE.forEach((c, i) => {
   if (c.now !== undefined) c.nowRank = i + 1;
 });
+rankBoth(EVERYONE);
 
 export const cardById = (id: number) => LEAGUE_PLAYERS.find((c) => c.id === id);

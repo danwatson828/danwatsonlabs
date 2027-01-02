@@ -154,6 +154,8 @@ Each team's briefing uses them to list upgrades: for every player on a team like
 
 Each roster page also ranks the team's shooting, passing, rebounding and defense out of 30, and marks the players whose strengths match a weak spot. I tested whether that kind of fit forecasts results, on 420 team-seasons. It cut the average miss by about 2%. That's real but small, so fit sits beside the win numbers and isn't counted in them.
 
+Game Score misses most defense, so the app also shows a second opinion: a public rating built from who was on the floor for every possession. On 14 past seasons, adding it to the preseason team forecast cut the average miss by 6%, from 2.91 to 2.73 points per 100 possessions. A page lists the players the two ratings disagree on most. The help faded as teams played, and by 30 games it was close to nothing, so the forecast doesn't use it.
+
 ## How I know it works
 
 Everything below is out of sample: each past season replayed with only what was known before it. Full write-ups: [season forecast](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/season-sim-v1.md), [model bake-off](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/model-bakeoff.md), [projections](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/nba-projections-v0.md), [draft value](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/evals/draft-value-v0.md).

@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { PlayerCard } from "@/lib/league";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { TeamMark } from "@/components/team-mark";
-import { m1, one, SeasonTag, signed, WindowChip } from "@/components/ui";
+import { m1, one, plus, SeasonTag, signed, WindowChip } from "@/components/ui";
 import { Th, Tip } from "@/components/tip";
 import { SKILL_LABEL } from "@/lib/fit-player";
 import type { FitSummary } from "@/lib/team-fit";
@@ -138,6 +138,13 @@ function Drawer({
               This season: {one(p.soFar.gs)} in {p.soFar.gp} games.{" "}
               <Tip term="currentGs">Current GS</Tip> <strong>{one(p.now)}</strong>
               {p.nowRank && `, #${p.nowRank} in the league`}
+            </p>
+          )}
+          {p.impact && (
+            <p className="text-footer text-ink">
+              <Tip term="impact">Impact</Tip>: {plus(p.impact.off)} offense, {plus(p.impact.def)}{" "}
+              defense
+              {p.impact.rank && `. #${p.impact.rank}, against #${p.impact.gsRank} on Game Score`}.
             </p>
           )}
           <p className="text-footer text-muted-foreground">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayerHero, type HeroFact } from "@/components/player-hero";
 import { GLOSSARY } from "@/lib/glossary";
@@ -9,7 +10,7 @@ import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { StatTable } from "@/components/stat-table";
 import { ValueByTeam } from "@/components/value-by-team";
 import { TeamMark } from "@/components/team-mark";
-import { m1, one, Panel, SeasonTag, signed, WindowChip } from "@/components/ui";
+import { m1, one, Panel, plus, SeasonTag, signed, WindowChip } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { ValueChart } from "@/components/value-chart";
 import { cardById, EVERYONE, LEAGUE_PLAYERS } from "@/lib/league";
@@ -650,6 +651,32 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                 {ranks.poolPos ? ` (${ranks.poolPos} ${ranks.groupLabel})` : ""}. Blue: good for
                 him, orange: bad, whichever way the stat runs.
               </p>
+            </Panel>
+          )}
+          {card.impact && (
+            <Panel title="Second opinion" bodyClass="flex flex-col gap-2 p-2.5">
+              <dl className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ["Offense", plus(card.impact.off)],
+                    ["Defense", plus(card.impact.def)],
+                    ["Total", plus(card.impact.off + card.impact.def)],
+                  ] as const
+                ).map(([label, v]) => (
+                  <div key={label}>
+                    <dt className="label">{label}</dt>
+                    <dd className="text-lead font-semibold tabular-nums text-ink">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-footer text-body">
+                Points per 100 possessions against an average player, from who was on the floor.
+                {card.impact.rank &&
+                  ` With his minutes, he ranks #${card.impact.rank} on this and #${card.impact.gsRank} on Game Score.`}
+              </p>
+              <Link href="/second-opinion" className="text-footer underline">
+                Where the two differ most
+              </Link>
             </Panel>
           )}
           {card.gs !== undefined && <ValueByTeam card={card} />}

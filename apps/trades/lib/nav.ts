@@ -18,6 +18,7 @@ export const LEAGUE = [
   { href: "/draft", label: "Draft", short: "Draft" },
   { href: "/calendar", label: "Key dates", short: "Dates" },
   { href: "/players", label: "Players", short: "Players" },
+  { href: "/second-opinion", label: "Second opinion", short: "2nd" },
   { href: "/deadline", label: "Trade deadline", short: "Deadline" },
   { href: "/free-agents", label: "Free agents", short: "FA" },
   { href: "/lab", label: "Model lab", short: "Lab" },

@@ -29,7 +29,7 @@ import { CapBar } from "@/components/cap-bar";
 import { DealSim, type DraftInputs } from "@/components/deal-sim";
 import { Th, Tip } from "@/components/tip";
 import { usePlayerDrawer } from "@/components/player-drawer";
-import { CapChip, m1, one, Panel, signed } from "@/components/ui";
+import { CapChip, m1, one, plus, Panel, signed } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import {
   canSwap,
@@ -115,6 +115,8 @@ const loadBooks = () => (booksCache ??= fetch("/books").then((r) => r.json()));
 let picksCache: Promise<PicksData> | undefined;
 const loadPicks = () => (picksCache ??= fetch("/picks").then((r) => r.json()));
 const pickId = (k: string) => parsePickKey(k)?.id;
+
+const impactSum = (cards: PlayerCard[]) => cards.reduce((a, c) => a + (c.impact?.added ?? 0), 0);
 
 export function TradeBuilder({
   me,
@@ -793,6 +795,21 @@ export function TradeBuilder({
                     >
                       {one(gsIn)}
                     </dd>
+                    {[...out, ...inc].every((c) => c.impact?.added !== undefined) && (
+                      <>
+                        <dt className="text-muted-foreground">
+                          <Tip tip="A second opinion: points a game over a bench player, from a public rating that counts defense. It doesn't change any other number here.">
+                            Impact
+                          </Tip>
+                        </dt>
+                        <dd className="text-right tabular-nums">{plus(impactSum(out))}</dd>
+                        <dd
+                          className={`text-right tabular-nums ${impactSum(inc) >= impactSum(out) ? "text-accent" : "text-low"}`}
+                        >
+                          {plus(impactSum(inc))}
+                        </dd>
+                      </>
+                    )}
                     <dt className="label col-span-3 pt-2">Over the years</dt>
                     <dt className="text-muted-foreground">
                       <Tip tip="Worth minus pay over the seasons each player is under contract. Rookies with no projection count at what their draft slot usually returns, updated by their games.">

@@ -57,3 +57,9 @@ This season's results, schedule and injury report from ESPN's public site API (s
 `.github/workflows/data-refresh.yml` runs it at 11:00 UTC daily, then saves the morning's forecast (`apps/trades/scripts/snapshot-forecast.ts` → `data/nba/forecast_history.json`), and sends them all to `main` through one pull request on `data/daily-refresh`. Why and how to switch on self-merging: [ADR-008](../../docs/adr/008-daily-data-refresh.md).
 
 By hand: `uv run python -m nba.espn_feed`, then `pnpm --filter @dwl/trades snapshot`.
+
+Public impact ratings, for the second opinion on players (`docs/evals/impact-v0.md`). Download this season's file from the source named in the script, into a folder of its own. `nba.impact_check` reruns the tests and needs every season's file.
+
+```bash
+cd pipelines && uv run python -m nba.impact_export /path/to/folder
+```

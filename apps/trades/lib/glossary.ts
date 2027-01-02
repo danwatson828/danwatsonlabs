@@ -222,6 +222,13 @@ export const GLOSSARY = {
     more: "The projection counts as 8 games, so after 32 games it's one-fifth projection and four-fifths this season. On past seasons that cut the miss on the rest of a player's year by about 30% from the projection alone. Contract values use it too: 70% of this season's change carries into later seasons.",
     group: "Players",
   },
+  impact: {
+    term: "Impact",
+    short:
+      "A public rating from who was on the floor for every possession. It counts defense, which Game Score mostly misses.",
+    more: "It's in points per 100 possessions against an average player. Ranks also count minutes. It's shown beside our numbers and doesn't change them.",
+    group: "Players",
+  },
   teamNeed: {
     term: "Team need",
     short:

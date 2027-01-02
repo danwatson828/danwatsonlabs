@@ -7,6 +7,11 @@ import { capStatus } from "@/lib/cap-status";
 export const m1 = (n: number) => money(n);
 export const m0 = (n: number) => money(n, 0);
 export const signed = (n: number) => `${n >= 0 ? "+" : "−"}${m1(Math.abs(n))}`;
+/** A rating with its sign: +2.1, −0.4. */
+export const plus = (n: number) => {
+  const t = Math.abs(n).toFixed(1);
+  return t === "0.0" ? t : `${n > 0 ? "+" : "−"}${t}`;
+};
 export const one = (n: number | undefined) => (n === undefined ? "–" : n.toFixed(1));
 
 export function Panel({
