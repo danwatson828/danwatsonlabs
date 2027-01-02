@@ -52,6 +52,11 @@ export function calculatePayment(input: PaymentInput): PaymentResult {
   return nothing(gross, "no_gap");
 }
 
+/** Level E's share is 60% in agreements from January 1, 2027: CMS-1848-F, November 2026. */
+function maxSharing({ track, agreementStart }: PaymentInput): number {
+  return track === "BASIC_E" && agreementStart >= "2027-01-01" ? 0.6 : RULES[track].maxSharing;
+}
+
 function savings(input: PaymentInput, gross: number): PaymentResult {
   const rules = RULES[input.track];
   const { standard, score } = input.quality;
@@ -62,7 +67,7 @@ function savings(input: PaymentInput, gross: number): PaymentResult {
   if (standard === "not_met") return nothing(gross, "quality_not_met");
 
   const rate =
-    rules.maxSharing * (standard === "alternative" ? score / 100 : 1) * (metMsr ? 1 : 0.5);
+    maxSharing(input) * (standard === "alternative" ? score / 100 : 1) * (metMsr ? 1 : 0.5);
   const shared = gross * rate;
   const sequestration = shared * SEQUESTRATION;
   const before = shared - sequestration;

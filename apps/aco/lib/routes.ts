@@ -11,6 +11,7 @@ export const ACO_TABS = [
   { slug: "opportunity", label: "Opportunity" },
   { slug: "peers", label: "Peers" },
   { slug: "payment", label: "Payment" },
+  { slug: "next", label: "Next contract" },
   { slug: "quality", label: "Quality" },
   { slug: "area", label: "Its market" },
 ] as const;
