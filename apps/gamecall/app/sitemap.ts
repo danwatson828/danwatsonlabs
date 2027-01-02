@@ -7,6 +7,7 @@ const PAGES = [
   "/",
   "/sheet",
   "/sheet/goal-line",
+  "/sheet/clock",
   "/coaches",
   "/teams",
   "/league",
