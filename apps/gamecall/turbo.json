@@ -7,7 +7,8 @@
         ".env*",
         "$TURBO_ROOT$/data/nfl/gamecall/**",
         "$TURBO_ROOT$/docs/evals/nfl-*.json"
-      ]
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "public/data/**"]
     },
     "test": {
       "inputs": [

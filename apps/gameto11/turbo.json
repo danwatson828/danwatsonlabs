@@ -1,6 +1,9 @@
 {
   "extends": ["//"],
   "tasks": {
-    "build": { "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/data/gameto11/**"] }
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/data/gameto11/**"],
+      "outputs": [".next/**", "!.next/cache/**", "public/data/**"]
+    }
   }
 }
