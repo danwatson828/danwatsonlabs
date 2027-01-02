@@ -55,6 +55,12 @@ jobs:
           # The player pages' season under way, from the same box scores (no database needed).
           uv run python -m nba.profiles_export --refresh nba/.cache/espn/season.json
 
+      # Another project's file, so a bad day there keeps yesterday's ratings and nothing else stops.
+      - name: Player impact ratings from SportsDataverse
+        working-directory: pipelines
+        continue-on-error: true
+        run: uv run python -m nba.impact_export
+
       - name: Save the morning's forecast
         run: |
           pnpm install --frozen-lockfile

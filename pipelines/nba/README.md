@@ -58,8 +58,8 @@ This season's results, schedule and injury report from ESPN's public site API (s
 
 By hand: `uv run python -m nba.espn_feed`, then `pnpm --filter @dwl/trades snapshot`.
 
-Public impact ratings, for the second opinion on players (`docs/evals/impact-v0.md`). Download this season's file from the source named in the script, into a folder of its own. `nba.impact_check` reruns the tests and needs every season's file.
+Public impact ratings, for the second opinion on players (`docs/evals/impact-v0.md`). The daily refresh downloads this season's file; give a folder to read a saved one instead. `nba.impact_check` reruns the tests and needs every season's file.
 
 ```bash
-cd pipelines && uv run python -m nba.impact_export /path/to/folder
+cd pipelines && uv run python -m nba.impact_export
 ```

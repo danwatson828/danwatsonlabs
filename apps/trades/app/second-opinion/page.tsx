@@ -162,8 +162,7 @@ export default function SecondOpinionPage() {
             <a href={IMPACT_SOURCE.url} className="underline">
               SportsDataverse
             </a>
-            , games before {readable(IMPACT_SOURCE.asOf)}. Updated by hand, so they can trail the
-            rest of the site.
+            , games before {readable(IMPACT_SOURCE.asOf)}. Updated with the daily data.
           </li>
         </ul>
       </details>

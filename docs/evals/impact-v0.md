@@ -62,4 +62,4 @@ Here the rating alone is no better than ours. The two together are a little bett
 
 - **Matching players.** The ratings use NBA ids and our history doesn't. For the tests, players were matched by their possessions in every season. With 201 known players hidden, 147 were matched and 145 of those were right. Matches cover 98% of minutes. Players without one count as replacement level. The app itself uses NBA ids from the contract data.
 - Teammates still affect a rating, and it starts from a prior that pulls rookies down.
-- The file is updated by hand, so the page gives its date.
+- The daily refresh downloads the latest file. If that fails, the site keeps the last good one, and the page gives its date.
