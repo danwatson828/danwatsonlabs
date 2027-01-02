@@ -799,7 +799,7 @@ export function TradeBuilder({
                       <>
                         <dt className="text-muted-foreground">
                           <Tip tip="A second opinion: points a game over a bench player, from a public rating that counts defense. It doesn't change any other number here.">
-                            Impact
+                            Impact rating
                           </Tip>
                         </dt>
                         <dd className="text-right tabular-nums">{plus(impactSum(out))}</dd>

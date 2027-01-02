@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlayerName } from "@/components/player-name";
-import { m1, one, Panel, signed } from "@/components/ui";
+import { Th } from "@/components/tip";
+import { m1, one, Panel, plus, signed } from "@/components/ui";
 import { FREE_AGENTS, NEXT_CAP, NEXT_SEASON, OPTIONS, ROOM } from "@/lib/free-agents";
 import type { FreeAgentRow, OptionRow, RoomRow } from "@/lib/free-agents";
 import { CAP_GROWTH, CONTRACT_YEARS_SOURCE } from "@/lib/player-value";
@@ -42,9 +43,12 @@ function FreeAgentTable({ rows }: { rows: FreeAgentRow[] }) {
             <th className={th}>Team</th>
             <th className="num">Worth</th>
             <th className="num">Paid now</th>
-            <th className={th}>Type</th>
-            <th className="num">Age</th>
             <th className="num">GS</th>
+            <Th num term="impact">
+              Impact
+            </Th>
+            <th className="num">Age</th>
+            <Th tip="RFA: his team can match any offer. UFA: he can sign anywhere.">Type</Th>
           </tr>
         </thead>
         <tbody>
@@ -56,9 +60,12 @@ function FreeAgentTable({ rows }: { rows: FreeAgentRow[] }) {
               <td>{card.team}</td>
               <td className="num font-semibold text-ink">{worth(w)}</td>
               <td className="num">{m1(card.salary)}</td>
-              <td>{type === "RFA" ? "Restricted" : "Unrestricted"}</td>
-              <td className="num">{card.age ?? "–"}</td>
               <td className="num">{one(card.now)}</td>
+              <td className="num">
+                {card.impact?.enough ? plus(card.impact.off + card.impact.def) : "–"}
+              </td>
+              <td className="num">{card.age ?? "–"}</td>
+              <td>{type}</td>
             </tr>
           ))}
         </tbody>

@@ -8,7 +8,7 @@ import { Tip, TipText } from "@/components/tip";
 import { nextCall } from "@/lib/contract-calls";
 import { GLOSSARY } from "@/lib/glossary";
 import { TeamMark } from "@/components/team-mark";
-import { m1, one, signed, WindowChip } from "@/components/ui";
+import { m1, one, plus, signed, WindowChip } from "@/components/ui";
 
 /**
  * The one player table: sortable, dense, every row opens the player drawer. Pages pick the
@@ -22,6 +22,7 @@ export type Col =
   | "gs"
   | "now"
   | "nowRank"
+  | "impact"
   | "last"
   | "pts"
   | "reb"
@@ -45,6 +46,11 @@ const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
     title: `Projected Game Score per game this season. ${GLOSSARY.gameScore.short}`,
   },
   nowRank: { label: "Rank", num: true, title: "League rank by current Game Score." },
+  impact: {
+    label: "Impact",
+    num: true,
+    title: `${GLOSSARY.impact.short} In points per 100 possessions against an average player.`,
+  },
   last: { label: "Last GS", num: true, title: "Game Score per game last season." },
   pts: { label: "Pts", num: true, title: "Points per game we expect this season." },
   reb: { label: "Reb", num: true, title: "Rebounds per game we expect this season." },
@@ -84,6 +90,8 @@ const value = (p: PlayerCard, c: Col): number | string | undefined => {
       return p.window
         ? ({ later: 0, now: 1, negative: 2 } as Record<string, number>)[p.window.verdict]
         : undefined;
+    case "impact":
+      return p.impact?.enough ? p.impact.off + p.impact.def : undefined;
     case "salary":
       return p.salary || undefined;
     case "next": {
@@ -138,6 +146,8 @@ export function PlayerTable({
       case "ast":
       case "mpg":
         return one(p[c]);
+      case "impact":
+        return p.impact?.enough ? plus(p.impact.off + p.impact.def) : "–";
       case "nowRank":
         return p.nowRank ? `#${p.nowRank}` : "–";
       case "salary":

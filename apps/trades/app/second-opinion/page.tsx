@@ -70,7 +70,7 @@ export default function SecondOpinionPage() {
           players most differently.
         </p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 xl:grid-cols-2 2xl:grid-cols-3">
         <Panel title="Higher on impact">
           <Table rows={higher} />
         </Panel>

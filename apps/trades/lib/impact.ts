@@ -14,8 +14,10 @@ export interface Impact {
   /** Points per 100 possessions against an average player. */
   off: number;
   def: number;
-  /** Points a game over a bench player, for the minutes he plays. */
+  /** Points a game over a bench player, for the minutes he plays. Needs a game this season. */
   added?: number;
+  /** Whether he's played enough this season to be ranked. */
+  enough: boolean;
   /** Ranks by `added` and by current Game Score, among the players who have both. */
   rank?: number;
   gsRank?: number;
@@ -36,7 +38,7 @@ const nbaId = new Map(
   ),
 );
 
-/** His rating, with points added once he's played enough this season. */
+/** His rating, with points added if he's played this season. */
 export function impactOf(name: string, mpg?: number): Impact | undefined {
   const r = RATED[nbaId.get(nameKey(name)) ?? ""];
   if (!r) return undefined;
@@ -44,13 +46,16 @@ export function impactOf(name: string, mpg?: number): Impact | undefined {
   return {
     off,
     def,
-    added: mpg !== undefined && poss >= MIN_POSS ? pointsAdded(off, def, mpg) : undefined,
+    added: mpg === undefined ? undefined : pointsAdded(off, def, mpg),
+    enough: poss >= MIN_POSS,
   };
 }
 
 /** Ranks everyone who has both numbers, on both. */
 export function rankBoth(cards: { now?: number; impact?: Impact }[]) {
-  const both = cards.filter((c) => c.now !== undefined && c.impact?.added !== undefined);
+  const both = cards.filter(
+    (c) => c.now !== undefined && c.impact?.enough && c.impact.added !== undefined,
+  );
   [...both]
     .sort((a, b) => b.impact!.added! - a.impact!.added!)
     .forEach((c, i) => (c.impact!.rank = i + 1));

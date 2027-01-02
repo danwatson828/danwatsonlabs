@@ -39,7 +39,7 @@ export default async function RosterTab({ params }: PageProps<"/team/[code]/rost
         <PlayerTable
           players={live}
           initialSort="salary"
-          cols={["now", "salary", "worth", "surplus", "next", "age", "pos"]}
+          cols={["now", "impact", "salary", "worth", "surplus", "next", "age", "pos"]}
         />
       </Panel>
       {dead.length > 0 && (
