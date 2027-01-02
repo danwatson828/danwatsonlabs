@@ -1,9 +1,10 @@
+import { nowGs } from "@/lib/now-gs";
 import "server-only";
 import { capOutlook, type OutlookRow, type Season } from "@dwl/cba-rules";
-import { capPaths, type Line, type PathMove } from "@dwl/cba-rules/paths";
+import { capPaths, seasonPoint, type Line, type PathMove } from "@dwl/cba-rules/paths";
 import {
   booksOf,
-  LEAGUE_PLAYERS,
+  ROTATION,
   payrollOf,
   scenarioOf,
   SEASONS,
@@ -11,7 +12,10 @@ import {
   TEAMS,
   type PlayerCard,
 } from "@/lib/league";
+import { dealWorth } from "@/lib/deal-worth";
 import { LEAGUE_YEARS } from "@/lib/player-value";
+import { taxHistoryOf } from "@/lib/tax-history";
+import { DATA_TODAY } from "@/lib/today";
 
 /**
  * Everything the team workspace shows, joined once per team: the books, payroll against each
@@ -19,7 +23,7 @@ import { LEAGUE_YEARS } from "@/lib/player-value";
  * The rules engine (cba-rules) and player model do the math; this only joins.
  */
 
-export const ROTATION = 8;
+export { ROTATION };
 
 export interface PathView extends Omit<PathMove, "player" | "label" | "move"> {
   card: PlayerCard;
@@ -42,12 +46,21 @@ const LINE_NAME: Record<Line, string> = {
   secondApron: "the 2nd apron",
 };
 
-const VERB: Record<PathMove["kind"], string> = {
-  decline: "Decline team option:",
-  waive: "Waive before guarantee:",
-  stretch: "Waive and stretch:",
-  dump: "Trade for nothing back:",
+const MOVE_LABEL: Record<PathMove["kind"], (name: string) => string> = {
+  decline: (n) => `Decline ${n}'s team option`,
+  waive: (n) => `Waive ${n} before Jan 10`,
+  stretch: (n) => `Waive and stretch ${n}`,
+  dump: (n) => `Trade ${n} for nothing back`,
 };
+
+/**
+ * What giving him away costs: his play this season at today's prices, or what the whole deal is
+ * worth beyond his pay when that's more. With no projection yet, a rookie counts at what his
+ * draft slot usually returns, and anyone else at his pay.
+ */
+function givenUp(c: PlayerCard): number {
+  return Math.max(c.worth?.[0] ?? c.salary, dealWorth(c) ?? 0);
+}
 
 export function teamView(code: string) {
   const summary = TEAMS.find((t) => t.code === code);
@@ -62,6 +75,7 @@ export function teamView(code: string) {
       teamSalary: payrollOf(cards, SEASONS[i]),
     })),
     LEAGUE_YEARS,
+    taxHistoryOf(code),
   );
   const options = SEASONS.map((season) =>
     cards.reduce((a, c) => {
@@ -70,8 +84,7 @@ export function teamView(code: string) {
     }, 0),
   );
 
-  // Value lost by a move: the market value of the play that leaves with him this season.
-  const valueLost = Object.fromEntries(cards.map((c) => [c.key, c.worth?.[0] ?? 0]));
+  const valueLost = Object.fromEntries(cards.map((c) => [c.key, givenUp(c)]));
   const view = (m: PathMove): PathView => {
     const card = byKey.get(m.player)!;
     return {
@@ -82,12 +95,13 @@ export function teamView(code: string) {
       valueLost: m.valueLost,
       note: m.note,
       card,
-      label: `${VERB[m.kind]} ${card.name}`,
+      label: MOVE_LABEL[m.kind](card.name),
     };
   };
   const year = LEAGUE_YEARS[0]!;
+  const inSeason = seasonPoint(DATA_TODAY);
   const lines: LineView[] = (["secondApron", "firstApron", "tax"] as Line[]).map((line) => {
-    const p = capPaths(scenarioOf(cards), line, year, { valueLost });
+    const p = capPaths(scenarioOf(cards), line, year, { valueLost, inSeason });
     return {
       line,
       name: LINE_NAME[line],
@@ -98,21 +112,15 @@ export function teamView(code: string) {
     };
   });
 
-  // Rotation: the top projected players. Upgrade targets elsewhere beat the weakest of them.
+  // Rotation: the top projected players.
   const rotation = live
-    .filter((c) => c.gs !== undefined)
-    .sort((a, b) => b.gs! - a.gs!)
+    .filter((c) => nowGs(c) !== undefined)
+    .sort((a, b) => nowGs(b)! - nowGs(a)!)
     .slice(0, ROTATION);
-  const bar = rotation.at(-1)?.gs ?? 0;
-  const targets = LEAGUE_PLAYERS.filter(
-    (p) => p.team && p.team !== code && p.gs !== undefined && p.gs > bar && p.salary > 0,
-  )
-    .sort((a, b) => (b.surplus ?? -Infinity) - (a.surplus ?? -Infinity))
-    .slice(0, 12);
-
+  const bar = (rotation.length && nowGs(rotation.at(-1)!)) || 0;
   const expiring = live.filter((c) => c.thru === SEASONS[0]).sort((a, b) => b.salary - a.salary);
 
-  return { summary, cards, outlook, options, lines, rotation, bar, targets, expiring };
+  return { summary, cards, outlook, options, lines, rotation, bar, expiring };
 }
 
 export type TeamView = NonNullable<ReturnType<typeof teamView>>;

@@ -1,35 +1,56 @@
+import { nowGs } from "@/lib/now-gs";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SkillChips } from "@/components/skill-chips";
+import { NEED_RANK, SKILLS } from "@/lib/fit-player";
+import { teamSkillRanks } from "@/lib/team-fit";
+import { dealHref, SELLER_TOP6, upgradeTargets } from "@/lib/targets";
 import { notFound } from "next/navigation";
 import { DaysTo } from "@/components/countdown";
 import { RangeBar, SeedOdds, WinsDistribution } from "@/components/forecast";
 import { Th, Tip } from "@/components/tip";
 import { WhatIf } from "@/components/what-if";
+import { MIDSEASON_SHARE } from "@dwl/player-model/fit";
 import { PlayerName } from "@/components/player-name";
 import { TeamRail, Workspace } from "@/components/team-rail";
 import { m1, one, Panel, signed, Stat } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { briefingOf, pct, pts, type Item, type Tone } from "@/lib/briefing";
-import { seasonLabel } from "@/lib/players";
+import { TEAMS } from "@/lib/league";
+import { profileOf } from "@/lib/profiles";
 import { ordinal } from "@/lib/ranks";
 import {
   BACKTEST,
   conferenceTable,
   DRIFT,
   GAME_SPREAD,
+  BACK_TO_BACKS,
   HOME_EDGE,
-  PER_GS,
   REPLAY_SEASONS,
   SEASON,
 } from "@/lib/season";
 import { draftSummary, portfolio } from "@/lib/draft";
 import { SEASON_INPUTS } from "@/lib/season-inputs";
-import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY } from "@/lib/timing";
+import { dateOf, MOVE_POINTS, PHASE, strategyOf, TODAY, TRADES_CLOSED } from "@/lib/timing";
 
 export async function generateMetadata({ params }: PageProps<"/team/[code]">): Promise<Metadata> {
   const b = briefingOf((await params).code);
   return { title: b ? `${b.name} briefing · Front Office` : "Team not found" };
 }
+
+/** A note beside a hurt player's name: wins added assume he's healthy. */
+function OutUntil({ id }: { id?: number }) {
+  const injury = id === undefined ? undefined : profileOf(id)?.injury;
+  if (injury?.status !== "Out") return null;
+  return (
+    <span className="block text-footer text-low">
+      Out{injury.returnDate ? `, est. back ${day(injury.returnDate)}` : ""}
+    </span>
+  );
+}
+
+/** Items shown before "more": a phone screen's worth. */
+const SHOWN = 3;
 
 const day = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -43,31 +64,81 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
   const b = briefingOf((await params).code);
   if (!b) notFound();
   const { code, view: v, now, forecast: f } = b;
+  const skills = teamSkillRanks(code);
+  const targets = upgradeTargets(code);
+  const needs = SKILLS.filter((k) => skills[k] >= NEED_RANK);
   const gp = now.wins + now.losses;
-  const payroll = v.outlook[0]!.teamSalary;
-  const binding = v.lines.find((l) => l.over > 0);
-  const tax = v.lines.find((l) => l.line === "tax")!;
   const at20 = BACKTEST.find((r) => r.at === 20)!;
   const s = strategyOf(code);
   const near = BACKTEST.reduce((best, r) =>
     Math.abs(r.at - gp) < Math.abs(best.at - gp) ? r : best,
   );
   const picks = draftSummary(code);
+  const surplusRank = TEAMS.filter((t) => t.surplus > v.summary.surplus).length + 1;
+  const [first, ...rest] = b.items;
   const pickRank = portfolio().findIndex((p) => p.code === code) + 1;
 
   return (
     <Workspace rail={<TeamRail v={v} />}>
+      {/* The one thing to do first, then the rest of the list. Stats and charts come after. */}
+      <section className="panel" aria-labelledby="first">
+        <div className="flex flex-col gap-2 p-3 md:p-4">
+          <p className="label">
+            {first!.tone === "act" ? "Top item" : "Season outlook"} · results through{" "}
+            {day(SEASON.asOf)}
+          </p>
+          <h2 id="first" className="text-title font-semibold text-balance text-ink">
+            {first!.title}
+          </h2>
+          <p className="max-w-[70ch] text-lead text-body">{first!.detail}</p>
+          {first!.href && (
+            <Link
+              href={first!.href}
+              className="mt-1 inline-flex min-h-10 items-center self-start rounded bg-ink px-4 text-link font-semibold text-background hover:opacity-90"
+            >
+              {first!.cta ?? "Open"}
+            </Link>
+          )}
+        </div>
+        {rest.length > 0 && (
+          <div className="border-t">
+            <h3 className="label px-3 pt-2.5 md:px-4">Also on the list</h3>
+            <div className="divide-y md:px-1">
+              {rest.slice(0, SHOWN).map((it) => (
+                <Decision key={it.title} item={it} />
+              ))}
+            </div>
+            {rest.length > SHOWN && (
+              <details className="border-t md:px-1">
+                <summary className="cursor-pointer px-3 py-2.5 text-link font-semibold text-ink">
+                  {rest.length - SHOWN} more
+                </summary>
+                <div className="divide-y border-t">
+                  {rest.slice(SHOWN).map((it) => (
+                    <Decision key={it.title} item={it} />
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+      </section>
+
       <section className="panel flex flex-col gap-1.5 p-3 md:p-4">
-        <p className="label">
-          Briefing · {seasonLabel(SEASON.season)} · results through {day(SEASON.asOf)}
-        </p>
+        <p className="label">Current position</p>
         <h2 className="text-lead font-semibold text-ink">{b.headline}</h2>
         <p className="text-link text-ink">{b.outlook}</p>
         <p className="text-footer text-muted-foreground">{b.why}</p>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-2 border-t pt-2 text-footer text-body">
           <span className="font-semibold text-ink">
-            {PHASE.label} · trade deadline{" "}
-            <DaysTo date={dateOf("deadline").date} fallback={TODAY} />.
+            {TRADES_CLOSED ? (
+              "The trade deadline has passed."
+            ) : (
+              <>
+                {PHASE.label}, <DaysTo date={dateOf("deadline").date} fallback={TODAY} /> to the
+                deadline.
+              </>
+            )}
           </span>
           <span>{s.play}</span>
           <Link href={`/team/${code}/calendar`} className="font-semibold text-ink underline">
@@ -76,48 +147,22 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
         </p>
       </section>
 
-      {/* On a phone the team header already shows record, forecast, top 6 and payroll. */}
-      <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-4 xl:grid-cols-7 [&>.dup]:max-sm:hidden">
-        <Stat
-          className="dup"
-          label="Record"
-          value={`${now.wins}–${now.losses}`}
-          sub={`${ordinal(b.seedNow)} ${now.conference} · ${gp} of 82`}
-        />
-        <Stat
-          className="dup"
-          label={<Tip term="forecastWins">Forecast wins</Tip>}
-          value={f.p50}
-          sub={`likely ${f.p25}–${f.p75} · 80% ${f.p10}–${f.p90}`}
-        />
-        <Stat
-          className="dup"
-          label={<Tip term="top6">Top-6 seed</Tip>}
-          value={pct(f.playoff)}
-          sub={`play-in ${pct(f.playIn)} · out ${pct(f.miss)}`}
-          tone={f.playoff >= 0.5 ? "good" : f.playoff + f.playIn < 0.15 ? "low" : undefined}
-        />
+      {/* The team header already shows record, forecast, top 6 and payroll. */}
+      <div className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-3 sm:grid-cols-3">
         <Stat
           label={<Tip term="strength">Strength</Tip>}
           value={pts(now.strength.mean)}
           sub={`${ordinal(b.strengthRank)} of 30 · pts/game vs avg`}
         />
         <Stat
-          className="dup"
-          label="Payroll"
-          value={m1(payroll)}
-          sub={
-            binding
-              ? `${m1(binding.over)} over ${binding.name}`
-              : `${m1(tax.amount - payroll)} under the tax`
+          label={
+            <Tip tip="Add up what every player is worth, take away what they're paid, over every season left on their deals, up to five. A minus means the team is paying more than the play is worth. Most teams are below zero, because long deals outlast a player's best years, so compare the rank.">
+              Contract value
+            </Tip>
           }
-          tone={binding && binding.line !== "tax" ? "low" : undefined}
-        />
-        <Stat
-          label={<Tip term="surplus">Contract value</Tip>}
           value={signed(v.summary.surplus)}
-          sub="worth minus pay, all deals"
-          tone={v.summary.surplus < 0 ? "low" : "good"}
+          sub={`No. ${surplusRank} of 30 · worth minus pay`}
+          tone={surplusRank <= 10 ? "good" : surplusRank > 20 ? "low" : undefined}
         />
         <Stat
           label={<Tip term="draftCapital">Draft capital</Tip>}
@@ -133,56 +178,6 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
       <ViewTabs
         label="Briefing views"
         views={[
-          {
-            id: "decide",
-            label: "Decisions",
-            content: (
-              <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                <Panel title="What needs a decision" bodyClass="divide-y">
-                  {b.items.map((it) => (
-                    <Decision key={it.title} item={it} />
-                  ))}
-                </Panel>
-                <Panel
-                  title="Upgrade targets"
-                  action={
-                    <span className="text-footer text-muted-foreground">
-                      above your 8th man ({one(v.bar)} GS)
-                    </span>
-                  }
-                  bodyClass="flex flex-col gap-2 p-3 text-link"
-                >
-                  <p className="text-footer text-muted-foreground">
-                    Players who project better than your 8th man, best contract value first. One
-                    point of strength today is worth {pts(b.value.wins)} wins and{" "}
-                    {pts(100 * b.value.playoff)} points of top-6 odds; a player 1 Game Score better
-                    adds {one(PER_GS)} points.
-                  </p>
-                  <ul className="divide-y rounded-sm border">
-                    {v.targets.slice(0, 5).map((p) => (
-                      <li
-                        key={p.key}
-                        className="flex items-center justify-between gap-2 px-2.5 py-1.5"
-                      >
-                        <span className="min-w-0">
-                          <PlayerName card={p} />{" "}
-                          <span className="text-footer text-muted-foreground">
-                            {p.team} · proj {one(p.gs)} GS · {m1(p.salary)}
-                          </span>
-                        </span>
-                        <Link
-                          href={`/team/${code}/trade?with=${p.team}&get=${encodeURIComponent(p.key)}`}
-                          className="shrink-0 text-footer font-semibold text-ink underline"
-                        >
-                          Test it →
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </div>
-            ),
-          },
           {
             id: "forecast",
             label: "Forecast",
@@ -200,8 +195,8 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <WinsDistribution t={f} preseason={b.preseason.p50} />
                   <SeedOdds seeds={f.seeds} />
                   <p className="text-footer text-muted-foreground">
-                    Darkest bars: the likely range (half of seasons). Lighter: 8 in 10. Triangle:
-                    the preseason roster projection ({b.preseason.p50}). Replayed on{" "}
+                    Half the seasons land in the darkest bars and 8 in 10 in the lighter ones. The
+                    triangle is what we expected before the season ({b.preseason.p50}). Replayed on{" "}
                     {REPLAY_SEASONS.length} past seasons from {near.at} games in, final wins missed
                     by {one(near.model)} on average and 8-in-10 ranges held {pct(near.coverage)} of
                     the time.{" "}
@@ -217,7 +212,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <Why
                     label={<Tip term="roster">Roster projection</Tip>}
                     value={pts(now.prior.mean)}
-                    detail={`Top 8 players' projected Game Score plus last season's rating, fitted on past seasons. Misses by ±${one(now.prior.sd)} a game.`}
+                    detail={`The best eight players' projected Game Scores, plus how good the team was last season. It's usually within ${one(now.prior.sd)} points a game.`}
                   />
                   <Why
                     label={<Tip term="srs">{`Results, ${gp} games`}</Tip>}
@@ -227,7 +222,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                   <Why
                     label={<Tip term="weight">Blend</Tip>}
                     value={`${pts(now.strength.mean)} ± ${one(now.strength.sd)}`}
-                    detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster, each weighted by how far it can be trusted. Strength still drifts ±${one(DRIFT)} by spring (injuries, trades).`}
+                    detail={`${pct(now.weight)} results, ${pct(1 - now.weight)} roster. Teams still change by spring, usually by up to ${one(DRIFT)} points a game.`}
                   />
                   <Why
                     label={
@@ -236,7 +231,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                       </Tip>
                     }
                     value={`${f.remaining} games`}
-                    detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest). Home court is worth ${one(HOME_EDGE)} points.`}
+                    detail={`Opponents average ${pts(now.schedule)} (${ordinal(b.scheduleRank)} hardest), with ${BACK_TO_BACKS.get(code)} back-to-backs left. Home court is worth ${one(HOME_EDGE)} points.`}
                   />
                 </Panel>
               </>
@@ -256,6 +251,92 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
                 bodyClass="p-3"
               >
                 <WhatIf code={code} season={SEASON_INPUTS} starts={MOVE_POINTS} />
+              </Panel>
+            ),
+          },
+          {
+            id: "targets",
+            label: "Upgrades",
+            content: (
+              <Panel
+                title="Upgrade targets"
+                action={
+                  <span className="text-footer text-muted-foreground">
+                    better than the 8th man ({one(v.bar)} GS)
+                  </span>
+                }
+                bodyClass="overflow-x-auto"
+              >
+                {targets.length ? (
+                  <table className="dt">
+                    <thead>
+                      <tr>
+                        <Th>Get</Th>
+                        <Th
+                          num
+                          tip="Change in wins over 82 games after the whole deal, everyone healthy."
+                        >
+                          Net wins
+                        </Th>
+                        <Th tip="The one or two players that leave this team with the most wins, with salaries that work and contract values close.">
+                          Send
+                        </Th>
+                        <Th num term="currentGs">
+                          Current GS
+                        </Th>
+                        <Th num tip="Salary this season.">
+                          Salary
+                        </Th>
+                        <Th tip="Skills well above the average rotation player. Green: a skill this team ranks 21st or lower in.">
+                          Strengths
+                        </Th>
+                        <Th tip="Opens this deal in the trade lab.">Deal</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {targets.map(({ card: p, send, wins }) => (
+                        <tr key={p.key}>
+                          <td className="whitespace-nowrap">
+                            <PlayerName card={p} />{" "}
+                            <span className="text-footer text-muted-foreground">{p.team}</span>
+                            <OutUntil id={p.id} />
+                          </td>
+                          <td className="num text-accent">+{one(wins)}</td>
+                          <td className="whitespace-nowrap">
+                            {send.map((c) => c.name).join(", ")}
+                          </td>
+                          <td className="num">{one(nowGs(p))}</td>
+                          <td className="num">{m1(p.salary)}</td>
+                          <td>
+                            <SkillChips card={p} needs={needs} />
+                          </td>
+                          <td>
+                            <Link
+                              href={dealHref(code, { card: p, send })}
+                              className="whitespace-nowrap font-semibold text-ink underline"
+                            >
+                              Test it →
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="p-3 text-link text-muted-foreground">
+                    No deal of one or two players for one meets these limits.
+                  </p>
+                )}
+                <p className="border-t px-3 py-2 text-footer text-muted-foreground">
+                  {TRADES_CLOSED &&
+                    "The deadline has passed, so none of these can happen until after the season. "}
+                  The best legal deal for each player on a team with under{" "}
+                  {Math.round(SELLER_TOP6 * 100)}% top-6 odds, sending one or two players. Contract
+                  values are within {m1(SEASON_INPUTS.topPick)}, what a No. 1 pick is worth. Some
+                  deals need a team to open a roster spot first. Net wins are for a full season:
+                  after midseason trades, teams have got about {Math.round(100 * MIDSEASON_SHARE)}%
+                  of it that year.
+                </p>
               </Panel>
             ),
           },
@@ -327,7 +408,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
             {
               href: `/team/${code}/roster`,
               title: "Roster & rotation",
-              text: "Who plays, how each projects, who's hurt, contracts by player.",
+              text: "What each player adds to this team, team skills, injuries and contracts.",
             },
             {
               href: `/team/${code}/cap`,
@@ -337,7 +418,7 @@ export default async function Briefing({ params }: PageProps<"/team/[code]">) {
             {
               href: `/team/${code}/trade`,
               title: "Trade lab",
-              text: "Build a deal: is it legal, does it make you better this season, what it costs later.",
+              text: "Build a deal and see if it’s legal, the wins it adds or loses, and what it costs later.",
             },
             {
               href: `/team/${code}/calendar`,
@@ -376,8 +457,10 @@ const TONE: Record<Tone, { label: string; className: string }> = {
 function Decision({ item }: { item: Item }) {
   const t = TONE[item.tone];
   return (
-    <div className="flex gap-2.5 px-3 py-2.5">
-      <span className={`chip h-fit shrink-0 ${t.className}`}>{t.label}</span>
+    <div className="flex gap-2.5 px-3 py-2.5 max-sm:flex-wrap">
+      <span className={`chip h-fit w-12 shrink-0 justify-center text-center ${t.className}`}>
+        {t.label}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-link font-semibold text-ink">{item.title}</p>
         <p className="text-footer text-body">{item.detail}</p>
@@ -385,7 +468,7 @@ function Decision({ item }: { item: Item }) {
       {item.href && (
         <Link
           href={item.href}
-          className="h-fit shrink-0 text-footer font-semibold text-ink underline"
+          className="h-fit shrink-0 text-footer font-semibold text-ink underline max-sm:basis-full max-sm:py-1 max-sm:pl-14"
         >
           {item.cta ?? "Open"}
         </Link>

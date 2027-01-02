@@ -7,6 +7,11 @@ import { capStatus } from "@/lib/cap-status";
 export const m1 = (n: number) => money(n);
 export const m0 = (n: number) => money(n, 0);
 export const signed = (n: number) => `${n >= 0 ? "+" : "−"}${m1(Math.abs(n))}`;
+/** A rating with its sign: +2.1, −0.4. */
+export const plus = (n: number) => {
+  const t = Math.abs(n).toFixed(1);
+  return t === "0.0" ? t : `${n > 0 ? "+" : "−"}${t}`;
+};
 export const one = (n: number | undefined) => (n === undefined ? "–" : n.toFixed(1));
 
 export function Panel({
@@ -101,7 +106,7 @@ export function SeasonTag({ status }: { status: string }) {
 const VERDICT: Record<string, { label: string; tone: string }> = {
   now: { label: "Peak now", tone: "border-accent/30 bg-accent-soft text-accent" },
   later: { label: "Peaks later", tone: "border-series-1/30 text-ink" },
-  negative: { label: "Negative", tone: "border-low/40 bg-low-soft text-low" },
+  negative: { label: "Paid over value", tone: "border-low/40 bg-low-soft text-low" },
 };
 
 export function WindowChip({ verdict, peak }: { verdict?: string; peak?: string }) {

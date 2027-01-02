@@ -112,7 +112,7 @@ export function checkTradeEligibility(
           ? {
               rule: "Art. VII §8(d)(iii)",
               until: later(threeMonths, `${year + 1}-01-15`),
-              text: "a Bird re-signing over the cap with a raise over 120% waits for the later of three months or Jan 15",
+              text: "a Bird re-signing over the cap with a raise of more than 20% waits for the later of three months or Jan 15",
             }
           : {
               rule: "Art. VII §8(d)(ii)",

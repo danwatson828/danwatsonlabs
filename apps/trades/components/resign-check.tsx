@@ -24,8 +24,11 @@ export function ResignCheck() {
   const holdLow = capHold(fa, Infinity, L);
 
   return (
-    <div className="flex flex-col gap-8">
-      <div role="status" className="flex flex-col gap-1 rounded-lg border bg-accent-soft p-4">
+    <div className="flex flex-col gap-3">
+      <div
+        role="status"
+        className="flex flex-col gap-1 rounded-md border bg-accent-soft p-3 md:p-4"
+      >
         <p className="text-lead text-ink">
           We can pay him up to {money(r.maxFirstYear)} next season, for{" "}
           {r.minSeasons === 2 ? "2 to " : "up to "}
@@ -36,8 +39,8 @@ export function ResignCheck() {
         <p className="text-footer text-muted-foreground">CBA: {r.rule}</p>
       </div>
 
-      <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
-        <legend className="px-1 text-link text-muted-foreground">Our free agent</legend>
+      <fieldset className="panel flex flex-col gap-4 p-3 md:p-4">
+        <legend className="label float-left w-full">Our free agent</legend>
         <select
           aria-label="How long he's been with us"
           value={bird}
@@ -94,7 +97,7 @@ export function ResignCheck() {
         </div>
       </fieldset>
 
-      <section className="flex flex-col gap-2 rounded-lg border p-4">
+      <section className="flex flex-col gap-2 panel p-3 md:p-4">
         <h2 className="text-heading text-ink">Until he signs</h2>
         <p className="text-blurb text-body">
           He stays on our cap as a hold:{" "}

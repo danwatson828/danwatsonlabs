@@ -1,5 +1,5 @@
 import type { LeagueYear } from "./league";
-import { capPosition, taxBill, type CapPosition } from "./tax";
+import { capPosition, isRepeater, taxBill, type CapPosition } from "./tax";
 import type { Season } from "./types";
 
 // ---------- T6. Lines in later seasons: Art. VII §2(a)(1), (4)(i)–(iii), (6) ----------
@@ -65,26 +65,39 @@ export interface OutlookRow {
   season: Season;
   teamSalary: number;
   position: CapPosition;
-  /** Standard-rate tax if the season ended at this salary (T3). */
+  /** The tax if the season ended at this salary (T3). */
   tax: number;
+  /** Charged the repeater rates (T4). False when the history can't say. */
+  repeater: boolean;
   projected: boolean;
 }
 
-/** Each season's salary against that season's lines. Seasons without lines are skipped. */
+/** Season → whether the team was over the tax. */
+export type TaxHistory = Partial<Record<Season, boolean>>;
+
+/**
+ * Each season's salary against that season's lines, in order. Seasons without lines are skipped.
+ * `history` is the seasons before; each one here then counts toward the next one's repeater rate.
+ */
 export function capOutlook(
   payroll: { season: Season; teamSalary: number }[],
   years: (LeagueYear & { projected?: boolean })[],
+  history: TaxHistory = {},
 ): OutlookRow[] {
+  const over: TaxHistory = { ...history };
   const bySeason = new Map(years.map((y) => [y.season, y]));
   return payroll.flatMap(({ season, teamSalary }) => {
     const league = bySeason.get(season);
     if (!league) return [];
+    const repeater = isRepeater(over, season) === true;
+    over[season] = teamSalary > league.taxLevel;
     return [
       {
         season,
         teamSalary,
         position: capPosition({ teamSalary }, league),
-        tax: taxBill({ taxSalary: teamSalary }, league).amount,
+        tax: taxBill({ taxSalary: teamSalary, repeater }, league).amount,
+        repeater,
         projected: league.projected ?? false,
       },
     ];

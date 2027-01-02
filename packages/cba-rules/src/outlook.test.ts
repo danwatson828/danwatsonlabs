@@ -58,4 +58,24 @@ describe("capOutlook (T7)", () => {
   it("skips seasons it has no lines for", () => {
     expect(capOutlook([{ season: "2040-41", teamSalary: 1 }], [LEAGUE_2026_27])).toEqual([]);
   });
+
+  // §2(d)(2): over the tax in three of the four previous seasons.
+  it("charges a repeat taxpayer the higher rates, and rolls each season forward", () => {
+    const years = projectLeagueYears(LEAGUE_2026_27, 0.05, 1);
+    const payroll = years.map((y) => ({ season: y.season, teamSalary: y.taxLevel + 1_000_000 }));
+    const history = { "2023-24": true, "2024-25": true } as const;
+    const twice = capOutlook(payroll, years, { ...history, "2022-23": false, "2025-26": false });
+    // Two of the last four, then 2026-27 makes three.
+    expect(twice.map((r) => r.repeater)).toEqual([false, true]);
+    expect(twice.map((r) => r.tax)).toEqual([1_000_000, 3_000_000]);
+    const under = [{ ...payroll[0]!, teamSalary: years[0]!.taxLevel }, payroll[1]!];
+    const ducked = capOutlook(under, years, { ...history, "2022-23": false, "2025-26": false });
+    expect(ducked.map((r) => r.repeater)).toEqual([false, false]);
+  });
+
+  it("uses standard rates when the history is missing", () => {
+    const y = projectLeagueYears(LEAGUE_2026_27, 0.05, 0);
+    const [row] = capOutlook([{ season: "2026-27", teamSalary: y[0]!.taxLevel + 1 }], y);
+    expect(row!.repeater).toBe(false);
+  });
 });

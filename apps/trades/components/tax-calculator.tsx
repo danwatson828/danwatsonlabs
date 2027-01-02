@@ -4,6 +4,7 @@ import { useState } from "react";
 import { capPosition, taxBill, taxBracket, type LeagueYear } from "@dwl/cba-rules";
 import { Tip } from "@/components/tip";
 import { CapChip, m1 } from "@/components/ui";
+import { TAX_SOURCE } from "@/lib/tax-history";
 
 /**
  * Move payroll and see the tax, the apron and the cost of the next dollar. Every number comes
@@ -14,9 +15,18 @@ const RANGE = 40_000_000;
 const STEP = 250_000;
 const rate = (r: number) => `$${r.toFixed(2)}`;
 
-export function TaxCalculator({ payroll, league }: { payroll: number; league: LeagueYear }) {
+export function TaxCalculator({
+  payroll,
+  league,
+  isRepeater,
+}: {
+  payroll: number;
+  league: LeagueYear;
+  /** Their tax history puts them on the repeater rates this season. */
+  isRepeater: boolean;
+}) {
   const [delta, setDelta] = useState(0);
-  const [repeater, setRepeater] = useState(false);
+  const [repeater, setRepeater] = useState(isRepeater);
   const after = payroll + delta;
   const bill = taxBill({ taxSalary: after, repeater }, league);
   const today = taxBill({ taxSalary: payroll, repeater }, league);
@@ -155,8 +165,12 @@ export function TaxCalculator({ payroll, league }: { payroll: number; league: Le
 
         <p className="text-footer text-muted-foreground">
           The bill is set at the start of the last regular-season game (Apr 11). Trades, the main
-          way to cut it, end Feb 11. Repeater rates apply after three tax years in the last four;
-          this data doesn&apos;t include tax history, so pick it. Rules: CBA Art. VII §2(d).
+          way to cut it, end Feb 11. Repeater rates apply after three tax years in the last four.
+          This team {isRepeater ? "is a repeater" : "isn't one"} this season (
+          <a href={TAX_SOURCE.url} className="underline">
+            {TAX_SOURCE.name}
+          </a>
+          ). Rules: CBA Art. VII §2(d).
         </p>
       </div>
     </section>

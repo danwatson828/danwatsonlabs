@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   checkTrade,
   findTrades,
+  type TradeOption,
   type ProjectedLeagueYear,
   type Roster,
   type TeamStatus,
@@ -13,10 +14,14 @@ import {
   type TradeTeam,
 } from "@dwl/cba-rules";
 import { compareScenario, type ScenarioPlayer } from "@dwl/cba-rules/scenario";
+import { ratesName, taxHistoryOf } from "@/lib/tax-history";
 import { rosterYearsAfter } from "@dwl/player-model/draft";
 import {
+  absenceSteps,
   rotationShift,
+  type Absence,
   type Fixture,
+  type Played,
   type SeasonModel,
   type SeasonTeam,
 } from "@dwl/player-model/season";
@@ -24,7 +29,7 @@ import { CapBar } from "@/components/cap-bar";
 import { DealSim, type DraftInputs } from "@/components/deal-sim";
 import { Th, Tip } from "@/components/tip";
 import { usePlayerDrawer } from "@/components/player-drawer";
-import { CapChip, m1, one, Panel, signed } from "@/components/ui";
+import { CapChip, m1, one, plus, Panel, signed } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import {
   canSwap,
@@ -38,6 +43,11 @@ import {
   type DealTerms,
   type PicksData,
 } from "@/lib/deal-picks";
+import { DealFit } from "@/components/deal-fit";
+import { dealWorth } from "@/lib/deal-worth";
+import { spreadAfter } from "@dwl/player-model/fit";
+import { nowGs } from "@/lib/now-gs";
+import { swapWins } from "@/lib/fit-player";
 import type { PlayerCard } from "@/lib/league";
 import type { PickAsset } from "@/lib/pick-terms";
 
@@ -67,16 +77,36 @@ const STATUS: Record<TeamStatus, { label: string; tone: string }> = {
 export interface SeasonInputs {
   teams: SeasonTeam[];
   fixtures: Fixture[];
+  /** Results so far, for tiebreakers. */
+  played: Played[];
+  /** Who's out and what it costs his team, by player card key. */
+  absences: (Absence & { key: string })[];
+  /** Rating points per point of Game Score sitting out. */
+  absenceCost: number;
   model: SeasonModel;
   perGs: number;
+  /** The same for a trade's effect on the rest of this season, and its standard error. */
+  tradePerGs: number;
+  tradePerGsSd: number;
   playerSd: number;
+  /** Wins per 82 games for each point of scoring margin. */
+  winsPerPoint: number;
+  /** What the No. 1 pick returns beyond his pay: the most a pick could add to even out a deal. */
+  topPick: number;
   seed: number;
   /** First day after the trade deadline: a deal made at the deadline helps from here. */
   afterDeadline: string;
+  /** The deadline has passed and the season isn't over. */
+  tradesClosed: boolean;
 }
 const today = () => new Date().toISOString().slice(0, 10);
 const sum = (cs: PlayerCard[]) => cs.reduce((a, c) => a + c.salary, 0);
 const live = (cs: PlayerCard[]) => cs.filter((c) => !c.dead);
+/** A deal the salaries allow, even if a team has to open a roster spot first. */
+const doable = (o: TradeOption) =>
+  o.verdicts.every((v) => v.status === "legal" || v.status === "needs_roster_move");
+const overfull = (o: TradeOption) =>
+  o.verdicts.filter((v) => v.status === "needs_roster_move").map((v) => v.team);
 const scen = (cs: PlayerCard[]): ScenarioPlayer[] =>
   cs.map((c) => ({ name: c.key, seasons: c.years }));
 
@@ -85,6 +115,8 @@ const loadBooks = () => (booksCache ??= fetch("/books").then((r) => r.json()));
 let picksCache: Promise<PicksData> | undefined;
 const loadPicks = () => (picksCache ??= fetch("/picks").then((r) => r.json()));
 const pickId = (k: string) => parsePickKey(k)?.id;
+
+const impactSum = (cards: PlayerCard[]) => cards.reduce((a, c) => a + (c.impact?.added ?? 0), 0);
 
 export function TradeBuilder({
   me,
@@ -109,6 +141,8 @@ export function TradeBuilder({
   const [picks, setPicks] = useState<PicksData | null>(null);
   const [side, setSide] = useState<"mine" | "theirs">("mine");
   const [view, setView] = useState("pieces");
+  const [sortIdeas, setSortIdeas] = useState<"wins" | "value">("wins");
+  const [allIdeas, setAllIdeas] = useState(false);
   const partner = teams.some((t) => t.code === params.get("with") && t.code !== me)
     ? params.get("with")!
     : teams.find((t) => t.code !== me)!.code;
@@ -206,25 +240,32 @@ export function TradeBuilder({
             years,
             {
               league: years[0]!,
+              taxHistory: taxHistoryOf(me),
             },
           )
         : null,
-    [ready, books, out, inc, years],
+    [ready, books, out, inc, years, me],
   );
 
-  // Does it make you better: each top 8 before and after and the strength change that implies,
+  // Change in wins: each top 8 before and after and the strength change that implies,
   // and each roster's years in the league after it. DealSim plays the seasons and drafts.
   const moves = useMemo(() => {
     if (!ready) return null;
     // A rookie counts for his slot's rookie average, as in the forecast.
     const rp = (cs: PlayerCard[]) =>
       cs.flatMap((c) => {
-        const gs = c.gs ?? c.rookie?.gs;
-        return gs === undefined ? [] : [{ key: c.key, gs }];
+        const gs = nowGs(c);
+        return gs === undefined
+          ? []
+          : [{ key: c.key, gs, sd: spreadAfter(c.soFar?.gp ?? 0, season.playerSd) }];
       });
     const outKeys = new Set(out.map((c) => c.key));
     const incKeys = new Set(inc.map((c) => c.key));
-    const opts = { perGs: season.perGs, playerSd: season.playerSd };
+    const opts = {
+      perGs: season.tradePerGs,
+      perGsSd: season.tradePerGsSd,
+      playerSd: season.playerSd,
+    };
     const ages = (cs: PlayerCard[]) =>
       cs.map((c) => ({ years: c.exp ?? drafts.carryover[0]!.meanExperience, minutes: c.min ?? 0 }));
     const now = (code: string) =>
@@ -232,19 +273,24 @@ export function TradeBuilder({
         years: drafts.carryover[0]!.meanExperience,
         minutes: 0,
       };
+    const mineAfter = rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]);
+    const theirsAfter = rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]);
+    // A hurt player's missed games go with him to his new team.
+    const outFor = (code: string, roster: typeof mineAfter) => {
+      const keys = new Set(roster.map((p) => p.key));
+      const hurt = season.absences.filter((a) => keys.has(a.key));
+      return absenceSteps(code, roster, hurt, season.absenceCost);
+    };
     return {
       shifts: {
-        [me]: rotationShift(
-          rp(mine),
-          rp([...mine.filter((c) => !outKeys.has(c.key)), ...inc]),
-          opts,
-        ),
-        [partner]: rotationShift(
-          rp(theirs),
-          rp([...theirs.filter((c) => !incKeys.has(c.key)), ...out]),
-          opts,
-        ),
+        [me]: rotationShift(rp(mine), mineAfter, opts),
+        [partner]: rotationShift(rp(theirs), theirsAfter, opts),
       },
+      absences: [
+        ...season.absences.filter((a) => a.code !== me && a.code !== partner),
+        ...outFor(me, mineAfter),
+        ...outFor(partner, theirsAfter),
+      ],
       years: {
         [me]: rosterYearsAfter(now(me), ages(out), ages(inc)),
         [partner]: rosterYearsAfter(now(partner), ages(inc), ages(out)),
@@ -261,7 +307,7 @@ export function TradeBuilder({
       return {
         team: code,
         teamSalary: t.payroll,
-        rosterSize: live(cs).length,
+        rosterSize: t.roster ?? live(cs).length,
         players: live(cs)
           .filter((c) => c.salary > 0)
           .map((c) => ({ name: c.key, salary: c.salary })),
@@ -280,9 +326,12 @@ export function TradeBuilder({
         },
         years[0]!,
       );
-      return res.options
-        .filter((o) => o.works)
-        .map((o) => ({ team: o.partner, keys: o.incoming.map((p) => p.name), mine: false }));
+      return res.options.filter(doable).map((o) => ({
+        team: o.partner,
+        keys: o.incoming.map((p) => p.name),
+        mine: false,
+        full: overfull(o),
+      }));
     }
     const res = findTrades(
       {
@@ -294,9 +343,12 @@ export function TradeBuilder({
       },
       years[0]!,
     );
-    return res.options
-      .filter((o) => o.works)
-      .map((o) => ({ team: me, keys: o.incoming.map((p) => p.name), mine: true }));
+    return res.options.filter(doable).map((o) => ({
+      team: me,
+      keys: o.incoming.map((p) => p.name),
+      mine: true,
+      full: overfull(o),
+    }));
   }, [league, out, inc, teams, me, books, partner, theirsAll, years]);
 
   const byKey = useMemo(() => {
@@ -306,23 +358,34 @@ export function TradeBuilder({
     return m;
   }, [books, league]);
 
-  const ranked = useMemo(
-    () =>
-      ideas
-        .map((i) => ({ ...i, cards: i.keys.map((k) => byKey.get(k)!).filter(Boolean) }))
-        .map((i) => ({
-          ...i,
-          value: i.cards.reduce((a, c) => a + (c.worth?.[0] ?? 0) - c.salary, 0),
-        }))
-        .sort((a, b) => (a.mine ? a.value - b.value : b.value - a.value))
-        .slice(0, 12),
-    [ideas, byKey],
-  );
+  const ranked = useMemo(() => {
+    const worth = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (dealWorth(c) ?? 0), 0);
+    const winsFrom = (roster: PlayerCard[], gone: PlayerCard[], added: PlayerCard[]) =>
+      swapWins(roster, gone, added, season);
+    const packages = ideas
+      .map((i) => {
+        const cards = i.keys.map((k) => byKey.get(k)!).filter(Boolean);
+        const [sent, got] = i.mine ? [cards, inc] : [out, cards];
+        return { ...i, cards, sent, got, value: worth(got) - worth(sent) };
+      })
+      // A gap a first-round pick could cover.
+      .filter((i) => allIdeas || Math.abs(i.value) <= season.topPick)
+      .map((i) => ({ ...i, wins: winsFrom(mine, i.sent, i.got) }))
+      .sort((a, b) => (sortIdeas === "wins" ? b.wins - a.wins : b.value - a.value));
+    return {
+      count: packages.length,
+      top: packages.slice(0, 12).map((i) => {
+        const other = i.mine ? partner : i.team;
+        const roster = i.mine ? theirsAll : (league?.[other] ?? []);
+        return { ...i, other, otherWins: winsFrom(live(roster), i.got, i.sent) };
+      }),
+    };
+  }, [ideas, byKey, mine, out, inc, season, sortIdeas, allIdeas, league, partner, theirsAll]);
 
   const worthIn = inc.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
   const worthOut = out.reduce((a, c) => a + (c.worth?.[0] ?? 0), 0);
-  const gsIn = inc.reduce((a, c) => a + (c.gs ?? 0), 0);
-  const gsOut = out.reduce((a, c) => a + (c.gs ?? 0), 0);
+  const gsIn = inc.reduce((a, c) => a + (nowGs(c) ?? 0), 0);
+  const gsOut = out.reduce((a, c) => a + (nowGs(c) ?? 0), 0);
   const after = meT.payroll - sum(out) + sum(inc);
   const myVerdict = verdicts.find((v) => v.team === me);
   const realCost = seasons
@@ -340,19 +403,40 @@ export function TradeBuilder({
     ruled && ruled.status !== "not_legal" && stepienBad
       ? { team: stepienBad.team, status: "not_legal" }
       : ruled;
-  const problems = [
-    ...verdicts
-      .filter((v) => v.status !== "legal")
-      .flatMap((v) => v.reasons.slice(0, 2).map((r) => `${v.team}: ${r}`)),
-    ...stepien.filter((s) => s.status === "not_legal").map((s) => `${s.team}: ${s.explanation}`),
-  ];
+  // One side is still empty and the rules don't pass yet: say what's missing, not a cap ruling.
+  const empty =
+    !inc.length && !inPicks.length ? "gets" : !out.length && !outPicks.length ? "sends" : null;
+  const unfinished = overall?.status === "not_legal" ? empty : null;
+  const chip = !overall
+    ? undefined
+    : unfinished
+      ? { tone: "border-border text-muted-foreground", label: `Add what ${me} ${unfinished}` }
+      : {
+          tone: STATUS[overall.status].tone,
+          label:
+            overall.status === "legal"
+              ? "Works for both teams"
+              : `${overall.team}: ${STATUS[overall.status].label}`,
+        };
+  const problems = unfinished
+    ? []
+    : [
+        ...verdicts
+          .filter((v) => v.status !== "legal")
+          .flatMap((v) => v.reasons.slice(0, 2).map((r) => `${v.team}: ${r}`)),
+        ...stepien
+          .filter((s) => s.status === "not_legal")
+          .map((s) => `${s.team}: ${s.explanation}`),
+      ];
   // Surplus over the years each piece covers: contracts for players, four seasons for picks.
-  const surplusOf = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (c.surplus ?? 0), 0);
+  const surplusOf = (cs: PlayerCard[]) => cs.reduce((a, c) => a + (dealWorth(c) ?? 0), 0);
   const pickSum = (ds: DealPick[]) => ds.reduce((a, d) => a + d.value, 0);
   const net = surplusOf(inc) + pickSum(inPicks) - surplusOf(out) - pickSum(outPicks);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div
+      className={`grid grid-cols-[minmax(0,1fr)] gap-3 p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_18rem] ${ready ? "max-md:pb-24" : ""}`}
+    >
       <div className="flex min-w-0 flex-col gap-3">
         {/* Deal tray */}
         <section id="deal" className="panel scroll-mt-16" aria-label="The deal">
@@ -375,12 +459,8 @@ export function TradeBuilder({
               </select>
             </label>
             <div className="flex items-center gap-2" role="status">
-              {overall ? (
-                <span className={`chip ${STATUS[overall.status].tone}`}>
-                  {overall.status === "legal"
-                    ? "Works for both teams"
-                    : `${overall.team}: ${STATUS[overall.status].label}`}
-                </span>
+              {chip ? (
+                <span className={`chip ${chip.tone}`}>{chip.label}</span>
               ) : (
                 <span className="text-footer text-muted-foreground">
                   Tap players or picks below to build a deal
@@ -417,6 +497,12 @@ export function TradeBuilder({
               onTerms={(k, t) => setDeal({ get: setTerms(get, k, t) })}
             />
           </div>
+          {season.tradesClosed && (
+            <p className="border-b px-3 py-2 text-footer text-low">
+              The trade deadline has passed, so no deal can be made until after the season. Win
+              numbers show what it would be worth if it could happen today.
+            </p>
+          )}
           {problems.length > 0 && (
             <ul className="border-t px-3 py-2 text-footer">
               {problems.map((r) => (
@@ -427,8 +513,8 @@ export function TradeBuilder({
           {outPicks.length + inPicks.length > 0 && (
             <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
               Picks carry no salary, so they don&apos;t change the salary match. Pick values are{" "}
-              <Tip term="pickValue">four seasons of surplus</Tip>, weighted by the chance each
-              conveys.
+              <Tip term="pickValue">four seasons of worth minus pay</Tip>, weighted by the chance
+              each conveys.
             </p>
           )}
         </section>
@@ -440,7 +526,7 @@ export function TradeBuilder({
           views={[
             {
               id: "pieces",
-              label: "Pieces",
+              label: "Players & picks",
               content: (
                 <>
                   {/* Pieces: both sides on a wide screen, one at a time on a phone */}
@@ -507,19 +593,43 @@ export function TradeBuilder({
             },
             {
               id: "sim",
-              label: "Simulate",
+              label: "Impact",
               content: moves ? (
-                <DealSim
-                  me={me}
-                  partner={partner}
-                  season={season}
-                  drafts={drafts}
-                  shifts={moves.shifts}
-                  years={moves.years}
-                  picks={picks}
-                  dealPicks={[...outPicks, ...inPicks]}
-                  active={view === "sim"}
-                />
+                <>
+                  <DealSim
+                    me={me}
+                    partner={partner}
+                    season={season}
+                    drafts={drafts}
+                    shifts={moves.shifts}
+                    absences={moves.absences}
+                    years={moves.years}
+                    picks={picks}
+                    dealPicks={[...outPicks, ...inPicks]}
+                    active={view === "sim"}
+                  >
+                    {league && (out.length > 0 || inc.length > 0) && (
+                      <DealFit
+                        league={league}
+                        opts={{ perGs: season.perGs, winsPerPoint: season.winsPerPoint }}
+                        sides={[
+                          {
+                            code: me,
+                            before: mine,
+                            after: [...mine.filter((c) => !out.includes(c)), ...inc],
+                            incoming: inc,
+                          },
+                          {
+                            code: partner,
+                            before: theirs,
+                            after: [...theirs.filter((c) => !inc.includes(c)), ...out],
+                            incoming: out,
+                          },
+                        ]}
+                      />
+                    )}
+                  </DealSim>
+                </>
               ) : (
                 <p className="panel px-3 py-4 text-link text-muted-foreground">
                   Add players or picks to the deal, then simulate the rest of the season and the
@@ -529,55 +639,116 @@ export function TradeBuilder({
             },
             {
               id: "ideas",
-              label: "Ideas",
+              label: "Find a deal",
               content: (
                 <>
                   {/* Ideas */}
-                  {ranked.length > 0 && (
+                  {ideas.length > 0 && (
                     <Panel
-                      title={
-                        out.length ? "Packages that make it work" : `What ${partner} would take`
-                      }
+                      title={`${out.length ? "Packages" : `${me} packages`} that match salaries`}
                       action={
                         <span className="text-footer text-muted-foreground">
-                          {out.length ? "Best value back first" : "Least value given first"} · click
-                          to load
+                          {ranked.top.length < ranked.count
+                            ? `top ${ranked.top.length} of ${ranked.count.toLocaleString()}`
+                            : ranked.count}
                         </span>
                       }
-                      bodyClass="flex gap-px overflow-x-auto bg-border"
                     >
-                      {ranked.map((i) => (
-                        <button
-                          key={i.team + i.keys.join()}
-                          type="button"
-                          onClick={() =>
-                            i.mine
-                              ? setDeal({ send: i.keys })
-                              : setDeal({ with: i.team, get: i.keys })
-                          }
-                          className="flex w-52 shrink-0 flex-col gap-1 bg-panel p-3 text-left hover:bg-slot"
-                        >
-                          <span className="label">{i.mine ? "You send" : `From ${i.team}`}</span>
-                          {i.cards.map((c) => (
-                            <span key={c.key} className="flex justify-between gap-2 text-link">
-                              <span className="truncate font-semibold text-ink">{c.name}</span>
-                              <span className="shrink-0 tabular-nums text-muted-foreground">
-                                {m1(c.salary)}
-                              </span>
-                            </span>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 border-b px-3 py-2 text-footer">
+                        <Choice
+                          label="Show"
+                          value={allIdeas}
+                          onPick={setAllIdeas}
+                          options={[
+                            [false, "Close in value"],
+                            [true, "All"],
+                          ]}
+                        />
+                        <Choice
+                          label="Sort by"
+                          value={sortIdeas}
+                          onPick={setSortIdeas}
+                          options={[
+                            ["wins", `${me} wins`],
+                            ["value", "Contract value"],
+                          ]}
+                        />
+                      </div>
+                      {ranked.top.length > 0 ? (
+                        <ul className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+                          {ranked.top.map((i) => (
+                            <li key={i.team + i.keys.join()} className="bg-panel">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeal(
+                                    i.mine ? { send: i.keys } : { with: i.team, get: i.keys },
+                                  );
+                                  setView("sim");
+                                }}
+                                className="flex h-full w-full flex-col gap-1 p-3 text-left hover:bg-slot"
+                              >
+                                <span className="label">
+                                  {i.mine ? `${me} sends` : `From ${i.team}`}
+                                </span>
+                                {i.cards.map((c) => (
+                                  <span
+                                    key={c.key}
+                                    className="flex justify-between gap-2 text-link"
+                                  >
+                                    <span className="truncate font-semibold text-ink">
+                                      {c.name}
+                                    </span>
+                                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                                      {m1(c.salary)}
+                                    </span>
+                                  </span>
+                                ))}
+                                {(
+                                  [
+                                    [me, i.wins, i.value],
+                                    [i.other, i.otherWins, -i.value],
+                                  ] as const
+                                ).map(([code, wins, value]) => (
+                                  <span
+                                    key={code}
+                                    className="grid grid-cols-[2.5rem_1fr_auto] gap-2 text-footer tabular-nums"
+                                  >
+                                    <span className="text-muted-foreground">{code}</span>
+                                    <span className={tone(wins, 0.05)}>{plusWins(wins)}</span>
+                                    <span className={tone(value, 5e4)}>{signed(value)}</span>
+                                  </span>
+                                ))}
+                                {i.full.length > 0 && (
+                                  <span className="text-footer text-muted-foreground">
+                                    {i.full.join(" and ")} must open a roster spot first
+                                  </span>
+                                )}
+                              </button>
+                            </li>
                           ))}
-                          <span
-                            className={`text-footer tabular-nums ${i.value < 0 ? "text-low" : "text-accent"}`}
-                          >
-                            {signed(i.value)} worth vs pay
-                          </span>
-                        </button>
-                      ))}
+                        </ul>
+                      ) : (
+                        <p className="px-3 py-4 text-link text-muted-foreground">
+                          None of the {ideas.length.toLocaleString()} packages that match salaries
+                          are close in value. Choose All to see them.
+                        </p>
+                      )}
+                      <p className="border-t px-3 py-2 text-footer text-muted-foreground">
+                        Each team&apos;s change in wins over 82 games, then in{" "}
+                        <Tip term="surplus">contract value</Tip>. Close in value: the gap is at most{" "}
+                        {m1(season.topPick)}, what a No. 1 pick is worth, so a pick could cover it.
+                      </p>
                     </Panel>
                   )}
-                  {ready && out.length > 0 && inc.length === 0 && league && !ranked.length && (
-                    <p className="text-footer text-muted-foreground">
-                      No team has a package of one or two players that works for this.
+                  {ready && league && !ideas.length && !(out.length && inc.length) && (
+                    <p className="panel px-3 py-4 text-link text-muted-foreground">
+                      No package of one or two players makes the salaries work for this.
+                    </p>
+                  )}
+                  {out.length > 0 && inc.length > 0 && (
+                    <p className="panel px-3 py-4 text-link text-muted-foreground">
+                      Both sides have players. Clear one side to see packages for it.
                     </p>
                   )}
                   {!out.length && !inc.length && (
@@ -617,17 +788,32 @@ export function TradeBuilder({
                     >
                       {m1(worthIn)}
                     </dd>
-                    <dt className="text-muted-foreground">Projected GS</dt>
+                    <dt className="text-muted-foreground">Current GS</dt>
                     <dd className="text-right tabular-nums">{one(gsOut)}</dd>
                     <dd
                       className={`text-right tabular-nums ${gsIn >= gsOut ? "text-accent" : "text-low"}`}
                     >
                       {one(gsIn)}
                     </dd>
+                    {[...out, ...inc].every((c) => c.impact?.added !== undefined) && (
+                      <>
+                        <dt className="text-muted-foreground">
+                          <Tip tip="A second opinion: points a game over a bench player, from a public rating that counts defense. It doesn't change any other number here.">
+                            Impact rating
+                          </Tip>
+                        </dt>
+                        <dd className="text-right tabular-nums">{plus(impactSum(out))}</dd>
+                        <dd
+                          className={`text-right tabular-nums ${impactSum(inc) >= impactSum(out) ? "text-accent" : "text-low"}`}
+                        >
+                          {plus(impactSum(inc))}
+                        </dd>
+                      </>
+                    )}
                     <dt className="label col-span-3 pt-2">Over the years</dt>
                     <dt className="text-muted-foreground">
-                      <Tip tip="Worth minus pay over the seasons each player is under contract.">
-                        Contract surplus
+                      <Tip tip="Worth minus pay over the seasons each player is under contract. Rookies with no projection count at what their draft slot usually returns, updated by their games.">
+                        Contract value
                       </Tip>
                     </dt>
                     <dd className="text-right tabular-nums">{signed(surplusOf(out))}</dd>
@@ -753,8 +939,9 @@ export function TradeBuilder({
                         </p>
                       ) : (
                         <p className="text-footer text-muted-foreground">
-                          No hard cap from this deal. Tax estimates use standard rates; the bill is
-                          set at the last regular-season game.
+                          No hard cap from this deal. Tax estimates use{" "}
+                          {ratesName(seasons[0]!.afterOutlook.repeater)}; the bill is set at the
+                          last regular-season game.
                         </p>
                       )}
                     </Panel>
@@ -864,26 +1051,65 @@ export function TradeBuilder({
         />
       </aside>
 
-      {/* Phone: the deal stays in reach while you scroll the pieces */}
-      {ready && overall && (
-        <a
-          href="#deal"
-          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2 rounded-md border bg-panel px-3 py-2 shadow-lg md:hidden"
-        >
-          <span className="min-w-0 truncate text-link text-ink">
-            <span className="font-semibold">
-              {out.length + outPicks.length} out · {inc.length + inPicks.length} in
+      {/* Phone: the deal and its verdict stay in reach while you scroll the pieces */}
+      {ready && chip && (
+        <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2 rounded-md border bg-panel py-1.5 pr-1.5 pl-3 shadow-lg md:hidden">
+          <a href="#deal" className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+            <span className="text-link font-semibold text-ink">
+              {out.length + outPicks.length} out, {inc.length + inPicks.length} in
+              <span className={`ml-2 tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}>
+                {signed(net)} value
+              </span>
             </span>
-            <span className={`ml-2 tabular-nums ${net >= 0 ? "text-accent" : "text-low"}`}>
-              {signed(net)}
-            </span>
-          </span>
-          <span className={`chip shrink-0 ${STATUS[overall.status].tone}`}>
-            {overall.status === "legal" ? "Works" : STATUS[overall.status].label}
-          </span>
-        </a>
+            <span className={`chip ${chip.tone}`}>{chip.label}</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setView(view === "sim" ? "pieces" : "sim");
+              document.getElementById("deal")?.scrollIntoView();
+            }}
+            className="min-h-10 shrink-0 rounded bg-ink px-3 text-link font-semibold text-background"
+          >
+            {view === "sim" ? "Edit the deal" : "See the impact"}
+          </button>
+        </div>
       )}
     </div>
+  );
+}
+
+const plusWins = (w: number) => `${w >= 0 ? "+" : "−"}${Math.abs(w).toFixed(1)} wins`;
+const tone = (x: number, flat: number) =>
+  x < -flat ? "text-low" : x > flat ? "text-accent" : "text-ink";
+
+/** A labeled row of buttons, one pressed. */
+function Choice<T extends string | boolean>({
+  label,
+  value,
+  onPick,
+  options,
+}: {
+  label: string;
+  value: T;
+  onPick: (v: T) => void;
+  options: readonly (readonly [T, string])[];
+}) {
+  return (
+    <span className="flex items-center gap-1" role="group" aria-label={label}>
+      <span className="text-muted-foreground">{label}</span>
+      {options.map(([v, text]) => (
+        <button
+          key={text}
+          type="button"
+          aria-pressed={value === v}
+          onClick={() => onPick(v)}
+          className={`rounded px-2 py-0.5 ${value === v ? "bg-ink text-background" : "text-ink hover:bg-slot"}`}
+        >
+          {text}
+        </button>
+      ))}
+    </span>
   );
 }
 
@@ -1017,6 +1243,7 @@ function SortTh({
   onClick,
   num = true,
   tip,
+  className = "",
 }: {
   label: string;
   active: boolean;
@@ -1024,10 +1251,11 @@ function SortTh({
   onClick: () => void;
   num?: boolean;
   tip?: string;
+  className?: string;
 }) {
   return (
     <th
-      className={num ? "num" : ""}
+      className={`${num ? "num" : ""} ${className}`}
       aria-sort={active ? (desc ? "descending" : "ascending") : undefined}
     >
       <button
@@ -1079,9 +1307,9 @@ function Pieces({
         ps.col === "salary"
           ? c.salary
           : ps.col === "gs"
-            ? (c.gs ?? -99)
+            ? (nowGs(c) ?? -99)
             : ps.col === "surplus"
-              ? (c.surplus ?? -1e12)
+              ? (dealWorth(c) ?? -1e12)
               : Number(c.thru?.slice(0, 4) ?? 0);
       return (v(a) - v(b)) * (ps.desc ? -1 : 1);
     });
@@ -1154,11 +1382,11 @@ function Pieces({
                   tip="Projected Game Score per game"
                 />
                 <SortTh
-                  label="Surplus"
+                  label="Value"
                   active={ps.col === "surplus"}
                   desc={ps.desc}
                   onClick={() => flipP("surplus")}
-                  tip="Worth minus pay over the rest of the contract"
+                  tip="Contract value: worth minus pay over the rest of the deal. * marks a rookie: what his draft slot usually returns, updated by his games."
                 />
                 <SortTh
                   label="Thru"
@@ -1166,12 +1394,15 @@ function Pieces({
                   desc={ps.desc}
                   onClick={() => flipP("thru")}
                   tip="Last season under contract"
+                  className="sm:max-2xl:hidden"
                 />
               </tr>
             </thead>
             <tbody>
               {players.map((c) => {
                 const on = picked.includes(c.key);
+                const worth = dealWorth(c);
+                const rookie = c.gs === undefined && c.rookie !== undefined;
                 return (
                   <tr
                     key={c.key}
@@ -1199,22 +1430,32 @@ function Pieces({
                         >
                           {c.name}
                         </button>
-                        <span className="text-muted-foreground">{c.pos}</span>
+                        <span className="whitespace-nowrap text-muted-foreground lg:max-2xl:hidden">
+                          {c.pos}
+                        </span>
                       </span>
                     </td>
                     <td className="num">{m1(c.salary)}</td>
-                    <td className="num">{c.gs !== undefined ? one(c.gs) : "–"}</td>
-                    <td
-                      className={`num ${c.surplus === undefined ? "text-subtle" : c.surplus < 0 ? "text-low" : "text-accent"}`}
-                    >
-                      {c.surplus !== undefined ? signed(c.surplus) : "–"}
+                    <td className="num">
+                      {nowGs(c) === undefined ? "–" : `${one(nowGs(c))}${rookie ? "*" : ""}`}
                     </td>
-                    <td className="num text-muted-foreground">{c.thru ?? "–"}</td>
+                    <td
+                      className={`num ${worth === undefined ? "text-subtle" : worth < 0 ? "text-low" : "text-accent"}`}
+                    >
+                      {worth !== undefined ? `${signed(worth)}${rookie ? "*" : ""}` : "–"}
+                    </td>
+                    <td className="num text-muted-foreground sm:max-2xl:hidden">{c.thru ?? "–"}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+          {players.some((c) => !c.gs && c.rookie) && (
+            <p className="px-3 py-1.5 text-footer text-muted-foreground">
+              * Rookie: GS and value start at what his draft slot usually returns and update with
+              his games.
+            </p>
+          )}
         </div>
       )}
       {tab === "picks" && picks.length > 0 && (
@@ -1245,7 +1486,7 @@ function Pieces({
                   active={ks.col === "value"}
                   desc={ks.desc}
                   onClick={() => flipK("value")}
-                  tip="Four seasons of surplus, weighted by the chance it conveys"
+                  tip="Worth minus pay over his first four seasons, weighted by the chance they get the pick"
                 />
               </tr>
             </thead>

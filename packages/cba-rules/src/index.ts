@@ -72,6 +72,17 @@ export {
   type TaxBill,
   type TaxBillInput,
 } from "./tax";
+export {
+  summerAfter,
+  summerHold,
+  summerPlan,
+  type OwnFreeAgent,
+  type SummerAfter,
+  type SummerHow,
+  type SummerMove,
+  type SummerPlan,
+  type SummerResult,
+} from "./summer";
 export { stretchWaived, type StretchInput, type StretchResult } from "./stretch";
 export {
   findTrades,
@@ -95,6 +106,7 @@ export {
   projectLeagueYears,
   type OutlookRow,
   type ProjectedLeagueYear,
+  type TaxHistory,
 } from "./outlook";
 export { recentCapGrowth } from "./cap-history";
 export { addDays, readable } from "./dates";

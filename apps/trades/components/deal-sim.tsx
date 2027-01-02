@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { simulateDrafts, type Carryover, type SeasonRun } from "@dwl/player-model/draft";
-import { simulateRest, winProbability, winSpread, type Strength } from "@dwl/player-model/season";
+import {
+  simulateRest,
+  winProbability,
+  winSpread,
+  type Absence,
+  type Strength,
+} from "@dwl/player-model/season";
 import { Th, Tip } from "@/components/tip";
 import { TradeImpact, type SideImpact } from "@/components/trade-impact";
 import type { SeasonInputs } from "@/components/trade-builder";
@@ -49,6 +55,7 @@ function run(
   season: SeasonInputs,
   drafts: DraftInputs,
   sides: Record<string, SideImpact["shift"]>,
+  absences: Absence[],
   years: Record<string, number>,
   curve: number[],
   runs: number,
@@ -57,23 +64,33 @@ function run(
   const t0 = performance.now();
   const seed = season.seed + draw;
   const shift: Record<string, Strength> = sides;
-  const play = (s?: Record<string, Strength>) => {
+  const play = (hurt: Absence[], s?: Record<string, Strength>) => {
     const out: SeasonRun[] = [];
     const f = simulateRest(season.teams, season.fixtures, season.model, {
       runs,
       seed,
+      played: season.played,
+      absences: hurt,
       shift: s,
       onRun: (r) => out.push({ wins: [...r.wins], place: [...r.place], strength: [...r.strength] }),
     });
     return { f, runs: out };
   };
-  const base = play();
-  const after = play(shift);
+  const base = play(season.absences);
+  const after = play(absences, shift);
+  // Made at the deadline: who's out as things stand until then, and as the deal leaves it after.
+  const swap = season.afterDeadline;
+  const lateOut = [
+    ...season.absences.map((a) => ({ ...a, until: a.until < swap ? a.until : swap })),
+    ...absences.map((a) => ({ ...a, from: swap })),
+  ];
   const late = simulateRest(season.teams, season.fixtures, season.model, {
     runs,
     seed,
+    played: season.played,
+    absences: lateOut,
     shift,
-    shiftFrom: season.afterDeadline,
+    shiftFrom: swap,
   });
   const playIn = (h: number, a: number) =>
     winProbability(h, a, season.model.edge, winSpread(season.model));
@@ -115,10 +132,12 @@ export function DealSim({
   season,
   drafts,
   shifts,
+  absences,
   years,
   picks,
   dealPicks,
   active,
+  children,
 }: {
   me: string;
   partner: string;
@@ -126,17 +145,21 @@ export function DealSim({
   drafts: DraftInputs;
   /** Each team's strength change from its top 8. */
   shifts: Record<string, SideImpact["shift"]>;
+  /** Who's out across the league once the deal is done. */
+  absences: Absence[];
   /** Each team's roster experience after the deal. */
   years: Record<string, number>;
   picks: PicksData | null;
   dealPicks: DealPick[];
   /** Only run while it's on screen. */
   active: boolean;
+  /** Shown between the win change and the picks. */
+  children?: ReactNode;
 }) {
   const [runs, setRuns] = useState(2000);
   const [draw, setDraw] = useState(0);
   const [outcome, setOutcome] = useState<{ key: string; o: Outcome } | null>(null);
-  const key = JSON.stringify([me, partner, shifts, years, runs, draw, !!picks]);
+  const key = JSON.stringify([me, partner, shifts, absences, years, runs, draw, !!picks]);
   const busy = !outcome || outcome.key !== key;
 
   useEffect(() => {
@@ -145,11 +168,25 @@ export function DealSim({
     const t = setTimeout(() => {
       setOutcome({
         key,
-        o: run(me, partner, season, drafts, shifts, years, picks.curve, runs, draw),
+        o: run(me, partner, season, drafts, shifts, absences, years, picks.curve, runs, draw),
       });
     }, 30);
     return () => clearTimeout(t);
-  }, [active, key, outcome?.key, me, partner, season, drafts, shifts, years, picks, runs, draw]);
+  }, [
+    active,
+    key,
+    outcome?.key,
+    me,
+    partner,
+    season,
+    drafts,
+    shifts,
+    absences,
+    years,
+    picks,
+    runs,
+    draw,
+  ]);
 
   const o = outcome?.o;
   return (
@@ -198,7 +235,14 @@ export function DealSim({
       {o && (
         <div className={busy ? "opacity-50 transition-opacity" : "transition-opacity"}>
           <div className="flex flex-col gap-3">
-            <TradeImpact sides={o.sides} runs={o.runs} perGs={season.perGs} />
+            <TradeImpact
+              sides={o.sides}
+              runs={o.runs}
+              perGs={season.tradePerGs}
+              full={season.perGs}
+              closed={season.tradesClosed}
+            />
+            {children}
             {picks && (
               <PicksAfter
                 me={me}

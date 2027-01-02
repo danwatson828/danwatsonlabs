@@ -1,3 +1,4 @@
+import { readable } from "@dwl/cba-rules";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CapBar } from "@/components/cap-bar";
@@ -29,16 +30,21 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
     <Workspace
       rail={
         <>
-          <TaxCalculator payroll={now.teamSalary} league={LEAGUE_YEARS[0]!} />
+          <TaxCalculator
+            key={v.summary.code}
+            payroll={now.teamSalary}
+            league={LEAGUE_YEARS[0]!}
+            isRepeater={now.repeater}
+          />
           <Panel title="Where it sits" action={<CapChip position={now.position} />} bodyClass="p-3">
             <CapBar payroll={now.teamSalary} lines={LEAGUE_YEARS[0]!} />
           </Panel>
           {over.length ? (
             over.map((l) => <LinePanel key={l.line} l={l} />)
           ) : (
-            <Panel title="Ways to change cap status" bodyClass="p-3 text-link">
-              {m1(LEAGUE_YEARS[0]!.taxLevel - now.teamSalary)} under the tax. Nothing has to move;
-              that gap is what a trade can add without a tax bill.
+            <Panel title="Room under the tax" bodyClass="p-3 text-link">
+              They&apos;re {m1(LEAGUE_YEARS[0]!.taxLevel - now.teamSalary)} under the tax, so nobody
+              has to go. That&apos;s also how much payroll they can add before the tax kicks in.
             </Panel>
           )}
         </>
@@ -66,7 +72,7 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
                     card={c}
                     className={c.dead ? "font-normal text-muted-foreground" : ""}
                   />
-                  {c.dead && <span className="ml-1 text-footer text-muted-foreground">dead</span>}
+                  {c.dead && <span className="ml-1 text-footer text-muted-foreground">waived</span>}
                 </td>
                 {SEASONS.map((s) => {
                   const y = c.years.find((x) => x.season === s);
@@ -102,7 +108,7 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
             </tr>
             <tr>
               <td className="sticky left-0 bg-panel text-muted-foreground">
-                <Tip tip="Salary in option years and non-guaranteed seasons: counted in the total, but not locked in.">
+                <Tip tip="Part of the total that isn't locked in yet: option years and seasons that aren't guaranteed.">
                   In options / NG
                 </Tip>
               </td>
@@ -134,13 +140,14 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
         </table>
       </Panel>
       <p className="text-footer text-muted-foreground">
-        PO player option · TO team option · NG not guaranteed (grey: not locked in). Options count
-        as picked up; cap holds aren&apos;t here. *Lines after 2026-27 assume the cap rises{" "}
-        {(CAP_GROWTH * 100).toFixed(1)}% a year. Contracts:{" "}
+        PO is a player option, TO a team option, NG not guaranteed. Grey salaries aren&apos;t locked
+        in. We count every option as picked up and leave out cap holds. *After 2026-27, we assume
+        the cap grows {(CAP_GROWTH * 100).toFixed(1)}% a year. Tax bills use the higher repeater
+        rates after three tax seasons in four, counting the ones shown here. Contracts from{" "}
         <a href={CONTRACT_YEARS_SOURCE.url} className="underline">
           {CONTRACT_YEARS_SOURCE.name}
         </a>
-        , {CONTRACT_YEARS_SOURCE.asOf}.
+        , {readable(CONTRACT_YEARS_SOURCE.asOf)}.
       </p>
     </Workspace>
   );
@@ -150,14 +157,14 @@ const KIND_NOTE: Record<string, string> = {
   decline: "Option",
   waive: "Waive",
   stretch: "Stretch",
-  dump: "Dump",
+  dump: "Trade",
 };
 
 function LinePanel({ l }: { l: LineView }) {
   const plan = l.plan.length > 1;
   return (
     <Panel
-      title={`Under ${l.name}`}
+      title={`Getting under ${l.name}`}
       action={<span className="text-footer text-low">{m1(l.over)} over</span>}
     >
       {plan && (
@@ -176,15 +183,18 @@ function LinePanel({ l }: { l: LineView }) {
       <table className="dt">
         <thead>
           <tr>
-            <Th tip="Decline an option, waive, stretch (spread dead money over more years) or dump in a trade to a team with room.">
+            <Th tip="Trade a player and take nothing back, or waive someone whose salary isn't guaranteed yet.">
               Move
             </Th>
-            <Th num tip="Payroll it takes off this season. ✓ clears the line on its own.">
+            <Th
+              num
+              tip="How much payroll it takes off this season. ✓ means it gets them under by itself."
+            >
               Saves
             </Th>
             <Th
               num
-              tip="Market value of the player's projected play this season: what the move gives up on the court."
+              tip="What they'd give up: his play this season at today's prices, or what his whole deal is worth beyond his pay if that's more. Rookies count at what their draft slot usually returns, updated by their games."
             >
               Loses
             </Th>
@@ -211,8 +221,10 @@ function LinePanel({ l }: { l: LineView }) {
         </tbody>
       </table>
       <p className="px-3 py-2 text-footer text-muted-foreground">
-        ✓ clears the line alone. Stretch spreads dead money over 2× the years left + 1; a dump needs
-        a team with room or an exception.
+        ✓ gets them under by itself. Trading a player for nothing only works if the other team has
+        cap room or a big enough exception. Waiving someone now still costs what he&apos;s earned so
+        far, and stretching a contract can&apos;t lower this season&apos;s number once the season
+        starts.
       </p>
     </Panel>
   );

@@ -13,6 +13,7 @@ import {
   simulateRest,
   splitAt,
   srs,
+  tiredGap,
   updateStrength,
   type Absence,
   type Fixture,
@@ -74,6 +75,12 @@ const FULL = Object.keys(SEASONS)
   .map(Number)
   .filter((s) => !SHORT.has(s))
   .sort((a, b) => a - b);
+
+const day = (iso: string, n: number) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
 
 /** Home edge from the three seasons before `season`: it has shrunk since the 2010s. */
 const edgeBefore = (season: number) =>
@@ -203,6 +210,35 @@ const winSdBefore = (season: number) => {
 /** How far strength moves within a season, from the five full seasons before `season`. */
 const driftBefore = (season: number) =>
   driftBetweenHalves(recentFull(season).map(seasonGames), edgeBefore(season), gameSdBefore(season));
+
+/**
+ * What the second night of a back-to-back costs, points: the same fit as an absence's cost
+ * (fitAbsenceCost) with which side is tired in place of who sat, on the five full seasons before
+ * `season`. It includes the stars who sit those nights. Centered, because the home edge already
+ * holds the usual advantage: visitors are on back-to-backs more often.
+ */
+const TIRED = new Map(
+  FULL.map((s) => {
+    const gap = tiredGap(seasonGames(s));
+    const usual = mean(gap);
+    return [s, gap.map((g) => g - usual)] as const;
+  }),
+);
+const RESTS = new Map<number, ReturnType<typeof fitAbsenceCost>>();
+function restBefore(season: number) {
+  let r = RESTS.get(season);
+  if (!r) {
+    r = fitAbsenceCost(
+      recentFull(season).map((s) => ({
+        played: seasonGames(s),
+        lost: TIRED.get(s)!,
+        edge: homeEdge(seasonGames(s)),
+      })),
+    );
+    RESTS.set(season, r);
+  }
+  return r;
+}
 
 /**
  * The luck in one final rating, as a variance: one game's margin spread (that season, n − 30
@@ -568,6 +604,39 @@ export const ABSENCE_CHECK = (() => {
   };
 })();
 
+/**
+ * Does rest make better forecasts? The same games called with and without each side's back-to-back
+ * (restBefore, fitted on earlier seasons only), first with nobody's absence known, as for games
+ * weeks away, then with who sat known, as on game day.
+ */
+export const REST_CHECK = (() => {
+  const seasons = REPLAY_SEASONS.filter((s) => SAT.has(s) && TIRED.has(s));
+  const rows = CHECKPOINTS.filter((at) => at >= 20).flatMap((at) =>
+    seasons.map((season) => {
+      const { games, cut, cost, edge, winSd, teams } = strengthsAt(season, at, false);
+      const s = new Map(teams.map((t) => [t.code, t.strength]));
+      const rest = restBefore(season).perGs;
+      const sides = SAT.get(season)!.sides;
+      const logLoss = [0, 0, 0, 0];
+      for (let i = cut.before.length; i < games.length; i++) {
+        const [, h, a, hs, as] = games[i]!;
+        const sh = s.get(h)!;
+        const sa = s.get(a)!;
+        const tired = rest * TIRED.get(season)![i]!;
+        const out = cost * (sides[i]!.home.lost - sides[i]!.away.lost);
+        [0, tired, out, out + tired].forEach((off, k) => {
+          const p = winProbability(sh.mean - off, sa.mean, edge, Math.hypot(winSd, sh.sd, sa.sd));
+          const q = Math.min(Math.max(hs > as ? p : 1 - p, 1e-9), 1);
+          logLoss[k]! -= Math.log(q);
+        });
+      }
+      const n = games.length - cut.before.length;
+      return { at, season, n, logLoss: logLoss.map((x) => x / n) };
+    }),
+  );
+  return { rows, costs: seasons.map((season) => ({ season, ...restBefore(season) })) };
+})();
+
 // ---------- The season under way ----------
 
 const PLAYED = current.played as unknown as Played[];
@@ -583,12 +652,31 @@ const EDGE = edgeBefore(current.season);
 const GAME_SD = gameSdBefore(current.season);
 const WIN_SD = winSdBefore(current.season);
 export const DRIFT = driftBefore(current.season);
+/**
+ * What the second night of a back-to-back costs, from the last five full seasons. Used for single
+ * games only: in the replay it made no difference to final wins, which even out (REST_CHECK).
+ */
+export const REST_COST = restBefore(current.season);
 export const MODEL: SeasonModel = {
   edge: EDGE,
   gameSd: GAME_SD,
   winSd: WIN_SD,
   drift: PLAYED.length ? DRIFT : 0,
 };
+/** Which side of each game left is on a back-to-back, against the season's average game. */
+const TIRED_SIDES = tiredGap([...PLAYED, ...UPCOMING]);
+const TIRED_SIDE = TIRED_SIDES.slice(PLAYED.length);
+const TIRED_LEFT = TIRED_SIDE.map((g) => g - mean(TIRED_SIDES));
+/** Back-to-backs left: the nights a team plays having played the day before. */
+export const BACK_TO_BACKS = (() => {
+  const dates = new Map<string, Set<string>>();
+  for (const [d, h, a] of [...PLAYED, ...UPCOMING])
+    for (const t of [h, a]) dates.set(t, (dates.get(t) ?? new Set()).add(d));
+  const count = new Map(NBA_TEAMS.map((t) => [t.code as string, 0]));
+  for (const [d, h, a] of UPCOMING)
+    for (const t of [h, a]) if (dates.get(t)!.has(day(d, -1))) count.set(t, count.get(t)! + 1);
+  return count;
+})();
 
 /** The prior for this season, from every finished season's fit. */
 const PRIOR_FIT = priorFit(current.season);
@@ -726,14 +814,19 @@ export const ABSENCES: (Absence & {
 export const INJURIES_AS_OF = INJURY_REPORT.asOf;
 
 export const FIXTURES = UPCOMING;
+/**
+ * What every simulation of the rest of this season has to know besides the teams: the results so
+ * far (for tiebreakers) and who's out. The value of a move is a gap between two forecasts, so
+ * one that leaves these out is measuring injuries too.
+ */
+export const KNOWN = { played: PLAYED, absences: ABSENCES };
 export const FORECAST_RUNS = 10_000;
 export const FORECAST_SEED = 2026;
 // The regular season is exactly simulateRest's; each run also plays the postseason out.
 const SEASON_SIM = simulateSeason(TEAMS_NOW, UPCOMING, MODEL, {
   runs: FORECAST_RUNS,
   seed: FORECAST_SEED,
-  played: PLAYED,
-  absences: ABSENCES,
+  ...KNOWN,
 });
 export const FORECAST: Forecast = SEASON_SIM.forecast;
 const BY_CODE = new Map(FORECAST.teams.map((t) => [t.code, t]));
@@ -779,12 +872,6 @@ export function conferenceTable(conference: string) {
 }
 
 // ---------- How the race got here, the bracket, and the games that move it ----------
-
-const day = (iso: string, n: number) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
 
 /**
  * The forecast as it stood on the morning of `date`: the same priors and model, with only the
@@ -895,6 +982,10 @@ export const BRACKET = chalkBracket(
   MODEL,
 );
 
+/** What a team's missing players take off its strength on a date (usually negative). */
+const outOn = (code: string, date: string) =>
+  ABSENCES.reduce((sum, x) => (x.code === code && date < x.until ? sum + x.delta : sum), 0);
+
 const SWING_RUNS = 2000;
 const TOP6_NOW = new Map(FORECAST.teams.map((t) => [t.code, t.playoff]));
 const tight = (q: number) => q * (1 - q);
@@ -903,8 +994,10 @@ export interface GameThatMatters {
   date: string;
   home: string;
   away: string;
-  /** The home team's chance to win this game. */
+  /** The home team's chance to win this game, rest included. */
   homeWin: number;
+  /** Who is on the second night of a back-to-back, when only one side is. */
+  tired?: string;
   /** Each side's top-6 odds if it wins and if it loses. */
   top6: { home: { win: number; loss: number }; away: { win: number; loss: number } };
   /** Top-6 odds the result moves across the league, rivals included (gameSwing's `moved`). */
@@ -924,7 +1017,9 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
     .filter(({ g }) => g[0] <= end)
     .map(({ g, index }) => {
       const [, h, a] = g;
-      const p = winProbability(NOW.get(h)!.strength.mean, NOW.get(a)!.strength.mean, EDGE, WIN_SD);
+      const at = (code: string) => NOW.get(code)!.strength.mean + outOn(code, g[0]);
+      const tired = REST_COST.perGs * TIRED_LEFT[index]!;
+      const p = winProbability(at(h) - tired, at(a), EDGE, WIN_SD);
       const screen = (tight(TOP6_NOW.get(h)!) + tight(TOP6_NOW.get(a)!)) * (0.5 + tight(p));
       return { g, index, p, screen };
     })
@@ -934,8 +1029,7 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
       const s = gameSwing(TEAMS_NOW, UPCOMING, MODEL, index, {
         runs: SWING_RUNS,
         seed: FORECAST_SEED,
-        played: PLAYED,
-        absences: ABSENCES,
+        ...KNOWN,
       });
       const top6 = (run: typeof s.ifHomeWins, code: string) =>
         run.forecast.teams.find((t) => t.code === code)!.playoff;
@@ -944,6 +1038,7 @@ export const GAMES_THAT_MATTER: GameThatMatters[] = (() => {
         home: g[1],
         away: g[2],
         homeWin: p,
+        tired: TIRED_SIDE[index] === 1 ? g[1] : TIRED_SIDE[index] === -1 ? g[2] : undefined,
         top6: {
           home: { win: top6(s.ifHomeWins, g[1]), loss: top6(s.ifAwayWins, g[1]) },
           away: { win: top6(s.ifAwayWins, g[2]), loss: top6(s.ifHomeWins, g[2]) },

@@ -1,3 +1,4 @@
+import { ratesName } from "@/lib/tax-history";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DaysTo } from "@/components/countdown";
@@ -59,8 +60,8 @@ export default async function CalendarTab({ params }: PageProps<"/team/[code]/ca
       : "No non-guaranteed contracts this season: nothing to decide.",
     deadline: (
       <>
-        A +1 point move now is worth {first.wins.toFixed(1)} wins; made at the deadline,{" "}
-        {dl.wins.toFixed(1)}.{" "}
+        Getting a point a game better now is worth {first.wins.toFixed(1)} wins. Wait for the
+        deadline and it&apos;s {dl.wins.toFixed(1)}.{" "}
         {expiring.length
           ? `Expiring contracts to match salary with: ${names(expiring)}.`
           : "No expiring contracts to match salary with."}
@@ -72,7 +73,7 @@ export default async function CalendarTab({ params }: PageProps<"/team/[code]/ca
         : `${spots}: adding a bought-out veteran means waiving someone.`,
     end:
       now.tax > 0
-        ? `Tax bill if the season ended today: ${m1(now.tax)} at standard rates on ${m1(now.teamSalary)}.${second && second.over > 0 ? " Over the second apron: the first-round pick seven drafts out would be frozen." : ""} To cut it, move salary by the deadline.`
+        ? `Tax bill if the season ended today: ${m1(now.tax)} at ${ratesName(now.repeater)} on ${m1(now.teamSalary)}.${second && second.over > 0 ? " Over the second apron: the first-round pick seven drafts out would be frozen." : ""} To cut it, move salary by the deadline.`
         : `${m1(Math.max(0, tax.amount - now.teamSalary))} under the tax: no bill on today's payroll.`,
     playin: `Play-in odds: ${pct(f.playIn)}.`,
     playoffs: `Top-6 odds: ${pct(f.playoff)}; at least the play-in: ${pct(f.playoff + f.playIn)}.`,

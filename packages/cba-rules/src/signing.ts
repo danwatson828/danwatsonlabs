@@ -28,6 +28,8 @@ export interface SigningTeam {
   /** First-year salary already signed with each exception this season. */
   used?: { nonTaxpayerMle?: number; taxpayerMle?: number; roomMle?: number; biAnnual?: number };
   usedBiAnnualLastSeason?: boolean;
+  /** Already signed someone into cap room: its other exceptions are gone (§6(n)(2)). */
+  usedRoom?: boolean;
 }
 
 export interface Offer {
@@ -88,7 +90,7 @@ export function signingOptions(team: SigningTeam, offer: Offer, league: LeagueYe
   const baeLeft = baeOpen ? Math.max(0, amt.biAnnual - (used.biAnnual ?? 0)) : 0;
   const room = Math.max(0, league.salaryCap - team.teamSalary);
   // §6(n)(1): exceptions only if at/over the cap or under it by less than the exceptions.
-  const roomTeam = room > 0 && room >= ntLeft + baeLeft && !usedOtherMle;
+  const roomTeam = team.usedRoom || (room > 0 && room >= ntLeft + baeLeft && !usedOtherMle);
 
   const option = (
     exception: SigningException,
@@ -124,7 +126,7 @@ export function signingOptions(team: SigningTeam, offer: Offer, league: LeagueYe
         ...base,
         available: true,
         fits: false,
-        reason: `Would take Apron Team Salary to ${$(apronAfter)}, over the hard cap at the ${hardCapAfter} apron (${$(level(hardCapAfter))}).`,
+        reason: `Using it hard-caps the team at the ${hardCapAfter} apron (${$(level(hardCapAfter))}), and this deal takes payroll to ${$(apronAfter)}.`,
       };
     return {
       ...base,
@@ -215,7 +217,7 @@ export function signingOptions(team: SigningTeam, offer: Offer, league: LeagueYe
 
   const best = options.find((o) => o.fits);
   const headline = best
-    ? `Yes: can sign him with the ${EXCEPTION_LABEL[best.exception].toLowerCase()}${best.exception === "cap_room" ? "" : " exception"}.`
-    : `No: can't sign him at ${$(offer.firstYearSalary)} for ${offer.years} ${offer.years === 1 ? "season" : "seasons"} with any exception.`;
+    ? `Yes, they can sign him with the ${EXCEPTION_LABEL[best.exception].toLowerCase()}${best.exception === "cap_room" ? "" : " exception"}.`
+    : `No, they can't sign him at ${$(offer.firstYearSalary)} for ${offer.years} ${offer.years === 1 ? "season" : "seasons"} with any exception.`;
   return { options, best, headline };
 }

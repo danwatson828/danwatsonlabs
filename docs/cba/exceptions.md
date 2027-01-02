@@ -29,7 +29,7 @@ How a team can sign a free agent: with cap room, or with one of the exceptions t
 
 ## Not modeled yet
 
-1. **Cap holds and renouncing** (§4). Room is computed from Team Salary as given, so a team with big cap holds looks roomier than it is.
+1. **Cap holds and renouncing** (§4). Room is computed from Team Salary as given, so a team with big cap holds looks roomier than it is. [summer.md](summer.md) adds them in.
 2. **Disabled Player Exception** (§6(c)) and **TPE signings** (§6(j)).
 3. **Bird rights** for re-signing a team's own free agents (§6(b)). That comes with `free-agency-and-extensions.md`.
 4. **Max salary** limits on room signings (Art. II §7).

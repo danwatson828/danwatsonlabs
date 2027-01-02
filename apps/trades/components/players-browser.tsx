@@ -9,10 +9,10 @@ const WINDOW = [
   { v: "", label: "Any window" },
   { v: "now", label: "Peak now" },
   { v: "later", label: "Peaks later" },
-  { v: "negative", label: "Negative" },
+  { v: "negative", label: "Paid over value" },
 ];
 
-/** Every projected player, filterable. Rows open the player panel. */
+/** Every player with a projection or a rookie season under way, filterable. Rows open the player panel. */
 export function PlayersBrowser({ players, teams }: { players: PlayerCard[]; teams: string[] }) {
   const [q, setQ] = useState("");
   const [team, setTeam] = useState("");
@@ -101,11 +101,12 @@ export function PlayersBrowser({ players, teams }: { players: PlayerCard[]; team
         players={rows}
         limit={60}
         cols={[
+          "now",
+          "impact",
           "team",
           "pos",
           "age",
           "gs",
-          "rank",
           "last",
           "pts",
           "reb",

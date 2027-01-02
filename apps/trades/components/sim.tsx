@@ -163,7 +163,7 @@ export function TeamSim({
           value={`${t.p10}–${t.p90}`}
           title="8 in 10 simulated seasons land in this range"
         />
-        <Fact label="Playoffs (1–6)" value={pct(t.playoff)} />
+        <Fact label="Top 6" value={pct(t.playoff)} />
         <Fact label="Play-in (7–10)" value={pct(t.playIn)} />
         <Fact
           label={`${t.conference} rank`}
@@ -227,7 +227,7 @@ export function LeagueSim({ teams, model }: { teams: SimTeam[]; model: SimModel 
                   80% range
                 </Th>
                 <Th num term="top6">
-                  Playoffs
+                  Top 6
                 </Th>
                 <Th num term="playIn">
                   Play-in

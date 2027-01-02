@@ -108,6 +108,23 @@ export function srs(
   return new Map(codes.map((c, i) => [c, r[i]!]));
 }
 
+/**
+ * Which side is on the second night of a back-to-back, per game: 1 the home team only, -1 the
+ * visitor only, 0 both or neither. Games may come in any order.
+ */
+export function tiredGap(games: readonly (Fixture | Played)[]): number[] {
+  const dates = new Map<string, Set<string>>();
+  for (const [d, h, a] of games)
+    for (const t of [h, a]) {
+      if (!dates.has(t)) dates.set(t, new Set());
+      dates.get(t)!.add(d);
+    }
+  return games.map(([d, h, a]) => {
+    const before = new Date(Date.parse(d) - 86_400_000).toISOString().slice(0, 10);
+    return Number(dates.get(h)!.has(before)) - Number(dates.get(a)!.has(before));
+  });
+}
+
 /** Standard normal CDF (Abramowitz & Stegun 7.1.26 erf, error under 1.5e-7). */
 export function normalCdf(z: number): number {
   const x = Math.abs(z) / Math.SQRT2;
@@ -269,9 +286,11 @@ function quantile(hist: number[], runs: number, q: number): number {
   return hist.length - 1;
 }
 
-/** A player out: `delta` added to the team's strength in games before `until`. */
+/** A player out: `delta` added to the team's strength in games from `from` to before `until`. */
 export interface Absence {
   code: string;
+  /** The first day it counts, if not from today (a hurt player who arrives in a later trade). */
+  from?: string;
   until: string;
   delta: number;
 }
@@ -467,7 +486,10 @@ export function simulateRest(
   const idx = new Map(teams.map((t, i) => [t.code, i]));
   const from = opts.shiftFrom;
   const away = (code: string, d: string) =>
-    (opts.absences ?? []).reduce((a, x) => (x.code === code && d < x.until ? a + x.delta : a), 0);
+    (opts.absences ?? []).reduce(
+      (a, x) => (x.code === code && d < x.until && (!x.from || d >= x.from) ? a + x.delta : a),
+      0,
+    );
   const games = upcoming.flatMap(([d, h, a]) => {
     const i = idx.get(h);
     const j = idx.get(a);
@@ -571,19 +593,21 @@ export interface RotationPlayer {
   key: string;
   /** Projected Game Score per game. */
   gs: number;
+  /** How far his Game Score can miss, when it's known better than the default. */
+  sd?: number;
 }
 
 /**
  * What a roster change does to a team's strength (docs/evals/season-sim-v1.md, "Trades"): the
  * change in its top-`size` projected Game Score, times `perGs` rating points per point of Game
  * Score (the fitted slope). Players in both top groups cancel out; each player who enters or
- * leaves the group brings a projection miss (`playerSd`), so the shift is only as sure as
- * those projections. `pBetter` is the chance the shift is above zero.
+ * leaves the group brings a miss (his own `sd`, or `playerSd`), so the shift is only as sure as
+ * those projections, and on the slope itself when `perGsSd` is given. `pBetter` is the chance the shift is above zero.
  */
 export function rotationShift(
   before: readonly RotationPlayer[],
   after: readonly RotationPlayer[],
-  opts: { perGs: number; playerSd: number; size?: number },
+  opts: { perGs: number; perGsSd?: number; playerSd: number; size?: number },
 ): Strength & { gsBefore: number; gsAfter: number; changed: number; pBetter: number } {
   const size = opts.size ?? 8;
   const top = (ps: readonly RotationPlayer[]) => [...ps].sort((a, b) => b.gs - a.gs).slice(0, size);
@@ -592,11 +616,14 @@ export function rotationShift(
   const total = (ps: RotationPlayer[]) => ps.reduce((sum, p) => sum + p.gs, 0);
   const inB = new Set(b.map((p) => p.key));
   const inA = new Set(a.map((p) => p.key));
-  const changed = a.filter((p) => !inB.has(p.key)).length + b.filter((p) => !inA.has(p.key)).length;
+  const moved = [...a.filter((p) => !inB.has(p.key)), ...b.filter((p) => !inA.has(p.key))];
+  const changed = moved.length;
   const gsBefore = total(b);
   const gsAfter = total(a);
   const mean = opts.perGs * (gsAfter - gsBefore);
-  const sd = opts.perGs * opts.playerSd * Math.sqrt(changed);
+  const players =
+    opts.perGs * Math.sqrt(moved.reduce((v, p) => v + (p.sd ?? opts.playerSd) ** 2, 0));
+  const sd = Math.hypot(players, (opts.perGsSd ?? 0) * (gsAfter - gsBefore));
   const pBetter = sd > 0 ? normalCdf(mean / sd) : mean > 0 ? 1 : mean < 0 ? 0 : 0.5;
   return { mean, sd, gsBefore, gsAfter, changed, pBetter };
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rng } from "./sim";
 import {
+  type Absence,
   absenceSteps,
   driftBetweenHalves,
   fitAbsenceCost,
@@ -17,6 +18,7 @@ import {
   updateStrength,
   winProbability,
   winSpread,
+  tiredGap,
   type Fixture,
   type Played,
   type SeasonModel,
@@ -379,6 +381,16 @@ describe("rotationShift", () => {
     expect(s.changed).toBe(0);
   });
 
+  it("widens with an unsure slope, more for a bigger change", () => {
+    const before = roster([20, 15, 10, 4]);
+    const after = [...before, { key: "new", gs: 18 }];
+    const sure = rotationShift(before, after, opts);
+    const unsure = rotationShift(before, after, { ...opts, perGsSd: 0.1 });
+    expect(unsure.mean).toBe(sure.mean);
+    // 8 more points of Game Score, each worth 0.25 ± 0.1.
+    expect(unsure.sd).toBeCloseTo(Math.hypot(sure.sd, 0.8), 10);
+  });
+
   it("counts the gain over the player pushed out of the top group", () => {
     const before = roster([20, 15, 10, 4]);
     const after = [...before, { key: "new", gs: 18 }];
@@ -390,6 +402,15 @@ describe("rotationShift", () => {
     // one in (new), one out of the top 3 (p2): two projections that can miss
     expect(s.changed).toBe(2);
     expect(s.sd).toBeCloseTo(0.25 * 3 * Math.SQRT2, 10);
+  });
+
+  it("uses a player's own spread when he has one", () => {
+    const s = rotationShift(
+      roster([20, 15, 10]),
+      [...roster([20, 15]), { key: "new", gs: 18, sd: 2 }],
+      opts,
+    );
+    expect(s.sd).toBeCloseTo(0.25 * Math.hypot(3, 2), 10);
   });
 
   it("charges a team for a starter it sends out, and the bench player who moves up", () => {
@@ -520,7 +541,7 @@ describe("absences", () => {
     k % 2 ? "A" : "B",
     k % 2 ? "B" : "A",
   ]);
-  const run = (absences?: { code: string; until: string; delta: number }[]) =>
+  const run = (absences?: Absence[]) =>
     simulateRest(teams, fixtures, MODEL, { runs: 3000, seed: 5, absences }).teams[0]!.mean;
 
   it("costs a team wins in the games before its player is back", () => {
@@ -536,6 +557,32 @@ describe("absences", () => {
     const half = run([{ code: "A", until: "2026-12-15", delta: -6 }]);
     expect(half).toBeGreaterThan(all);
     expect(half).toBeLessThan(run());
+  });
+
+  it("split at a date, two halves cost what the whole does", () => {
+    const whole = run([{ code: "A", until: "2026-12-29", delta: -6 }]);
+    const split = run([
+      { code: "A", until: "2026-12-15", delta: -6 },
+      { code: "A", from: "2026-12-15", until: "2026-12-29", delta: -6 },
+    ]);
+    expect(split).toBe(whole);
+  });
+
+  // The value of a move is the gap between two forecasts, so both have to know who's hurt.
+  it("a shift is worth the same kind of gap with the same players out on both sides", () => {
+    const out = [{ code: "A", until: "2026-12-29", delta: -6 }];
+    const shifted = (absences?: Absence[]) =>
+      simulateRest(teams, fixtures, MODEL, {
+        runs: 3000,
+        seed: 5,
+        absences,
+        shift: { A: { mean: 1, sd: 0 } },
+      }).teams[0]!.mean;
+    const fair = shifted(out) - run(out);
+    expect(fair).toBeGreaterThan(0.5);
+    expect(fair).toBeLessThan(1.6);
+    // Mixing the two counts the injury as part of the move.
+    expect(shifted() - run(out)).toBeGreaterThan(3);
   });
 });
 
@@ -629,5 +676,30 @@ describe("srs with absences, and fitAbsenceCost", () => {
       ([d, h, a]) => [d, h, a, 100 + truth.get(h)! - truth.get(a)! + 2, 100] as Played,
     );
     expect(fitAbsenceCost([{ played: flat, lost, edge: 2 }]).perGs).toBeCloseTo(0, 6);
+  });
+});
+
+// Second nights of back-to-backs cost about 2 to 3 points in real games, 2003-04 to 2025-26
+// (docs/evals/season-sim-v1.md, "Rest").
+describe("rest", () => {
+  const schedule: Fixture[] = [
+    ["2026-12-31", "AAA", "BBB"],
+    ["2027-01-01", "AAA", "CCC"],
+    ["2027-01-02", "CCC", "AAA"],
+    ["2027-01-04", "BBB", "AAA"],
+  ];
+
+  it("finds who played the night before, across months and years", () => {
+    expect(tiredGap(schedule)).toEqual([0, 1, 0, 0]);
+    expect(tiredGap([...schedule].reverse())).toEqual([0, 0, 1, 0]);
+  });
+
+  it("counts a visitor's back-to-back for the home team", () => {
+    expect(
+      tiredGap([
+        ["2027-01-01", "AAA", "BBB"],
+        ["2027-01-02", "CCC", "AAA"],
+      ]),
+    ).toEqual([0, -1]);
   });
 });

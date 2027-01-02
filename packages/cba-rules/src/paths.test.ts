@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEAGUE_2026_27 as L } from "./league";
-import { capPaths } from "./paths";
+import { capPaths, seasonPoint } from "./paths";
 import type { ScenarioPlayer } from "./scenario";
 
 // docs/cba/scenarios.md SC7.
@@ -81,5 +81,81 @@ describe("capPaths", () => {
     expect(r.over).toBe(0);
     expect(r.moves).toEqual([]);
     expect(r.plan).toEqual([]);
+  });
+
+  // Once the season starts: docs/cba/scenarios.md SC7, "During the season".
+  describe("during the season", () => {
+    const midseason = { payLeft: 0.6, trades: true };
+
+    it("a stretch saves nothing this season: only later seasons spread (S2)", () => {
+      const team = base(5, [one("Long", 10, "guaranteed", 2)]);
+      const r = capPaths(team, "tax", L, { inSeason: midseason });
+      expect(r.moves.some((m) => m.kind === "stretch")).toBe(false);
+    });
+
+    it("this season's option was already picked up, so it can't be declined", () => {
+      const team = base(5, [one("Opt", 25, "team")]);
+      const r = capPaths(team, "tax", L, { inSeason: midseason });
+      expect(r.moves.some((m) => m.kind === "decline")).toBe(false);
+      // He's a traded salary like any other.
+      expect(r.moves.find((m) => m.player === "Opt")!.kind).toBe("dump");
+    });
+
+    it("waiving a non-guaranteed player saves only the pay he hasn't earned (contract ¶16)", () => {
+      const team = base(1, [one("NG", 4, "nonGuaranteed")]);
+      const m = capPaths(team, "tax", L, { inSeason: midseason }).moves.find(
+        (x) => x.kind === "waive",
+      )!;
+      expect(m.saves).toBe(2.4 * M);
+      expect(m.after).toBeCloseTo(L.taxLevel + 1 * M - 2.4 * M, 0);
+      expect(m.clears).toBe(true);
+    });
+
+    it("from Jan 10 his full season is owed, so a waiver saves nothing", () => {
+      const team = base(1, [one("NG", 4, "nonGuaranteed")]);
+      const r = capPaths(team, "tax", L, { inSeason: { payLeft: 0, trades: true } });
+      expect(r.moves.some((m) => m.kind === "waive")).toBe(false);
+    });
+
+    it("a trade still moves the whole season's salary (Art. VII §4(c)), until the deadline", () => {
+      const team = base(5, [one("Mid", 12)]);
+      const open = capPaths(team, "tax", L, { inSeason: midseason });
+      expect(open.moves.find((m) => m.player === "Mid")!.saves).toBe(12 * M);
+      const closed = capPaths(team, "tax", L, { inSeason: { payLeft: 0, trades: false } });
+      expect(closed.moves).toEqual([]);
+      expect(closed.plan).toEqual([]);
+    });
+
+    it("plans add up what each move really saves", () => {
+      const team = base(10, [one("A", 10, "nonGuaranteed"), one("B", 12, "nonGuaranteed")]);
+      const r = capPaths(team, "tax", L, { inSeason: { payLeft: 0.6, trades: false } });
+      expect(r.plan).toHaveLength(2);
+      expect(r.plan.at(-1)!.after).toBeCloseTo(L.taxLevel + 10 * M - 6 * M - 7.2 * M, 0);
+      expect(r.plan.at(-1)!.clears).toBe(true);
+    });
+  });
+});
+
+describe("seasonPoint", () => {
+  it("is the offseason until Aug 31", () => {
+    expect(seasonPoint("2026-08-31")).toBeUndefined();
+  });
+
+  it("nothing is earned before opening night", () => {
+    expect(seasonPoint("2026-10-01")).toEqual({ payLeft: 1, trades: true });
+  });
+
+  it("counts a waiver today as done two days later: Jan 1 leaves 99 of 174 days", () => {
+    expect(seasonPoint("2027-01-01")!.payLeft).toBeCloseTo(99 / 174, 6);
+  });
+
+  it("is too late to clear waivers by Jan 10 from Jan 8", () => {
+    expect(seasonPoint("2027-01-07")!.payLeft).toBeGreaterThan(0);
+    expect(seasonPoint("2027-01-08")!.payLeft).toBe(0);
+  });
+
+  it("closes trades after the deadline", () => {
+    expect(seasonPoint("2027-02-11")!.trades).toBe(true);
+    expect(seasonPoint("2027-02-12")!.trades).toBe(false);
   });
 });

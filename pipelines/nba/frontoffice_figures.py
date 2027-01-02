@@ -122,11 +122,11 @@ def data_flow() -> Path:
     s.arrow(296, y + h2, 296, y2)
     left = [
         "Salary matching, aprons, exceptions, signings, the tax bill",
-        "207 tests, each citing its article",
+        "242 tests, each citing its article",
     ]
     right = [
         "Player projections, market value, the season and playoff sim, pick value",
-        "198 tests",
+        "220 tests",
     ]
     h3 = max(box_height(w, left, 10.5), box_height(w, right, 10.5))
     box(s, 14, y2, w, "Rules engine · TS", left, ACCENT_SOFT, EDGE, size=10.5, h=h3)

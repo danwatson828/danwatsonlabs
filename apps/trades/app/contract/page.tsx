@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { ContractCheck } from "@/components/contract-check";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "Is this contract allowed? · NBA Front Office Hub" };
+export const metadata: Metadata = { title: "Check a contract · Front Office" };
 
 export default function ContractPage() {
   return (
-    <div className="page-container flex flex-col gap-10 py-10 md:py-14">
+    <div className="flex flex-col gap-3 p-3 md:p-4">
       <PageHeader
-        title="Is this contract allowed?"
+        context="Rules tool"
+        title="Check a contract"
         lead={
           <>
             Set the salary, length and raises. See whether the CBA allows it, and the most and least

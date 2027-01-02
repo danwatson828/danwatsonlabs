@@ -57,7 +57,7 @@ export interface RookieScale {
 export function rookieScale(pick: number, league: LeagueYear): RookieScale {
   const row = EXHIBIT_B[pick - 1];
   if (!Number.isInteger(pick) || !row) throw new Error(`No rookie scale for pick ${pick}`);
-  const grow = (n: number) => growWithCap(n, league.season, to100);
+  const grow = (n: number) => growWithCap(n, league.season, to100, league.salaryCap);
   return {
     pick,
     scale: [grow(row[0]), grow(row[1]), grow(row[2])],

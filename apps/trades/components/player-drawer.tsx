@@ -6,8 +6,10 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { PlayerCard } from "@/lib/league";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { TeamMark } from "@/components/team-mark";
-import { m1, one, SeasonTag, signed, WindowChip } from "@/components/ui";
-import { Th } from "@/components/tip";
+import { m1, one, plus, SeasonTag, signed, WindowChip } from "@/components/ui";
+import { Th, Tip } from "@/components/tip";
+import { SKILL_LABEL } from "@/lib/fit-player";
+import type { FitSummary } from "@/lib/team-fit";
 
 /**
  * Click a player anywhere and he opens here, on the right, without leaving the page. An
@@ -114,10 +116,10 @@ function Drawer({
         <div className="flex flex-col gap-1.5 border-b px-3 py-2.5">
           <div className="flex items-baseline justify-between">
             <span className="label cursor-help" title={DEFINE.gs}>
-              Projection, next season ⓘ
+              Projection, this season ⓘ
             </span>
             <span className="cursor-help text-footer text-muted-foreground" title={DEFINE.rank}>
-              #{p.rank} in the league
+              #{p.rank} by projection
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -131,15 +133,33 @@ function Drawer({
             Tick: projection · bar: likely range · ring: last season · grey: middle half of the
             league
           </p>
+          {p.soFar && (
+            <p className="text-footer text-ink">
+              This season: {one(p.soFar.gs)} in {p.soFar.gp} games.{" "}
+              <Tip term="currentGs">Current GS</Tip> <strong>{one(p.now)}</strong>
+              {p.nowRank && `, #${p.nowRank} in the league`}
+            </p>
+          )}
+          {p.impact && (
+            <p className="text-footer text-ink">
+              <Tip term="impact">Impact</Tip>: {plus(p.impact.off)} offense, {plus(p.impact.def)}{" "}
+              defense
+              {p.impact.rank && `. #${p.impact.rank}, against #${p.impact.gsRank} on Game Score`}.
+            </p>
+          )}
           <p className="text-footer text-muted-foreground">
             {one(p.pts)} pts · {one(p.reb)} reb · {one(p.ast)} ast in {one(p.mpg)} min, projected
           </p>
         </div>
       ) : (
         <p className="border-b px-3 py-2.5 text-footer text-muted-foreground">
-          No projection: no NBA minutes in the last three seasons.
+          No projection yet: no NBA minutes in the last three seasons.
+          {p.rookie &&
+            ` He starts as a typical No. ${p.rookie.pick} pick: a ${one(p.rookie.gs)} Game Score.${p.soFar ? ` He's at ${one(p.soFar.gs)} in ${p.soFar.gp} games, which puts his current GS at ${one(p.now)}.` : ""} Players picked there have been worth about ${m1(p.rookie.value)} more than his rookie pay over four seasons.${p.rookie.valueNow === undefined ? "" : ` With his games so far, it's ${signed(p.rookie.valueNow)}.`}`}
         </p>
       )}
+
+      <TeamValueRows key={p.key} id={p.key} />
 
       <div className="grid grid-cols-2 gap-x-4 border-b px-3 py-2.5">
         <Mini label="Paid 26-27" value={p.salary ? m1(p.salary) : "–"} />
@@ -205,8 +225,8 @@ function Drawer({
             <p className="label">Trade window</p>
             <p className="text-footer text-muted-foreground">
               {p.window.verdict === "negative"
-                ? `Costs a partner value at every point; cheapest to move in ${p.window.peak}.`
-                : `${m1(p.window.now)} of surplus left now; most at the start of ${p.window.peak}.`}
+                ? `He's paid at least what his play is worth all the way through. It costs least to trade him in ${p.window.peak}.`
+                : `His play is worth ${m1(p.window.now)} more than his pay from here on. That gap is biggest at the start of ${p.window.peak}.`}
             </p>
           </div>
           <WindowChip verdict={p.window.verdict} peak={p.window.peak} />
@@ -237,6 +257,56 @@ function Drawer({
         )}
       </div>
     </>
+  );
+}
+
+let fitCache: Promise<Record<string, FitSummary>> | undefined;
+/** Every player's value by team, loaded once, the first time a panel opens. */
+const loadFit = () =>
+  (fitCache ??= fetch("/fit")
+    .then(async (r): Promise<Record<string, FitSummary>> => (r.ok ? await r.json() : {}))
+    .catch((): Record<string, FitSummary> => {
+      fitCache = undefined;
+      return {};
+    }));
+
+/** Wins he adds to his team, and the three teams he'd add the most to. */
+function TeamValueRows({ id }: { id: string }) {
+  const [fit, setFit] = useState<FitSummary | null>(null);
+  useEffect(() => {
+    let on = true;
+    void loadFit().then((all) => on && setFit(all[id] ?? null));
+    return () => {
+      on = false;
+    };
+  }, [id]);
+  if (!fit) return null;
+  return (
+    <div className="border-b px-3 py-2.5">
+      <p className="flex items-baseline justify-between pb-1">
+        <Tip term="winsAdded">
+          <span className="label">Wins added by team</span>
+        </Tip>
+        <span className="text-footer text-muted-foreground">over 82 games</span>
+      </p>
+      <ul className="flex flex-col gap-1.5 text-footer">
+        {[fit.own, ...fit.others].map((t, i) => (
+          <li key={t.code} className="grid grid-cols-[3rem_2rem_1fr] items-baseline gap-2">
+            <span className="font-semibold text-ink">{t.code}</span>
+            <span className="text-right font-semibold tabular-nums text-ink">{one(t.wins)}</span>
+            <span className="text-muted-foreground">
+              {t.role}
+              {t.met.length > 0 && (
+                <span className="block text-accent">
+                  {i === 0 ? "Covers a need" : "Fills a need"}:{" "}
+                  {t.met.map((k) => SKILL_LABEL[k].short.toLowerCase()).join(", ")}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

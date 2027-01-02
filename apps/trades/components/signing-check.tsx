@@ -32,18 +32,18 @@ export function SigningCheck({
   );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-3">
       <p
         role="status"
-        className={`rounded-lg border p-4 text-lead text-ink ${result.best ? "bg-accent-soft" : "bg-low-soft"}`}
+        className={`rounded-md border p-3 text-heading font-semibold md:p-4 text-ink ${result.best ? "bg-accent-soft" : "bg-low-soft"}`}
       >
         {team.name}. {result.headline}
         {result.best?.hardCapAfter &&
           ` It's then hard-capped at the ${result.best.hardCapAfter} apron for the season.`}
       </p>
 
-      <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
-        <legend className="px-1 text-link text-muted-foreground">The offer</legend>
+      <fieldset className="panel flex flex-col gap-4 p-3 md:p-4">
+        <legend className="label float-left w-full">The offer</legend>
         <select
           aria-label="Team"
           value={code}
@@ -98,7 +98,7 @@ export function SigningCheck({
         </div>
       </fieldset>
 
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="flex flex-col panel divide-y">
         {result.options.map((o) => (
           <li key={o.exception} className="flex flex-col gap-1 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-3">

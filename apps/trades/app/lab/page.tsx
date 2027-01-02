@@ -1,5 +1,7 @@
+import { spreadAfter } from "@dwl/player-model/fit";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { trust } from "@/lib/home";
 import { ReliabilityChart } from "@/components/reliability-chart";
 import { LeagueSim } from "@/components/sim";
 import { TeamMark } from "@/components/team-mark";
@@ -32,6 +34,8 @@ import {
 import { booksOf, TEAMS } from "@/lib/league";
 import {
   ABSENCE_CHECK,
+  REST_CHECK,
+  REST_COST,
   ABSENCE_COST,
   ABSENCES,
   BACKTEST as SEASON_BACKTEST,
@@ -59,46 +63,79 @@ export const metadata: Metadata = { title: "Model lab · Front Office" };
 const LAST_SEASON = BACKTEST.season;
 const signed1 = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`;
 
+/** The replay checkpoint closest to how far into this season we are. */
+function nearest() {
+  const perTeam = Math.round((2 * SEASON.played) / 30);
+  const near = SEASON_BACKTEST.reduce((best, r) =>
+    Math.abs(r.at - perTeam) < Math.abs(best.at - perTeam) ? r : best,
+  );
+  return { perTeam, near };
+}
+
+function Trust({ figure, title, text }: { figure: string; title: string; text: string }) {
+  return (
+    <li className="flex flex-col gap-1">
+      <h2 className="text-link font-semibold text-ink">{title}</h2>
+      <p className="text-figure font-semibold tabular-nums text-accent">{figure}</p>
+      <p className="text-link text-body">{text}</p>
+    </li>
+  );
+}
+
 export default function LabPage() {
+  const { near } = nearest();
+  const t = trust();
   const gain = 1 - BACKTEST.modelMae / BACKTEST.baselineMae;
   const season = seasonLabel(BACKTEST.season);
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-title font-semibold tracking-tight text-ink">Model lab</h1>
+      <section className="panel flex flex-col gap-4 p-3 md:p-5" aria-labelledby="trust">
+        <div className="flex flex-col gap-1.5">
+          <p className="label">Model lab</p>
+          <h1 id="trust" className="text-title font-semibold text-balance text-ink">
+            Forecast accuracy on past seasons
+          </h1>
+          <p className="max-w-[70ch] text-lead text-body">
+            We ran every forecast on past seasons it had never seen, then checked it against what
+            happened. Here&apos;s how it did, and where it falls short.
+          </p>
+        </div>
+        <ul className="grid gap-4 border-t pt-4 md:grid-cols-3">
+          <Trust
+            figure={`±${one(near.model)} wins`}
+            title="Team wins"
+            text={`${near.at} games into a season, about where we are now, the forecast missed the final win total by ${one(near.model)} on average. ${near.pace === undefined ? "" : `Just going by their record so far missed by ${one(near.pace)}.`}`}
+          />
+          <Trust
+            figure={`${Math.round(near.coverage * 100)}% of the time`}
+            title="Forecast ranges"
+            text={`We say 8 in 10 seasons should land in the range. At this point in past seasons, ${Math.round(near.coverage * 100)}% did, so it's ${near.coverage >= 0.8 ? "a little wider than it needs to be" : "a little too narrow"}.`}
+          />
+          <Trust
+            figure={`${Math.round((1 - t.playerMiss! / t.playerRepeatMiss!) * 100)}% closer`}
+            title="Player projections"
+            text={`Over ${t.playerSeasons} past seasons, projections missed by ${t.playerMiss!.toFixed(2)} Game Score a game. Assuming everyone repeats last year missed by ${t.playerRepeatMiss!.toFixed(2)}.`}
+          />
+        </ul>
+        <div className="border-t pt-4">
+          <h2 className="text-link font-semibold text-ink">What isn&apos;t included</h2>
+          <p className="max-w-[70ch] text-link text-body">
+            Most defense, coaching, and trades that haven&apos;t happened yet. Roster fit is shown
+            on team pages but not counted in wins. It knows who&apos;s on the injury report today,
+            not who gets hurt tomorrow. And one season is only 82 games, so luck alone moves a team
+            by several wins.
+          </p>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2">
+        <h2 className="text-heading font-semibold text-ink">Full results</h2>
         <p className="text-footer text-muted-foreground">
-          Every check reruns at build time on {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to{" "}
-          {STATS_SOURCE.seasons.at(-1)}. Every forecast is scored on a season its fit never saw.{" "}
+          {STATS_SOURCE.name}, {STATS_SOURCE.seasons[0]} to {STATS_SOURCE.seasons.at(-1)}.{" "}
           <Link href="/lab/bakeoff" className="underline">
-            Against regression, GLM and XGBoost →
+            How it does against other models →
           </Link>
         </p>
-      </div>
-
-      <div className="panel grid grid-cols-2 gap-3 p-2.5 md:grid-cols-4">
-        <Stat
-          label={`Player miss, ${season}`}
-          value={`${BACKTEST.modelMae.toFixed(2)} GS`}
-          sub={`vs ${BACKTEST.baselineMae.toFixed(2)} repeating last season (${Math.round(gain * 100)}% better), ${BACKTEST_V0.modelMae.toFixed(2)} the old 3-2-1 model`}
-          tone="good"
-        />
-        <Stat
-          label="80% range, out of sample"
-          value={`${Math.round(CALIBRATION.mean * 100)}%`}
-          sub={`Average over ${ROLLING.length} seasons, each tested on a range set before it · ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
-          tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
-        />
-        <Stat
-          label="Wins from net rating"
-          value={`R² ${WIN_FIT.r2.toFixed(2)}`}
-          sub={`${WIN_POINTS} team-seasons · ±${WIN_FIT.residSd.toFixed(1)} wins`}
-        />
-        <Stat
-          label={`Team wins, ${season} retro`}
-          value={`${RETRO.mae.toFixed(1)} off`}
-          sub={`vs ${RETRO.naiveMae.toFixed(1)} guessing 41 · lines fitted on earlier seasons only`}
-          tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
-        />
       </div>
 
       <ViewTabs
@@ -115,6 +152,32 @@ export default function LabPage() {
             label: "Player model",
             content: (
               <>
+                <div className="panel grid grid-cols-2 gap-3 p-2.5 md:grid-cols-4">
+                  <Stat
+                    label={`Player miss, ${season}`}
+                    value={`${BACKTEST.modelMae.toFixed(2)} GS`}
+                    sub={`${Math.round(gain * 100)}% closer than repeating last season (${BACKTEST.baselineMae.toFixed(2)}); our older model missed by ${BACKTEST_V0.modelMae.toFixed(2)}`}
+                    tone="good"
+                  />
+                  <Stat
+                    label="80% range, how often it held"
+                    value={`${Math.round(CALIBRATION.mean * 100)}%`}
+                    sub={`Share of players who landed inside it, over ${ROLLING.length} seasons. Should be 80%. In ${season}: ${Math.round(CALIBRATION.coverage * 100)}%`}
+                    tone={Math.abs(CALIBRATION.mean - 0.8) <= 0.03 ? "good" : "low"}
+                  />
+                  <Stat
+                    label="Wins from net rating"
+                    value={`R² ${WIN_FIT.r2.toFixed(2)}`}
+                    sub={`How much of a team's wins its scoring margin explains, over ${WIN_POINTS} team-seasons (±${WIN_FIT.residSd.toFixed(1)} wins)`}
+                  />
+                  <Stat
+                    label={`Team wins, ${season}`}
+                    value={`${RETRO.mae.toFixed(1)} off`}
+                    sub={`Average miss, set before the season. Guessing 41 wins for everyone misses by ${RETRO.naiveMae.toFixed(1)}`}
+                    tone={RETRO.mae < RETRO.naiveMae ? "good" : "low"}
+                  />
+                </div>
+
                 <div className="grid gap-3 lg:grid-cols-3">
                   <Panel title={`Player misses, ${season}`} bodyClass="p-2.5">
                     <MissHistogram />
@@ -308,10 +371,10 @@ export default function LabPage() {
           },
           {
             id: "retro",
-            label: "Retro check",
+            label: "Past season",
             content: (
               <Panel
-                title={`Retro check: ${season} wins, forecast before the season`}
+                title={`${season} wins, forecast before the season`}
                 bodyClass="overflow-x-auto"
               >
                 <table className="dt">
@@ -400,8 +463,8 @@ export default function LabPage() {
                     {WIN_FIT.b.toFixed(2)} × net); 82 games played as coin flips at that rate.
                   </li>
                   <li>
-                    Standings: by wins within each conference, ties broken at random. Seeds 1–6
-                    playoffs, 7–10 play-in.
+                    Standings: by wins within each conference, ties broken at random (the in-season
+                    forecast uses the real tiebreakers). Seeds 1–6 playoffs, 7–10 play-in.
                   </li>
                   <li>
                     Not modeled: injuries beyond what the misses already contain, minutes changes,
@@ -534,15 +597,12 @@ function Scatter() {
 
 /** The in-season forecast's parameters and its replay on finished seasons. */
 function InSeason() {
-  const perTeam = Math.round((2 * SEASON.played) / 30);
-  const near = SEASON_BACKTEST.reduce((best, r) =>
-    Math.abs(r.at - perTeam) < Math.abs(best.at - perTeam) ? r : best,
-  );
+  const { perTeam, near } = nearest();
   const params = [
     {
       label: "Home edge",
       value: `${one(MODEL.edge)} pts`,
-      note: "Average home margin, three seasons before this one",
+      note: "How much home teams won by on average over the last three seasons",
     },
     {
       label: "One game's spread",
@@ -550,41 +610,39 @@ function InSeason() {
       note: `How far a margin lands from the two ratings plus the edge. Who wins is surer, ±${one(MODEL.winSd ?? MODEL.gameSd)}: blowouts widen margins, not who wins`,
     },
     {
-      label: "Roster prior",
+      label: "What the roster says",
       value: `R² ${PRIOR_R2.toFixed(2)}`,
       note: `Final rating from top-8 Game Score (${PRIOR_COEF[1]!.toFixed(2)} per point) and last season's (${PRIOR_COEF[2]!.toFixed(2)}); misses by ±${one(PRIOR_SD)}, ±${one(PRIOR_STRENGTH_SD)} less the luck in a final rating`,
     },
     {
       label: "Drift",
       value: `±${one(DRIFT)} pts`,
-      note: "How far true strength moves between halves: injuries, trades, minutes",
+      note: "How much a team's real level moves from one half of the season to the other",
     },
     {
-      label: "Trade slope",
+      label: "What a better player adds",
       value: `${PER_GS.toFixed(2)} pts`,
-      note: "Rating per point of top-8 Game Score, roster-only fit",
+      note: "Points a game for each extra point of Game Score in the best eight",
     },
     {
       label: "Player miss",
-      value: `±${one(PLAYER_SD)} GS`,
-      note: "Spread of one player's projection miss: the ± on a trade",
+      value: `±${one(spreadAfter(20, PLAYER_SD))} GS`,
+      note: `How far off one player's estimate tends to be after 20 games: the ± on a trade. Before he plays it's ±${one(PLAYER_SD)}`,
     },
   ];
   return (
     <section id="forecast" className="flex scroll-mt-14 flex-col gap-3">
       <h2 className="text-lead font-semibold text-ink">In season: the forecast on every page</h2>
       <p className="max-w-3xl text-link text-body">
-        Results so far are banked. Each team&apos;s strength is the roster projection updated with
-        its opponent-adjusted margin, each weighted by how far it can be trusted; then the{" "}
-        {SEASON.upcoming} games left are played 10,000 times. To check it, the same forecast was
-        replayed on {REPLAY_SEASONS.length} finished seasons ({seasonLabel(REPLAY_SEASONS[0]!)} to{" "}
-        {seasonLabel(REPLAY_SEASONS.at(-1)!)}, less the three short ones) from fixed points in the
-        schedule, with every number fitted only on seasons before, and scored on how each season
-        ended. Each run then plays the play-in (from 2020-21; before it, seeds 7 and 8 went straight
-        in) and four best-of-seven rounds with the same game model, which gives the playoff and
-        title odds; those are replayed and scored below.
+        Games already played count as they happened. For each team, we mix how good the roster looks
+        with how it has played, and lean more on results as the season goes. Then we play the{" "}
+        {SEASON.upcoming} games left 10,000 times, plus the play-in and four best-of-seven rounds.
+        To see if it works, we ran the same thing on {REPLAY_SEASONS.length} finished seasons (
+        {seasonLabel(REPLAY_SEASONS[0]!)} to {seasonLabel(REPLAY_SEASONS.at(-1)!)}, minus the three
+        short ones), using only what was known at the time, and compared it with how each season
+        ended.
       </p>
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="Replayed on past seasons" bodyClass="overflow-x-auto">
           <table className="dt">
             <thead>
@@ -626,9 +684,9 @@ function InSeason() {
             </tbody>
           </table>
           <p className="border-t px-2.5 py-1.5 text-footer text-muted-foreground">
-            Average miss of final wins, {near.teams} team-seasons per row. Record pace: today&apos;s
-            win rate times 82. Highlighted: closest to today ({perTeam} games). The ranges should
-            hold about 80% of the time; narrower ones would look sharper and be wrong more often.
+            Average miss in final wins, {near.teams} team-seasons per row. The highlighted row is
+            closest to where we are now ({perTeam} games in). &ldquo;Record pace&rdquo; is just the
+            win rate so far times 82. The range should hold about 80% of the time.
           </p>
         </Panel>
         <Panel title="What it's built from" bodyClass="grid gap-px bg-border sm:grid-cols-2">
@@ -663,6 +721,8 @@ function ModelGaps() {
   const r = ROTATION_CHECK;
   const check = ABSENCE_CHECK;
   const mid = check.byCut.find((c) => c.at === 41)!;
+  const restRows = REST_CHECK.rows.filter((x) => x.at === 41);
+  const restBetter = restRows.filter((x) => x.logLoss[1]! < x.logLoss[0]!).length;
   const sharper = 1 - mid.brier[1]! / mid.brier[0]!;
   return (
     <div className="flex flex-col gap-2">
@@ -673,7 +733,11 @@ function ModelGaps() {
       <p className="max-w-3xl text-link text-body">
         A point of top-8 Game Score sitting out costs {ABSENCE_COST.perGs.toFixed(2)} ±{" "}
         {ABSENCE_COST.se.toFixed(2)} points a game, fitted on {ABSENCE_COST.n.toLocaleString()}{" "}
-        games of who actually sat. Each replayed season used only the cost fitted before it.
+        games of who sat. Each replayed season used only the cost fitted before it. Playing the
+        night before costs {one(REST_COST.perGs)} ± {one(REST_COST.se)} points. Counting it made
+        single-game calls better in {restBetter} of {restRows.length} replayed seasons from
+        midseason on, but didn&apos;t change how close the final win totals came, so it&apos;s used
+        only for single games.
       </p>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title={`Who's out now: ${out.length} players`} bodyClass="overflow-x-auto">
@@ -722,7 +786,7 @@ function ModelGaps() {
                 </Th>
                 <Th
                   num
-                  tip="Who actually sat each game taken off his team, at the fitted cost: what a game-day injury report gives."
+                  tip="Who sat each game taken off his team, at the fitted cost: what a game-day injury report gives."
                 >
                   Who sat
                 </Th>
@@ -825,7 +889,7 @@ function PlayoffTrack() {
         {pctOf(title0.skill)} on opening night
       </h3>
       <p className="max-w-3xl text-link text-body">
-        The same replays play the postseason too, and are scored on how far each team really got (
+        The same replays play the postseason too, and are scored on how far each team got (
         {CHAMPIONS.length} seasons, playoffs from {PLAYOFFS_SOURCE.name}). The score is the Brier
         score: the average squared gap between the odds and what happened. Below, it&apos;s shown as
         how much smaller that gap is than giving every team the same odds. At midseason, {topThree}{" "}
@@ -942,7 +1006,7 @@ function Calibration() {
         A good forecast is right about how often it&apos;s right: about 30% of its 30% calls should
         come true. Each dot is a band of odds from the replays ({mid.teamSeasons} team-seasons, each
         scored on all five rounds). At midseason, {mid.inside} of {mid.bins.length} bands land
-        inside the range chance allows for that many calls; an honest forecast misses about 1 in 10.{" "}
+        inside the range chance allows for that many calls; a well-sized range misses about 1 in 10.{" "}
         {lean < -0.03
           ? `The odds run a little hot on favorites: from 60% up, teams got there ${Math.round(-100 * lean)} points less often than the odds said.`
           : lean > 0.03

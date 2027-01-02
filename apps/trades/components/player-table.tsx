@@ -1,5 +1,6 @@
 "use client";
 
+import { dealWorth } from "@/lib/deal-worth";
 import { useMemo, useState } from "react";
 import type { PlayerCard } from "@/lib/league";
 import { usePlayerDrawer } from "@/components/player-drawer";
@@ -7,7 +8,7 @@ import { Tip, TipText } from "@/components/tip";
 import { nextCall } from "@/lib/contract-calls";
 import { GLOSSARY } from "@/lib/glossary";
 import { TeamMark } from "@/components/team-mark";
-import { m1, one, signed, WindowChip } from "@/components/ui";
+import { m1, one, plus, signed, WindowChip } from "@/components/ui";
 
 /**
  * The one player table: sortable, dense, every row opens the player drawer. Pages pick the
@@ -19,7 +20,9 @@ export type Col =
   | "pos"
   | "age"
   | "gs"
-  | "rank"
+  | "now"
+  | "nowRank"
+  | "impact"
   | "last"
   | "pts"
   | "reb"
@@ -35,18 +38,24 @@ export type Col =
 const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   team: { label: "Team", title: "Team the player is under contract with." },
   pos: { label: "Pos", title: "Position: G guard, F forward, C center." },
-  age: { label: "Age", num: true, title: "Age today, from the birth date on the contract." },
+  age: { label: "Age", num: true, title: "His age as of the latest games." },
+  now: { label: "Current GS", num: true, title: GLOSSARY.currentGs.short },
   gs: {
     label: "Proj GS",
     num: true,
     title: `Projected Game Score per game this season. ${GLOSSARY.gameScore.short}`,
   },
-  rank: { label: "Rank", num: true, title: "League rank by projected Game Score." },
+  nowRank: { label: "Rank", num: true, title: "League rank by current Game Score." },
+  impact: {
+    label: "Impact",
+    num: true,
+    title: `${GLOSSARY.impact.short} In points per 100 possessions against an average player.`,
+  },
   last: { label: "Last GS", num: true, title: "Game Score per game last season." },
-  pts: { label: "Pts", num: true, title: "Points per game last season." },
-  reb: { label: "Reb", num: true, title: "Rebounds per game last season." },
-  ast: { label: "Ast", num: true, title: "Assists per game last season." },
-  mpg: { label: "Min", num: true, title: "Minutes per game last season." },
+  pts: { label: "Pts", num: true, title: "Points per game we expect this season." },
+  reb: { label: "Reb", num: true, title: "Rebounds per game we expect this season." },
+  ast: { label: "Ast", num: true, title: "Assists per game we expect this season." },
+  mpg: { label: "Min", num: true, title: "Minutes per game we expect this season." },
   salary: { label: "Salary 26-27", num: true, title: "Salary on the books this season." },
   worth: { label: "Worth", num: true, title: GLOSSARY.worth.short },
   surplus: { label: "Contract value", num: true, title: GLOSSARY.surplus.short },
@@ -59,7 +68,7 @@ const HEAD: Record<Col, { label: string; num?: boolean; title: string }> = {
   window: {
     label: "Trade window",
     title:
-      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or negative (paid more than the play is worth).",
+      "When this contract's trade value peaks: now (worth falls from here), later (it grows), or paid over value (paid at least what his play is worth all the way through).",
   },
 };
 
@@ -75,10 +84,14 @@ const value = (p: PlayerCard, c: Col): number | string | undefined => {
   switch (c) {
     case "worth":
       return p.worth?.[0];
+    case "surplus":
+      return dealWorth(p);
     case "window":
       return p.window
         ? ({ later: 0, now: 1, negative: 2 } as Record<string, number>)[p.window.verdict]
         : undefined;
+    case "impact":
+      return p.impact?.enough ? p.impact.off + p.impact.def : undefined;
     case "salary":
       return p.salary || undefined;
     case "next": {
@@ -93,7 +106,7 @@ const value = (p: PlayerCard, c: Col): number | string | undefined => {
 export function PlayerTable({
   players,
   cols,
-  initialSort = "gs",
+  initialSort = "now",
   limit,
   action,
   empty = "No players match.",
@@ -108,7 +121,7 @@ export function PlayerTable({
   const { open } = usePlayerDrawer();
   const [sort, setSort] = useState<{ col: Col; desc: boolean }>({
     col: initialSort,
-    desc: initialSort !== "rank" && initialSort !== "age",
+    desc: initialSort !== "nowRank" && initialSort !== "age",
   });
   const [shown, setShown] = useState(limit ?? Infinity);
 
@@ -125,6 +138,7 @@ export function PlayerTable({
 
   const cell = (p: PlayerCard, c: Col) => {
     switch (c) {
+      case "now":
       case "gs":
       case "last":
       case "pts":
@@ -132,18 +146,25 @@ export function PlayerTable({
       case "ast":
       case "mpg":
         return one(p[c]);
-      case "rank":
-        return p.rank ? `#${p.rank}` : "–";
+      case "impact":
+        return p.impact?.enough ? plus(p.impact.off + p.impact.def) : "–";
+      case "nowRank":
+        return p.nowRank ? `#${p.nowRank}` : "–";
       case "salary":
         return p.salary ? m1(p.salary) : "–";
       case "worth":
         return p.worth ? m1(p.worth[0]!) : "–";
-      case "surplus":
-        return p.surplus === undefined ? (
+      case "surplus": {
+        const v = dealWorth(p);
+        return v === undefined ? (
           "–"
         ) : (
-          <span className={p.surplus < 0 ? "text-low" : "text-accent"}>{signed(p.surplus)}</span>
+          <span className={v < 0 ? "text-low" : "text-accent"}>
+            {signed(v)}
+            {p.rookie ? "*" : ""}
+          </span>
         );
+      }
       case "window":
         return <WindowChip verdict={p.window?.verdict} peak={p.window?.peak} />;
       case "team":
@@ -186,7 +207,7 @@ export function PlayerTable({
                     setSort((s) =>
                       s.col === c
                         ? { col: c, desc: !s.desc }
-                        : { col: c, desc: c !== "rank" && c !== "age" && c !== "thru" },
+                        : { col: c, desc: c !== "nowRank" && c !== "age" && c !== "thru" },
                     )
                   }
                   className="group/tip relative cursor-help uppercase underline decoration-muted-foreground/50 decoration-dotted underline-offset-[3px] hover:text-ink"

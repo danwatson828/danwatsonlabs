@@ -8,7 +8,7 @@ import {
   type SimTeam,
 } from "@dwl/player-model/sim";
 import data from "../../../data/nba/team_seasons.json";
-import { booksOf, strengthOf, TEAMS } from "@/lib/league";
+import { booksOf, ROTATION, strengthOf, TEAMS } from "@/lib/league";
 import {
   DRAFT_SLOT,
   FIRST_BACKTEST,
@@ -20,7 +20,6 @@ import {
   rookieGameScore,
 } from "@/lib/players";
 import type { TeamSeason } from "@/lib/teams";
-import { ROTATION } from "@/lib/team-view";
 
 /**
  * The model lab: every check on the projections and the season simulation, rerun at build

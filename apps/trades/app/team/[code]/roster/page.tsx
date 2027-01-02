@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlayerTable } from "@/components/player-table";
+import { RosterRoles, TeamSkills } from "@/components/roster-fit";
 import { TeamRail, Workspace } from "@/components/team-rail";
 import { Panel } from "@/components/ui";
 import { teamView } from "@/lib/team-view";
@@ -18,33 +19,27 @@ export default async function RosterTab({ params }: PageProps<"/team/[code]/rost
   const live = v.cards.filter((c) => !c.dead);
   const dead = v.cards.filter((c) => c.dead);
   return (
-    <Workspace rail={<TeamRail v={v} />}>
+    <Workspace
+      rail={
+        <>
+          <TeamSkills code={v.summary.code} cards={live} />
+          <TeamRail v={v} />
+        </>
+      }
+    >
+      <RosterRoles code={v.summary.code} cards={live} />
       <Panel
-        title={`Under contract · ${live.length}`}
+        title={`Contracts · ${live.length} players`}
         action={
           <span className="text-footer text-muted-foreground">
-            Click a player for the contract and projection · hover a header for what it means
+            Tap a player for his contract, stats and projection
           </span>
         }
       >
         <PlayerTable
           players={live}
           initialSort="salary"
-          cols={[
-            "pos",
-            "age",
-            "gs",
-            "rank",
-            "pts",
-            "reb",
-            "ast",
-            "salary",
-            "worth",
-            "surplus",
-            "thru",
-            "next",
-            "window",
-          ]}
+          cols={["now", "impact", "salary", "worth", "surplus", "next", "age", "pos"]}
         />
       </Panel>
       {dead.length > 0 && (

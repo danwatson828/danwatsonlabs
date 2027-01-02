@@ -146,6 +146,9 @@ export function trust() {
     forecastMiss: near.model,
     forecastAt: near.at,
     playerMiss: players?.app.mae,
+    /** The same players, assuming everyone repeats last season. */
+    playerRepeatMiss: players?.models.find((m) => m.name === "Repeat last season")?.mae,
+    playerSeasons: players?.testSeasons.length,
     playerRows: players?.rows ?? 0,
     firstOrTied: BAKEOFF.filter((t) => t.verdict !== "replace").length,
     targets: BAKEOFF.length,

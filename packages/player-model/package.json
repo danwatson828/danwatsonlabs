@@ -11,7 +11,8 @@
     "./stats": "./src/stats.ts",
     "./season": "./src/season.ts",
     "./postseason": "./src/postseason.ts",
-    "./draft": "./src/draft.ts"
+    "./draft": "./src/draft.ts",
+    "./fit": "./src/fit.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -5,7 +5,7 @@ import { TeamLogo } from "@/components/team-mark";
 import { Th, Tip } from "@/components/tip";
 
 /**
- * "Does this make us better?" for a deal: each team's strength change from its top-8 projections
+ * Change in wins for a deal: each team's strength change from its top-8 projections
  * and the rest of the season played with and without it on the same draws. Renders numbers the
  * builder computed with player-model; computes nothing itself.
  */
@@ -25,29 +25,36 @@ const pts = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`;
 const EVEN = 0.5;
 
 const VERDICT = {
-  better: { label: "Better", tone: "border-accent/40 bg-accent-soft text-accent" },
+  better: { label: "More wins", tone: "border-accent/40 bg-accent-soft text-accent" },
   even: { label: "About even", tone: "border-border bg-slot text-ink" },
-  worse: { label: "Worse", tone: "border-low/40 bg-low-soft text-low" },
+  worse: { label: "Fewer wins", tone: "border-low/40 bg-low-soft text-low" },
 };
 
 export function TradeImpact({
   sides,
   runs,
   perGs,
+  full,
+  closed,
 }: {
   sides: SideImpact[];
   runs: number;
   perGs: number;
+  /** The same over a full season. */
+  full: number;
+  /** Past the trade deadline, when there's no later date to compare. */
+  closed: boolean;
 }) {
   const me = sides[0]!;
   const dw = me.after.mean - me.before.mean;
   const v = VERDICT[Math.abs(dw) < EVEN ? "even" : dw > 0 ? "better" : "worse"];
   const left = me.before.remaining;
+  const late = me.atDeadline.mean - me.before.mean;
 
   return (
-    <section className="panel" aria-label="Does it make you better?">
+    <section className="panel" aria-label="Change in wins">
       <h2 className="panel-head">
-        <span>Does it make you better?</span>
+        <span>Change in wins</span>
         <span className="normal-case tracking-normal text-muted-foreground">
           this season, from today
         </span>
@@ -56,20 +63,22 @@ export function TradeImpact({
         <p className="flex flex-wrap items-center gap-2 text-link">
           <span className={`chip ${v.tone}`}>{v.label}</span>
           <span className="font-semibold text-ink">
-            {pts(dw)} wins over the last {left} games · top-6 odds {pct(me.before.playoff)} →{" "}
+            {pts(dw)} wins over the last {left} games. Top-6 odds {pct(me.before.playoff)} →{" "}
             {pct(me.after.playoff)}
           </span>
         </p>
         <p className="text-footer text-muted-foreground">
-          {pct(me.shift.pBetter)} chance it makes {me.code} stronger, allowing for how far player
-          projections miss.
-          {me.shift.changed === 0 && " Neither top 8 changes, so the forecast doesn't move."}
+          {me.shift.changed === 0
+            ? "Nobody in your best eight changes, so your forecast barely moves."
+            : `With everyone healthy, the chance ${me.code} is better for it is ${pct(me.shift.pBetter)}. Player projections can miss.`}
         </p>
-        {me.shift.changed > 0 && (
+        {me.shift.changed > 0 && !closed && (
           <p className="text-footer text-ink">
-            <Tip term="pointValue">Timing</Tip>: made at the Feb 11 deadline instead, the same deal
-            is worth {pts(me.atDeadline.mean - me.before.mean)} wins (top-6 odds{" "}
-            {pct(me.atDeadline.playoff)}): it only helps the games after it.
+            <Tip term="pointValue">Timing</Tip>: make the same deal at the Feb 11 deadline and
+            it&apos;s worth {pts(late)} wins (top-6 odds {pct(me.atDeadline.playoff)}).{" "}
+            {Math.abs(late) <= Math.abs(dw)
+              ? "It counts for fewer games."
+              : "That's a bigger change than doing it now, because someone in the deal is hurt right now."}
           </p>
         )}
       </div>
@@ -78,7 +87,7 @@ export function TradeImpact({
           <thead>
             <tr>
               <Th tip="The two teams in the deal; yours first.">Team</Th>
-              <Th num tip={`${"Top 8 projected Game Score, summed: before → after the deal."}`}>
+              <Th num tip={`${"Top 8 current Game Score, summed: before → after the deal."}`}>
                 Top 8
               </Th>
               <Th
@@ -150,10 +159,14 @@ export function TradeImpact({
         </table>
       </div>
       <p className="border-t px-3 py-1.5 text-footer text-muted-foreground">
-        The rest of the season played {runs.toLocaleString()} times with and without the deal on the
-        same draws, so the gap is the deal, not luck. Strength moves {perGs.toFixed(2)} points a
-        game per point of top-8 Game Score; the ± comes from the projections of players who enter or
-        leave a top 8. Doesn&apos;t see fit, position or minutes beyond the top 8.{" "}
+        We play the rest of the season {runs.toLocaleString()} times with the deal and{" "}
+        {runs.toLocaleString()} without it, with the same luck in both, so the gap is the deal. Each
+        extra point of Game Score in the best eight is worth {perGs.toFixed(2)} points a game
+        {perGs < full
+          ? ` for the rest of this season, ${Math.round((100 * perGs) / full)}% of its full-season value: that's what teams have got from past midseason moves.`
+          : "."}{" "}
+        Injured players miss games for whichever team they&apos;re on. Roster fit isn&apos;t counted
+        here; it&apos;s in the tables below.{" "}
         <Link href="/lab#forecast" className="underline">
           Method
         </Link>

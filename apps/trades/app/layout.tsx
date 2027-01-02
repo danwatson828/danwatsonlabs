@@ -13,9 +13,9 @@ import "./globals.css";
 const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans" });
 
 export const metadata: Metadata = {
-  title: "NBA Front Office Hub",
+  title: "Front Office: run an NBA team by the numbers",
   description:
-    "Every team's cap sheet, plus trades, signings and contracts checked against the CBA.",
+    "See where every NBA team is headed, what it can spend, and whether a trade works, checked against the league's real salary rules.",
 };
 
 /** Every projected Game Score, sorted: the league spread the player panel compares against. */
@@ -65,8 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="border-t">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-footer text-muted-foreground md:px-6">
               <span>
-                Rules from the 2023 NBA–NBPA CBA. Each page names its data source. Not affiliated
-                with the NBA.
+                Salary rules come from the league&apos;s 2023 labor deal (the CBA). Each page says
+                where its data comes from. Not affiliated with the NBA.
               </span>
               <CaseStudyLink slug="trades" />
             </div>

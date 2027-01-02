@@ -6,10 +6,13 @@ import {
   minimumSalary,
   projectLeagueYears,
 } from "@dwl/cba-rules";
-import { nameKey, projectAhead } from "@dwl/player-model";
+import { nameKey, projectAhead, sameName } from "@dwl/player-model";
+import { updatedAhead } from "@dwl/player-model/fit";
 import { fitMarketValue } from "@dwl/player-model/market";
 import contracts from "../../../data/nba/contracts.json";
 import years from "../../../data/nba/contract_years.json";
+import { profileOf } from "@/lib/profiles";
+import { seasonSoFar } from "@/lib/so-far";
 import { AGE_CURVE, historyOf, PLAYER_ROWS, seasonLabel, TARGET_SEASON } from "@/lib/players";
 
 /**
@@ -18,7 +21,7 @@ import { AGE_CURVE, historyOf, PLAYER_ROWS, seasonLabel, TARGET_SEASON } from "@
  */
 
 export const CONTRACT_YEARS_SOURCE = {
-  name: "gabriel1200/site_Data, from Spotrac and RealGM",
+  name: "Spotrac and RealGM, collected by gabriel1200",
   url: years.sourceUrl,
   asOf: years.asOf,
 };
@@ -39,20 +42,44 @@ interface YearsRow {
   freeAgency: { season: string; type: string } | null;
 }
 
-const salaryByName = new Map<string, { team: string; salary: number }>();
-for (const t of contracts.teams)
-  for (const p of t.players)
-    if (p.standard && p.salary)
-      salaryByName.set(nameKey(p.name), { team: t.team, salary: p.salary });
+const YEARS = (years.players as YearsRow[]).filter((p) => p.years.length);
+const ROSTERED = contracts.teams.flatMap((t) =>
+  t.players
+    .filter((p) => p.standard && p.salary)
+    .map((p) => ({ name: p.name, team: t.team, salary: p.salary! })),
+);
 
-const yearsByName = new Map<string, YearsRow>();
-for (const p of years.players as YearsRow[])
-  if (p.years.length) yearsByName.set(nameKey(p.name), p);
+/** A row by name: the exact name first, then another spelling of it ("Nic" / "Nicolas"). */
+const byName = <T extends { name: string; team: string }>(rows: T[]) => {
+  const exact = new Map(rows.map((r) => [nameKey(r.name), r]));
+  return (name: string, team?: string) =>
+    exact.get(nameKey(name)) ??
+    rows.find((r) => (!team || r.team === team) && sameName(r.name, name));
+};
+const yearsOf = byName(YEARS);
+const rosterOf = byName(ROSTERED);
+
+/**
+ * His contract, from the same place the team books get it (league.ts): the contract-years source,
+ * then the roster file for anyone it misses. The roster file alone is out of date for players who
+ * were waived and signed again: it still had Bradley Beal at the $25.8M his old team owes him.
+ */
+function contractOf(name: string): { team: string; now?: number; years?: YearsRow } | undefined {
+  const roster = rosterOf(name);
+  const row = yearsOf(name, roster?.team);
+  if (row)
+    return {
+      team: row.team,
+      now: row.years.find((y) => y.season === L.season)?.salary,
+      years: row,
+    };
+  return roster && { team: roster.team, now: roster.salary };
+}
 
 /** Every player with a projection and a 2026-27 salary: the points the market line is fitted on. */
 export const MARKET_POINTS = PLAYER_ROWS.flatMap((r) => {
-  const s = salaryByName.get(nameKey(r.name));
-  return s ? [{ id: r.id, name: r.name, gameScore: r.gameScore, salary: s.salary }] : [];
+  const salary = contractOf(r.name)?.now;
+  return salary ? [{ id: r.id, name: r.name, gameScore: r.gameScore, salary }] : [];
 });
 /** The salary bounds the market line works between, from the CBA (Art. II §6, Art. II §7). */
 export const MARKET_BOUNDS = {
@@ -92,11 +119,7 @@ export function playerValue(id: number): PlayerValue | undefined {
   const row = PLAYER_ROWS.find((r) => r.id === id);
   const history = historyOf(id);
   if (!row || !history) return undefined;
-  const key = nameKey(row.name);
-  const now = salaryByName.get(key);
-  const later = yearsByName.get(key);
-  // Trust the later seasons only if both sources put him on the same team.
-  const yrs = later && (!now || later.team === now.team) ? later : undefined;
+  const deal = contractOf(row.name);
 
   const ahead = projectAhead(
     { season: TARGET_SEASON, gameScore: row.gameScore, mpg: row.mpg },
@@ -104,16 +127,21 @@ export function playerValue(id: number): PlayerValue | undefined {
     AGE_CURVE,
     SEASONS_AHEAD,
   );
+  // What he's shown this season counts too: in full now, and by 70% in later seasons.
+  const scores = updatedAhead(
+    ahead.map((a) => a.gameScore),
+    seasonSoFar(profileOf(id)),
+  );
   const seasons: ValueSeason[] = ahead.map((a, i) => {
     const label = seasonLabel(a.season);
     const league = LEAGUE_YEARS[i]!;
-    const value = Math.round((MARKET.at(a.gameScore) * league.salaryCap) / L.salaryCap);
-    const fromYears = yrs?.years.find((y) => y.season === label);
-    const salary = i === 0 ? (now?.salary ?? fromYears?.salary) : fromYears?.salary;
+    const value = Math.round((MARKET.at(scores[i]!) * league.salaryCap) / L.salaryCap);
+    const fromYears = deal?.years?.years.find((y) => y.season === label);
+    const salary = i === 0 ? deal?.now : fromYears?.salary;
     return {
       season: label,
       age: a.age,
-      gameScore: a.gameScore,
+      gameScore: scores[i]!,
       value,
       salary,
       status: fromYears?.status ?? (salary ? "guaranteed" : undefined),
@@ -123,11 +151,11 @@ export function playerValue(id: number): PlayerValue | undefined {
   });
   const under = seasons.filter((s) => s.surplus !== undefined);
   return {
-    team: now?.team ?? yrs?.team,
-    salaryNow: now?.salary,
+    team: deal?.team,
+    salaryNow: deal?.now,
     seasons,
-    freeAgency: yrs?.freeAgency ?? undefined,
+    freeAgency: deal?.years?.freeAgency ?? undefined,
     contractSurplus: under.length ? under.reduce((a, s) => a + s.surplus!, 0) : undefined,
-    hasContractYears: !!yrs,
+    hasContractYears: !!deal?.years,
   };
 }

@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlayerHero, type HeroFact } from "@/components/player-hero";
+import { GLOSSARY } from "@/lib/glossary";
+import { CHANGE_CARRIED, PROJECTION_GAMES } from "@dwl/player-model/fit";
 import { MarketChart, RankBars, StatProjections } from "@/components/player-panels";
 import { PlayerTable } from "@/components/player-table";
 import { DEFINE, RangeStrip } from "@/components/range-strip";
 import { StatTable } from "@/components/stat-table";
+import { ValueByTeam } from "@/components/value-by-team";
 import { TeamMark } from "@/components/team-mark";
-import { m1, one, Panel, SeasonTag, signed, WindowChip } from "@/components/ui";
+import { m1, one, Panel, plus, SeasonTag, signed, WindowChip } from "@/components/ui";
 import { ViewTabs } from "@/components/view-tabs";
 import { ValueChart } from "@/components/value-chart";
-import { cardById, LEAGUE_PLAYERS } from "@/lib/league";
+import { cardById, EVERYONE, LEAGUE_PLAYERS } from "@/lib/league";
 import { fullName, teamByCode } from "@/lib/nba-teams";
 import {
   CAP_GROWTH,
@@ -42,8 +46,9 @@ import {
   type ProfileLine,
 } from "@/lib/profiles";
 import { ordinal } from "@/lib/ranks";
+import { ageOf } from "@/lib/rosters";
 import { teamColor } from "@/lib/team-brand";
-import { Th } from "@/components/tip";
+import { Th, Tip } from "@/components/tip";
 
 export const dynamicParams = false;
 export const generateStaticParams = () =>
@@ -88,7 +93,6 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
 
   const team = card.team || value.team || "";
   const teamInfo = team ? teamByCode(team) : undefined;
-  const better = DIST.filter((d) => d < row.gameScore).length / DIST.length;
   const tables = statTables(profile, TARGET_SEASON);
   const ranks = rankProfile(profile);
   const projections = statProjections(profile);
@@ -116,21 +120,22 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
     { label: "Drops 3+ from projection", p: share((g) => g <= row.gameScore - 3) },
   ];
 
+  const nowScore = value.seasons[0]!.gameScore;
   const comps = LEAGUE_PLAYERS.filter(
     (p) =>
       p.id !== row.id &&
-      p.gs !== undefined &&
-      Math.abs(p.gs - row.gameScore) <= 1.5 &&
-      (row.age === undefined || p.age === undefined || Math.abs(p.age - row.age) <= 2),
+      p.now !== undefined &&
+      Math.abs(p.now - nowScore) <= 1.5 &&
+      (card.age === undefined || p.age === undefined || Math.abs(p.age - card.age) <= 2),
   )
-    .sort((a, b) => Math.abs(a.gs! - row.gameScore) - Math.abs(b.gs! - row.gameScore))
+    .sort((a, b) => Math.abs(a.now! - nowScore) - Math.abs(b.now! - nowScore))
     .slice(0, 8);
 
   const under = value.seasons.filter((s) => s.salary !== undefined);
   const worthNow = value.seasons[0]!.value;
   const b = profile.bio;
   const ageNow = history.birthDate
-    ? Math.floor((Date.parse(PROFILES_SOURCE.asOf) - Date.parse(history.birthDate)) / 3.15576e10)
+    ? ageOf(history.birthDate, Date.parse(PROFILES_SOURCE.asOf))
     : undefined;
 
   const bio: HeroFact[] = [
@@ -199,21 +204,21 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
       : [{ label: "Games", value: "0", sub: last ? `of ${last.rostered}` : "Didn't play" }];
   const nextFacts: HeroFact[] = [
     {
-      label: "Proj GS",
-      value: one(row.gameScore),
-      sub: `${one(row.low)}–${one(row.high)}`,
-      title: `${DEFINE.gs} ${DEFINE.range}`,
+      label: "Current GS",
+      value: one(nowScore),
+      sub: `projected ${one(row.gameScore)}`,
+      title: `${GLOSSARY.currentGs.short} ${DEFINE.range} His: ${one(row.low)} to ${one(row.high)}.`,
     },
     {
       label: "Rank",
-      value: `#${row.rank}`,
-      sub: `top ${pct(1 - better)}`,
-      title: DEFINE.rank,
+      value: `#${card.nowRank}`,
+      sub: `of ${EVERYONE.length}`,
+      title: "League rank by current Game Score.",
     },
     { label: "Salary", value: card.salary ? m1(card.salary) : "–" },
     { label: "Worth", value: m1(worthNow), title: DEFINE.worth },
     {
-      label: "Deal +/−",
+      label: "Contract value",
       value: card.surplus !== undefined ? signed(card.surplus) : "–",
       title: DEFINE.surplus,
     },
@@ -243,7 +248,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
         bio={bio}
         lastSeason={{ label: lastLabel, facts: lastFacts }}
         nextSeason={{
-          label: `${seasonLabel(TARGET_SEASON)}${TARGET_SEASON === LAST_PROFILE_SEASON ? " proj" : ""}`,
+          label: `${seasonLabel(TARGET_SEASON)}${TARGET_SEASON === LAST_PROFILE_SEASON ? " now" : ""}`,
           facts: nextFacts,
         }}
         latest={latest}
@@ -485,15 +490,18 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           }}
                           me={{
                             id: row.id,
-                            gameScore: row.gameScore,
-                            worth: MARKET.at(row.gameScore),
+                            gameScore: nowScore,
+                            worth: MARKET.at(nowScore),
                             salary: card.salary || undefined,
                           }}
                         />
                         <p className="text-[0.625rem] text-muted-foreground">
                           Grey dots: {MARKET.n} players&apos; projected Game Score and 2026-27
                           salary. Line: the market. White dot: his worth; orange: his pay
-                          {card.salary ? " (the gap is his deal +/−)" : ""}.
+                          {card.salary
+                            ? " (the gap, added up over the deal, is his contract value)"
+                            : ""}
+                          .
                         </p>
                       </div>
                       <ol className="flex list-decimal flex-col gap-1.5 pl-4 text-footer text-body">
@@ -501,6 +509,13 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           <b className="text-ink">Projection.</b> {one(row.gameScore)} Game Score a
                           game in {seasonLabel(TARGET_SEASON)}.
                         </li>
+                        {card.soFar && (
+                          <li>
+                            <b className="text-ink">This season.</b> {one(card.soFar.gs)} in{" "}
+                            {card.soFar.gp} games. The projection counts as {PROJECTION_GAMES}{" "}
+                            games, so his <Tip term="currentGs">current GS</Tip> is {one(nowScore)}.
+                          </li>
+                        )}
                         <li>
                           <b className="text-ink">Replacement level.</b> The {MARKET.nMinimum}{" "}
                           players paid near the minimum (up to {m1(MARKET_BOUNDS.minimumCeiling)})
@@ -515,20 +530,21 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                         </li>
                         <li>
                           <b className="text-ink">His worth.</b> {m1(MARKET.floor)} +{" "}
-                          {m1(MARKET.dollarsPerPoint)} × ({one(row.gameScore)} −{" "}
+                          {m1(MARKET.dollarsPerPoint)} × ({one(nowScore)} −{" "}
                           {one(MARKET.replacement)}) ={" "}
-                          <b className="text-ink">{m1(MARKET.at(row.gameScore))}</b>
-                          {MARKET.at(row.gameScore) >= MARKET_BOUNDS.maximumSalary
+                          <b className="text-ink">{m1(MARKET.at(nowScore))}</b>
+                          {MARKET.at(nowScore) >= MARKET_BOUNDS.maximumSalary
                             ? `, capped at the max (${m1(MARKET_BOUNDS.maximumSalary)})`
-                            : row.gameScore <= MARKET.replacement
+                            : nowScore <= MARKET.replacement
                               ? " (at or below replacement, so the floor)"
                               : ""}
                           .
                         </li>
                         <li>
-                          <b className="text-ink">Later seasons.</b> His projection moves along the
-                          age curve and the dollars grow with the cap (
-                          {(CAP_GROWTH * 100).toFixed(1)}% a year after 2026-27).
+                          <b className="text-ink">Later seasons.</b>{" "}
+                          {Math.round(CHANGE_CARRIED * 100)}% of this season&apos;s change carries
+                          forward. Then he moves along the age curve and the dollars grow with the
+                          cap ({(CAP_GROWTH * 100).toFixed(1)}% a year after 2026-27).
                         </li>
                         <li className="text-muted-foreground">
                           The market as it stands, not a fair price: rookie deals (cheap) and old
@@ -543,7 +559,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           <tr>
                             <th>Season</th>
                             <th className="num">Age</th>
-                            <th className="num">Proj</th>
+                            <th className="num">GS</th>
                             <th className="num">Paid</th>
                             <th className="num">Worth</th>
                           </tr>
@@ -583,7 +599,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                       title="Comparable players"
                       action={
                         <span className="text-footer text-muted-foreground">
-                          Projection within 1.5, age within 2
+                          Current GS within 1.5, age within 2
                         </span>
                       }
                     >
@@ -593,8 +609,8 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
                           "team",
                           "pos",
                           "age",
-                          "gs",
-                          "rank",
+                          "now",
+                          "nowRank",
                           "salary",
                           "worth",
                           "surplus",
@@ -637,6 +653,33 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
               </p>
             </Panel>
           )}
+          {card.impact && (
+            <Panel title="Second opinion" bodyClass="flex flex-col gap-2 p-2.5">
+              <dl className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ["Offense", plus(card.impact.off)],
+                    ["Defense", plus(card.impact.def)],
+                    ["Total", plus(card.impact.off + card.impact.def)],
+                  ] as const
+                ).map(([label, v]) => (
+                  <div key={label}>
+                    <dt className="label">{label}</dt>
+                    <dd className="text-lead font-semibold tabular-nums text-ink">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-footer text-body">
+                Points per 100 possessions against an average player, from who was on the floor.
+                {card.impact.rank &&
+                  ` With his minutes, he ranks #${card.impact.rank} on this and #${card.impact.gsRank} on Game Score.`}
+              </p>
+              <Link href="/second-opinion" className="text-footer underline">
+                Where the two differ most
+              </Link>
+            </Panel>
+          )}
+          {card.gs !== undefined && <ValueByTeam card={card} />}
           <Panel title="Contract">
             {under.length ? (
               <ul className="divide-y">
@@ -673,7 +716,7 @@ export default async function PlayerPage({ params }: PageProps<"/player/[id]">) 
             >
               {card.window.verdict === "negative"
                 ? `His deal costs a partner value at every point. It costs least to move at the start of ${card.window.peak}.`
-                : `${m1(card.window.now)} of surplus left on the deal now. His trade value is highest at the start of ${card.window.peak}.`}
+                : `His play is worth ${m1(card.window.now)} more than his pay from here on. That gap is biggest at the start of ${card.window.peak}.`}
             </Panel>
           )}
         </aside>

@@ -56,7 +56,7 @@ describe("D1. Newly signed free agents (Art. VII §8(d)(ii))", () => {
   });
 });
 
-describe("D1. Bird re-signing over the cap with a raise over 120% (Art. VII §8(d)(iii))", () => {
+describe("D1. Bird re-signing over the cap with a raise over 20% (Art. VII §8(d)(iii))", () => {
   const birdRaise = {
     date: "2026-07-06",
     kind: "free_agent",

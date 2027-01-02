@@ -40,14 +40,14 @@
 <text x="24.0" y="436.0" font-size="10.5" fill="#374151" text-anchor="start">Salary matching, aprons,</text>
 <text x="24.0" y="451.0" font-size="10.5" fill="#374151" text-anchor="start">exceptions, signings, the tax</text>
 <text x="24.0" y="466.0" font-size="10.5" fill="#374151" text-anchor="start">bill</text>
-<text x="24.0" y="481.0" font-size="10.5" fill="#374151" text-anchor="start">207 tests, each citing its</text>
+<text x="24.0" y="481.0" font-size="10.5" fill="#374151" text-anchor="start">242 tests, each citing its</text>
 <text x="24.0" y="496.0" font-size="10.5" fill="#374151" text-anchor="start">article</text>
 <rect x="206.0" y="401.0" width="180.0" height="105.0" rx="8" fill="#eef0ff" stroke="#c7ceff" stroke-width="1"></rect>
 <text x="216.0" y="419.0" font-size="12" fill="#111827" text-anchor="start" font-weight="650">Models · TS</text>
 <text x="216.0" y="436.0" font-size="10.5" fill="#374151" text-anchor="start">Player projections, market</text>
 <text x="216.0" y="451.0" font-size="10.5" fill="#374151" text-anchor="start">value, the season and playoff</text>
 <text x="216.0" y="466.0" font-size="10.5" fill="#374151" text-anchor="start">sim, pick value</text>
-<text x="216.0" y="481.0" font-size="10.5" fill="#374151" text-anchor="start">198 tests</text>
+<text x="216.0" y="481.0" font-size="10.5" fill="#374151" text-anchor="start">220 tests</text>
 <line x1="104.0" y1="506.0" x2="104.0" y2="522.0" stroke="#6b7280" stroke-width="1.5"/>
 <path d="M99.5,521.0 L104.0,528.0 L108.5,521.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
 <line x1="296.0" y1="506.0" x2="296.0" y2="522.0" stroke="#6b7280" stroke-width="1.5"/>

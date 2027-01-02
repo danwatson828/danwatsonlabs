@@ -52,10 +52,10 @@ export default function DraftPage() {
   const youngest = ages.at(-1)!;
 
   const lead =
-    `${nameOf(top.pick.original)} project to pick first in ${DRAFT_YEAR} on average, with a ${pct(top.outlook.slots[0]!)} chance at No. 1. ` +
-    `${owedNow.length} of this year's 30 firsts will probably be made by someone other than the team whose record sets them. ` +
-    `${nameOf(mostCap.code)} hold the most draft capital through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
-    `A No. 1 pick is worth about ${m1(values[0]!)} over four seasons, No. 14 about ${m1(values[13]!)}, No. 30 about ${m1(values[29]!)}.`;
+    `The ${nameOf(top.pick.original)} should pick earliest in ${DRAFT_YEAR}, though their chance of No. 1 in the lottery is ${pct(top.outlook.slots[0]!)}. ` +
+    `${owedNow.length} of this year's 30 first-round picks will probably end up with a different team. ` +
+    `The ${nameOf(mostCap.code)} have the most valuable picks through ${YEARS.at(-1)} (${m1(mostCap.value)}). ` +
+    `Over a four-year rookie deal, a No. 1 pick has been worth about ${m1(values[0]!)} more than he's paid. At No. 14 it's ${m1(values[13]!)}, and at No. 30, ${m1(values[29]!)}.`;
 
   return (
     <div className="flex flex-col gap-4 p-3 md:p-4">
@@ -64,7 +64,7 @@ export default function DraftPage() {
           Draft · {DRAFT_YEAR} and every pick through {YEARS.at(-1)}
         </p>
         <h1 className="text-title font-semibold tracking-tight text-ink">
-          Who picks where, and what it&apos;s worth
+          Draft order and pick values
         </h1>
         <p className="max-w-3xl text-lead text-body">{lead}</p>
         <div className="grid grid-cols-2 gap-3 border-t pt-3 sm:grid-cols-4">
@@ -83,7 +83,7 @@ export default function DraftPage() {
             value={swaps}
             sub="rights to the better pick"
           />
-          <Stat label="Tangled" value={tangled} sub="valued with a best guess" />
+          <Stat label="Complex terms" value={tangled} sub="valued approximately" />
         </div>
       </section>
 
@@ -134,8 +134,8 @@ export default function DraftPage() {
                         </span>
                         <span className="col-start-2 col-end-4 text-footer text-muted-foreground">
                           <span className="tabular-nums">
-                            Likely No. {Math.round(o.expectedSlot)} · top 4 {pct(top4)} · No. 1{" "}
-                            {pct(o.slots[0]!)}
+                            Lands around No. {Math.round(o.expectedSlot)} · {pct(top4)} top 4 ·{" "}
+                            {pct(o.slots[0]!)} No. 1
                           </span>
                           {r.pick.terms.type !== "own" && (
                             <>
@@ -309,10 +309,10 @@ export default function DraftPage() {
             content: (
               <Panel title="How later drafts are projected" bodyClass="flex flex-col gap-3 p-3">
                 <p className="max-w-3xl text-link text-muted-foreground">
-                  This season comes from the forecast. A later season starts from how good each team
-                  is now (its strength, points a game against an average team) and how long its
-                  rotation has been in the league: good teams stay good for a season or two, and
-                  older rosters fade sooner. Fitted on every team from 2013-14 to 2025-26.
+                  This season comes from the forecast. A later season starts from each team&apos;s
+                  rating now ( points a game against an average team) and how long its rotation has
+                  been in the league: good teams stay good for a season or two, and older rosters
+                  fade sooner. Fitted on every team from 2013-14 to 2025-26.
                 </p>
                 <div className="overflow-x-auto">
                   <table className="dt">

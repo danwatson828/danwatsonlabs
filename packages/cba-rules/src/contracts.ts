@@ -18,7 +18,7 @@ const BASELINE_MINIMUM = [
 /** Art. I (jj): the scale grows by each year's cap increase, rounded to the dollar each year. */
 export function minimumSalary(yearsOfService: number, league: LeagueYear): number {
   const row = Math.min(Math.max(0, Math.floor(yearsOfService)), 10);
-  return growWithCap(BASELINE_MINIMUM[row]!, league.season, Math.round);
+  return growWithCap(BASELINE_MINIMUM[row]!, league.season, Math.round, league.salaryCap);
 }
 
 /** "fifth_year": Higher Max Criteria met, under 7 YOS. "designated_veteran": 8–9 YOS, criteria met. */

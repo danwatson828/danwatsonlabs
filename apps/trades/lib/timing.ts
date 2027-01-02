@@ -5,6 +5,7 @@ import {
   BACKTEST,
   FIXTURES,
   FORECAST_SEED,
+  KNOWN,
   MODEL,
   SEASON,
   TEAMS_NOW,
@@ -21,6 +22,8 @@ import { DATA_TODAY } from "@/lib/today";
 /** The first day with no results in the data: "today" for every server-rendered number. */
 export const TODAY = DATA_TODAY;
 export const PHASE = seasonPhase(KEY_DATES_2026_27, TODAY);
+/** After the deadline, until the season ends, no trade can be made. */
+export const TRADES_CLOSED = PHASE.phase === "stretch" || PHASE.phase === "postseason";
 export const DATES = KEY_DATES_2026_27;
 export const dateOf = (id: string) => DATES.find((d) => d.id === id)!;
 
@@ -53,7 +56,11 @@ export const MOVE_POINTS: { label: string; date: string }[] = [
 
 let base: ReturnType<typeof simulateRest> | undefined;
 const baseline = () =>
-  (base ??= simulateRest(TEAMS_NOW, FIXTURES, MODEL, { runs: RUNS, seed: FORECAST_SEED }));
+  (base ??= simulateRest(TEAMS_NOW, FIXTURES, MODEL, {
+    runs: RUNS,
+    seed: FORECAST_SEED,
+    ...KNOWN,
+  }));
 
 const MEMO = new Map<string, ReturnType<typeof build>>();
 /** What one point of strength is worth to `code`, depending on when it arrives. */
@@ -70,6 +77,7 @@ function build(code: string) {
       seed: FORECAST_SEED,
       shift: { [code]: { mean: 1, sd: 0 } },
       shiftFrom: p.date,
+      ...KNOWN,
     }).teams.find((t) => t.code === code)!;
     const gamesAfter = FIXTURES.filter(
       ([d, h, a]) => d >= p.date && (h === code || a === code),
@@ -115,14 +123,19 @@ export function strategyOf(code: string) {
       : PHASE.phase === "trade"
         ? `${days} days to the deadline.`
         : PHASE.phase === "stretch"
-          ? "The deadline has passed: rosters change only through free agents and buyouts (until Mar 1)."
+          ? "The deadline has passed. From here, teams can only add free agents and bought-out players (until Mar 1)."
           : "";
-  const play =
-    stance === "contender"
-      ? `As a contender, the question is the playoffs, not the seed: a +1 point upgrade today adds ${now.wins.toFixed(1)} wins but moves top-6 odds only ${(100 * now.playoff).toFixed(0)} points. Upgrade for the playoff rotation, and keep the Mar 1 buyout market in view.`
+  const play = TRADES_CLOSED
+    ? stance === "contender"
+      ? "They're very likely in already. What's left to add is a free agent or a bought-out player."
       : stance === "bubble"
-        ? `On the bubble, timing matters most: a +1 point upgrade is worth ${now.wins.toFixed(1)} wins today and ${dl.wins.toFixed(1)} at the deadline, about ${t.perWeek.toFixed(2)} a week of waiting. Waiting buys information: the forecast's miss shrinks from ±${now.miss.toFixed(1)} to ±${dl.miss.toFixed(1)} wins by then.`
-        : `With ${(100 * post).toFixed(0)}% odds of the play-in, the value is in the future: contracts that expire or peak now return the most before the deadline, and after it they can't be moved.`;
+        ? "They could go either way. What's left to add is a free agent or a bought-out player."
+        : `They have a ${post <= 0.005 ? "less than 1%" : `${(100 * post).toFixed(0)}%`} chance of making even the play-in, so the draft and next season matter more now.`
+    : stance === "contender"
+      ? `They're very likely in already, so a trade is about winning in the playoffs, not about getting there. Think about who plays in May, and watch who gets bought out before Mar 1.`
+      : stance === "bubble"
+        ? `They could go either way, so sooner is better. Getting one point a game better adds ${now.wins.toFixed(1)} wins today but only ${dl.wins.toFixed(1)} at the deadline. The upside of waiting is knowing more: by then the forecast is off by about ${dl.miss.toFixed(1)} wins instead of ${now.miss.toFixed(1)}.`
+        : `They have a ${post <= 0.005 ? "less than 1%" : `${(100 * post).toFixed(0)}%`} chance of making even the play-in, so it's time to think about next year. Players on expiring deals can't be traded after the deadline, so now is the time to get something for them.`;
   return { stance, window, play };
 }
 

@@ -1,4 +1,5 @@
-/** Page opener: a short title, one line on what the page does, and any fine print. */
+/** Page opener, in the same card as the team pages: a short title, one line on what the page
+ * does, and any fine print folded away. */
 export function PageHeader({
   title,
   lead,
@@ -12,11 +13,16 @@ export function PageHeader({
   context?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-3">
-      {context && <p className="text-footer text-muted-foreground">{context}</p>}
-      <h1 className="font-serif text-title text-ink">{title}</h1>
-      <p className="max-w-2xl text-lead text-body">{lead}</p>
-      {note && <p className="max-w-2xl text-footer text-muted-foreground">{note}</p>}
+    <header className="panel flex flex-col gap-2 p-3 md:p-4">
+      {context && <p className="label">{context}</p>}
+      <h1 className="text-title font-semibold text-balance text-ink">{title}</h1>
+      <p className="max-w-[70ch] text-lead text-body">{lead}</p>
+      {note && (
+        <details className="max-w-[80ch] text-footer text-muted-foreground">
+          <summary className="w-fit cursor-pointer font-semibold">Where this comes from</summary>
+          <p className="pt-1">{note}</p>
+        </details>
+      )}
     </header>
   );
 }

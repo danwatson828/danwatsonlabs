@@ -1,0 +1,125 @@
+{
+  "matching": {
+    "hidden": 201,
+    "matched": 147,
+    "right": 145,
+    "minutesCovered": 0.982
+  },
+  "teamSeasons": 420,
+  "preseason": [
+    {
+      "model": "Our projections and last season (in use)",
+      "miss": 2.906,
+      "gap": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "seasonsBetter": 0,
+      "seasons": 14
+    },
+    {
+      "model": "Impact ratings and last season",
+      "miss": 2.737,
+      "gap": -0.169,
+      "low": -0.3,
+      "high": -0.037,
+      "seasonsBetter": 10,
+      "seasons": 14
+    },
+    {
+      "model": "All three",
+      "miss": 2.731,
+      "gap": -0.175,
+      "low": -0.273,
+      "high": -0.073,
+      "seasonsBetter": 10,
+      "seasons": 14
+    }
+  ],
+  "inSeason": [
+    {
+      "games": 10,
+      "without": 2.591,
+      "with": 2.499,
+      "gap": -0.092,
+      "low": -0.142,
+      "high": -0.042,
+      "seasonsBetter": 10,
+      "seasons": 12
+    },
+    {
+      "games": 20,
+      "without": 2.564,
+      "with": 2.499,
+      "gap": -0.066,
+      "low": -0.095,
+      "high": -0.033,
+      "seasonsBetter": 11,
+      "seasons": 12
+    },
+    {
+      "games": 30,
+      "without": 2.64,
+      "with": 2.625,
+      "gap": -0.016,
+      "low": -0.033,
+      "high": 0.002,
+      "seasonsBetter": 9,
+      "seasons": 12
+    },
+    {
+      "games": 41,
+      "without": 2.77,
+      "with": 2.761,
+      "gap": -0.009,
+      "low": -0.024,
+      "high": 0.004,
+      "seasonsBetter": 7,
+      "seasons": 12
+    },
+    {
+      "games": 60,
+      "without": 3.125,
+      "with": 3.128,
+      "gap": 0.002,
+      "low": -0.009,
+      "high": 0.014,
+      "seasonsBetter": 6,
+      "seasons": 12
+    }
+  ],
+  "games": 11979,
+  "absences": [
+    {
+      "model": "Nobody sits",
+      "miss": 13.466,
+      "gap": 5.53,
+      "pm": 0.95,
+      "seasonsBetter": 0,
+      "seasons": 10
+    },
+    {
+      "model": "Our projections (in use)",
+      "miss": 13.259,
+      "gap": 0.0,
+      "pm": 0.0,
+      "seasonsBetter": 0,
+      "seasons": 10
+    },
+    {
+      "model": "Impact ratings",
+      "miss": 13.273,
+      "gap": 0.38,
+      "pm": 0.62,
+      "seasonsBetter": 2,
+      "seasons": 10
+    },
+    {
+      "model": "Both",
+      "miss": 13.241,
+      "gap": -0.48,
+      "pm": 0.28,
+      "seasonsBetter": 9,
+      "seasons": 10
+    }
+  ]
+}

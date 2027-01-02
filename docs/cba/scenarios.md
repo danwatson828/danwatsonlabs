@@ -26,6 +26,13 @@ For one season and one line (cap, tax, first or second apron), the single moves 
 - **Waive and stretch a guaranteed contract** (offseason, S1): saves the season's salary minus its stretched charge. Only if the stretch is allowed.
 - **Trade him away for nothing back:** saves the whole season. It needs a team with cap room or a trade exception to take him; the engine says so and doesn't check.
 
+**During the season** (Sept 1 to June 30) most of these shrink or close, so the engine is told the date (`seasonPoint`):
+
+- **Options:** this season's were decided in the summer. None to decline.
+- **Stretch:** this season's charge stays (S2), so it saves nothing now.
+- **Non-guaranteed player, waived before Jan 10:** he's owed his salary for the days of the season past, so it saves only the rest. A waiver takes 48 hours to clear. From Jan 10 his full salary is owed (Uniform Player Contract ¶16(a)(iii) and (d)).
+- **Trade for nothing back:** still saves the whole season. The team that gets him takes on all of this year's salary (Art. VII §4(c)). Closed after the deadline.
+
 Each move says whether it alone gets under the line. If none does, the engine builds a plan: it adds moves in order of least value lost per dollar saved until the team is under. Value lost is an input (the player model's surplus), so the rules engine doesn't judge players itself.
 
 **Source:** as SC1–SC5; T1 for the lines.
@@ -35,10 +42,11 @@ Each move says whether it alone gets under the line. If none does, the engine bu
 - $20M over the tax, with a $25M team option worth $5M of surplus → declining it alone gets under. It ranks ahead of trading away a $30M player worth $20M.
 - $40M over, no single move enough → a plan of two moves, cheapest value per dollar first.
 - Already under → no moves needed.
+- Jan 1: a $4M non-guaranteed player has 99 of 174 days left, so waiving him saves about $2.3M, and a stretch isn't offered.
 
 ## Not modeled
 
 1. **Cap holds.** Free agents' holds and draft picks' holds aren't added, so later seasons look emptier than a team's real books.
-2. **Partial seasons.** A move counts for the full season. In practice a mid-season move splits that season's salary by days on the roster.
+2. **Partial seasons, outside SC7.** SC1 drops all of a non-guaranteed season, so a mid-season waiver in a scenario looks a little better than it is. Trades are right: the whole season's salary moves.
 3. **Set-off.** A waived player who signs elsewhere reduces what the old team owes. Not counted.
 4. **Trade kickers.** Bonuses paid on a trade aren't added to the incoming salary.

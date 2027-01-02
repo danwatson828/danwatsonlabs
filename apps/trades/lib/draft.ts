@@ -1,19 +1,14 @@
 import "server-only";
 import {
   checkStepien,
-  LEAGUE_2026_27 as L,
   lotteryOdds,
-  minimumSalary,
-  rookieContract,
   untradable,
   type DraftPick,
   type Holding,
 } from "@dwl/cba-rules";
 import {
   backtestCarryover,
-  draftValueCurve,
   simulateDrafts,
-  type HistoryPick,
   type PickOutlook,
   type SeasonRun,
 } from "@dwl/player-model/draft";
@@ -22,8 +17,8 @@ import picksData from "../../../data/nba/draft_picks.json";
 import historyData from "../../../data/nba/draft_history.json";
 import { CARRYOVER, CARRYOVER_FACTS, EXPERIENCE_NOW } from "@/lib/experience";
 import { assetsFor, type PickAsset } from "@/lib/pick-terms";
-import { MARKET, MARKET_POINTS } from "@/lib/player-value";
-import { FIXTURES, FORECAST_SEED, MODEL, TEAMS_NOW } from "@/lib/season";
+import { CURVE, valueAt } from "@/lib/slot-value";
+import { FIXTURES, FORECAST_SEED, KNOWN, MODEL, TEAMS_NOW } from "@/lib/season";
 
 /**
  * Draft picks (docs/evals/draft-value-v0.md): who owns what, where each pick should land, and
@@ -42,20 +37,7 @@ export const YEARS: number[] = picksData.years;
 export const DRAFT_YEAR = YEARS[0]!;
 const RUNS = 2000;
 
-// The slot curve, priced at today's market.
-const gs = MARKET_POINTS.map((p) => p.gameScore).sort((a, b) => b - a);
-/** Game Score per game of about the 150th best player (five a team) and the 240th (eight). */
-export const STARTER_GS = gs[149] ?? 10;
-export const ROTATION_GS = gs[239] ?? 7;
-export const CURVE = draftValueCurve(historyData.picks as unknown as HistoryPick[], {
-  worth: (g) => MARKET.at(g),
-  salary: (pick, year) =>
-    pick <= 30 ? rookieContract(pick, L).salaries[year]! : minimumSalary(year, L),
-  guaranteed: (pick, year) => pick <= 30 && year < 2,
-  starter: STARTER_GS,
-  rotation: ROTATION_GS,
-});
-export const valueAt = (slot: number) => CURVE[slot - 1]?.surplus ?? 0;
+export { CURVE, ROTATION_GS, STARTER_GS, valueAt } from "@/lib/slot-value";
 export const HISTORY_DRAFTS = historyData.drafts as [number, number];
 
 // Records in later seasons: margin and roster experience (lib/experience), with the backtest
@@ -78,6 +60,7 @@ export function draftSim() {
   simulateRest(TEAMS_NOW, FIXTURES, MODEL, {
     runs: RUNS,
     seed: FORECAST_SEED,
+    ...KNOWN,
     onRun: (r) =>
       season.push({ wins: [...r.wins], place: [...r.place], strength: [...r.strength] }),
   });

@@ -34,7 +34,7 @@ export function SlotChart({
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className={`h-auto w-full ${compact ? "max-w-[18rem]" : ""}`}
+      className={`h-auto w-full ${compact ? "max-w-[18rem]" : "max-w-[32rem]"}`}
       role="img"
       aria-label={label}
     >

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { yearRuns } from "@/lib/year-runs";
 import type { DraftPick } from "@dwl/cba-rules";
 import { ProtectionTool } from "@/components/protection-tool";
 import { SlotChart } from "@/components/slot-chart";
@@ -76,12 +77,12 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
   const thisYear = assets.filter((a) => a.year === DRAFT_YEAR && a.round === 1);
 
   const lead =
-    `The ${team.name} hold ${sum.firsts.toFixed(1)} expected firsts and ${sum.seconds.toFixed(1)} seconds through ${YEARS.at(-1)}, ` +
-    `worth ${m1(sum.value)} in all (No. ${rank} of 30). ` +
+    `The ${team.name} can expect about ${Math.round(sum.firsts)} first-round picks and ${Math.round(sum.seconds)} second-rounders through ${YEARS.at(-1)}, ` +
+    `worth ${m1(sum.value)} in all. That's No. ${rank} of 30. ` +
     `Their own ${DRAFT_YEAR} first should land around ${slot(o.expectedSlot, 1)}` +
     (keepOwn < 0.995 ? `, and it's theirs only ${pct(keepOwn)} of the time. ` : ". ") +
     (openYears.length
-      ? `They can trade their ${new Intl.ListFormat("en", { type: "disjunction" }).format(openYears.map(String))} first today.`
+      ? `Their own firsts they can trade today, one at a time: ${yearRuns(openYears).join(", ")}.`
       : "No own first can be traded on its own today.");
 
   return (
@@ -106,7 +107,7 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
           />
           <Stat
             label={<Tip term="stepien">Tradable today</Tip>}
-            value={openYears.length ? openYears.join(", ") : "None"}
+            value={openYears.length ? yearRuns(openYears).join(", ") : "None"}
             sub="own firsts, one at a time"
           />
         </div>
@@ -311,7 +312,7 @@ export default async function DraftTab({ params }: PageProps<"/team/[code]/draft
           {PICKS_SOURCE.name}
         </a>
         , as of {PICKS_SOURCE.asOf}. Terms the model can&apos;t follow exactly are marked
-        &ldquo;tangled&rdquo; and valued as if the team they&apos;re owed to makes the pick. Method
+        &ldquo;complex&rdquo; and valued as if the team they&apos;re owed to makes the pick. Method
         and checks:{" "}
         <Link href="/draft" className="underline">
           Draft
