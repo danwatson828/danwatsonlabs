@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Choose } from "@/components/choose";
+import { Segments } from "@/components/segments";
 import {
   BEHIND,
   cellOf,
@@ -22,29 +23,6 @@ const LOOK: Record<Cell["call"], [text: string, className: string]> = {
   score: ["Score", "bg-slot font-bold text-ink"],
   even: ["Even", "bg-panel text-muted-foreground"],
 };
-
-function Segments<T extends number>(p: {
-  label: string;
-  value: T;
-  options: readonly (readonly [T, string])[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div role="group" aria-label={p.label} className="segments max-sm:w-full">
-      {p.options.map(([value, text]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={p.value === value}
-          onClick={() => p.onChange(value)}
-          className="px-3 max-sm:flex-1"
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export function GoalLine({ start }: { start: Spot }) {
   const [at, setAt] = useState(start);
