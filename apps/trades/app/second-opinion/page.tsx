@@ -18,6 +18,24 @@ const higher = [...pool].sort((a, b) => gap(b) - gap(a)).slice(0, SHOWN);
 const lower = [...pool].sort((a, b) => gap(a) - gap(b)).slice(0, SHOWN);
 const best = [...ranked].sort((a, b) => a.impact!.rank! - b.impact!.rank!).slice(0, SHOWN);
 
+const { ours, all, during } = IMPACT_CHECK;
+const CHECKS = [
+  {
+    label: "Before the season",
+    a: ours.miss,
+    b: all.miss,
+    better: all.seasonsBetter,
+    seasons: all.seasons,
+  },
+  ...during.map((d) => ({
+    label: `After ${d.games} games`,
+    a: d.without,
+    b: d.with,
+    better: d.seasonsBetter,
+    seasons: d.seasons,
+  })),
+];
+
 function Table({ rows }: { rows: PlayerCard[] }) {
   return (
     <div className="overflow-x-auto">
@@ -59,7 +77,6 @@ function Table({ rows }: { rows: PlayerCard[] }) {
 }
 
 export default function SecondOpinionPage() {
-  const { ours, all } = IMPACT_CHECK;
   return (
     <div className="flex flex-col gap-3 p-3 md:p-4">
       <div>
@@ -70,7 +87,7 @@ export default function SecondOpinionPage() {
           players most differently.
         </p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 xl:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 xl:grid-cols-2">
         <Panel title="Higher on impact">
           <Table rows={higher} />
         </Panel>
@@ -79,6 +96,43 @@ export default function SecondOpinionPage() {
         </Panel>
         <Panel title={`Top ${SHOWN} on impact`}>
           <Table rows={best} />
+        </Panel>
+        <Panel title="Team forecast miss, past seasons">
+          <div className="overflow-x-auto">
+            <table className="dt">
+              <thead>
+                <tr>
+                  <Th>Forecast made</Th>
+                  <Th num tip="From our projections, last season and results so far.">
+                    Without it
+                  </Th>
+                  <Th num tip="The same, with the impact rating added.">
+                    With it
+                  </Th>
+                  <Th num tip="Seasons where adding it came closer.">
+                    Closer
+                  </Th>
+                </tr>
+              </thead>
+              <tbody>
+                {CHECKS.map((x) => (
+                  <tr key={x.label}>
+                    <td>{x.label}</td>
+                    <td className="num">{x.a.toFixed(2)}</td>
+                    <td className="num font-semibold text-ink">{x.b.toFixed(2)}</td>
+                    <td className="num">
+                      {x.better} of {x.seasons}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="px-2.5 py-1.5 text-footer text-muted-foreground">
+            Average miss on a team&apos;s rating, in points (per 100 possessions before the season,
+            per game after). Lower is better. The rating helps early and adds almost nothing by 30
+            games, so forecasts don&apos;t use it.
+          </p>
         </Panel>
       </div>
       <details className="max-w-3xl text-footer text-muted-foreground">
@@ -90,12 +144,6 @@ export default function SecondOpinionPage() {
             Both ranks count playing time. Impact is his points per 100 possessions above a
             replacement player (−2), times the minutes he plays.
           </li>
-          <li>
-            On {ours.seasons} past seasons, adding it to our preseason team forecast cut the average
-            miss from {ours.miss.toFixed(2)} to {all.miss.toFixed(2)} points per 100 possessions. It
-            was closer in {all.seasonsBetter} of them.
-          </li>
-          <li>The help fades once teams have played. By 30 games it&apos;s close to nothing.</li>
           <li>
             The rating&apos;s makers built it knowing how those seasons went, so the real gain may
             be smaller. We show it beside our numbers. Forecasts, worth and trades don&apos;t use

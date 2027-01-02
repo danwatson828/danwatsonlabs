@@ -67,4 +67,6 @@ const miss = (m: string) => check.preseason.find((p) => p.model === m)!;
 export const IMPACT_CHECK = {
   ours: miss("Our projections and last season (in use)"),
   all: miss("All three"),
+  /** Forecasting the rest of a season after this many games, with the rating and without. */
+  during: check.inSeason,
 };
