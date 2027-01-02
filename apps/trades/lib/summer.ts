@@ -15,6 +15,7 @@ import type { SummerData, SummerPlayer } from "@/lib/summer-plan";
  */
 
 const NEXT = SEASONS[1]!;
+const AFTER = SEASONS[2]!;
 
 /**
  * Last season's estimated average salary was $13.87M (Hoops Rumors). The league rarely publishes
@@ -47,6 +48,7 @@ function playerOf(c: PlayerCard): SummerPlayer {
   const rookieDeal =
     drafted !== undefined && drafted.pick <= 30 && TARGET_SEASON - drafted.year <= 3;
   const next = c.years.find((y) => y.season === NEXT && y.status !== "dead");
+  const after = c.years.find((y) => y.season === AFTER && y.status !== "dead");
   return {
     key: c.key,
     name: c.name,
@@ -58,6 +60,8 @@ function playerOf(c: PlayerCard): SummerPlayer {
     // Years of service count this season once it's over.
     yearsOfService: (c.exp ?? 0) + 1,
     next: next && { salary: next.salary, status: next.status as "guaranteed" },
+    after: after && { salary: after.salary, status: after.status as "guaranteed" },
+    worthAfter: c.worth?.[2],
     type: c.freeAgency?.type,
     bird: birdOf(c, rookieDeal),
     afterRookieScale: rookieDeal && TARGET_SEASON - drafted.year === 3,
@@ -83,16 +87,18 @@ const MARKET: SummerPlayer[] = [...ROWS.values()]
   .sort((a, b) => b.worth! - a.worth!);
 
 export function summerOf(code: string): SummerData {
-  const dead = booksOf(code).reduce(
-    (a, c) => a + (c.years.find((y) => y.season === NEXT && y.status === "dead")?.salary ?? 0),
-    0,
-  );
+  const deadIn = (season: string) =>
+    booksOf(code).reduce(
+      (a, c) => a + (c.years.find((y) => y.season === season && y.status === "dead")?.salary ?? 0),
+      0,
+    );
   return {
     code,
     season: NEXT,
     league: LEAGUE_YEARS[1]!,
     averageSalary: AVERAGE_SALARY,
-    dead,
+    dead: deadIn(NEXT),
+    after: { league: LEAGUE_YEARS[2]!, season: AFTER, dead: deadIn(AFTER) },
     players: ROWS.get(code)!,
     picks: assetsOf(code)
       .filter((a) => a.kind === "pick" && a.year === DRAFT_YEAR && a.round === 1 && a.p >= 0.5)

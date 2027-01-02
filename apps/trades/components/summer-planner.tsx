@@ -7,6 +7,7 @@ import { CapBar } from "@/components/cap-bar";
 import { Th, Tip } from "@/components/tip";
 import { CapChip, m1, Panel, Stat } from "@/components/ui";
 import {
+  afterOf,
   askOf,
   fromQuery,
   HOW,
@@ -110,6 +111,8 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
   const [copied, setCopied] = useState(false);
   const r = useMemo(() => planOf(d, choices), [d, choices]);
   const win = winsAgainstBack(d, choices, r);
+  const after = useMemo(() => afterOf(d, choices, r), [d, choices, r]);
+  const taxAfter = taxBill({ taxSalary: after.payroll }, d.after.league).amount;
   const position = capPosition({ teamSalary: r.payroll }, d.league);
   const tax = taxBill({ taxSalary: r.payroll }, d.league).amount;
   const byKey = useMemo(() => new Map([...d.players, ...d.market].map((p) => [p.key, p])), [d]);
@@ -457,6 +460,37 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
               ) : (
                 `${m1(d.league.taxLevel - r.payroll)} under the tax.`
               )}
+            </p>
+          </Panel>
+
+          <Panel title={`Then ${d.after.season}`} bodyClass="p-3">
+            <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-link">
+              <Line label={`Already owed to ${after.players} players`} value={after.payroll} />
+              <Line
+                label={
+                  after.room >= 0 ? "Room if the rest leave" : "Over the cap even if the rest leave"
+                }
+                value={Math.abs(after.room)}
+              />
+              {taxAfter > 0 && <Line label="Tax bill" value={taxAfter} />}
+            </dl>
+            {after.ending.length > 0 && (
+              <p className="mt-2 text-link">
+                Contracts up that summer:{" "}
+                <span className="text-ink">
+                  {after.ending
+                    .slice(0, 5)
+                    .map((p) => p.name)
+                    .join(", ")}
+                  {after.ending.length > 5 && ` and ${after.ending.length - 5} more`}
+                </span>
+                .
+              </p>
+            )}
+            <p className="mt-2 text-footer text-muted-foreground">
+              Counts new deals as two seasons or longer with the largest raise, minimum deals as
+              one, and options as they look today. The {d.after.season} cap is projected at{" "}
+              {m1(d.after.league.salaryCap)}.
             </p>
           </Panel>
 

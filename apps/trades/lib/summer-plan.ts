@@ -1,11 +1,14 @@
 import {
   minimumSalary,
   resignOwnFreeAgent,
+  summerAfter,
   summerPlan,
   type BirdStatus,
   type OwnFreeAgent,
   type ProjectedLeagueYear,
+  type SummerAfter,
   type SummerHow,
+  type SummerMove,
   type SummerResult,
 } from "@dwl/cba-rules";
 
@@ -13,6 +16,11 @@ import {
  * The reader's choices for one team's summer, turned into what the rules engine takes. Safe in
  * the browser. The rules are summerPlan in cba-rules.
  */
+
+interface Deal {
+  salary: number;
+  status: "guaranteed" | "player" | "team" | "nonGuaranteed";
+}
 
 export interface SummerPlayer {
   key: string;
@@ -27,7 +35,10 @@ export interface SummerPlayer {
   last: number;
   yearsOfService: number;
   /** Next season's contract, if there is one. */
-  next?: { salary: number; status: "guaranteed" | "player" | "team" | "nonGuaranteed" };
+  next?: Deal;
+  /** The season after that. */
+  after?: Deal;
+  worthAfter?: number;
   /** UFA or RFA, for a contract ending this summer. */
   type?: string;
   bird: BirdStatus;
@@ -40,6 +51,8 @@ export interface SummerData {
   league: ProjectedLeagueYear;
   averageSalary: number;
   dead: number;
+  /** The season after the one being planned. */
+  after: { season: string; league: ProjectedLeagueYear; dead: number };
   players: SummerPlayer[];
   picks: { label: string; slot: number }[];
   /** Other teams' likely free agents. */
@@ -65,14 +78,15 @@ export const askOf = (p: SummerPlayer, d: SummerData) =>
   Math.max(minimumSalary(p.yearsOfService, d.league), Math.round((p.worth ?? 0) / 1e5) * 1e5);
 
 /** Options as they look today: each side keeps what's worth it to them. */
-export const likelyOut = (p: SummerPlayer) =>
-  p.next !== undefined &&
-  p.worth !== undefined &&
-  (p.next.status === "player"
-    ? p.worth > p.next.salary
-    : p.next.status === "team" || p.next.status === "nonGuaranteed"
-      ? p.worth < p.next.salary
+const dropped = (deal: Deal | undefined, worth: number | undefined) =>
+  deal !== undefined &&
+  worth !== undefined &&
+  (deal.status === "player"
+    ? worth > deal.salary
+    : deal.status === "team" || deal.status === "nonGuaranteed"
+      ? worth < deal.salary
       : false);
+export const likelyOut = (p: SummerPlayer) => dropped(p.next, p.worth);
 
 export const isOut = (p: SummerPlayer, c: Choices) =>
   !p.next || (p.next.status !== "guaranteed" && (c.own[p.key]?.out ?? likelyOut(p)));
@@ -140,6 +154,35 @@ export function planOf(d: SummerData, c: Choices): SummerResult {
     },
     d.league,
   );
+}
+
+/** The books a season later, and who from this plan is a free agent by then. */
+export function afterOf(
+  d: SummerData,
+  c: Choices,
+  r: SummerResult,
+): SummerAfter & { ending: SummerPlayer[] } {
+  const stays = d.players.filter((p) => !isOut(p, c));
+  const signed = (p: SummerPlayer) => p.after && !dropped(p.after, p.worthAfter);
+  // A minimum deal is a minimum deal, even for a player they have Bird rights to.
+  const byKey = new Map([...d.players, ...d.market].map((p) => [p.key, p]));
+  const isMinimum = (m: SummerMove) =>
+    m.salary <= minimumSalary(byKey.get(m.name)!.yearsOfService, d.league);
+  const short = r.moves.filter((m) => m.how && isMinimum(m));
+  const later = summerAfter(
+    {
+      contracts: stays.filter(signed).map((p) => ({ name: p.key, salary: p.after!.salary })),
+      dead: d.after.dead,
+      moves: r.moves.filter((m) => !short.includes(m)),
+      picks: d.picks.map((p) => p.slot),
+    },
+    d.league,
+    d.after.league,
+  );
+  const ending = [...stays.filter((p) => !signed(p)), ...short.map((m) => byKey.get(m.name)!)].sort(
+    (a, b) => (b.worth ?? 0) - (a.worth ?? 0),
+  );
+  return { ...later, ending };
 }
 
 const ROTATION = 8;

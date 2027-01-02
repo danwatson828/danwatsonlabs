@@ -3,6 +3,7 @@ import { summerHold } from "@dwl/cba-rules";
 import { TEAMS } from "@/lib/league";
 import { summerOf } from "@/lib/summer";
 import {
+  afterOf,
   fromQuery,
   toQuery,
   isFreeAgent,
@@ -59,6 +60,33 @@ describe("every team's summer", () => {
       expect(back.wins, d.code).toBeCloseTo(0, 6);
       expect(room.wins, d.code).toBeLessThanOrEqual(0);
     }
+  });
+});
+
+describe("the season after", () => {
+  it("counts every player who stays once: signed for it, or up that summer", () => {
+    for (const t of TEAMS) {
+      const d = summerOf(t.code);
+      for (const kind of ["start", "back", "room"] as const) {
+        const c = preset(kind, d);
+        const r = planOf(d, c);
+        const after = afterOf(d, c, r);
+        const stays = d.players.filter((p) => !isOut(p, c)).length;
+        const signed = r.moves.filter((m) => m.how).length;
+        const kept = after.players - d.picks.length;
+        expect(kept + after.ending.length, d.code).toBe(stays + signed);
+        expect(after.payroll, d.code).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it("re-signing a player costs the season after too", () => {
+    const d = summerOf("CHI");
+    const back = preset("back", d);
+    const start = preset("start", d);
+    expect(afterOf(d, back, planOf(d, back)).payroll).toBeGreaterThan(
+      afterOf(d, start, planOf(d, start)).payroll,
+    );
   });
 });
 

@@ -1,7 +1,7 @@
 import { capHold, resignOwnFreeAgent, type FreeAgent } from "./bird";
 import { minimumSalary } from "./contracts";
 import type { LeagueYear } from "./league";
-import { rookieCapHold } from "./rookie";
+import { rookieCapHold, rookieContract } from "./rookie";
 import { signingOptions, type SigningException, type SigningTeam } from "./signing";
 import type { Apron } from "./trade";
 
@@ -180,4 +180,48 @@ export function summerPlan(p: SummerPlan, league: LeagueYear): SummerResult {
     players: p.contracts.length + p.picks.length + moves.filter((m) => m.how).length,
     hardCap: hardCappedAt,
   };
+}
+
+export interface SummerAfter {
+  /** This summer's new deals in their second season. */
+  deals: { name: string; salary: number }[];
+  payroll: number;
+  players: number;
+  /** The next cap minus payroll and empty spots, with every player whose deal ends let go. */
+  room: number;
+}
+
+/**
+ * What a summer leaves on the books a season later. New deals are taken to run at least two seasons
+ * with the largest raise: 8% with Bird or Early Bird rights, 5% otherwise (§5(a)(1)–(2)). Minimum
+ * deals are taken to end after one.
+ */
+export function summerAfter(
+  p: {
+    /** Everyone already signed for the later season. */
+    contracts: { name: string; salary: number }[];
+    dead: number;
+    moves: SummerMove[];
+    /** Slots of the first-rounders drafted this summer. */
+    picks: number[];
+  },
+  league: LeagueYear,
+  after: LeagueYear,
+): SummerAfter {
+  const deals = p.moves
+    .filter((m) => m.how && m.how !== "minimum")
+    .map((m) => ({
+      name: m.name,
+      salary: Math.round(m.salary * (m.how === "bird" || m.how === "early_bird" ? 1.08 : 1.05)),
+    }));
+  const picks = p.picks.map((slot) => rookieContract(slot, league).salaries[1]);
+  const payroll = [
+    p.dead,
+    ...p.contracts.map((c) => c.salary),
+    ...deals.map((d) => d.salary),
+    ...picks,
+  ].reduce((a, b) => a + b, 0);
+  const players = p.contracts.length + deals.length + picks.length;
+  const empty = Math.max(0, ROSTER_FLOOR - players) * minimumSalary(0, after);
+  return { deals, payroll, players, room: after.salaryCap - payroll - empty };
 }

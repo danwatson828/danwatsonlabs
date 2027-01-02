@@ -4,7 +4,9 @@ import {
   minimumSalary,
   projectLeagueYears,
   rookieCapHold,
+  rookieContract,
   signingOptions,
+  summerAfter,
   summerPlan,
   type SummerPlan,
 } from "./index";
@@ -197,4 +199,39 @@ it("a team that used cap room has no mid-level or bi-annual (signingOptions, §6
     L,
   );
   expect(r.best?.exception).toBe("room_mle");
+});
+
+describe("the season after the plan", () => {
+  const [, N, A] = projectLeagueYears(L, 0.07, 2);
+  const move = (how: "bird" | "early_bird" | "non_bird" | "cap_room" | "minimum" | null) => ({
+    name: how ?? "none",
+    salary: 20_000_000,
+    how,
+    most: 20_000_000,
+  });
+  const none = { contracts: [], dead: 0, moves: [], picks: [] };
+
+  it("raises Bird and Early Bird deals 8%, every other deal 5% (§5(a)(1)–(2))", () => {
+    const moves = [move("bird"), move("early_bird"), move("non_bird"), move("cap_room")];
+    const r = summerAfter({ ...none, moves }, N!, A!);
+    expect(r.deals.map((d) => d.salary)).toEqual([21_600_000, 21_600_000, 21_000_000, 21_000_000]);
+    expect(r.payroll).toBe(85_200_000);
+  });
+
+  it("ends minimum deals after one season, and skips signings that don't fit", () => {
+    const r = summerAfter({ ...none, moves: [move("minimum"), move(null)] }, N!, A!);
+    expect(r.deals).toEqual([]);
+    expect(r.players).toBe(0);
+  });
+
+  it("pays this summer's first-rounder his second season, on the scale he was drafted on", () => {
+    const r = summerAfter({ ...none, picks: [5] }, N!, A!);
+    expect(r.payroll).toBe(rookieContract(5, N!).salaries[1]);
+  });
+
+  it("counts empty spots against room but not payroll (§4(f)(1))", () => {
+    const r = summerAfter({ ...none, contracts: men(5, 10_000_000), dead: 3_000_000 }, N!, A!);
+    expect(r.payroll).toBe(53_000_000);
+    expect(r.room).toBe(A!.salaryCap - 53_000_000 - 7 * minimumSalary(0, A!));
+  });
 });

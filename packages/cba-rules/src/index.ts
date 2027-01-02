@@ -73,9 +73,11 @@ export {
   type TaxBillInput,
 } from "./tax";
 export {
+  summerAfter,
   summerHold,
   summerPlan,
   type OwnFreeAgent,
+  type SummerAfter,
   type SummerHow,
   type SummerMove,
   type SummerPlan,
