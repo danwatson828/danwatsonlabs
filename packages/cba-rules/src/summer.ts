@@ -1,16 +1,23 @@
 import { capHold, resignOwnFreeAgent, type FreeAgent } from "./bird";
 import { minimumSalary } from "./contracts";
 import type { LeagueYear } from "./league";
+import { checkSalaryMatching } from "./matching";
 import { rookieCapHold, rookieContract } from "./rookie";
-import { signingOptions, type SigningException, type SigningTeam } from "./signing";
-import type { Apron } from "./trade";
+import {
+  exceptionAmounts,
+  signingOptions,
+  type SigningException,
+  type SigningTeam,
+} from "./signing";
+import { checkAggregation } from "./team-limits";
+import { checkHardCap, type Apron } from "./trade";
 
 /**
- * One team's summer, added up in the order teams do it: clear the books, sign other teams' free
- * agents into cap room or exceptions, then go over the cap to re-sign its own with Bird rights.
- * Art. VII §4(a), (d)–(g); §2(e)(1); §6. docs/cba/summer.md.
+ * One team's summer, added up in the order teams do it: clear the books, trade, sign other teams'
+ * free agents into cap room or exceptions, then go over the cap to re-sign its own with Bird
+ * rights. Art. VII §4(a), (d)–(g); §2(e)(1); §6. docs/cba/summer.md.
  *
- * Not modeled: trades, sign-and-trades, qualifying offers in Apron Team Salary, two-way players'
+ * Not modeled: draft picks in trades, sign-and-trades, qualifying offers in Apron Team Salary, two-way players'
  * holds, and the §4(d)(6) limit on rookies whose options were declined.
  */
 
@@ -24,7 +31,25 @@ export interface OwnFreeAgent extends FreeAgent {
   salary?: number;
 }
 
+export interface SummerTradedPlayer {
+  name: string;
+  salary: number;
+  /** On a minimum contract, which limits how many go in a three-for-fewer trade (§6(j)(4)(ii)). */
+  minimum?: boolean;
+}
+
+/** A trade with one other team, made before anyone signs. */
+export interface SummerTrade {
+  team: string;
+  out: SummerTradedPlayer[];
+  in: SummerTradedPlayer[];
+}
+
 export interface SummerPlan {
+  /** In the order they're made. */
+  trades?: SummerTrade[];
+  /** The books of each team traded with, going into the summer. */
+  partners?: Record<string, { teamSalary: number; apronSalary: number }>;
   /** Everyone under contract, options picked up included. */
   contracts: { name: string; salary: number }[];
   /** Money owed to waived players. */
@@ -49,7 +74,25 @@ export interface SummerMove {
   most: number;
 }
 
+export interface SummerTradeSide {
+  status: "legal" | "not_legal" | "cant_tell";
+  /** The most salary it could take back for what it sends. */
+  most: number;
+  reason: string;
+  rules: string[];
+}
+
+export interface SummerTradeResult {
+  team: string;
+  /** The worse of the two. A trade that isn't legal changes nothing. */
+  status: SummerTradeSide["status"];
+  ours: SummerTradeSide;
+  theirs: SummerTradeSide;
+}
+
 export interface SummerResult {
+  /** In the order given. */
+  trades: SummerTradeResult[];
   /** Free agents still on the cap when the signing starts. */
   holds: { name: string; amount: number }[];
   emptySpots: number;
@@ -81,8 +124,79 @@ export function summerHold(p: FreeAgent, averageSalary: number, league: LeagueYe
   return wasMinimum ? floor : Math.max(floor, capHold(p, averageSalary, league));
 }
 
+const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
+const pay = (ps: { salary: number }[]) => sum(ps.map((x) => x.salary));
+
+interface Books {
+  teamSalary: number;
+  apronSalary: number;
+  /** Re-signings still to come, which a hard cap has to leave space for (§2(e)(2)(i)). */
+  toCome: number;
+  hardCappedAt?: Apron;
+  usedRoom?: boolean;
+}
+
+/** One team's side of a summer trade, and its books afterward. */
+function tradeSide(
+  b: Books,
+  out: SummerTradedPlayer[],
+  inc: SummerTradedPlayer[],
+  league: LeagueYear,
+): { side: SummerTradeSide; after: Books } {
+  const amounts = exceptionAmounts(league);
+  const room = league.salaryCap - b.teamSalary;
+  // §6(n)(1): a team under the cap by less than its exceptions counts as over it.
+  const roomTeam = b.usedRoom || room >= amounts.nonTaxpayerMle + amounts.biAnnual;
+  const change = pay(inc) - pay(out);
+  const apronSalary = b.apronSalary + change;
+  const matching = checkSalaryMatching(
+    {
+      outgoing: out.map((x) => x.salary),
+      incoming: pay(inc),
+      teamSalaryBefore: roomTeam ? b.teamSalary : Math.max(b.teamSalary, league.salaryCap),
+      apronSalaryAfter: apronSalary,
+    },
+    league,
+  );
+  const aggregation = checkAggregation(
+    {
+      tradeDate: `${league.season.slice(0, 4)}-07-10`,
+      method: matching.method,
+      incomingCount: inc.length,
+      outgoing: out.map((x) => ({ name: x.name, minimumTradedPlayer: x.minimum })),
+    },
+    league,
+  );
+  const hardCap = checkHardCap(
+    {
+      hardCappedAt: b.hardCappedAt,
+      apronSalaryAfter: apronSalary + b.toCome,
+      method: matching.method,
+      outgoingCount: out.length,
+    },
+    league,
+  );
+  const problem =
+    [matching, aggregation, hardCap].find((v) => v.status === "not_legal") ??
+    [matching, aggregation, hardCap].find((v) => v.status === "cant_tell");
+  return {
+    side: {
+      status: problem?.status ?? "legal",
+      most: matching.maxIncoming,
+      reason: (problem ?? matching).explanation,
+      rules: (problem ?? matching).rules,
+    },
+    after: {
+      ...b,
+      teamSalary: b.teamSalary + change,
+      apronSalary,
+      hardCappedAt: hardCap.hardCapAfter,
+      usedRoom: b.usedRoom || (matching.method === "room" && change > 0),
+    },
+  };
+}
+
 export function summerPlan(p: SummerPlan, league: LeagueYear): SummerResult {
-  const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
   const spot = minimumSalary(0, league);
 
   const limit = (f: OwnFreeAgent) =>
@@ -98,17 +212,58 @@ export function summerPlan(p: SummerPlan, league: LeagueYear): SummerResult {
     .filter((f) => f.plan === "hold" || withRights.includes(f))
     .map((f) => ({ name: f.name, amount: summerHold(f, p.averageSalary, league) }));
   const picks = sum(p.picks.map((slot) => rookieCapHold(slot, league)));
-  const contracts = sum(p.contracts.map((c) => c.salary)) + p.dead;
+  const resigned = sum(withRights.map((f) => f.salary!));
 
-  let counted = p.contracts.length + holds.length + p.picks.length;
+  let roster = p.contracts;
+  let hardCappedAt: Apron | undefined;
+  let usedRoom = false;
+  const partners = new Map<string, Books>(
+    Object.entries(p.partners ?? {}).map(([team, b]) => [team, { ...b, toCome: 0 }]),
+  );
+  const trades = (p.trades ?? []).map((t): SummerTradeResult => {
+    const contracts = pay(roster) + p.dead + picks;
+    const spots = ROSTER_FLOOR - roster.length - holds.length - p.picks.length;
+    const ours = tradeSide(
+      {
+        teamSalary: contracts + sum(holds.map((h) => h.amount)) + Math.max(0, spots) * spot,
+        apronSalary: contracts,
+        toCome: resigned,
+        hardCappedAt,
+        usedRoom,
+      },
+      t.out,
+      t.in,
+      league,
+    );
+    const books = partners.get(t.team);
+    if (!books) throw new Error(`No books for ${t.team}`);
+    const theirs = tradeSide(books, t.in, t.out, league);
+    const gone = t.out.find((x) => !roster.some((c) => c.name === x.name));
+    if (gone)
+      ours.side = {
+        status: "not_legal",
+        most: 0,
+        reason: `${gone.name} isn't under contract here.`,
+        rules: [],
+      };
+    const both = [ours.side.status, theirs.side.status];
+    const status = (["not_legal", "cant_tell"] as const).find((s) => both.includes(s)) ?? "legal";
+    if (status !== "not_legal") {
+      roster = [...roster.filter((c) => !t.out.some((x) => x.name === c.name)), ...t.in];
+      ({ hardCappedAt, usedRoom = false } = ours.after);
+      partners.set(t.team, theirs.after);
+    }
+    return { team: t.team, status, ours: ours.side, theirs: theirs.side };
+  });
+  const contracts = pay(roster) + p.dead;
+
+  let counted = roster.length + holds.length + p.picks.length;
   const empty = () => Math.max(0, ROSTER_FLOOR - counted);
   const emptySpots = empty();
   const base = contracts + picks + sum(holds.map((h) => h.amount));
   const opening = base + emptySpots * spot;
 
-  const resigned = sum(withRights.map((f) => f.salary!));
   let signed = 0;
-  let hardCappedAt: Apron | undefined;
   const used: NonNullable<SigningTeam["used"]> = {};
   const USED = {
     non_taxpayer_mle: "nonTaxpayerMle",
@@ -116,7 +271,6 @@ export function summerPlan(p: SummerPlan, league: LeagueYear): SummerResult {
     room_mle: "roomMle",
     bi_annual: "biAnnual",
   } as const;
-  let usedRoom = false;
 
   const team = (): SigningTeam => ({
     // The next man in fills an empty spot, so its charge comes off as he signs.
@@ -168,6 +322,7 @@ export function summerPlan(p: SummerPlan, league: LeagueYear): SummerResult {
     .filter((o) => o.most > spot);
 
   return {
+    trades,
     left,
     holds,
     emptySpots,
@@ -177,7 +332,7 @@ export function summerPlan(p: SummerPlan, league: LeagueYear): SummerResult {
     room: league.salaryCap - opening,
     moves,
     payroll: contracts + picks + signed + resigned,
-    players: p.contracts.length + p.picks.length + moves.filter((m) => m.how).length,
+    players: roster.length + p.picks.length + moves.filter((m) => m.how).length,
     hardCap: hardCappedAt,
   };
 }

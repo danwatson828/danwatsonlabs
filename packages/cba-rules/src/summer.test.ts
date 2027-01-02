@@ -235,3 +235,152 @@ describe("the season after the plan", () => {
     expect(r.room).toBe(A!.salaryCap - 53_000_000 - 7 * minimumSalary(0, A!));
   });
 });
+
+// Trades before the signing starts. Matching is checkSalaryMatching (matching.test.ts); these check
+// what the summer adds: which salary counts, both teams, and what a trade does to the rest of it.
+describe("trades", () => {
+  const over = { teamSalary: L.salaryCap + 20e6, apronSalary: L.salaryCap + 20e6 };
+  const swap = (out: [string, number][], inc: [string, number][], team = "B") => ({
+    team,
+    out: out.map(([name, salary]) => ({ name, salary })),
+    in: inc.map(([name, salary]) => ({ name, salary })),
+  });
+  // 12 contracts, $180M: over the cap, under the first apron.
+  const full = men(12, 15e6);
+
+  it("swaps the salaries, and the payroll follows", () => {
+    const r = summerPlan(
+      plan({
+        contracts: full,
+        trades: [swap([["P0", 15e6]], [["X", 15e6]])],
+        partners: { B: over },
+      }),
+      L,
+    );
+    expect(r.trades[0]!.status).toBe("legal");
+    expect(r.payroll).toBe(180e6);
+    expect(r.players).toBe(12);
+  });
+
+  it("leaves everything as it was when either team can't match (§6(j)(1))", () => {
+    // $15M can bring back about $24M, so $30M doesn't fit here but sending $30M is fine for them.
+    const r = summerPlan(
+      plan({
+        contracts: full,
+        trades: [swap([["P0", 15e6]], [["X", 30e6]])],
+        partners: { B: over },
+      }),
+      L,
+    );
+    expect(r.trades[0]!.status).toBe("not_legal");
+    expect(r.trades[0]!.ours.status).toBe("not_legal");
+    expect(r.trades[0]!.theirs.status).toBe("legal");
+    expect(r.payroll).toBe(180e6);
+    const other = summerPlan(
+      plan({
+        contracts: [...men(11, 13e6), { name: "Big", salary: 37e6 }],
+        trades: [swap([["Big", 37e6]], [["X", 15e6]])],
+        partners: { B: over },
+      }),
+      L,
+    );
+    expect(other.trades[0]!.ours.status).toBe("legal");
+    expect(other.trades[0]!.theirs.status).toBe("not_legal");
+  });
+
+  it("sends a player into another team's room, which opens room here (§6(j)(1)(v))", () => {
+    const contracts = men(12, 13e6);
+    const before = summerPlan(plan({ contracts }), L);
+    const r = summerPlan(
+      plan({
+        contracts,
+        trades: [swap([["P0", 13e6]], [])],
+        partners: { B: { teamSalary: L.salaryCap - 40e6, apronSalary: L.salaryCap - 40e6 } },
+      }),
+      L,
+    );
+    expect(r.trades[0]!.status).toBe("legal");
+    expect(r.room).toBe(before.room + 13e6 - minimumSalary(0, L));
+  });
+
+  it("counts cap holds when it measures room (§4(d))", () => {
+    const own = [{ name: "FA", ...bird, priorSalary: 30e6, plan: "hold" as const }];
+    const take = { trades: [swap([], [["X", 20e6]])], partners: { B: over } };
+    const contracts = men(11, 10e6);
+    expect(summerPlan(plan({ contracts, own, ...take }), L).trades[0]!.status).toBe("not_legal");
+    expect(
+      summerPlan(plan({ contracts, own: [{ ...own[0]!, plan: "release" }], ...take }), L).trades[0]!
+        .status,
+    ).toBe("legal");
+  });
+
+  it("room taken by a trade leaves only the room mid-level (§6(n)(2))", () => {
+    const r = summerPlan(
+      plan({
+        contracts: men(11, 11e6),
+        trades: [swap([], [["X", 40e6]])],
+        partners: { B: over },
+      }),
+      L,
+    );
+    expect(r.trades[0]!.status).toBe("legal");
+    expect(r.left.map((o) => o.how)).not.toContain("non_taxpayer_mle");
+    expect(r.left.map((o) => o.how)).toContain("room_mle");
+  });
+
+  it("taking back more than it sends hard-caps it at the first apron all summer (§2(e)(4) row E)", () => {
+    const trades = [swap([["P0", 15e6]], [["X", 20e6]])];
+    const r = summerPlan(plan({ contracts: full, trades, partners: { B: over } }), L);
+    expect(r.hardCap).toBe("first");
+    // The same trade fails if a re-signing would then pass the first apron.
+    const own = [{ name: "FA", ...bird, priorSalary: 40e6, plan: "sign" as const, salary: 40e6 }];
+    const big = summerPlan(plan({ contracts: full, own, trades, partners: { B: over } }), L);
+    expect(big.trades[0]!.status).toBe("not_legal");
+    expect(big.trades[0]!.ours.reason).toContain("first apron");
+  });
+
+  it("a team under the cap by less than its exceptions matches like a team over it (§6(n)(1))", () => {
+    const contracts = [...men(11, 13e6), { name: "Big", salary: L.salaryCap - 143e6 - 5e6 }];
+    const r = summerPlan(
+      plan({ contracts, trades: [swap([["P0", 13e6]], [["X", 13.1e6]])], partners: { B: over } }),
+      L,
+    );
+    expect(r.trades[0]!.status).toBe("legal");
+    expect(r.hardCap).toBeUndefined();
+  });
+
+  it("does them in order: a player who came in can go out again", () => {
+    const r = summerPlan(
+      plan({
+        contracts: full,
+        trades: [swap([["P0", 15e6]], [["X", 15e6]]), swap([["X", 15e6]], [["Y", 14e6]], "C")],
+        partners: { B: over, C: over },
+      }),
+      L,
+    );
+    expect(r.trades.map((t) => t.status)).toEqual(["legal", "legal"]);
+    expect(r.payroll).toBe(179e6);
+  });
+
+  it("moves the other team's books too, so a second trade sees the first", () => {
+    const roomy = { teamSalary: L.salaryCap - 40e6, apronSalary: L.salaryCap - 40e6 };
+    const r = summerPlan(
+      plan({
+        contracts: [...men(10, 12e6), { name: "A", salary: 30e6 }, { name: "Z", salary: 30e6 }],
+        trades: [swap([["A", 30e6]], []), swap([["Z", 30e6]], [])],
+        partners: { B: roomy },
+      }),
+      L,
+    );
+    expect(r.trades.map((t) => t.status)).toEqual(["legal", "not_legal"]);
+    expect(r.players).toBe(11);
+  });
+
+  it("can't send a player who isn't there", () => {
+    const r = summerPlan(
+      plan({ contracts: full, trades: [swap([["Gone", 15e6]], [])], partners: { B: over } }),
+      L,
+    );
+    expect(r.trades[0]!.status).toBe("not_legal");
+  });
+});

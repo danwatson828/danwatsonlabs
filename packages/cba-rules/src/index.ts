@@ -82,6 +82,9 @@ export {
   type SummerMove,
   type SummerPlan,
   type SummerResult,
+  type SummerTrade,
+  type SummerTradeResult,
+  type SummerTradeSide,
 } from "./summer";
 export { stretchWaived, type StretchInput, type StretchResult } from "./stretch";
 export {

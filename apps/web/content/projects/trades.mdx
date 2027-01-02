@@ -24,7 +24,7 @@ Four sources, each pinned to an exact version:
 <Figure
   src="/projects/trades/data-flow.svg"
   height={678}
-  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (242 tests) and a TypeScript model package (220 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
+  alt="Diagram: box scores, contracts, this season's ESPN data and the CBA feed Python pipelines, which pin and check each file and write JSON. A TypeScript rules engine (252 tests) and a TypeScript model package (220 tests) sit on that data, and the Next.js app shows what they return. Seventeen finished seasons and a model bake-off are held out for checking."
 />
 
 The app has no database. A Python pipeline turns each source into a JSON file with an as-of date, and the site builds from those files. Every source file is pinned by its hash, so if the upstream file changes, the run stops instead of quietly loading something new. It also won't write anything unless there are 30 teams, each payroll lands between $100M and $280M, and no player is on two teams.
@@ -43,9 +43,9 @@ The engine is a TypeScript package with no framework in it: inputs in, a verdict
   alt="Four steps: write the rule in plain words with its article and a worked example; turn the example into a failing test; write a pure function; return a verdict that explains itself. The example is the first-apron rule, and the verdict reads: takes in $10,100,000, but the most it can take back is $10,000,000; send out more salary or take in $100,000 less."
 />
 
-There are 242 of these tests across trades, payroll and tax, exceptions, signings, re-signings, a whole summer of moves, the rookie scale, the stretch provision and draft-pick rules. A [coverage map](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/cba/README.md) lists every article of the CBA and what the hub does with it, including the ones it ignores and why.
+There are 252 of these tests across trades, payroll and tax, exceptions, signings, re-signings, a whole summer of moves, the rookie scale, the stretch provision and draft-pick rules. A [coverage map](https://github.com/danwatson828/danwatsonlabs/blob/main/docs/cba/README.md) lists every article of the CBA and what the hub does with it, including the ones it ignores and why.
 
-The [summer planner](https://frontoffice.danwatsonlabs.com/team/GSW/summer) puts them together. Decide on each option and free agent, add players from other teams, and it works out cap room, the order to sign people in and what lets you sign each one. It also shows how many wins the plan costs or adds against keeping everyone. Then it carries the plan into the season after: what's already owed, the room or tax that leaves, and whose contracts are up. The plan is saved in the link, so you can send it to someone.
+The [summer planner](https://frontoffice.danwatsonlabs.com/team/GSW/summer) puts them together. Decide on each option and free agent, trade with up to five teams, sign players from others, and it works out whether each trade is allowed for both teams, cap room, the order to sign people in and what lets you sign each one. It also shows how many wins the plan costs or adds against keeping everyone. Then it carries the plan into the season after: what's already owed, the room or tax that leaves, the wins from players already signed, and whose contracts are up. The plan is saved in the link, so you can send it to someone.
 
 Before the February deadline, the [trade deadline page](https://frontoffice.danwatsonlabs.com/deadline) shows where all 30 teams stand, what each one lacks, its best legal deal, and which players on ending contracts could move.
 

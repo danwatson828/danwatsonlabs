@@ -1,10 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { capPosition, readable, type BirdStatus } from "@dwl/cba-rules";
 import { CapBar } from "@/components/cap-bar";
 import { Th, Tip } from "@/components/tip";
+import { SummerTrades } from "@/components/summer-trades";
 import { CapChip, m1, Panel, Stat } from "@/components/ui";
 import { ratesName } from "@/lib/tax-history";
 import {
@@ -18,18 +19,22 @@ import {
   planOf,
   PRESETS,
   preset,
+  rosterOf,
+  rulingsOf,
   taxOf,
   toQuery,
+  winsAfterAgainstBack,
   winsAgainstBack,
   type Choice,
   type Choices,
   type Preset,
   type SummerData,
   type SummerPlayer,
+  type SummerTeams,
 } from "@/lib/summer-plan";
 
 /**
- * Plan a team's summer: options, its own free agents, and other teams' free agents, with cap
+ * Plan a team's summer: options, trades, its own free agents, and other teams', with cap
  * room, exceptions, payroll and wins updating on every choice. The rules are summerPlan in
  * cba-rules; this only collects the choices and shows the answer.
  */
@@ -105,15 +110,34 @@ const wins = (x: number) =>
   Math.abs(x) < 0.05 ? "0.0" : `${x > 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`;
 const ROSTER_MAX = 15;
 
+let teamsCache: Promise<SummerTeams> | undefined;
+const loadTeams = () =>
+  (teamsCache ??= fetch("/summer-teams").then((r) => {
+    if (!r.ok) throw new Error(`summer-teams ${r.status}`);
+    return r.json();
+  }));
+
 export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: string }) {
   // The plan lives in the link, so it survives a reload and can be sent to someone.
   const params = useSearchParams();
   const { from, edited, choices } = useMemo(() => fromQuery(params, d), [params, d]);
   const picked = edited ? null : from;
   const [copied, setCopied] = useState(false);
-  const r = useMemo(() => planOf(d, choices), [d, choices]);
-  const win = winsAgainstBack(d, choices, r);
-  const after = useMemo(() => afterOf(d, choices, r), [d, choices, r]);
+  const [teams, setTeams] = useState<SummerTeams>();
+  const [failedLoad, setFailedLoad] = useState(false);
+  useEffect(() => {
+    loadTeams()
+      .then(setTeams)
+      .catch(() => {
+        teamsCache = undefined;
+        setFailedLoad(true);
+      });
+  }, []);
+  const r = useMemo(() => planOf(d, choices, teams), [d, choices, teams]);
+  const win = winsAgainstBack(d, choices, r, teams);
+  const after = useMemo(() => afterOf(d, choices, r, teams), [d, choices, r, teams]);
+  const winAfter = useMemo(() => winsAfterAgainstBack(d, after.signed), [d, after]);
+  const roster = useMemo(() => rosterOf(d, choices, r, teams), [d, choices, r, teams]);
   const [bill, billAfter] = taxOf(d, r.payroll, after.payroll);
   const position = capPosition({ teamSalary: r.payroll }, d.league);
   const tax = bill!.tax;
@@ -136,7 +160,6 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
     change({ ...choices, own: { ...choices.own, [key]: { ...choices.own[key], ...c } } });
 
   const optional = d.players.filter((p) => p.next && p.next.status !== "guaranteed");
-  const locked = d.players.filter((p) => p.next?.status === "guaranteed");
   const free = d.players
     .filter((p) => isFreeAgent(p, choices))
     .sort((a, b) => (b.worth ?? 0) - (a.worth ?? 0));
@@ -147,8 +170,8 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
     <div className="flex flex-col gap-3 p-3 md:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="max-w-3xl text-link">
-          Decide who stays, who goes and who to sign. Cap room, tax and wins for {d.season} update
-          as you go.
+          Decide who stays, who to trade and who to sign. Cap room, tax and wins for {d.season} and{" "}
+          {d.after.season} update as you go.
         </p>
         <div className="flex flex-wrap gap-1" role="group" aria-label="Start from">
           {(Object.keys(PRESETS) as Preset[]).map((k) => (
@@ -179,12 +202,12 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
       >
         <Stat
           label={
-            <Tip tip="The cap minus salaries, cap holds, draft picks and empty roster spots, before anyone new signs.">
+            <Tip tip="The cap minus salaries, cap holds, draft picks and empty roster spots, after trades and before anyone new signs.">
               {r.room >= 0 ? "Cap room" : "Over cap"}
             </Tip>
           }
           value={m1(Math.abs(r.room))}
-          sub={<span className="max-sm:hidden">before signing anyone</span>}
+          sub={<span className="max-sm:hidden">after trades, before signings</span>}
         />
         <Stat
           label={
@@ -313,6 +336,15 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
             </Panel>
           )}
 
+          <SummerTrades
+            d={d}
+            choices={choices}
+            teams={teams}
+            failed={failedLoad}
+            rulings={teams ? rulingsOf(d, choices, r, teams) : []}
+            onChange={(trades) => change({ ...choices, trades })}
+          />
+
           <Panel title="Sign other teams' free agents" bodyClass="flex flex-col gap-2 p-3">
             <select
               aria-label="Add a free agent"
@@ -386,11 +418,11 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
 
           <details className="panel">
             <summary className="cursor-pointer px-3 py-2 text-link font-semibold text-ink">
-              {locked.length} under contract for {d.season}:{" "}
-              {m1(locked.reduce((a, p) => a + p.next!.salary, 0))}
+              {roster.length} under contract for {d.season}:{" "}
+              {m1(roster.reduce((a, p) => a + p.next!.salary, 0))}
             </summary>
             <ul className="grid gap-x-6 border-t px-3 py-2 text-link sm:grid-cols-2">
-              {locked.map((p) => (
+              {roster.map((p) => (
                 <li key={p.key} className="flex justify-between gap-3 py-0.5">
                   <span className="text-ink">{p.name}</span>
                   <span className="tabular-nums">{m1(p.next!.salary)}</span>
@@ -441,8 +473,8 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
                   ))}
               </ol>
               <p className="mt-2 text-footer text-muted-foreground">
-                Outside players come first. Their own can wait, because Bird rights let a team go
-                over the cap to keep them.
+                Trades come before all of these, and outside players come next. Their own can wait,
+                because Bird rights let a team go over the cap to keep them.
               </p>
             </Panel>
           )}
@@ -467,6 +499,16 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
 
           <Panel title={`Then ${d.after.season}`} bodyClass="p-3">
             <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-link">
+              <dt>
+                <Tip tip="The top eight players this plan has signed for that season, against the same team with everyone kept. Open spots count as players on the minimum.">
+                  Wins from players already signed
+                </Tip>
+              </dt>
+              <dd
+                className={`text-right font-semibold tabular-nums ${winAfter <= -0.05 ? "text-low" : "text-ink"}`}
+              >
+                {wins(winAfter)}
+              </dd>
               <Line label={`Already owed to ${after.players} players`} value={after.payroll} />
               <Line
                 label={
@@ -503,12 +545,7 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
 
           <Panel title="What counts against the cap" bodyClass="p-3">
             <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-link">
-              <Line
-                label="Contracts"
-                value={d.players
-                  .filter((p) => !isOut(p, choices))
-                  .reduce((a, p) => a + p.next!.salary, 0)}
-              />
+              <Line label="Contracts" value={roster.reduce((a, p) => a + p.next!.salary, 0)} />
               {d.dead > 0 && <Line label="Waived players" value={d.dead} />}
               <Line label="Cap holds" value={r.holds.reduce((a, h) => a + h.amount, 0)} />
               {d.picks.length > 0 && (
@@ -534,8 +571,8 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
       </div>
 
       <p className="max-w-4xl text-footer text-muted-foreground">
-        Rules: 2023 CBA, Art. VII §4 and §6. Not counted: trades, sign-and-trades, qualifying offers
-        and bonuses. Draft picks use our forecast of where they land
+        Rules: 2023 CBA, Art. VII §4 and §6. Not counted: draft picks in trades, sign-and-trades,
+        qualifying offers and bonuses. Draft picks use our forecast of where they land
         {d.picks.length > 0 && ` (${d.picks.map((p) => `${p.label}: No. ${p.slot}`).join("; ")})`}.
         Cap holds use an estimated league average salary of {m1(d.averageSalary)}. Contracts as of{" "}
         {readable(asOf)}.
