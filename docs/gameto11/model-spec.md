@@ -11,7 +11,7 @@
 - **One game for the show, 10,000 for the answer.** The game on screen uses the seed in the link. The win probability comes from 10,000 games on a fixed seed for the matchup, so it doesn't change between visits.
 - **The "why" comes from evening things out.** Rerun the games with one factor made equal (both players get the same quickness, say) and see how far the win probability moves.
 - **Thin data shows up as a wider range, never as false precision.** Stats that early box scores didn't record are estimated, tagged, and their uncertainty widens the win probability's range.
-- **Nothing here is fitted to real 1-on-1 games, because there are none.** The model is calibrated so it reproduces what real box scores do show (see [Calibration](#6-calibration)), and the app says so.
+- **Nothing here is fitted to real 1-on-1 games.** No NBA games exist, and the 52 that Unrivaled's WNBA players have played are too few to fit to, so they're a [test](../evals/gameto11-real-games-v0.md): it called 27. The model is calibrated so it reproduces what real box scores do show (see [Calibration](#6-calibration)), and the app says so.
 - **What box scores can't see is rated by hand.** Competitiveness, clutch and aura, curated for 337 legends and stars, move make chances only when a player is behind or the game is on the line ([Intangibles](#intangibles)).
 - **One deliberate exception: Brian Scalabrine almost always wins.** His curated profile is elite, so the model treats him as a great player and the "why" credits ordinary skills. The app never names it ([Scalabrine](#scalabrine)).
 
