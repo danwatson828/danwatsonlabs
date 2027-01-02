@@ -1,4 +1,5 @@
 import {
+  capOutlook,
   minimumSalary,
   resignOwnFreeAgent,
   summerAfter,
@@ -10,6 +11,7 @@ import {
   type SummerHow,
   type SummerMove,
   type SummerResult,
+  type TaxHistory,
 } from "@dwl/cba-rules";
 
 /**
@@ -51,6 +53,8 @@ export interface SummerData {
   league: ProjectedLeagueYear;
   averageSalary: number;
   dead: number;
+  /** Seasons they were over the tax. This one counts at today's payroll. */
+  taxHistory: TaxHistory;
   /** The season after the one being planned. */
   after: { season: string; league: ProjectedLeagueYear; dead: number };
   players: SummerPlayer[];
@@ -184,6 +188,17 @@ export function afterOf(
   );
   return { ...later, ending };
 }
+
+/** The tax bill in the planned season and the one after, each at the rate their history sets. */
+export const taxOf = (d: SummerData, payroll: number, after: number) =>
+  capOutlook(
+    [
+      { season: d.league.season, teamSalary: payroll },
+      { season: d.after.league.season, teamSalary: after },
+    ],
+    [d.league, d.after.league],
+    d.taxHistory,
+  );
 
 const ROTATION = 8;
 const top = (ps: SummerPlayer[]) =>

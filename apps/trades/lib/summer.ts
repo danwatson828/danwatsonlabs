@@ -1,11 +1,12 @@
 import "server-only";
 import { CAP_BY_SEASON, LEAGUE_2026_27, type BirdStatus } from "@dwl/cba-rules";
 import { assetsOf, DRAFT_YEAR } from "@/lib/draft";
-import { booksOf, SEASONS, TEAMS, type PlayerCard } from "@/lib/league";
+import { booksOf, payrollOf, SEASONS, TEAMS, type PlayerCard } from "@/lib/league";
 import { LEAGUE_YEARS, playerValue } from "@/lib/player-value";
 import { DRAFT_SLOT, TARGET_SEASON } from "@/lib/players";
 import { profileOf } from "@/lib/profiles";
 import { PER_GS } from "@/lib/season";
+import { taxHistoryOf } from "@/lib/tax-history";
 import { WIN_FIT } from "@/lib/model-lab";
 import type { SummerData, SummerPlayer } from "@/lib/summer-plan";
 
@@ -98,6 +99,10 @@ export function summerOf(code: string): SummerData {
     league: LEAGUE_YEARS[1]!,
     averageSalary: AVERAGE_SALARY,
     dead: deadIn(NEXT),
+    taxHistory: {
+      ...taxHistoryOf(code),
+      [SEASONS[0]!]: payrollOf(booksOf(code)) > LEAGUE_YEARS[0]!.taxLevel,
+    },
     after: { league: LEAGUE_YEARS[2]!, season: AFTER, dead: deadIn(AFTER) },
     players: ROWS.get(code)!,
     picks: assetsOf(code)

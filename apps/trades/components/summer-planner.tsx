@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { capPosition, readable, taxBill, type BirdStatus } from "@dwl/cba-rules";
+import { capPosition, readable, type BirdStatus } from "@dwl/cba-rules";
 import { CapBar } from "@/components/cap-bar";
 import { Th, Tip } from "@/components/tip";
 import { CapChip, m1, Panel, Stat } from "@/components/ui";
+import { ratesName } from "@/lib/tax-history";
 import {
   afterOf,
   askOf,
@@ -17,6 +18,7 @@ import {
   planOf,
   PRESETS,
   preset,
+  taxOf,
   toQuery,
   winsAgainstBack,
   type Choice,
@@ -112,9 +114,9 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
   const r = useMemo(() => planOf(d, choices), [d, choices]);
   const win = winsAgainstBack(d, choices, r);
   const after = useMemo(() => afterOf(d, choices, r), [d, choices, r]);
-  const taxAfter = taxBill({ taxSalary: after.payroll }, d.after.league).amount;
+  const [bill, billAfter] = taxOf(d, r.payroll, after.payroll);
   const position = capPosition({ teamSalary: r.payroll }, d.league);
-  const tax = taxBill({ taxSalary: r.payroll }, d.league).amount;
+  const tax = bill!.tax;
   const byKey = useMemo(() => new Map([...d.players, ...d.market].map((p) => [p.key, p])), [d]);
   const nameOf = (key: string) => byKey.get(key)?.name ?? key;
   const moveOf = (key: string) => r.moves.find((m) => m.name === key);
@@ -454,8 +456,8 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
             <p className="text-link">
               {tax > 0 ? (
                 <>
-                  Tax bill: <strong className="text-ink">{m1(tax)}</strong> on top of payroll, at
-                  the standard rate.
+                  Tax bill: <strong className="text-ink">{m1(tax)}</strong> on top of payroll, at{" "}
+                  {ratesName(bill!.repeater)}.
                 </>
               ) : (
                 `${m1(d.league.taxLevel - r.payroll)} under the tax.`
@@ -472,7 +474,12 @@ export function SummerPlanner({ data: d, asOf }: { data: SummerData; asOf: strin
                 }
                 value={Math.abs(after.room)}
               />
-              {taxAfter > 0 && <Line label="Tax bill" value={taxAfter} />}
+              {billAfter!.tax > 0 && (
+                <Line
+                  label={`Tax bill at ${ratesName(billAfter!.repeater)}`}
+                  value={billAfter!.tax}
+                />
+              )}
             </dl>
             {after.ending.length > 0 && (
               <p className="mt-2 text-link">

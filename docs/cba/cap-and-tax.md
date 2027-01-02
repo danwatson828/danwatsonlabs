@@ -84,6 +84,6 @@ For a team's salary in each season, the engine gives its position against that s
 
 1. **Bracket width rounding.** The formula gives $6,063,806.32; a secondary source says $6,064,000. The engine uses the formula until a league figure is found.
 2. **Tax Team Salary vs cap hits.** The tax uses Tax Team Salary (bonuses earned, suspensions halved, and more). Payroll data built from cap hits will be close but not exact.
-3. **Repeater history.** Which teams paid tax in 2022-23 to 2025-26 needs a source. Not checked.
+3. **Repeater history.** Who paid in 2022-23 to 2025-26 comes from [Hoops Rumors' tracker](https://hoopsrumors.com/2024/11/nba-repeater-taxpayer-tracker.html) (updated 2026-06-27, read 2027-01-01), kept in `apps/trades/lib/tax-history.ts`. Its seven repeaters for 2026-27 match T4. 2023-24 and 2024-25 agree with two other Hoops Rumors lists, made before the bills were final. No league release was found. Later seasons count at the payroll shown, so they change as payrolls do.
 4. **Projected lines (T6).** Actual caps depend on league revenue. The growth rate is a scenario input, not a forecast.
 5. **Minimum team salary shortfall.** A team under the minimum pays the shortfall to its players (§2(c)). The engine reports the gap but doesn't compute payments.

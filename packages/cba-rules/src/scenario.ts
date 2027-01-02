@@ -1,5 +1,5 @@
 import type { LeagueYear } from "./league";
-import { capOutlook, type OutlookRow } from "./outlook";
+import { capOutlook, type OutlookRow, type TaxHistory } from "./outlook";
 import { stretchWaived } from "./stretch";
 import type { Season } from "./types";
 
@@ -26,6 +26,8 @@ export interface ScenarioOptions {
   league: LeagueYear;
   /** When waivers happen, for the stretch rules (S1–S2). Default: offseason. */
   when?: "offseason" | "season";
+  /** Seasons this team was over the tax, for the repeater rates. */
+  taxHistory?: TaxHistory;
 }
 
 const nextSeason = (s: string, k = 1) => {
@@ -159,6 +161,7 @@ export function compareScenario(
     capOutlook(
       seasons.map((season, i) => ({ season: season as Season, teamSalary: vals[i]! })),
       years,
+      opts.taxHistory,
     );
   const bo = out(b);
   const ao = out(a);

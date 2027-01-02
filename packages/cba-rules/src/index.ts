@@ -106,6 +106,7 @@ export {
   projectLeagueYears,
   type OutlookRow,
   type ProjectedLeagueYear,
+  type TaxHistory,
 } from "./outlook";
 export { recentCapGrowth } from "./cap-history";
 export { addDays, readable } from "./dates";

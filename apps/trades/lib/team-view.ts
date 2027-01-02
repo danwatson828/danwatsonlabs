@@ -14,6 +14,7 @@ import {
 } from "@/lib/league";
 import { dealWorth } from "@/lib/deal-worth";
 import { LEAGUE_YEARS } from "@/lib/player-value";
+import { taxHistoryOf } from "@/lib/tax-history";
 import { DATA_TODAY } from "@/lib/today";
 
 /**
@@ -74,6 +75,7 @@ export function teamView(code: string) {
       teamSalary: payrollOf(cards, SEASONS[i]),
     })),
     LEAGUE_YEARS,
+    taxHistoryOf(code),
   );
   const options = SEASONS.map((season) =>
     cards.reduce((a, c) => {

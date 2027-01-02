@@ -30,7 +30,12 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
     <Workspace
       rail={
         <>
-          <TaxCalculator payroll={now.teamSalary} league={LEAGUE_YEARS[0]!} />
+          <TaxCalculator
+            key={v.summary.code}
+            payroll={now.teamSalary}
+            league={LEAGUE_YEARS[0]!}
+            isRepeater={now.repeater}
+          />
           <Panel title="Where it sits" action={<CapChip position={now.position} />} bodyClass="p-3">
             <CapBar payroll={now.teamSalary} lines={LEAGUE_YEARS[0]!} />
           </Panel>
@@ -137,7 +142,8 @@ export default async function CapTab({ params }: PageProps<"/team/[code]/cap">) 
       <p className="text-footer text-muted-foreground">
         PO is a player option, TO a team option, NG not guaranteed. Grey salaries aren&apos;t locked
         in. We count every option as picked up and leave out cap holds. *After 2026-27, we assume
-        the cap grows {(CAP_GROWTH * 100).toFixed(1)}% a year. Contracts from{" "}
+        the cap grows {(CAP_GROWTH * 100).toFixed(1)}% a year. Tax bills use the higher repeater
+        rates after three tax seasons in four, counting the ones shown here. Contracts from{" "}
         <a href={CONTRACT_YEARS_SOURCE.url} className="underline">
           {CONTRACT_YEARS_SOURCE.name}
         </a>

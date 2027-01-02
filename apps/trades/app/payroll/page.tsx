@@ -7,6 +7,7 @@ import { money } from "@/lib/format";
 import { fullName, teamByCode } from "@/lib/nba-teams";
 import { TEAMS } from "@/lib/league";
 import { CONTRACT_YEARS_SOURCE as SOURCE } from "@/lib/player-value";
+import { repeaterNow, TAX_SOURCE } from "@/lib/tax-history";
 
 export const metadata: Metadata = { title: "Cap sheets · Front Office" };
 
@@ -26,7 +27,7 @@ export default function PayrollPage() {
     ...s,
     team: teamByCode(s.code)!,
     status: capStatus(s.position),
-    tax: taxBill({ taxSalary: s.payroll }, L),
+    tax: taxBill({ taxSalary: s.payroll, repeater: repeaterNow(s.code) }, L),
   })).sort((a, b) => b.payroll - a.payroll);
   const taxpayers = rows.filter((r) => r.tax.amount > 0);
   const overSecond = rows.filter((r) => r.position.overSecondApron > 0).length;
@@ -43,9 +44,12 @@ export default function PayrollPage() {
             <a href={SOURCE.url} className="underline">
               {SOURCE.name}
             </a>
-            . Teams that paid the tax in three of the last four seasons pay a higher rate, and we
-            don&apos;t have that history, so their real bills would be bigger. The final bill is set
-            at the end of the regular season.
+            . Repeaters, teams that paid the tax in three of the last four seasons, pay higher
+            rates. That history is from{" "}
+            <a href={TAX_SOURCE.url} className="underline">
+              {TAX_SOURCE.name}
+            </a>
+            . The final bill is set at the end of the regular season.
           </>
         }
       />
@@ -87,7 +91,9 @@ export default function PayrollPage() {
                 ))}
               </span>
               <span className="col-span-2 text-footer text-muted-foreground md:col-span-1 md:text-right">
-                {r.tax.amount > 0 ? `Tax bill ${money(r.tax.amount)}` : "No tax"}
+                {r.tax.amount > 0
+                  ? `Tax bill ${money(r.tax.amount)}${repeaterNow(r.code) ? ", repeater" : ""}`
+                  : "No tax"}
               </span>
             </Link>
           </li>

@@ -14,6 +14,7 @@ import {
   type TradeTeam,
 } from "@dwl/cba-rules";
 import { compareScenario, type ScenarioPlayer } from "@dwl/cba-rules/scenario";
+import { ratesName, taxHistoryOf } from "@/lib/tax-history";
 import { rosterYearsAfter } from "@dwl/player-model/draft";
 import {
   absenceSteps,
@@ -237,10 +238,11 @@ export function TradeBuilder({
             years,
             {
               league: years[0]!,
+              taxHistory: taxHistoryOf(me),
             },
           )
         : null,
-    [ready, books, out, inc, years],
+    [ready, books, out, inc, years, me],
   );
 
   // Change in wins: each top 8 before and after and the strength change that implies,
@@ -920,8 +922,9 @@ export function TradeBuilder({
                         </p>
                       ) : (
                         <p className="text-footer text-muted-foreground">
-                          No hard cap from this deal. Tax estimates use standard rates; the bill is
-                          set at the last regular-season game.
+                          No hard cap from this deal. Tax estimates use{" "}
+                          {ratesName(seasons[0]!.afterOutlook.repeater)}; the bill is set at the
+                          last regular-season game.
                         </p>
                       )}
                     </Panel>
