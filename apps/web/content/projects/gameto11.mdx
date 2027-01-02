@@ -4,7 +4,7 @@ Game to 11 plays a game of one-on-one between any two NBA players from any era. 
 
 "Jordan or LeBron?" never gets settled. There's no game to watch, and nobody brings numbers. So I built the game: pick two players, watch them play to 11, and get a winner, how often he'd win, and a reason you can argue with.
 
-There's no answer key. Nobody has ever recorded NBA players playing one-on-one, so I couldn't fit a model to the thing it predicts. I had to build it from what box scores do record, then find other ways to check it.
+There's no answer key. Nobody has kept a record of NBA players playing one-on-one, so I couldn't fit a model to the thing it predicts. I had to build it from what box scores do record, then find other ways to check it.
 
 ## Where the data comes from
 
@@ -172,6 +172,12 @@ My settings passed every target, but two only just, by about a hundredth of thei
 - Let every star lose. Each player gets a good or bad night, one random draw that moves his shooting for the whole game, so when two stars meet at their peaks, the underdog wins at least 1 in 7.
 - Judge shooting by effective field-goal percentage, not true shooting. The game has no free throws, and true shooting docked Wilt for free throws he never takes here.
 - Lower a target rather than fake it. The spec wanted the sim to rank shooters like real games at 0.8. Even a weight that had Curry making 88% of contested threes fell short, so I kept realistic shooting and set the target at 0.65.
+
+### Real one-on-one games
+
+NBA players have no record of playing one-on-one, but WNBA players do. Unrivaled held televised tournaments in 2025 and 2026, and I ran all 52 games through the same engine with the tournament's rules. I set the test before seeing a single prediction.
+
+**It picked 27 of 52 winners, no better than a coin flip.** Picking the player with the better season also got 27, and the higher seed got 30 of 51. If the engine's chances were right, it would do that badly only about 1 time in 20, so it's probably too sure of itself. I didn't refit anything: 52 games are too few to tune on and test on. [Every game is listed here](https://gameto11.danwatsonlabs.com/real-games).
 
 ## What I'd do next
 

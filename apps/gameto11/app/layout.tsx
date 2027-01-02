@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Bungee, Nunito } from "next/font/google";
 import { CaseStudyLink, SITE_ORIGIN } from "@dwl/ui/components/case-study-link";
 import { BallMark } from "@/components/ball-mark";
@@ -46,7 +47,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Simulated games, called by Gus Glass, a fictional commentator. Stats from NBA box
               scores, 1946-47 through 2025-26.
             </span>
-            <CaseStudyLink slug="gameto11" />
+            <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <Link
+                href="/real-games"
+                className="inline-flex min-h-11 items-center text-sm font-bold text-ink underline-offset-4 hover:underline"
+              >
+                Tested on real games
+              </Link>
+              <CaseStudyLink slug="gameto11" />
+            </span>
           </div>
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-line px-3 py-3 text-xs sm:px-6">
             <span>© {new Date().getFullYear()} Dan Watson. All rights reserved.</span>
